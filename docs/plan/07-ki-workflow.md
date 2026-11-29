@@ -46,11 +46,13 @@ Abweichungen vom Plan. Nicht bei Routine.
 | **ux-reviewer** | startet App, macht Screenshots (Desktop/Tablet/Mobil, hell/dunkel), prüft gegen Screen-Raster + DoD aus `03-…`, axe, Tastaturpfade; liefert priorisierte Befunde | Read, Bash (Playwright), Glob | stark (Opus) |
 | **daten-kurator** | IC-Export ausführen, `packages/data` aktualisieren, Lizenzvermerke pflegen, Datenqualität messen | Read, Bash, Edit | mittel (Sonnet) |
 | **mechaniker** | klar abgegrenzte, mechanische Aufträge im AUFTRAG-Format (Umbenennen, Muster anwenden) – nach Vorbild `luna-worker` im IC | Read, Edit, Write, Glob, Grep, Bash | klein (Haiku) |
+| **rechercheur** | Recherche ohne Änderungen: Code, Plan-/Research-Dateien, IC-Vault, Web; liefert kurze Zusammenfassung mit Quellen | Read, Grep, Glob, WebFetch, WebSearch | klein (Haiku) |
 
 **Delegationsregeln** (übernommen und angepasst aus dem IC-Umsetzungs-Prompt):
 - Nur Aufgaben mit eindeutiger Eingabeliste, exakter Regel und maschineller Prüfung delegieren.
+- Ausnahme: **Recherche geht immer an `rechercheur`** (Haiku), auch ohne feste Eingabeliste.
 - Nicht delegieren: Architektur, fachliche Bewertungen, Konfliktauflösung, Abschlussprüfungen.
-- **Höchstens 3–4 parallele Subagents**, die keine gemeinsamen Dateien berühren (Lehre: 9 parallele Agents haben das
+- **Höchstens 2 parallele Subagents** (siehe `CLAUDE.md`), die keine gemeinsamen Dateien berühren (Lehre: 9 parallele Agents haben das
   5-Stunden-Limit in ~20 Minuten erschöpft).
 - Jeder Auftrag nennt: Ziel · Dateien · Regeln mit Verweis auf Plan-Abschnitt · Verboten · Fertig-wenn-Befehl · Rückmeldeformat.
 

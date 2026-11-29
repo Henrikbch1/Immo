@@ -63,8 +63,17 @@ Golden + Property für Formeln; Determinismus-Hash nie „aktualisieren“, ohne
   `pnpm verify` bei Push auf `main` oder `claude/*` (sofern in *Settings → Environments → github-pages* erlaubt).
 - Sprint-Ende: `pnpm verify` → push → `docs/berichte/sprint-ZNN.md` → `docs/STATUS.md` → `apps/web/src/sprint.ts` hochzählen.
 
+## Subagents und Modelle (verbindlich: ausdrücklicher Auftrag zum Delegieren)
+Diese Regel ist eine Anweisung des Nutzers, Subagents zu nutzen, nicht nur eine Modellwahl.
+- **Recherche** (Code/Doku durchsuchen, IC-Vault, Web, Projektstand erfassen) → immer Agent `rechercheur` (Haiku).
+  Der Hauptchat liest nur dessen Zusammenfassung, nicht die Rohdateien.
+- **Umsetzung, Tests, Doku** über ~20 Zeilen → Agent mit Sonnet (`sim-tester`, `daten-kurator` oder
+  `general-purpose` mit `model: "sonnet"`).
+- **Mechanisches** → `mechaniker` (Haiku). **Opus** nur für Architektur, Fachentscheidungen, Abschlussprüfung.
+- Beim Agent-Aufruf `model` immer explizit mitgeben (sonst kann der Mod `model-router` das Modell der Agent-Datei überschreiben).
+- Max. 2 Subagents parallel.
+
 ## Kosten
-Max. 2 Subagents parallel; Sonnet für Umsetzung/Tests/Doku, Haiku für Mechanisches, Opus nur für Architektur/Fachentscheidungen.
 Große Plan-/Research-Dateien abschnittsweise lesen (`grep -n '^## \|^### '`, dann `sed -n 'a,bp'`).
 
 ## Verbote
