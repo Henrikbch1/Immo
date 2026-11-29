@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  BB_GEBIETE,
+  BW_GEBIETE_2026,
+  BW_GEBIETE_2027,
+  BY_GEBIETE,
   bundesregeln,
+  ERFASSTE_LAENDER,
   HB_GEBIETE,
+  HE_GEBIETE,
   hebesatzBandbreite,
   hebesatzBandbreiten,
+  LAND_ABDECKUNG,
+  MIETRECHT_THEMEN,
   marktwerte,
   mietrechtFuerGebiet,
   mietrechtFuerGemeinde,
@@ -12,10 +20,12 @@ import {
   NRW_GEBIETE,
   Parameter,
   Quelle,
+  realsteuerLand,
   referenzregionen,
   referenzregionFuer,
   regionaleQuellen,
   regionaleRegeln,
+  SH_GEBIETE,
 } from '../src/index.ts';
 
 const HEUTE = '2026-11-29';
@@ -84,11 +94,107 @@ describe('Mietrecht je Gemeinde', () => {
   });
 });
 
+describe('Mietrecht alle Länder (Stichtag 2026-11-29)', () => {
+  it('München: Mietpreisbremse, 15 Prozent, Sperrfrist 10 Jahre', () => {
+    const l = mietrechtFuerGemeinde('091620000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(true);
+    expect(l.kappungsgrenze.wert).toBe(1500);
+    expect(l.kuendigungssperrfrist.wert).toBe(10);
+  });
+  it('Emmering in Ebersberg und Fürstenfeldbruck, Gemeinde in einer Verwaltungsgemeinschaft', () => {
+    expect(mietrechtFuerGemeinde('091755112136', HEUTE).mietpreisbremse.gilt).toBe(true);
+    expect(mietrechtFuerGemeinde('091790119119', HEUTE).mietpreisbremse.gilt).toBe(true);
+  });
+  it('Berlin: Mietpreisbremse, 15 Prozent, § 250', () => {
+    const l = mietrechtFuerGemeinde('110000000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(true);
+    expect(l.kappungsgrenze.wert).toBe(1500);
+    expect(l.umwandlung250.gilt).toBe(true);
+  });
+  it('Hamburg, Potsdam, Dresden, Erfurt, Mainz: Mietpreisbremse', () => {
+    for (const ars of ['020000000000', '120540000000', '146120000000', '160510000000', '073150000000'])
+      expect(mietrechtFuerGemeinde(ars, HEUTE).mietpreisbremse.gilt, ars).toBe(true);
+  });
+  it('Frankfurt am Main: Mietpreisbremse, Sperrfrist 6 Jahre', () => {
+    const l = mietrechtFuerGemeinde('064120000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(true);
+    expect(l.kuendigungssperrfrist.wert).toBe(6);
+  });
+  it('Rhein-Pfalz-Kreis trifft über den Kreis-Präfix, Alzey-Worms nur Mietpreisbremse', () => {
+    const limburgerhof = mietrechtFuerGemeinde('073380017017', HEUTE);
+    expect(limburgerhof.mietpreisbremse.gilt).toBe(true);
+    expect(limburgerhof.kappungsgrenze.wert).toBe(1500);
+    const alzey = mietrechtFuerGemeinde('073310003003', HEUTE);
+    expect(alzey.mietpreisbremse.gilt).toBe(true);
+    expect(alzey.kappungsgrenze.gilt).toBe(false);
+  });
+  it('Saarbrücken: keine Mietpreisbremse, 20 Prozent, Abdeckung keine Verordnung', () => {
+    const l = mietrechtFuerGemeinde('100410100100', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(false);
+    expect(l.mietpreisbremse.abdeckung).toBe('keine-verordnung');
+    expect(l.kappungsgrenze.wert).toBe(2000);
+    expect(l.kappungsgrenze.abdeckung).toBe('keine-verordnung');
+    expect(l.kuendigungssperrfrist.abdeckung).toBe('ungeprueft');
+  });
+  it('Magdeburg: keine Mietpreisbremse', () => {
+    const l = mietrechtFuerGemeinde('150030000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(false);
+    expect(l.mietpreisbremse.abdeckung).toBe('keine-verordnung');
+  });
+  it('Kiel: keine Mietpreisbremse, aber Kappung 15 Prozent', () => {
+    const l = mietrechtFuerGemeinde('010020000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(false);
+    expect(l.kappungsgrenze.gilt).toBe(true);
+    expect(l.kappungsgrenze.wert).toBe(1500);
+    expect(l.kappungsgrenze.abdeckung).toBe('erfasst');
+  });
+  it('Stuttgart: Mietpreisbremse, Sperrfrist 5 Jahre', () => {
+    const l = mietrechtFuerGemeinde('081110000000', HEUTE);
+    expect(l.mietpreisbremse.gilt).toBe(true);
+    expect(l.kuendigungssperrfrist.wert).toBe(5);
+  });
+  it('Mannheim: erst ab 2027 mit Mietpreisbremse', () => {
+    expect(mietrechtFuerGemeinde('082220000000', HEUTE).mietpreisbremse.gilt).toBe(false);
+    const l = mietrechtFuerGemeinde('082220000000', '2027-01-01');
+    expect(l.mietpreisbremse.gilt).toBe(true);
+    expect(l.mietpreisbremse.regel.status).toBe('GESCHAETZT');
+  });
+  it('Potsdam: Sperrfrist ungeprüft, Bundeswert', () => {
+    const l = mietrechtFuerGemeinde('120540000000', HEUTE);
+    expect(l.kuendigungssperrfrist.abdeckung).toBe('ungeprueft');
+    expect(l.kuendigungssperrfrist.wert).toBe(3);
+  });
+  it('Abdeckung für alle 16 Länder und alle Themen, bisherige Länder erfasst', () => {
+    expect(ERFASSTE_LAENDER).toHaveLength(16);
+    for (const land of ERFASSTE_LAENDER)
+      for (const thema of MIETRECHT_THEMEN)
+        expect(LAND_ABDECKUNG[land]?.[thema], `${land} ${thema}`).toBeDefined();
+    for (const land of ['03', '04', '05'])
+      for (const thema of MIETRECHT_THEMEN) expect(LAND_ABDECKUNG[land]?.[thema]).toBe('erfasst');
+    expect(mietrechtFuerGemeinde('053150000000', HEUTE).mietpreisbremse.abdeckung).toBe('erfasst');
+  });
+  it('Regeln nur in Ländern und Themen mit Abdeckung erfasst', () => {
+    for (const r of regionaleRegeln) expect(LAND_ABDECKUNG[r.land]?.[r.thema], r.id).toBe('erfasst');
+  });
+  it('Status passt zur Sicherheit', () => {
+    for (const r of regionaleRegeln) {
+      if (r.sicherheit === 'C') expect(r.status, r.id).toBe('GESCHAETZT');
+      if (r.status === 'GESCHAETZT') expect(r.hinweis, r.id).toBeDefined();
+    }
+  });
+});
+
 describe('Gebietslisten', () => {
   it('Listenlängen', () => {
     expect(NDS_GEBIETE).toHaveLength(57);
     expect(NRW_GEBIETE).toHaveLength(57);
     expect(HB_GEBIETE).toHaveLength(1);
+    expect(BY_GEBIETE).toHaveLength(285);
+    expect(BW_GEBIETE_2026).toHaveLength(130);
+    expect(BW_GEBIETE_2027).toHaveLength(133);
+    expect(HE_GEBIETE).toHaveLength(71);
+    expect(SH_GEBIETE).toHaveLength(62);
+    expect(BB_GEBIETE).toHaveLength(36);
   });
   const formatOk = (ars: string, land: string) =>
     (ars.length === 9 || ars.length === 12 || ars.length === 5) && ars.startsWith(land) && /^\d+$/.test(ars);
@@ -97,6 +203,11 @@ describe('Gebietslisten', () => {
       [NDS_GEBIETE, '03'],
       [NRW_GEBIETE, '05'],
       [HB_GEBIETE, '04'],
+      [BY_GEBIETE, '09'],
+      [BW_GEBIETE_2027, '08'],
+      [HE_GEBIETE, '06'],
+      [SH_GEBIETE, '01'],
+      [BB_GEBIETE, '12'],
     ] as const) {
       const alle = liste.map((g) => g.ars);
       expect(new Set(alle).size).toBe(alle.length);
@@ -105,7 +216,7 @@ describe('Gebietslisten', () => {
     for (const r of regionaleRegeln)
       for (const g of r.gebiete) {
         expect(formatOk(g.ars, r.land), `${r.id} ${g.ars}`).toBe(true);
-        expect([9, 12]).toContain(g.ars.length);
+        expect([5, 9, 12]).toContain(g.ars.length);
       }
   });
   it('Regeln: Ende nicht vor Beginn, Quelle vorhanden, keine Gedankenstriche', () => {
@@ -113,7 +224,7 @@ describe('Gebietslisten', () => {
     for (const r of regionaleRegeln) {
       if (r.gueltigBis !== undefined) expect(r.gueltigBis >= r.gueltigAb).toBe(true);
       expect(ids.has(r.quelleId), r.id).toBe(true);
-      expect(`${r.rechtsgrundlage}${r.hinweis ?? ''}`).not.toMatch(/[–—]/);
+      expect(`${r.rechtsgrundlage}${r.hinweis ?? ''}`).not.toMatch(/[–—]| · /);
     }
     for (const b of bundesregeln) expect(ids.has(b.quelleId), b.id).toBe(true);
   });
@@ -173,5 +284,24 @@ describe('Hebesätze', () => {
     expect(hebesatzBandbreite('03')?.spanne).toEqual({ min: 70000, max: 90000 });
     expect(hebesatzBandbreite('04')?.spanne).toEqual({ min: 70000, max: 90000 });
     expect(hebesatzBandbreite('01')).toBeUndefined();
+  });
+  it('Realsteuern je Land: Grundsteuer B 2021 und Gewerbesteuer 2025 geschätzt (nicht im Vault)', () => {
+    const ids = new Set(regionaleQuellen.map((q) => q.quelle_id));
+    for (let i = 1; i <= 16; i++) {
+      const r = realsteuerLand(String(i).padStart(2, '0'));
+      expect(r).toBeDefined();
+      if (r === undefined) continue;
+      expect(r.grundsteuerB.status).toBe('GESCHAETZT');
+      expect(r.grundsteuerB.spanne).toEqual({ min: r.grundsteuerB.wert, max: r.grundsteuerB.wert });
+      expect(r.grundsteuerB.luecke).toBe('LR-58');
+      expect(r.gewerbesteuer.status).toBe('GESCHAETZT');
+      for (const q of [...r.grundsteuerB.quellen, ...r.gewerbesteuer.quellen])
+        expect(ids.has(q), q).toBe(true);
+    }
+    expect(realsteuerLand('09')?.grundsteuerB.wert).toBe(39600);
+    expect(realsteuerLand('11')?.grundsteuerB.wert).toBe(81000);
+    expect(realsteuerLand('09')?.gewerbesteuer.wert).toBe(37690);
+    expect(realsteuerLand('02')?.gewerbesteuer.wert).toBe(47000);
+    expect(realsteuerLand('17')).toBeUndefined();
   });
 });

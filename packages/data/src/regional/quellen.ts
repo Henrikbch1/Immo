@@ -1,12 +1,22 @@
 /**
- * Quellen der Regionaldaten (Sprint Z4). Stufe: 1 Primaertext (Gesetz, Verordnung), 4 Sekundaerquelle,
- * 5 eigene Projektdokumentation (Annahme, die Stufenskala ist in docs/plan/05 nicht ausgefuehrt).
- * URLs nur, wenn sie in docs/research/25 stehen. Abruf und Pruefung am 27.11.2026.
+ * Quellen der Regionaldaten (Sprint Z4). Stufe: 1 Primaertext (Gesetz, Verordnung), 2 amtliche Statistik,
+ * 4 Sekundaerquelle, 5 eigene Projektdokumentation (Annahme, die Stufenskala ist in docs/plan/05 nicht ausgefuehrt).
+ * URLs nur, wenn sie in docs/research/25 oder in den Rechercheberichten vom 29.11.2026 stehen.
+ * Abruf und Pruefung am 27.11.2026 (NDS, NRW, HB) und am 29.11.2026 (uebrige Laender, Destatis).
  */
 import type { Quelle } from '../schema.ts';
 
 const AMTLICH = 'Amtliches Werk, nicht urheberrechtlich geschützt (§ 5 UrhG)';
 const ABGERUFEN = '2026-11-27';
+const ABGERUFEN_LAENDER = '2026-11-29';
+const HAUFE_LIZENZ = 'Urheberrechtlich geschützt, nur Fakten übernommen, kein Textauszug';
+const HAUFE_MPB = 'https://www.haufe.de/immobilien/verwaltung/mietpreisbremse-in-diesen-staedten-gilt-sie/';
+const HAUFE_KAPPUNG =
+  'https://www.haufe.de/immobilien/verwaltung/mietpreisdeckel-regelungen-der-bundeslaender-zur-kappungsgrenze/';
+const DESTATIS_REALSTEUERN =
+  'https://www.destatis.de/DE/Themen/Staat/Steuern/Steuereinnahmen/Publikationen/Downloads-Realsteuern/';
+const DL_DE =
+  'Datenlizenz Deutschland, Namensnennung, Version 2.0 (dl-de/by-2-0), Quelle: Statistisches Bundesamt';
 
 export const regionaleQuellen: readonly Quelle[] = [
   {
@@ -133,5 +143,131 @@ export const regionaleQuellen: readonly Quelle[] = [
     stufe: 5,
     lizenz: 'Eigene Projektdokumentation',
     abgerufen_am: ABGERUFEN,
+  },
+  {
+    quelle_id: 'haufe-mpb-bw-by-th',
+    titel:
+      'Haufe: Mietpreisbremse in Baden-Württemberg, Bayern und Thüringen (Gemeindelisten), Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_MPB}mietpreisbremse-in-baden-wuerttemberg-bayern-und-thueringen_258_334646.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-kappung-bw-by-th',
+    titel: 'Haufe: Kappungsgrenze in Baden-Württemberg, Bayern und Thüringen, Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_KAPPUNG}kappungsgrenze-in-baden-wuerttemberg-bayern-und-thueringen_258_275638.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-bgh-viii-zr-161-24',
+    titel: 'Haufe: BGH, Urteil vom 06.08.2025, VIII ZR 161/24 (Kündigungssperrfrist Bayern, Fassung 2021)',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: 'https://www.haufe.de/id/entscheidung/bgh-urteil-vom-06082025-viii-zr-16124-HI16909002.html',
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-mpb-he-nrw-rp-sl',
+    titel: 'Haufe: Mietpreisbremse in Hessen, NRW, Rheinland-Pfalz und Saarland, Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_MPB}mietpreisbremse-in-hessen-nrw-rheinland-pfalz-und-saarland_258_334650.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-kappung-he-nrw-rp-sl',
+    titel: 'Haufe: Kappungsgrenze in Hessen, NRW, Rheinland-Pfalz und Saarland, Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_KAPPUNG}kappungsgrenze-in-hessen-nrw-rheinland-pfalz-saarland_258_275642.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-he-mischuv-2026',
+    titel: 'Haufe: Mietpreisbremse in Hessen (Mieterschutzverordnung vom 17.11.2026), Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: 'https://www.haufe.de/immobilien/wirtschaft-politik/mietpreisbremse-in-hessen_84342_328508.html',
+    lizenz: HAUFE_LIZENZ,
+    veroeffentlicht: '2026-11-20',
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-mpb-hb-hh-nds-sh-mv',
+    titel:
+      'Haufe: Mietpreisbremse in Bremen, Hamburg, Niedersachsen, Schleswig-Holstein und Mecklenburg-Vorpommern',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_MPB}mietpreisbremse-in-bremen-hamburg-niedersachsen-s-h-mv_258_334648.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-kappung-hb-hh-nds-sh-mv',
+    titel:
+      'Haufe: Kappungsgrenze in Bremen, Hamburg, Niedersachsen, Schleswig-Holstein und Mecklenburg-Vorpommern',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_KAPPUNG}kappungsgrenze-in-bremen-hamburg-niedersachsen-s-h-m-v_258_275640.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-mpb-be-bb-sn-st',
+    titel: 'Haufe: Mietpreisbremse in Berlin, Brandenburg, Sachsen und Sachsen-Anhalt, Sekundärquelle',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: `${HAUFE_MPB}mietpreisbremse-in-berlin-brandenburg-sachsen-sachsen-anhalt_258_334652.html`,
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'haufe-250-laender',
+    titel:
+      'Haufe: Baulandmobilisierungsgesetz, das planen die Bundesländer (Umwandlungsschutz nach § 250 BauGB)',
+    herausgeber: 'Haufe',
+    stufe: 4,
+    url: 'https://www.haufe.de/immobilien/wirtschaft-politik/baulandmobilisierungsgesetz-das-planen-die-bundeslaender_84342_547308.html',
+    lizenz: HAUFE_LIZENZ,
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'recherche-laender-2026-11-29',
+    titel:
+      'Rechercheberichte vom 29.11.2026 zu den übrigen Ländern (Websuche, Suchtreffer ohne gelesenen Primärtext)',
+    herausgeber: 'Immo-Projekt (eigene Dokumentation)',
+    stufe: 5,
+    lizenz: 'Eigene Projektdokumentation',
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'destatis-realsteuervergleich-2021',
+    titel:
+      'Statistisches Bundesamt: Realsteuervergleich 2021, Fachserie 14 Reihe 10.1, Tabelle 6.1 (gewogene Durchschnittshebesätze, Gemeinden insgesamt)',
+    herausgeber: 'Statistisches Bundesamt (Destatis)',
+    stufe: 2,
+    url: `${DESTATIS_REALSTEUERN}realsteuervergleich-2141010217004.pdf`,
+    lizenz: DL_DE,
+    veroeffentlicht: '2022-08-29',
+    abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'destatis-realsteuervergleich-2025',
+    titel:
+      'Statistisches Bundesamt: Statistischer Bericht Realsteuervergleich 2025, Tabelle 71231-b01 (gewogener Durchschnittshebesatz der Gewerbesteuer nach Ländern)',
+    herausgeber: 'Statistisches Bundesamt (Destatis)',
+    stufe: 2,
+    url: `${DESTATIS_REALSTEUERN}statistischer-bericht-realsteuervergleich-2141010257005.xlsx?__blob=publicationFile&v=3`,
+    lizenz: DL_DE,
+    veroeffentlicht: '2026-10-15',
+    abgerufen_am: ABGERUFEN_LAENDER,
   },
 ];

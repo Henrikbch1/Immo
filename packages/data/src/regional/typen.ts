@@ -7,7 +7,43 @@ export interface RegionalesGebiet {
   zuordnung?: string;
 }
 
-export type Land = '03' | '04' | '05';
+/** Land-ARS (zwei Stellen), alle 16 Länder. */
+export type Land =
+  | '01'
+  | '02'
+  | '03'
+  | '04'
+  | '05'
+  | '06'
+  | '07'
+  | '08'
+  | '09'
+  | '10'
+  | '11'
+  | '12'
+  | '13'
+  | '14'
+  | '15'
+  | '16';
+
+export const LAENDER: readonly Land[] = [
+  '01',
+  '02',
+  '03',
+  '04',
+  '05',
+  '06',
+  '07',
+  '08',
+  '09',
+  '10',
+  '11',
+  '12',
+  '13',
+  '14',
+  '15',
+  '16',
+];
 export type SicherheitsStufe = 'A' | 'B' | 'C';
 
 /** Platzhalter fuer ein unbekanntes Beginndatum. Als ISO-Zeichenkette vergleichbar, ohne Date. */
