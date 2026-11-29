@@ -75,7 +75,7 @@ export function AppShell() {
           <span>
             Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt.{' '}
             <Link to="/quellen" className="text-info underline">
-              Quellen &amp; Datenstand
+              Datenquellen &amp; Lizenzen
             </Link>
           </span>
         </p>

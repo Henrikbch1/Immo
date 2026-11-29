@@ -1,0 +1,252 @@
+import { DESTATIS_VERMERK, dichteJeQkm } from '@immo/geo';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { MapPinned } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BkgVermerk } from '../komponenten/BkgVermerk.tsx';
+import { GebieteTabelle } from '../komponenten/GebieteTabelle.tsx';
+import {
+  KARTEN_FUELLUNG,
+  type KartenFuellung,
+  type KreisDarstellung,
+  KreisKarte,
+  SCHRAFFUR_ID,
+} from '../komponenten/KreisKarte.tsx';
+import { RegionProfil } from '../komponenten/RegionProfil.tsx';
+import { DICHTEKLASSEN_TEXT, dichteklasse, formatDichte } from '../regionen/dichte.ts';
+import { ladeRegionen, type RegionenDaten, type RegionenLadeErgebnis } from '../regionen/lade.ts';
+import { heuteIso } from '../regionen/land.ts';
+import {
+  MPB_STATUS_TEXT,
+  type MpbKreisStatus,
+  mietpreisbremseJeGebiet,
+  mietpreisbremseJeGemeinde,
+  mpbKreisStatus,
+} from '../regionen/mietrecht.ts';
+import { baueZeilen } from '../regionen/tabelle.ts';
+
+type KartenKennzahl = 'dichte' | 'mietpreisbremse';
+
+const DICHTE_FUELLUNG: readonly KartenFuellung[] = ['d1', 'd2', 'd3', 'd4', 'd5'];
+const MPB_FUELLUNG: Readonly<Record<MpbKreisStatus, KartenFuellung>> = {
+  keine: 'keine',
+  teilweise: 'teil',
+  ganz: 'ganz',
+  'nicht-erfasst': 'offen',
+};
+const MPB_REIHENFOLGE: readonly MpbKreisStatus[] = ['ganz', 'teilweise', 'keine', 'nicht-erfasst'];
+
+/** Regionen-Explorer (Z4): Kreiskarte, Regionen-Profil S-38 und Gebietstabelle. */
+export function Regionen() {
+  const [stand, setStand] = useState<RegionenLadeErgebnis | 'laedt'>('laedt');
+
+  useEffect(() => {
+    let aktiv = true;
+    ladeRegionen(import.meta.env.BASE_URL).then((e) => {
+      if (aktiv) setStand(e);
+    });
+    return () => {
+      aktiv = false;
+    };
+  }, []);
+
+  return (
+    <div className="min-w-0">
+      <h1 className="mt-0 text-3xl font-semibold">Regionen</h1>
+      {stand === 'laedt' ? <p role="status">Gebiete und Karte werden geladen.</p> : null}
+      {stand !== 'laedt' && stand.art === 'ok' ? <Explorer daten={stand.daten} /> : null}
+      {stand !== 'laedt' && stand.art === 'leer' ? (
+        <div className="mt-6 rounded-lg border border-dashed border-border-control p-8 text-center">
+          <MapPinned aria-hidden size={40} strokeWidth={1.5} className="mx-auto text-muted" />
+          <p className="mb-1 text-lg font-semibold">Noch keine Gebietsdaten</p>
+          <p className="mt-0 text-muted">
+            Hier erscheinen Karte, Gebietsliste und Regionen-Profile (Sprint Z4).
+          </p>
+        </div>
+      ) : null}
+      {stand !== 'laedt' && stand.art === 'fehler' ? (
+        <p role="alert" className="rounded-lg border border-critical p-4">
+          Die Gebietsdaten konnten nicht geladen werden. {stand.meldung} Lade die Seite neu, um es noch einmal
+          zu versuchen.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Explorer({ daten }: { daten: RegionenDaten }) {
+  const { gebiete: index, kreise, laender } = daten;
+  const search = useSearch({ strict: false }) as { ars?: string };
+  const navigate = useNavigate();
+  const titelRef = useRef<HTMLHeadingElement>(null);
+  const fokusNachWahl = useRef(false);
+  const [kennzahl, setKennzahl] = useState<KartenKennzahl>('dichte');
+  const stichtag = useMemo(() => heuteIso(), []);
+
+  const gebiet = search.ars ? index.nachArs.get(search.ars) : undefined;
+
+  const { zeilen, anteile } = useMemo(() => {
+    const mpb = mietpreisbremseJeGemeinde(index.liste, stichtag);
+    const anteile = mietpreisbremseJeGebiet(index.liste, mpb);
+    return { zeilen: baueZeilen(index.liste, mpb, anteile), anteile };
+  }, [index, stichtag]);
+
+  const darstellung = useMemo(() => {
+    const cache = new Map<string, KreisDarstellung>();
+    for (const f of kreise.features) {
+      const ars = f.properties.ars;
+      const g = index.nachArs.get(ars);
+      if (kennzahl === 'dichte') {
+        const d = g ? dichteJeQkm(g) : 0;
+        cache.set(ars, {
+          fuellung: DICHTE_FUELLUNG[dichteklasse(d)] ?? 'd1',
+          text: `Einwohnerdichte: ${formatDichte(d)}`,
+        });
+      } else {
+        const s = mpbKreisStatus(ars, anteile);
+        cache.set(ars, {
+          fuellung: MPB_FUELLUNG[s],
+          schraffur: s === 'teilweise',
+          text: `Mietpreisbremse: ${MPB_STATUS_TEXT[s]}`,
+        });
+      }
+    }
+    return (ars: string): KreisDarstellung => cache.get(ars) ?? { fuellung: 'offen', text: '' };
+  }, [kreise, index, kennzahl, anteile]);
+
+  useEffect(() => {
+    if (fokusNachWahl.current) {
+      fokusNachWahl.current = false;
+      titelRef.current?.focus();
+    }
+  });
+
+  const waehle = (ars: string | undefined, fokus = true) => {
+    fokusNachWahl.current = fokus;
+    navigate({ to: '/regionen', search: ars ? { ars } : {} });
+  };
+
+  const kartenAuswahl = gebiet ? (gebiet.ebene === 'land' ? gebiet.ars : gebiet.ars.slice(0, 5)) : undefined;
+  const beschreibung =
+    kennzahl === 'dichte'
+      ? 'Karte der 400 Kreise in Deutschland, eingefärbt nach Einwohnerdichte in fünf Klassen.'
+      : 'Karte der 400 Kreise in Deutschland, eingefärbt nach Mietpreisbremse. Landesregeln nur für Niedersachsen, Nordrhein-Westfalen und Bremen erfasst.';
+
+  return (
+    <>
+      <p className="max-w-prose text-muted">
+        Wähle einen Kreis auf der Karte oder ein Gebiet in der Tabelle. Das Profil zeigt Einwohner,
+        Steuersätze und Mietrecht mit Quelle und Stand.
+      </p>
+      <div className="grid grid-cols-1 gap-8 gross:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section aria-labelledby="karte-titel" className="min-w-0">
+          <h2 id="karte-titel" className="sr-only">
+            Karte
+          </h2>
+          <fieldset className="m-0 mt-2 mb-3 flex flex-wrap gap-x-5 gap-y-1 border-0 p-0">
+            <legend className="mb-1 text-sm font-medium">Karte einfärben nach</legend>
+            {(
+              [
+                ['dichte', 'Einwohnerdichte'],
+                ['mietpreisbremse', 'Mietpreisbremse'],
+              ] as const
+            ).map(([wert, text]) => (
+              <label key={wert} className="flex min-h-11 items-center gap-2">
+                <input
+                  type="radio"
+                  name="karten-kennzahl"
+                  value={wert}
+                  checked={kennzahl === wert}
+                  onChange={() => setKennzahl(wert)}
+                  className="size-5"
+                />
+                {text}
+              </label>
+            ))}
+          </fieldset>
+          <KreisKarte
+            kreise={kreise}
+            laender={laender}
+            darstellung={darstellung}
+            ausgewaehlt={kartenAuswahl}
+            onWaehle={(ars) => waehle(ars, false)}
+            beschreibung={beschreibung}
+          />
+          <Legende kennzahl={kennzahl} />
+          <div className="mt-3 rounded-lg border border-border-decor bg-surface p-3 text-sm">
+            <p className="mt-0 mb-1 font-semibold">Quelle der Karte und der Einwohnerzahlen</p>
+            <BkgVermerk />
+            <p className="mt-1 mb-0">{DESTATIS_VERMERK}</p>
+          </div>
+        </section>
+        <RegionProfil
+          index={index}
+          gebiet={gebiet}
+          stichtag={stichtag}
+          onWaehle={(ars) => waehle(ars)}
+          titelRef={titelRef}
+        />
+      </div>
+      <div className="mt-10">
+        <GebieteTabelle
+          index={index}
+          zeilen={zeilen}
+          ausgewaehlt={gebiet?.ars}
+          onWaehle={(ars) => waehle(ars)}
+        />
+      </div>
+    </>
+  );
+}
+
+function Feld({ fuellung, schraffur }: { fuellung: KartenFuellung; schraffur?: boolean }) {
+  return (
+    <svg aria-hidden width="20" height="14" viewBox="0 0 20 14" className="shrink-0">
+      <rect
+        x="0.5"
+        y="0.5"
+        width="19"
+        height="13"
+        rx="2"
+        className={`${KARTEN_FUELLUNG[fuellung]} stroke-border-control`}
+      />
+      {schraffur ? (
+        <rect x="0.5" y="0.5" width="19" height="13" rx="2" fill={`url(#${SCHRAFFUR_ID})`} />
+      ) : null}
+    </svg>
+  );
+}
+
+function Legende({ kennzahl }: { kennzahl: KartenKennzahl }) {
+  const eintraege =
+    kennzahl === 'dichte'
+      ? DICHTEKLASSEN_TEXT.map((text, i) => ({
+          text,
+          fuellung: DICHTE_FUELLUNG[i] ?? 'd1',
+          schraffur: false,
+        }))
+      : MPB_REIHENFOLGE.map((s) => ({
+          text:
+            s === 'nicht-erfasst'
+              ? 'nicht erfasst (Landesverordnungen fehlen noch)'
+              : s === 'keine'
+                ? 'keine Gemeinde'
+                : MPB_STATUS_TEXT[s],
+          fuellung: MPB_FUELLUNG[s],
+          schraffur: s === 'teilweise',
+        }));
+  return (
+    <div className="mt-3">
+      <p className="mt-0 mb-1 text-sm font-medium">
+        {kennzahl === 'dichte' ? 'Einwohnerdichte je Kreis' : 'Mietpreisbremse je Kreis'}
+      </p>
+      <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm mittel:grid-cols-2">
+        {eintraege.map((e) => (
+          <li key={e.text} className="flex items-center gap-2">
+            <Feld fuellung={e.fuellung} schraffur={e.schraffur} />
+            {e.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

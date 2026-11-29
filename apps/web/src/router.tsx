@@ -1,4 +1,11 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
+import {
+  createHashHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+} from '@tanstack/react-router';
+import { arsAusSuche } from './regionen/ars.ts';
 import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
 import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
@@ -31,6 +38,21 @@ const kalkulator = createRoute({
 const daten = createRoute({ getParentRoute: () => wurzel, path: '/daten', component: Daten });
 const quellen = createRoute({ getParentRoute: () => wurzel, path: '/quellen', component: Quellen });
 
+/** Suchparameter der Regionen-Seite: optional die ARS des gewählten Gebiets (2 bis 12 Ziffern). */
+export interface RegionenSuche {
+  ars?: string;
+}
+// Lazy, damit Karte (d3-geo) und Gebietsdaten nicht im Hauptbündel landen.
+const regionen = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/regionen',
+  validateSearch: (s: Record<string, unknown>): RegionenSuche => {
+    const ars = arsAusSuche(s.ars);
+    return ars ? { ars } : {};
+  },
+  component: lazyRouteComponent(() => import('./seiten/Regionen.tsx'), 'Regionen'),
+});
+
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Bis Z5 nur Platzhalter mit Leerzustand (K-18).
 const bereichsRouten = BEREICHE.map((b) =>
   createRoute({
@@ -45,6 +67,7 @@ const routeTree = wurzel.addChildren([
   einstellungen,
   quellen,
   daten,
+  regionen,
   darlehen,
   kalkulator,
   ...bereichsRouten,

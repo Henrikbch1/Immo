@@ -27,6 +27,15 @@
   --color-design-tint: var(--status-design-tint);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
+  --color-karte-d1: var(--karte-d1);
+  --color-karte-d2: var(--karte-d2);
+  --color-karte-d3: var(--karte-d3);
+  --color-karte-d4: var(--karte-d4);
+  --color-karte-d5: var(--karte-d5);
+  --color-karte-keine: var(--karte-keine);
+  --color-karte-teil: var(--karte-teil);
+  --color-karte-ganz: var(--karte-ganz);
+  --color-karte-offen: var(--karte-offen);
 
   --font-sans: "Inter Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -68,6 +77,16 @@
   /* Datenfarben (validiert mit dataviz/validate_palette.js gegen bg.page) */
   --series-1: #1f4fd8;
   --series-2: #c2570c;
+  /* Kartenskala (validate_palette.js --ordinal): Dichte hell nach dunkel, Mietpreisbremse kategorial */
+  --karte-d1: #84b9f3;
+  --karte-d2: #338ced;
+  --karte-d3: #2370cd;
+  --karte-d4: #1757ac;
+  --karte-d5: #0e3d7e;
+  --karte-keine: #c9ced6;
+  --karte-teil: #f4b183;
+  --karte-ganz: #c2570c;
+  --karte-offen: #f4f6f8;
   --elevation-1: 0 1px 2px rgb(0 0 0 / 0.08);
   --focus-width: 2px;
 }
@@ -96,6 +115,16 @@
   --status-design-tint: #2a1e40;
   --series-1: #338ced;
   --series-2: #e76624;
+  /* Dunkel: geringe Dichte tritt zurück, hohe Dichte hebt sich hell ab */
+  --karte-d1: #1757ac;
+  --karte-d2: #257de0;
+  --karte-d3: #519ced;
+  --karte-d4: #9dc8f7;
+  --karte-d5: #cce3fd;
+  --karte-keine: #4a525e;
+  --karte-teil: #8a4512;
+  --karte-ganz: #f0883e;
+  --karte-offen: #202630;
   --elevation-1: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
@@ -124,6 +153,15 @@
   --status-design-tint: #ffffff;
   --series-1: #0a2f9e;
   --series-2: #8a3a00;
+  --karte-d1: #84b9f3;
+  --karte-d2: #338ced;
+  --karte-d3: #2370cd;
+  --karte-d4: #1757ac;
+  --karte-d5: #0e3d7e;
+  --karte-keine: #b4bac4;
+  --karte-teil: #f4b183;
+  --karte-ganz: #8a3a00;
+  --karte-offen: #ffffff;
   --elevation-1: none;
   --focus-width: 3px;
 }
