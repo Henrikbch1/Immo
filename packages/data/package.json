@@ -1,0 +1,23 @@
+{
+  "name": "@immo/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./lader": "./src/lader.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "daten:build": "node build.ts"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@immo/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
