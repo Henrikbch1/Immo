@@ -1,4 +1,10 @@
-import { type Marktwert, marktwerte, referenzregionFuer, regionaleQuellen } from '@immo/data';
+import {
+  type Parameter as DatenParameter,
+  type Marktwert,
+  marktwerte,
+  referenzregionFuer,
+  regionaleQuellen,
+} from '@immo/data';
 import {
   DESTATIS_VERMERK,
   dichteJeQkm,
@@ -11,7 +17,7 @@ import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { type Ref, useMemo, useState } from 'react';
 import { formatDatum } from '../daten/aufbereitung.ts';
 import { formatDichte, formatFlaecheQkm } from '../regionen/dichte.ts';
-import { grunderwerbsteuer, hebesatzSpanne, statusAusDaten } from '../regionen/land.ts';
+import { grunderwerbsteuer, hebesatzSpanne, realsteuerDesLandes, statusAusDaten } from '../regionen/land.ts';
 import { mietrechtAnzeige } from '../regionen/mietrecht.ts';
 import { EBENE_TEXT } from '../regionen/tabelle.ts';
 import { type Herkunft, HerkunftKarte } from './HerkunftKarte.tsx';
@@ -54,6 +60,44 @@ function marktHerkunft(m: Marktwert, titel: string, wert: string): Herkunft {
   };
 }
 
+/** Kennzahl mit Landesdurchschnitt eines Hebesatzes (Basispunkte), Herkunft in der Erklär-Karte. */
+function LandesDurchschnitt({
+  titel,
+  aussage,
+  parameter,
+  onErklaeren,
+}: {
+  titel: string;
+  aussage: string;
+  parameter: DatenParameter;
+  onErklaeren: (h: Herkunft) => void;
+}) {
+  const wert = formatProzentAusBp(parameter.wert, 0);
+  const status = statusAusDaten(parameter.status);
+  const quelle = quelleTitel(parameter.quellen[0] ?? '');
+  return (
+    <Kennzahl
+      titel={titel}
+      wert={wert}
+      status={status}
+      quelle={quelle}
+      onErklaeren={() =>
+        onErklaeren({
+          titel,
+          wert,
+          aussage,
+          status,
+          quelle,
+          stand: parameter.stand ? formatDatum(parameter.stand) : 'unbekannt',
+          ...(parameter.herleitung
+            ? { hinweis: `${parameter.herleitung}${parameter.luecke ? ` Lücke ${parameter.luecke}.` : ''}` }
+            : {}),
+        })
+      }
+    />
+  );
+}
+
 /** Regionen-Profil S-38 (einfache Form, Z4): Brotkrumen, Kennzahlen mit Herkunft, Mietrecht. */
 export function RegionProfil({
   index,
@@ -90,6 +134,7 @@ export function RegionProfil({
   const miete = markt.find((m) => m.kennzahl === 'angebotsmiete');
   const grest = gebiet ? grunderwerbsteuer(gebiet.ars) : undefined;
   const hebesatz = gebiet ? hebesatzSpanne(gebiet.ars) : undefined;
+  const realsteuer = gebiet ? realsteuerDesLandes(gebiet.ars) : undefined;
   const landName = gebiet?.ebene === 'land' ? gebiet.name : vorfahren[0]?.name;
   const stand = formatDatum(index.stand);
 
@@ -151,7 +196,7 @@ export function RegionProfil({
       ) : null}
 
       <h3 className="mt-4 mb-2 text-lg font-semibold">Kennzahlen</h3>
-      <dl className="m-0 grid grid-cols-1 gap-3 mittel:grid-cols-2">
+      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
         <Kennzahl
           titel="Einwohner"
           wert={einwohnerText}
@@ -243,11 +288,24 @@ export function RegionProfil({
               })
             }
           />
-        ) : gebiet ? (
-          <OhneWert
-            titel="Hebesatz Grundsteuer B"
-            text={`Hebesätze sind nur für Niedersachsen, Nordrhein-Westfalen und Bremen als Spanne erfasst.`}
-          />
+        ) : null}
+        {realsteuer ? (
+          <>
+            <LandesDurchschnitt
+              titel="Gewerbesteuer, Landesdurchschnitt"
+              aussage="Durchschnittlicher Hebesatz der Gewerbesteuer im Land. Der Satz der einzelnen Gemeinde fehlt noch."
+              parameter={realsteuer.gewerbesteuer}
+              onErklaeren={setHerkunft}
+            />
+            <LandesDurchschnitt
+              titel="Grundsteuer B, Landesdurchschnitt 2021"
+              aussage="Durchschnittlicher Hebesatz der Grundsteuer B im Land, Stand 2021. Seit der Grundsteuerreform kann der Satz der Gemeinde abweichen."
+              parameter={realsteuer.grundsteuerB}
+              onErklaeren={setHerkunft}
+            />
+          </>
+        ) : gebiet && !hebesatz?.spanne ? (
+          <OhneWert titel="Hebesätze" text="Für dieses Land liegen noch keine Hebesätze vor." />
         ) : null}
         {kaufpreis ? (
           <Kennzahl
@@ -349,8 +407,7 @@ export function RegionProfil({
         </>
       ) : (
         <p className="mt-6 text-sm text-muted">
-          Landesregeln zum Mietrecht sind für Niedersachsen, Nordrhein-Westfalen und Bremen erfasst. Für die
-          anderen Länder zeigt das Profil nur die Bundesregeln.
+          Wähle ein Gebiet, um die Mietrechtsregeln des Landes mit Quelle und Stand zu sehen.
         </p>
       )}
 

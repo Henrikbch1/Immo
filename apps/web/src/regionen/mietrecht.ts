@@ -1,6 +1,7 @@
 /**
  * Mietrecht eines Gebiets für Karte, Tabelle und Profil (Z4). Reine Aufbereitung, ohne React.
- * Für Länder ohne erfasste Landesverordnungen nie „nein“ zeigen, sondern „nicht erfasst“.
+ * Je Thema und Land steht die Abdeckung fest: erfasst (Landesregel geprüft), keine Landesverordnung (Bundesregel
+ * gilt) oder Landesverordnung noch nicht geprüft (Bundeswert, als geschätzt gekennzeichnet).
  */
 import {
   type Bundesregel,
@@ -14,7 +15,6 @@ import {
 import type { Gebiet, GebieteIndex } from '@immo/geo';
 import { formatProzentAusBp, formatZahl } from '@immo/ui';
 import { formatDatum } from '../daten/aufbereitung.ts';
-import { landErfasst } from './land.ts';
 
 const NBSP = ' ';
 
@@ -27,6 +27,11 @@ export const THEMA_TITEL: Readonly<Record<MietrechtThema, string>> = {
 };
 
 export const NICHT_ERFASST = 'nicht erfasst';
+export const KEINE_VERORDNUNG = 'keine Landesverordnung';
+export const UNGEPRUEFT_HINWEIS = 'Landesverordnung noch nicht geprüft.';
+
+/** Abdeckung einer Regel je Land (Vertrag mit @immo/data). */
+export type Abdeckung = 'erfasst' | 'keine-verordnung' | 'ungeprueft';
 
 /** Ob eine Regel als unsicher gilt (Sicherheit C oder geschätzt). */
 export function regelUnsicher(regel: RegionalRegel | Bundesregel): boolean {
@@ -69,47 +74,73 @@ export interface MietrechtZeile {
   /** Hinweis aus der Regel (bei unsicheren Einträgen und Zweckentfremdung), Beispiele bei Gebieten. */
   hinweis?: string;
   geschaetzt: boolean;
+  abdeckung: Abdeckung;
 }
 
 export interface MietrechtAnzeige {
-  erfasst: boolean;
-  /** Satz über fehlende Landesverordnungen, nur wenn nicht erfasst. */
+  /** Mindestens eine Regel beruht auf dem Bundeswert, weil die Landesverordnung noch nicht geprüft ist. */
+  ungeprueft: boolean;
+  /** Satz über noch nicht geprüfte Landesverordnungen, nur wenn ungeprueft. */
   hinweis?: string;
   zeilen: MietrechtZeile[];
 }
 
-export function nichtErfasstSatz(landName: string): string {
-  return `Landesverordnungen für ${landName} sind noch nicht erfasst. Angezeigt werden nur die Bundesregeln.`;
+export function ungeprueftSatz(landName: string): string {
+  return `Die Landesverordnungen für ${landName} sind noch nicht für alle Regeln geprüft. Dort steht der Bundeswert, geschätzt.`;
 }
 
-function zeileGemeinde(thema: MietrechtThema, lage: MietrechtThemaLage, erfasst: boolean): MietrechtZeile {
-  const { regel } = lage;
-  const unsicher = regelUnsicher(regel);
+/** Zeile für eine Regel ohne Landesregel: Bundeswert, bei ungeprüftem Land geschätzt mit Hinweis. */
+function zeileOhneLandesregel(
+  thema: MietrechtThema,
+  abdeckung: Exclude<Abdeckung, 'erfasst'>,
+  bund: MietrechtThemaLage,
+): MietrechtZeile {
   const zahl = ZAHLENTHEMEN.includes(thema);
-  let wert = wertText(thema, lage);
-  if (!erfasst) wert = zahl ? `${wert} nach Bundesrecht` : NICHT_ERFASST;
-  const zeigeHinweis =
-    erfasst && regel.hinweis !== undefined && (unsicher || thema === 'zweckentfremdung' || !lage.gilt);
+  const wert = wertText(thema, { gilt: false, wert: bund.wert });
+  const ungeprueft = abdeckung === 'ungeprueft';
+  const bundGrundlage = zahl ? bund.regel.rechtsgrundlage : '';
   return {
     thema,
     regel: THEMA_TITEL[thema],
-    wert,
-    gueltig: !erfasst && !zahl ? '' : gueltigText(lage),
+    wert: zahl ? `${wert} nach Bundesrecht` : wert,
+    gueltig: zahl ? gueltigText(bund) : '',
+    grundlage: ungeprueft ? bundGrundlage : [KEINE_VERORDNUNG, bundGrundlage].filter(Boolean).join('; '),
+    ...(ungeprueft ? { hinweis: UNGEPRUEFT_HINWEIS } : {}),
+    geschaetzt: ungeprueft,
+    abdeckung,
+  };
+}
+
+function anzeigeAusZeilen(zeilen: MietrechtZeile[], landName: string): MietrechtAnzeige {
+  const ungeprueft = zeilen.some((z) => z.abdeckung === 'ungeprueft');
+  return { ungeprueft, ...(ungeprueft ? { hinweis: ungeprueftSatz(landName) } : {}), zeilen };
+}
+
+function zeileGemeinde(thema: MietrechtThema, lage: MietrechtThemaLage): MietrechtZeile {
+  const { regel } = lage;
+  if (lage.abdeckung !== 'erfasst') return zeileOhneLandesregel(thema, lage.abdeckung, lage);
+  const unsicher = regelUnsicher(regel);
+  const zeigeHinweis =
+    regel.hinweis !== undefined && (unsicher || thema === 'zweckentfremdung' || !lage.gilt);
+  return {
+    thema,
+    regel: THEMA_TITEL[thema],
+    wert: wertText(thema, lage),
+    gueltig: gueltigText(lage),
     grundlage: regel.rechtsgrundlage,
     ...(zeigeHinweis && regel.hinweis ? { hinweis: regel.hinweis } : {}),
     geschaetzt: unsicher,
+    abdeckung: 'erfasst',
   };
 }
 
 /** Anzeige für eine einzelne Gemeinde (12-stellige ARS). */
 export function mietrechtGemeinde(gemeindeArs: string, landName: string, stichtag: string): MietrechtAnzeige {
-  const erfasst = landErfasst(gemeindeArs);
   const lage = mietrechtFuerGemeinde(gemeindeArs, stichtag);
-  return {
-    erfasst,
-    ...(erfasst ? {} : { hinweis: nichtErfasstSatz(landName) }),
-    zeilen: MIETRECHT_THEMEN.map((t) => zeileGemeinde(t, lage[t], erfasst)),
-  };
+  return anzeigeAusZeilen(
+    MIETRECHT_THEMEN.map((t) => zeileGemeinde(t, lage[t])),
+    landName,
+  );
 }
 
 const MAX_BEISPIELE = 3;
@@ -136,7 +167,6 @@ export function mietrechtGebiet(
 ): MietrechtAnzeige {
   const erste = gemeinden[0];
   if (gemeinden.length === 1 && erste) return mietrechtGemeinde(erste.ars, landName, stichtag);
-  const erfasst = erste !== undefined && landErfasst(erste.ars);
   const lagen = gemeinden.map((g) => ({ g, lage: mietrechtFuerGemeinde(g.ars, stichtag) }));
   const gesamt = gemeinden.length;
   const zeilen = MIETRECHT_THEMEN.map((thema): MietrechtZeile => {
@@ -148,16 +178,8 @@ export function mietrechtGebiet(
     const unsicher = regeln.some(regelUnsicher);
     const bundWert = bund ? wertText(thema, { gilt: false, wert: bund.wert }) : '';
 
-    if (!erfasst) {
-      return {
-        thema,
-        regel: THEMA_TITEL[thema],
-        wert: zahl ? `${bundWert} nach Bundesrecht` : NICHT_ERFASST,
-        gueltig: zahl && bund ? gueltigText(bund) : '',
-        grundlage: bund?.regel.rechtsgrundlage ?? '',
-        geschaetzt: false,
-      };
-    }
+    const abdeckung = alle[0]?.lage.abdeckung ?? 'erfasst';
+    if (abdeckung !== 'erfasst' && bund) return zeileOhneLandesregel(thema, abdeckung, bund);
 
     const anteil = anteilText(treffer.length, gesamt);
     const werteLand = eindeutig(treffer.map((l) => wertText(thema, l.lage)));
@@ -193,9 +215,10 @@ export function mietrechtGebiet(
           : (bund?.regel.rechtsgrundlage ?? ''),
       ...(hinweis ? { hinweis } : {}),
       geschaetzt: unsicher,
+      abdeckung: 'erfasst',
     };
   });
-  return { erfasst, ...(erfasst ? {} : { hinweis: nichtErfasstSatz(landName) }), zeilen };
+  return anzeigeAusZeilen(zeilen, landName);
 }
 
 /** Mietrecht für ein beliebiges Gebiet des Index. */
@@ -206,14 +229,16 @@ export function mietrechtAnzeige(index: GebieteIndex, gebiet: Gebiet, stichtag: 
   return mietrechtGebiet(index.gemeindenIn(gebiet.ars), landName, stichtag);
 }
 
-/** Mietpreisbremse je Gemeinde: true/false für erfasste Länder, undefined für nicht erfasste. */
+/** Mietpreisbremse je Gemeinde: true/false, nicht enthalten bei noch nicht geprüfter Landesverordnung. */
 export type MpbGemeinde = ReadonlyMap<string, boolean>;
 
 export function mietpreisbremseJeGemeinde(liste: readonly Gebiet[], stichtag: string): MpbGemeinde {
   const m = new Map<string, boolean>();
   for (const g of liste) {
-    if (g.ebene !== 'gemeinde' || !landErfasst(g.ars)) continue;
-    m.set(g.ars, mietrechtFuerGemeinde(g.ars, stichtag).mietpreisbremse.gilt);
+    if (g.ebene !== 'gemeinde') continue;
+    const lage = mietrechtFuerGemeinde(g.ars, stichtag).mietpreisbremse;
+    if (lage.abdeckung === 'ungeprueft') continue;
+    m.set(g.ars, lage.gilt);
   }
   return m;
 }
@@ -255,19 +280,18 @@ export const MPB_STATUS_TEXT: Readonly<Record<MpbKreisStatus, string>> = {
 
 /** Status der Mietpreisbremse für einen Kreis (fünfstellige ARS). */
 export function mpbKreisStatus(kreisArs: string, anteile: ReadonlyMap<string, MpbAnteil>): MpbKreisStatus {
-  if (!landErfasst(kreisArs)) return 'nicht-erfasst';
   const a = anteile.get(kreisArs);
-  if (!a || a.betroffen === 0) return 'keine';
+  if (!a) return 'nicht-erfasst';
+  if (a.betroffen === 0) return 'keine';
   return a.betroffen === a.gesamt ? 'ganz' : 'teilweise';
 }
 
-/** Tabellenspalte Mietpreisbremse: Gemeinde ja/nein, sonst „x von y“, außerhalb erfasster Länder „nicht erfasst“. */
+/** Tabellenspalte Mietpreisbremse: Gemeinde ja/nein, sonst „x von y“, ohne geprüfte Landesverordnung „nicht erfasst“. */
 export function mpbTabellenText(
   gebiet: Gebiet,
   mpb: MpbGemeinde,
   anteile: ReadonlyMap<string, MpbAnteil>,
 ): string {
-  if (!landErfasst(gebiet.ars)) return NICHT_ERFASST;
   if (gebiet.ebene === 'gemeinde') {
     const gilt = mpb.get(gebiet.ars);
     return gilt === undefined ? NICHT_ERFASST : gilt ? 'ja' : 'nein';

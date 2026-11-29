@@ -165,8 +165,12 @@ export function Quellen() {
         <li>Die Karte ist vereinfacht und zeigt nur Länder und Kreise.</li>
         <li>Gemeinden und Gemeindeverbände gibt es nur als Liste, nicht auf der Karte.</li>
         <li>
-          Landesregeln zum Mietrecht sind nur für Niedersachsen, Nordrhein-Westfalen und Bremen erfasst. Für
-          alle anderen Länder zeigt das Spiel nur die Bundesregeln.
+          Landesregeln zum Mietrecht sind für alle 16 Länder erfasst, überwiegend aus Sekundärquellen. Wo eine
+          Landesverordnung noch nicht geprüft ist, steht der Bundeswert, als geschätzt gekennzeichnet.
+        </li>
+        <li>
+          Hebesätze sind als Landesdurchschnitt erfasst (Grundsteuer B Stand 2021, geschätzt). Der Satz der
+          einzelnen Gemeinde fehlt noch.
         </li>
       </ul>
 

@@ -3,7 +3,7 @@ import { mietrechtFuerGebiet } from '@immo/data';
 import { BKG_VERMERK, type Gebiet, parseGebiete } from '@immo/geo';
 import { describe, expect, it } from 'vitest';
 import { DICHTEKLASSEN_TEXT, dichteklasse, formatDichte, formatFlaecheQkm } from './dichte.ts';
-import { grunderwerbsteuer, hebesatzSpanne, heuteIso, statusAusDaten } from './land.ts';
+import { grunderwerbsteuer, hebesatzSpanne, heuteIso, realsteuerDesLandes, statusAusDaten } from './land.ts';
 import {
   type MietrechtAnzeige,
   mietpreisbremseJeGebiet,
@@ -63,7 +63,7 @@ describe('Mietrecht-Anzeige zum Stichtag 2026-11-29', () => {
 
   it('Stadt Bremen: Mietpreisbremse ja, Kappung 15 %', () => {
     const a = anzeige('040110000000');
-    expect(a.erfasst).toBe(true);
+    expect(a.ungeprueft).toBe(false);
     expect(wert(a, 'mietpreisbremse')).toBe('ja');
     expect(wert(a, 'kappungsgrenze')).toBe('15 %');
   });
@@ -89,16 +89,32 @@ describe('Mietrecht-Anzeige zum Stichtag 2026-11-29', () => {
     expect(z?.wert).toBe('ja');
     expect(z?.grundlage).not.toBe('');
   });
-  it('München: nicht erfasst, nie „nein“', () => {
+  it('München: Landesverordnung erfasst, Mietpreisbremse ja, 15 %', () => {
     const a = anzeige('091620000000');
-    expect(a.erfasst).toBe(false);
-    expect(a.hinweis).toBe(
-      'Landesverordnungen für Bayern sind noch nicht erfasst. Angezeigt werden nur die Bundesregeln.',
-    );
-    expect(wert(a, 'mietpreisbremse')).toBe('nicht erfasst');
-    expect(wert(a, 'zweckentfremdung')).toBe('nicht erfasst');
-    expect(wert(a, 'kappungsgrenze')).toBe('20 % nach Bundesrecht');
-    for (const z of a.zeilen) expect(z.wert).not.toMatch(/^nein/);
+    expect(a.zeilen.find((r) => r.thema === 'mietpreisbremse')?.abdeckung).toBe('erfasst');
+    expect(wert(a, 'mietpreisbremse')).toBe('ja');
+    expect(wert(a, 'kappungsgrenze')).toBe('15\u00a0%');
+    for (const z of a.zeilen) expect(z.wert).not.toBe('nicht erfasst');
+  });
+  it('Saarbrücken: nein, nie „nicht erfasst“', () => {
+    const a = anzeige('100410100100');
+    expect(wert(a, 'mietpreisbremse')).toBe('nein');
+    for (const z of a.zeilen) expect(z.wert).not.toBe('nicht erfasst');
+  });
+  it('Magdeburg: nein', () => {
+    const a = anzeige('150030000000');
+    expect(wert(a, 'mietpreisbremse')).toBe('nein');
+    for (const z of a.zeilen) expect(z.wert).not.toBe('nicht erfasst');
+  });
+  it('Potsdam: ungeprüfte Sperrfrist zeigt Bundeswert, geschätzt, mit Hinweis', () => {
+    const a = anzeige('120540000000');
+    const z = a.zeilen.find((r) => r.thema === 'kuendigungssperrfrist');
+    expect(z?.abdeckung).toBe('ungeprueft');
+    expect(z?.wert).toBe('3\u00a0Jahre nach Bundesrecht');
+    expect(z?.geschaetzt).toBe(true);
+    expect(z?.hinweis).toBe('Landesverordnung noch nicht geprüft.');
+    expect(a.ungeprueft).toBe(true);
+    expect(a.hinweis).toContain('geschätzt');
   });
   it('kreisfreie Stadt als Kreis zeigt die Gemeinde', () => {
     expect(wert(anzeige('04011'), 'mietpreisbremse')).toBe('ja');
@@ -132,12 +148,14 @@ describe('Mietpreisbremse je Kreis und Tabelle', () => {
     expect(mpbKreisStatus('04011', anteile)).toBe('ganz');
     expect(mpbKreisStatus('04012', anteile)).toBe('keine');
     expect(mpbKreisStatus('03361', anteile)).toBe('teilweise');
-    expect(mpbKreisStatus('09162', anteile)).toBe('nicht-erfasst');
+    expect(mpbKreisStatus('09162', anteile)).toBe('ganz');
+    expect(mpbKreisStatus('10041', anteile)).toBe('keine');
   });
   it('Tabellentexte', () => {
     expect(mpbTabellenText(gebiet('040110000000'), mpb, anteile)).toBe('ja');
     expect(mpbTabellenText(gebiet('040120000000'), mpb, anteile)).toBe('nein');
-    expect(mpbTabellenText(gebiet('091620000000'), mpb, anteile)).toBe('nicht erfasst');
+    expect(mpbTabellenText(gebiet('091620000000'), mpb, anteile)).toBe('ja');
+    expect(mpbTabellenText(gebiet('100410100100'), mpb, anteile)).toBe('nein');
     expect(mpbTabellenText(gebiet('04'), mpb, anteile)).toBe('1 von 2');
   });
 });
@@ -200,6 +218,8 @@ describe('Landeswerte und Vermerk', () => {
     expect(grunderwerbsteuer('09')?.id).toBe('knk.grest.BY');
     expect(hebesatzSpanne('03361')?.spanne).toBeDefined();
     expect(hebesatzSpanne('09162')).toBeUndefined();
+    expect(realsteuerDesLandes('09162')?.gewerbesteuer.wert).toBeGreaterThan(0);
+    expect(realsteuerDesLandes('09162')?.grundsteuerB.status).toBe('GESCHAETZT');
     expect(statusAusDaten('GESCHAETZT')).toBe('GESCHÄTZT');
   });
   it('heutiges Datum als ISO', () => {

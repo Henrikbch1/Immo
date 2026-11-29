@@ -44,3 +44,10 @@ Live-URL `https://henrikbch1.github.io/Immo/#/regionen` (Menü „Regionen“).
 6. Karte auf „Mietpreisbremse“: Niedersachsen, NRW und Bremen eingefärbt, übrige Länder „nicht erfasst“. Klick auf einen Kreis öffnet sein Profil.
 7. Kennzahl antippen öffnet die Erklär-Karte mit Quelle und Stand.
 8. Fußzeile zeigt Sprint Z4 und den Commit.
+
+## Nachtrag 29.11.2026 (Nutzerwunsch nach der ersten Abnahme)
+- Karte größer (Layout 3 : 2 zugunsten der Karte) und Vollbild-Dialog „Karte groß anzeigen“ mit Zoom und Verschieben.
+- Mietrecht jetzt für alle 16 Länder (Mietpreisbremse, Kappungsgrenze, Sperrfrist; § 250 BauGB für Berlin und Hamburg), überwiegend aus Haufe-Übersichten (Sicherheit B). Abdeckung je Land und Thema; ungeprüfte Themen zeigen den Bundeswert mit „geschätzt“. Saarland und Sachsen-Anhalt ohne Mietpreisbremse.
+- Landesdurchschnitte Gewerbesteuer 2025 und Grundsteuer B 2021 (Destatis) im Profil, beide „geschätzt“, weil noch nicht im Vault.
+- Offen: Sperrfrist in BB, MV, SN, ST, TH, RP, SL, SH ungeprüft (LR-70); RLP-Kreise nur als Ganzes (LR-71); BW-Neufassung 2027 (LR-72); Primärtexte aller Länder (LR-73). Mehrere Landesportale und mieterbund.de sind in der Cloud-Umgebung gesperrt.
+- Abnahme zusätzlich: München zeigt Mietpreisbremse ja, 15 %, Sperrfrist 10 Jahre; Saarbrücken nein; Karte groß öffnen, zoomen, Kreis antippen, „Profil öffnen“.

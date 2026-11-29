@@ -1,5 +1,10 @@
-/** Landesbezogene Werte für das Regionen-Profil (Z4): Kürzel, Grunderwerbsteuer, Hebesatz-Spanne. */
-import { type Parameter as DatenParameter, hebesatzBandbreite, type StatusFlag } from '@immo/data';
+/** Landesbezogene Werte für das Regionen-Profil (Z4): Kürzel, Grunderwerbsteuer, Hebesatz-Spanne, Landesdurchschnitte. */
+import {
+  type Parameter as DatenParameter,
+  hebesatzBandbreite,
+  realsteuerLand,
+  type StatusFlag,
+} from '@immo/data';
 import { type Bundesland, GREST_PARAMETER, type Parameter, type ParameterStatus } from '@immo/sim-core';
 
 /** Land-ARS (zwei Stellen) → Kürzel der Parameter-Registry. */
@@ -22,19 +27,6 @@ export const LAND_KUERZEL: Readonly<Record<string, Bundesland>> = {
   '16': 'TH',
 };
 
-/** Länder, für die Landesverordnungen zum Mietrecht und Hebesatz-Spannen erfasst sind. */
-export const ERFASSTE_LAENDER = ['03', '04', '05'] as const;
-type ErfasstesLand = (typeof ERFASSTE_LAENDER)[number];
-
-export function istErfasstesLand(landArs: string): landArs is ErfasstesLand {
-  return (ERFASSTE_LAENDER as readonly string[]).includes(landArs);
-}
-
-/** Landesregeln für die ARS eines Gebiets erfasst (Niedersachsen, Bremen, Nordrhein-Westfalen)? */
-export function landErfasst(ars: string): boolean {
-  return istErfasstesLand(ars.slice(0, 2));
-}
-
 /** Status aus @immo/data (ASCII) in die Schreibweise von sim-core und Oberfläche. */
 export function statusAusDaten(s: StatusFlag): ParameterStatus {
   return s === 'GESCHAETZT' ? 'GESCHÄTZT' : s;
@@ -46,10 +38,14 @@ export function grunderwerbsteuer(ars: string): Parameter | undefined {
   return kuerzel ? GREST_PARAMETER[`knk.grest.${kuerzel}`] : undefined;
 }
 
-/** Bandbreite Hebesatz Grundsteuer B, nur für erfasste Länder. */
+/** Bandbreite Hebesatz Grundsteuer B großer Städte, nur für Niedersachsen, Bremen und Nordrhein-Westfalen. */
 export function hebesatzSpanne(ars: string): DatenParameter | undefined {
-  const land = ars.slice(0, 2);
-  return istErfasstesLand(land) ? hebesatzBandbreite(land) : undefined;
+  return hebesatzBandbreite(ars.slice(0, 2));
+}
+
+/** Landesdurchschnitte der Realsteuern (Grundsteuer B 2021, Gewerbesteuer) für das Land der ARS. */
+export function realsteuerDesLandes(ars: string): ReturnType<typeof realsteuerLand> {
+  return realsteuerLand(ars.slice(0, 2));
 }
 
 /** Heutiges Datum im Browser als ISO-Datum JJJJ-MM-TT (Stichtag der Regeln). */

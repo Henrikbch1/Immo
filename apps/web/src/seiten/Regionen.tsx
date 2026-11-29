@@ -1,15 +1,18 @@
 import { DESTATIS_VERMERK, dichteJeQkm } from '@immo/geo';
+import { formatZahl } from '@immo/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { MapPinned } from 'lucide-react';
+import { MapPinned, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BkgVermerk } from '../komponenten/BkgVermerk.tsx';
 import { GebieteTabelle } from '../komponenten/GebieteTabelle.tsx';
+import { KartenDialog } from '../komponenten/KartenDialog.tsx';
 import {
   KARTEN_FUELLUNG,
   type KartenFuellung,
   type KreisDarstellung,
   KreisKarte,
   SCHRAFFUR_ID,
+  useKartenAnsicht,
 } from '../komponenten/KreisKarte.tsx';
 import { RegionProfil } from '../komponenten/RegionProfil.tsx';
 import { DICHTEKLASSEN_TEXT, dichteklasse, formatDichte } from '../regionen/dichte.ts';
@@ -17,6 +20,7 @@ import { ladeRegionen, type RegionenDaten, type RegionenLadeErgebnis } from '../
 import { heuteIso } from '../regionen/land.ts';
 import {
   MPB_STATUS_TEXT,
+  type MpbAnteil,
   type MpbKreisStatus,
   mietpreisbremseJeGebiet,
   mietpreisbremseJeGemeinde,
@@ -34,6 +38,7 @@ const MPB_FUELLUNG: Readonly<Record<MpbKreisStatus, KartenFuellung>> = {
   'nicht-erfasst': 'offen',
 };
 const MPB_REIHENFOLGE: readonly MpbKreisStatus[] = ['ganz', 'teilweise', 'keine', 'nicht-erfasst'];
+const NBSP = ' ';
 
 /** Regionen-Explorer (Z4): Kreiskarte, Regionen-Profil S-38 und Gebietstabelle. */
 export function Regionen() {
@@ -80,6 +85,9 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
   const titelRef = useRef<HTMLHeadingElement>(null);
   const fokusNachWahl = useRef(false);
   const [kennzahl, setKennzahl] = useState<KartenKennzahl>('dichte');
+  const [gross, setGross] = useState(false);
+  const [dialogWahl, setDialogWahl] = useState<string | undefined>();
+  const kartenAnsicht = useKartenAnsicht();
   const stichtag = useMemo(() => heuteIso(), []);
 
   const gebiet = search.ars ? index.nachArs.get(search.ars) : undefined;
@@ -113,6 +121,13 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
     return (ars: string): KreisDarstellung => cache.get(ars) ?? { fuellung: 'offen', text: '' };
   }, [kreise, index, kennzahl, anteile]);
 
+  /** Welche Mietpreisbremse-Klassen auf der Karte vorkommen (für die Legende). */
+  const mpbVorhanden = useMemo(() => {
+    const m = new Set<MpbKreisStatus>();
+    for (const f of kreise.features) m.add(mpbKreisStatus(f.properties.ars, anteile));
+    return MPB_REIHENFOLGE.filter((st) => m.has(st));
+  }, [kreise, anteile]);
+
   useEffect(() => {
     if (fokusNachWahl.current) {
       fokusNachWahl.current = false;
@@ -129,7 +144,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
   const beschreibung =
     kennzahl === 'dichte'
       ? 'Karte der 400 Kreise in Deutschland, eingefärbt nach Einwohnerdichte in fünf Klassen.'
-      : 'Karte der 400 Kreise in Deutschland, eingefärbt nach Mietpreisbremse. Landesregeln nur für Niedersachsen, Nordrhein-Westfalen und Bremen erfasst.';
+      : 'Karte der 400 Kreise in Deutschland, eingefärbt nach Mietpreisbremse in drei Klassen: keine, in einzelnen Gemeinden, im ganzen Kreis.';
 
   return (
     <>
@@ -137,32 +152,25 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
         Wähle einen Kreis auf der Karte oder ein Gebiet in der Tabelle. Das Profil zeigt Einwohner,
         Steuersätze und Mietrecht mit Quelle und Stand.
       </p>
-      <div className="grid grid-cols-1 gap-8 gross:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid grid-cols-1 gap-8 gross:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="karte-titel" className="min-w-0">
           <h2 id="karte-titel" className="sr-only">
             Karte
           </h2>
-          <fieldset className="m-0 mt-2 mb-3 flex flex-wrap gap-x-5 gap-y-1 border-0 p-0">
-            <legend className="mb-1 text-sm font-medium">Karte einfärben nach</legend>
-            {(
-              [
-                ['dichte', 'Einwohnerdichte'],
-                ['mietpreisbremse', 'Mietpreisbremse'],
-              ] as const
-            ).map(([wert, text]) => (
-              <label key={wert} className="flex min-h-11 items-center gap-2">
-                <input
-                  type="radio"
-                  name="karten-kennzahl"
-                  value={wert}
-                  checked={kennzahl === wert}
-                  onChange={() => setKennzahl(wert)}
-                  className="size-5"
-                />
-                {text}
-              </label>
-            ))}
-          </fieldset>
+          <div className="mt-2 mb-3 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+            <KennzahlWahl name="karten-kennzahl" kennzahl={kennzahl} onChange={setKennzahl} />
+            <button
+              type="button"
+              onClick={() => {
+                setDialogWahl(undefined);
+                setGross(true);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 hover:bg-surface"
+            >
+              <Maximize2 aria-hidden size={18} />
+              Karte groß anzeigen
+            </button>
+          </div>
           <KreisKarte
             kreise={kreise}
             laender={laender}
@@ -171,12 +179,8 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
             onWaehle={(ars) => waehle(ars, false)}
             beschreibung={beschreibung}
           />
-          <Legende kennzahl={kennzahl} />
-          <div className="mt-3 rounded-lg border border-border-decor bg-surface p-3 text-sm">
-            <p className="mt-0 mb-1 font-semibold">Quelle der Karte und der Einwohnerzahlen</p>
-            <BkgVermerk />
-            <p className="mt-1 mb-0">{DESTATIS_VERMERK}</p>
-          </div>
+          <Legende kennzahl={kennzahl} mpbKlassen={mpbVorhanden} />
+          <Vermerk />
         </section>
         <RegionProfil
           index={index}
@@ -186,6 +190,67 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
           titelRef={titelRef}
         />
       </div>
+      <KartenDialog offen={gross} onSchliessen={() => setGross(false)} titel="Karte">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3 gross:flex-row gross:overflow-hidden">
+          <div className="relative h-[70dvh] shrink-0 gross:h-auto gross:min-h-0 gross:flex-1">
+            <KreisKarte
+              kreise={kreise}
+              laender={laender}
+              darstellung={darstellung}
+              ausgewaehlt={dialogWahl ?? kartenAuswahl}
+              onWaehle={setDialogWahl}
+              beschreibung={beschreibung}
+              zoom={{ ansicht: kartenAnsicht.ansicht, onAnsicht: kartenAnsicht.setAnsicht }}
+              musterId={`${SCHRAFFUR_ID}-gross`}
+              className="block h-full w-full cursor-grab"
+            />
+          </div>
+          <div className="flex min-h-0 flex-col gap-3 gross:w-80 gross:shrink-0 gross:overflow-auto">
+            <KennzahlWahl name="karten-kennzahl-gross" kennzahl={kennzahl} onChange={setKennzahl} />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => kartenAnsicht.zoomMitte(1.5)}
+                aria-label="Hineinzoomen"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-control hover:bg-surface"
+              >
+                <ZoomIn aria-hidden size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => kartenAnsicht.zoomMitte(1 / 1.5)}
+                aria-label="Herauszoomen"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-control hover:bg-surface"
+              >
+                <ZoomOut aria-hidden size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={kartenAnsicht.zuruecksetzen}
+                disabled={!kartenAnsicht.veraendert}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 hover:bg-surface disabled:opacity-50"
+              >
+                <RotateCcw aria-hidden size={18} />
+                Zoom zurücksetzen
+              </button>
+            </div>
+            <p className="m-0 text-sm text-muted">
+              Zoomen mit Mausrad oder zwei Fingern, verschieben durch Ziehen.
+            </p>
+            <KreisInfo
+              ars={dialogWahl}
+              index={index}
+              anteile={anteile}
+              onProfil={(ars) => {
+                setGross(false);
+                waehle(ars);
+              }}
+            />
+            <Legende kennzahl={kennzahl} mpbKlassen={mpbVorhanden} />
+            <Vermerk />
+          </div>
+        </div>
+      </KartenDialog>
       <div className="mt-10">
         <GebieteTabelle
           index={index}
@@ -195,6 +260,89 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
         />
       </div>
     </>
+  );
+}
+
+function Vermerk() {
+  return (
+    <div className="mt-3 rounded-lg border border-border-decor bg-surface p-3 text-sm">
+      <p className="mt-0 mb-1 font-semibold">Quelle der Karte und der Einwohnerzahlen</p>
+      <BkgVermerk />
+      <p className="mt-1 mb-0">{DESTATIS_VERMERK}</p>
+    </div>
+  );
+}
+
+function KennzahlWahl({
+  name,
+  kennzahl,
+  onChange,
+}: {
+  name: string;
+  kennzahl: KartenKennzahl;
+  onChange: (k: KartenKennzahl) => void;
+}) {
+  return (
+    <fieldset className="m-0 flex flex-wrap gap-x-5 gap-y-1 border-0 p-0">
+      <legend className="mb-1 text-sm font-medium">Karte einfärben nach</legend>
+      {(
+        [
+          ['dichte', 'Einwohnerdichte'],
+          ['mietpreisbremse', 'Mietpreisbremse'],
+        ] as const
+      ).map(([wert, text]) => (
+        <label key={wert} className="flex min-h-11 items-center gap-2">
+          <input
+            type="radio"
+            name={name}
+            value={wert}
+            checked={kennzahl === wert}
+            onChange={() => onChange(wert)}
+            className="size-5"
+          />
+          {text}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** Infozeile zum angeklickten Kreis in der großen Karte. */
+function KreisInfo({
+  ars,
+  index,
+  anteile,
+  onProfil,
+}: {
+  ars: string | undefined;
+  index: RegionenDaten['gebiete'];
+  anteile: ReadonlyMap<string, MpbAnteil>;
+  onProfil: (ars: string) => void;
+}) {
+  const g = ars ? index.nachArs.get(ars) : undefined;
+  if (!ars || !g) {
+    return (
+      <p className="m-0 text-sm text-muted">
+        Klicke auf einen Kreis, um Einwohner und Mietpreisbremse zu sehen.
+      </p>
+    );
+  }
+  return (
+    <div role="status" className="rounded-lg border border-border-control bg-surface p-3 text-sm">
+      <p className="mt-0 mb-1 text-base font-semibold">{g.name}</p>
+      <p className="m-0">
+        {formatZahl(g.einwohner)}
+        {NBSP}Einwohner
+      </p>
+      <p className="mt-0 mb-2">Mietpreisbremse: {MPB_STATUS_TEXT[mpbKreisStatus(ars, anteile)]}</p>
+      <button
+        type="button"
+        onClick={() => onProfil(ars)}
+        className="min-h-11 rounded-md border border-border-control px-3 hover:bg-page"
+      >
+        Profil öffnen
+      </button>
+    </div>
   );
 }
 
@@ -216,7 +364,13 @@ function Feld({ fuellung, schraffur }: { fuellung: KartenFuellung; schraffur?: b
   );
 }
 
-function Legende({ kennzahl }: { kennzahl: KartenKennzahl }) {
+function Legende({
+  kennzahl,
+  mpbKlassen,
+}: {
+  kennzahl: KartenKennzahl;
+  mpbKlassen: readonly MpbKreisStatus[];
+}) {
   const eintraege =
     kennzahl === 'dichte'
       ? DICHTEKLASSEN_TEXT.map((text, i) => ({
@@ -224,10 +378,10 @@ function Legende({ kennzahl }: { kennzahl: KartenKennzahl }) {
           fuellung: DICHTE_FUELLUNG[i] ?? 'd1',
           schraffur: false,
         }))
-      : MPB_REIHENFOLGE.map((s) => ({
+      : mpbKlassen.map((s) => ({
           text:
             s === 'nicht-erfasst'
-              ? 'nicht erfasst (Landesverordnungen fehlen noch)'
+              ? 'nicht erfasst (Landesverordnung noch nicht geprüft)'
               : s === 'keine'
                 ? 'keine Gemeinde'
                 : MPB_STATUS_TEXT[s],
