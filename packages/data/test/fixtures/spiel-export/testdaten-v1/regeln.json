@@ -1,0 +1,33 @@
+[
+  {
+    "regel_id": "TEST-R1",
+    "thema": "testsatz",
+    "geltungsbereich": { "ebene": "bund" },
+    "wert": 100,
+    "einheit": "bp",
+    "gueltig_ab": "2020-01-01",
+    "gueltig_bis": "2024-12-31",
+    "quelle_id": "TEST-Q1",
+    "status": "DESIGN"
+  },
+  {
+    "regel_id": "TEST-R2",
+    "thema": "testsatz",
+    "geltungsbereich": { "ebene": "bund" },
+    "wert": 200,
+    "einheit": "bp",
+    "gueltig_ab": "2025-01-01",
+    "quelle_id": "TEST-Q1",
+    "status": "DESIGN"
+  },
+  {
+    "regel_id": "TEST-R3",
+    "thema": "testsatz",
+    "geltungsbereich": { "ebene": "land", "id": "TEST-LAND-A" },
+    "wert": 300,
+    "einheit": "bp",
+    "gueltig_ab": "2025-01-01",
+    "quelle_id": "TEST-Q1",
+    "status": "DESIGN"
+  }
+]

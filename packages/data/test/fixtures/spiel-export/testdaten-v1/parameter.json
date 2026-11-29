@@ -1,0 +1,33 @@
+[
+  {
+    "id": "kaskade.kreis.kaufpreis_qm.TEST-laendlich",
+    "wert": 5000,
+    "einheit": "bp",
+    "status": "GESCHAETZT",
+    "quellen": ["TEST-Q1"],
+    "spanne": { "min": 4000, "max": 6000 },
+    "luecke": "LR-TEST",
+    "vaultZiel": "TEST-Ziel",
+    "herkunft": "SPIEL"
+  },
+  {
+    "id": "kaskade.bund.kaufpreis_qm.TEST-staedtisch",
+    "wert": 15000,
+    "einheit": "bp",
+    "status": "GESCHAETZT",
+    "quellen": ["TEST-Q1"],
+    "spanne": { "min": 12000, "max": 18000 },
+    "luecke": "LR-TEST",
+    "vaultZiel": "TEST-Ziel",
+    "herkunft": "SPIEL"
+  },
+  {
+    "id": "test.design",
+    "wert": 1,
+    "einheit": "anzahl",
+    "status": "DESIGN",
+    "quellen": [],
+    "spanne": { "min": 0, "max": 2 },
+    "herkunft": "SPIEL"
+  }
+]

@@ -1,0 +1,21 @@
+[
+  { "id": "TEST-BUND", "name": "Testbund", "ebene": "bund", "parent_id": null },
+  { "id": "TEST-LAND-A", "name": "Testland A", "ebene": "land", "parent_id": "TEST-BUND" },
+  {
+    "id": "TEST-KREIS-1",
+    "name": "Testkreis 1",
+    "ebene": "kreis",
+    "parent_id": "TEST-LAND-A",
+    "kreistyp": "TEST-laendlich"
+  },
+  {
+    "id": "TEST-KREIS-2",
+    "name": "Testkreis 2",
+    "ebene": "kreis",
+    "parent_id": "TEST-LAND-A",
+    "kreistyp": "TEST-staedtisch"
+  },
+  { "id": "TEST-GEM-1", "name": "Testgemeinde 1", "ebene": "gemeinde", "parent_id": "TEST-KREIS-1" },
+  { "id": "TEST-GEM-2", "name": "Testgemeinde 2", "ebene": "gemeinde", "parent_id": "TEST-KREIS-1" },
+  { "id": "TEST-GEM-3", "name": "Testgemeinde 3", "ebene": "gemeinde", "parent_id": "TEST-KREIS-2" }
+]

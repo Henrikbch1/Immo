@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "vault_stand": "TESTDATEN, kein Vault-Stand",
+  "export_datum": "2026-01-01",
+  "stichtag_regeln": "2026-01-01",
+  "lizenzhinweise": ["TESTDATEN: erfundene Platzhalterwerte, keine Fachzahlen, nie ausliefern."],
+  "testdaten": true
+}

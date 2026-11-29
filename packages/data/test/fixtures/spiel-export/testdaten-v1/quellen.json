@@ -1,0 +1,10 @@
+[
+  {
+    "quelle_id": "TEST-Q1",
+    "titel": "TESTDATEN Platzhalterquelle",
+    "herausgeber": "Testfixture",
+    "stufe": 5,
+    "lizenz": "TESTDATEN, keine Lizenz",
+    "abgerufen_am": "2026-01-01"
+  }
+]

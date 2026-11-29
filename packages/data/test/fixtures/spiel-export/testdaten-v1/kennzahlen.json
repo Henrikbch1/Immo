@@ -1,0 +1,35 @@
+[
+  {
+    "region_id": "TEST-GEM-1",
+    "kennzahl": "kaufpreis_qm",
+    "wert": 100000,
+    "einheit": "centProQm",
+    "datentyp": "transaktion",
+    "stichtag": "2026-01-01",
+    "quelle_id": "TEST-Q1",
+    "sicherheit": "C",
+    "status": "gemessen"
+  },
+  {
+    "region_id": "TEST-KREIS-1",
+    "kennzahl": "kaufpreis_qm",
+    "wert": 200000,
+    "einheit": "centProQm",
+    "datentyp": "transaktion",
+    "stichtag": "2026-01-01",
+    "quelle_id": "TEST-Q1",
+    "sicherheit": "C",
+    "status": "gemessen"
+  },
+  {
+    "region_id": "TEST-BUND",
+    "kennzahl": "kaufpreis_qm",
+    "wert": 300000,
+    "einheit": "centProQm",
+    "datentyp": "transaktion",
+    "stichtag": "2026-01-01",
+    "quelle_id": "TEST-Q1",
+    "sicherheit": "C",
+    "status": "abgeleitet"
+  }
+]
