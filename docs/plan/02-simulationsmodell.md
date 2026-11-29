@@ -27,6 +27,8 @@ Detailformeln stehen dort; hier stehen die **verbindlichen Modellentscheidungen*
 | GESCHÄTZT | `[GES]` | Platzhalter für eine **reale** Größe, die nicht belegt ist (Lücke) | Spiel-Repo, `params/geschaetzt/` | „geschätzt“ (auffällig) |
 | DESIGN | `[DES]` | reine Spielmechanik, keine Aussage über die Realität (z. B. Aktionspunkte) | Spiel-Repo, `params/design/` | „Spielmechanik“ |
 
+> **Geändert 29.11.2026 (Nutzer-Feedback):** Die Spalte „UI-Badge“ gilt nicht mehr. In der Oberfläche erscheint nur bei GESCHÄTZT das Wort „geschätzt“ (schlicht, ohne Kürzel). BELEGT, ABGELEITET und DESIGN werden nicht als Badge gezeigt; Quelle und Stand stehen in der Erklär-Karte.
+
 **Übersetzung der Research-Marker:** Vault-Wert → `[BEL]`; „[R]“/„ABGELEITET“/Nachrechnung → `[ABG]`;
 „LÜCKE“ mit Platzhalter für eine reale Größe → `[GES]`; „ANNAHME (Design)“/„DESIGN“ für reine Mechanik → `[DES]`;
 „ANNAHME“ für eine reale Größe → `[GES]`.

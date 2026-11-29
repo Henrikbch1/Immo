@@ -2,7 +2,7 @@
 export function Zeitleiste() {
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="tabular text-muted">Nov. 2026 · kein Spiel</span>
+      <span className="tabular text-muted">Nov. 2026, kein Spiel</span>
       <button
         type="button"
         aria-disabled="true"

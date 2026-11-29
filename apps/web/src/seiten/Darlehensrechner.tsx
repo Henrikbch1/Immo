@@ -133,7 +133,7 @@ export function Darlehensrechner() {
         <Ergebnis ohne={ergebnis.ohne} mit={ergebnis.mit} bindung={eingabe.bindung ?? 10} />
       ) : (
         <p role="alert" className="mt-6 rounded-lg border border-critical bg-critical-tint p-4 text-critical">
-          ✕ Bitte prüfe die markierten Eingaben – dann rechne ich sofort weiter.
+          Bitte prüfe die markierten Eingaben.
         </p>
       )}
 
@@ -196,7 +196,7 @@ function Ergebnis({
       <h2 className="mt-8 text-xl font-semibold">Ergebnis</h2>
       {haupt.monatsrate <= (haupt.plan[0]?.zins ?? 0) ? (
         <p role="alert" className="rounded-lg border border-warning bg-warning-tint p-3 text-warning">
-          ⚠ Die Rate deckt kaum die Zinsen – das Darlehen wird so praktisch nicht getilgt.
+          Die Rate deckt kaum die Zinsen. Das Darlehen wird so praktisch nicht getilgt.
         </p>
       ) : null}
       <dl className="m-0 grid gap-3 mittel:grid-cols-2 gross:grid-cols-4">

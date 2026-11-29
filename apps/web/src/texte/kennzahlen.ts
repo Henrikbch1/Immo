@@ -46,7 +46,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'knk.grestBasis': {
     titel: 'Bemessungsgrundlage Grunderwerbsteuer',
     satz: (k) =>
-      `Die Grunderwerbsteuer wird auf ${w(k)} berechnet – Kaufpreis ohne separat bezahltes Inventar.`,
+      `Die Grunderwerbsteuer wird auf ${w(k)} berechnet, also auf den Kaufpreis ohne separat bezahltes Inventar.`,
   },
   'knk.grest': {
     titel: 'Grunderwerbsteuer',
@@ -64,7 +64,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'knk.summe': {
     titel: 'Kaufnebenkosten',
     satz: (k) =>
-      `Zusätzlich zum Kaufpreis zahlst du ${w(k)} – meist aus Eigenkapital, weil kein Gegenwert entsteht.`,
+      `Zusätzlich zum Kaufpreis zahlst du ${w(k)}, meist aus Eigenkapital, weil kein Gegenwert entsteht.`,
   },
   'miete.jahr': {
     titel: 'Jahresnettokaltmiete',
@@ -73,7 +73,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'rendite.brutto': {
     titel: 'Bruttomietrendite',
     satz: (k) =>
-      `Die Jahreskaltmiete beträgt ${w(k)} des Kaufpreises – ein Erstfilter ohne Nebenkosten, Kosten und Finanzierung.`,
+      `Die Jahreskaltmiete beträgt ${w(k)} des Kaufpreises. Das ist ein Erstfilter ohne Nebenkosten, Kosten und Finanzierung.`,
   },
   'rendite.faktor': {
     titel: 'Kaufpreisfaktor',
@@ -85,7 +85,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   },
   'miete.jeM2': {
     titel: 'Kaltmiete je m²',
-    satz: (k) => `Die Miete liegt bei ${w(k)} im Monat – vergleiche sie mit dem örtlichen Mietspiegel.`,
+    satz: (k) => `Die Miete liegt bei ${w(k)} im Monat. Vergleiche sie mit dem örtlichen Mietspiegel.`,
   },
   'kauf.gesamtkosten': {
     titel: 'Gesamtkaufkosten',
@@ -132,7 +132,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'darlehen.tilgungJahr1': {
     titel: 'Tilgung im ersten Jahr',
     satz: (k) =>
-      `Mit den ersten zwölf Raten zahlst du ${w(k)} vom Darlehen zurück – das bleibt dein Vermögen.`,
+      `Mit den ersten zwölf Raten zahlst du ${w(k)} vom Darlehen zurück. Das bleibt dein Vermögen.`,
   },
   'cf.operativ': {
     titel: 'Operativer Cashflow',
@@ -165,8 +165,8 @@ export const EINGABE_TEXTE: Record<string, string> = {
   flaeche: 'Wohnfläche',
   nichtUmlagefaehigMonat: 'Nicht umlagefähig pro Monat (Hausgeldanteil + Sonstiges)',
   eigenkapital: 'Eingesetztes Eigenkapital',
-  zinsenMonate1bis12: 'Summe der Zinsanteile, Raten 1–12',
-  tilgungMonate1bis12: 'Summe der Tilgungsanteile, Raten 1–12',
+  zinsenMonate1bis12: 'Summe der Zinsanteile, Raten 1 bis 12',
+  tilgungMonate1bis12: 'Summe der Tilgungsanteile, Raten 1 bis 12',
   mietausfallJahr: 'Tatsächlicher Mietausfall',
   mietausfallQuote: 'Mietausfallquote (deine Eingabe)',
   zinsJahr: 'Zinsen',

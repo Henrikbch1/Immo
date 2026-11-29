@@ -49,6 +49,11 @@ Referenzdateien: Route `apps/web/src/router.tsx`, Seite `apps/web/src/seiten/Ein
 - Nur semantische Tokens (`bg-surface`, `text-muted`, `text-info` …), keine Hex-Werte in Komponenten.
 - Status nie nur über Farbe; jede Aktion mit Folgenvorschau oder Rückgängig; unfertige Bereiche als Leerzustand mit Sprint-Hinweis.
 
+## Text und Gestaltung (Nutzer-Feedback 29.11.2026)
+- Keine Gedankenstriche (– oder —) in Texten der Oberfläche. Stattdessen Punkt, Komma, Doppelpunkt; Spannen mit „bis“.
+- Keine typischen KI-Muster: keine Kürzel-Pillen/Badges für Status, keine Mittelpunkte „ · “ als Trenner, keine Floskeln.
+- Status-Flags bleiben im Datenmodell. Sichtbar ist nur „geschätzt“ als schlichtes Wort; Quelle und Stand in der Erklär-Karte.
+
 ## Tests
 Golden + Property für Formeln; Determinismus-Hash nie „aktualisieren“, ohne die Ursache zu nennen.
 

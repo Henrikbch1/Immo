@@ -18,17 +18,12 @@ export function Quellen() {
       <h2 className="text-lg font-semibold">Datenstand</h2>
       <p>Rechtsstand der Spieldaten: 30.09.2026.</p>
 
-      <h2 className="text-lg font-semibold">Status-Kennzeichen</h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt className="font-semibold">BELEGT</dt>
-        <dd className="m-0">Wert mit Quelle und Stand aus der Wissensbasis.</dd>
-        <dt className="font-semibold">ABGELEITET</dt>
-        <dd className="m-0">Aus belegten Werten berechnet.</dd>
-        <dt className="font-semibold">GESCHÄTZT</dt>
-        <dd className="m-0">Plausible Annahme ohne direkten Beleg – mit Vorsicht lesen.</dd>
-        <dt className="font-semibold">DESIGN</dt>
-        <dd className="m-0">Bewusste Vereinfachung oder Spielregel.</dd>
-      </dl>
+      <h2 className="text-lg font-semibold">Woher die Zahlen kommen</h2>
+      <p className="max-w-prose">
+        Gesetzliche Werte stammen aus der Wissensbasis, mit Quelle und Stand. Ergebnisse werden daraus
+        berechnet. Wo ein Wert noch nicht belegt ist, steht „geschätzt“ daneben. Quelle und Stand zeigt die
+        Erklärung zu jeder Zahl.
+      </p>
 
       <h2 className="text-lg font-semibold">Quellen und Lizenzen</h2>
       <p className="text-muted">

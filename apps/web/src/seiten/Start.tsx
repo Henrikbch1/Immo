@@ -5,9 +5,9 @@ import { BEREICHE, DEMO_SPIEL_ID } from '../shell/navigation.ts';
 export function Start() {
   return (
     <div className="max-w-3xl">
-      <h1 className="mt-0 text-3xl font-semibold">Immo – Immobilien-Trainingsspiel</h1>
+      <h1 className="mt-0 text-3xl font-semibold">Immo</h1>
       <p className="max-w-prose text-lg text-muted">
-        Objekte finden, prüfen, finanzieren, kaufen und bewirtschaften – mit echten Regeln und echten
+        Objekte finden, prüfen, finanzieren, kaufen und bewirtschaften, mit echten Regeln und echten
         Regionaldaten aus Deutschland. Diese Demo wächst Sprint für Sprint.
       </p>
 
@@ -18,14 +18,14 @@ export function Start() {
         <p className="mt-0">
           <Link to="/rechner/kalkulator" className="font-semibold text-info underline">
             Neu in Sprint Z2: Bierdeckel &amp; Kalkulator
-          </Link>{' '}
-          – Kaufnebenkosten je Bundesland, Renditen und Cashflow einer Wohnung, jede Zahl mit Rechenweg.
+          </Link>
+          : Kaufnebenkosten je Bundesland, Renditen und Cashflow einer Wohnung, jede Zahl mit Rechenweg.
         </p>
         <p>
           <Link to="/rechner/darlehen" className="font-semibold text-info underline">
             Seit Sprint Z1: Darlehensrechner
-          </Link>{' '}
-          – Rate, Tilgungsplan, Restschuld nach der Zinsbindung und Sondertilgung.
+          </Link>
+          : Rate, Tilgungsplan, Restschuld nach der Zinsbindung und Sondertilgung.
         </p>
         <ul className="mb-0 space-y-1 pl-5">
           <li>App-Gerüst mit Navigation für Desktop, Tablet und Handy</li>

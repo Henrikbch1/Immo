@@ -26,7 +26,7 @@ export function Platzhalter({ bereich }: { bereich: Bereich }) {
           >
             <span className="block font-semibold">Bierdeckel &amp; Kalkulator</span>
             <span className="block text-sm text-muted">
-              Eine Wohnung durchrechnen – mit Rechenweg zu jeder Zahl
+              Eine Wohnung durchrechnen, mit Rechenweg zu jeder Zahl
             </span>
           </Link>
         </section>

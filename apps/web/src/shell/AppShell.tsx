@@ -31,7 +31,7 @@ export function AppShell() {
         <Link
           to="/"
           className="mb-3 flex items-center gap-2 px-2 py-1 font-semibold text-fg no-underline"
-          aria-label="Immo – Startseite"
+          aria-label="Immo, Startseite"
         >
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
           <span className="hidden gross:inline">Immo</span>
@@ -73,7 +73,7 @@ export function AppShell() {
         >
           <Info aria-hidden size={16} className="mt-0.5 shrink-0" />
           <span>
-            Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt –{' '}
+            Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt.{' '}
             <Link to="/quellen" className="text-info underline">
               Quellen &amp; Datenstand
             </Link>

@@ -222,8 +222,8 @@ function ParameterInfo({ id }: { id: ParameterId }) {
         {p.titel} <StatusBadge status={p.status} />
       </p>
       <p className="m-0 text-muted">
-        Quelle: {p.quelle} · Stand {p.stand}
-        {p.gueltigAb ? ` · gültig ab ${p.gueltigAb}` : ''}
+        Quelle: {p.quelle}, Stand {p.stand}
+        {p.gueltigAb ? `, gültig ab ${p.gueltigAb}` : ''}
       </p>
       {p.hinweis ? <p className="m-0 text-muted">{p.hinweis}</p> : null}
     </div>

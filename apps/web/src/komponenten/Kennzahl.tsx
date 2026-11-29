@@ -29,7 +29,7 @@ export function Kennzahl({
           <button
             type="button"
             aria-haspopup="dialog"
-            aria-label={`${titel}: ${wert} – Wie wurde das berechnet?`}
+            aria-label={`${titel}: ${wert}. Wie wurde das berechnet?`}
             onClick={onErklaeren}
             className="group block w-full rounded-md text-left"
           >

@@ -64,7 +64,7 @@ const AMPEL: Record<
   },
   genauerBlick: {
     titel: '5 bis unter 6 %',
-    text: 'Ein genauerer Blick lohnt sich – die Vollkalkulation zeigt, ob es trägt.',
+    text: 'Ein genauerer Blick lohnt sich. Die Vollkalkulation zeigt, ob es trägt.',
     icon: CircleAlert,
     klasse: 'border-warning bg-warning-tint text-warning',
     schwelle: 'kalk.bierdeckel.genauerBlick',
@@ -78,7 +78,7 @@ const AMPEL: Record<
   },
   hoch: {
     titel: '8 bis unter 10 %',
-    text: 'Hohe Bruttorendite. Sie garantiert keinen positiven Cashflow – prüfe Lage, Zustand und Kosten genau.',
+    text: 'Hohe Bruttorendite. Sie garantiert keinen positiven Cashflow. Prüfe Lage, Zustand und Kosten genau.',
     icon: CircleCheck,
     klasse: 'border-positive bg-positive-tint text-positive',
     schwelle: 'kalk.bierdeckel.hoch',
@@ -214,12 +214,12 @@ export function Kalkulator() {
           onChange={setNichtUmlagefaehig}
           min={0}
           max={hg ?? 10_000}
-          hinweis="z. B. Verwaltung, Erhaltungsrücklage – trägst du selbst"
+          hinweis="z. B. Verwaltung, Erhaltungsrücklage; trägst du selbst"
         />
         <Auswahl label="Bundesland" wert={land} onChange={(v) => setLand(v as Bundesland)}>
           {BUNDESLAENDER.map((l) => (
             <option key={l} value={l}>
-              {LAENDER[l]} – Grunderwerbsteuer {formatProzentAusBp(ALLE_PARAMETER[grestParameter(l)].wert, 1)}
+              {LAENDER[l]}, Grunderwerbsteuer {formatProzentAusBp(ALLE_PARAMETER[grestParameter(l)].wert, 1)}
             </option>
           ))}
         </Auswahl>
@@ -257,7 +257,7 @@ export function Kalkulator() {
             role="alert"
             className="mt-6 rounded-lg border border-critical bg-critical-tint p-4 text-critical"
           >
-            ✕ Bitte prüfe die markierten Eingaben – dann rechne ich sofort weiter.
+            Bitte prüfe die markierten Eingaben.
           </p>
           <Annahmen
             baujahr={baujahr}
@@ -357,8 +357,8 @@ function BierdeckelTeil({ r, erklaere }: { r: Kalkulation; erklaere: Erklaere })
           </p>
           <p className="m-0 text-fg">{a.text}</p>
           <p className="mt-1 mb-0 flex flex-wrap items-center gap-2 text-sm text-muted">
-            Schwellen 5 / 6 / 8 / 10 % <StatusBadge status={schwelle.status} quelle={schwelle.quelle} />
-            Erstfilter – ersetzt keine Vollkalkulation.
+            Schwellen 5, 6, 8 und 10 %. <StatusBadge status={schwelle.status} quelle={schwelle.quelle} />
+            Der Bierdeckel ist nur ein Erstfilter und ersetzt keine Vollkalkulation.
           </p>
         </div>
       </div>
@@ -429,7 +429,7 @@ function Annahmen(p: {
               <StatusBadge status={P_ZINS.status} quelle={P_ZINS.quelle} stand={P_ZINS.stand} />
             </span>
           ) : (
-            'Eigene Eingabe · Zinsbindung 10 Jahre'
+            'Eigene Eingabe, Zinsbindung 10 Jahre'
           )
         }
       />
@@ -487,7 +487,7 @@ function WertKnopf({
     <button
       type="button"
       aria-haspopup="dialog"
-      aria-label={`${titel}: ${wert}${monat ? ' pro Monat' : ''} – Wie wurde das berechnet?`}
+      aria-label={`${titel}: ${wert}${monat ? ' pro Monat' : ''}. Wie wurde das berechnet?`}
       onClick={erklaere(k)}
       className="tabular rounded-sm text-info underline decoration-dotted underline-offset-4 hover:decoration-solid"
     >
@@ -644,7 +644,7 @@ function Vollkalkulation({ r, land, erklaere }: { r: Kalkulation; land: Bundesla
         <div className="mt-4 rounded-lg border border-dashed border-border-control p-4 text-muted">
           <p className="m-0 font-semibold">Cashflow nach Steuern</p>
           <p className="m-0">
-            Noch leer – Steuern (AfA, Werbungskosten, Grenzsteuersatz) kommen ab Sprint Z9.
+            Noch leer. Steuern (AfA, Werbungskosten, Grenzsteuersatz) kommen ab Sprint Z9.
           </p>
         </div>
       </section>
