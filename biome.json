@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!legacy", "!docs", "!**/dist", "!**/*.md"]
+    "includes": ["**", "!legacy", "!docs", "!**/dist", "!apps/web/public/geo", "!**/*.md"]
   },
   "formatter": {
     "indentStyle": "space",

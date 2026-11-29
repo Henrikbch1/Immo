@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@immo/data": "workspace:*",
+    "@immo/geo": "workspace:*",
     "@immo/sim-core": "workspace:*",
     "@immo/ui": "workspace:*",
     "@tanstack/react-router": "catalog:",

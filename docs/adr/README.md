@@ -12,5 +12,6 @@
 | [0008](0008-daten.md) | Daten, Datenvertrag | Entwurf |
 | [0009](0009-parameter-registry.md) | Parameter-Registry | angenommen |
 | [0010](0010-hosting-datenschutz.md) | Hosting, Datenschutz | angenommen |
+| [0011](0011-karte-geo.md) | Karte, Geodaten (`@immo/geo`, VG250-EW, SVG mit d3-geo) | angenommen |
 
 Vorlage: Kontext · Entscheidung · Alternativen · Folgen. Neue ADR bei jeder Architekturänderung.

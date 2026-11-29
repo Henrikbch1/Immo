@@ -15,6 +15,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "geo:build": "node packages/geo/build.ts",
     "balance": "node tools/balance/balance.ts"
   },
   "devDependencies": {

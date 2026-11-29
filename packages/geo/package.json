@@ -1,0 +1,33 @@
+{
+  "name": "@immo/geo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "geo:build": "node build.ts"
+  },
+  "dependencies": {
+    "topojson-client": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@immo/config": "workspace:*",
+    "@types/geojson": "catalog:",
+    "@types/node": "catalog:",
+    "@types/shapefile": "catalog:",
+    "@types/topojson-client": "catalog:",
+    "@types/topojson-server": "catalog:",
+    "@types/topojson-simplify": "catalog:",
+    "@types/topojson-specification": "catalog:",
+    "shapefile": "catalog:",
+    "topojson-server": "catalog:",
+    "topojson-simplify": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
