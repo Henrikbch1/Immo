@@ -7,8 +7,10 @@ catalog:
   "@biomejs/biome": 2.6.9
   "@tailwindcss/vite": 4.3.5
   "@tanstack/react-router": 1.170.46
+  "@tanstack/react-virtual": 3.14.28
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
+  "@types/d3-geo": 3.1.1
   "@types/geojson": 7946.0.16
   "@types/node": 26.6.11
   "@types/shapefile": 0.6.4
@@ -17,6 +19,7 @@ catalog:
   "@types/topojson-simplify": 3.0.3
   "@types/topojson-specification": 1.0.5
   "@vitejs/plugin-react": 6.3.0
+  d3-geo: 3.1.2
   decimal.js: 10.6.0
   fast-check: 4.11.0
   lucide-react: 1.82.0
