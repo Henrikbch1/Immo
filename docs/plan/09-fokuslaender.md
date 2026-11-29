@@ -155,5 +155,10 @@ Priorität für Fokusländer (erster Batch ≤ 20 Notizen, Freigabe durch dich):
 | LR-62 | Solarpflicht-Details je Land (Deckungsanteil, Auslöser, Ausnahmen); Rauchmelder-Zuständigkeit HB | P4 |
 | LR-63 | Amtliche Kaufpreise/Mieten Hannover, Essen, Bremen, Oldenburg, Osnabrück, Braunschweig | P2/P3 |
 | LR-64 | Historische Landesregeln (GrESt-Sätze, MPB-Verordnungen) für H1–H4 | P6 |
+| LR-65 | Gewerbesteuer-Hebesätze der Referenzregionen fehlen (keine Quelle, `hebesaetze.csv` nicht vorhanden); in `packages/data/src/regional` bewusst nicht angelegt | P2 |
+| LR-66 | Samtgemeinden der NDS-Liste (Bardowick, Gellersen, Hanstedt, Ilmenau, Ostheide, Tostedt): Anlage der Verordnung nicht gelesen, Erfassung aller Mitgliedsgemeinden unbelegt (Sicherheit C); Bienenbüttel ist im Gebietsstand 2025 eine Einheitsgemeinde (Landkreis Uelzen), Hanstedt mehrdeutig | P2 |
+| LR-67 | Primärtexte der NDS-Verordnungen 2024/2025 und der Bremer Verordnungen (Mietenbegrenzung, Kappungsgrenze, § 201a) nicht gelesen; Ausfertigungsdatum der Bremer Kappungsgrenzen-VO (6. oder 16.08.2024) und Beginn der NDS-Kündigungssperrfrist (abgeleitet 01.01.2025) offen | P2 |
+| LR-68 | Zweckentfremdungssatzungen: genaue Beginndaten Köln (05/2026), Münster und Bonn (2022) fehlen, Geltungsbereich Bremen unsicher, Düsseldorf unklar, Göttingen nicht gefunden | P4 |
+| LR-69 | Quellenstufen 1 bis 5 im Feld `stufe` der Quellen sind in Plan 05 nicht definiert (Annahme in `quellen.ts`); Beginn der Bundesregeln (§§ 558, 577a BGB) ohne Datum geführt | P2 |
 
 **Pflege (G-09):** Jahreswechsel (Hebesätze, Verordnungs-Änderungen), 31.12.2026 (§ 201a NRW), 2029 (Auslauf Verordnungen), Mietrecht II (Beschluss), GModG-Stufen 01.01.2027.
