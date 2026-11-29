@@ -1,5 +1,6 @@
 import { createHashHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
 import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
+import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
 import { Kalkulator } from './seiten/Kalkulator.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
@@ -27,6 +28,7 @@ const kalkulator = createRoute({
   path: '/rechner/kalkulator',
   component: Kalkulator,
 });
+const daten = createRoute({ getParentRoute: () => wurzel, path: '/daten', component: Daten });
 const quellen = createRoute({ getParentRoute: () => wurzel, path: '/quellen', component: Quellen });
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Bis Z5 nur Platzhalter mit Leerzustand (K-18).
@@ -42,6 +44,7 @@ const routeTree = wurzel.addChildren([
   start,
   einstellungen,
   quellen,
+  daten,
   darlehen,
   kalkulator,
   ...bereichsRouten,

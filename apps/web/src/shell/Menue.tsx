@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { CircleUserRound } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
-/** Profilmenü (03 §1.4): Einstellungen, Quellen & Datenstand, Akademie (mobil), Rechtsstand. */
+/** Profilmenü (03 §1.4): Einstellungen, Quellen & Datenstand, Daten, Akademie (mobil), Rechtsstand. */
 export function Menue({ spielId }: { spielId: string }) {
   const [offen, setOffen] = useState(false);
   const id = useId();
@@ -57,6 +57,9 @@ export function Menue({ spielId }: { spielId: string }) {
             </Link>
             <Link to="/quellen" className={eintrag} onClick={schliessen}>
               Quellen &amp; Datenstand
+            </Link>
+            <Link to="/daten" className={eintrag} onClick={schliessen}>
+              Daten
             </Link>
             <Link
               to="/spiel/$spielId/akademie"

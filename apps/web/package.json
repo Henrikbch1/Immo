@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@immo/data": "workspace:*",
     "@immo/sim-core": "workspace:*",
     "@immo/ui": "workspace:*",
     "@tanstack/react-router": "catalog:",

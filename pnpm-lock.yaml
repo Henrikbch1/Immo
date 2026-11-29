@@ -80,6 +80,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@immo/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@immo/sim-core':
         specifier: workspace:*
         version: link:../../packages/sim-core
