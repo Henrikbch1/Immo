@@ -1521,7 +1521,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-48 | Mietrecht II (Index, Möblierung, Kurzzeit) – Verfahrensstand/Inhalt, Möblierungsformel | 2.8, 2.14 | P7 | Bundestag (BT-Drs. 21/6807) | Regel `zukuenftig` | 20 Nr. 3/4 |
 | LR-49 | Aufteilung in WEG: Kosten, Dauer, Mehrerlös, § 250 BauGB, Milieuschutz-Satzungen, Vorkaufsrecht | 2.10 | P7 | Behörden, Fachliteratur | Fachnotiz | 12 L-17, 11 L25, 13 §8.9 |
 | LR-50 | Zeitaufwand Vermieter (AP-Kalibrierung), Mikroapartment-/Möblierungswirtschaftlichkeit | 2.7, 2.8 | P5/P7 | Verwalterdaten, Fachliteratur | Parameter (`[DES]`-Begründung) | 12 L-32/L-22 |
-| LR-51 | Haushaltsprofile: Einkommen, Gehaltsentwicklung, Lebenshaltung nach Haushaltsgröße | 2.7 | P3 | Destatis (EVS), Tarifdaten | Parameter | 14 §4.2, 01 Startprofile |
+| LR-51 | Haushaltsprofile: Einkommen, Gehaltsentwicklung, Lebenshaltung nach Haushaltsgröße | 2.7 | P3 | Destatis (EVS), Tarifdaten | Parameter | 14 §4.2, 01 Startprofile. Z5: Lebenshaltung S1–S6 GESCHÄTZT im Code (`startprofile.ts`, Werte in `parameter.ts` `SPIELER_PARAMETER`), ebenso Netto-Schwankung S4 |
 | LR-52 | Bewertung: Wertfaktoren Renovierung, Liegenschaftszinsen, Gutachter-Genauigkeit/Honorar, Verkaufsnebenkosten, Vermarktungsdauern | 2.16 | P5 | Gutachterausschüsse (Liegenschaftszins), Praxis | Parameter + Q-Notiz | 10 L25, 01 §4 |
 | LR-53 | Beleihungswertmethodik (BelWertV-Novelle 2022, Ertragswert, Kapitalisierungszins) | 2.6, 2.16 | P5 | BelWertV | Fachnotiz | 10 L25 |
 | LR-54 | Zahlungsverzug Darlehen: Kündigung, Verwertung, ZVG (Wertgrenzen, Zuschlag), Nachbesicherung bei Preisverfall, Insolvenz-Vereinfachung | 2.6, 2.16, 2.17 | P5 | BGB, ZVG, AGB-Banken | Fachnotiz | 10 L15 |
