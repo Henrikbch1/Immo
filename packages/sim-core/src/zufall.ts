@@ -10,6 +10,7 @@ export type ZufallsDomaene =
   | 'building'
   | 'events'
   | 'negotiation'
+  | 'player'
   | 'test';
 
 const ZWEI_HOCH_32 = 4294967296;

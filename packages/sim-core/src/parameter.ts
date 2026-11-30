@@ -290,16 +290,111 @@ export const KALKULATION_PARAMETER = {
   },
 } as const satisfies Record<string, Parameter>;
 
+const PROFIL_QUELLE = 'docs/plan/01-spieldesign.md §5.2';
+const PROFIL_STAND = '2026-11-29';
+const LEBENSHALTUNG_OFFEN = 'Lücke LR-51, Destatis EVS noch nicht ausgewertet';
+
+/** Spielentscheidung aus dem Startprofil (01 §5.2). */
+function profil(id: string, titel: string, wert: number, einheit: Parameter['einheit']): Parameter {
+  return { id, titel, wert, einheit, status: 'DESIGN', quelle: PROFIL_QUELLE, stand: PROFIL_STAND };
+}
+
+/** Lebenshaltung je Monat inkl. Warmmiete: Annahme, bis LR-51 ausgewertet ist. */
+function lebenshaltung(id: string, titel: string, wert: number): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit: 'cent',
+    status: 'GESCHÄTZT',
+    quelle: PROFIL_QUELLE,
+    stand: PROFIL_STAND,
+    hinweis: LEBENSHALTUNG_OFFEN,
+  };
+}
+
+/** Startprofile S1 bis S5 und Spielablauf (Z5, 01 §5, 02 §1.5/§2.7). S6 nutzt die Vorgaben von S1. */
+export const SPIELER_PARAMETER = {
+  'spieler.S1.netto': profil('spieler.S1.netto', 'Netto je Monat S1', 310_000, 'cent'),
+  'spieler.S1.eigenkapital': profil('spieler.S1.eigenkapital', 'Eigenkapital S1', 4_500_000, 'cent'),
+  'spieler.S1.lebenshaltung': lebenshaltung('spieler.S1.lebenshaltung', 'Lebenshaltung je Monat S1', 235_000),
+  'spieler.S1.alter': profil('spieler.S1.alter', 'Alter S1', 29, 'jahre'),
+  'spieler.S2.netto': profil('spieler.S2.netto', 'Netto je Monat S2', 560_000, 'cent'),
+  'spieler.S2.eigenkapital': profil('spieler.S2.eigenkapital', 'Eigenkapital S2', 8_000_000, 'cent'),
+  'spieler.S2.lebenshaltung': lebenshaltung('spieler.S2.lebenshaltung', 'Lebenshaltung je Monat S2', 390_000),
+  'spieler.S2.alter': profil('spieler.S2.alter', 'Alter S2', 34, 'jahre'),
+  'spieler.S3.netto': profil('spieler.S3.netto', 'Netto je Monat S3', 450_000, 'cent'),
+  'spieler.S3.eigenkapital': profil('spieler.S3.eigenkapital', 'Eigenkapital S3', 2_000_000, 'cent'),
+  'spieler.S3.lebenshaltung': lebenshaltung('spieler.S3.lebenshaltung', 'Lebenshaltung je Monat S3', 290_000),
+  'spieler.S3.alter': profil('spieler.S3.alter', 'Alter S3', 31, 'jahre'),
+  'spieler.S4.netto': profil('spieler.S4.netto', 'Netto je Monat S4 (Durchschnitt)', 400_000, 'cent'),
+  'spieler.S4.eigenkapital': profil('spieler.S4.eigenkapital', 'Eigenkapital S4', 12_000_000, 'cent'),
+  'spieler.S4.lebenshaltung': lebenshaltung('spieler.S4.lebenshaltung', 'Lebenshaltung je Monat S4', 270_000),
+  'spieler.S4.alter': profil('spieler.S4.alter', 'Alter S4', 41, 'jahre'),
+  'spieler.S4.nettoSchwankung': {
+    id: 'spieler.S4.nettoSchwankung',
+    titel: 'Schwankungsbreite Netto S4 (± um den Durchschnitt, gleichverteilt)',
+    wert: 3000,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle: PROFIL_QUELLE,
+    stand: PROFIL_STAND,
+    hinweis: 'Lücke LR-51, Einkommensverläufe Selbständiger noch nicht ausgewertet',
+  },
+  'spieler.S5.netto': profil('spieler.S5.netto', 'Netto je Monat S5', 480_000, 'cent'),
+  'spieler.S5.eigenkapital': profil('spieler.S5.eigenkapital', 'Eigenkapital S5', 3_000_000, 'cent'),
+  'spieler.S5.lebenshaltung': lebenshaltung('spieler.S5.lebenshaltung', 'Lebenshaltung je Monat S5', 330_000),
+  'spieler.S5.alter': profil('spieler.S5.alter', 'Alter S5', 38, 'jahre'),
+  'spieler.lebenshaltung.obergrenze': {
+    id: 'spieler.lebenshaltung.obergrenze',
+    titel: 'Obergrenze Lebenshaltung als Vielfaches des Nettos',
+    wert: 100_000,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle: 'Z5-Auftrag (Plausibilitätsgrenze für Eingaben)',
+    stand: PROFIL_STAND,
+  },
+  'spiel.start.jahr': {
+    id: 'spiel.start.jahr',
+    titel: 'Startjahr des freien Spiels',
+    wert: 2026,
+    einheit: 'jahre',
+    status: 'DESIGN',
+    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
+    stand: PROFIL_STAND,
+  },
+  'spiel.start.monat': {
+    id: 'spiel.start.monat',
+    titel: 'Startmonat des freien Spiels (Kalendermonat)',
+    wert: 11,
+    einheit: 'monate',
+    status: 'DESIGN',
+    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
+    stand: PROFIL_STAND,
+  },
+  'spiel.weiter.bisEreignisLimit': {
+    id: 'spiel.weiter.bisEreignisLimit',
+    titel: 'Höchstzahl Monate je „Weiter bis Ereignis“',
+    wert: 24,
+    einheit: 'monate',
+    status: 'DESIGN',
+    quelle: 'Z5-Auftrag (02 §1.5 Weiter-Modi)',
+    stand: PROFIL_STAND,
+  },
+} satisfies Record<string, Parameter>;
+
 export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...PARAMETER,
   ...GREST_PARAMETER,
   ...KALKULATION_PARAMETER,
+  ...SPIELER_PARAMETER,
 };
 
 export type ParameterId =
   | keyof typeof PARAMETER
   | keyof typeof GREST_PARAMETER
-  | keyof typeof KALKULATION_PARAMETER;
+  | keyof typeof KALKULATION_PARAMETER
+  | keyof typeof SPIELER_PARAMETER;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];
