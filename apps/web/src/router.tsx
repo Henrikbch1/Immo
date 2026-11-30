@@ -4,22 +4,29 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
+import { Cockpit } from './seiten/Cockpit.tsx';
 import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
 import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
+import { Finanzen } from './seiten/Finanzen.tsx';
 import { Kalkulator } from './seiten/Kalkulator.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
+import { Posteingang } from './seiten/Posteingang.tsx';
 import { Quellen } from './seiten/Quellen.tsx';
 import { Start } from './seiten/Start.tsx';
+import { Startassistent } from './seiten/Startassistent.tsx';
 import { AppShell } from './shell/AppShell.tsx';
-import { BEREICHE } from './shell/navigation.ts';
+import { BEREICHE, SPIEL_ID } from './shell/navigation.ts';
+import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
 
 const wurzel = createRootRoute({ component: AppShell, notFoundComponent: NichtGefunden });
 
 const start = createRoute({ getParentRoute: () => wurzel, path: '/', component: Start });
+const neu = createRoute({ getParentRoute: () => wurzel, path: '/neu', component: Startassistent });
 const einstellungen = createRoute({
   getParentRoute: () => wurzel,
   path: '/einstellungen',
@@ -53,17 +60,59 @@ const regionen = createRoute({
   component: lazyRouteComponent(() => import('./seiten/Regionen.tsx'), 'Regionen'),
 });
 
-// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Bis Z5 nur Platzhalter mit Leerzustand (K-18).
-const bereichsRouten = BEREICHE.map((b) =>
+/**
+ * Es gibt genau ein laufendes Spiel (`aktuell`). Alte Links wie `/spiel/demo/cockpit` führen dorthin,
+ * Pfad und Suchparameter bleiben erhalten.
+ */
+function nurAktuellesSpiel({
+  params,
+  location,
+}: {
+  params: { spielId: string };
+  location: { href: string };
+}) {
+  if (params.spielId === SPIEL_ID) return;
+  const rest = location.href.replace(/^\/spiel\/[^/?#]+/, '');
+  throw redirect({ href: `/spiel/${SPIEL_ID}${rest}`, replace: true });
+}
+
+/** Suchparameter des Posteingangs: der gewählte Reiter. */
+export interface PostSuche {
+  filter?: PostFilter;
+}
+const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
+  const filter = postFilterAusSuche(s.filter);
+  return filter ? { filter } : {};
+};
+
+// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
+const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post').map((b) =>
   createRoute({
     getParentRoute: () => wurzel,
     path: `/spiel/$spielId/${b.pfad}`,
-    component: () => <Platzhalter bereich={b} />,
+    beforeLoad: nurAktuellesSpiel,
+    component:
+      b.id === 'cockpit' ? Cockpit : b.id === 'finanzen' ? Finanzen : () => <Platzhalter bereich={b} />,
   }),
 );
+const post = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/post',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: validatePostSuche,
+  component: () => <Posteingang />,
+});
+const postDetail = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/post/$nachrichtId',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: validatePostSuche,
+  component: () => <Posteingang />,
+});
 
 const routeTree = wurzel.addChildren([
   start,
+  neu,
   einstellungen,
   quellen,
   daten,
@@ -71,6 +120,8 @@ const routeTree = wurzel.addChildren([
   darlehen,
   kalkulator,
   ...bereichsRouten,
+  post,
+  postDetail,
 ]);
 
 // Hash-Routing: Reload auf Unterseiten funktioniert auf GitHub Pages und offline ohne 404 (11 §2).

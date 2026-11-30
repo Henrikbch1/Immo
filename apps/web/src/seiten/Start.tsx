@@ -1,10 +1,13 @@
-import { monthIndex } from '@immo/sim-core';
+import { startMonat } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
-import { BEREICHE, DEMO_SPIEL_ID } from '../shell/navigation.ts';
+import { knopfUmriss } from '../komponenten/knopf.ts';
+import { BEREICHE, SPIEL_ID } from '../shell/navigation.ts';
+import { useSpiel } from '../spiel/app.ts';
+import { euro, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
 
-/** Startmonat jedes neuen Spiels (Spielbeginn laut Plan: November 2026). */
-const STARTMONAT = monthIndex(2026, 11);
+const knopfGross =
+  'inline-flex min-h-12 items-center rounded-bedien bg-primary px-6 text-lg font-medium text-on-primary no-underline hover:bg-primary/90';
 
 const WERKZEUGE = [
   {
@@ -29,6 +32,7 @@ const zeile =
 
 /** S-01 Startbildschirm (ADR 0012): Kalenderblatt, eine klare Aussage, ein Knopf; darunter das Register. */
 export function Start() {
+  const { stand } = useSpiel();
   return (
     <div className="max-w-5xl">
       <section
@@ -36,7 +40,7 @@ export function Start() {
         className="flex flex-col gap-8 erweitert:flex-row erweitert:items-start erweitert:gap-12"
       >
         <div className="pt-1">
-          <Kalenderblatt monat={STARTMONAT} groesse="gross" />
+          <Kalenderblatt monat={stand ? stand.uhr.monat : startMonat()} groesse="gross" />
         </div>
         <div className="max-w-[36rem]">
           <h1 id="start-titel" className="m-0 text-3xl text-balance erweitert:text-4xl">
@@ -47,13 +51,26 @@ export function Start() {
             kommt herein, die Rate geht ab, einmal im Jahr wird abgerechnet. Regeln und Regionaldaten sind
             echt, und jede Zahl lässt sich erklären.
           </p>
-          <Link
-            to="/spiel/$spielId/cockpit"
-            params={{ spielId: DEMO_SPIEL_ID }}
-            className="mt-8 inline-flex min-h-12 items-center rounded-bedien bg-primary px-6 text-lg font-medium text-on-primary no-underline hover:bg-primary/90"
-          >
-            Neues Spiel starten
-          </Link>
+          {stand ? (
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <div>
+                <Link to="/spiel/$spielId/cockpit" params={{ spielId: SPIEL_ID }} className={knopfGross}>
+                  Weiterspielen
+                </Link>
+                <p className="mt-2 mb-0 text-sm text-muted">
+                  {PROFIL_TEXTE[stand.meta.profilId].name}, {monatLang(stand.uhr.monat)}, Kontostand{' '}
+                  <span className="tabular">{euro(stand.konten.giroCent)}</span>
+                </p>
+              </div>
+              <Link to="/neu" className={`${knopfUmriss} self-start`}>
+                Neues Spiel starten
+              </Link>
+            </div>
+          ) : (
+            <Link to="/neu" className={`${knopfGross} mt-8`}>
+              Neues Spiel starten
+            </Link>
+          )}
         </div>
       </section>
 
@@ -64,7 +81,7 @@ export function Start() {
         <ul className="m-0 list-none border-t border-border-decor p-0">
           {BEREICHE.map((b) => (
             <li key={b.id}>
-              <Link to={`/spiel/$spielId/${b.pfad}`} params={{ spielId: DEMO_SPIEL_ID }} className={zeile}>
+              <Link to={`/spiel/$spielId/${b.pfad}`} params={{ spielId: SPIEL_ID }} className={zeile}>
                 <span className="font-medium">{b.titel}</span>
                 <span className="text-muted">{b.beschreibung}</span>
                 <span className="text-sm text-muted">ab Sprint {b.ab}</span>

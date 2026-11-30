@@ -1,9 +1,13 @@
-import { Link, Outlet, useParams } from '@tanstack/react-router';
+import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
+import { Link, Outlet } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { Signet } from '../komponenten/Signet.tsx';
+import { spielStore, useSpiel } from '../spiel/app.ts';
 import { Fusszeile } from './Fusszeile.tsx';
 import { Menue } from './Menue.tsx';
-import { BEREICHE, DEMO_SPIEL_ID } from './navigation.ts';
+import { BEREICHE, SPIEL_ID } from './navigation.ts';
 import { PwaHinweis } from './PwaHinweis.tsx';
+import { SpielHinweise, WeiterMeldungLeiste } from './SpielHinweise.tsx';
 import { Zeitleiste, type ZeitleisteProps } from './Zeitleiste.tsx';
 
 /**
@@ -20,14 +24,43 @@ const tab =
   'flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs text-muted no-underline ' +
   'hover:text-fg data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-fg';
 
-/** Solange kein Spielzustand verdrahtet ist: leeres Kalenderblatt, „Neues Spiel“. */
+/** Ohne Spiel: leeres Kalenderblatt, „Neues Spiel“. */
 const OHNE_SPIEL: ZeitleisteProps = { monat: null, kontostandCent: null, offeneEntscheidungen: 0 };
+
+const weiterBis = (modus: WeiterModus) => spielStore.weiter(modus);
+const weiterEinMonat = () => spielStore.weiter({ typ: 'MONAT' });
+
+/** Strg+Enter = Weiter (03 §1.4), nicht während der Fokus in einem Eingabefeld liegt. */
+function useWeiterTaste(aktiv: boolean) {
+  useEffect(() => {
+    if (!aktiv) return;
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      const ziel = e.target as HTMLElement | null;
+      if (ziel?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+      spielStore.weiter({ typ: 'MONAT' });
+    };
+    document.addEventListener('keydown', beiTaste);
+    return () => document.removeEventListener('keydown', beiTaste);
+  }, [aktiv]);
+}
 
 /** App-Shell (03 §1.2, ADR 0012): Register ≥ 600 px (Rail bis 1199 px), Tab-Leiste und Zeitleiste unten < 600 px. */
 export function AppShell() {
-  const params = useParams({ strict: false }) as { spielId?: string };
-  const spielId = params.spielId ?? DEMO_SPIEL_ID;
-  const zeit = OHNE_SPIEL;
+  const spielId = SPIEL_ID;
+  const { stand } = useSpiel();
+  const offen = stand ? offeneEntscheidungen(stand).length : 0;
+  const zeit: ZeitleisteProps = stand
+    ? {
+        monat: stand.uhr.monat,
+        kontostandCent: stand.konten.giroCent,
+        offeneEntscheidungen: offen,
+        onWeiter: weiterEinMonat,
+        onWeiterBis: weiterBis,
+      }
+    : OHNE_SPIEL;
+  useWeiterTaste(stand !== null);
 
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
@@ -63,6 +96,10 @@ export function AppShell() {
           </Link>
         </p>
         <PwaHinweis />
+        <div className="hidden mittel:block">
+          <WeiterMeldungLeiste />
+        </div>
+        <SpielHinweise />
       </div>
 
       <nav
@@ -77,8 +114,14 @@ export function AppShell() {
             className={`${register} flex-col justify-center gap-1 px-1 py-2 text-xs gross:flex-row gross:justify-start gross:gap-3 gross:px-4 gross:text-base ${b.id === 'akademie' ? 'mt-6' : ''}`}
           >
             <b.icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0" />
-            <span className="gross:hidden">{b.kurz}</span>
-            <span className="hidden gross:inline">{b.titel}</span>
+            <span className="gross:hidden">
+              {b.kurz}
+              <Zaehler bereich={b.id} offen={offen} />
+            </span>
+            <span className="hidden gross:inline">
+              {b.titel}
+              <Zaehler bereich={b.id} offen={offen} />
+            </span>
           </Link>
         ))}
       </nav>
@@ -96,6 +139,9 @@ export function AppShell() {
       <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] mittel:hidden" />
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
+        <div className="px-4">
+          <WeiterMeldungLeiste />
+        </div>
         <div className="flex h-[47px] items-center px-4">
           <div className="w-full">
             <Zeitleiste {...zeit} kompakt />
@@ -105,11 +151,26 @@ export function AppShell() {
           {BEREICHE.filter((b) => !b.nurMenueMobil).map((b) => (
             <Link key={b.id} to={`/spiel/$spielId/${b.pfad}`} params={{ spielId }} className={tab}>
               <b.icon aria-hidden size={20} strokeWidth={1.75} />
-              <span>{b.kurz}</span>
+              <span>
+                {b.kurz}
+                <Zaehler bereich={b.id} offen={offen} />
+              </span>
             </Link>
           ))}
         </nav>
       </div>
     </div>
+  );
+}
+
+/** Offene Entscheidungen am Posteingang: schlichte Zahl in Klammern, keine Pille (Nutzer-Feedback 29.11.2026). */
+function Zaehler({ bereich, offen }: { bereich: string; offen: number }) {
+  if (bereich !== 'post' || offen === 0) return null;
+  return (
+    <>
+      {' '}
+      <span className="tabular">({offen})</span>
+      <span className="sr-only">{offen === 1 ? ' offene Entscheidung' : ' offene Entscheidungen'}</span>
+    </>
   );
 }

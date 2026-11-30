@@ -1,8 +1,10 @@
-import type { MonthIndex } from '@immo/sim-core';
-import { formatEuro } from '@immo/ui';
+import { jahrVon, type MonthIndex, monthIndex, pw, type WeiterModus } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { useId } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
+import { anzahlMonate, euro, monatLang, offenText } from '../spiel/texte.ts';
+import { SPIEL_ID } from './navigation.ts';
 
 /** Stabile Schnittstelle der Zeitleiste; der Spielzustand wird von außen hineingereicht. */
 export interface ZeitleisteProps {
@@ -14,6 +16,8 @@ export interface ZeitleisteProps {
   offeneEntscheidungen: number;
   /** Schaltet einen Monat weiter. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
   onWeiter?: () => void;
+  /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
+  onWeiterBis?: (modus: WeiterModus) => void;
   /** Während der Monat gerechnet wird. */
   beschaeftigt?: boolean;
   /** Kleine Darstellung für die Leiste unten auf schmalen Bildschirmen. */
@@ -21,19 +25,25 @@ export interface ZeitleisteProps {
 }
 
 const knopf =
-  'inline-flex min-h-11 items-center justify-center rounded-bedien bg-primary px-4 font-medium text-on-primary no-underline ' +
+  'inline-flex min-h-11 items-center justify-center bg-primary font-medium text-on-primary no-underline ' +
   'hover:bg-primary/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-70';
 
 /** Ohne Spiel ruhiger: Umriss statt Fläche, damit der Startknopf der Seite die eine Hauptaktion bleibt. */
 const knopfNeben =
   'inline-flex min-h-11 items-center justify-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-primary no-underline hover:border-primary';
 
-/** Zeitleiste (K-02, 03 §1.4, ADR 0012): Kalenderblatt, Kontostand und „Weiter“. */
+/** Ziel für „Bis Jahresende“: der Januar danach, der Dezember wird also noch abgeschlossen. */
+export function jahresendeZiel(monat: MonthIndex): MonthIndex {
+  return monthIndex(jahrVon(monat) + 1, 1);
+}
+
+/** Zeitleiste (K-02, 03 §1.4, ADR 0012): Kalenderblatt, Kontostand, offene Entscheidungen und „Weiter“. */
 export function Zeitleiste({
   monat,
   kontostandCent,
   offeneEntscheidungen,
   onWeiter,
+  onWeiterBis,
   beschaeftigt = false,
   kompakt = false,
 }: ZeitleisteProps) {
@@ -43,7 +53,7 @@ export function Zeitleiste({
     return (
       <div className="flex items-center gap-3">
         <Kalenderblatt monat={null} groesse={kompakt ? 'klein' : 'normal'} />
-        <Link to="/" className={knopfNeben}>
+        <Link to="/neu" className={knopfNeben}>
           Neues Spiel
         </Link>
       </div>
@@ -51,8 +61,6 @@ export function Zeitleiste({
   }
 
   const bedienbar = Boolean(onWeiter) && !beschaeftigt;
-  const offenText =
-    offeneEntscheidungen === 1 ? '1 Entscheidung offen' : `${offeneEntscheidungen} Entscheidungen offen`;
 
   return (
     <div className={`flex items-center ${kompakt ? 'gap-3' : 'gap-4'}`}>
@@ -61,31 +69,126 @@ export function Zeitleiste({
         <p className="m-0 flex flex-col leading-tight">
           <span className="text-xs text-muted">Kontostand</span>
           <span
-            className={`tabular font-display font-semibold ${kompakt ? 'text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
+            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
           >
-            {formatEuro(kontostandCent, { ganz: true })}
+            {euro(kontostandCent, true)}
           </span>
         </p>
       )}
       {offeneEntscheidungen > 0 ? (
-        <span
+        <Link
           id={offenId}
-          className={`text-sm text-muted ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
+          to="/spiel/$spielId/post"
+          params={{ spielId: SPIEL_ID }}
+          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
         >
-          {offenText}
-        </span>
+          {offenText(offeneEntscheidungen)}
+        </Link>
       ) : null}
+      <div className="ml-auto flex">
+        <button
+          type="button"
+          onClick={bedienbar ? onWeiter : undefined}
+          aria-disabled={bedienbar ? undefined : true}
+          aria-busy={beschaeftigt || undefined}
+          aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}
+          aria-keyshortcuts="Control+Enter"
+          title="Weiter zum nächsten Monat (Strg+Enter)"
+          className={`${knopf} ${onWeiterBis ? 'rounded-l-bedien' : 'rounded-bedien'} px-4`}
+        >
+          Weiter
+          <span className="sr-only"> zum nächsten Monat</span>
+        </button>
+        {onWeiterBis ? (
+          <WeiterBisMenue monat={monat} kompakt={kompakt} bedienbar={bedienbar} onWeiterBis={onWeiterBis} />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function WeiterBisMenue({
+  monat,
+  kompakt,
+  bedienbar,
+  onWeiterBis,
+}: {
+  monat: MonthIndex;
+  kompakt: boolean;
+  bedienbar: boolean;
+  onWeiterBis: (modus: WeiterModus) => void;
+}) {
+  const [offen, setOffen] = useState(false);
+  const id = useId();
+  const knopfRef = useRef<HTMLButtonElement>(null);
+  const flaeche = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!offen) return;
+    flaeche.current?.querySelector('button')?.focus();
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOffen(false);
+        knopfRef.current?.focus();
+      }
+    };
+    const beiKlick = (e: MouseEvent) => {
+      const ziel = e.target as Node;
+      if (!flaeche.current?.contains(ziel) && !knopfRef.current?.contains(ziel)) setOffen(false);
+    };
+    document.addEventListener('keydown', beiTaste);
+    document.addEventListener('mousedown', beiKlick);
+    return () => {
+      document.removeEventListener('keydown', beiTaste);
+      document.removeEventListener('mousedown', beiKlick);
+    };
+  }, [offen]);
+
+  const ziel = jahresendeZiel(monat);
+  const limit = pw('spiel.weiter.bisEreignisLimit');
+  const waehle = (modus: WeiterModus) => {
+    setOffen(false);
+    knopfRef.current?.focus();
+    onWeiterBis(modus);
+  };
+  const eintrag =
+    'block w-full rounded-bedien px-3 py-2 text-left text-fg hover:bg-surface focus-visible:bg-surface';
+
+  return (
+    <div className="relative">
       <button
+        ref={knopfRef}
         type="button"
-        onClick={bedienbar ? onWeiter : undefined}
+        aria-expanded={offen}
+        aria-controls={id}
         aria-disabled={bedienbar ? undefined : true}
-        aria-busy={beschaeftigt || undefined}
-        aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}
-        className={`${knopf} ml-auto`}
+        onClick={bedienbar ? () => setOffen((o) => !o) : undefined}
+        className={`${knopf} rounded-r-bedien border-l border-on-primary/40 px-2`}
       >
-        Weiter
-        <span className="sr-only"> zum nächsten Monat</span>
+        <ChevronDown aria-hidden size={18} strokeWidth={2} />
+        <span className="sr-only">Weiter bis …</span>
       </button>
+      {offen ? (
+        <div
+          ref={flaeche}
+          id={id}
+          className={`absolute right-0 z-30 w-72 rounded-blatt border border-border-decor bg-raised p-2 shadow-schwebend ${kompakt ? 'bottom-full mb-2' : 'mt-2'}`}
+        >
+          <p className="m-0 px-3 pt-1 pb-2 text-sm font-medium text-muted">Weiter bis …</p>
+          <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_EREIGNIS' })}>
+            <span className="block font-medium">Bis zum nächsten Ereignis</span>
+            <span className="block text-sm text-muted">
+              Hält bei jeder Entscheidung an, spätestens nach {anzahlMonate(limit)}.
+            </span>
+          </button>
+          <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_DATUM', ziel })}>
+            <span className="block font-medium">Bis Jahresende</span>
+            <span className="block text-sm text-muted">
+              {anzahlMonate(ziel - monat)}, danach steht der Kalender auf {monatLang(ziel)}.
+            </span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

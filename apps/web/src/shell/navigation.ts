@@ -80,4 +80,5 @@ export const BEREICHE: readonly Bereich[] = [
   },
 ];
 
-export const DEMO_SPIEL_ID = 'demo';
+/** Spiel-ID in den Routen. Es gibt einen Autosave-Slot, also genau ein laufendes Spiel. */
+export const SPIEL_ID = 'aktuell';

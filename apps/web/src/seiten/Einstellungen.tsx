@@ -1,5 +1,9 @@
 import { gespeichertesThema, type Thema, wendeThemaAn } from '@immo/ui';
-import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useRef, useState } from 'react';
+import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
+import { spielStore, useSpiel } from '../spiel/app.ts';
+import { euro, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
 
 const THEMEN: { wert: Thema; titel: string; text: string }[] = [
   { wert: 'system', titel: 'Wie das System', text: 'Folgt der Einstellung deines Geräts.' },
@@ -8,7 +12,7 @@ const THEMEN: { wert: Thema; titel: string; text: string }[] = [
   { wert: 'kontrast', titel: 'Hoher Kontrast', text: 'Stärkere Kontraste und Rahmen.' },
 ];
 
-/** S-04 Einstellungen – in Z0 nur „Darstellung“. */
+/** S-04 Einstellungen: Darstellung und Spielstand. */
 export function Einstellungen() {
   const [thema, setThema] = useState<Thema>(gespeichertesThema);
 
@@ -42,6 +46,79 @@ export function Einstellungen() {
           ))}
         </div>
       </fieldset>
+      <Spielstand />
     </div>
+  );
+}
+
+/** Spiel löschen mit Folgenvorschau direkt am Knopf, ohne Browser-Dialog. */
+function Spielstand() {
+  const { stand, ladezustand } = useSpiel();
+  const [frage, setFrage] = useState(false);
+  const [geloescht, setGeloescht] = useState(false);
+  const knopf = useRef<HTMLButtonElement>(null);
+
+  return (
+    <section aria-labelledby="spielstand-titel" className="mt-6 rounded-blatt border border-border-decor p-4">
+      <h2 id="spielstand-titel" className="m-0 px-1 text-lg">
+        Spielstand
+      </h2>
+      <div className="px-1" aria-live="polite">
+        {stand ? (
+          <>
+            <p className="mt-2 mb-3">
+              {PROFIL_TEXTE[stand.meta.profilId].name}, {monatLang(stand.uhr.monat)}, Kontostand{' '}
+              <span className="tabular">{euro(stand.konten.giroCent)}</span>. Gespeichert auf diesem Gerät.
+            </p>
+            {frage ? (
+              <div className="border-l-3 border-critical bg-critical-tint p-3">
+                <p className="m-0">
+                  Dein Spiel im {monatLang(stand.uhr.monat)} mit Kontostand {euro(stand.konten.giroCent)} wird
+                  gelöscht. Das lässt sich nicht rückgängig machen.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className={knopfKritisch}
+                    onClick={async () => {
+                      await spielStore.loesche();
+                      setFrage(false);
+                      setGeloescht(true);
+                    }}
+                  >
+                    Spiel endgültig löschen
+                  </button>
+                  <button
+                    type="button"
+                    className={knopfUmriss}
+                    onClick={() => {
+                      setFrage(false);
+                      knopf.current?.focus();
+                    }}
+                  >
+                    Abbrechen
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button ref={knopf} type="button" className={knopfUmriss} onClick={() => setFrage(true)}>
+                Spiel löschen
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="mt-2 mb-0">
+            {geloescht
+              ? 'Spiel gelöscht. '
+              : ladezustand === 'laedt'
+                ? 'Spielstand wird geladen. '
+                : 'Kein Spiel gespeichert. '}
+            <Link to="/neu" className={textLink}>
+              Neues Spiel starten
+            </Link>
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

@@ -152,6 +152,15 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
         k.wert >= 0 ? `bleiben ${w(k)}` : `fehlen ${formatEuro(-k.wert)}`
       } im Jahr.`,
   },
+  'konto.giro': {
+    titel: 'Kontostand',
+    satz: (k) => {
+      const zeilen = k.herleitung.length;
+      return k.wert >= 0
+        ? `Auf deinem Girokonto liegen ${w(k)}. Das ist dein Startkapital plus alle Gehälter minus die Lebenshaltung${zeilen > 3 ? ', dazu Korrekturen' : ''}.`
+        : `Dein Girokonto steht bei ${w(k)}. Die Lebenshaltung war bisher höher als Startkapital und Gehälter zusammen.`;
+    },
+  },
 };
 
 /** Namen der Blatt-Posten (Eingaben). */
@@ -174,6 +183,10 @@ export const EINGABE_TEXTE: Record<string, string> = {
   darlehen: 'Darlehen',
   renovierung: 'Anfangsrenovierung',
   puffer: 'Liquiditätspuffer',
+  startkapital: 'Startkapital',
+  gehaltSumme: 'Summe der Gehälter',
+  lebenshaltungSumme: 'Summe der Lebenshaltung',
+  korrekturSumme: 'Korrekturen',
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
@@ -185,6 +198,7 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
     'Vereinfachung im Spiel: Zins und Tilgung des ersten Darlehensjahres; in späteren Jahren sinkt der Zinsanteil.',
   steuerNaeherung:
     'Vereinfachung im Spiel: Steuer als Grenzsteuersatz × Ergebnis, ohne Soli und Kirchensteuer.',
+  'konto.ohneZinsen': 'Vereinfachung im Spiel: Das Girokonto bringt keine Zinsen und kostet keine Gebühren.',
 };
 
 export function titelVon(schluessel: string): string {

@@ -1,0 +1,109 @@
+import { useNavigate } from '@tanstack/react-router';
+import { CircleAlert, Info, X } from 'lucide-react';
+import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
+import { spielStore, useSpiel } from '../spiel/app.ts';
+import { LADEFEHLER_TEXTE, weiterMeldungText } from '../spiel/texte.ts';
+
+const knopfUmriss =
+  'inline-flex min-h-11 items-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-fg hover:border-primary';
+
+/**
+ * Sichtbare Meldung nach „Weiter“ (mehrere Monate oder Stopp). Angesagt wird sie einmal über die
+ * Live-Region in `SpielHinweise`, deshalb ist diese Leiste selbst keine Live-Region.
+ */
+export function WeiterMeldungLeiste() {
+  const { meldung } = useSpiel();
+  if (!meldung) return null;
+  const { text, sichtbar } = weiterMeldungText(meldung);
+  if (!sichtbar) return null;
+  return (
+    <div className="mt-2 flex items-start gap-2 border-l-3 border-info bg-info-tint py-2 pr-1 pl-3 text-sm text-fg">
+      <Info aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" />
+      <p className="m-0 flex-1 py-0.5">
+        {text}
+        {meldung.entscheidungId ? (
+          <>
+            {' '}
+            <NachrichtLink
+              nachrichtId={meldung.entscheidungId}
+              className="font-medium text-primary underline hover:no-underline"
+              onClick={() => spielStore.meldungSchliessen()}
+            >
+              Zur Entscheidung
+            </NachrichtLink>
+          </>
+        ) : null}
+      </p>
+      <button
+        type="button"
+        onClick={() => spielStore.meldungSchliessen()}
+        className="flex size-8 shrink-0 items-center justify-center rounded-bedien text-muted hover:bg-raised hover:text-fg"
+      >
+        <X aria-hidden size={16} />
+        <span className="sr-only">Meldung schließen</span>
+      </button>
+    </div>
+  );
+}
+
+/** Live-Region für „Weiter“ sowie Lade- und Speicherfehler, einmal in der Shell. */
+export function SpielHinweise() {
+  const { meldung, ladezustand, ladefehler, speicherstatus, speicherfehler } = useSpiel();
+  const navigate = useNavigate();
+  const ansage = meldung ? weiterMeldungText(meldung).text : '';
+
+  return (
+    <>
+      <p role="status" aria-live="polite" className="sr-only">
+        {ansage}
+      </p>
+      {ladezustand === 'fehler' && ladefehler ? (
+        <div
+          role="alert"
+          className="mt-2 flex flex-wrap items-start gap-3 border-l-3 border-critical bg-critical-tint p-3"
+        >
+          <CircleAlert aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-critical" />
+          <div className="min-w-0 flex-1">
+            <p className="m-0 font-medium">Spielstand nicht geladen</p>
+            <p className="m-0 mt-1 text-sm">
+              {LADEFEHLER_TEXTE[ladefehler]} Du kannst den gespeicherten Stand löschen und ein neues Spiel
+              beginnen.
+            </p>
+            <button
+              type="button"
+              className={`${knopfUmriss} mt-2`}
+              onClick={async () => {
+                await spielStore.loesche();
+                await navigate({ to: '/neu' });
+              }}
+            >
+              Gespeicherten Stand löschen und neu beginnen
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {speicherstatus === 'fehler' ? (
+        <div
+          role="alert"
+          className="mt-2 flex flex-wrap items-start gap-3 border-l-3 border-critical bg-critical-tint p-3"
+        >
+          <CircleAlert aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-critical" />
+          <div className="min-w-0 flex-1">
+            <p className="m-0 font-medium">Nicht gespeichert</p>
+            <p className="m-0 mt-1 text-sm">
+              Dein Spiel läuft weiter, ist aber auf diesem Gerät nicht gesichert. Lädst du die Seite neu,
+              fehlt der letzte Stand. Meldung des Browsers: {speicherfehler}
+            </p>
+            <button
+              type="button"
+              className={`${knopfUmriss} mt-2`}
+              onClick={() => spielStore.speichereErneut()}
+            >
+              Erneut speichern
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
