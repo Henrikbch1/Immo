@@ -14,6 +14,7 @@ import type { WeiterMeldung } from './store.ts';
 import {
   FEHLER_TEXTE,
   LADEFEHLER_TEXTE,
+  LOESCHFEHLER_TEXT,
   NACHRICHT_TEXTE,
   OPTION_TEXTE,
   PROFIL_TEXTE,
@@ -95,6 +96,8 @@ describe('Texte zum Spielzustand', () => {
     ];
     for (const f of fehler) sauber(FEHLER_TEXTE[f]);
     for (const t of Object.values(LADEFEHLER_TEXTE)) sauber(t);
+    sauber(LOESCHFEHLER_TEXT);
+    expect(LOESCHFEHLER_TEXT).toMatch(/^Der Spielstand ließ sich nicht löschen\. /);
     const gruende: Exclude<LadeGrund, 'KEIN_SPIEL'>[] = ['PRUEFSUMME', 'SCHEMA', 'REGELSTAND'];
     for (const g of gruende) expect(LADEFEHLER_TEXTE[g]).toBeTruthy();
     expect(LADEFEHLER_TEXTE.REGELSTAND).toContain('Regelstand');

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
-import { LADEFEHLER_TEXTE, weiterMeldungText } from '../spiel/texte.ts';
+import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungText } from '../spiel/texte.ts';
 
 const knopfUmriss =
   'inline-flex min-h-11 items-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-fg hover:border-primary';
@@ -48,7 +48,8 @@ export function WeiterMeldungLeiste() {
 
 /** Live-Region für „Weiter“ sowie Lade- und Speicherfehler, einmal in der Shell. */
 export function SpielHinweise() {
-  const { meldung, ladezustand, ladefehler, speicherstatus, speicherfehler } = useSpiel();
+  const { meldung, ladezustand, ladefehler, speicherstatus, speicherfehler, loeschfehler, stand } =
+    useSpiel();
   const navigate = useNavigate();
   const ansage = meldung ? weiterMeldungText(meldung).text : '';
 
@@ -73,12 +74,36 @@ export function SpielHinweise() {
               type="button"
               className={`${knopfUmriss} mt-2`}
               onClick={async () => {
+                // Scheitert das Löschen, zeigt `loeschfehler` den Grund; neu beginnen geht trotzdem.
                 await spielStore.loesche();
                 await navigate({ to: '/neu' });
               }}
             >
               Gespeicherten Stand löschen und neu beginnen
             </button>
+          </div>
+        </div>
+      ) : null}
+      {loeschfehler ? (
+        <div
+          role="alert"
+          className="mt-2 flex flex-wrap items-start gap-3 border-l-3 border-critical bg-critical-tint p-3"
+        >
+          <CircleAlert aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-critical" />
+          <div className="min-w-0 flex-1">
+            <p className="m-0 font-medium">Nicht gelöscht</p>
+            <p className="m-0 mt-1 text-sm">
+              {LOESCHFEHLER_TEXT} Meldung des Browsers: {loeschfehler}
+            </p>
+            {stand ? null : (
+              <button
+                type="button"
+                className={`${knopfUmriss} mt-2`}
+                onClick={() => void navigate({ to: '/neu' })}
+              >
+                Neues Spiel beginnen
+              </button>
+            )}
           </div>
         </div>
       ) : null}

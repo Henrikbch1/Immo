@@ -42,8 +42,10 @@ type Vorhaben = { profilId: StartprofilId; eigene?: EigeneAngaben };
 
 /** S-02 Startassistent (03 §2, ADR 0012): drei Schritte, Standardstart ab Schritt 1. */
 export function Startassistent() {
-  const { stand } = useSpiel();
+  const { stand, ladezustand } = useSpiel();
   const navigate = useNavigate();
+  const laedt = ladezustand === 'laedt';
+  const ladeHinweisId = useId();
   const [schritt, setSchritt] = useState<Schritt>(1);
   const [profilId, setProfilId] = useState<StartprofilId>('S1');
   const [felder, setFelder] = useState<EigeneFelder>(vorbelegung);
@@ -66,10 +68,22 @@ export function Startassistent() {
   }, [schritt]);
 
   const starte = (v: Vorhaben) => {
-    spielStore.starte(v.profilId, v.eigene);
+    // Lädt der gespeicherte Stand noch, lehnt der Store ab; der Knopf erklärt das daneben.
+    if (!spielStore.starte(v.profilId, v.eigene)) return;
     void navigate({ to: '/spiel/$spielId/cockpit', params: { spielId: SPIEL_ID } });
   };
-  const versuche = (v: Vorhaben) => (stand ? setVorhaben(v) : starte(v));
+  const versuche = (v: Vorhaben) => {
+    if (laedt) return;
+    if (stand) setVorhaben(v);
+    else starte(v);
+  };
+  /** Startknöpfe sind während des Ladens gesperrt, mit Hinweis statt stiller Sperre. */
+  const startSperre = laedt ? { 'aria-disabled': true, 'aria-describedby': ladeHinweisId } : {};
+  const ladeHinweis = laedt ? (
+    <span id={ladeHinweisId} className="text-sm text-muted">
+      Spielstand wird geladen. Starten geht gleich.
+    </span>
+  ) : null;
 
   const weiter = () => {
     if (schritt === 2 && profilId === 'S6' && !eigene) {
@@ -84,10 +98,17 @@ export function Startassistent() {
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
         <h1 className="m-0 text-3xl">Neues Spiel</h1>
         <div className="flex flex-col items-start gap-1 erweitert:items-end">
-          <button type="button" className={knopfUmriss} onClick={() => versuche({ profilId: 'S1' })}>
+          <button
+            type="button"
+            className={knopfUmriss}
+            onClick={() => versuche({ profilId: 'S1' })}
+            {...startSperre}
+          >
             Mit Standardwerten starten
           </button>
-          <span className="text-sm text-muted">{PROFIL_TEXTE.S1.name} in Bremen, direkt ins Cockpit.</span>
+          {ladeHinweis ?? (
+            <span className="text-sm text-muted">{PROFIL_TEXTE.S1.name} in Bremen, direkt ins Cockpit.</span>
+          )}
         </div>
       </div>
 
@@ -122,13 +143,17 @@ export function Startassistent() {
               <span className="sr-only"> zu Schritt {schritt + 1}</span>
             </button>
           ) : (
-            <button
-              type="button"
-              className={knopfPrimaer}
-              onClick={() => versuche({ profilId, ...(eigene ? { eigene } : {}) })}
-            >
-              {startText}
-            </button>
+            <>
+              <button
+                type="button"
+                className={knopfPrimaer}
+                onClick={() => versuche({ profilId, ...(eigene ? { eigene } : {}) })}
+                {...startSperre}
+              >
+                {startText}
+              </button>
+              {laedt ? <span className="text-sm text-muted">Spielstand wird geladen.</span> : null}
+            </>
           )}
           {schritt > 1 ? (
             <button

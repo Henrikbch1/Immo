@@ -1,5 +1,11 @@
 import 'fake-indexeddb/auto';
-import { monthIndex, neuesSpiel, spielstandHash } from '@immo/sim-core';
+import {
+  monthIndex,
+  neuesSpiel,
+  type Spielstand,
+  spielstandHash,
+  weiter as weiterImKern,
+} from '@immo/sim-core';
 import { ImmoDb, ladeSpiel, loescheSpiel, speichereSpiel } from '@immo/storage';
 import { afterEach, describe, expect, it } from 'vitest';
 import { erzeugeSpielStore, neuerSeed, type Speicher } from './store.ts';
@@ -46,7 +52,7 @@ describe('Spiel-Store', () => {
     const db = neueDb();
     const store = erzeugeSpielStore(speicherMit(db), () => SEED);
     await store.initialisiere();
-    const stand = store.starte('S1');
+    const stand = store.starte('S1') as Spielstand;
     expect(stand.uhr.monat).toBe(monthIndex(2026, 11));
     expect(stand.konten.giroCent).toBe(4_500_000);
     await store.gespeichert();
@@ -57,6 +63,7 @@ describe('Spiel-Store', () => {
 
   it('12× weiter: 54.000 € (Gehalt minus Lebenshaltung), gleich wie der Kern', async () => {
     const store = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await store.initialisiere();
     store.starte('S1');
     for (let i = 0; i < 12; i++) store.weiter({ typ: 'MONAT' });
     const s = store.get().stand;
@@ -69,6 +76,7 @@ describe('Spiel-Store', () => {
   it('Neu laden: ein zweiter Store findet das Spiel wieder', async () => {
     const db = neueDb();
     const a = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await a.initialisiere();
     a.starte('S2');
     a.weiter({ typ: 'BIS_DATUM', ziel: monthIndex(2027, 1) });
     await a.gespeichert();
@@ -100,6 +108,7 @@ describe('Spiel-Store', () => {
       },
       () => SEED,
     );
+    await store.initialisiere();
     store.starte('S1');
     await store.gespeichert();
     expect(store.get()).toMatchObject({ speicherstatus: 'fehler', speicherfehler: 'QuotaExceededError' });
@@ -109,15 +118,17 @@ describe('Spiel-Store', () => {
     expect(store.get()).toMatchObject({ speicherstatus: 'gespeichert', speicherfehler: null });
   });
 
-  it('weiter bis Jahresende: Meldung mit Zahl der Monate und Grund', () => {
+  it('weiter bis Jahresende: Meldung mit Zahl der Monate und Grund', async () => {
     const store = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await store.initialisiere();
     store.starte('S1');
     store.weiter({ typ: 'BIS_DATUM', ziel: monthIndex(2027, 1) });
     expect(store.get().meldung).toMatchObject({ simulierteMonate: 2, stoppGrund: 'ZIEL' });
   });
 
-  it('offene Entscheidung hält an; fuehreAus entscheidet, danach geht es weiter', () => {
+  it('offene Entscheidung hält an; fuehreAus entscheidet, danach geht es weiter', async () => {
     const store = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await store.initialisiere();
     store.starte('S6', {
       nettoMonatCent: 100_000,
       lebenshaltungMonatCent: 200_000,
@@ -146,9 +157,104 @@ describe('Spiel-Store', () => {
   it('loesche: Slot leer, Stand weg', async () => {
     const db = neueDb();
     const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await store.initialisiere();
     store.starte('S3');
     await store.loesche();
     expect(store.get().stand).toBeNull();
     expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'KEIN_SPIEL' });
+  });
+
+  it('starte während des Ladens wird abgelehnt; der gespeicherte Stand bleibt erhalten', async () => {
+    const db = neueDb();
+    const gespeichert = weiterImKern(neuesSpiel({ profilId: 'S2', seed: SEED }), { typ: 'MONAT' }).stand;
+    await speichereSpiel('auto', gespeichert, db);
+    const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    const laden = store.initialisiere();
+    expect(store.get().ladezustand).toBe('laedt');
+    expect(store.starte('S1')).toBeNull();
+    await laden;
+    await store.gespeichert();
+    expect(spielstandHash(store.get().stand as Spielstand)).toBe(spielstandHash(gespeichert));
+    const imSlot = await ladeSpiel('auto', db);
+    expect(imSlot.ok && spielstandHash(imSlot.stand)).toBe(spielstandHash(gespeichert));
+  });
+
+  it('loesche: ein Weiter während des Löschens schreibt den Slot nicht wieder', async () => {
+    const db = neueDb();
+    const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await store.initialisiere();
+    store.starte('S3');
+    const loeschen = store.loesche();
+    expect(store.get().stand).toBeNull();
+    store.weiter({ typ: 'MONAT' });
+    store.fuehreAus({ typ: 'lebenshaltungAnpassen', neuCent: 100_000 });
+    expect(await loeschen).toBe(true);
+    await store.gespeichert();
+    expect(store.get().stand).toBeNull();
+    expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'KEIN_SPIEL' });
+  });
+
+  it('loesche: Autosaves vor dem Löschen landen nicht nach dem Löschen im Slot', async () => {
+    const reihenfolge: string[] = [];
+    const store = erzeugeSpielStore(
+      {
+        laden: async () => ({ ok: false, grund: 'KEIN_SPIEL' }),
+        speichern: async (s) => {
+          await Promise.resolve();
+          reihenfolge.push(`put ${s.uhr.monat}`);
+        },
+        loeschen: async () => {
+          reihenfolge.push('delete');
+        },
+      },
+      () => SEED,
+    );
+    await store.initialisiere();
+    store.starte('S1');
+    store.weiter({ typ: 'MONAT' });
+    await store.loesche();
+    await store.gespeichert();
+    expect(reihenfolge.at(-1)).toBe('delete');
+  });
+
+  it('Löschfehler bleibt sichtbar; ein neues Spiel im Speicher geht trotzdem', async () => {
+    let kaputt = true;
+    const store = erzeugeSpielStore(
+      {
+        laden: async () => ({ ok: false, grund: 'KEIN_SPIEL' }),
+        speichern: async () => {},
+        loeschen: async () => {
+          if (kaputt) throw new Error('UnknownError');
+        },
+      },
+      () => SEED,
+    );
+    await store.initialisiere();
+    store.starte('S1');
+    expect(await store.loesche()).toBe(false);
+    expect(store.get()).toMatchObject({ stand: null, ladezustand: 'bereit', loeschfehler: 'UnknownError' });
+    expect(store.starte('S2')?.meta.profilId).toBe('S2');
+    await store.gespeichert();
+    // Das neue Spiel überschreibt den alten Slot: der Löschfehler ist damit erledigt.
+    expect(store.get()).toMatchObject({ speicherstatus: 'gespeichert', loeschfehler: null });
+    kaputt = false;
+    expect(await store.loesche()).toBe(true);
+    expect(store.get().loeschfehler).toBeNull();
+  });
+
+  it('initialisiere: ein Lesefehler überschreibt kein schon geladenes Spiel', async () => {
+    const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+    let aufruf = 0;
+    const store = erzeugeSpielStore({
+      laden: async () => {
+        aufruf += 1;
+        if (aufruf === 1) return { ok: true, stand: s };
+        throw new Error('gesperrt');
+      },
+      speichern: async () => {},
+      loeschen: async () => {},
+    });
+    await Promise.all([store.initialisiere(), store.initialisiere()]);
+    expect(store.get()).toMatchObject({ ladezustand: 'bereit', ladefehler: null, stand: s });
   });
 });

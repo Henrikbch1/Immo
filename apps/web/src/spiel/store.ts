@@ -2,6 +2,8 @@
  * Spielzustand der App (Z5): ein kleiner Store für `useSyncExternalStore`. Der Rechenkern bleibt rein; hier
  * entstehen Seed (Zufall des Geräts) und Speichern (IndexedDB über `@immo/storage`). Nach jeder Änderung
  * wird der Autosave-Slot geschrieben; ein Fehler beim Speichern bleibt sichtbar, bis ein Speichern gelingt.
+ * Solange der gespeicherte Stand geladen wird, startet kein neues Spiel (sonst überschriebe der Autosave ihn).
+ * Speichern und Löschen laufen nacheinander in einer Kette; nach dem Löschen schreibt kein älterer Stand mehr.
  */
 import {
   anwenden,
@@ -45,6 +47,8 @@ export interface SpielZustand {
   speicherstatus: Speicherstatus;
   /** Technische Meldung des letzten Speicherfehlers (für die Fehlerzeile). */
   speicherfehler: string | null;
+  /** Technische Meldung, wenn das Löschen des Slots scheiterte; weg, sobald ein Speichern oder Löschen gelingt. */
+  loeschfehler: string | null;
   meldung: WeiterMeldung | null;
 }
 
@@ -59,11 +63,16 @@ export interface SpielStore {
   subscribe: (fn: () => void) => () => void;
   /** Liest den Autosave-Slot. Einmal beim App-Start. */
   initialisiere: () => Promise<void>;
-  starte: (profilId: StartprofilId, eigeneAngaben?: EigeneAngaben) => Spielstand;
+  /** Startet ein neues Spiel. Liefert null (und ändert nichts), solange der gespeicherte Stand noch lädt. */
+  starte: (profilId: StartprofilId, eigeneAngaben?: EigeneAngaben) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /** Wendet einen Spielerbefehl an. Liefert den Fehler des Kerns, wenn er ungültig ist. */
   fuehreAus: (daten: BefehlDaten) => Fehler | null;
-  loesche: () => Promise<void>;
+  /**
+   * Verwirft das Spiel sofort im Speicher und löscht danach den Slot. Liefert false, wenn das Löschen
+   * scheiterte; der Fehler steht dann in `loeschfehler`, ein neues Spiel ist trotzdem möglich.
+   */
+  loesche: () => Promise<boolean>;
   /** Wartet, bis alle angestoßenen Speichervorgänge durch sind (Tests, Seitenwechsel). */
   gespeichert: () => Promise<void>;
   /** Nach einem Speicherfehler erneut versuchen. */
@@ -84,14 +93,21 @@ const ANFANG: SpielZustand = {
   ladefehler: null,
   speicherstatus: 'ruhe',
   speicherfehler: null,
+  loeschfehler: null,
   meldung: null,
 };
+
+function text(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
 
 export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuerSeed): SpielStore {
   let zustand: SpielZustand = ANFANG;
   const hoerer = new Set<() => void>();
   let kette: Promise<void> = Promise.resolve();
   let meldungNr = 0;
+  /** Zählt Löschvorgänge: Autosaves und Ladeergebnisse aus einer früheren Generation verfallen. */
+  let generation = 0;
 
   function setze(teil: Partial<SpielZustand>) {
     zustand = { ...zustand, ...teil };
@@ -100,13 +116,17 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
 
   /** Speichern in Reihe: der zuletzt angestoßene Stand landet zuletzt in der Datenbank. */
   function autosave(stand: Spielstand) {
+    const gen = generation;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
+      // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
+      if (gen !== generation) return;
       try {
         await speicher.speichern(stand);
-        if (zustand.stand === stand) setze({ speicherstatus: 'gespeichert', speicherfehler: null });
+        if (zustand.stand === stand)
+          setze({ speicherstatus: 'gespeichert', speicherfehler: null, loeschfehler: null });
       } catch (e) {
-        setze({ speicherstatus: 'fehler', speicherfehler: e instanceof Error ? e.message : String(e) });
+        setze({ speicherstatus: 'fehler', speicherfehler: text(e) });
       }
     });
   }
@@ -123,22 +143,26 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       return () => hoerer.delete(fn);
     },
     async initialisiere() {
+      const gen = generation;
       setze({ ladezustand: 'laedt' });
       let ergebnis: LadeErgebnis;
       try {
         ergebnis = await speicher.laden();
       } catch {
+        // Hat ein anderer Ladevorgang schon ein Spiel geliefert (oder wurde gelöscht), bleibt es dabei.
+        if (zustand.stand || gen !== generation) return;
         setze({ ladezustand: 'fehler', ladefehler: 'LESEN' });
         return;
       }
-      // Wurde in der Zwischenzeit schon ein Spiel gestartet, bleibt es.
-      if (zustand.stand) return;
+      // Liegt schon ein Spiel vor oder wurde inzwischen gelöscht, bleibt es dabei.
+      if (zustand.stand || gen !== generation) return;
       if (ergebnis.ok) setze({ stand: ergebnis.stand, ladezustand: 'bereit', ladefehler: null });
       else if (ergebnis.grund === 'KEIN_SPIEL')
         setze({ stand: null, ladezustand: 'bereit', ladefehler: null });
       else setze({ stand: null, ladezustand: 'fehler', ladefehler: ergebnis.grund });
     },
     starte(profilId, eigeneAngaben) {
+      if (zustand.ladezustand === 'laedt') return null;
       const stand = neuesSpiel({
         profilId,
         seed: seed(),
@@ -178,8 +202,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       return null;
     },
     async loesche() {
-      await kette;
-      await speicher.loeschen();
+      // Erst im Speicher verwerfen (vor jedem await), damit kein Weiter mehr auf dem alten Stand läuft.
+      generation += 1;
       setze({
         stand: null,
         ladezustand: 'bereit',
@@ -187,7 +211,21 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         meldung: null,
         speicherstatus: 'ruhe',
         speicherfehler: null,
+        loeschfehler: null,
       });
+      // Löschen als Glied der Kette: nach allen früher angestoßenen Speichervorgängen.
+      const loeschen = kette.then(() => speicher.loeschen());
+      kette = loeschen.then(
+        () => {},
+        () => {},
+      );
+      try {
+        await loeschen;
+        return true;
+      } catch (e) {
+        setze({ loeschfehler: text(e) });
+        return false;
+      }
     },
     gespeichert: () => kette,
     speichereErneut() {

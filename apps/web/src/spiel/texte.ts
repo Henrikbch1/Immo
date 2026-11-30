@@ -185,6 +185,10 @@ export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELS
     'Der Speicher des Browsers ließ sich nicht lesen. Im privaten Modus speichern manche Browser nichts.',
 };
 
+/** Meldung, wenn das Löschen des Slots scheiterte (`SpielZustand.loeschfehler`), mit dem nächsten Schritt. */
+export const LOESCHFEHLER_TEXT =
+  'Der Spielstand ließ sich nicht löschen. Du kannst trotzdem ein neues Spiel beginnen: Es läuft im Speicher und ersetzt den alten Stand, sobald das Speichern klappt. Bleibt die Meldung, lösche die Daten dieser Seite in den Einstellungen deines Browsers.';
+
 /** Satz zum Ergebnis von „Weiter“; `link` zeigt auf eine offene Entscheidung. */
 export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: boolean } {
   if (m.simulierteMonate === 0 && m.stoppGrund === 'ENTSCHEIDUNG') {

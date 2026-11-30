@@ -53,7 +53,7 @@ export function Einstellungen() {
 
 /** Spiel löschen mit Folgenvorschau direkt am Knopf, ohne Browser-Dialog. */
 function Spielstand() {
-  const { stand, ladezustand } = useSpiel();
+  const { stand, ladezustand, loeschfehler } = useSpiel();
   const [frage, setFrage] = useState(false);
   const [geloescht, setGeloescht] = useState(false);
   const knopf = useRef<HTMLButtonElement>(null);
@@ -81,9 +81,10 @@ function Spielstand() {
                     type="button"
                     className={knopfKritisch}
                     onClick={async () => {
-                      await spielStore.loesche();
+                      // Fehler fängt der Store ab und zeigt ihn als Hinweis oben an (`loeschfehler`).
+                      const ok = await spielStore.loesche();
                       setFrage(false);
-                      setGeloescht(true);
+                      setGeloescht(ok);
                     }}
                   >
                     Spiel endgültig löschen
@@ -108,11 +109,13 @@ function Spielstand() {
           </>
         ) : (
           <p className="mt-2 mb-0">
-            {geloescht
-              ? 'Spiel gelöscht. '
-              : ladezustand === 'laedt'
-                ? 'Spielstand wird geladen. '
-                : 'Kein Spiel gespeichert. '}
+            {loeschfehler
+              ? 'Spiel beendet, aber auf diesem Gerät nicht gelöscht. Hinweise dazu stehen oben. '
+              : geloescht
+                ? 'Spiel gelöscht. '
+                : ladezustand === 'laedt'
+                  ? 'Spielstand wird geladen. '
+                  : 'Kein Spiel gespeichert. '}
             <Link to="/neu" className={textLink}>
               Neues Spiel starten
             </Link>
