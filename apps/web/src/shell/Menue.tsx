@@ -30,7 +30,7 @@ export function Menue({ spielId }: { spielId: string }) {
   }, [offen]);
 
   const schliessen = () => setOffen(false);
-  const eintrag = 'block rounded-md px-3 py-2 text-fg no-underline hover:bg-surface';
+  const eintrag = 'block rounded-bedien px-3 py-2 text-fg no-underline hover:bg-surface';
 
   return (
     <div className="relative">
@@ -40,7 +40,7 @@ export function Menue({ spielId }: { spielId: string }) {
         aria-expanded={offen}
         aria-controls={id}
         onClick={() => setOffen((o) => !o)}
-        className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-fg"
+        className="flex size-11 items-center justify-center rounded-bedien text-muted hover:bg-raised hover:text-fg"
       >
         <CircleUserRound aria-hidden size={24} strokeWidth={1.75} />
         <span className="sr-only">Menü</span>
@@ -49,7 +49,7 @@ export function Menue({ spielId }: { spielId: string }) {
         <div
           ref={flaeche}
           id={id}
-          className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-border-decor bg-raised p-2 shadow-lg"
+          className="absolute right-0 z-30 mt-2 w-64 rounded-blatt border border-border-decor bg-raised p-2 shadow-schwebend"
         >
           <nav aria-label="Profilmenü">
             <Link to="/einstellungen" className={eintrag} onClick={schliessen}>

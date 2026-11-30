@@ -1,112 +1,109 @@
 import { Link, Outlet, useParams } from '@tanstack/react-router';
-import { Info } from 'lucide-react';
+import { Signet } from '../komponenten/Signet.tsx';
 import { Fusszeile } from './Fusszeile.tsx';
 import { Menue } from './Menue.tsx';
 import { BEREICHE, DEMO_SPIEL_ID } from './navigation.ts';
 import { PwaHinweis } from './PwaHinweis.tsx';
-import { Zeitleiste } from './Zeitleiste.tsx';
+import { Zeitleiste, type ZeitleisteProps } from './Zeitleiste.tsx';
 
-const navLink =
-  'flex items-center gap-3 rounded-md text-muted no-underline hover:bg-surface hover:text-fg ' +
-  'data-[status=active]:bg-info-tint data-[status=active]:text-info data-[status=active]:font-semibold';
+/**
+ * Register (ADR 0012): Einträge liegen auf dem Papier. Der aktive Eintrag ist ein weißer Reiter mit
+ * Petrol-Kante links, der 1 px über die Blattkante greift und so nahtlos ins Inhaltsblatt übergeht.
+ */
+const register =
+  'relative -mr-px flex min-h-11 items-center gap-3 rounded-l-blatt border-y border-l-3 border-transparent text-muted no-underline ' +
+  'hover:text-fg data-[status=active]:z-10 data-[status=active]:border-y-border-decor data-[status=active]:border-l-primary ' +
+  'data-[status=active]:bg-raised data-[status=active]:font-medium data-[status=active]:text-fg';
 
-/** App-Shell (03 §1.2): Sidebar ≥ 1200 px, Rail 600–1199 px, Tab-Leiste + Zeitleiste unten < 600 px. */
+/** Tab-Leiste unten (< 600 px): aktiver Tab mit Petrol-Strich oben und kräftigerem Text. */
+const tab =
+  'flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs text-muted no-underline ' +
+  'hover:text-fg data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-fg';
+
+/** Solange kein Spielzustand verdrahtet ist: leeres Kalenderblatt, „Neues Spiel“. */
+const OHNE_SPIEL: ZeitleisteProps = { monat: null, kontostandCent: null, offeneEntscheidungen: 0 };
+
+/** App-Shell (03 §1.2, ADR 0012): Register ≥ 600 px (Rail bis 1199 px), Tab-Leiste und Zeitleiste unten < 600 px. */
 export function AppShell() {
   const params = useParams({ strict: false }) as { spielId?: string };
   const spielId = params.spielId ?? DEMO_SPIEL_ID;
+  const zeit = OHNE_SPIEL;
 
   return (
-    <div className="flex min-h-dvh bg-page text-fg">
+    <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
       <a
         href="#inhalt"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:p-3 focus:text-on-primary"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-bedien focus:bg-primary focus:p-3 focus:text-on-primary"
       >
         Zum Inhalt springen
       </a>
 
-      <nav
-        aria-label="Hauptnavigation"
-        className="sticky top-0 hidden h-dvh w-[72px] shrink-0 flex-col gap-1 border-r border-border-decor bg-page px-2 py-3 mittel:flex gross:w-60"
-      >
+      <header className="sticky top-0 z-20 col-span-2 flex h-14 items-center gap-3 bg-page pr-2 pl-4 mittel:h-[76px] mittel:pr-6 mittel:pl-0 gross:pr-8">
         <Link
           to="/"
-          className="mb-3 flex items-center gap-2 px-2 py-1 font-semibold text-fg no-underline"
+          className="flex items-center gap-2 text-fg no-underline mittel:w-[88px] mittel:justify-center gross:w-[224px] gross:justify-start gross:pl-[29px]"
           aria-label="Immo, Startseite"
         >
-          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={32} height={32} />
-          <span className="hidden gross:inline">Immo</span>
+          <Signet groesse={26} />
+          <span className="font-display text-xl font-semibold mittel:hidden gross:inline">Immo</span>
         </Link>
-        {BEREICHE.map((b, i) => (
-          <div key={b.id}>
-            {b.id === 'akademie' && i > 0 ? <hr className="my-2 border-border-decor" /> : null}
-            <Link
-              to={`/spiel/$spielId/${b.pfad}`}
-              params={{ spielId }}
-              className={`${navLink} min-h-11 flex-col justify-center px-1 py-1 text-xs gross:flex-row gross:justify-start gross:px-3 gross:text-sm`}
-            >
-              <b.icon aria-hidden size={20} strokeWidth={1.75} />
-              <span className="gross:hidden">{b.kurz}</span>
-              <span className="hidden gross:inline">{b.titel}</span>
-            </Link>
+        <div className="ml-auto flex items-center gap-2 mittel:gap-4">
+          <div className="hidden mittel:block">
+            <Zeitleiste {...zeit} />
           </div>
+          <Menue spielId={spielId} />
+        </div>
+      </header>
+
+      <div className="col-start-2 px-4 pb-3 mittel:px-0 mittel:pr-6 gross:pr-8">
+        <p role="note" className="m-0 text-sm text-muted">
+          Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt.{' '}
+          <Link to="/quellen" className="text-muted underline hover:text-fg">
+            Datenquellen &amp; Lizenzen
+          </Link>
+        </p>
+        <PwaHinweis />
+      </div>
+
+      <nav
+        aria-label="Hauptnavigation"
+        className="sticky top-[76px] col-start-1 row-start-3 hidden flex-col self-start pt-6 pl-2 mittel:flex gross:pl-3"
+      >
+        {BEREICHE.map((b) => (
+          <Link
+            key={b.id}
+            to={`/spiel/$spielId/${b.pfad}`}
+            params={{ spielId }}
+            className={`${register} flex-col justify-center gap-1 px-1 py-2 text-xs gross:flex-row gross:justify-start gross:gap-3 gross:px-4 gross:text-base ${b.id === 'akademie' ? 'mt-6' : ''}`}
+          >
+            <b.icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0" />
+            <span className="gross:hidden">{b.kurz}</span>
+            <span className="hidden gross:inline">{b.titel}</span>
+          </Link>
         ))}
       </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border-decor bg-page px-4 shadow-[var(--elevation-1)] erweitert:px-6 gross:px-8">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-fg no-underline mittel:hidden">
-            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={28} height={28} />
-            Immo
-          </Link>
-          <span className="hidden text-sm text-muted mittel:inline">Kein Spielstand geladen</span>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="hidden mittel:block">
-              <Zeitleiste />
-            </div>
-            <Menue spielId={spielId} />
+      <main
+        id="inhalt"
+        tabIndex={-1}
+        className="col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10"
+      >
+        <Outlet />
+      </main>
+
+      <Fusszeile />
+      {/* Platzhalter für die feste Leiste unten auf kompakten Breiten */}
+      <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] mittel:hidden" />
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
+        <div className="flex h-[47px] items-center px-4">
+          <div className="w-full">
+            <Zeitleiste {...zeit} kompakt />
           </div>
-        </header>
-
-        <p
-          role="note"
-          className="m-0 flex items-start gap-2 border-b border-border-decor bg-surface px-4 py-2 text-sm text-muted erweitert:px-6 gross:px-8"
-        >
-          <Info aria-hidden size={16} className="mt-0.5 shrink-0" />
-          <span>
-            Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt.{' '}
-            <Link to="/quellen" className="text-info underline">
-              Datenquellen &amp; Lizenzen
-            </Link>
-          </span>
-        </p>
-
-        <PwaHinweis />
-
-        <main
-          id="inhalt"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 erweitert:px-6 gross:px-8"
-        >
-          <Outlet />
-        </main>
-
-        <Fusszeile />
-        {/* Platzhalter für die feste Leiste unten auf kompakten Breiten */}
-        <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] mittel:hidden" />
-      </div>
-
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
-        <div className="flex h-12 items-center justify-end border-b border-border-decor px-4">
-          <Zeitleiste />
         </div>
-        <nav aria-label="Hauptnavigation" className="grid h-14 grid-cols-5">
+        <nav aria-label="Hauptnavigation" className="grid h-14 grid-cols-5 border-t border-border-decor">
           {BEREICHE.filter((b) => !b.nurMenueMobil).map((b) => (
-            <Link
-              key={b.id}
-              to={`/spiel/$spielId/${b.pfad}`}
-              params={{ spielId }}
-              className={`${navLink} flex-col justify-center gap-0.5 rounded-none text-xs`}
-            >
+            <Link key={b.id} to={`/spiel/$spielId/${b.pfad}`} params={{ spielId }} className={tab}>
               <b.icon aria-hidden size={20} strokeWidth={1.75} />
               <span>{b.kurz}</span>
             </Link>

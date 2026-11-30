@@ -6,7 +6,7 @@ export function Fusszeile() {
   const pruefsumme = usePruefsumme();
   const repo = 'https://github.com/henrikbch1/Immo';
   return (
-    <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border-decor px-4 py-3 text-xs text-muted erweitert:px-6 gross:px-8">
+    <footer className="col-start-2 flex flex-wrap gap-x-6 gap-y-1 px-4 pt-4 pb-6 text-xs text-muted mittel:px-0 mittel:pr-6 gross:pr-8">
       <span>Sprint {BUILD_INFO.sprint}</span>
       <span>
         Commit{' '}
