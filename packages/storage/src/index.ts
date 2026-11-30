@@ -2,7 +2,7 @@
  * Speicher für Spielstände (ADR 0005): IndexedDB über Dexie. Z5: ein Autosave-Slot mit vollständigem Snapshot
  * und Prüfsumme; Keyframes, weitere Slots und Export folgen ab Z8.
  */
-import { SCHEMA_VERSION, type Spielstand, spielstandHash } from '@immo/sim-core';
+import { RULES_VERSION, SCHEMA_VERSION, type Spielstand, spielstandHash } from '@immo/sim-core';
 import { Dexie, type Table } from 'dexie';
 
 export type Slot = 'auto';
@@ -21,7 +21,8 @@ export interface SpeicherEnvelope {
   pruefsumme: string;
 }
 
-export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'KEIN_SPIEL';
+/** REGELSTAND: gespeichert mit anderen Regeln (`RULES_VERSION`); Weiterrechnen würde Regeln mischen. */
+export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'KEIN_SPIEL';
 export type LadeErgebnis = { ok: true; stand: Spielstand } | { ok: false; grund: LadeGrund };
 
 export const DB_NAME = 'immo';
@@ -64,11 +65,14 @@ export async function speichereSpiel(
   await db.spielstaende.put(envelope(slot, stand, new Date().toISOString()));
 }
 
-/** Prüft Schema und Prüfsumme eines gelesenen Envelopes (ohne Datenbank, auch für Import nutzbar). */
+/** Prüft Schema, Regelstand und Prüfsumme eines gelesenen Envelopes (ohne Datenbank, auch für Import nutzbar). */
 export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   if (!e) return { ok: false, grund: 'KEIN_SPIEL' };
   if (e.schemaVersion !== SCHEMA_VERSION || e.snapshot?.meta?.schemaVersion !== SCHEMA_VERSION) {
     return { ok: false, grund: 'SCHEMA' };
+  }
+  if (e.rulesVersion !== RULES_VERSION || e.snapshot.meta.rulesVersion !== RULES_VERSION) {
+    return { ok: false, grund: 'REGELSTAND' };
   }
   let hash: string;
   try {

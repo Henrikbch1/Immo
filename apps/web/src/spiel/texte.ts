@@ -175,10 +175,12 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   BETRAG_ZU_HOCH: 'Der Betrag ist höher, als das Spiel zulässt.',
 };
 
-export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'LESEN', string>> = {
+export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {
   PRUEFSUMME:
     'Dein gespeichertes Spiel ließ sich nicht laden: Die Prüfsumme passt nicht zum Inhalt, die Daten sind beschädigt.',
   SCHEMA: 'Dein gespeichertes Spiel stammt aus einer älteren Version und lässt sich nicht mehr öffnen.',
+  REGELSTAND:
+    'Dein gespeichertes Spiel wurde mit einem anderen Regelstand gerechnet, zum Beispiel mit anderen Steuer- oder Mietregeln. Mit den Regeln dieser Version lässt es sich nicht sauber weiterspielen.',
   LESEN:
     'Der Speicher des Browsers ließ sich nicht lesen. Im privaten Modus speichern manche Browser nichts.',
 };

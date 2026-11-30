@@ -8,6 +8,7 @@ import {
   STARTPROFIL_IDS,
   weiter,
 } from '@immo/sim-core';
+import type { LadeGrund } from '@immo/storage';
 import { describe, expect, it } from 'vitest';
 import type { WeiterMeldung } from './store.ts';
 import {
@@ -94,6 +95,9 @@ describe('Texte zum Spielzustand', () => {
     ];
     for (const f of fehler) sauber(FEHLER_TEXTE[f]);
     for (const t of Object.values(LADEFEHLER_TEXTE)) sauber(t);
+    const gruende: Exclude<LadeGrund, 'KEIN_SPIEL'>[] = ['PRUEFSUMME', 'SCHEMA', 'REGELSTAND'];
+    for (const g of gruende) expect(LADEFEHLER_TEXTE[g]).toBeTruthy();
+    expect(LADEFEHLER_TEXTE.REGELSTAND).toContain('Regelstand');
   });
 
   it('Meldung nach Weiter nennt Monate und Grund', () => {

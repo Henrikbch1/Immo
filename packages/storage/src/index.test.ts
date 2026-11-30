@@ -1,7 +1,15 @@
 import 'fake-indexeddb/auto';
-import { neuesSpiel, type Spielstand, spielstandHash, weiter } from '@immo/sim-core';
+import { neuesSpiel, RULES_VERSION, type Spielstand, spielstandHash, weiter } from '@immo/sim-core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ImmoDb, ladeSpiel, loescheSpiel, pruefeEnvelope, speichereSpiel, spielInfo } from './index.ts';
+import {
+  envelope,
+  ImmoDb,
+  ladeSpiel,
+  loescheSpiel,
+  pruefeEnvelope,
+  speichereSpiel,
+  spielInfo,
+} from './index.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
 let zaehler = 0;
@@ -83,5 +91,17 @@ describe('Spielstand speichern und laden', () => {
       pruefsumme: spielstandHash(s),
     };
     expect(pruefeEnvelope(e)).toEqual({ ok: false, grund: 'SCHEMA' });
+  });
+
+  it('anderer Regelstand: REGELSTAND statt stillem Weiterrechnen mit neuen Regeln', async () => {
+    const s = spiel(0);
+    expect(s.meta.rulesVersion).toBe(RULES_VERSION);
+    const e = envelope('auto', s, '2026-11-30T00:00:00.000Z');
+    expect(pruefeEnvelope(e)).toEqual({ ok: true, stand: s });
+    expect(pruefeEnvelope({ ...e, rulesVersion: 'de-2025.9' })).toEqual({ ok: false, grund: 'REGELSTAND' });
+    const alt = { ...s, meta: { ...s.meta, rulesVersion: 'de-2025.9' } };
+    const db = neueDb();
+    await speichereSpiel('auto', alt, db);
+    expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'REGELSTAND' });
   });
 });
