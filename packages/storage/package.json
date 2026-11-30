@@ -1,0 +1,22 @@
+{
+  "name": "@immo/storage",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@immo/sim-core": "workspace:*",
+    "dexie": "catalog:"
+  },
+  "devDependencies": {
+    "@immo/config": "workspace:*",
+    "fake-indexeddb": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
