@@ -11,10 +11,11 @@ import {
   Mail,
   MailOpen,
 } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { KontoZeile } from '../komponenten/KontoZeile.tsx';
 import { knopfPrimaer, textLink } from '../komponenten/knopf.ts';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
+import { useSeitenversatz } from '../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import {
@@ -205,10 +206,8 @@ function VirtuelleListe({
 }) {
   const zeilen = zeilenMitMonaten(liste);
   const ref = useRef<HTMLUListElement>(null);
-  const [rand, setRand] = useState(0);
-  useLayoutEffect(() => {
-    if (ref.current) setRand(ref.current.getBoundingClientRect().top + window.scrollY);
-  }, []);
+  // Neu gemessen bei jeder Layoutänderung (Hinweise, Meldungen darüber), nicht nur beim ersten Zeichnen.
+  const rand = useSeitenversatz(ref);
 
   const v = useWindowVirtualizer({
     count: zeilen.length,
