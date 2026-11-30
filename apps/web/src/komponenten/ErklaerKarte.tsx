@@ -48,7 +48,7 @@ export function ErklaerKarte({
           setPfad((p) => p.slice(0, -1));
         }
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border-decor bg-raised p-0 text-fg shadow-lg backdrop:bg-fg/30 mittel:inset-0 mittel:m-auto mittel:max-w-[440px] mittel:rounded-lg"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-blatt border border-border-decor bg-raised p-0 text-fg shadow-schwebend backdrop:bg-fg/30 mittel:inset-0 mittel:m-auto mittel:max-w-[440px] mittel:rounded-blatt"
     >
       {k ? (
         <Inhalt
@@ -91,7 +91,7 @@ function Inhalt({
                 {i < pfad.length - 1 ? (
                   <button
                     type="button"
-                    className="text-info underline"
+                    className="text-primary underline"
                     onClick={() => setPfad(pfad.slice(0, i + 1))}
                   >
                     {titelVon(s)}
@@ -112,7 +112,7 @@ function Inhalt({
         <button
           type="button"
           onClick={schliessen}
-          className="-m-2 rounded-md p-2 text-muted hover:text-fg"
+          className="-m-2 rounded-bedien p-2 text-muted hover:text-fg"
           aria-label="Erklärung schließen"
         >
           <X aria-hidden size={20} />
@@ -121,7 +121,7 @@ function Inhalt({
 
       {/* Ebene 1 */}
       <p className="mt-2 mb-1">
-        <span className="tabular text-2xl font-semibold">{formatWert(k.wert, k.einheit)}</span>{' '}
+        <span className="tabular font-display text-2xl font-semibold">{formatWert(k.wert, k.einheit)}</span>{' '}
         <span className="text-sm text-muted">{ZEITBEZUG[k.zeitbezug]}</span>
       </p>
       <p className="mt-0 flex flex-wrap items-center gap-2 text-sm">
@@ -133,7 +133,7 @@ function Inhalt({
       {text ? <p className="max-w-prose">{text.satz(k, kennzahlen)}</p> : null}
 
       {/* Ebene 2 */}
-      <details open className="mt-3 rounded-md border border-border-decor">
+      <details open className="mt-3 rounded-blatt border border-border-decor">
         <summary className="cursor-pointer px-3 py-2 font-medium">Herleitung ansehen</summary>
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Rechenweg mit eingesetzten Werten</caption>
@@ -151,7 +151,7 @@ function Inhalt({
                     {verschachtelt ? (
                       <button
                         type="button"
-                        className="text-left text-info underline"
+                        className="text-left text-primary underline"
                         onClick={() => setPfad([...pfad, p.schluessel])}
                       >
                         {titelVon(p.schluessel)} <span aria-hidden>›</span>
@@ -191,7 +191,7 @@ function Inhalt({
 
       {/* Ebene 3 */}
       {parameter.length > 0 || k.vereinfachungen.length > 0 ? (
-        <details className="mt-3 rounded-md border border-border-decor">
+        <details className="mt-3 rounded-blatt border border-border-decor">
           <summary className="cursor-pointer px-3 py-2 font-medium">Grundlage</summary>
           <div className="px-3 pb-3 text-sm">
             {parameter.map((id) => (

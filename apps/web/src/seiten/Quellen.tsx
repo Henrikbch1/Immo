@@ -11,7 +11,7 @@ const LAND_NAME: Readonly<Record<string, string>> = {
   hb: 'Bremen',
 };
 
-const link = 'text-info underline break-words';
+const link = 'text-primary underline break-words';
 
 function Zeile({ titel, children }: { titel: string; children: ReactNode }) {
   return (
@@ -31,7 +31,7 @@ export function Quellen() {
     <div className="max-w-3xl min-w-0">
       <h1 className="mt-0 text-3xl font-semibold">Datenquellen &amp; Lizenzen</h1>
 
-      <section aria-labelledby="hinweis" className="rounded-lg border border-border-decor bg-surface p-6">
+      <section aria-labelledby="hinweis" className="rounded-blatt border border-border-decor bg-surface p-6">
         <h2 id="hinweis" className="mt-0 text-lg font-semibold">
           Wichtiger Hinweis
         </h2>
@@ -58,7 +58,7 @@ export function Quellen() {
 
       <h2 className="text-xl font-semibold">Datensätze</h2>
 
-      <section aria-labelledby="q-bkg" className="mt-4 rounded-lg border border-border-decor p-4">
+      <section aria-labelledby="q-bkg" className="mt-4 rounded-blatt border border-border-decor p-4">
         <h3 id="q-bkg" className="mt-0 text-lg font-semibold">
           Verwaltungsgebiete und Karte
         </h3>
@@ -85,7 +85,7 @@ export function Quellen() {
         </dl>
       </section>
 
-      <section aria-labelledby="q-destatis" className="mt-4 rounded-lg border border-border-decor p-4">
+      <section aria-labelledby="q-destatis" className="mt-4 rounded-blatt border border-border-decor p-4">
         <h3 id="q-destatis" className="mt-0 text-lg font-semibold">
           Einwohner, Flächen und Gebietsschlüssel
         </h3>
@@ -101,7 +101,7 @@ export function Quellen() {
         </dl>
       </section>
 
-      <section aria-labelledby="q-recht" className="mt-4 rounded-lg border border-border-decor p-4">
+      <section aria-labelledby="q-recht" className="mt-4 rounded-blatt border border-border-decor p-4">
         <h3 id="q-recht" className="mt-0 text-lg font-semibold">
           Rechtsquellen zum Mietrecht
         </h3>
@@ -130,7 +130,7 @@ export function Quellen() {
         </ul>
       </section>
 
-      <section aria-labelledby="q-schaetzung" className="mt-4 rounded-lg border border-border-decor p-4">
+      <section aria-labelledby="q-schaetzung" className="mt-4 rounded-blatt border border-border-decor p-4">
         <h3 id="q-schaetzung" className="mt-0 text-lg font-semibold">
           Schätzungen
         </h3>

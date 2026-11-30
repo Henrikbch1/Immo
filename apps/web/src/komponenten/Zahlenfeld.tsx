@@ -37,7 +37,7 @@ export function Zahlenfeld({
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
-      <div className="mt-1 flex items-center rounded-md border border-border-control bg-page focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]">
+      <div className="mt-1 flex items-center rounded-bedien border border-border-control bg-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--focus-ring)]">
         <input
           id={id}
           type="text"
@@ -47,7 +47,7 @@ export function Zahlenfeld({
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={`${id}-info`}
-          className="tabular min-h-11 w-full min-w-0 rounded-md bg-transparent px-3 text-right text-fg outline-none"
+          className="tabular min-h-11 w-full min-w-0 rounded-bedien bg-transparent px-3 text-right text-fg outline-none"
         />
         <span className="pr-3 text-muted">{einheit}</span>
       </div>

@@ -34,7 +34,7 @@ function quelleTitel(id: string): string {
 /** Kachel ohne Wert: „nicht erfasst“ mit Erklärung, ohne Erklär-Karte. */
 function OhneWert({ titel, text }: { titel: string; text: string }) {
   return (
-    <div className="rounded-lg border border-border-decor bg-page p-4">
+    <div className="rounded-blatt border border-border-decor bg-raised p-4">
       <dt className="text-sm font-medium text-muted">{titel}</dt>
       <dd className="m-0">
         <span className="block text-lg font-semibold">nicht erfasst</span>
@@ -157,7 +157,7 @@ export function RegionProfil({
               <button
                 type="button"
                 onClick={() => onWaehle(v?.ars)}
-                className="min-h-11 rounded-md px-1 text-info underline hover:no-underline"
+                className="min-h-11 rounded-bedien px-1 text-primary underline hover:no-underline"
               >
                 {v ? v.name : 'Deutschland'}
               </button>
@@ -189,7 +189,7 @@ export function RegionProfil({
         </p>
       ) : null}
       {referenz ? (
-        <p className="rounded-lg border border-border-decor bg-surface p-3 text-sm">
+        <p className="rounded-blatt border border-border-decor bg-surface p-3 text-sm">
           Referenzregion {referenz.id.replace(/^R0?/, '')} ({referenz.name}), Lageklasse {referenz.lageklasse}
           . Lernfall: {referenz.archetyp}.
         </p>
@@ -345,7 +345,7 @@ export function RegionProfil({
           <h3 className="mt-6 mb-1 text-lg font-semibold">Mietrecht</h3>
           <p className="mt-0 text-sm text-muted">Regelstand: {formatDatum(stichtag)}</p>
           {mietrecht.hinweis ? (
-            <p className="rounded-lg border border-border-control p-3 text-sm">{mietrecht.hinweis}</p>
+            <p className="rounded-blatt border border-border-control p-3 text-sm">{mietrecht.hinweis}</p>
           ) : null}
           {/* Ab 600 px Tabelle, darunter je Regel ein Block mit sichtbaren Spaltennamen. */}
           <table className="block w-full border-collapse text-left text-sm hyphens-auto break-words mittel:table mittel:table-fixed">

@@ -41,7 +41,7 @@ export function HerkunftKarte({ herkunft, onClose }: { herkunft: Herkunft | null
       ref={ref}
       aria-labelledby="herkunft-titel"
       onClose={onClose}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border-decor bg-raised p-0 text-fg shadow-lg backdrop:bg-fg/30 mittel:inset-0 mittel:m-auto mittel:max-w-[440px] mittel:rounded-lg"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-blatt border border-border-decor bg-raised p-0 text-fg shadow-schwebend backdrop:bg-fg/30 mittel:inset-0 mittel:m-auto mittel:max-w-[440px] mittel:rounded-blatt"
     >
       {herkunft ? (
         <div className="p-5">
@@ -53,7 +53,7 @@ export function HerkunftKarte({ herkunft, onClose }: { herkunft: Herkunft | null
               type="button"
               aria-label="Erklärung schließen"
               onClick={() => ref.current?.close()}
-              className="-m-2 rounded-md p-2 text-muted hover:text-fg"
+              className="-m-2 rounded-bedien p-2 text-muted hover:text-fg"
             >
               <X aria-hidden size={20} />
             </button>

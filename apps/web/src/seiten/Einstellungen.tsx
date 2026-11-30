@@ -15,13 +15,13 @@ export function Einstellungen() {
   return (
     <div className="max-w-2xl">
       <h1 className="mt-0 text-3xl font-semibold">Einstellungen</h1>
-      <fieldset className="rounded-lg border border-border-decor p-4">
+      <fieldset className="rounded-blatt border border-border-decor p-4">
         <legend className="px-1 text-lg font-semibold">Darstellung</legend>
         <div className="grid gap-2">
           {THEMEN.map((t) => (
             <label
               key={t.wert}
-              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-surface"
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface"
             >
               <input
                 type="radio"

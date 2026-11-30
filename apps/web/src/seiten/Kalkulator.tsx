@@ -171,7 +171,7 @@ export function Kalkulator() {
       <form
         aria-label="Objekt"
         onSubmit={(e) => e.preventDefault()}
-        className="grid gap-x-6 gap-y-2 rounded-lg border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
+        className="grid gap-x-6 gap-y-2 rounded-blatt border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
       >
         <Zahlenfeld
           label="Kaufpreis"
@@ -255,7 +255,7 @@ export function Kalkulator() {
         <>
           <p
             role="alert"
-            className="mt-6 rounded-lg border border-critical bg-critical-tint p-4 text-critical"
+            className="mt-6 rounded-blatt border border-critical bg-critical-tint p-4 text-critical"
           >
             Bitte prüfe die markierten Eingaben.
           </p>
@@ -280,7 +280,7 @@ export function Kalkulator() {
 
       <p className="mt-8 max-w-prose text-sm text-muted">
         Steuern (Cashflow nach Steuern, AfA) kommen in Sprint Z9. Für Rate und Tilgungsplan im Detail:{' '}
-        <Link to="/rechner/darlehen" className="text-info underline">
+        <Link to="/rechner/darlehen" className="text-primary underline">
           Darlehensrechner
         </Link>
         .
@@ -312,7 +312,7 @@ function Auswahl({
         id={id}
         value={wert}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 min-h-11 w-full rounded-md border border-border-control bg-page px-3 text-fg"
+        className="mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-3 text-fg"
       >
         {children}
       </select>
@@ -349,7 +349,7 @@ function BierdeckelTeil({ r, erklaere }: { r: Kalkulation; erklaere: Erklaere })
       <h2 id="bierdeckel" className="text-2xl font-semibold">
         Bierdeckel
       </h2>
-      <div role="status" className={`flex items-start gap-3 rounded-lg border p-4 ${a.klasse}`}>
+      <div role="status" className={`flex items-start gap-3 rounded-blatt border p-4 ${a.klasse}`}>
         <a.icon aria-hidden size={28} className="shrink-0" />
         <div>
           <p className="m-0 font-semibold">
@@ -394,7 +394,7 @@ function Annahmen(p: {
     <form
       aria-label="Annahmen"
       onSubmit={(e) => e.preventDefault()}
-      className="mt-4 grid gap-x-6 gap-y-2 rounded-lg border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
+      className="mt-4 grid gap-x-6 gap-y-2 rounded-blatt border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
     >
       <Zahlenfeld
         label="Baujahr"
@@ -489,7 +489,7 @@ function WertKnopf({
       aria-haspopup="dialog"
       aria-label={`${titel}: ${wert}${monat ? ' pro Monat' : ''}. Wie wurde das berechnet?`}
       onClick={erklaere(k)}
-      className="tabular rounded-sm text-info underline decoration-dotted underline-offset-4 hover:decoration-solid"
+      className="tabular rounded-bedien text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"
     >
       {wert}
     </button>
@@ -597,7 +597,7 @@ function Vollkalkulation({ r, land, erklaere }: { r: Kalkulation; land: Bundesla
         <h3 id="kaskade" className="text-lg font-semibold">
           Cashflow-Kaskade (erstes Jahr)
         </h3>
-        <table className="w-full max-w-2xl border-collapse">
+        <table className="w-full max-w-2xl border-collapse hyphens-auto">
           <caption className="sr-only">Cashflow vom Mietertrag bis zur Liquidität nach Rücklagen</caption>
           <thead>
             <tr className="border-b border-border-control text-sm text-muted">
@@ -641,7 +641,7 @@ function Vollkalkulation({ r, land, erklaere }: { r: Kalkulation; land: Bundesla
           Rücklagen sind kein bezahlter Aufwand, sondern Geld, das du für Reparaturen und Leerstand
           beiseitelegst (Liquiditätssicht). Die Tilgung mindert den Cashflow, baut aber dein Vermögen auf.
         </p>
-        <div className="mt-4 rounded-lg border border-dashed border-border-control p-4 text-muted">
+        <div className="mt-4 rounded-blatt border border-dashed border-border-control p-4 text-muted">
           <p className="m-0 font-semibold">Cashflow nach Steuern</p>
           <p className="m-0">
             Noch leer. Steuern (AfA, Werbungskosten, Grenzsteuersatz) kommen ab Sprint Z9.

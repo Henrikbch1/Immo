@@ -38,7 +38,7 @@ export function KartenDialog({
         onSchliessen();
         if (ausloeser.current instanceof HTMLElement) ausloeser.current.focus();
       }}
-      className="m-auto h-[calc(100dvh-1rem)] max-h-none w-[calc(100vw-1rem)] max-w-none overflow-hidden rounded-lg border border-border-control bg-page p-0 text-fg backdrop:bg-black/60 open:flex open:flex-col"
+      className="m-auto h-[calc(100dvh-1rem)] max-h-none w-[calc(100vw-1rem)] max-w-none overflow-hidden rounded-blatt border border-border-control bg-raised p-0 text-fg backdrop:bg-black/60 open:flex open:flex-col"
     >
       {offen ? (
         <>
@@ -49,7 +49,7 @@ export function KartenDialog({
             <button
               type="button"
               onClick={() => ref.current?.close()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 hover:bg-surface"
+              className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface"
             >
               <X aria-hidden size={18} />
               Schließen

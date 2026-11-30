@@ -171,7 +171,7 @@ export function DatenAnsicht({ paket }: { paket: Datenpaket }) {
                 <tr key={x.id}>
                   <th scope="row" className={`${td} text-left font-normal`}>
                     {x.url ? (
-                      <a href={x.url} className="text-info underline" rel="noreferrer">
+                      <a href={x.url} className="text-primary underline" rel="noreferrer">
                         {x.titel}
                       </a>
                     ) : (

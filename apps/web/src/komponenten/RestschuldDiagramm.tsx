@@ -101,7 +101,7 @@ export function RestschuldDiagramm({
                 .map((r) => `${r.name} ${formatEuro(r.werte[aktiv] ?? 0, { ganz: true })}`)
                 .join(', ')}`
         }
-        className="rounded-md"
+        className="rounded-bedien"
         onBlur={() => setAktiv(null)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setAktiv((a) => Math.min((a ?? -1) + 1, jahre));
@@ -191,7 +191,7 @@ export function RestschuldDiagramm({
                     cy={y(r.werte[aktiv] ?? 0)}
                     r="4.5"
                     fill={`var(${r.farbe})`}
-                    stroke="var(--bg-page)"
+                    stroke="var(--bg-raised)"
                     strokeWidth="2"
                   />
                 ) : null,
@@ -203,7 +203,7 @@ export function RestschuldDiagramm({
       {aktiv !== null ? (
         <div
           role="status"
-          className="pointer-events-none absolute top-8 rounded-md border border-border-decor bg-raised px-3 py-2 text-sm shadow-lg"
+          className="pointer-events-none absolute top-8 rounded-blatt border border-border-decor bg-raised px-3 py-2 text-sm shadow-schwebend"
           style={x(aktiv) > breite / 2 ? { right: breite - x(aktiv) + 12 } : { left: x(aktiv) + 12 }}
         >
           <div className="font-semibold">{aktiv === 0 ? 'Auszahlung' : `Ende Jahr ${aktiv}`}</div>

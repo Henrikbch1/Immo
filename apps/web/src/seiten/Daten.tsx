@@ -23,7 +23,7 @@ export function Daten() {
       {stand === 'laedt' ? <p role="status">Datenpaket wird geladen.</p> : null}
       {stand !== 'laedt' && stand.art === 'ok' ? <DatenAnsicht paket={stand.paket} /> : null}
       {stand !== 'laedt' && stand.art === 'leer' ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border-control p-8 text-center">
+        <div className="mt-6 rounded-blatt border border-dashed border-border-control p-8 text-center">
           <Database aria-hidden size={40} strokeWidth={1.5} className="mx-auto text-muted" />
           <p className="mb-1 text-lg font-semibold">Noch keine Daten</p>
           <p className="mt-0 text-muted">
@@ -33,7 +33,7 @@ export function Daten() {
         </div>
       ) : null}
       {stand !== 'laedt' && stand.art === 'fehler' ? (
-        <p role="alert" className="rounded-lg border border-critical p-4">
+        <p role="alert" className="rounded-blatt border border-critical p-4">
           Das Datenpaket konnte nicht gelesen werden. {stand.meldung}
         </p>
       ) : null}

@@ -8,7 +8,7 @@ export function BkgVermerk({ className = '' }: { className?: string }) {
       <p className="m-0 break-words">
         {vermerkTeile().map((t) =>
           t.url ? (
-            <a key={t.text} href={t.url} className="text-info underline" rel="noopener" target="_blank">
+            <a key={t.text} href={t.url} className="text-primary underline" rel="noopener" target="_blank">
               {t.text}
             </a>
           ) : (

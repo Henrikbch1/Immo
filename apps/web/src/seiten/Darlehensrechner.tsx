@@ -67,7 +67,7 @@ export function Darlehensrechner() {
       <form
         aria-label="Eingaben"
         onSubmit={(e) => e.preventDefault()}
-        className="grid gap-x-6 gap-y-2 rounded-lg border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
+        className="grid gap-x-6 gap-y-2 rounded-blatt border border-border-decor bg-surface p-4 mittel:grid-cols-2 gross:grid-cols-3"
       >
         <Zahlenfeld
           label="Darlehensbetrag"
@@ -132,7 +132,10 @@ export function Darlehensrechner() {
       {ergebnis ? (
         <Ergebnis ohne={ergebnis.ohne} mit={ergebnis.mit} bindung={eingabe.bindung ?? 10} />
       ) : (
-        <p role="alert" className="mt-6 rounded-lg border border-critical bg-critical-tint p-4 text-critical">
+        <p
+          role="alert"
+          className="mt-6 rounded-blatt border border-critical bg-critical-tint p-4 text-critical"
+        >
           Bitte prüfe die markierten Eingaben.
         </p>
       )}
@@ -195,7 +198,7 @@ function Ergebnis({
     <>
       <h2 className="mt-8 text-xl font-semibold">Ergebnis</h2>
       {haupt.monatsrate <= (haupt.plan[0]?.zins ?? 0) ? (
-        <p role="alert" className="rounded-lg border border-warning bg-warning-tint p-3 text-warning">
+        <p role="alert" className="rounded-blatt border border-warning bg-warning-tint p-3 text-warning">
           Die Rate deckt kaum die Zinsen. Das Darlehen wird so praktisch nicht getilgt.
         </p>
       ) : null}
@@ -262,7 +265,7 @@ function Ergebnis({
           {formatEuro(Math.round(haupt.restschuldEndeZinsbindung / 100), { ganz: true })} im Jahr mehr (
           {formatProzentAusBp(100, 0)} von {formatEuro(haupt.restschuldEndeZinsbindung, { ganz: true })}).
         </p>
-        <div className="max-h-[480px] overflow-auto rounded-lg border border-border-decor" tabIndex={-1}>
+        <div className="max-h-[480px] overflow-auto rounded-blatt border border-border-decor" tabIndex={-1}>
           <table className="tabular w-full border-collapse text-sm">
             <caption className="sr-only">
               Tilgungsplan: Zinsen, Tilgung, Sondertilgung und Restschuld je Darlehensjahr

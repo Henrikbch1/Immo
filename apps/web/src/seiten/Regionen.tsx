@@ -60,7 +60,7 @@ export function Regionen() {
       {stand === 'laedt' ? <p role="status">Gebiete und Karte werden geladen.</p> : null}
       {stand !== 'laedt' && stand.art === 'ok' ? <Explorer daten={stand.daten} /> : null}
       {stand !== 'laedt' && stand.art === 'leer' ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border-control p-8 text-center">
+        <div className="mt-6 rounded-blatt border border-dashed border-border-control p-8 text-center">
           <MapPinned aria-hidden size={40} strokeWidth={1.5} className="mx-auto text-muted" />
           <p className="mb-1 text-lg font-semibold">Noch keine Gebietsdaten</p>
           <p className="mt-0 text-muted">
@@ -69,7 +69,7 @@ export function Regionen() {
         </div>
       ) : null}
       {stand !== 'laedt' && stand.art === 'fehler' ? (
-        <p role="alert" className="rounded-lg border border-critical p-4">
+        <p role="alert" className="rounded-blatt border border-critical p-4">
           Die Gebietsdaten konnten nicht geladen werden. {stand.meldung} Lade die Seite neu, um es noch einmal
           zu versuchen.
         </p>
@@ -165,7 +165,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
                 setDialogWahl(undefined);
                 setGross(true);
               }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 hover:bg-surface"
+              className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface"
             >
               <Maximize2 aria-hidden size={18} />
               Karte groß anzeigen
@@ -212,7 +212,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
                 type="button"
                 onClick={() => kartenAnsicht.zoomMitte(1.5)}
                 aria-label="Hineinzoomen"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-control hover:bg-surface"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-bedien border border-border-control hover:bg-surface"
               >
                 <ZoomIn aria-hidden size={18} />
               </button>
@@ -220,7 +220,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
                 type="button"
                 onClick={() => kartenAnsicht.zoomMitte(1 / 1.5)}
                 aria-label="Herauszoomen"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border-control hover:bg-surface"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-bedien border border-border-control hover:bg-surface"
               >
                 <ZoomOut aria-hidden size={18} />
               </button>
@@ -228,7 +228,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
                 type="button"
                 onClick={kartenAnsicht.zuruecksetzen}
                 disabled={!kartenAnsicht.veraendert}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-3 hover:bg-surface disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface disabled:opacity-50"
               >
                 <RotateCcw aria-hidden size={18} />
                 Zoom zurücksetzen
@@ -265,7 +265,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
 
 function Vermerk() {
   return (
-    <div className="mt-3 rounded-lg border border-border-decor bg-surface p-3 text-sm">
+    <div className="mt-3 rounded-blatt border border-border-decor bg-surface p-3 text-sm">
       <p className="mt-0 mb-1 font-semibold">Quelle der Karte und der Einwohnerzahlen</p>
       <BkgVermerk />
       <p className="mt-1 mb-0">{DESTATIS_VERMERK}</p>
@@ -328,7 +328,7 @@ function KreisInfo({
     );
   }
   return (
-    <div role="status" className="rounded-lg border border-border-control bg-surface p-3 text-sm">
+    <div role="status" className="rounded-blatt border border-border-control bg-surface p-3 text-sm">
       <p className="mt-0 mb-1 text-base font-semibold">{g.name}</p>
       <p className="m-0">
         {formatZahl(g.einwohner)}
@@ -338,7 +338,7 @@ function KreisInfo({
       <button
         type="button"
         onClick={() => onProfil(ars)}
-        className="min-h-11 rounded-md border border-border-control px-3 hover:bg-page"
+        className="min-h-11 rounded-bedien border border-border-control px-3 hover:bg-raised"
       >
         Profil öffnen
       </button>

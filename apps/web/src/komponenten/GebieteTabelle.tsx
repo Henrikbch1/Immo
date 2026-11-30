@@ -120,7 +120,7 @@ export function GebieteTabelle({
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             placeholder="Name, zum Beispiel Bremen"
-            className="min-h-11 rounded-md border border-border-control bg-page px-3 text-base font-normal"
+            className="min-h-11 rounded-bedien border border-border-control bg-raised px-3 text-base font-normal"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -128,7 +128,7 @@ export function GebieteTabelle({
           <select
             value={ebene}
             onChange={(e) => setEbene(e.target.value as GebietsEbene | 'alle')}
-            className="min-h-11 rounded-md border border-border-control bg-page px-3 text-base font-normal"
+            className="min-h-11 rounded-bedien border border-border-control bg-raised px-3 text-base font-normal"
           >
             {EBENEN.map((e) => (
               <option key={e.wert} value={e.wert}>
@@ -153,7 +153,7 @@ export function GebieteTabelle({
 
       <div
         ref={scrollRef}
-        className="relative h-[28rem] max-h-[70vh] overflow-auto rounded-lg border border-border-decor"
+        className="relative h-[28rem] max-h-[70vh] overflow-auto rounded-blatt border border-border-decor"
       >
         <table
           aria-label="Gebiete"
@@ -186,7 +186,7 @@ export function GebieteTabelle({
                   aria-rowindex={v.index + 2}
                   className={`${SPALTEN} absolute inset-x-0 top-0 border-b border-border-decor text-sm ${
                     aktiv
-                      ? 'bg-info-tint font-semibold shadow-[inset_4px_0_0_var(--status-info)]'
+                      ? 'bg-primary-tint font-semibold shadow-[inset_3px_0_0_var(--action-primary)]'
                       : 'hover:bg-surface'
                   }`}
                   style={{ height: ZEILENHOEHE, transform: `translateY(${v.start}px)` }}
