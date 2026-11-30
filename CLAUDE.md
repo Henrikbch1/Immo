@@ -54,6 +54,11 @@ Referenzdateien: Route `apps/web/src/router.tsx`, Seite `apps/web/src/seiten/Ein
 - Keine typischen KI-Muster: keine Kürzel-Pillen/Badges für Status, keine Mittelpunkte „ · “ als Trenner, keine Floskeln.
 - Status-Flags bleiben im Datenmodell. Sichtbar ist nur „geschätzt“ als schlichtes Wort; Quelle und Stand in der Erklär-Karte.
 
+## Skills (Plugins)
+- `frontend-design` für jede neue oder umgebaute Oberfläche, verbindlich gegen ADR 0012 (Katasterpapier, Register,
+  Abreißkalender, Fira Sans). Nach dem letzten Sprint ein Design-Durchgang über die ganze UI.
+- `dataviz` vor jedem Diagramm, jeder Kartenskala, jeder Kennzahlenreihe. `code-review` und `simplify` am Sprint-Ende.
+
 ## Tests
 Golden + Property für Formeln; Determinismus-Hash nie „aktualisieren“, ohne die Ursache zu nennen.
 

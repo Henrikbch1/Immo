@@ -16,6 +16,7 @@
 | Abnahme | Du testest die Live-URL mit der Checkliste. Befunde als Liste in den nächsten Chat; was blockiert, wird zuerst gefixt (Sprint-Abschnitt „Fix-Runde“). |
 | Fachwerte | Nur aus Vault/Plan/Recherche, Status-Flags BELEGT · ABGELEITET · GESCHÄTZT · DESIGN, nichts erfinden (`CLAUDE.md`). Keine Rechts-/Steuerberatung. |
 | Kein Gendern, du-Anrede | E8, O7. |
+| Gestaltung und Skills | Jede neue oder geänderte Oberfläche wird mit dem Skill `frontend-design` gegen ADR 0012 gebaut, Diagramme mit `dataviz`. Am Sprint-Ende `code-review` (Stufe medium) über den Diff, Screenshots über den Agent `ux-reviewer`. **Nach dem letzten Sprint (Z21):** eigener Design-Durchgang mit `frontend-design` über die ganze Oberfläche. Ein erster Durchgang lief am 30.11.2026 vor Z5 (ADR 0012). |
 
 ## 2. Hosting der Demo: GitHub Pages (Entscheidung E9)
 
