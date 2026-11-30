@@ -122,6 +122,7 @@ describe('Spiel-Store', () => {
       nettoMonatCent: 100_000,
       lebenshaltungMonatCent: 200_000,
       eigenkapitalCent: 50_000,
+      regionId: 'R13',
       regionArs: '05315',
       regionName: 'Köln',
       haushalt: 'SINGLE',

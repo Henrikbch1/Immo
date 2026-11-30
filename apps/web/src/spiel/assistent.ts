@@ -7,6 +7,8 @@ import {
   type EigeneAngaben,
   erwachseneVon,
   type Haushalt,
+  lebenshaltungObergrenzeFuerNetto,
+  pw,
   START_REGION,
   type StartprofilId,
   type Startwerte,
@@ -22,7 +24,7 @@ export const GRENZEN = {
 } as const;
 
 /** Vorgabe der Region für eigene Angaben: Stadt Bremen (R01), wie bei allen Vorlagen. */
-export const VORGABE_REGION = 'R01';
+export const VORGABE_REGION = START_REGION.id;
 
 export interface EigeneFelder {
   netto: string;
@@ -52,13 +54,21 @@ export function regionNachId(id: string): Referenzregion | undefined {
   return referenzregionen.find((r) => r.id === id);
 }
 
-/** ARS und Name zur Referenzregion. Bremen behält die Gemeinde-ARS der Vorlagen. */
-export function regionAngaben(id: string): { regionArs: string; regionName: string } | null {
-  if (id === VORGABE_REGION) return { regionArs: START_REGION.ars, regionName: START_REGION.name };
+/**
+ * ID, ARS und Name zur Referenzregion. Die ARS ist immer die des ersten Gebiets, so wie die Referenzregion sie
+ * definiert (5 oder 12 Stellen, siehe `Spieler.regionArs`); maßgeblich ist die ID. Bremen heißt wie in den Vorlagen.
+ */
+export function regionAngaben(
+  id: string,
+): { regionId: string; regionArs: string; regionName: string } | null {
   const r = regionNachId(id);
   const g = r?.gebiete[0];
   if (!r || !g) return null;
-  return { regionArs: g.ars, regionName: r.name };
+  return {
+    regionId: r.id,
+    regionArs: g.ars,
+    regionName: id === START_REGION.id ? START_REGION.name : r.name,
+  };
 }
 
 function inCent(text: string, g: { min: number; max: number }): number | null {
@@ -67,16 +77,42 @@ function inCent(text: string, g: { min: number; max: number }): number | null {
   return Math.round(z * 100);
 }
 
-/** Eigene Angaben, wenn alle Felder gültig sind; sonst null. */
-export function eigeneAngabenAus(f: EigeneFelder): EigeneAngaben | null {
+type Pruefung =
+  | { angaben: EigeneAngaben; fehler: null; obergrenze: false }
+  | { angaben: null; fehler: string; obergrenze: boolean };
+
+/** Prüft die Felder wie der Kern beim Start (auch die Obergrenze der Lebenshaltung) und erklärt den Fehler. */
+export function pruefeFelder(f: EigeneFelder): Pruefung {
   const nettoMonatCent = inCent(f.netto, GRENZEN.netto);
   const lebenshaltungMonatCent = inCent(f.lebenshaltung, GRENZEN.lebenshaltung);
   const eigenkapitalCent = inCent(f.startkapital, GRENZEN.startkapital);
   const region = regionAngaben(f.regionId);
   if (nettoMonatCent === null || lebenshaltungMonatCent === null || eigenkapitalCent === null || !region) {
-    return null;
+    return {
+      angaben: null,
+      fehler: 'Bitte alle drei Beträge gültig eingeben, dann geht es weiter.',
+      obergrenze: false,
+    };
   }
-  return { nettoMonatCent, lebenshaltungMonatCent, eigenkapitalCent, haushalt: f.haushalt, ...region };
+  const max = lebenshaltungObergrenzeFuerNetto(nettoMonatCent);
+  if (lebenshaltungMonatCent > max) {
+    const faktor = pw('spieler.lebenshaltung.obergrenze') / 10_000;
+    return {
+      angaben: null,
+      fehler: `Die Lebenshaltung darf höchstens das ${faktor}-Fache deines Nettos sein, bei diesem Netto also bis ${formatEuro(max, { ganz: true })}. Prüf bitte beide Beträge, vielleicht fehlt beim Netto eine Stelle.`,
+      obergrenze: true,
+    };
+  }
+  return {
+    angaben: { nettoMonatCent, lebenshaltungMonatCent, eigenkapitalCent, haushalt: f.haushalt, ...region },
+    fehler: null,
+    obergrenze: false,
+  };
+}
+
+/** Eigene Angaben, wenn alle Felder gültig sind; sonst null. Den Grund nennt `pruefeFelder`. */
+export function eigeneAngabenAus(f: EigeneFelder): EigeneAngaben | null {
+  return pruefeFelder(f).angaben;
 }
 
 /** Startwerte für Vorschau und Zusammenfassung; bei S6 mit den eigenen Angaben überlagert. */
@@ -90,6 +126,7 @@ export function vorschauWerte(profilId: StartprofilId, eigene: EigeneAngaben | n
     nettoMonatCent: eigene.nettoMonatCent,
     lebenshaltungMonatCent: eigene.lebenshaltungMonatCent,
     eigenkapitalCent: eigene.eigenkapitalCent,
+    regionId: eigene.regionId,
     regionArs: eigene.regionArs,
     regionName: eigene.regionName,
   };

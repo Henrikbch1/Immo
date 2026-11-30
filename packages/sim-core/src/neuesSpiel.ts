@@ -2,6 +2,7 @@
  * Neues Spiel (02 §1.10 `newGame`, 01 §5): Startprofil auflösen, Startkapital buchen, Begrüßung in den Posteingang.
  * Der Seed kommt von außen (kein Zufall und kein crypto im Kern).
  */
+import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
 import { cents } from './geld.ts';
 import { monthIndex } from './kalender.ts';
 import { nachrichtenId } from './monat.ts';
@@ -19,6 +20,9 @@ export interface EigeneAngaben {
   nettoMonatCent: number;
   lebenshaltungMonatCent: number;
   eigenkapitalCent: number;
+  /** Referenzregion (`@immo/data` `referenzregionen`, z. B. 'R13'). Maßgeblich für die Region. */
+  regionId: string;
+  /** ARS des ersten Gebiets der Referenzregion, wie dort definiert (siehe `Spieler.regionArs`). */
   regionArs: string;
   regionName: string;
   haushalt: Haushalt;
@@ -39,6 +43,11 @@ function pruefeAngaben(a: EigeneAngaben): void {
   if (a.nettoMonatCent <= 0) throw new RangeError('Netto muss größer als 0 sein');
   if (a.lebenshaltungMonatCent <= 0) throw new RangeError('Lebenshaltung muss größer als 0 sein');
   if (a.eigenkapitalCent < 0) throw new RangeError('Eigenkapital darf nicht negativ sein');
+  const max = lebenshaltungObergrenzeFuerNetto(a.nettoMonatCent);
+  if (a.lebenshaltungMonatCent > max) {
+    throw new RangeError(`Lebenshaltung ${a.lebenshaltungMonatCent} über der Obergrenze ${max} (Cent)`);
+  }
+  if (!a.regionId || !a.regionArs) throw new RangeError('Region fehlt');
 }
 
 /** Startmonat des freien Spiels (Nov. 2026 = 322). */
@@ -103,6 +112,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
       nettoSchwankungBp: w.nettoSchwankungBp,
       lebenshaltungMonatCent: eigeneAngaben?.lebenshaltungMonatCent ?? w.lebenshaltungMonatCent,
       lebenshaltungGeschaetzt: eigeneAngaben === undefined,
+      regionId: eigeneAngaben?.regionId ?? w.regionId,
       regionArs: eigeneAngaben?.regionArs ?? w.regionArs,
       regionName: eigeneAngaben?.regionName ?? w.regionName,
       alter: w.alter,

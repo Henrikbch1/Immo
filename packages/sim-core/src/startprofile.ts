@@ -10,8 +10,11 @@ export type Beschaeftigung = 'ANGESTELLT' | 'SELBSTAENDIG';
 
 export const STARTPROFIL_IDS: readonly StartprofilId[] = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
 
-/** Startregion aller Vorlagen: Stadt Bremen (Gemeinde-ARS laut VG250-EW, Stand 2025-12-31). */
-export const START_REGION = { ars: '040110000000', name: 'Bremen' } as const;
+/**
+ * Startregion aller Vorlagen: Stadt Bremen, Referenzregion R01. ARS auf der Ebene der Referenzregion
+ * (Kreis-ARS der kreisfreien Stadt, wie `referenzregionen` in `@immo/data`; Test in apps/web prüft den Gleichlauf).
+ */
+export const START_REGION = { id: 'R01', ars: '04011', name: 'Bremen' } as const;
 
 export interface StartprofilDefinition {
   id: StartprofilId;
@@ -102,6 +105,7 @@ export interface Startwerte {
   eigenkapitalCent: number;
   lebenshaltungMonatCent: number;
   alter: number;
+  regionId: string;
   regionArs: string;
   regionName: string;
   geerbteEtw: boolean;
@@ -123,6 +127,7 @@ export function startwerte(id: StartprofilId): Startwerte {
     eigenkapitalCent: pw(d.param.eigenkapital),
     lebenshaltungMonatCent: pw(d.param.lebenshaltung),
     alter: pw(d.param.alter),
+    regionId: START_REGION.id,
     regionArs: START_REGION.ars,
     regionName: START_REGION.name,
     geerbteEtw: d.geerbteEtw,

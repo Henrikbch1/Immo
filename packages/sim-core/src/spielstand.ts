@@ -18,6 +18,8 @@ export interface Buchung {
   /** Vorzeichenbehaftet: + Zufluss, − Abfluss. */
   betragCent: number;
   saldoNachCent: number;
+  /** Nur LEBENSHALTUNG: Betrag kam aus dem GESCHÄTZT-Parameter des Profils (LR-51). Sonst weggelassen. */
+  geschaetzt?: true;
 }
 
 export type NachrichtCode =
@@ -66,6 +68,13 @@ export interface Spieler {
   lebenshaltungMonatCent: number;
   /** Lebenshaltung stammt noch aus dem GESCHÄTZT-Parameter des Profils (nicht selbst angepasst). */
   lebenshaltungGeschaetzt: boolean;
+  /** Referenzregion (`@immo/data` `referenzregionen`, z. B. 'R01'). Maßgeblich, auch bei Regionen mit mehreren Gebieten. */
+  regionId: string;
+  /**
+   * ARS auf der Ebene, auf der die Referenzregion ihr (erstes) Gebiet definiert: 5 Stellen für kreisfreie
+   * Städte und ganze Kreise (z. B. Bremen '04011'), 12 Stellen für kreisangehörige Gemeinden (z. B.
+   * Hannover '032410001001'). `referenzregionFuer(regionArs)` führt damit immer auf `regionId`.
+   */
   regionArs: string;
   regionName: string;
   alter: number;

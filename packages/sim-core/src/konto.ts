@@ -11,12 +11,20 @@ import { STARTPROFILE } from './startprofile.ts';
 /** Kontostand nach dem Monat `monat` (Standard: alle Buchungen) mit Herleitung aus dem Journal. */
 export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl {
   const summen: Record<BuchungsArt, number> = { START: 0, GEHALT: 0, LEBENSHALTUNG: 0, KORREKTUR: 0 };
+  let lebenshaltungGebucht = false;
+  let geschaetzt = false;
   for (const b of stand.journal) {
     if (monat !== undefined && b.monat > monat) continue;
     summen[b.art] += b.betragCent;
+    if (b.art === 'LEBENSHALTUNG') {
+      lebenshaltungGebucht = true;
+      if (b.geschaetzt) geschaetzt = true;
+    }
   }
   const lebenshaltung: Posten = eingabe('lebenshaltungSumme', -summen.LEBENSHALTUNG, 'EUR', '−');
-  if (stand.spieler.lebenshaltungGeschaetzt) {
+  // Geschätzt, solange irgendein gebuchter Monat im Zeitraum die geschätzte Lebenshaltung nutzt (LR-51);
+  // ohne gebuchten Monat zählt die aktuelle Einstellung des Spielers.
+  if (geschaetzt || (!lebenshaltungGebucht && stand.spieler.lebenshaltungGeschaetzt)) {
     const id: ParameterId = STARTPROFILE[stand.meta.profilId].param.lebenshaltung;
     lebenshaltung.parameter = id;
   }

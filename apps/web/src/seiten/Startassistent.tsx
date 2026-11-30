@@ -22,6 +22,7 @@ import {
   eigeneAngabenAus,
   folgenvorschau,
   GRENZEN,
+  pruefeFelder,
   vorbelegung,
   vorschauWerte,
 } from '../spiel/assistent.ts';
@@ -397,7 +398,8 @@ function EigeneAngabenFelder({
   const regionId = useId();
   const haushaltName = useId();
   const setze = (teil: Partial<EigeneFelder>) => onFelder({ ...felder, ...teil });
-  const eigene = eigeneAngabenAus(felder);
+  const pruefung = pruefeFelder(felder);
+  const eigene = pruefung.angaben;
   const minus = eigene && eigene.lebenshaltungMonatCent > eigene.nettoMonatCent;
 
   return (
@@ -473,9 +475,9 @@ function EigeneAngabenFelder({
           starten.
         </p>
       ) : null}
-      {zeigeFehler ? (
-        <p role="alert" className="mt-3 mb-0 text-sm text-critical">
-          ✕ Bitte alle drei Beträge gültig eingeben, dann geht es weiter.
+      {pruefung.fehler && (zeigeFehler || pruefung.obergrenze) ? (
+        <p role={zeigeFehler ? 'alert' : undefined} className="mt-3 mb-0 max-w-prose text-sm text-critical">
+          ✕ {pruefung.fehler}
         </p>
       ) : null}
     </div>

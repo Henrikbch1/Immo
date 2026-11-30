@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { anwenden, BefehlFehler, befehl, validieren } from './befehle.ts';
+import { anwenden, BefehlFehler, befehl, lebenshaltungObergrenzeCent, validieren } from './befehle.ts';
 import { eur } from './geld.ts';
 import { type MonthIndex, monatsSchluessel, monthIndex, plusMonate } from './kalender.ts';
 import { kontoErklaerung } from './konto.ts';
@@ -45,7 +45,8 @@ describe('Startprofile', () => {
     expect(s.spieler.lebenshaltungMonatCent).toBe(eur(leb));
     expect(s.spieler.alter).toBe(alter);
     expect(s.konten.giroCent).toBe(eur(ek));
-    expect(s.spieler.regionArs).toBe('040110000000');
+    expect(s.spieler.regionArs).toBe('04011');
+    expect(s.spieler.regionId).toBe('R01');
     expect(s.journal).toEqual([
       { monat: NOV_2026, art: 'START', betragCent: eur(ek), saldoNachCent: eur(ek) },
     ]);
@@ -77,14 +78,16 @@ describe('Startprofile', () => {
       nettoMonatCent: eur(2_000),
       lebenshaltungMonatCent: eur(1_500),
       eigenkapitalCent: eur(10_000),
-      regionArs: '091620000000',
-      regionName: 'München',
+      regionId: 'R13',
+      regionArs: '05315',
+      regionName: 'Köln',
       haushalt: 'PAAR' as const,
     };
     const s = neuesSpiel({ profilId: 'S6', seed: SEED, eigeneAngaben: angaben });
     expect(s.spieler.nettoMonatCent).toBe(eur(2_000));
     expect(s.spieler.erwachsene).toBe(2);
-    expect(s.spieler.regionName).toBe('München');
+    expect(s.spieler.regionName).toBe('Köln');
+    expect(s.spieler.regionId).toBe('R13');
     expect(s.spieler.lebenshaltungGeschaetzt).toBe(false);
     expect(s.konten.giroCent).toBe(eur(10_000));
     expect(() => neuesSpiel({ profilId: 'S1', seed: SEED, eigeneAngaben: angaben })).toThrow(RangeError);
@@ -92,6 +95,27 @@ describe('Startprofile', () => {
       neuesSpiel({ profilId: 'S6', seed: SEED, eigeneAngaben: { ...angaben, nettoMonatCent: 1.5 } }),
     ).toThrow(RangeError);
     expect(() => neuesSpiel({ profilId: 'S1', seed: 'kein-hex' })).toThrow(RangeError);
+  });
+
+  it('S6: Lebenshaltung über der Obergrenze (10× Netto) wird schon beim Start abgelehnt', () => {
+    const angaben = {
+      nettoMonatCent: eur(2_000),
+      lebenshaltungMonatCent: eur(20_000),
+      eigenkapitalCent: eur(10_000),
+      regionId: 'R01',
+      regionArs: '04011',
+      regionName: 'Bremen',
+      haushalt: 'SINGLE' as const,
+    };
+    const s = neuesSpiel({ profilId: 'S6', seed: SEED, eigeneAngaben: angaben });
+    expect(s.spieler.lebenshaltungMonatCent).toBe(lebenshaltungObergrenzeCent(s));
+    expect(() =>
+      neuesSpiel({
+        profilId: 'S6',
+        seed: SEED,
+        eigeneAngaben: { ...angaben, lebenshaltungMonatCent: eur(20_000) + 1 },
+      }),
+    ).toThrow(RangeError);
   });
 });
 
@@ -231,7 +255,8 @@ describe('Konto negativ und Entscheidungen', () => {
         nettoMonatCent: eur(2_000),
         lebenshaltungMonatCent: eur(2_600),
         eigenkapitalCent: eur(1_000),
-        regionArs: '040110000000',
+        regionId: 'R01',
+        regionArs: '04011',
         regionName: 'Bremen',
         haushalt: 'SINGLE',
       },
@@ -322,5 +347,39 @@ describe('Konto negativ und Entscheidungen', () => {
     ]);
     const nachSechs = kontoErklaerung(s, plusMonate(NOV_2026, 5));
     expect(nachSechs.wert).toBe(s.historie[5]?.kontostandCent);
+  });
+
+  it('Kontoerklärung bleibt geschätzt, solange ein Monat mit geschätzter Lebenshaltung im Zeitraum liegt', () => {
+    const s0 = nMal(neuesSpiel({ profilId: 'S1', seed: SEED }), 3);
+    const s1 = anwenden(s0, befehl(s0, { typ: 'lebenshaltungAnpassen', neuCent: eur(2_000) }));
+    const s = nMal(s1, 2);
+    const k = kontoErklaerung(s);
+    expect(k.enthaeltSchaetzung).toBe(true);
+    expect(k.parameter).toEqual(['spieler.S1.lebenshaltung']);
+    expect(ALLE_PARAMETER['spieler.S1.lebenshaltung'].hinweis).toContain('LR-51');
+    // Nur Monate mit eigener Lebenshaltung: nicht geschätzt.
+    const lh = s.journal.filter((b) => b.art === 'LEBENSHALTUNG');
+    expect(lh.map((b) => b.geschaetzt === true)).toEqual([true, true, true, false, false]);
+    // S6 mit eigenen Angaben: nie geschätzt.
+    expect(
+      kontoErklaerung(
+        nMal(
+          neuesSpiel({
+            profilId: 'S6',
+            seed: SEED,
+            eigeneAngaben: {
+              nettoMonatCent: eur(2_000),
+              lebenshaltungMonatCent: eur(1_000),
+              eigenkapitalCent: eur(1_000),
+              regionId: 'R01',
+              regionArs: '04011',
+              regionName: 'Bremen',
+              haushalt: 'SINGLE',
+            },
+          }),
+          2,
+        ),
+      ).enthaeltSchaetzung,
+    ).toBe(false);
   });
 });

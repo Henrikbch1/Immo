@@ -1,6 +1,14 @@
+import { referenzregionen, referenzregionFuer } from '@immo/data';
 import { monthIndex, neuesSpiel, START_REGION, STARTPROFIL_IDS, startwerte, weiter } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
-import { eigeneAngabenAus, folgenvorschau, regionAngaben, vorbelegung, vorschauWerte } from './assistent.ts';
+import {
+  eigeneAngabenAus,
+  folgenvorschau,
+  pruefeFelder,
+  regionAngaben,
+  vorbelegung,
+  vorschauWerte,
+} from './assistent.ts';
 import {
   anzahlJeFilter,
   demnaechst,
@@ -13,7 +21,7 @@ import {
 const SEED = '00112233445566778899aabbccddeeff';
 
 describe('Startassistent', () => {
-  it('Vorbelegung S6 = Einsteiger-Werte, Region Bremen mit Gemeinde-ARS', () => {
+  it('Vorbelegung S6 = Einsteiger-Werte, Region Bremen (R01) mit der ARS der Referenzregion', () => {
     const f = vorbelegung();
     expect(f).toEqual({
       netto: '3.100',
@@ -27,9 +35,43 @@ describe('Startassistent', () => {
       lebenshaltungMonatCent: 235_000,
       eigenkapitalCent: 4_500_000,
       haushalt: 'SINGLE',
+      regionId: 'R01',
       regionArs: START_REGION.ars,
       regionName: START_REGION.name,
     });
+  });
+
+  it('Region: ID gespeichert, ARS einheitlich auf der Ebene der Referenzregion', () => {
+    const r01 = referenzregionen.find((r) => r.id === START_REGION.id);
+    expect(r01?.gebiete[0]?.ars).toBe(START_REGION.ars);
+    expect(regionAngaben('R01')).toEqual({ regionId: 'R01', regionArs: '04011', regionName: 'Bremen' });
+    expect(regionAngaben('R10')?.regionId).toBe('R10');
+    for (const r of referenzregionen) {
+      const a = regionAngaben(r.id);
+      expect(a?.regionId).toBe(r.id);
+      expect(a?.regionArs).toBe(r.gebiete[0]?.ars);
+      expect(referenzregionFuer(a?.regionArs ?? '')?.id).toBe(r.id);
+    }
+    const eigene = eigeneAngabenAus(vorbelegung());
+    if (!eigene) throw new Error('Vorbelegung ungültig');
+    const s = neuesSpiel({ profilId: 'S6', seed: SEED, eigeneAngaben: eigene });
+    expect(s.spieler).toMatchObject({ regionId: 'R01', regionArs: '04011' });
+    expect(neuesSpiel({ profilId: 'S1', seed: SEED }).spieler).toMatchObject({
+      regionId: 'R01',
+      regionArs: '04011',
+    });
+  });
+
+  it('Obergrenze der Lebenshaltung (10× Netto) wie im Kern, mit Erklärung statt stiller Sperre', () => {
+    const f = { ...vorbelegung(), netto: '3.100' };
+    expect(eigeneAngabenAus({ ...f, lebenshaltung: '31.000' })?.lebenshaltungMonatCent).toBe(3_100_000);
+    const zuHoch = { ...f, lebenshaltung: '31.000,01' };
+    expect(eigeneAngabenAus(zuHoch)).toBeNull();
+    const p = pruefeFelder(zuHoch);
+    expect(p.fehler).toContain('10-Fache');
+    expect(p.fehler).toContain('31.000\u00a0€');
+    expect(pruefeFelder({ ...f, netto: 'abc' }).fehler).toContain('gültig');
+    expect(pruefeFelder(f).fehler).toBeNull();
   });
 
   it('ungültige Eingaben ergeben null; andere Region übernimmt ARS und Namen', () => {
@@ -38,7 +80,11 @@ describe('Startassistent', () => {
     expect(eigeneAngabenAus({ ...f, netto: '0' })).toBeNull();
     expect(eigeneAngabenAus({ ...f, startkapital: '-1' })).toBeNull();
     expect(eigeneAngabenAus({ ...f, regionId: 'R99' })).toBeNull();
-    expect(regionAngaben('R12')).toEqual({ regionArs: '033520011011', regionName: 'Cuxhaven / Küste' });
+    expect(regionAngaben('R12')).toEqual({
+      regionId: 'R12',
+      regionArs: '033520011011',
+      regionName: 'Cuxhaven / Küste',
+    });
     expect(eigeneAngabenAus({ ...f, netto: '2.800,50' })?.nettoMonatCent).toBe(280_050);
   });
 

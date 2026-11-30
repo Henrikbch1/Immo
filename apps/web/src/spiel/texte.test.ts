@@ -42,6 +42,7 @@ function staende(): Spielstand[] {
       nettoMonatCent: 100_000,
       lebenshaltungMonatCent: 250_000,
       eigenkapitalCent: 10_000,
+      regionId: 'R13',
       regionArs: '05315',
       regionName: 'Köln',
       haushalt: 'SINGLE',

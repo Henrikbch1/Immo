@@ -50,9 +50,14 @@ export function befehl(stand: Spielstand, daten: BefehlDaten): Befehl {
   return { ...daten, id: befehlsId(stand), monat: stand.uhr.monat } as Befehl;
 }
 
+/** Höchstwert für die Lebenshaltung bei diesem Netto: Vielfaches laut Registry (`spieler.lebenshaltung.obergrenze`). */
+export function lebenshaltungObergrenzeFuerNetto(nettoMonatCent: number): number {
+  return anteil(cents(nettoMonatCent), bp(pw('spieler.lebenshaltung.obergrenze')));
+}
+
 /** Höchstwert für die Lebenshaltung: Vielfaches des Nettos laut Registry. */
 export function lebenshaltungObergrenzeCent(stand: Spielstand): number {
-  return anteil(cents(stand.spieler.nettoMonatCent), bp(pw('spieler.lebenshaltung.obergrenze')));
+  return lebenshaltungObergrenzeFuerNetto(stand.spieler.nettoMonatCent);
 }
 
 function nachricht(stand: Spielstand, id: string): Nachricht | undefined {

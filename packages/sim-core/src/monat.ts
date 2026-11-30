@@ -58,7 +58,13 @@ function teilA(stand: Spielstand): Spielstand {
   const nachKosten = nachGehalt - kosten;
   const buchungen: Buchung[] = [
     { monat: t, art: 'GEHALT', betragCent: netto, saldoNachCent: nachGehalt },
-    { monat: t, art: 'LEBENSHALTUNG', betragCent: -kosten, saldoNachCent: nachKosten },
+    {
+      monat: t,
+      art: 'LEBENSHALTUNG',
+      betragCent: -kosten,
+      saldoNachCent: nachKosten,
+      ...(stand.spieler.lebenshaltungGeschaetzt ? { geschaetzt: true as const } : {}),
+    },
   ];
   const posteingang: Record<string, Nachricht> = { ...stand.posteingang };
 
