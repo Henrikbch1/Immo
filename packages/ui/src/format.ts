@@ -37,6 +37,13 @@ export function formatMonat(jahr: number, monat: number): string {
   return monatFmt.format(Date.UTC(jahr, monat - 1, 1));
 }
 
+/** Jahr/Monat getrennt für das Kalenderblatt → { monat: „Nov.“, jahr: „2026“ } (gleiche Kürzel wie formatMonat). */
+export function formatMonatTeile(jahr: number, monat: number): { monat: string; jahr: string } {
+  const teile = monatFmt.formatToParts(Date.UTC(jahr, monat - 1, 1));
+  const wert = (typ: string) => teile.find((t) => t.type === typ)?.value ?? '';
+  return { monat: wert('month'), jahr: wert('year') };
+}
+
 /**
  * Deutsche Zahleneingabe → Zahl: „300.000“, „4,5“, „1.234,56 €“, „2 %“. Ungültig → null.
  * Punkte sind Tausendertrenner, das Komma ist das Dezimalzeichen.

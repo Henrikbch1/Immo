@@ -10,6 +10,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource/fira-sans": "catalog:",
+    "@fontsource/fira-sans-condensed": "catalog:",
     "@immo/data": "workspace:*",
     "@immo/geo": "workspace:*",
     "@immo/sim-core": "workspace:*",

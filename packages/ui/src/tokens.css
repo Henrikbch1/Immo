@@ -1,6 +1,7 @@
 /*
- * Design-Tokens (03 §4). Semantische Ebene als CSS-Variablen je Thema (data-theme),
- * per Tailwind-4-@theme als Utilities verfügbar (z. B. bg-surface, text-muted).
+ * Design-Tokens (03 §4, ADR 0012 „Katasterpapier, Register und Abreißkalender“).
+ * Semantische Ebene als CSS-Variablen je Thema (data-theme), per Tailwind-4-@theme als
+ * Utilities verfügbar (z. B. bg-raised, text-muted, rounded-blatt, shadow-kante).
  * Komponenten verwenden nur semantische Tokens, keine Hex-Werte.
  */
 @theme {
@@ -12,9 +13,13 @@
   --color-subtle: var(--text-subtle);
   --color-border-control: var(--border-control);
   --color-border-decor: var(--border-decor);
+  --color-papierkante: var(--papierkante);
   --color-primary: var(--action-primary);
   --color-on-primary: var(--action-on-primary);
+  --color-primary-tint: var(--action-primary-tint);
   --color-focus: var(--focus-ring);
+  --color-karmin: var(--akzent-karmin);
+  --color-on-karmin: var(--akzent-on-karmin);
   --color-positive: var(--status-positive);
   --color-positive-tint: var(--status-positive-tint);
   --color-warning: var(--status-warning);
@@ -37,11 +42,36 @@
   --color-karte-ganz: var(--karte-ganz);
   --color-karte-offen: var(--karte-offen);
 
-  --font-sans: "Inter Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Schrift (ADR 0012): Fira Sans für Text und Bedienung, Fira Sans Condensed für Überschriften und große Zahlen. */
+  --font-sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fira Sans Condensed", "Fira Sans", system-ui, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Skala 14 / 16 / 18 / 22 / 28 / 36 / 48 px; 13 px nur für Kleingedrucktes (Fußzeile, Kalenderkopf). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.1;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.05;
+
+  /* Rundung nach Rang: Blätter (Papier), Bedienelemente, Kalenderblatt. */
+  --radius-blatt: 2px;
+  --radius-bedien: 6px;
+  --radius-kalender: 3px;
+
+  /* Schatten nur als Papierkante; „schwebend“ allein für Menü und Dialog über dem Blatt. */
+  --shadow-kante: var(--elevation-kante);
+  --shadow-schwebend: var(--elevation-schwebend);
 
   --breakpoint-mittel: 600px;
   --breakpoint-erweitert: 840px;
@@ -51,84 +81,95 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
+/* Hell: Katasterpapier, weißes Blatt, Tinte, Petrol, Karmin (Kontrast siehe ADR 0012). */
 :root,
 [data-theme="hell"] {
-  --bg-page: #ffffff;
-  --bg-surface: #f4f6f8;
+  --bg-page: #eef1ec;
+  --bg-surface: #f6f7f4;
   --bg-raised: #ffffff;
-  --text-default: #14181f;
-  --text-muted: #454f5c;
-  --text-subtle: #6b7482;
-  --border-control: #6b7482;
-  --border-decor: #d5dae1;
-  --action-primary: #1f4fd8;
+  --text-default: #1b2a35;
+  --text-muted: #4a5761;
+  --text-subtle: #5f6b75;
+  --border-control: #66727c;
+  --border-decor: #d5dbd3;
+  --papierkante: #c3cbc1;
+  --action-primary: #0f5f66;
   --action-on-primary: #ffffff;
-  --focus-ring: #1f4fd8;
+  --action-primary-tint: #e3efee;
+  --focus-ring: #0f5f66;
+  --akzent-karmin: #a61e3a;
+  --akzent-on-karmin: #ffffff;
   --status-positive: #0b6b3a;
-  --status-positive-tint: #e6f4ec;
+  --status-positive-tint: #e4f1e8;
   --status-warning: #8a5300;
-  --status-warning-tint: #fff3dc;
+  --status-warning-tint: #faf0dd;
   --status-critical: #b3261e;
-  --status-critical-tint: #fdecea;
-  --status-info: #1f4fd8;
-  --status-info-tint: #e8eefd;
+  --status-critical-tint: #fbeceb;
+  --status-info: #24578f;
+  --status-info-tint: #e6edf5;
   --status-design: #6a3fa8;
   --status-design-tint: #f1eafb;
-  /* Datenfarben (validiert mit dataviz/validate_palette.js gegen bg.page) */
-  --series-1: #1f4fd8;
+  /* Datenfarben (validiert mit dataviz/validate_palette.js gegen bg.raised) */
+  --series-1: #009096;
   --series-2: #c2570c;
-  /* Kartenskala (validate_palette.js --ordinal): Dichte hell nach dunkel, Mietpreisbremse kategorial */
-  --karte-d1: #84b9f3;
-  --karte-d2: #338ced;
-  --karte-d3: #2370cd;
-  --karte-d4: #1757ac;
-  --karte-d5: #0e3d7e;
-  --karte-keine: #c9ced6;
+  /* Kartenskala Petrol (validate_palette.js --ordinal, gegen Blatt und Papier): Dichte hell nach dunkel */
+  --karte-d1: #74b1ae;
+  --karte-d2: #4c9897;
+  --karte-d3: #2b7a7d;
+  --karte-d4: #135c61;
+  --karte-d5: #0a3d42;
+  --karte-keine: #c9cfc7;
   --karte-teil: #f4b183;
   --karte-ganz: #c2570c;
-  --karte-offen: #f4f6f8;
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.08);
+  --karte-offen: #f6f7f4;
+  --elevation-kante: 0 1px 0 var(--papierkante);
+  --elevation-schwebend: 0 1px 0 var(--papierkante), 0 14px 28px -18px rgb(27 42 53 / 0.45);
   --focus-width: 2px;
 }
 
 [data-theme="dunkel"] {
-  --bg-page: #0f1318;
-  --bg-surface: #181d24;
-  --bg-raised: #202630;
-  --text-default: #e8ebef;
-  --text-muted: #a8b0bc;
-  --text-subtle: #7c8695;
-  --border-control: #7c8695;
-  --border-decor: #2b323c;
-  --action-primary: #8fb0ff;
-  --action-on-primary: #0f1318;
-  --focus-ring: #8fb0ff;
+  --bg-page: #142026;
+  --bg-surface: #1b282f;
+  --bg-raised: #223139;
+  --text-default: #e3e9e5;
+  --text-muted: #a9b5b3;
+  --text-subtle: #8d9a9a;
+  --border-control: #7d8b8e;
+  --border-decor: #33454e;
+  --papierkante: #0b1418;
+  --action-primary: #6cc3c2;
+  --action-on-primary: #142026;
+  --action-primary-tint: #173238;
+  --focus-ring: #6cc3c2;
+  --akzent-karmin: #e57a8d;
+  --akzent-on-karmin: #142026;
   --status-positive: #5fd08a;
-  --status-positive-tint: #12301f;
+  --status-positive-tint: #15301f;
   --status-warning: #f0b44c;
-  --status-warning-tint: #37290f;
+  --status-warning-tint: #36291a;
   --status-critical: #ff8a80;
-  --status-critical-tint: #3a1b1a;
-  --status-info: #8fb0ff;
-  --status-info-tint: #16264a;
+  --status-critical-tint: #3a1e20;
+  --status-info: #8db4e8;
+  --status-info-tint: #1c2e40;
   --status-design: #c4a4f0;
-  --status-design-tint: #2a1e40;
-  --series-1: #338ced;
+  --status-design-tint: #2a2140;
+  --series-1: #1fa8a8;
   --series-2: #e76624;
   /* Dunkel: geringe Dichte tritt zurück, hohe Dichte hebt sich hell ab */
-  --karte-d1: #1757ac;
-  --karte-d2: #257de0;
-  --karte-d3: #519ced;
-  --karte-d4: #9dc8f7;
-  --karte-d5: #cce3fd;
-  --karte-keine: #4a525e;
+  --karte-d1: #2f7275;
+  --karte-d2: #3f8e8f;
+  --karte-d3: #5aaaa9;
+  --karte-d4: #8acbc8;
+  --karte-d5: #c4e8e4;
+  --karte-keine: #44545b;
   --karte-teil: #8a4512;
   --karte-ganz: #f0883e;
-  --karte-offen: #202630;
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --karte-offen: #1b282f;
+  --elevation-kante: 0 1px 0 var(--papierkante);
+  --elevation-schwebend: 0 1px 0 var(--papierkante), 0 16px 32px -16px rgb(0 0 0 / 0.6);
 }
 
-/* Hoher Kontrast (03 §4.1 Regel 5): Text 7:1, Rahmen 4,5:1, Fokusring 3 px, keine Tönungsflächen. */
+/* Hoher Kontrast (03 §4.1 Regel 5): Schwarz auf Weiß, Text 7:1, Rahmen 4,5:1, Fokusring 3 px, keine Tönungsflächen. */
 [data-theme="kontrast"] {
   --bg-page: #ffffff;
   --bg-surface: #ffffff;
@@ -138,31 +179,36 @@
   --text-subtle: #2e3540;
   --border-control: #3d4550;
   --border-decor: #3d4550;
-  --action-primary: #0a2f9e;
+  --papierkante: #000000;
+  --action-primary: #063a3f;
   --action-on-primary: #ffffff;
-  --focus-ring: #0a2f9e;
+  --action-primary-tint: #ffffff;
+  --focus-ring: #063a3f;
+  --akzent-karmin: #7a0e25;
+  --akzent-on-karmin: #ffffff;
   --status-positive: #064d29;
   --status-positive-tint: #ffffff;
   --status-warning: #5c3700;
   --status-warning-tint: #ffffff;
   --status-critical: #8a1a14;
   --status-critical-tint: #ffffff;
-  --status-info: #0a2f9e;
+  --status-info: #0a2f6e;
   --status-info-tint: #ffffff;
   --status-design: #4b2580;
   --status-design-tint: #ffffff;
-  --series-1: #0a2f9e;
+  --series-1: #063a3f;
   --series-2: #8a3a00;
-  --karte-d1: #84b9f3;
-  --karte-d2: #338ced;
-  --karte-d3: #2370cd;
-  --karte-d4: #1757ac;
-  --karte-d5: #0e3d7e;
+  --karte-d1: #74b1ae;
+  --karte-d2: #4c9897;
+  --karte-d3: #2b7a7d;
+  --karte-d4: #135c61;
+  --karte-d5: #0a3d42;
   --karte-keine: #b4bac4;
   --karte-teil: #f4b183;
   --karte-ganz: #8a3a00;
   --karte-offen: #ffffff;
-  --elevation-1: none;
+  --elevation-kante: none;
+  --elevation-schwebend: 0 0 0 1px #000000;
   --focus-width: 3px;
 }
 

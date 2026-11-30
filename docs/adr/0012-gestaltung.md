@@ -83,3 +83,17 @@ mit `validate_palette.js --ordinal` (Skill `dataviz`) geprüft. Negative Beträg
 - Neue Bausteine in `apps/web`: `Kalenderblatt`, Register-Navigation, Inhaltsblatt, Kontoauszug-Zeile für Kennzahlen.
 - Jede neue Oberfläche wird mit dem Skill `frontend-design` gegen dieses ADR gebaut; Diagramme mit dem Skill `dataviz`.
 - Nach dem letzten Sprint (Z21) folgt ein eigener Design-Durchgang mit `frontend-design` über die ganze Oberfläche.
+
+## Umsetzung und Abweichungen (Z5, 30.11.2026)
+Kontrast nachgerechnet (WCAG, Text ≥ 4,5:1 gegen `page` und `raised`, Bedien-Grenzen und Fokus ≥ 3:1):
+- **`subtle` hell `#5F6B75` statt `#66727C`**: `#66727C` erreicht auf Katasterpapier nur 4,32:1. `#5F6B75` hat 4,79:1
+  (Papier) und 5,46:1 (Blatt). `#66727C` bleibt als `border-control` (4,32:1 bzw. 4,93:1, Grenze 3:1).
+- Dunkel ergänzt: `muted` `#A9B5B3`, `subtle` `#8D9A9A`, `border-control` `#7D8B8E`, Siegelblau `info` `#8DB4E8`.
+  Alle Textfarben ≥ 4,6:1 gegen Grund und Blatt; `on-karmin` dunkel ist Grund `#142026` (5,9:1).
+- Datenreihe 1 nicht Petrol selbst (zu wenig Buntheit für den Farbcheck von `dataviz`), sondern `#009096` hell,
+  `#1FA8A8` dunkel; Reihe 2 bleibt Orange. Beide Paare bestehen `validate_palette.js`.
+- Kartenskala Petrol hell `#74B1AE #4C9897 #2B7A7D #135C61 #0A3D42`, dunkel `#2F7275 #3F8E8F #5AAAA9 #8ACBC8 #C4E8E4`,
+  geprüft mit `validate_palette.js --ordinal` gegen Blatt und Grund (alle Prüfungen bestanden).
+- Kontrast-Thema: Petrol `#063A3F`, Karmin `#7A0E25`, Siegelblau `#0A2F6E` (alle ≥ 10:1 auf Weiß), Papierkante entfällt.
+- Kleingedrucktes (Fußzeile, Jahr im Kalenderkopf) 13 px, im kleinen Kalenderblatt der mobilen Zeitleiste 11 px.
+- Neben der Papierkante gibt es genau einen weiteren Schatten, `schwebend`, nur für Menü, Tooltip und Dialog über dem Blatt.
