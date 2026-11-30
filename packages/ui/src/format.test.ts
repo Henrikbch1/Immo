@@ -3,6 +3,7 @@ import {
   formatEuro,
   formatJahreMonate,
   formatMonat,
+  formatMonatLang,
   formatMonatTeile,
   formatProzentAusBp,
   formatZahl,
@@ -25,6 +26,8 @@ describe('Formatter de-DE (K-01)', () => {
 
   it('formatiert Monate', () => {
     expect(formatMonat(2026, 11)).toBe('Nov. 2026');
+    expect(formatMonatLang(2026, 11)).toBe('November 2026');
+    expect(formatMonatLang(2027, 3)).toBe('März 2027');
     expect(formatMonatTeile(2026, 11)).toEqual({ monat: 'Nov.', jahr: '2026' });
     expect(formatMonatTeile(2027, 3)).toEqual({ monat: 'März', jahr: '2027' });
   });

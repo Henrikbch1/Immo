@@ -12,6 +12,7 @@ const euroGanzFmt = new Intl.NumberFormat('de-DE', {
   minimumFractionDigits: 0,
 });
 const monatFmt = new Intl.DateTimeFormat('de-DE', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const monatLangFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** Betrag in Cent → „1.234,56 €“. */
 export function formatEuro(cents: number, opts: { ganz?: boolean } = {}): string {
@@ -35,6 +36,11 @@ export function formatProzentAusBp(bp: number, nachkomma = 2): string {
 /** Jahr/Monat → „Nov. 2026“. */
 export function formatMonat(jahr: number, monat: number): string {
   return monatFmt.format(Date.UTC(jahr, monat - 1, 1));
+}
+
+/** Jahr/Monat ausgeschrieben → „November 2026“ (Fließtext, Knöpfe, Überschriften). */
+export function formatMonatLang(jahr: number, monat: number): string {
+  return monatLangFmt.format(Date.UTC(jahr, monat - 1, 1));
 }
 
 /** Jahr/Monat getrennt für das Kalenderblatt → { monat: „Nov.“, jahr: „2026“ } (gleiche Kürzel wie formatMonat). */
