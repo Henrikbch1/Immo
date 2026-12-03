@@ -50,6 +50,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Felder in einem Rahmen mit focus-within zeichnen den Fokusring am Rahmen, nicht doppelt am Feld. */
+input.fokus-am-rahmen:focus-visible {
+  outline: none;
+}
+
 /* Kalenderblatt: Stapel weiterer Blätter darunter (Papierkante, keine weichen Schatten). */
 .kalender-stapel {
   box-shadow:

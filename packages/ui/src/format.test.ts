@@ -7,6 +7,7 @@ import {
   formatMonatTeile,
   formatProzentAusBp,
   formatZahl,
+  gruppiereDeEingabe,
   parseDeZahl,
 } from './format.ts';
 
@@ -53,5 +54,20 @@ describe('Eingaben de-DE', () => {
     expect(formatJahreMonate(417)).toBe(`34${NBSP}Jahre 9${NBSP}Monate`);
     expect(formatJahreMonate(12)).toBe(`1${NBSP}Jahr`);
     expect(formatJahreMonate(1)).toBe(`1${NBSP}Monat`);
+  });
+});
+
+describe('gruppiereDeEingabe', () => {
+  it('setzt Tausenderpunkte und erhält das Komma', () => {
+    expect(gruppiereDeEingabe('1000')).toBe('1.000');
+    expect(gruppiereDeEingabe('45000')).toBe('45.000');
+    expect(gruppiereDeEingabe('1234567,5')).toBe('1.234.567,5');
+    expect(gruppiereDeEingabe('1.000.000')).toBe('1.000.000');
+    expect(gruppiereDeEingabe('4,')).toBe('4,');
+    expect(gruppiereDeEingabe('-2500')).toBe('-2.500');
+    expect(gruppiereDeEingabe('')).toBe('');
+  });
+  it('lässt Ungültiges unverändert', () => {
+    expect(gruppiereDeEingabe('abc')).toBe('abc');
   });
 });

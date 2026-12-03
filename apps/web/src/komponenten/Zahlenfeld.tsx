@@ -1,5 +1,5 @@
-import { parseDeZahl } from '@immo/ui';
-import { type ReactNode, useId } from 'react';
+import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
 /** Zahlenfeld (K-03, Entwurf): deutsche Eingabe, Einheit, Prüfung mit Fehlermeldung am Feld. */
 export function Zahlenfeld({
@@ -22,6 +22,24 @@ export function Zahlenfeld({
   hinweis?: ReactNode;
 }) {
   const id = useId();
+  const feld = useRef<HTMLInputElement>(null);
+  const ziffernVorCursor = useRef<number | null>(null);
+
+  // Cursor nach dem Einfügen der Tausenderpunkte an dieselbe Ziffer zurücksetzen.
+  useLayoutEffect(() => {
+    const el = feld.current;
+    const n = ziffernVorCursor.current;
+    if (!el || n === null) return;
+    ziffernVorCursor.current = null;
+    let pos = 0;
+    let gezaehlt = 0;
+    while (pos < wert.length && gezaehlt < n) {
+      if (/[\d,]/.test(wert[pos] ?? '')) gezaehlt++;
+      pos++;
+    }
+    if (document.activeElement === el) el.setSelectionRange(pos, pos);
+  }, [wert]);
+
   const zahl = parseDeZahl(wert);
   const fehler =
     zahl === null
@@ -43,11 +61,17 @@ export function Zahlenfeld({
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          ref={feld}
           value={wert}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const roh = e.target.value;
+            const vorCursor = roh.slice(0, e.target.selectionStart ?? roh.length);
+            ziffernVorCursor.current = vorCursor.replace(/[^\d,]/g, '').length;
+            onChange(gruppiereDeEingabe(roh));
+          }}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={`${id}-info`}
-          className="tabular min-h-11 w-full min-w-0 rounded-bedien bg-transparent px-3 text-right text-fg outline-none"
+          className="tabular min-h-11 w-full min-w-0 rounded-bedien bg-transparent px-3 text-right text-fg outline-none fokus-am-rahmen"
         />
         <span className="pr-3 text-muted">{einheit}</span>
       </div>

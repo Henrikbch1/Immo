@@ -131,13 +131,13 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
   useEffect(() => {
     if (fokusNachWahl.current) {
       fokusNachWahl.current = false;
-      titelRef.current?.focus();
+      titelRef.current?.focus({ preventScroll: true });
     }
   });
 
   const waehle = (ars: string | undefined, fokus = true) => {
     fokusNachWahl.current = fokus;
-    navigate({ to: '/regionen', search: ars ? { ars } : {} });
+    navigate({ to: '/regionen', search: ars ? { ars } : {}, resetScroll: false });
   };
 
   const kartenAuswahl = gebiet ? (gebiet.ebene === 'land' ? gebiet.ars : gebiet.ars.slice(0, 5)) : undefined;
