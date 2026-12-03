@@ -2,14 +2,16 @@
 
 Realistisches Trainingsspiel für Immobilieninvestments in Deutschland: Objekte finden, prüfen, finanzieren, kaufen und
 bewirtschaften – mit echten Regeln und Regionaldaten. Offline-PWA (React + Vite + TS), später Capacitor.
-Plan: `docs/plan/00-MASTERPLAN.md` · Sprints: `docs/plan/11-umsetzung-sprints.md` · **Stand: `docs/STATUS.md`**.
+Plan: `docs/plan/00-MASTERPLAN.md` · Sprints: `docs/plan/11-umsetzung-sprints.md`, je Sprint `docs/plan/sprints/Z<nn>.md`
+(Ablauf und Orchestrierung: `docs/plan/sprints/README.md`) · Codequalität: `docs/plan/12-qualitaet.md` · **Stand: `docs/STATUS.md`**.
 
 ## Einstieg in einen Sprint
 1. `docs/STATUS.md` lesen → nächster Sprint.
 2. **Arbeitsstand holen:** Der neueste Stand liegt nicht unbedingt auf `main`, sondern auf dem zuletzt aktiven
    `claude/*`-Branch. Vor Arbeitsbeginn: `git fetch origin && git branch -r --sort=-committerdate | head` und den
    neuesten Branch in den eigenen Sitzungsbranch mergen (`git merge origin/<branch>`). Nie auf alten Stand aufbauen.
-3. Sprint-Abschnitt in `11-…` und nur die dort genannten Plan-Abschnitte lesen.
+3. Sprintdatei `docs/plan/sprints/Z<nn>.md` und nur die dort unter „Lesen“ genannten Plan-Abschnitte lesen.
+4. Opus orchestriert, jeder Aufgabenblock geht an einen Sonnet-Agenten (`sprints/README.md` §3).
 
 ## Befehle
 | Befehl | Zweck |

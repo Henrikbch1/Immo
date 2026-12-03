@@ -38,3 +38,10 @@ Die Sachentscheidungen O-1…O-19 des Querlesens stehen in `plan/10-…` §5 –
 | ~~Q13~~ | **Erledigt (29.11.2026):** Pages läuft, deployt von `main` und `claude/*`. **Vor Z0:** GitHub Pages aktivieren (*Settings → Pages → Source: GitHub Actions*). Deploy-Weg: **A** Sprint-Branch → PR nach `main` → Merge (Pages deployt von `main`) oder **B** Branch `claude/compassionate-hypatia-ty5f91` in *Settings → Environments → github-pages* als Deploy-Branch erlauben? | A |
 | **Q14** | Ist das Repo öffentlich oder privat? Bei **privat** braucht Pages einen bezahlten GitHub-Plan, und die Seite ist trotzdem öffentlich im Web. Dürfen aggregierte Vault-/Datenpaket-Inhalte (Regeln, Kennzahlen mit Quelle) in die öffentliche Demo? | ja, nur aggregierte Daten mit Quellenvermerk; „Mein echtes Profil“ bleibt lokal |
 | Q15 | Zielzeitpunkt/Tempo: ein Sprint pro 5-h-Fenster, also grob 1–2 Sprints pro Tag. Reihenfolge Z0→Z21 so recht (Meilenstein „Erste Wohnung“ = Z8)? | ja |
+
+## Nachtrag Planüberarbeitung (03.12.)
+
+| # | Frage | Standard |
+|---|---|---|
+| **Q16** | Neue Abhängigkeiten aus ADR 0013 Stufe 2: Base UI (Dialoge, Popover, Menüs; Z6), Immer (Kern-Entwürfe; Z6), `@tanstack/zod-adapter` (Suchparameter; Z6), d3-scale/d3-shape/d3-array statt ECharts (Z8), comlink + Web Worker (Z11, nur wenn messbar nötig), TanStack Form (Z7, nach Vergleich). Einverstanden? | ja, wie in ADR 0013 empfohlen |
+| Q17 | Sprint ZQ (Qualitätsfundament) vor Z6 einschieben, damit Tests, E2E, axe und Schichtregeln ab Z6 automatisch greifen? | ja |

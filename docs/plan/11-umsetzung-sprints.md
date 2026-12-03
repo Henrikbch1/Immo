@@ -1,6 +1,6 @@
 # 11 – Umsetzungs-Sprints (ein Sprint = ein Chat = ein 5-Stunden-Fenster)
 
-**Stand:** 27.11.2026 · setzt `06-roadmap.md` (Phasen/Pakete) in **startbare Einzelschritte** um. Jeder Sprint endet mit einer **Live-Demo auf GitHub Pages**, die du in ca. 10 Minuten anhand einer **Checkliste** testen kannst. Danach startest du einen **neuen Chat** mit dem Start-Prompt des nächsten Sprints.
+**Stand:** 03.12.2026 (ab ZQ: ausführliche Sprintpläne in `sprints/`, Qualitätsstandard `12-qualitaet.md`) · setzt `06-roadmap.md` (Phasen/Pakete) in **startbare Einzelschritte** um. Jeder Sprint endet mit einer **Live-Demo auf GitHub Pages**, die du in ca. 10 Minuten anhand einer **Checkliste** testen kannst. Danach startest du einen **neuen Chat** mit dem Start-Prompt des nächsten Sprints.
 
 ---
 
@@ -10,7 +10,9 @@
 |---|---|
 | Größe | passt in ein 5-h-Limit-Fenster (ca. 2–3 Std. reine Arbeit + Puffer). Lieber Umfang streichen als überziehen. |
 | Einstieg | Neuer Chat, **nur** Start-Prompt (§ 5) einfügen. Der Chat liest `docs/STATUS.md`, `CLAUDE.md`, den Sprint-Abschnitt hier und nur die darin genannten Plan-Abschnitte (abschnittsweise). |
-| Modelle | Sonnet für Umsetzung; Opus nur bei Architekturfragen; Haiku für Mechanisches. Höchstens 2 Subagents parallel. |
+| Modelle | Ab ZQ: **Opus orchestriert, Sonnet setzt um** (Ablauf `sprints/README.md` §3). Haiku für Recherche und Mechanisches. Höchstens 2 Subagents parallel. Mehrere Sprints in einer Sitzung sind erlaubt (`sprints/README.md` §3.2). |
+| Plan je Sprint | Ab ZQ hat jeder Sprint eine eigene Datei `sprints/Z<nn>.md` mit Aufgabenblöcken (Dateien, Schnittstellen, Tests, Akzeptanz, Commit). Detailgrad `fein` (ZQ bis Z8) oder `grob` (ab Z9, Orchestrator verfeinert in T0). |
+| Codequalität | Tore und DoD aus `12-qualitaet.md` gelten für jeden Commit; `pnpm verify` und `pnpm e2e` grün vor jedem Push. |
 | 80-%-Regel | Bei ca. 80 % des Limits: Arbeit stoppen, Stand committen, **Notfall-Bericht** schreiben (was fertig, was offen), Demo nur deployen, wenn der Build grün ist. Restumfang wandert in den nächsten Sprint (`docs/STATUS.md`). |
 | Ende-Ritual | (1) Tests grün (`pnpm verify`), (2) Deploy auf GitHub Pages, (3) `docs/berichte/sprint-ZNN.md` (max. 1 Seite: gebaut, bewusst weggelassen, bekannte Fehler, Testhinweise), (4) `docs/STATUS.md` aktualisieren, (5) commit + push, (6) deine Abnahme-Checkliste in der Antwort wiederholen. |
 | Abnahme | Du testest die Live-URL mit der Checkliste. Befunde als Liste in den nächsten Chat; was blockiert, wird zuerst gefixt (Sprint-Abschnitt „Fix-Runde“). |
@@ -37,6 +39,7 @@
 | **Z3** | Daten I: IC-Export, Datenpaket, Zeitreihen | 2.1, 2.2, 2.4, 2.5 | Seite „Daten“: Zeitreihen, Regelstände, Qualitätsindikator | – |
 | **Z4** | Daten II: Karte, Regionen-Explorer, 23 Referenzregionen, Landesregeln NDS/NRW/HB, Quellenscreen | 2.3, 2.6, 2.7 | Karte → Kreis klicken → Kennzahlen mit Quelle/Status, Mietrechts-Flags | – |
 | **Z5** | Spiel I: Spielstand, Startassistent, Zeit/„Weiter“, Cockpit, Posteingang | 3.3, Teile 3.7 | Neues Spiel starten, Monate weiterschalten, Post lesen | – |
+| **ZQ** | Qualitätsfundament: Testwerkzeuge, E2E + axe in CI, Schichtordner im Kern, Engine-Vertrag, große Seiten zerlegen, Bündelbudget | (0.x nachgeholt) | App wie Z5, schneller; CI mit `verify`, `e2e`, `deploy` | – |
 | **Z6** | Spiel II: Markt, Angebotsgenerator, Exposé, Kalkulator im Spiel | 3.1, 3.2, Teile 3.7 | Angebote ansehen, prüfen, rechnen (Aufdeckung verdeckter Mängel) | – |
 | **Z7** | Spiel III: Bank v1, Finanzierungsanfrage, Kaufprozess-Tracker | 3.4, 3.5 | Finanzierung anfragen (Zusage/Absage mit Begründung), Wohnung kaufen | – |
 | **Z8** | Spiel IV: Vermietung, Monatsbericht, Erklär-Karten, Speichern, Onboarding, A11y | 3.6, 3.8–3.11 | **Erste Wohnung** komplett: kaufen → vermieten → 12 Monate | **M-B** |
@@ -94,6 +97,19 @@ Aufbau je Sprint: **Ziel · Umfang · Nicht dabei · Vorbedingung · Demo · Abn
 - **Demo:** Neues Spiel → Cockpit → Weiter (Monat für Monat; Konto verändert sich) → Posteingang.
 - **Abnahme:** (1) Start in ≤ 3 Klicks. (2) 12 × Weiter: Kontostand nachvollziehbar (Gehalt − Lebenshaltung). (3) Seite neu laden → Spiel ist noch da. (4) S1…S6 laden jeweils passende Startwerte.
 
+> **Ab ZQ gilt der ausführliche Plan in `sprints/Z<nn>.md`.** Die Kurzfassungen unten bleiben als Überblick;
+> bei Widerspruch gewinnt die Sprintdatei. Pläne: [ZQ](sprints/ZQ.md) · [Z6](sprints/Z06.md) · [Z7](sprints/Z07.md) ·
+> [Z8](sprints/Z08.md) · [Z9](sprints/Z09.md) bis [Z13](sprints/Z13.md) · [Z14](sprints/Z14.md) bis [Z17](sprints/Z17.md) ·
+> [Z18](sprints/Z18.md) bis [Z21](sprints/Z21.md).
+
+### ZQ – Qualitätsfundament (eingeschoben vor Z6, 03.12.2026)
+- **Ziel:** Bevor die Spiel-Engines kommen, prüft die Pipeline Schichten, Oberfläche, Barrierefreiheit und Bündel
+  automatisch; der Kern hat die geplante Schichtstruktur und den Engine-Vertrag.
+- **Umfang:** Testing Library + happy-dom, Abdeckungsschwellen, Playwright-E2E + axe als CI-Job, strengere
+  Biome-Regeln, Determinismus-Verbote als Biome-Plugin, `sim-core` in Schichtordner, dependency-cruiser + knip,
+  Engine-Vertrag und benannte Zufallsströme, Kalkulator und Startassistent zerlegt, Routen lazy + size-limit.
+- **Demo/Abnahme:** siehe `sprints/ZQ.md`.
+
 ### Z6 – Spiel II (Markt, Angebote, Exposé)
 - **Ziel:** Eine Wohnung finden und beurteilen wie in echt.
 - **Umfang:** Makro-Startzustand Nov. 2026 · Regionalmarkt v1 · Angebotsgenerator ETW (sichtbar vs. verdeckt, Exposé-Schönung, Archetypen `09` §7) · Marktliste + Kreis-Karte · Exposé-Screen · Kalkulator mit Spielobjekt · Besichtigung/Unterlagen als Aufdeckung verdeckter Mängel.
@@ -141,15 +157,33 @@ Aufbau je Sprint: **Ziel · Umfang · Nicht dabei · Vorbedingung · Demo · Abn
 
 ---
 
-## 5. Start-Prompt (Vorlage; `NN` ersetzen, in neuen Chat einfügen)
+## 5. Start-Prompts
+
+### 5.1 Mehrere Sprints mit Opus als Orchestrator (Standard ab ZQ)
 
 ```text
-Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Starte Sprint ZNN laut docs/plan/11-umsetzung-sprints.md.
-Lies nur: docs/STATUS.md, CLAUDE.md, den Abschnitt „ZNN“ in docs/plan/11-umsetzung-sprints.md
-und die dort genannten Plan-Abschnitte (große Dateien nur abschnittsweise mit grep -n '^## ' und sed -n).
-Regeln: Sonnet für Umsetzung, max. 2 Subagents, kein Gendern, du-Anrede, Fachwerte nur aus Vault/Plan mit Status-Flag.
-Ende: pnpm verify grün, Deploy auf GitHub Pages, docs/berichte/sprint-ZNN.md, docs/STATUS.md, commit + push,
-dann meine Abnahme-Checkliste ausgeben. Bei ca. 80 % Limit: stoppen, Notfall-Bericht schreiben, pushen.
+Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Setze die Sprints <VON> bis <BIS> um
+(z. B. ZQ und Z6 bis Z10), einen nach dem anderen.
+Du bist Orchestrator (Opus): Lies docs/STATUS.md, CLAUDE.md, docs/plan/12-qualitaet.md und
+docs/plan/sprints/README.md, danach je Sprint nur docs/plan/sprints/Z<nn>.md und die dort unter „Lesen“
+genannten Abschnitte. Verteile jeden Aufgabenblock an einen Agenten mit model "sonnet" (Ausnahmen stehen
+im Block), höchstens 2 parallel. Du selbst prüfst, entscheidest und schließt ab (README §3.3).
+Ist ein Sprint als „grob“ markiert, verfeinere ihn zuerst (T0) gegen den aktuellen Code.
+Nach jedem Sprint: pnpm verify und pnpm e2e grün, Bericht, STATUS, push, Pages-Lauf grün abwarten.
+Nach main mergen: <ja nach jedem Sprint | nein>.
+Am Ende: Liste der fertigen Sprints, je Sprint meine Abnahme-Checkliste und der Link
+https://henrikbch1.github.io/Immo/ mit dem Commit, der dort läuft.
+Befunde aus dem letzten Test: <hier einfügen oder „keine“>
+```
+
+### 5.2 Einzelner Sprint (wie bis Z5)
+
+```text
+Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Starte Sprint Z<NN> laut docs/plan/sprints/Z<NN>.md.
+Lies nur: docs/STATUS.md, CLAUDE.md, docs/plan/12-qualitaet.md, docs/plan/sprints/README.md, die Sprintdatei
+und die dort genannten Plan-Abschnitte (große Dateien abschnittsweise mit grep -n '^## ' und sed -n).
+Aufgabenblöcke an Sonnet-Agenten, max. 2 parallel. Ende nach README §3.3, dann Abnahme-Checkliste und Link
+https://henrikbch1.github.io/Immo/ ausgeben. Bei ca. 80 % Limit: stoppen, Notfall-Bericht, pushen.
 Befunde aus dem letzten Test: <hier einfügen oder „keine“>
 ```
 
