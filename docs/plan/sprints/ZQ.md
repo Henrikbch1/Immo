@@ -105,7 +105,7 @@ alle bestehenden Tests bleiben unverändert grün; das ist der Beweis, dass der 
 - **Schnittstelle:**
   ```ts
   // zeit/engine.ts
-  export type SchrittId = `B${number}`;            // Reihenfolge laut 02 §1.5
+  export type SchrittId = `${'A' | 'B'}${number}`; // A = Monatsanfang, B = Monatslauf, Reihenfolge laut 02 §1.5
   export interface SchrittKontext {
     s: Readonly<Spielstand>; monat: MonthIndex;
     rng: (strom: StromName, ...schluessel: (string | number)[]) => Zufall;

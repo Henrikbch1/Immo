@@ -25,7 +25,7 @@ neue Abhängigkeiten nur, wenn sie eine konkrete Klasse von Fehlern verhindern o
 | `size-limit` mit `@size-limit/preset-app` | Bündelbudget je Route | `04` §8, heute 237 KB gzip ohne Prüfung |
 | `@vitest/coverage-v8` | Abdeckung mit Schwellen | `12` §2 |
 | `@stryker-mutator/core` + Vitest-Runner | Mutationstest `sim-core` | nur manuell je Meilenstein, nicht in CI |
-| `typescript-eslint` wird **nicht** aufgenommen | – | Biome reicht; zwei Linter kosten mehr als sie bringen |
+| ESLint nur minimal | – | `04` §1 sieht ESLint nur für React-Hooks/Compiler vor. Erst prüfen, ob Biome (`useExhaustiveDependencies`, `useHookAtTopLevel`) reicht; nur wenn nicht, `eslint-plugin-react-hooks` allein aufnehmen |
 
 ### Stufe 2: Laufzeitabhängigkeiten (Vorschlag, Entscheidung im Sprint)
 
@@ -35,7 +35,7 @@ neue Abhängigkeiten nur, wenn sie eine konkrete Klasse von Fehlern verhindern o
 | `immer` | `SchrittKontext.draft` in `sim-core` (`02` §0.3) | Z6 | **ja** | Der Engine-Vertrag verlangt einen Entwurf, in den nur der eigene Teilbaum schreibt; `produce` liefert genau das, eingefroren und deterministisch. Ersetzt handgeschriebene Spread-Kaskaden. Prüfen: Größe (≈ 5 KB gzip) und Lint-Verträglichkeit mit `check-sim-core`. |
 | `d3-scale`, `d3-shape`, `d3-array` | Zeitreihen, Wasserfall, Balken | Z8 | **ja** | Wir zeichnen schon SVG mit `d3-geo`. Diese drei Module sind klein und lassen die volle Gestaltungsfreiheit nach ADR 0012. ECharts (ADR 0007) wird damit für das MVP verworfen: ≈ 300 KB und fremde Optik. |
 | `comlink` | `packages/sim-worker`: Kern im Web Worker | Z11 | ja, wenn `weiter` über 12 Monate > 100 ms dauert | Hält die Oberfläche flüssig, sobald Ereignisse und Gebäude rechnen. Messung in Z11 entscheidet. |
-| `@tanstack/react-form` | Formulare mit Prüfung (Finanzierungsanfrage, Gebot, Mieterhöhung) | Z7 | offen, Prototyp vergleichen | Ab Z7 viele mehrteilige Formulare. Alternative: eigener `useFormular`-Hook mit zod (≈ 80 Zeilen). Entscheidung nach Vergleich an der Finanzierungsanfrage. |
+| `@tanstack/react-form` | Formulare mit Prüfung (Finanzierungsanfrage, Gebot, Mieterhöhung) | Z7 | **ja** (bereits entschieden: `08` O2, `04` §1) | Ab Z7 viele mehrteilige Formulare mit zod-Prüfung. Einbau an der Finanzierungsanfrage, danach Pflicht für alle neuen Formulare. |
 | `@tanstack/zod-adapter` | typisierte Suchparameter der Routen | Z6 | **ja** | Filter, Sortierung und Auswahl im Markt gehören in die URL. |
 | Zustand / Redux / TanStack Query | – | – | **nein** | Spielzustand ist der Befehls-Store des Kerns; es gibt keinen Server. Ein zweiter Zustandsmechanismus würde die eine Wahrheit aufweichen. |
 | Storybook / Ladle | – | – | **nein** | Playwright-Screenshots der echten Seiten prüfen mehr bei weniger Pflege. |

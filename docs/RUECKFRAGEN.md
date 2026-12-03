@@ -43,5 +43,6 @@ Die Sachentscheidungen O-1…O-19 des Querlesens stehen in `plan/10-…` §5 –
 
 | # | Frage | Standard |
 |---|---|---|
-| **Q16** | Neue Abhängigkeiten aus ADR 0013 Stufe 2: Base UI (Dialoge, Popover, Menüs; Z6), Immer (Kern-Entwürfe; Z6), `@tanstack/zod-adapter` (Suchparameter; Z6), d3-scale/d3-shape/d3-array statt ECharts (Z8), comlink + Web Worker (Z11, nur wenn messbar nötig), TanStack Form (Z7, nach Vergleich). Einverstanden? | ja, wie in ADR 0013 empfohlen |
+| **Q16** | Neue Abhängigkeiten aus ADR 0013 Stufe 2: Base UI (Dialoge, Popover, Menüs; Z6), Immer (Kern-Entwürfe; Z6), `@tanstack/zod-adapter` (Suchparameter; Z6), d3-scale/d3-shape/d3-array statt ECharts (Z8), comlink + Web Worker (Z11, nur wenn messbar nötig). TanStack Form war schon entschieden (O2) und kommt in Z7. Einverstanden? | ja, wie in ADR 0013 empfohlen |
 | Q17 | Sprint ZQ (Qualitätsfundament) vor Z6 einschieben, damit Tests, E2E, axe und Schichtregeln ab Z6 automatisch greifen? | ja |
+| Q18 | Fälligkeit der Kaufnebenkosten im Spiel: bei Beurkundung (`02` Zeile 852) oder erst nach Zahlung des Kaufpreises (`03` S-19)? Z7 legt dafür den Parameter `acq.dauer.knkNachBeurkundung` an. | wie `02`: bei Beurkundung, GrESt mit Bescheid |

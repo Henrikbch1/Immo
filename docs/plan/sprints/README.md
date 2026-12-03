@@ -100,3 +100,19 @@ Offen/Fragen: <keine | Liste>
 | Mechanik | Haiku (`mechaniker`) | Umbenennen, Verschieben, Importe nachziehen |
 | Recherche | Haiku (`rechercheur`) | Fragen an Plan, Vault, Web |
 | Prüfung | Sonnet (`fach-pruefer`, `ux-reviewer`) | Sprint-Abschluss |
+
+## 5. Festlegungen bei Widersprüchen im Plan (03.12.2026)
+
+Beim Schreiben der Sprintpläne fielen Widersprüche zwischen `02`, `03`, `04` und den ADRs auf. Bis eine ADR oder
+Henrik anders entscheidet, gilt:
+
+| Thema | Festlegung | Wo umgesetzt |
+|---|---|---|
+| Routen im Spiel | Spielseiten unter `/spiel/$spielId/…` (wie Z5 und `03` §1.3); Rechner unter `/rechner/…` | Z6 ff. |
+| Pipeline-Schritte | `SchrittId` kennt A- und B-Schritte (`02` §1.5) | ZQ T6 |
+| Keyframes und Befehlslog | Keyframe jährlich zum Jahreswechsel (`02` §1.10, `04` §4) plus Autosave je Monat; Befehlslog seit dem letzten Keyframe. ADR 0005 wird in Z8 angepasst | Z8 |
+| Bearbeitungsdauer der Bank | eine Quelle: `bank.bearbeitung.monate` (`02` §2.6); `acq.dauer.bank` verweist darauf | Z7 |
+| Kauf-Review S-42 | Grundgerüst in Z8 (Demo M-B), vollständig in P6 (Z20) | Z8, Z20 |
+| Formulare | TanStack Form + zod (`08` O2) | Z7 |
+| Kaufnebenkosten-Fälligkeit | wie `02`: bei Beurkundung, Parameter in Z7, Rückfrage Q18 | Z7 |
+| Golden-Test Steuer | T11 (Steuerstufe aus `02` §4.2) ist Maßstab | Z12 |
