@@ -149,11 +149,11 @@ Aufbau je Sprint: **Ziel · Umfang · Nicht dabei · Vorbedingung · Demo · Abn
 | Sprint | Umfang | Demo-Abnahme (Kern) |
 |---|---|---|
 | Z18 | Lernpfad-Format + Kapitel K1–K3 (Modell-Progression, Lernziele, Musterlösung) | Kapitel 1–3 durchspielbar |
-| Z19 | Historische Szenarien H2 + H4 (echte Reihen, damalige Regelstände) | „Zinswende 2021–25“ läuft mit historischen Daten |
+| Z19 | Historische Szenarien H2 + H4 (echte Reihen, damalige Regelstände), Lernpfad K4–K5 | „Zinswende 2021–25“ läuft mit historischen Daten |
 | Z20 | Akademie (Glossar, Mikro-Lektionen), Mentor v1, Kauf-Review/Schattenrechnung | alle Begriffe verlinkt, Mentor wählt nie für dich |
 | Z21 | Challenges (Seed + Musterlösung), Ziele/Meilensteine, Jahresbericht, Usability-Test 2 | 5 Challenges, Vergleich mit Musterlösung |
 
-**Z22+** (P7 Profi-Inhalte, P8 Release, später P9 Mobile) werden erst nach Z17 im gleichen Format detailliert (Annahmen ändern sich bis dahin).
+**ZD** Design-Durchgang über die ganze Oberfläche mit `frontend-design` nach Z21 (`sprints/Z21.md` „Danach“). **Z22+** (P7 Profi-Inhalte, P8 Release, später P9 Mobile) werden erst nach Z17 im gleichen Format detailliert (Annahmen ändern sich bis dahin).
 
 ---
 

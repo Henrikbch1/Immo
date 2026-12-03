@@ -116,3 +116,10 @@ Henrik anders entscheidet, gilt:
 | Formulare | TanStack Form + zod (`08` O2) | Z7 |
 | Kaufnebenkosten-Fälligkeit | wie `02`: bei Beurkundung, Parameter in Z7, Rückfrage Q18 | Z7 |
 | Golden-Test Steuer | T11 (Steuerstufe aus `02` §4.2) ist Maßstab | Z12 |
+| Krisenstufen | Kern nach `02` §2.17 (fünf Stufen GRUEN bis SCHWARZ); O-08 bildet seine Darstellung darauf ab | Z17 |
+| Szenario-Kürzel | Nummerierung aus `01` gilt (H2 Niedrigzins, H4 Zinswende); das Beispiel in `02` §2.1 ist als H4 zu lesen | Z19 |
+| Lernpfad K1–K5 | K1–K3 in Z18, K4–K5 in Z19, damit `06` P6 mit M-E erfüllt ist | Z18, Z19 |
+| Web-Abdeckung | Zeilen höchstens 75 % (erreicht mit M-D); M-E hebt stattdessen Zweige um 5 Punkte | Z17, Z21 |
+| Übersetzung | keine i18n-Bibliothek (ADR 0013 ist jünger als der Paraglide-Hinweis in `04`) | Z18 ff. |
+| Design-Durchgang | eigener Folgesprint ZD nach Z21 (Abschnitt „Danach“ in `Z21.md`) | ZD |
+| Fachliche Abweichungen (Anschlussfenster, Standardfolge bei Nichtwahl, Notverkauf-Abschlag) | T0 des Sprints entscheidet mit Agent `fach-pruefer` gegen den IC-Vault, Ergebnis in `02` nachtragen | Z15, Z16, Z17 |
