@@ -60,6 +60,20 @@ export function parseDeZahl(eingabe: string): number | null {
   return Number(s.replace(/\./g, '').replace(',', '.'));
 }
 
+/**
+ * Setzt beim Tippen Tausenderpunkte in die ganzzahlige Stelle („1234567,5“ → „1.234.567,5“).
+ * Enthält die Eingabe etwas anderes als Ziffern, Punkte, Komma, Minus oder Leerraum, bleibt sie unverändert.
+ */
+export function gruppiereDeEingabe(eingabe: string): string {
+  if (!/^[\d.,\s\u00A0€%-]*$/.test(eingabe)) return eingabe;
+  const minus = eingabe.trimStart().startsWith('-') ? '-' : '';
+  const kern = eingabe.replace(/[^\d,]/g, '');
+  const komma = kern.indexOf(',');
+  const ganz = (komma < 0 ? kern : kern.slice(0, komma)).replace(/^0+(?=\d)/, '');
+  const rest = komma < 0 ? '' : `,${kern.slice(komma + 1).replace(/,/g, '')}`;
+  return `${minus}${ganz.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${rest}`;
+}
+
 /** Monate → „34 Jahre 9 Monate“. */
 export function formatJahreMonate(monate: number): string {
   const j = Math.floor(monate / 12);
