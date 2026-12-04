@@ -1,0 +1,128 @@
+import {
+  type AngebotSicht,
+  bp,
+  cents,
+  MERKMALE,
+  type Merkmal,
+  monthIndex,
+  type RegionStatisch,
+  type Wissensstand,
+} from '@immo/sim-core';
+import { describe, expect, it } from 'vitest';
+import { BEISPIEL_EINGABE } from './ansicht.ts';
+import { vorbelegungAusSicht } from './vorbelegung.ts';
+
+const WERT = { wert: 1, status: 'GESCHÄTZT', stufe: 'GEMEINDE', quelle: 'Q' } as const;
+const region = (land: RegionStatisch['land']): RegionStatisch => ({
+  id: 'R01',
+  ars: '04011',
+  name: 'Teststadt',
+  land,
+  lageklasse: 'B',
+  etwPreisCentJeM2: WERT,
+  mieteCentJeM2: WERT,
+});
+
+function sicht(wissen: Partial<Record<Merkmal, Wissensstand>> = {}): AngebotSicht {
+  const expose = { flaecheM2x100: 6_500, istMieteCent: cents(700_00), baujahr: 1985, textBausteine: [] };
+  const alle = {} as Record<Merkmal, Wissensstand>;
+  for (const m of MERKMALE) alle[m] = { stufe: 'UNBEKANNT' };
+  alle.WOHNFLAECHE = { stufe: 'ANGABE', quelle: 'EXPOSE', wert: expose.flaecheM2x100 };
+  alle.IST_MIETE = { stufe: 'ANGABE', quelle: 'EXPOSE', wert: expose.istMieteCent };
+  return {
+    id: 'A-R01-1-1',
+    regionId: 'R01',
+    objektart: 'ETW',
+    kanal: 'PORTAL',
+    eingestellt: monthIndex(2026, 11),
+    preisCent: cents(200_000_00),
+    preisschritt: 1,
+    expose,
+    wissen: { ...alle, ...wissen },
+    alterMonate: 0,
+    status: 'AKTIV',
+    laufend: [],
+    erledigt: [],
+    befunde: {},
+  } as unknown as AngebotSicht;
+}
+
+const MAERZ_2027 = monthIndex(2027, 3);
+const norm = (t: string | undefined) => (t ?? '').replace(/[\u00a0\u202f]/g, ' ');
+
+describe('vorbelegungAusSicht', () => {
+  const tabelle: {
+    name: string;
+    wissen: Partial<Record<Merkmal, Wissensstand>>;
+    land: RegionStatisch['land'];
+    erwartet: { flaeche: string; miete: string; land: string };
+    herkunft: { flaeche: string; miete: string };
+  }[] = [
+    {
+      name: 'Exposé-Angaben',
+      wissen: {},
+      land: 'NRW',
+      erwartet: { flaeche: '65', miete: '700', land: 'NW' },
+      herkunft: { flaeche: 'aus Exposé', miete: 'aus Exposé' },
+    },
+    {
+      name: 'Spanne aus Besichtigung: Mitte',
+      wissen: {
+        WOHNFLAECHE: { stufe: 'SCHAETZUNG', spanne: [6_000, 7_000], basis: 'BESICHTIGUNG' },
+        IST_MIETE: { stufe: 'SCHAETZUNG', spanne: [cents(600_00), cents(800_00)], basis: 'BESICHTIGUNG' },
+      },
+      land: 'NDS',
+      erwartet: { flaeche: '65', miete: '700', land: 'NI' },
+      herkunft: {
+        flaeche: 'Spanne aus Besichtigung, Mitte (60 m² bis 70 m²)',
+        miete: 'Spanne aus Besichtigung, Mitte (600 € bis 800 €)',
+      },
+    },
+    {
+      name: 'geprüft aus Unterlagen schlägt Exposé',
+      wissen: {
+        WOHNFLAECHE: {
+          stufe: 'GEPRUEFT',
+          wert: 6_200,
+          genauigkeitBp: bp(100),
+          quelle: 'UNTERLAGE',
+          monat: MAERZ_2027,
+        },
+        IST_MIETE: {
+          stufe: 'GEPRUEFT',
+          wert: cents(650_00),
+          genauigkeitBp: bp(100),
+          quelle: 'UNTERLAGE',
+          monat: MAERZ_2027,
+        },
+      },
+      land: 'HB',
+      erwartet: { flaeche: '62', miete: '650', land: 'HB' },
+      herkunft: { flaeche: 'geprüft, Unterlagen 03/2027', miete: 'geprüft, Unterlagen 03/2027' },
+    },
+  ];
+
+  it.each(tabelle)('$name', ({ wissen, land, erwartet, herkunft }) => {
+    const v = vorbelegungAusSicht(sicht(wissen), region(land));
+    expect(v.eingabe.kaufpreis).toBe('200.000');
+    expect(v.eingabe.flaeche).toBe(erwartet.flaeche);
+    expect(v.eingabe.miete).toBe(erwartet.miete);
+    expect(v.eingabe.land).toBe(erwartet.land);
+    expect(v.eingabe.baujahr).toBe('1985');
+    expect(norm(v.herkunft.flaeche)).toBe(herkunft.flaeche);
+    expect(norm(v.herkunft.miete)).toBe(herkunft.miete);
+    expect(v.herkunft.kaufpreis).toBe('Angebotspreis');
+    expect(v.herkunft.baujahr).toBe('aus Exposé');
+  });
+
+  it('Hausgeld, Eigenkapital, Zins und Tilgung sind Annahmen (das Exposé nennt kein Hausgeld)', () => {
+    const v = vorbelegungAusSicht(sicht(), undefined);
+    expect(v.eingabe.hausgeld).toBe(BEISPIEL_EINGABE.hausgeld);
+    expect(v.eingabe.zins).toBe(BEISPIEL_EINGABE.zins);
+    expect(v.eingabe.tilgung).toBe(BEISPIEL_EINGABE.tilgung);
+    expect(v.herkunft.hausgeld).toContain('Annahme');
+    expect(v.herkunft.nichtUmlagefaehig).toContain('Annahme');
+    expect(v.herkunft.eigenkapital).toBe('Annahme');
+    expect(v.herkunft.land).toBe('Annahme');
+  });
+});

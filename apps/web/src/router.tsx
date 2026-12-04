@@ -12,7 +12,7 @@ import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
 import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
 import { Finanzen } from './seiten/Finanzen.tsx';
-import { Kalkulator } from './seiten/kalkulator/Kalkulator.tsx';
+import { KalkulatorSeite, kalkulatorSucheAus } from './seiten/kalkulator/KalkulatorSeite.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Posteingang } from './seiten/Posteingang.tsx';
@@ -37,10 +37,12 @@ const darlehen = createRoute({
   path: '/rechner/darlehen',
   component: Darlehensrechner,
 });
+// Suchparameter `spiel` und `angebot` (Z6): Kalkulator mit Spielobjekt. Ohne beide bleibt es das Beispielobjekt.
 const kalkulator = createRoute({
   getParentRoute: () => wurzel,
   path: '/rechner/kalkulator',
-  component: Kalkulator,
+  validateSearch: kalkulatorSucheAus,
+  component: () => <KalkulatorSeite suche={kalkulator.useSearch()} />,
 });
 const daten = createRoute({ getParentRoute: () => wurzel, path: '/daten', component: Daten });
 const quellen = createRoute({ getParentRoute: () => wurzel, path: '/quellen', component: Quellen });

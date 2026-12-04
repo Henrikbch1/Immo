@@ -7,7 +7,7 @@ import type { PruefArt } from '../akquise/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
-import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
 
 interface BefehlBasis {
   /** Deterministisch aus Monat und Befehlsnummer: `${monat}-${befehlNr}`. */
@@ -22,7 +22,9 @@ export type Befehl =
   /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, Ergebnis nach `acq.dauer.besichtigung`. */
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
-  | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string });
+  | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
+  /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Wirkt nur auf Hinweise, nicht auf Fachwerte. */
+  | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -45,7 +47,8 @@ export type FehlerCode =
   | 'ANGEBOT_NICHT_AKTIV'
   | 'PRUEFUNG_LAEUFT'
   | 'PRUEFUNG_ERLEDIGT'
-  | 'GELD_FEHLT';
+  | 'GELD_FEHLT'
+  | 'HILFESTUFE_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -112,6 +115,12 @@ export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
       if (b.neuCent > max) return { code: 'BETRAG_ZU_HOCH', params: { neuCent: b.neuCent, maxCent: max } };
       return null;
     }
+    case 'hilfestufeSetzen': {
+      if (b.stufe !== 1 && b.stufe !== 2 && b.stufe !== 3) {
+        return { code: 'HILFESTUFE_UNGUELTIG', params: { stufe: String(b.stufe) } };
+      }
+      return null;
+    }
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern':
       return pruefFehler(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
@@ -158,6 +167,10 @@ export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
         ...stand,
         spieler: { ...stand.spieler, lebenshaltungMonatCent: b.neuCent, lebenshaltungGeschaetzt: false },
       };
+      break;
+    }
+    case 'hilfestufeSetzen': {
+      neu = { ...stand, einstellungen: { ...stand.einstellungen, hilfestufe: b.stufe } };
       break;
     }
     case 'besichtigungBuchen':
