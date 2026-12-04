@@ -265,7 +265,12 @@ function Ergebnis({
           {formatEuro(Math.round(haupt.restschuldEndeZinsbindung / 100), { ganz: true })} im Jahr mehr (
           {formatProzentAusBp(100, 0)} von {formatEuro(haupt.restschuldEndeZinsbindung, { ganz: true })}).
         </p>
-        <div className="max-h-[480px] overflow-auto rounded-blatt border border-border-decor" tabIndex={-1}>
+        <section
+          className="max-h-[480px] overflow-auto rounded-blatt border border-border-decor"
+          aria-labelledby="plan"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollbarer Bereich muss per Tastatur erreichbar sein (axe scrollable-region-focusable)
+          tabIndex={0}
+        >
           <table className="tabular w-full border-collapse text-sm">
             <caption className="sr-only">
               Tilgungsplan: Zinsen, Tilgung, Sondertilgung und Restschuld je Darlehensjahr
@@ -311,7 +316,7 @@ function Ergebnis({
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       </section>
     </>
   );

@@ -5,8 +5,10 @@ packages:
 # Zentrale Versionen (ADR 0001/0002). Upgrades nur über diesen Katalog.
 catalog:
   "@biomejs/biome": 2.6.9
+  "@axe-core/playwright": 4.14.1
   "@fontsource/fira-sans": 5.3.0
   "@fontsource/fira-sans-condensed": 5.3.0
+  "@playwright/test": 1.63.0
   "@tailwindcss/vite": 4.3.5
   "@tanstack/react-router": 1.170.46
   "@tanstack/react-virtual": 3.14.28

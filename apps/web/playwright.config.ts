@@ -1,0 +1,40 @@
+import { existsSync } from 'node:fs';
+import { defineConfig, devices } from '@playwright/test';
+
+/** Lokal darf ein vorinstallierter Chromium genutzt werden; in CI installiert der Job den Browser. */
+const LOKALER_CHROMIUM = '/opt/pw-browsers/chromium';
+const executablePath = !process.env.CI && existsSync(LOKALER_CHROMIUM) ? LOKALER_CHROMIUM : undefined;
+const launchOptions = executablePath ? { executablePath } : {};
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  use: {
+    baseURL: 'http://localhost:4173/Immo/',
+    trace: 'off',
+    locale: 'de-DE',
+    serviceWorkers: 'block',
+  },
+  projects: [
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions },
+    },
+    {
+      name: 'handy',
+      use: {
+        ...devices['Pixel 7'],
+        launchOptions,
+      },
+    },
+  ],
+  webServer: {
+    command: 'pnpm --filter @immo/web preview --port 4173 --strictPort',
+    url: 'http://localhost:4173/Immo/',
+    reuseExistingServer: !process.env.CI,
+    timeout: 60_000,
+  },
+});

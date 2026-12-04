@@ -16,6 +16,7 @@
     "test": "vitest run",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "geo:build": "node packages/geo/build.ts",
+    "e2e": "pnpm --filter @immo/web e2e",
     "balance": "node tools/balance/balance.ts"
   },
   "devDependencies": {
