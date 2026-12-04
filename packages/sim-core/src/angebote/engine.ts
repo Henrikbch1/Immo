@@ -1,0 +1,66 @@
+/**
+ * Angebots-Engine (02 §2.3, §1.5 Schritt B07): Verfall und Wegkauf (Strom `COMPETITION`), neue Angebote je Region
+ * (`OFFERS`, `OFFER_TRUTH`, `EXPOSE`). Läuft nach der Region (B03) auf dem neuen Regionszustand.
+ * Ohne Welt oder Regionen passiert nichts. Ist der Bestand leer (Schema-1-Stand, Spiel ohne Welt gestartet), wird
+ * zuerst der Anfangsbestand bis zum Vormonat erzeugt, wie in `neuesSpiel`.
+ */
+import { bewertungParameter } from '../bewertung/parameter.ts';
+import { plusMonate } from '../kern/kalender.ts';
+import type { Engine } from '../zeit/engine.ts';
+import { angeboteVorlauf, angebotsMonat } from './logik.ts';
+import { angebotParameter } from './parameter.ts';
+
+const EINS = 10_000;
+
+export const angebotEngine: Engine = {
+  id: 'angebote',
+  schritte: [
+    {
+      id: 'B07',
+      lauf: ({ s, monat, welt, rng, aendere }) => {
+        if (!welt || Object.keys(s.regionen).length === 0) return;
+        const p = angebotParameter();
+        const pb = bewertungParameter();
+        const bestand =
+          Object.keys(s.angebote).length > 0
+            ? s.angebote
+            : angeboteVorlauf(welt, s.regionen, rng, plusMonate(monat, -1), p, pb);
+        const neu = angebotsMonat(bestand, welt, s.regionen, s.wissen, monat, rng, p, pb);
+        aendere((e) => {
+          e.angebote = neu;
+        });
+      },
+    },
+  ],
+  invarianten: [
+    {
+      id: 'max-aktiv',
+      pruefe: (s) => {
+        const max = angebotParameter().maxAktiv;
+        const je: Record<string, number> = {};
+        for (const a of Object.values(s.angebote)) {
+          if (a.status === 'AKTIV') je[a.regionId] = (je[a.regionId] ?? 0) + 1;
+        }
+        const zuViel = Object.entries(je).find(([, n]) => n > max);
+        return zuViel ? `${zuViel[0]}: ${zuViel[1]} aktive Angebote, höchstens ${max}` : null;
+      },
+    },
+    {
+      id: 'expose-grenzen',
+      pruefe: (s) => {
+        const p = angebotParameter();
+        for (const a of Object.values(s.angebote)) {
+          const { wahr, expose } = a;
+          if (expose.flaecheM2x100 < wahr.flaecheM2x100) return `${a.id}: Exposé-Fläche unter der wahren`;
+          if (expose.flaecheM2x100 * EINS > wahr.flaecheM2x100 * (EINS + p.schoenungFlaecheMaxBp))
+            return `${a.id}: Exposé-Fläche über der Schönungsgrenze`;
+          if (expose.istMieteCent < wahr.istMieteCent) return `${a.id}: Exposé-Miete unter der Ist-Miete`;
+          if (expose.istMieteCent * EINS > wahr.istMieteCent * (EINS + p.schoenungMieteMaxBp))
+            return `${a.id}: Exposé-Miete über der Schönungsgrenze`;
+          if (!(a.preisCent > 0)) return `${a.id}: Preis nicht positiv`;
+        }
+        return null;
+      },
+    },
+  ],
+};

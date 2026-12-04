@@ -1,5 +1,9 @@
 import {
+  aktiveAngebotIds,
+  anwenden,
+  befehl,
   type FehlerCode,
+  monatsSchritt,
   monthIndex,
   type NachrichtCode,
   neuesSpiel,
@@ -13,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 import type { WeiterMeldung } from './store.ts';
 import {
   FEHLER_TEXTE,
+  flaeche,
   LADEFEHLER_TEXTE,
   LOESCHFEHLER_TEXT,
   NACHRICHT_TEXTE,
@@ -21,6 +26,7 @@ import {
   statusText,
   weiterMeldungText,
 } from './texte.ts';
+import { weltDerApp } from './welt.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
 const VERBOTEN = ['–', '—', ' · '];
@@ -52,7 +58,22 @@ function staende(): Spielstand[] {
   });
   minus = weiter(minus, { typ: 'MONAT' }).stand;
   liste.push(minus);
+  liste.push(...pruefStaende());
   return liste;
+}
+
+/** Besichtigung und Unterlagen mit Ergebnis, dazu ein Angebot, das während der Prüfung weggekauft wird. */
+function pruefStaende(): Spielstand[] {
+  const welt = weltDerApp();
+  let s = neuesSpiel({ profilId: 'S1', seed: SEED, welt });
+  const [id, weg] = aktiveAngebotIds(s, s.spieler.regionId) as [string, string];
+  s = anwenden(s, befehl(s, { typ: 'besichtigungBuchen', angebotId: id }));
+  s = anwenden(s, befehl(s, { typ: 'unterlagenAnfordern', angebotId: id }));
+  s = anwenden(s, befehl(s, { typ: 'besichtigungBuchen', angebotId: weg }));
+  const a = s.angebote[weg];
+  if (a) s = { ...s, angebote: { ...s.angebote, [weg]: { ...a, status: 'WEGGEKAUFT' } } };
+  s = monatsSchritt(monatsSchritt(s, welt), welt);
+  return [s];
 }
 
 describe('Texte zum Spielzustand', () => {
@@ -77,6 +98,23 @@ describe('Texte zum Spielzustand', () => {
     expect([...gesehen].sort()).toEqual([...codes].sort());
   });
 
+  it('Prüfnachrichten nennen Unterschiede zum Exposé mit Einheit', () => {
+    expect(flaeche(6_400)).toBe('64\u00a0m²');
+    expect(flaeche(6_120)).toBe('61,2\u00a0m²');
+    const [s] = pruefStaende();
+    if (!s) throw new Error('kein Stand');
+    const unterlagen = Object.values(s.posteingang).find((n) => n.code === 'UNTERLAGEN_ERGEBNIS');
+    if (!unterlagen) throw new Error('keine Unterlagen-Nachricht');
+    const text = NACHRICHT_TEXTE.UNTERLAGEN_ERGEBNIS.text(unterlagen, s).join(' ');
+    expect(text).toContain(
+      `Wohnfläche laut Unterlagen (Aufmaß nach WoFlV) ${flaeche(Number(unterlagen.params.WOHNFLAECHE))}`,
+    );
+    const weg = Object.values(s.posteingang).find((n) => n.code === 'ANGEBOT_NICHT_VERFUEGBAR');
+    expect(weg && NACHRICHT_TEXTE.ANGEBOT_NICHT_VERFUEGBAR.text(weg, s).join(' ')).toContain(
+      'Deine laufende Besichtigung endet damit. Die Kosten von 50,00\u00a0€ bleiben bei dir.',
+    );
+  });
+
   it('Profile S1 bis S6 haben Namen und Kurzbeschreibung', () => {
     for (const id of STARTPROFIL_IDS) {
       sauber(PROFIL_TEXTE[id].name);
@@ -93,6 +131,11 @@ describe('Texte zum Spielzustand', () => {
       'OPTION_UNBEKANNT',
       'BETRAG_UNGUELTIG',
       'BETRAG_ZU_HOCH',
+      'ANGEBOT_UNBEKANNT',
+      'ANGEBOT_NICHT_AKTIV',
+      'PRUEFUNG_LAEUFT',
+      'PRUEFUNG_ERLEDIGT',
+      'GELD_FEHLT',
     ];
     for (const f of fehler) sauber(FEHLER_TEXTE[f]);
     for (const t of Object.values(LADEFEHLER_TEXTE)) sauber(t);

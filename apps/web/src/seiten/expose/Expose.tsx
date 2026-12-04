@@ -1,0 +1,206 @@
+import { type AngebotSicht, EXPOSE_BAUSTEINE, type Spielstand, spielerSicht } from '@immo/sim-core';
+import { formatEuro } from '@immo/ui';
+import { Link, useParams, useRouter } from '@tanstack/react-router';
+import { knopfPrimaer } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { useSpiel } from '../../spiel/app.ts';
+import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
+import { OhneSpiel } from '../Cockpit.tsx';
+import { alterText, KANAL_TEXT } from '../markt/ansicht.ts';
+import { holeMarktPosition } from '../markt/rueckkehr.ts';
+import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
+import { PruefSchritte } from './PruefSchritte.tsx';
+import { Wissensangabe } from './Wissensangabe.tsx';
+
+/** S-13 Exposé: der Parteivortrag des Verkäufers neben dem, was du geprüft hast. */
+export function Expose() {
+  const { stand, ladezustand } = useSpiel();
+  const { angebotId } = useParams({ strict: false }) as { angebotId?: string };
+  if (!stand) return <OhneSpiel titel="Exposé" laedt={ladezustand === 'laedt'} />;
+  return <ExposeMitSpiel stand={stand} angebotId={angebotId ?? ''} />;
+}
+
+function sichtVon(stand: Spielstand, id: string): AngebotSicht | null {
+  try {
+    return spielerSicht(stand, id);
+  } catch {
+    return null;
+  }
+}
+
+function ZurueckLink() {
+  const router = useRouter();
+  const params = { spielId: SPIEL_ID } as { spielId: string };
+  return (
+    <Link
+      to="/spiel/$spielId/markt"
+      params={params}
+      className="mb-3 inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+      onClick={(e) => {
+        // Kam man aus der Liste, geht „zurück“ in dieselbe Ansicht mit Filtern.
+        if (holeMarktPosition() && !e.defaultPrevented) {
+          e.preventDefault();
+          router.history.back();
+        }
+      }}
+    >
+      Zurück zum Markt
+    </Link>
+  );
+}
+
+function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: string }) {
+  const sicht = sichtVon(stand, angebotId);
+  const hilfestufe = stand.einstellungen.hilfestufe;
+  const welt = weltDerApp();
+
+  if (!sicht) {
+    return (
+      <div className="max-w-2xl">
+        <ZurueckLink />
+        <h1 className="mt-0 text-3xl">Exposé</h1>
+        <div className="rounded-blatt border border-dashed border-border-control p-6">
+          <p className="m-0 text-lg font-medium">Dieses Angebot gibt es nicht</p>
+          <p className="mt-1 mb-0 text-muted">Such dir in der Liste ein anderes aus.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const region = welt.regionen.find((r) => r.id === sicht.regionId)?.name ?? sicht.regionId;
+  const { geprueft, gesamt } = geprueftAnzahl(sicht);
+  const zeilen = wissensZeilen(sicht, hilfestufe);
+  const befunde = Object.entries(sicht.befunde).filter(
+    ([, kosten]) => kosten !== undefined && kosten > 0,
+  ) as [keyof typeof MANGEL_NAME, number][];
+  const unterlagenDa = sicht.erledigt.some((e) => e.art === 'UNTERLAGEN' && e.ergebnis === 'FERTIG');
+  const summe = befunde.reduce((n, [, k]) => n + k, 0);
+  const bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
+  const kalkulatorSuche = { spiel: SPIEL_ID, angebot: sicht.id };
+
+  return (
+    <div className="max-w-4xl">
+      <ZurueckLink />
+      <header className="mb-5">
+        <h1 className="mt-0 mb-1 text-3xl">
+          Exposé, Eigentumswohnung mit {flaeche(sicht.expose.flaecheM2x100)}
+        </h1>
+        <p className="m-0 text-muted">
+          {region}, Baujahr {sicht.expose.baujahr}. {alterText(sicht.alterMonate)}, {KANAL_TEXT[sicht.kanal]}.
+        </p>
+        <p className="tabular mt-3 mb-0 font-display text-3xl font-semibold">
+          {formatEuro(sicht.preisCent, { ganz: true })}
+          <span className="ml-3 text-lg font-normal text-muted">
+            {formatEuro(Math.round(sicht.preisCent / (sicht.expose.flaecheM2x100 / 100)), { ganz: true })}/m²
+            laut Exposé
+          </span>
+        </p>
+      </header>
+
+      {sicht.status !== 'AKTIV' ? (
+        <p
+          role="status"
+          className="mb-5 rounded-blatt border border-border-control bg-surface p-4 font-medium"
+        >
+          {sicht.status === 'WEGGEKAUFT'
+            ? 'Ein anderer Käufer hat den Zuschlag bekommen. Du siehst, was du geprüft hast, kannst aber nichts mehr buchen.'
+            : 'Der Verkäufer hat das Angebot zurückgezogen. Du siehst, was du geprüft hast, kannst aber nichts mehr buchen.'}
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-x-10 gap-y-8 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="min-w-0 space-y-8">
+          <section aria-labelledby="wissen-titel">
+            <h2 id="wissen-titel" className="mt-0 mb-1 text-xl">
+              Was du weißt
+            </h2>
+            <p className="mt-0 mb-3 text-muted">
+              {geprueft} von {gesamt} Merkmalen geprüft.
+              {hilfestufe === 1 ? ' Alles andere sind Angaben des Verkäufers oder unbekannt.' : ''}
+            </p>
+            <Wissensangabe zeilen={zeilen} />
+          </section>
+
+          {befunde.length > 0 || unterlagenDa ? (
+            <section aria-labelledby="befunde-titel">
+              <h2 id="befunde-titel" className="mt-0 mb-2 text-xl">
+                Aufgedeckte Mängel
+              </h2>
+              {befunde.length === 0 ? (
+                <p className="m-0 text-muted">Die Unterlagen belegen keine Mängel.</p>
+              ) : (
+                <>
+                  <ul className="m-0 list-none p-0">
+                    {befunde.map(([code, kosten]) => (
+                      <li
+                        key={code}
+                        className="flex items-baseline justify-between gap-4 border-b border-border-decor py-2"
+                      >
+                        <span>{MANGEL_NAME[code]}</span>
+                        <span className="tabular shrink-0 font-medium">{euro(kosten, true)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="tabular mt-2 mb-0 flex justify-between gap-4 font-semibold">
+                    <span>Zusammen</span>
+                    <span>{euro(summe, true)}</span>
+                  </p>
+                </>
+              )}
+            </section>
+          ) : null}
+
+          <PruefSchritte stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
+        </div>
+
+        <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">
+          <section aria-labelledby="text-titel">
+            <h2 id="text-titel" className="mt-0 mb-2 text-xl">
+              Aus dem Exposé
+            </h2>
+            <dl className="m-0 mb-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+              <dt className="text-muted">Wohnfläche</dt>
+              <dd className="tabular m-0">{flaeche(sicht.expose.flaecheM2x100)}</dd>
+              <dt className="text-muted">Miete im Monat</dt>
+              <dd className="tabular m-0">{euro(sicht.expose.istMieteCent)}</dd>
+              <dt className="text-muted">Baujahr</dt>
+              <dd className="tabular m-0">{sicht.expose.baujahr}</dd>
+            </dl>
+            {bausteine.length === 0 ? (
+              <p className="m-0 text-muted">Das Exposé nennt keine weiteren Eigenschaften.</p>
+            ) : (
+              <ul className="m-0 list-none space-y-3 p-0">
+                {bausteine.map((b) => (
+                  <li key={b}>
+                    <q lang="de" className="italic">
+                      {EXPOSE_BAUSTEIN_TEXTE[b]}
+                    </q>
+                    {hilfestufe === 1 ? (
+                      <span className="mt-1 block border-l-3 border-l-border-control pl-3 text-sm text-muted">
+                        {EXPOSE_DECODER_TEXTE[b]}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="rechnen-titel">
+            <h2 id="rechnen-titel" className="mt-0 mb-2 text-xl">
+              Durchrechnen
+            </h2>
+            <p className="mt-0 mb-3 text-muted">
+              Der Kalkulator rechnet mit deinem besten Wissen: Geprüftes vor Spanne vor Exposé.
+            </p>
+            <Link to="/rechner/kalkulator" search={kalkulatorSuche as never} className={knopfPrimaer}>
+              Im Kalkulator rechnen
+            </Link>
+          </section>
+          <p className="m-0 text-sm text-muted">Stand: {monatLang(stand.uhr.monat)}.</p>
+        </aside>
+      </div>
+    </div>
+  );
+}

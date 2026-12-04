@@ -1,0 +1,341 @@
+/**
+ * Angebotsgenerator ETW (02 §2.3): neue Angebote je Region und Monat, Verfall und Wegkauf.
+ * Reine Funktionen; gerundet wird nur auf gespeicherte Werte (Cent, m² × 100, bp).
+ *
+ * Zufallsströme (02 §1.6) mit Schlüsseln, damit die Wahrheit nie davon abhängt, ob oder was geprüft wird:
+ *   OFFERS      (monat, region)          Anzahl N ~ Poisson(λ), nur über `expDet`
+ *   OFFERS      (angebotId)              Kanal, Motiv, Aufschlag;  (angebotId, 'senkung', stufe) Preissenkung
+ *   OFFER_TRUTH (angebotId, merkmal)     je Merkmal ein eigener Schlüssel (Fläche, Mikrolage, Baujahr, Mängel …)
+ *   EXPOSE      (angebotId)              Schönung
+ *   COMPETITION (monat, angebotId)       Wegkauf
+ *
+ * Vereinfachungen v1: alle Angebote vermietet; eine Baujahr- und Zustandsverteilung für alle Regionen (Archetypen
+ * 09 §7 folgen); Off-Market als fester Anteil statt über Beziehungswert (02 §2.7); Konkurrenz ohne Interessentenzahl.
+ */
+
+import {
+  BAUJAHRKLASSEN,
+  type Baujahrklasse,
+  type BewertungParameter,
+  bewertungParameter,
+} from '../bewertung/parameter.ts';
+import { wertKern } from '../bewertung/wertkern.ts';
+import { expDet } from '../kern/detmath.ts';
+import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import type { StromName, Zufall } from '../kern/zufall.ts';
+import { normalZahl } from '../region/logik.ts';
+import type { RegionZustand } from '../region/typen.ts';
+import type { RegionStatisch, Welt } from '../welt/typen.ts';
+import { type AngebotParameter, angebotParameter } from './parameter.ts';
+import {
+  type Angebot,
+  type AngebotExpose,
+  type AngebotsKanal,
+  type AngebotWahrheit,
+  type ExposeBaustein,
+  MANGEL_CODES,
+  type Mangel,
+  type VerkaeuferMotiv,
+  type Zustand,
+} from './typen.ts';
+
+const EINS = 10_000;
+const M2X100 = 100;
+
+export type Ziehung = (strom: StromName, ...schluessel: (string | number)[]) => Zufall;
+
+/** Eingabe des Generators für eine Region und einen Monat. */
+export interface Erzeugung {
+  monat: MonthIndex;
+  statisch: RegionStatisch;
+  region: RegionZustand;
+  rng: Ziehung;
+  /** Höchstens so viele neue Angebote (freie Plätze bis `offers.max_aktiv`); Vorgabe: `offers.max_aktiv`. */
+  frei?: number;
+  p?: AngebotParameter;
+  pb?: BewertungParameter;
+}
+
+export function angebotsId(regionId: string, monat: MonthIndex, n: number): string {
+  return `A-${regionId}-${monat}-${n}`;
+}
+
+/**
+ * Poisson-verteilte Anzahl (Knuth: Produkt von Gleichverteilten bis unter e^−λ), e^−λ über `expDet`.
+ * Die k-te Ziehung ist `wurf.zahl(k)`; höchstens `grenze` (mehr Plätze gibt es ohnehin nicht).
+ */
+export function poisson(lambda: number, wurf: Zufall, grenze: number): number {
+  if (!(lambda > 0) || grenze <= 0) return 0;
+  const schwelle = expDet(-lambda);
+  let n = 0;
+  let produkt = wurf.zahl(0);
+  while (produkt > schwelle && n < grenze) {
+    n++;
+    produkt *= wurf.zahl(n);
+  }
+  return n;
+}
+
+/** λ der Region: Grundrate der Lageklasse × (1 + Angebotsdruck) ÷ (1 + Referenzdruck). */
+export function lambdaFuer(statisch: RegionStatisch, region: RegionZustand, p: AngebotParameter): number {
+  return (p.lambda[statisch.lageklasse] * (EINS + region.angebotsdruckBp)) / (EINS + p.druckRefBp);
+}
+
+/** Wahl nach Anteilen (Summe 10 000) in der Reihenfolge der Schlüssel; Rest fällt auf den letzten. */
+function wahl<K extends string>(schluessel: readonly K[], anteileBp: Record<K, number>, u: number): K {
+  let summe = 0;
+  for (const k of schluessel) {
+    summe += anteileBp[k];
+    if (u * EINS < summe) return k;
+  }
+  return schluessel[schluessel.length - 1] as K;
+}
+
+function begrenze(x: number, min: number, max: number): number {
+  return Math.min(Math.max(x, min), max);
+}
+
+/** ± Streuung: Faktor (10 000 + s × (2u − 1)) ÷ 10 000. */
+function streue(betrag: number, streuungBp: number, u: number): number {
+  return (betrag * (EINS + streuungBp * (2 * u - 1))) / EINS;
+}
+
+function baujahrSpanne(k: Baujahrklasse, p: AngebotParameter, pb: BewertungParameter): [number, number] {
+  if (k === 'ALTBAU') return [p.baujahrMin, pb.grenzeNachkrieg - 1];
+  if (k === 'NACHKRIEG') return [pb.grenzeNachkrieg, pb.grenzeModern - 1];
+  if (k === 'MODERN') return [pb.grenzeModern, pb.grenzeJung - 1];
+  return [pb.grenzeJung, p.baujahrMax];
+}
+
+const MOTIVE: readonly VerkaeuferMotiv[] = ['EILIG', 'NORMAL', 'FISHING', 'ERBE'];
+
+/** Wahrheit eines Angebots (Strom OFFER_TRUTH, je Merkmal eigener Schlüssel). */
+export function ziehWahrheit(
+  id: string,
+  statisch: RegionStatisch,
+  region: RegionZustand,
+  rng: Ziehung,
+  p: AngebotParameter,
+  pb: BewertungParameter,
+): AngebotWahrheit {
+  const r = (merkmal: string) => rng('OFFER_TRUTH', id, merkmal);
+  const flaecheM2x100 = begrenze(
+    roundHalfAwayFromZero(p.flaecheMittel + p.flaecheStreuung * normalZahl(r('flaeche'))),
+    p.flaecheMin,
+    p.flaecheMax,
+  );
+  const flaecheM2 = flaecheM2x100 / M2X100;
+  const mikrolageBp = begrenze(
+    roundHalfAwayFromZero(EINS + p.mikroStreuungBp * normalZahl(r('mikrolage'))),
+    p.mikroMinBp,
+    p.mikroMaxBp,
+  );
+  const wBaujahr = r('baujahr');
+  const bjk = wahl(BAUJAHRKLASSEN, p.baujahrAnteilBp, wBaujahr.zahl(0));
+  const [von, bis] = baujahrSpanne(bjk, p, pb);
+  const baujahr = wBaujahr.ganz(von, bis, 1);
+  const uZustand = r('zustand').zahl(0) * EINS;
+  const zustand: Zustand =
+    uZustand < p.zustandGutBp[bjk]
+      ? 'GUT'
+      : uZustand < p.zustandGutBp[bjk] + p.zustandSchlechtBp[bjk]
+        ? 'SCHLECHT'
+        : 'MITTEL';
+  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
+  // Mikrolage wirkt auf die Miete nur anteilig (gute Lage: niedrigere Rendite).
+  const mikroMieteBp = EINS + ((mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
+  const marktmieteCent = cents(
+    roundHalfAwayFromZero((mieteJeM2 * flaecheM2 * mikroMieteBp * p.zustandMieteBp[zustand]) / (EINS * EINS)),
+  );
+  const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
+  const istMieteCent = cents(roundHalfAwayFromZero((marktmieteCent * unterschreitungBp) / EINS));
+  const hausgeldCent = cents(
+    roundHalfAwayFromZero(
+      streue(p.hausgeldCentJeM2 * flaecheM2, p.hausgeldStreuungBp, r('hausgeld').zahl(0)),
+    ),
+  );
+  const maengel: Mangel[] = [];
+  for (const code of MANGEL_CODES) {
+    const w = r(`mangel.${code}`);
+    const rateBp =
+      (p.maengelRateBp[code] * p.maengelAlterBp[bjk] * p.maengelZustandBp[zustand]) / (EINS * EINS);
+    if (w.zahl(0) * EINS < rateBp) {
+      const kosten = streue(p.maengelKostenCentJeM2[code] * flaecheM2, p.maengelKostenStreuungBp, w.zahl(1));
+      maengel.push({ code, kostenCent: cents(roundHalfAwayFromZero(kosten)) });
+    }
+  }
+  return {
+    flaecheM2x100,
+    istMieteCent,
+    marktmieteCent,
+    baujahr,
+    zustand,
+    maengel,
+    hausgeldCent,
+    mikrolageBp: bp(mikrolageBp),
+  };
+}
+
+/** Exposé (Strom EXPOSE): bei Schönung Fläche und Miete um 0 … Höchstwert nach oben, Texte behaupten mehr. */
+export function ziehExpose(
+  id: string,
+  kanal: AngebotsKanal,
+  wahr: AngebotWahrheit,
+  rng: Ziehung,
+  p: AngebotParameter,
+): AngebotExpose {
+  const e = rng('EXPOSE', id);
+  const geschoent = e.zahl(0) * EINS < p.schoenungAnteilBp[kanal];
+  const dFlaeche = geschoent ? e.ganz(0, p.schoenungFlaecheMaxBp, 1) : 0;
+  const dMiete = geschoent ? e.ganz(0, p.schoenungMieteMaxBp, 2) : 0;
+  // Abrunden: die Grenzen aus den Parametern gelten exakt.
+  const flaecheM2x100 = wahr.flaecheM2x100 + Math.floor((wahr.flaecheM2x100 * dFlaeche) / EINS);
+  const istMieteCent = cents(wahr.istMieteCent + Math.floor((wahr.istMieteCent * dMiete) / EINS));
+  const texte: ExposeBaustein[] = [];
+  texte.push(
+    geschoent || wahr.zustand === 'GUT'
+      ? 'ZUSTAND_GEPFLEGT'
+      : wahr.zustand === 'MITTEL'
+        ? 'ZUSTAND_SOLIDE'
+        : 'ZUSTAND_RENOVIERUNG',
+  );
+  if (geschoent || wahr.mikrolageBp >= EINS) texte.push('LAGE_BELIEBT');
+  if (geschoent || !wahr.maengel.some((m) => m.code === 'SONDERUMLAGE')) texte.push('RUECKLAGE_SOLIDE');
+  if (geschoent || wahr.istMieteCent < wahr.marktmieteCent) texte.push('MIETE_STEIGERBAR');
+  return { flaecheM2x100, istMieteCent, baujahr: wahr.baujahr, textBausteine: texte };
+}
+
+function erzeugeAngebot(id: string, ctx: Erzeugung, p: AngebotParameter, pb: BewertungParameter): Angebot {
+  const o = ctx.rng('OFFERS', id);
+  const kanal: AngebotsKanal =
+    o.zahl(0) * EINS < p.offmarketBp ? 'OFFMARKET' : o.zahl(1) * EINS < p.maklerBp ? 'MAKLER' : 'PORTAL';
+  const motiv = wahl(MOTIVE, p.motivAnteilBp, o.zahl(2));
+  const phase = ctx.region.phase;
+  const aufschlagBp = o.ganz(p.aufschlagMinBp[phase], p.aufschlagMaxBp[phase], 3) + p.aufschlagMotivBp[motiv];
+  const wahr = ziehWahrheit(id, ctx.statisch, ctx.region, ctx.rng, p, pb);
+  const wert = wertKern(ctx.statisch, ctx.region, wahr, pb);
+  return {
+    id,
+    regionId: ctx.statisch.id,
+    objektart: 'ETW',
+    kanal,
+    eingestellt: ctx.monat,
+    preisCent: cents(roundHalfAwayFromZero((wert * (EINS + aufschlagBp)) / EINS)),
+    preisschritt: 0,
+    wahr,
+    expose: ziehExpose(id, kanal, wahr, ctx.rng, p),
+    verkaeufer: { motiv, aufschlagBp: bp(aufschlagBp) },
+    status: 'AKTIV',
+  };
+}
+
+/** Neue Angebote einer Region in einem Monat: N ~ Poisson(λ), höchstens `frei`; Ids `A-<region>-<monat>-<n>`. */
+export function erzeugeAngebote(ctx: Erzeugung): Angebot[] {
+  const p = ctx.p ?? angebotParameter();
+  const pb = ctx.pb ?? bewertungParameter();
+  const frei = Math.max(0, Math.min(ctx.frei ?? p.maxAktiv, p.maxAktiv));
+  const n = poisson(
+    lambdaFuer(ctx.statisch, ctx.region, p),
+    ctx.rng('OFFERS', ctx.monat, ctx.statisch.id),
+    frei,
+  );
+  const neu: Angebot[] = [];
+  for (let i = 1; i <= n; i++)
+    neu.push(erzeugeAngebot(angebotsId(ctx.statisch.id, ctx.monat, i), ctx, p, pb));
+  return neu;
+}
+
+/** Wegkauf-Rate je Monat (bp): Grundrate Kanal × Phase × (1 − e × Überpreis), im Band [min, max]. */
+export function wegkaufRateBp(
+  a: Angebot,
+  wertCent: Cents,
+  region: RegionZustand,
+  p: AngebotParameter,
+): number {
+  if (!(wertCent > 0)) return p.wegkaufMinBp;
+  const ueberpreis = a.preisCent / wertCent - 1;
+  const preisFaktor = Math.max(0, 1 - (p.wegkaufElastizitaetBp / EINS) * ueberpreis);
+  const rate = (p.wegkaufBasisBp[a.kanal] * p.wegkaufPhaseBp[region.phase] * preisFaktor) / EINS;
+  return begrenze(rate, p.wegkaufMinBp, p.wegkaufMaxBp);
+}
+
+/** Ein Monat für ein aktives Angebot: erst Wegkauf (COMPETITION), dann Verfall (Preissenkung oder Rücknahme). */
+export function marktSchritt(
+  a: Angebot,
+  statisch: RegionStatisch,
+  region: RegionZustand,
+  monat: MonthIndex,
+  rng: Ziehung,
+  p: AngebotParameter,
+  pb: BewertungParameter,
+): Angebot {
+  if (a.status !== 'AKTIV') return a;
+  const wert = wertKern(statisch, region, a.wahr, pb);
+  if (rng('COMPETITION', monat, a.id).zahl(0) * EINS < wegkaufRateBp(a, wert, region, p)) {
+    return { ...a, status: 'WEGGEKAUFT' };
+  }
+  const alter = monat - a.eingestellt;
+  if (alter < p.verfallTau[region.phase] * (a.preisschritt + 1)) return a;
+  if (a.preisschritt >= p.verfallStufen) return { ...a, status: 'ZURUECKGEZOGEN' };
+  const senkungBp = rng('OFFERS', a.id, 'senkung', a.preisschritt).ganz(p.senkungMinBp, p.senkungMaxBp);
+  return {
+    ...a,
+    preisCent: cents(a.preisCent - roundHalfAwayFromZero((a.preisCent * senkungBp) / EINS)),
+    preisschritt: a.preisschritt + 1,
+  };
+}
+
+/**
+ * Ein Monat des Angebotsmarkts aller Regionen der Welt: Verfall und Wegkauf der aktiven Angebote, dann neue Angebote
+ * bis `offers.max_aktiv` je Region. Nicht mehr aktive Angebote bleiben nur, wenn der Spieler Wissen dazu hat
+ * (sonst wächst der Spielstand unbegrenzt).
+ */
+export function angebotsMonat(
+  bestand: Readonly<Record<string, Angebot>>,
+  welt: Welt,
+  regionen: Readonly<Record<string, RegionZustand>>,
+  wissen: Readonly<Record<string, unknown>>,
+  monat: MonthIndex,
+  rng: Ziehung,
+  p: AngebotParameter = angebotParameter(),
+  pb: BewertungParameter = bewertungParameter(),
+): Record<string, Angebot> {
+  const statischJe = new Map(welt.regionen.map((r) => [r.id, r]));
+  const neu: Record<string, Angebot> = {};
+  const aktivJe: Record<string, number> = {};
+  for (const id of Object.keys(bestand).sort()) {
+    const alt = bestand[id] as Angebot;
+    const statisch = statischJe.get(alt.regionId);
+    const z = regionen[alt.regionId];
+    const a = statisch && z ? marktSchritt(alt, statisch, z, monat, rng, p, pb) : alt;
+    if (a.status === 'AKTIV') aktivJe[a.regionId] = (aktivJe[a.regionId] ?? 0) + 1;
+    if (a.status === 'AKTIV' || wissen[id] !== undefined) neu[id] = a;
+  }
+  for (const statisch of welt.regionen) {
+    const region = regionen[statisch.id];
+    if (!region) continue;
+    const frei = p.maxAktiv - (aktivJe[statisch.id] ?? 0);
+    for (const a of erzeugeAngebote({ monat, statisch, region, rng, frei, p, pb })) neu[a.id] = a;
+  }
+  return neu;
+}
+
+/**
+ * Anfangsbestand: der Generator läuft `offers.start.vorlauf` Monate bis einschließlich `bisMonat` auf dem
+ * gegebenen Regionszustand, damit der Markt beim Spielstart nicht leer ist. Dieselbe Funktion wie im Monatslauf.
+ */
+export function angeboteVorlauf(
+  welt: Welt,
+  regionen: Readonly<Record<string, RegionZustand>>,
+  rng: Ziehung,
+  bisMonat: MonthIndex,
+  p: AngebotParameter = angebotParameter(),
+  pb: BewertungParameter = bewertungParameter(),
+): Record<string, Angebot> {
+  let bestand: Record<string, Angebot> = {};
+  for (let k = p.vorlaufMonate - 1; k >= 0; k--) {
+    bestand = angebotsMonat(bestand, welt, regionen, {}, plusMonate(bisMonat, -k), rng, p, pb);
+  }
+  return bestand;
+}

@@ -1,0 +1,30 @@
+/**
+ * Lesesicht auf den Angebotsmarkt (02 §2.3): nur Ids und Anzahl, keine Wahrheit. Was der Spieler von einem Angebot
+ * sieht, liefert die Projektion (`projektion/spielerSicht.ts`, T5), nie `wahr` oder `verkaeufer` (INV-09).
+ */
+import type { Spielstand } from '../speichern/spielstand.ts';
+import type { Angebot } from './typen.ts';
+
+function laufendeNr(id: string): number {
+  return Number(id.slice(id.lastIndexOf('-') + 1));
+}
+
+/** Neueste zuerst, bei gleichem Monat nach laufender Nummer. */
+function reihenfolge(a: Angebot, b: Angebot): number {
+  return b.eingestellt - a.eingestellt || laufendeNr(a.id) - laufendeNr(b.id);
+}
+
+/** Ids der aktiven Angebote einer Region, neueste zuerst. */
+export function aktiveAngebotIds(s: Pick<Spielstand, 'angebote'>, regionId: string): string[] {
+  return Object.values(s.angebote)
+    .filter((a) => a.status === 'AKTIV' && a.regionId === regionId)
+    .sort(reihenfolge)
+    .map((a) => a.id);
+}
+
+/** Anzahl aktiver Angebote einer Region. */
+export function anzahlAktiverAngebote(s: Pick<Spielstand, 'angebote'>, regionId: string): number {
+  let n = 0;
+  for (const a of Object.values(s.angebote)) if (a.status === 'AKTIV' && a.regionId === regionId) n++;
+  return n;
+}

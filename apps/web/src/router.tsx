@@ -8,42 +8,59 @@ import {
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
-import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
-import { Daten } from './seiten/Daten.tsx';
-import { Einstellungen } from './seiten/Einstellungen.tsx';
-import { Finanzen } from './seiten/Finanzen.tsx';
-import { Kalkulator } from './seiten/Kalkulator.tsx';
+import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
+import { marktSucheAus } from './seiten/markt/ansicht.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
-import { Posteingang } from './seiten/Posteingang.tsx';
-import { Quellen } from './seiten/Quellen.tsx';
 import { Start } from './seiten/Start.tsx';
-import { Startassistent } from './seiten/Startassistent.tsx';
 import { AppShell } from './shell/AppShell.tsx';
 import { BEREICHE, SPIEL_ID } from './shell/navigation.ts';
 import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
 
+const FinanzenSeite = lazyRouteComponent(() => import('./seiten/Finanzen.tsx'), 'Finanzen');
+
 const wurzel = createRootRoute({ component: AppShell, notFoundComponent: NichtGefunden });
 
 const start = createRoute({ getParentRoute: () => wurzel, path: '/', component: Start });
-const neu = createRoute({ getParentRoute: () => wurzel, path: '/neu', component: Startassistent });
+const neu = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/neu',
+  component: lazyRouteComponent(() => import('./seiten/Startassistent.tsx'), 'Startassistent'),
+});
 const einstellungen = createRoute({
   getParentRoute: () => wurzel,
   path: '/einstellungen',
-  component: Einstellungen,
+  component: lazyRouteComponent(() => import('./seiten/Einstellungen.tsx'), 'Einstellungen'),
 });
 const darlehen = createRoute({
   getParentRoute: () => wurzel,
   path: '/rechner/darlehen',
-  component: Darlehensrechner,
+  component: lazyRouteComponent(() => import('./seiten/Darlehensrechner.tsx'), 'Darlehensrechner'),
 });
+// Suchparameter `spiel` und `angebot` (Z6): Kalkulator mit Spielobjekt. Ohne beide bleibt es das Beispielobjekt.
+const KalkulatorSeite = lazyRouteComponent(
+  () => import('./seiten/kalkulator/KalkulatorSeite.tsx'),
+  'KalkulatorSeite',
+);
+function KalkulatorRoute() {
+  return <KalkulatorSeite suche={kalkulator.useSearch()} />;
+}
 const kalkulator = createRoute({
   getParentRoute: () => wurzel,
   path: '/rechner/kalkulator',
-  component: Kalkulator,
+  validateSearch: kalkulatorSucheAus,
+  component: KalkulatorRoute,
 });
-const daten = createRoute({ getParentRoute: () => wurzel, path: '/daten', component: Daten });
-const quellen = createRoute({ getParentRoute: () => wurzel, path: '/quellen', component: Quellen });
+const daten = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/daten',
+  component: lazyRouteComponent(() => import('./seiten/Daten.tsx'), 'Daten'),
+});
+const quellen = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/quellen',
+  component: lazyRouteComponent(() => import('./seiten/Quellen.tsx'), 'Quellen'),
+});
 
 /** Suchparameter der Regionen-Seite: optional die ARS des gewählten Gebiets (2 bis 12 Ziffern). */
 export interface RegionenSuche {
@@ -86,13 +103,13 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
 };
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post').map((b) =>
+const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post' && b.id !== 'markt').map((b) =>
   createRoute({
     getParentRoute: () => wurzel,
     path: `/spiel/$spielId/${b.pfad}`,
     beforeLoad: nurAktuellesSpiel,
     component:
-      b.id === 'cockpit' ? Cockpit : b.id === 'finanzen' ? Finanzen : () => <Platzhalter bereich={b} />,
+      b.id === 'cockpit' ? Cockpit : b.id === 'finanzen' ? FinanzenSeite : () => <Platzhalter bereich={b} />,
   }),
 );
 const post = createRoute({
@@ -100,14 +117,30 @@ const post = createRoute({
   path: '/spiel/$spielId/post',
   beforeLoad: nurAktuellesSpiel,
   validateSearch: validatePostSuche,
-  component: () => <Posteingang />,
+  component: lazyRouteComponent(() => import('./seiten/Posteingang.tsx'), 'Posteingang'),
 });
 const postDetail = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/post/$nachrichtId',
   beforeLoad: nurAktuellesSpiel,
   validateSearch: validatePostSuche,
-  component: () => <Posteingang />,
+  component: lazyRouteComponent(() => import('./seiten/Posteingang.tsx'), 'Posteingang'),
+});
+
+// Markt (S-11): Region, Sortierung, Höchstpreis und „nur neue“ stehen in der URL (Deep-Link, 03 §2).
+// zod-adapter entfällt: er unterstützt nur zod 3, der Katalog hat zod 4; die Prüfung ist reine Funktion mit Test.
+const markt = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: marktSucheAus,
+  component: lazyRouteComponent(() => import('./seiten/markt/Markt.tsx'), 'Markt'),
+});
+const exposeRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
 const routeTree = wurzel.addChildren([
@@ -120,6 +153,8 @@ const routeTree = wurzel.addChildren([
   darlehen,
   kalkulator,
   ...bereichsRouten,
+  markt,
+  exposeRoute,
   post,
   postDetail,
 ]);

@@ -1,0 +1,150 @@
+import type { Hilfestufe } from '@immo/sim-core';
+import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { Link } from '@tanstack/react-router';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { Briefcase, CalendarPlus, Clock, Globe, KeyRound, TrendingDown } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { alterText, bierdeckelHinweis, KANAL_TEXT, type MarktZeile } from './ansicht.ts';
+import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
+
+const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as const;
+
+/** Link auf das Exposé (T7). Die Bereichsrouten überdecken den Pfadtyp, daher einmal Parameter ohne Typprüfung. */
+export function AngebotLink({
+  angebotId,
+  className,
+  children,
+}: {
+  angebotId: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const params = { spielId: SPIEL_ID, angebotId } as { spielId: string };
+  return (
+    <Link
+      to="/spiel/$spielId/markt/$angebotId"
+      params={params}
+      data-angebot-id={angebotId}
+      onClick={() => merkeMarktPosition(angebotId)}
+      {...(className ? { className } : {})}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * Angebotsliste (AK-S11-3): virtualisiert, scrollt mit der Seite. Jede Zeile ist eine Register-Karte mit
+ * Titel und Preis oben, Lage und Alter darunter und den Bierdeckel-Zahlen auf Exposé-Basis.
+ */
+export function AngebotsListe({
+  zeilen,
+  hilfestufe,
+}: {
+  zeilen: readonly MarktZeile[];
+  hilfestufe: Hilfestufe;
+}) {
+  const ref = useRef<HTMLUListElement>(null);
+  const rand = useSeitenversatz(ref);
+  // Rückkehr aus dem Exposé: Scrollposition wiederherstellen und die zuletzt geöffnete Karte fokussieren.
+  useEffect(() => {
+    const pos = holeMarktPosition();
+    if (!pos) return;
+    loescheMarktPosition();
+    window.scrollTo(0, pos.y);
+    let versuche = 0;
+    let frame = 0;
+    const fokussiere = () => {
+      const karte = document.querySelector<HTMLElement>(`a[data-angebot-id="${CSS.escape(pos.id)}"]`);
+      if (karte) karte.focus({ preventScroll: true });
+      else if (++versuche < 20) frame = requestAnimationFrame(fokussiere);
+    };
+    frame = requestAnimationFrame(fokussiere);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const v = useWindowVirtualizer({
+    count: zeilen.length,
+    estimateSize: () => 148,
+    overscan: 8,
+    scrollMargin: rand,
+  });
+
+  return (
+    <ul
+      ref={ref}
+      aria-label="Angebote"
+      className="relative m-0 list-none p-0"
+      style={{ height: v.getTotalSize() }}
+    >
+      {v.getVirtualItems().map((item) => {
+        const z = zeilen[item.index];
+        if (!z) return null;
+        return (
+          <li
+            key={item.key}
+            data-index={item.index}
+            ref={v.measureElement}
+            className="absolute inset-x-0 top-0"
+            style={{ transform: `translateY(${item.start - v.options.scrollMargin}px)` }}
+          >
+            <Zeile z={z} hilfestufe={hilfestufe} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Zeile({ z, hilfestufe }: { z: MarktZeile; hilfestufe: Hilfestufe }) {
+  const KanalIcon = KANAL_ICON[z.kanal];
+  const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
+  const hinweis = bierdeckelHinweis(hilfestufe);
+  return (
+    <AngebotLink
+      angebotId={z.id}
+      className="block border-b border-l-3 border-b-border-decor border-l-transparent px-3 py-3 text-fg no-underline hover:border-l-primary hover:bg-surface"
+    >
+      <span className="flex items-baseline justify-between gap-4">
+        <span className="min-w-0 text-lg font-semibold">{z.titel}</span>
+        <span className="tabular shrink-0 font-display text-2xl font-semibold">
+          {formatEuro(z.preisCent, { ganz: true })}
+        </span>
+      </span>
+      <span className="mt-0.5 flex items-baseline justify-between gap-4 text-muted">
+        <span className="min-w-0">
+          {z.regionName}, Baujahr {z.baujahr}
+        </span>
+        <span className="tabular shrink-0">{formatEuro(z.preisJeM2Cent, { ganz: true })}/m²</span>
+      </span>
+      <span className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-0.5">
+        <span className="tabular">Miete {formatEuro(z.istMieteCent, { ganz: true })} im Monat</span>
+        <span className="tabular">
+          Bruttorendite {z.bruttorenditeBp > 0 ? formatProzentAusBp(z.bruttorenditeBp, 1) : 'offen'}
+        </span>
+        <span className="tabular">
+          Faktor {z.faktorX100 > 0 ? formatZahl(z.faktorX100 / 100, 1) : 'offen'}
+        </span>
+        <span className="text-sm text-muted">{hinweis}</span>
+      </span>
+      <span className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <AlterIcon aria-hidden size={16} strokeWidth={1.75} />
+          {alterText(z.alterMonate)}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <KanalIcon aria-hidden size={16} strokeWidth={1.75} />
+          {KANAL_TEXT[z.kanal]}
+        </span>
+        {z.preisgesenkt ? (
+          <span className="inline-flex items-center gap-1.5">
+            <TrendingDown aria-hidden size={16} strokeWidth={1.75} />
+            Preis gesenkt
+          </span>
+        ) : null}
+      </span>
+    </AngebotLink>
+  );
+}

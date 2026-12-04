@@ -1,0 +1,190 @@
+import { formatEuro, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { useEffect, useId, useState } from 'react';
+import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { hatFilter, type MarktSuche, PREIS_MAX_GRENZE, SORT_TEXT, SORTIERUNGEN } from './ansicht.ts';
+
+export interface RegionOption {
+  id: string;
+  name: string;
+  anzahl: number;
+}
+
+const FELD =
+  'mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-3 text-fg fokus-am-rahmen';
+
+/** Entprellter Wert für die Live-Region: Screenreader hören die Trefferzahl erst, wenn die Eingabe ruht. */
+function useEntprellt<T>(wert: T, ms: number): T {
+  const [w, setW] = useState(wert);
+  useEffect(() => {
+    const t = setTimeout(() => setW(wert), ms);
+    return () => clearTimeout(t);
+  }, [wert, ms]);
+  return w;
+}
+
+/**
+ * Filterleiste (S-11, K-10): Region, Höchstpreis, nur neue, Sortierung. Jede Änderung geht in die URL (Deep-Link);
+ * die Trefferzahl steht sichtbar und in einer höflichen Live-Region.
+ */
+export function Filter({
+  suche,
+  regionen,
+  treffer,
+  gesamt,
+  onAendere,
+  onZuruecksetzen,
+}: {
+  suche: MarktSuche;
+  regionen: readonly RegionOption[];
+  treffer: number;
+  gesamt: number;
+  onAendere: (neu: MarktSuche) => void;
+  onZuruecksetzen: () => void;
+}) {
+  const id = useId();
+  // Auf dem Handy bleibt die Filterleiste zu, damit die erste Angebotskarte über der Falz beginnt.
+  const [offen] = useState(
+    () => typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 840px)').matches,
+  );
+  const [preisText, setPreisText] = useState(
+    suche.preisMax !== undefined ? gruppiereDeEingabe(String(suche.preisMax)) : '',
+  );
+  // Zurücksetzen oder Deep-Link von außen: Textfeld nachziehen, aber nicht während der Eingabe überschreiben.
+  const [zuletzt, setZuletzt] = useState(suche.preisMax);
+  if (zuletzt !== suche.preisMax) {
+    setZuletzt(suche.preisMax);
+    if (parseDeZahl(preisText) !== suche.preisMax) {
+      setPreisText(suche.preisMax !== undefined ? gruppiereDeEingabe(String(suche.preisMax)) : '');
+    }
+  }
+
+  const preisZahl = parseDeZahl(preisText);
+  const preisFehler =
+    preisText.trim() !== '' &&
+    (preisZahl === null || !Number.isInteger(preisZahl) || preisZahl <= 0 || preisZahl > PREIS_MAX_GRENZE)
+      ? 'Bitte einen Betrag in ganzen Euro eingeben, z. B. 250.000.'
+      : null;
+
+  const aenderePreis = (roh: string) => {
+    const text = gruppiereDeEingabe(roh);
+    setPreisText(text);
+    const z = parseDeZahl(text);
+    if (text.trim() === '') onAendere({ ...suche, preisMax: undefined });
+    else if (z !== null && Number.isInteger(z) && z > 0 && z <= PREIS_MAX_GRENZE) {
+      onAendere({ ...suche, preisMax: z });
+    }
+  };
+
+  const ansage = useEntprellt(`${treffer} von ${gesamt} Angeboten`, 400);
+  const aktiv = regionen.find((r) => r.id === suche.region);
+
+  return (
+    <section aria-label="Filter" className="border-t border-border-decor pt-1">
+      <details open={offen}>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium">Filter und Sortierung</summary>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 mittel:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-region`} className="block text-sm font-medium">
+              Region
+            </label>
+            <select
+              id={`${id}-region`}
+              className={FELD}
+              value={suche.region ?? ''}
+              onChange={(e) => onAendere({ ...suche, region: e.target.value || undefined })}
+            >
+              <option value="">Alle Regionen ({gesamt})</option>
+              {regionen.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} ({r.anzahl})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-preis`} className="block text-sm font-medium">
+              Höchstpreis in Euro
+            </label>
+            <input
+              id={`${id}-preis`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              className={`${FELD} tabular text-right`}
+              value={preisText}
+              placeholder="kein Limit"
+              aria-invalid={preisFehler ? true : undefined}
+              aria-describedby={preisFehler ? `${id}-preis-fehler` : undefined}
+              onChange={(e) => aenderePreis(e.target.value)}
+            />
+            {preisFehler ? (
+              <p id={`${id}-preis-fehler`} className="mt-1 mb-0 text-sm text-critical">
+                Fehler: {preisFehler}
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <label htmlFor={`${id}-sort`} className="block text-sm font-medium">
+              Sortierung
+            </label>
+            <select
+              id={`${id}-sort`}
+              className={FELD}
+              value={suche.sort ?? 'neu'}
+              onChange={(e) => {
+                const s = SORTIERUNGEN.find((x) => x === e.target.value) ?? 'neu';
+                onAendere({ ...suche, sort: s === 'neu' ? undefined : s });
+              }}
+            >
+              {SORTIERUNGEN.map((s) => (
+                <option key={s} value={s}>
+                  {SORT_TEXT[s]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 accent-primary"
+                checked={suche.nurNeu === true}
+                onChange={(e) => onAendere({ ...suche, nurNeu: e.target.checked ? true : undefined })}
+              />
+              Nur neue Angebote dieses Monats
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="m-0 font-medium">
+          {treffer === 1 ? '1 Angebot' : `${treffer} Angebote`}
+          {hatFilter(suche) ? ` von ${gesamt}` : ''}
+        </p>
+        {hatFilter(suche) ? (
+          <>
+            <p className="m-0 text-sm text-muted">
+              Aktiv:{' '}
+              {[
+                aktiv ? aktiv.name : null,
+                suche.preisMax !== undefined
+                  ? `bis ${formatEuro(suche.preisMax * 100, { ganz: true })}`
+                  : null,
+                suche.nurNeu ? 'nur neue' : null,
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+            <button type="button" onClick={onZuruecksetzen} className={`${knopfUmriss} text-sm`}>
+              Alle zurücksetzen
+            </button>
+          </>
+        ) : null}
+      </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {ansage}
+      </p>
+    </section>
+  );
+}

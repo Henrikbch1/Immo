@@ -1,0 +1,158 @@
+/**
+ * Neues Spiel (02 §1.10 `newGame`, 01 §5): Startprofil auflösen, Startkapital buchen, Begrüßung in den Posteingang.
+ * Der Seed kommt von außen (kein Zufall und kein crypto im Kern).
+ */
+
+import { angeboteVorlauf } from '../angebote/logik.ts';
+import { cents } from '../kern/geld.ts';
+import { monthIndex } from '../kern/kalender.ts';
+import { strom } from '../kern/zufall.ts';
+import { makroStart } from '../makro/logik.ts';
+import { makroParameter } from '../makro/parameter.ts';
+import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { regionenStart } from '../region/logik.ts';
+import { regionParameter } from '../region/parameter.ts';
+import {
+  HILFESTUFE_VORGABE,
+  type Hilfestufe,
+  type Nachricht,
+  SCHEMA_VERSION,
+  type Spielstand,
+  seedZahl,
+} from '../speichern/spielstand.ts';
+import {
+  erwachseneVon,
+  type Haushalt,
+  STARTPROFILE,
+  type StartprofilId,
+  startwerte,
+} from '../spieler/startprofile.ts';
+import type { Welt } from '../welt/typen.ts';
+import { nachrichtenId } from '../zeit/monat.ts';
+import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
+
+export interface EigeneAngaben {
+  nettoMonatCent: number;
+  lebenshaltungMonatCent: number;
+  eigenkapitalCent: number;
+  /** Referenzregion (`@immo/data` `referenzregionen`, z. B. 'R13'). Maßgeblich für die Region. */
+  regionId: string;
+  /** ARS des ersten Gebiets der Referenzregion, wie dort definiert (siehe `Spieler.regionArs`). */
+  regionArs: string;
+  regionName: string;
+  haushalt: Haushalt;
+}
+
+export interface NeuesSpielEingabe {
+  profilId: StartprofilId;
+  /** Hexadezimal, z. B. 128 Bit aus der App. */
+  seed: string;
+  /** Nur für S6 („Mein echtes Profil“). */
+  eigeneAngaben?: EigeneAngaben;
+  /** Statische Regionaldaten; gespeichert wird nur ihr Hash (`meta.weltHash`). */
+  welt?: Welt;
+  hilfestufe?: Hilfestufe;
+}
+
+function pruefeAngaben(a: EigeneAngaben): void {
+  cents(a.nettoMonatCent);
+  cents(a.lebenshaltungMonatCent);
+  cents(a.eigenkapitalCent);
+  if (a.nettoMonatCent <= 0) throw new RangeError('Netto muss größer als 0 sein');
+  if (a.lebenshaltungMonatCent <= 0) throw new RangeError('Lebenshaltung muss größer als 0 sein');
+  if (a.eigenkapitalCent < 0) throw new RangeError('Eigenkapital darf nicht negativ sein');
+  const max = lebenshaltungObergrenzeFuerNetto(a.nettoMonatCent);
+  if (a.lebenshaltungMonatCent > max) {
+    throw new RangeError(`Lebenshaltung ${a.lebenshaltungMonatCent} über der Obergrenze ${max} (Cent)`);
+  }
+  if (!a.regionId || !a.regionArs) throw new RangeError('Region fehlt');
+}
+
+/** Startmonat des freien Spiels (Nov. 2026 = 322). */
+export function startMonat() {
+  return monthIndex(pw('spiel.start.jahr'), pw('spiel.start.monat'));
+}
+
+export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
+  const { profilId, eigeneAngaben } = eingabe;
+  seedZahl(eingabe.seed); // prüft das Format
+  const seed = eingabe.seed.toLowerCase();
+  const makro = makroStart(makroParameter());
+  if (eigeneAngaben && !STARTPROFILE[profilId].eigeneAngaben) {
+    throw new RangeError(`Eigene Angaben sind nur für S6 vorgesehen, nicht für ${profilId}`);
+  }
+  if (eigeneAngaben) pruefeAngaben(eigeneAngaben);
+
+  const w = startwerte(profilId);
+  const haushalt = eigeneAngaben?.haushalt ?? w.haushalt;
+  const eigenkapitalCent = eigeneAngaben?.eigenkapitalCent ?? w.eigenkapitalCent;
+  const monat = startMonat();
+
+  const posteingang: Record<string, Nachricht> = {};
+  const willkommen = nachrichtenId('WILLKOMMEN', monat);
+  posteingang[willkommen] = {
+    id: willkommen,
+    code: 'WILLKOMMEN',
+    monat,
+    params: { profilId },
+    gelesen: false,
+    stoppt: false,
+    status: 'INFO',
+  };
+  if (w.geerbteEtw) {
+    const erbe = nachrichtenId('ERBE_ETW_FOLGT', monat);
+    posteingang[erbe] = {
+      id: erbe,
+      code: 'ERBE_ETW_FOLGT',
+      monat,
+      params: { profilId },
+      gelesen: false,
+      stoppt: false,
+      status: 'INFO',
+    };
+  }
+
+  // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
+  const regionen = eingabe.welt ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat) : {};
+  // Anfangsbestand über denselben Generator wie Schritt B07 (Vorlauf bis zum Startmonat), damit der Markt nicht leer ist.
+  const angebote = eingabe.welt
+    ? angeboteVorlauf(eingabe.welt, regionen, (name, ...k) => strom(seed, name, ...k), monat)
+    : {};
+
+  return {
+    meta: {
+      schemaVersion: SCHEMA_VERSION,
+      rulesVersion: RULES_VERSION,
+      seed,
+      profilId,
+      modus: 'FREI',
+      startMonat: monat,
+      weltHash: eingabe.welt?.hash ?? null,
+    },
+    uhr: { monat, befehlNr: 0 },
+    spieler: {
+      profilId,
+      haushalt,
+      erwachsene: erwachseneVon(haushalt),
+      beschaeftigung: w.beschaeftigung,
+      nettoMonatCent: eigeneAngaben?.nettoMonatCent ?? w.nettoMonatCent,
+      nettoSchwankungBp: w.nettoSchwankungBp,
+      lebenshaltungMonatCent: eigeneAngaben?.lebenshaltungMonatCent ?? w.lebenshaltungMonatCent,
+      lebenshaltungGeschaetzt: eigeneAngaben === undefined,
+      regionId: eigeneAngaben?.regionId ?? w.regionId,
+      regionArs: eigeneAngaben?.regionArs ?? w.regionArs,
+      regionName: eigeneAngaben?.regionName ?? w.regionName,
+      alter: w.alter,
+    },
+    konten: { giroCent: eigenkapitalCent },
+    journal: [{ monat, art: 'START', betragCent: eigenkapitalCent, saldoNachCent: eigenkapitalCent }],
+    posteingang,
+    historie: [],
+    befehlslog: [],
+    makro,
+    regionen,
+    angebote,
+    wissen: {},
+    einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },
+  };
+}

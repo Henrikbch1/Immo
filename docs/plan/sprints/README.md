@@ -3,9 +3,11 @@
 **Stand:** 03.12.2026 · Überblick und Reihenfolge: `../11-umsetzung-sprints.md` · Qualitätsstandard:
 `../12-qualitaet.md` · Werkzeuge: ADR 0013.
 
-Je Sprint gibt es eine Datei (`ZQ.md`, `Z06.md` … `Z21.md`). Jede Aufgabe darin ist so geschrieben, dass ein
-Sonnet-Agent sie **ohne weiteren Kontext** umsetzen kann: Dateien, Schnittstellen, Tests, Akzeptanz und Commit
-stehen im Aufgabenblock. Der Orchestrator (Opus) liest den Plan, verteilt die Aufgaben, prüft und schließt ab.
+Je Sprint gibt es eine Datei (`ZQ.md`, `Z06.md` … `Z21.md`). Jede Aufgabe darin ist so geschrieben, dass sie
+**ohne weiteren Kontext** umsetzbar ist: Dateien, Schnittstellen, Tests, Akzeptanz und Commit stehen im
+Aufgabenblock. Seit 04.12.2026 setzt eine Sonnet-Sitzung alle Blöcke eines Sprints selbst um; Opus prüft am Ende
+in einer eigenen Sitzung (§3). Die Zeile „Agent:“ in älteren Blöcken gilt nur noch für `fach-pruefer` und
+`ux-reviewer`; alle anderen Blöcke setzt die Sitzung selbst um.
 
 ## 1. Aufbau einer Sprintdatei
 
@@ -42,43 +44,41 @@ Datei (`docs(Z<nn>): Plan verfeinert`), bevor Agents starten.
 Regeln für Blöcke: höchstens etwa 300 geänderte Zeilen und ein Commit je Block (bei Bedarf zwei). Jeder Block
 endet grün. Fachwerte stehen nie im Block selbst, sondern als Parameter-ID mit Verweis auf die Plan-Tabelle.
 
-## 3. Orchestrierung (Opus führt, Sonnet setzt um)
+## 3. Ablauf (Sonnet setzt um, Opus prüft; Stand 04.12.2026)
 
-### 3.1 Ablauf je Sprint
+Begründung: `docs/berichte/analyse-limit-Z6.md`. Kurz: Ein Opus-Orchestrator mit Sonnet-Agenten hat ZQ und Z6 in
+95 Minuten ein 5-Stunden-Limit gekostet, weil jeder Opus-Schritt den ganzen Verlauf neu liest und jeder Agent Plan und
+Code erneut einliest.
 
-1. **Stand holen:** `git fetch origin`, neuesten `claude/*`-Branch und `main` in den Sitzungsbranch mergen
-   (`CLAUDE.md` „Einstieg“). `docs/STATUS.md` und Befunde aus der letzten Abnahme lesen.
-2. **Fix-Runde:** Blockierende Befunde aus Henriks Abnahme zuerst, als eigene kleine Aufgaben.
-3. **T0 (nur bei `grob`):** Plan verfeinern, committen.
-4. **Aufgaben verteilen:** Je Aufgabe ein Agent mit `model: "sonnet"` (Ausnahmen stehen im Block). Prompt = Text
-   des Aufgabenblocks plus die Kopfzeile „Repo /home/user/Immo, Branch <name>, CLAUDE.md und
-   docs/plan/12-qualitaet.md gelten. Rückmeldung im Format sprints/README.md §3.4“. Höchstens zwei Agents
-   gleichzeitig und nur bei Blöcken mit „Parallel mit“ und getrennten Dateien.
-5. **Nach jeder Aufgabe:** Orchestrator prüft `git log -1 --stat`, liest die Rückmeldung, lässt bei Bedarf
-   nachbessern (gleicher Agent per SendMessage). Er liest keinen Code vollständig, nur gezielt.
-6. **Sprint-Abschluss** (§3.3), dann Push. Der Push auf `claude/*` deployt die Demo nach GitHub Pages.
-7. **Nächster Sprint** erst, wenn der Pages-Lauf grün ist.
+### 3.1 Umsetzungssitzung (Sonnet, ein Sprint)
 
-### 3.2 Mehrere Sprints in einer Sitzung
+1. **Stand holen** (`CLAUDE.md` „Einstieg“), `docs/STATUS.md` und Befunde der letzten Abnahme lesen.
+2. **Fix-Runde:** blockierende Befunde zuerst, je ein Commit.
+3. **Blöcke als Kette:** T1, T2, … in der Reihenfolge der Abhängigkeiten, alle in dieser Sitzung. Je Block:
+   Block lesen, umsetzen, `pnpm verify:kurz`, Commit `Z<nn>: <kurz>`, **push**, eine Zeile in
+   `docs/berichte/sprint-Z<nn>.md` unter „Stand“ (Block, Commit, Abweichung). Damit kann jede neue Sitzung
+   nahtlos übernehmen.
+4. Kein Umsetzungs-Agent, keine parallelen Arbeitskopien. Agenten nur nach `CLAUDE.md` „Modelle und Subagents“.
+5. **Notbremse** bei etwa 70 % Limit oder sehr langem Verlauf: laufenden Block committen, „Stand“ im Bericht
+   ergänzen (nächster Block, offene Fragen), STATUS, push, stoppen. Die nächste Sitzung beginnt mit dem
+   nächsten Block (Start-Prompt `11` §5.1 mit „ab T<n>“).
+6. **Sprint-Ende der Umsetzung:** `pnpm verify:kurz`, `pnpm e2e:kurz`, Agent `fach-pruefer` (model sonnet) über
+   neue Parameter und Texte, Bericht mit Kennzahlen (`12` §7), STATUS „bereit für Review“, push.
 
-- Reihenfolge strikt nach Nummer; ein Sprint beginnt erst nach Push und grünem Pages-Lauf des vorigen.
-- Nach jedem Sprint ist `docs/STATUS.md` aktuell, damit eine neue Sitzung jederzeit übernehmen kann.
-- Wird das Kontextfenster knapp: Sprint abschließen (Bericht, Push), dann in der Antwort sagen, bei welchem Sprint
-  eine neue Sitzung weitermacht. Nie einen halben Sprint ohne Notfall-Bericht liegen lassen.
-- Am Ende der Sitzung: Liste der fertigen Sprints, je Sprint die Abnahme-Checkliste, Link
-  `https://henrikbch1.github.io/Immo/` und der Hinweis, welcher Commit dort läuft (Fußzeile).
-- Nach `main` wird nur gemergt, wenn der Start-Prompt es sagt.
+### 3.2 Reviewsitzung (Opus, kurz und frisch)
 
-### 3.3 Sprint-Abschluss (Pflicht)
+1. Stand holen, Bericht und `git log --oneline <sprintstart>..HEAD` lesen.
+2. Skill `code-review` (medium) über den Sprint-Diff; Befunde beheben oder begründet ablehnen.
+3. Bei neuen Screens Agent `ux-reviewer` (model sonnet); `simplify` nur, wenn das Review Doppelungen meldet.
+4. `pnpm verify:kurz`, `pnpm e2e:kurz`, Bericht ergänzen, STATUS, `apps/web/src/sprint.ts`, push, Pages-Lauf
+   prüfen (`gh api repos/henrikbch1/Immo/actions/runs?branch=<branch>&per_page=1`), nach `main` mergen, wenn
+   der Start-Prompt es sagt.
 
-1. `pnpm verify` grün (enthält ab ZQ Lint, Schichten, knip, Typen, Tests mit Abdeckung, Build, size-limit).
-2. `pnpm e2e` grün (Playwright inkl. axe), neuer Demo-Fluss als Test vorhanden.
-3. Skill `code-review` (medium) über `git diff <sprintstart>..HEAD`; Befunde beheben oder begründet ablehnen.
-4. Skill `simplify` über denselben Diff.
-5. Agent `fach-pruefer` (model sonnet) über neue Parameter und Texte; Agent `ux-reviewer` (model sonnet) über
-   neue Screens. Befunde der Stufe „hoch“ beheben.
-6. `docs/berichte/sprint-Z<nn>.md` mit Kennzahlen nach `12` §7; `docs/STATUS.md`; `apps/web/src/sprint.ts`.
-7. Push, Pages-Lauf abwarten (`gh api repos/henrikbch1/Immo/actions/runs?branch=<branch>&per_page=1`).
+### 3.3 Mehrere Sprints
+
+Jeder Sprint bekommt eine eigene Umsetzungs- und eine eigene Reviewsitzung. Die Übergabe zwischen Sitzungen sind
+ausschließlich `docs/STATUS.md` und der Sprintbericht. Wer mag, kann am Ende einer Reviewsitzung die nächste
+Umsetzungssitzung mit dem Start-Prompt `11` §5.1 anstoßen lassen (Kette ohne wachsenden Kontext).
 
 ### 3.4 Rückmeldung eines Agents (höchstens 15 Zeilen)
 
@@ -95,11 +95,10 @@ Offen/Fragen: <keine | Liste>
 
 | Rolle | Modell | Wann |
 |---|---|---|
-| Orchestrator | Opus | Planverfeinerung (T0), Verteilung, Abnahme, Architekturfragen |
-| Umsetzung | Sonnet (`general-purpose`, `sim-tester`, `daten-kurator`) | alle Aufgabenblöcke |
-| Mechanik | Haiku (`mechaniker`) | Umbenennen, Verschieben, Importe nachziehen |
-| Recherche | Haiku (`rechercheur`) | Fragen an Plan, Vault, Web |
-| Prüfung | Sonnet (`fach-pruefer`, `ux-reviewer`) | Sprint-Abschluss |
+| Umsetzung | Sonnet (Hauptsitzung) | alle Aufgabenblöcke eines Sprints, als Kette |
+| Plan und Review | Opus (eigene Sitzung) oder `/model opusplan` | T0 bei „grob“, Abschlussreview |
+| Prüfung | Sonnet (`fach-pruefer`, `ux-reviewer`) | Sprint-Ende |
+| Recherche | `rechercheur` | nur IC-Vault und Web, nicht Code oder Plan im Repo |
 
 ## 5. Festlegungen bei Widersprüchen im Plan (03.12.2026)
 

@@ -560,7 +560,8 @@ function SchrittStart({
             </p>
           ))}
           <p className="m-0 max-w-prose text-sm text-muted">
-            Jeder Klick auf „Weiter“ schließt einen Monat ab. Den Markt mit Angeboten gibt es ab Sprint Z6.
+            Jeder Klick auf „Weiter“ schließt einen Monat ab. Im Markt findest du Angebote, die du prüfen und
+            durchrechnen kannst.
           </p>
         </div>
       </div>

@@ -204,8 +204,8 @@ function NaechsterSchritt({ stand }: { stand: Spielstand }) {
         Nächster Schritt
       </h2>
       <p className="m-0 max-w-prose">
-        Der Markt öffnet mit Sprint Z6. Bis dahin kannst du Monate vorspulen und mit dem Kalkulator üben, wie
-        sich eine Wohnung in deiner Lage rechnen würde.
+        Sieh dir im Markt die Angebote an und rechne eine Wohnung im Kalkulator durch, bevor du dich
+        entscheidest.
       </p>
       {stand.meta.profilId === 'S5' ? (
         <p className="mt-2 mb-0 max-w-prose text-muted">

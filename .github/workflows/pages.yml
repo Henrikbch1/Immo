@@ -37,9 +37,25 @@ jobs:
         with:
           path: apps/web/dist
 
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --with-deps
+        working-directory: apps/web
+      # Playwright baut selbst im Modus e2e (webServer in apps/web/playwright.config.ts).
+      - run: pnpm e2e
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: verify
+    needs: [verify, e2e]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

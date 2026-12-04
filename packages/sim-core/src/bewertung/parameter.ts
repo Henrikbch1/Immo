@@ -1,0 +1,156 @@
+/**
+ * Parameter des Wertkerns (02 §2.16, ADR 0009). Struktur nach ImmoWertV als Orientierung (Vergleich und Ertrag),
+ * Zahlenwerte GESCHÄTZT bis Liegenschaftszinsen der Gutachterausschüsse ausgewertet sind (LR-52); ω und
+ * Baujahresklassen DESIGN.
+ */
+import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
+import type { Lageklasse } from '../welt/typen.ts';
+
+const QUELLE = '02 §2.16 (Struktur, ω ETW 0,7); Zahlenwert Annahme Z6';
+const STAND = '2026-12-04';
+const LUECKE = 'LR-52';
+
+export const BAUJAHRKLASSEN = ['ALTBAU', 'NACHKRIEG', 'MODERN', 'JUNG'] as const;
+export type Baujahrklasse = (typeof BAUJAHRKLASSEN)[number];
+const ZUSTAENDE = ['GUT', 'MITTEL', 'SCHLECHT'] as const;
+const LAGEKLASSEN: readonly Lageklasse[] = ['A', 'B', 'C', 'D'];
+
+export type BewertungParameterId =
+  | 'val.omega.ETW'
+  | `val.liegenschaftszins.${Lageklasse}`
+  | 'val.bewirtschaftung'
+  | `val.alter.${Baujahrklasse}`
+  | `val.stau.${(typeof ZUSTAENDE)[number]}`
+  | 'val.baujahr.grenze.nachkrieg'
+  | 'val.baujahr.grenze.modern'
+  | 'val.baujahr.grenze.jung'
+  | 'val.untergrenze';
+
+function p(
+  id: BewertungParameterId,
+  titel: string,
+  wert: number,
+  status: ParameterStatus,
+  einheit: Parameter['einheit'] = 'bp',
+  hinweis?: string,
+): [BewertungParameterId, Parameter] {
+  return [
+    id,
+    {
+      id,
+      titel,
+      wert,
+      einheit,
+      status,
+      quelle: QUELLE,
+      stand: STAND,
+      ...(hinweis ? { hinweis } : {}),
+      ...(status === 'GESCHÄTZT' ? { luecke: LUECKE } : {}),
+    },
+  ];
+}
+
+const LZ: Record<Lageklasse, number> = { A: 350, B: 400, C: 450, D: 500 };
+const ALTER: Record<Baujahrklasse, number> = {
+  ALTBAU: 10_200,
+  NACHKRIEG: 9_300,
+  MODERN: 9_800,
+  JUNG: 11_800,
+};
+const STAU: Record<(typeof ZUSTAENDE)[number], number> = { GUT: 0, MITTEL: 8_000, SCHLECHT: 35_000 };
+
+export const BEWERTUNG_PARAMETER = Object.fromEntries([
+  p('val.omega.ETW', 'Gewicht des Vergleichswerts ω (ETW)', 7_000, 'DESIGN'),
+  ...LAGEKLASSEN.map((k) =>
+    p(`val.liegenschaftszins.${k}`, `Liegenschaftszins Lageklasse ${k}`, LZ[k], 'GESCHÄTZT'),
+  ),
+  p(
+    'val.bewirtschaftung',
+    'Bewirtschaftung (nicht umlagefähig, Instandhaltung, Mietausfall), Anteil der Jahresmiete',
+    2_500,
+    'GESCHÄTZT',
+  ),
+  ...BAUJAHRKLASSEN.map((b) =>
+    p(
+      `val.alter.${b}`,
+      `Vergleichsfaktor Baujahresklasse ${b}`,
+      ALTER[b],
+      'GESCHÄTZT',
+      'bp',
+      'So gewählt, dass der Mix der Baujahresklassen im Mittel den Regionspreis trifft.',
+    ),
+  ),
+  ...ZUSTAENDE.map((z) =>
+    p(
+      `val.stau.${z}`,
+      `Instandhaltungsstau je m² bei Zustand ${z} (Barwert)`,
+      STAU[z],
+      'GESCHÄTZT',
+      'cent',
+      'Cent je m² Wohnfläche; vereinfacht bis Bauteilzustände (02 §2.11) kommen.',
+    ),
+  ),
+  p('val.baujahr.grenze.nachkrieg', 'Baujahresklasse NACHKRIEG ab', 1_949, 'DESIGN', 'jahr', 'Kalenderjahr.'),
+  p('val.baujahr.grenze.modern', 'Baujahresklasse MODERN ab', 1_979, 'DESIGN', 'jahr', 'Kalenderjahr.'),
+  p('val.baujahr.grenze.jung', 'Baujahresklasse JUNG ab', 2_000, 'DESIGN', 'jahr', 'Kalenderjahr.'),
+  p(
+    'val.untergrenze',
+    'Untergrenze des Werts als Anteil des Vergleichswerts',
+    2_000,
+    'DESIGN',
+    'bp',
+    'Vereinfachter Bodenwertanteil: Stau und Mängel drücken den Wert nicht unter diesen Anteil.',
+  ),
+]) as Record<BewertungParameterId, Parameter>;
+
+export interface BewertungParameter {
+  omegaBp: number;
+  liegenschaftszinsBp: Record<Lageklasse, number>;
+  bewirtschaftungBp: number;
+  alterBp: Record<Baujahrklasse, number>;
+  stauCentJeM2: Record<(typeof ZUSTAENDE)[number], number>;
+  grenzeNachkrieg: number;
+  grenzeModern: number;
+  grenzeJung: number;
+  untergrenzeBp: number;
+}
+
+function wert(id: BewertungParameterId): number {
+  return BEWERTUNG_PARAMETER[id].wert;
+}
+
+export function bewertungParameter(): BewertungParameter {
+  return {
+    omegaBp: wert('val.omega.ETW'),
+    liegenschaftszinsBp: {
+      A: wert('val.liegenschaftszins.A'),
+      B: wert('val.liegenschaftszins.B'),
+      C: wert('val.liegenschaftszins.C'),
+      D: wert('val.liegenschaftszins.D'),
+    },
+    bewirtschaftungBp: wert('val.bewirtschaftung'),
+    alterBp: {
+      ALTBAU: wert('val.alter.ALTBAU'),
+      NACHKRIEG: wert('val.alter.NACHKRIEG'),
+      MODERN: wert('val.alter.MODERN'),
+      JUNG: wert('val.alter.JUNG'),
+    },
+    stauCentJeM2: {
+      GUT: wert('val.stau.GUT'),
+      MITTEL: wert('val.stau.MITTEL'),
+      SCHLECHT: wert('val.stau.SCHLECHT'),
+    },
+    grenzeNachkrieg: wert('val.baujahr.grenze.nachkrieg'),
+    grenzeModern: wert('val.baujahr.grenze.modern'),
+    grenzeJung: wert('val.baujahr.grenze.jung'),
+    untergrenzeBp: wert('val.untergrenze'),
+  };
+}
+
+/** Baujahresklasse nach den DESIGN-Grenzen. */
+export function baujahrklasse(baujahr: number, p: BewertungParameter = bewertungParameter()): Baujahrklasse {
+  if (baujahr >= p.grenzeJung) return 'JUNG';
+  if (baujahr >= p.grenzeModern) return 'MODERN';
+  if (baujahr >= p.grenzeNachkrieg) return 'NACHKRIEG';
+  return 'ALTBAU';
+}

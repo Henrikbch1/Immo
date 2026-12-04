@@ -1,17 +1,45 @@
 import 'fake-indexeddb/auto';
-import { neuesSpiel, RULES_VERSION, type Spielstand, spielstandHash, weiter } from '@immo/sim-core';
+import {
+  migriere,
+  neuesSpiel,
+  pruefsumme,
+  RULES_VERSION,
+  SCHEMA_VERSION,
+  type Spielstand,
+  type SpielstandV1,
+  spielstandHash,
+  weiter,
+} from '@immo/sim-core';
 import { afterEach, describe, expect, it } from 'vitest';
+// Z5-Spielstand (Schema 1) aus sim-core, unverändert seit Z5.
+import V1_FIXTURE from '../../sim-core/src/speichern/fixtures/spielstand-v1.json' with { type: 'json' };
 import {
   envelope,
   ImmoDb,
   ladeSpiel,
   loescheSpiel,
   pruefeEnvelope,
+  type SpeicherEnvelope,
   speichereSpiel,
   spielInfo,
 } from './index.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
+const V1 = V1_FIXTURE as unknown as SpielstandV1;
+
+/** Envelope, wie Z5 ihn geschrieben hat (Schema 1). */
+function envelopeV1(): SpeicherEnvelope {
+  return {
+    slot: 'auto',
+    schemaVersion: 1,
+    rulesVersion: V1.meta.rulesVersion,
+    seed: V1.meta.seed,
+    gespeichertMonat: V1.uhr.monat,
+    gespeichertAm: '2026-11-30T00:00:00.000Z',
+    snapshot: V1,
+    pruefsumme: pruefsumme(V1),
+  };
+}
 let zaehler = 0;
 const offen: ImmoDb[] = [];
 
@@ -78,11 +106,12 @@ describe('Spielstand speichern und laden', () => {
     expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'PRUEFSUMME' });
   });
 
-  it('falsche Schema-Version: SCHEMA', () => {
+  it('unbekannte Schema-Version: SCHEMA', () => {
     const s = spiel(0);
+    expect(s.meta.schemaVersion).toBe(SCHEMA_VERSION);
     const e = {
       slot: 'auto' as const,
-      schemaVersion: 2,
+      schemaVersion: 99,
       rulesVersion: s.meta.rulesVersion,
       seed: s.meta.seed,
       gespeichertMonat: s.uhr.monat,
@@ -91,6 +120,27 @@ describe('Spielstand speichern und laden', () => {
       pruefsumme: spielstandHash(s),
     };
     expect(pruefeEnvelope(e)).toEqual({ ok: false, grund: 'SCHEMA' });
+    // Envelope und Snapshot widersprechen sich.
+    expect(pruefeEnvelope({ ...e, schemaVersion: 1 })).toEqual({ ok: false, grund: 'SCHEMA' });
+  });
+
+  it('Z5-Spielstand (Schema 1) lädt über die Migration und läuft weiter', async () => {
+    const db = neueDb();
+    await db.spielstaende.put(envelopeV1());
+    const r = await ladeSpiel('auto', db);
+    if (!r.ok) throw new Error(r.grund);
+    expect(r.stand.meta.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(spielstandHash(r.stand)).toBe(spielstandHash(migriere(V1)));
+    expect(weiter(r.stand, { typ: 'MONAT' }).stand.uhr.monat).toBe(V1.uhr.monat + 1);
+    // Nach erneutem Speichern liegt Schema 2 im Slot.
+    await speichereSpiel('auto', r.stand, db);
+    expect((await spielInfo('auto', db))?.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
+  it('Z5-Spielstand mit manipulierten Daten: PRUEFSUMME vor der Migration', () => {
+    const e = envelopeV1();
+    const kaputt = { ...e, snapshot: { ...V1, konten: { giroCent: V1.konten.giroCent + 1 } } };
+    expect(pruefeEnvelope(kaputt)).toEqual({ ok: false, grund: 'PRUEFSUMME' });
   });
 
   it('anderer Regelstand: REGELSTAND statt stillem Weiterrechnen mit neuen Regeln', async () => {
