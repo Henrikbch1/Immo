@@ -151,8 +151,8 @@ function unterlagenText(p: Param): string[] {
   const wfExpose = zahl(p, 'EXPOSE_WOHNFLAECHE');
   absaetze.push(
     wf === wfExpose
-      ? `Wohnfläche laut Aufmaß nach WoFlV ${flaeche(wf)}, wie im Exposé.`
-      : `Wohnfläche laut Aufmaß nach WoFlV ${flaeche(wf)} statt ${flaeche(wfExpose)} im Exposé.`,
+      ? `Wohnfläche laut Unterlagen (Aufmaß nach WoFlV) ${flaeche(wf)}, wie im Exposé.`
+      : `Wohnfläche laut Unterlagen (Aufmaß nach WoFlV) ${flaeche(wf)} statt ${flaeche(wfExpose)} im Exposé.`,
   );
   const miete = zahl(p, 'IST_MIETE');
   const mieteExpose = zahl(p, 'EXPOSE_IST_MIETE');
@@ -175,7 +175,7 @@ function unterlagenText(p: Param): string[] {
   const weg = zahl(p, 'WEG');
   absaetze.push(
     weg > 0
-      ? `Laut Protokollen der Eigentümerversammlung kommt eine Sonderumlage von rund ${euro(weg, true)} auf dich zu.`
+      ? `Laut Protokollen der Eigentümerversammlung ist eine Sonderumlage von rund ${euro(weg, true)} beschlossen oder angekündigt.`
       : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
   );
   const grundbuch = zahl(p, 'GRUNDBUCH');
@@ -252,7 +252,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n) => {
       const arten = String(n.params.arten ?? '')
         .split(',')
-        .map((a) => PRUEF_ART_TEXT[a] ?? a)
+        .map((a) => PRUEF_ART_TEXT[a] ?? 'Prüfung')
         .join(' und ');
       return [
         n.params.status === 'ZURUECKGEZOGEN'

@@ -95,10 +95,31 @@ export function pruefartenFuer(m: Merkmal): PruefArt[] {
   return (Object.keys(AUFDECKUNGSMATRIX) as PruefArt[]).filter((a) => AUFDECKUNGSMATRIX[a][m] !== undefined);
 }
 
-function pruefHinweis(m: Merkmal): string {
-  return `prüfen mit: ${pruefartenFuer(m)
-    .map((a) => PRUEF_NAME[a].name)
-    .join(' oder ')}`;
+/** Erledigte Prüfschritte eines Angebots (nur abgeschlossene, nicht abgebrochene). */
+export type ErledigtePruefungen = Pick<AngebotSicht, 'erledigt'>['erledigt'];
+
+/** Prüfschritte, die ein Merkmal aufdecken und noch nicht erledigt sind. */
+function offenePruefarten(m: Merkmal, erledigt: ErledigtePruefungen): PruefArt[] {
+  return pruefartenFuer(m).filter((a) => !erledigt.some((e) => e.art === a && e.ergebnis === 'FERTIG'));
+}
+
+/** „prüfen mit: Besichtigung“; null, wenn jeder passende Prüfschritt schon erledigt ist. */
+function pruefHinweis(m: Merkmal, erledigt: ErledigtePruefungen): string | null {
+  const offen = offenePruefarten(m, erledigt);
+  return offen.length === 0 ? null : `prüfen mit: ${offen.map((a) => PRUEF_NAME[a].name).join(' oder ')}`;
+}
+
+const PRUEF_QUELLE: Readonly<Record<PruefArt, 'BESICHTIGUNG' | 'UNTERLAGE'>> = {
+  BESICHTIGUNG: 'BESICHTIGUNG',
+  UNTERLAGEN: 'UNTERLAGE',
+};
+
+/**
+ * Erledigter Prüfschritt, der ein Merkmal nur bei Verdacht aufdeckt (Feuchte bei der Besichtigung) und nichts
+ * bemerkt hat. Ohne Verdacht bleibt das Merkmal unbekannt, die Anzeige nennt aber, dass geschaut wurde.
+ */
+function ohneVerdacht(m: Merkmal, erledigt: ErledigtePruefungen): ErledigtePruefungen[number] | undefined {
+  return erledigt.find((e) => e.ergebnis === 'FERTIG' && AUFDECKUNGSMATRIX[e.art][m] === 'VERDACHT');
 }
 
 /** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
@@ -138,27 +159,43 @@ export function anzeigeFuer(
   w: Wissensstand,
   expose: AngebotSicht['expose'],
   hilfestufe: Hilfestufe,
+  erledigt: ErledigtePruefungen = [],
 ): Anzeige {
   switch (w.stufe) {
-    case 'UNBEKANNT':
+    case 'UNBEKANNT': {
+      const geschaut = ohneVerdacht(m, erledigt);
+      if (geschaut) {
+        const quelle = PRUEF_QUELLE[geschaut.art];
+        return {
+          art: 'unbekannt',
+          text: `${laut(m, quelle)} kein Verdacht`,
+          quelle: `${QUELLE_NAME[quelle]}, ${monatLang(geschaut.fertig)}`,
+          hinweis: hilfestufe === 3 ? null : 'Sicher klärt das erst ein Gutachten.',
+        };
+      }
       return {
         art: 'unbekannt',
         text: 'unbekannt',
         quelle: null,
-        hinweis: hilfestufe === 3 ? null : pruefHinweis(m),
+        hinweis: hilfestufe === 3 ? null : pruefHinweis(m, erledigt),
       };
-    case 'ANGABE':
+    }
+    case 'ANGABE': {
+      const hinweis = pruefHinweis(m, erledigt);
       return {
         art: 'angabe',
         text: `${formatMerkmal(m, w.wert)} laut ${QUELLE_NAME[w.quelle]}`,
         quelle: null,
         hinweis:
           hilfestufe === 1
-            ? `noch nicht geprüft, ${pruefHinweis(m)}`
+            ? hinweis === null
+              ? 'noch nicht geprüft'
+              : `noch nicht geprüft, ${hinweis}`
             : hilfestufe === 2
               ? 'nicht geprüft'
               : null,
       };
+    }
     case 'SCHAETZUNG': {
       const [von, bis] = w.spanne;
       const ex = exposeWert(m, expose);
@@ -198,13 +235,13 @@ export function anzeigeFuer(
 
 /** Zeilen der Wissenstabelle in fester Reihenfolge. */
 export function wissensZeilen(
-  sicht: Pick<AngebotSicht, 'wissen' | 'expose'>,
+  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'>,
   hilfestufe: Hilfestufe,
 ): { merkmal: Merkmal; name: string; anzeige: Anzeige }[] {
   return MERKMAL_REIHENFOLGE.map((m) => ({
     merkmal: m,
     name: MERKMAL_NAME[m],
-    anzeige: anzeigeFuer(m, sicht.wissen[m], sicht.expose, hilfestufe),
+    anzeige: anzeigeFuer(m, sicht.wissen[m], sicht.expose, hilfestufe, sicht.erledigt),
   }));
 }
 

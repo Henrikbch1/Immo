@@ -107,7 +107,7 @@ describe('Texte zum Spielzustand', () => {
     if (!unterlagen) throw new Error('keine Unterlagen-Nachricht');
     const text = NACHRICHT_TEXTE.UNTERLAGEN_ERGEBNIS.text(unterlagen, s).join(' ');
     expect(text).toContain(
-      `Wohnfläche laut Aufmaß nach WoFlV ${flaeche(Number(unterlagen.params.WOHNFLAECHE))}`,
+      `Wohnfläche laut Unterlagen (Aufmaß nach WoFlV) ${flaeche(Number(unterlagen.params.WOHNFLAECHE))}`,
     );
     const weg = Object.values(s.posteingang).find((n) => n.code === 'ANGEBOT_NICHT_VERFUEGBAR');
     expect(weg && NACHRICHT_TEXTE.ANGEBOT_NICHT_VERFUEGBAR.text(weg, s).join(' ')).toContain(

@@ -19,6 +19,47 @@ describe('anzeigeFuer', () => {
     expect(anzeigeFuer('FEUCHTE', w, expose, 3).hinweis).toBeNull();
   });
 
+  it('Feuchte nach erledigter Besichtigung ohne Verdacht: kein Prüfhinweis auf die Besichtigung', () => {
+    const w: Wissensstand = { stufe: 'UNBEKANNT' };
+    const erledigt = [
+      {
+        art: 'BESICHTIGUNG' as const,
+        beauftragt: 11 as never,
+        fertig: 12 as never,
+        kostenCent: 5000 as never,
+        ergebnis: 'FERTIG' as const,
+      },
+    ];
+    const a = anzeigeFuer('FEUCHTE', w, expose, 1, erledigt);
+    expect(t(a.text)).toBe('bei der Besichtigung kein Verdacht');
+    expect(a.quelle).toMatch(/^Besichtigung, /);
+    expect(a.hinweis).toBe('Sicher klärt das erst ein Gutachten.');
+    expect(anzeigeFuer('FEUCHTE', w, expose, 2, erledigt).hinweis).toBe(
+      'Sicher klärt das erst ein Gutachten.',
+    );
+    expect(anzeigeFuer('FEUCHTE', w, expose, 3, erledigt).hinweis).toBeNull();
+    for (const stufe of [1, 2, 3] as const) {
+      expect(anzeigeFuer('FEUCHTE', w, expose, stufe, erledigt).hinweis ?? '').not.toContain('prüfen mit');
+    }
+    const abgebrochen = [{ ...erledigt[0], ergebnis: 'ABGEBROCHEN' as const }];
+    expect(t(anzeigeFuer('FEUCHTE', w, expose, 1, abgebrochen as never).hinweis)).toBe(
+      'prüfen mit: Besichtigung',
+    );
+  });
+
+  it('Angabe: „prüfen mit“ nennt nur Prüfschritte, die noch offen sind', () => {
+    const w: Wissensstand = { stufe: 'ANGABE', quelle: 'EXPOSE', wert: 82000 };
+    const fertig = (art: 'BESICHTIGUNG' | 'UNTERLAGEN') => ({
+      art,
+      beauftragt: 11 as never,
+      fertig: 12 as never,
+      kostenCent: 5000 as never,
+      ergebnis: 'FERTIG' as const,
+    });
+    expect(t(anzeigeFuer('WEG', w, expose, 1).hinweis)).toBe('noch nicht geprüft, prüfen mit: Unterlagen');
+    expect(t(anzeigeFuer('WEG', w, expose, 1, [fertig('UNTERLAGEN')]).hinweis)).toBe('noch nicht geprüft');
+  });
+
   it('Angabe laut Exposé, Hinweis nach Hilfestufe', () => {
     const w: Wissensstand = { stufe: 'ANGABE', quelle: 'EXPOSE', wert: 6400 };
     expect(t(anzeigeFuer('WOHNFLAECHE', w, expose, 1).text)).toBe('64 m² laut Exposé');
