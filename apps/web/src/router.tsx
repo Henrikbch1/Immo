@@ -12,7 +12,7 @@ import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
 import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
 import { Finanzen } from './seiten/Finanzen.tsx';
-import { Kalkulator } from './seiten/Kalkulator.tsx';
+import { Kalkulator } from './seiten/kalkulator/Kalkulator.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Posteingang } from './seiten/Posteingang.tsx';
