@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rand, randInt } from './zufall.ts';
+import { rand, randInt, strom } from './zufall.ts';
 
 describe('Zählerbasierter Zufall', () => {
   it('ist reproduzierbar und unabhängig von Aufrufreihenfolge', () => {
@@ -31,5 +31,30 @@ describe('Zählerbasierter Zufall', () => {
       expect(w).toBeGreaterThanOrEqual(3);
       expect(w).toBeLessThanOrEqual(9);
     }
+  });
+});
+
+describe('strom (benannte Zufallsströme, 02 §1.6)', () => {
+  it('ist rein: gleiche Eingaben, gleiche Ziehung', () => {
+    expect(strom('abc', 'MACRO', 5, 'x').zahl(3)).toBe(strom('abc', 'MACRO', 5, 'x').zahl(3));
+  });
+
+  it('Seed, Name, Schlüssel und k verschieben die Folge', () => {
+    const basis = strom('abc', 'MACRO', 5).zahl();
+    expect(strom('abd', 'MACRO', 5).zahl()).not.toBe(basis);
+    expect(strom('abc', 'REGION', 5).zahl()).not.toBe(basis);
+    expect(strom('abc', 'MACRO', 6).zahl()).not.toBe(basis);
+    expect(strom('abc', 'MACRO', 5).zahl(1)).not.toBe(basis);
+  });
+
+  it('zahl in [0, 1), ganz in [min, max] und trifft beide Grenzen', () => {
+    const gesehen = new Set<number>();
+    for (let m = 0; m < 2000; m++) {
+      const z = strom('s', 'OFFERS', m).zahl();
+      expect(z).toBeGreaterThanOrEqual(0);
+      expect(z).toBeLessThan(1);
+      gesehen.add(strom('s', 'OFFERS', m).ganz(3, 6));
+    }
+    expect([...gesehen].sort()).toEqual([3, 4, 5, 6]);
   });
 });

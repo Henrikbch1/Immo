@@ -1,0 +1,143 @@
+/**
+ * Spieler-Engine: Einkommen und Lebenshaltung (A01), Liquiditätshinweis (A13), Monatsabschlussbericht (A14),
+ * Jahreseröffnung (B05) und Fristen offener Entscheidungen (B08). Reihenfolge laut 02 §1.5.
+ */
+import { anteil, bp, cents } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
+import { randInt } from '../kern/zufall.ts';
+import { type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
+import type { Engine } from '../zeit/engine.ts';
+
+const BP_EINS = 10_000;
+
+export function nachrichtenId(code: Nachricht['code'], monat: MonthIndex): string {
+  return `${code}-${monat}`;
+}
+
+/** Netto im Monat t: fest oder (S4) Durchschnitt × Faktor, Faktor gleichverteilt in [1 − s, 1 + s]. */
+export function nettoImMonat(stand: Spielstand, t: MonthIndex): number {
+  const { nettoMonatCent, nettoSchwankungBp } = stand.spieler;
+  if (nettoSchwankungBp === 0) return nettoMonatCent;
+  const faktorBp = randInt(
+    seedZahl(stand.meta.seed),
+    'player',
+    t,
+    'netto',
+    BP_EINS - nettoSchwankungBp,
+    BP_EINS + nettoSchwankungBp,
+  );
+  return anteil(cents(nettoMonatCent), bp(faktorBp));
+}
+
+export const spielerEngine: Engine = {
+  id: 'spieler',
+  schritte: [
+    {
+      id: 'A01',
+      lauf: ({ s, monat, buche }) => {
+        buche({ art: 'GEHALT', betragCent: nettoImMonat(s, monat) });
+        buche({
+          art: 'LEBENSHALTUNG',
+          betragCent: -s.spieler.lebenshaltungMonatCent,
+          ...(s.spieler.lebenshaltungGeschaetzt ? { geschaetzt: true as const } : {}),
+        });
+      },
+    },
+    {
+      // Einmaliger Hinweis beim ersten negativen Saldo (Dispo kommt später).
+      id: 'A13',
+      lauf: ({ s, monat, melde }) => {
+        const schonGewarnt = Object.values(s.posteingang).some((n) => n.code === 'KONTO_NEGATIV');
+        if (s.konten.giroCent >= 0 || schonGewarnt) return;
+        melde({
+          id: nachrichtenId('KONTO_NEGATIV', monat),
+          code: 'KONTO_NEGATIV',
+          monat,
+          params: { monat, saldoCent: s.konten.giroCent },
+          gelesen: false,
+          stoppt: true,
+          optionen: ['verstanden'],
+          status: 'OFFEN',
+        });
+      },
+    },
+    {
+      id: 'A14',
+      lauf: ({ s, monat, melde }) => {
+        const buchungen = s.journal.filter((b) => b.monat === monat && b.art !== 'START');
+        let einnahmenCent = 0;
+        let ausgabenCent = 0;
+        for (const b of buchungen) {
+          if (b.betragCent >= 0) einnahmenCent += b.betragCent;
+          else ausgabenCent -= b.betragCent;
+        }
+        melde({
+          id: nachrichtenId('MONATSABSCHLUSS', monat),
+          code: 'MONATSABSCHLUSS',
+          monat,
+          params: {
+            monat,
+            einnahmenCent,
+            ausgabenCent,
+            saldoCent: einnahmenCent - ausgabenCent,
+            kontostandCent: s.konten.giroCent,
+          },
+          gelesen: false,
+          stoppt: false,
+          status: 'INFO',
+        });
+      },
+    },
+    {
+      id: 'B05',
+      lauf: ({ monat, melde }) => {
+        if (monatVon(monat) !== 1) return;
+        melde({
+          id: nachrichtenId('NEUES_JAHR', monat),
+          code: 'NEUES_JAHR',
+          monat,
+          params: { jahr: jahrVon(monat) },
+          gelesen: false,
+          stoppt: false,
+          status: 'INFO',
+        });
+      },
+    },
+    {
+      // Offene Entscheidungen mit Frist <= neuer Monat verfallen.
+      id: 'B08',
+      lauf: ({ s, monat, melde }) => {
+        for (const id of Object.keys(s.posteingang)) {
+          const n = s.posteingang[id] as Nachricht;
+          if (n.status === 'OFFEN' && n.frist !== undefined && n.frist <= monat) {
+            melde({ ...n, status: 'VERFALLEN', stoppt: false });
+          }
+        }
+      },
+    },
+  ],
+  invarianten: [
+    {
+      id: 'konto-gleich-journal',
+      pruefe: (s) => {
+        const letzte = s.journal[s.journal.length - 1];
+        if (!letzte) return s.konten.giroCent === 0 ? null : 'Konto ohne Journal ist nicht 0';
+        return letzte.saldoNachCent === s.konten.giroCent
+          ? null
+          : `Konto ${s.konten.giroCent} weicht vom letzten Journalsaldo ${letzte.saldoNachCent} ab`;
+      },
+    },
+    {
+      id: 'historie-lueckenlos',
+      pruefe: (s) => {
+        for (let i = 1; i < s.historie.length; i++) {
+          const a = s.historie[i - 1];
+          const b = s.historie[i];
+          if (a && b && b.monat !== a.monat + 1)
+            return `Historie springt von Monat ${a.monat} auf ${b.monat}`;
+        }
+        return null;
+      },
+    },
+  ],
+};

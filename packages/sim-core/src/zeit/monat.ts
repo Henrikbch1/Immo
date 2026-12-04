@@ -1,22 +1,17 @@
 /**
- * Monats-Pipeline (02 §1.5), Z5-Ausschnitt. Ein „Weiter“ = Teil A für Monat t, dann Teil B (Übergang nach t+1).
+ * Monats-Pipeline (02 §1.5). Ein „Weiter“ = Teil A für Monat t, dann Teil B (Übergang nach t+1).
+ * Die Schritte kommen aus den Engines in `pipeline.ts` (Spieler: A01, A13, A14, B05, B08); der Kern selbst
+ * führt nur Buchungen und Meldungen aus, schreibt die Historie und stellt die Uhr (B01).
  * Die Reihenfolge ist Teil der rulesVersion.
- *
- * Teil A: A01 Einkommen und Lebenshaltung, A13 Liquidität (nur Hinweis bei negativem Konto, Dispo folgt),
- *         A14 Monatsabschluss (Historie, Monatsbericht).
- * Teil B: B01 Uhr t+1, B05 Jahreseröffnung (Januar), B08 Fristen offener Entscheidungen.
  */
-import { anteil, bp, cents } from '../kern/geld.ts';
-import { jahrVon, type MonthIndex, monatVon, plusMonate } from '../kern/kalender.ts';
-import { randInt } from '../kern/zufall.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
-import {
-  type Buchung,
-  type Nachricht,
-  offeneEntscheidungen,
-  type Spielstand,
-  seedZahl,
-} from '../speichern/spielstand.ts';
+import { type Buchung, offeneEntscheidungen, type Spielstand } from '../speichern/spielstand.ts';
+import type { SchrittKontext } from './engine.ts';
+import { ENGINES, schrittliste } from './pipeline.ts';
+
+export { nachrichtenId, nettoImMonat } from '../spieler/engine.ts';
 
 export type WeiterModus = { typ: 'MONAT' } | { typ: 'BIS_DATUM'; ziel: MonthIndex } | { typ: 'BIS_EREIGNIS' };
 export type StoppGrund = 'ENTSCHEIDUNG' | 'ZIEL' | 'LIMIT';
@@ -27,124 +22,66 @@ export interface WeiterErgebnis {
   stoppGrund?: StoppGrund;
 }
 
-const BP_EINS = 10_000;
-
-export function nachrichtenId(code: Nachricht['code'], monat: MonthIndex): string {
-  return `${code}-${monat}`;
-}
-
-/** Netto im Monat t: fest oder (S4) Durchschnitt × Faktor, Faktor gleichverteilt in [1 − s, 1 + s]. */
-export function nettoImMonat(stand: Spielstand, t: MonthIndex): number {
-  const { nettoMonatCent, nettoSchwankungBp } = stand.spieler;
-  if (nettoSchwankungBp === 0) return nettoMonatCent;
-  const faktorBp = randInt(
-    seedZahl(stand.meta.seed),
-    'player',
-    t,
-    'netto',
-    BP_EINS - nettoSchwankungBp,
-    BP_EINS + nettoSchwankungBp,
-  );
-  return anteil(cents(nettoMonatCent), bp(faktorBp));
-}
-
-/** Teil A für den laufenden Monat t. */
-function teilA(stand: Spielstand): Spielstand {
-  const t = stand.uhr.monat;
-  // A01 Einkommen und Lebenshaltung
-  const netto = nettoImMonat(stand, t);
-  const kosten = stand.spieler.lebenshaltungMonatCent;
-  const nachGehalt = stand.konten.giroCent + netto;
-  const nachKosten = nachGehalt - kosten;
-  const buchungen: Buchung[] = [
-    { monat: t, art: 'GEHALT', betragCent: netto, saldoNachCent: nachGehalt },
-    {
-      monat: t,
-      art: 'LEBENSHALTUNG',
-      betragCent: -kosten,
-      saldoNachCent: nachKosten,
-      ...(stand.spieler.lebenshaltungGeschaetzt ? { geschaetzt: true as const } : {}),
-    },
-  ];
-  const posteingang: Record<string, Nachricht> = { ...stand.posteingang };
-
-  // A13 Liquidität: einmaliger Hinweis beim ersten negativen Saldo (Dispo kommt später)
-  const schonGewarnt = Object.values(posteingang).some((n) => n.code === 'KONTO_NEGATIV');
-  if (nachKosten < 0 && !schonGewarnt) {
-    const id = nachrichtenId('KONTO_NEGATIV', t);
-    posteingang[id] = {
-      id,
-      code: 'KONTO_NEGATIV',
-      monat: t,
-      params: { monat: t, saldoCent: nachKosten },
-      gelesen: false,
-      stoppt: true,
-      optionen: ['verstanden'],
-      status: 'OFFEN',
+/** Führt die Schritte eines Teils aus; jeder Schritt sieht den Zustand nach dem vorigen Schritt. */
+function fuehreSchritte(stand: Spielstand, teil: 'A' | 'B', monat: MonthIndex): Spielstand {
+  let s = stand;
+  for (const schritt of schrittliste(ENGINES)) {
+    if (!schritt.id.startsWith(teil)) continue;
+    const buchungen: Buchung[] = [];
+    let saldo = s.konten.giroCent;
+    const nachrichten: Record<string, Spielstand['posteingang'][string]> = {};
+    const ctx: SchrittKontext = {
+      s,
+      monat,
+      rng: (name, ...schluessel) => strom(s.meta.seed, name, ...schluessel),
+      buche: (b) => {
+        saldo += b.betragCent;
+        buchungen.push({ ...b, monat, saldoNachCent: saldo });
+      },
+      melde: (n) => {
+        nachrichten[n.id] = n;
+      },
+    };
+    schritt.lauf(ctx);
+    if (buchungen.length === 0 && Object.keys(nachrichten).length === 0) continue;
+    s = {
+      ...s,
+      konten: { ...s.konten, giroCent: saldo },
+      journal: [...s.journal, ...buchungen],
+      posteingang: { ...s.posteingang, ...nachrichten },
     };
   }
+  return s;
+}
 
-  // A14 Monatsabschluss
-  const einnahmenCent = netto;
-  const ausgabenCent = kosten;
-  const saldoCent = einnahmenCent - ausgabenCent;
-  const berichtId = nachrichtenId('MONATSABSCHLUSS', t);
-  posteingang[berichtId] = {
-    id: berichtId,
-    code: 'MONATSABSCHLUSS',
-    monat: t,
-    params: { monat: t, einnahmenCent, ausgabenCent, saldoCent, kontostandCent: nachKosten },
-    gelesen: false,
-    stoppt: false,
-    status: 'INFO',
-  };
-
-  return {
-    ...stand,
-    konten: { ...stand.konten, giroCent: nachKosten },
-    journal: [...stand.journal, ...buchungen],
-    posteingang,
+/** Ein vollständiger Monatsschritt ohne Stoppprüfung: Teil A für t, Monatsabschluss, Uhr t+1, Teil B. */
+export function monatsSchritt(stand: Spielstand): Spielstand {
+  const t = stand.uhr.monat;
+  const a = fuehreSchritte(stand, 'A', t);
+  // Monatsabschluss (Historie) aus den Journalbuchungen des Monats.
+  let einnahmenCent = 0;
+  let ausgabenCent = 0;
+  for (const b of a.journal) {
+    if (b.monat !== t || b.art === 'START') continue;
+    if (b.betragCent >= 0) einnahmenCent += b.betragCent;
+    else ausgabenCent -= b.betragCent;
+  }
+  const abgeschlossen: Spielstand = {
+    ...a,
     historie: [
-      ...stand.historie,
-      { monat: t, einnahmenCent, ausgabenCent, saldoCent, kontostandCent: nachKosten },
+      ...a.historie,
+      {
+        monat: t,
+        einnahmenCent,
+        ausgabenCent,
+        saldoCent: einnahmenCent - ausgabenCent,
+        kontostandCent: a.konten.giroCent,
+      },
     ],
   };
-}
-
-/** Teil B: Übergang in den Monat t+1. */
-function teilB(stand: Spielstand): Spielstand {
   // B01 Uhr
-  const neu = plusMonate(stand.uhr.monat, 1);
-  const posteingang: Record<string, Nachricht> = { ...stand.posteingang };
-
-  // B05 Jahreseröffnung
-  if (monatVon(neu) === 1) {
-    const id = nachrichtenId('NEUES_JAHR', neu);
-    posteingang[id] = {
-      id,
-      code: 'NEUES_JAHR',
-      monat: neu,
-      params: { jahr: jahrVon(neu) },
-      gelesen: false,
-      stoppt: false,
-      status: 'INFO',
-    };
-  }
-
-  // B08 Fristen: offene Entscheidungen mit Frist ≤ neuer Monat verfallen
-  for (const id of Object.keys(posteingang)) {
-    const n = posteingang[id] as Nachricht;
-    if (n.status === 'OFFEN' && n.frist !== undefined && n.frist <= neu) {
-      posteingang[id] = { ...n, status: 'VERFALLEN', stoppt: false };
-    }
-  }
-
-  return { ...stand, uhr: { ...stand.uhr, monat: neu }, posteingang };
-}
-
-/** Ein vollständiger Monatsschritt ohne Stoppprüfung. */
-export function monatsSchritt(stand: Spielstand): Spielstand {
-  return teilB(teilA(stand));
+  const neu = plusMonate(t, 1);
+  return fuehreSchritte({ ...abgeschlossen, uhr: { ...abgeschlossen.uhr, monat: neu } }, 'B', neu);
 }
 
 /**

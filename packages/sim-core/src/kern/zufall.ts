@@ -54,6 +54,11 @@ export function rand(
   h = mische(h, monat);
   h = mische(h, ent);
   h = mische(h, k);
+  return zahl53(h);
+}
+
+/** Wandelt einen 32-Bit-Hash in eine Zahl in [0, 1) mit 53 Bit Auflösung. */
+function zahl53(h: number): number {
   const hoch = h >>> 11; // 21 Bit
   const tief = mische(h, 0x5bd1e995); // 32 Bit
   return (hoch * ZWEI_HOCH_32 + tief) / (2097152 * ZWEI_HOCH_32);
@@ -70,4 +75,26 @@ export function randInt(
   k = 0,
 ): number {
   return min + Math.floor(rand(seed, domain, monat, entitaet, k) * (max - min + 1));
+}
+
+/**
+ * Benannte Zufallsströme (02 §1.6). Jede Engine zieht aus ihrem eigenen Strom; ein neuer Strom oder neue
+ * Ziehungen in einem Strom verschieben keinen anderen. Neue Engines nutzen nur `strom()`, die älteren
+ * `rand`/`randInt`-Aufrufe behalten ihren Ablauf (Golden-Hash).
+ */
+export type StromName = 'SPIELER' | 'MACRO' | 'REGION' | 'OFFERS' | 'OFFER_TRUTH' | 'EXPOSE' | 'COMPETITION';
+
+/** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
+export interface Zufall {
+  /** Gleichverteilt in [0, 1) mit 53 Bit. */
+  zahl: (k?: number) => number;
+  /** Ganze Zahl in [min, max] (beide inklusive). */
+  ganz: (min: number, max: number, k?: number) => number;
+}
+
+/** Strom aus `hashString(seed|name|schluessel…)`. Der Schlüssel enthält üblicherweise Monat und Entität. */
+export function strom(seed: string, name: StromName, ...schluessel: (string | number)[]): Zufall {
+  const basis = fmix32(hashString([seed, name, ...schluessel].join('|')));
+  const zahl = (k = 0) => zahl53(mische(basis, k));
+  return { zahl, ganz: (min, max, k = 0) => min + Math.floor(zahl(k) * (max - min + 1)) };
 }
