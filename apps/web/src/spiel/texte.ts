@@ -355,6 +355,14 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ENTWURF_FEHLT: 'Der Notar hat den Vertragsentwurf noch nicht fertig.',
   BEREITS_BEURKUNDET: 'Der Kaufvertrag ist schon beurkundet. Jetzt gibt es keinen Rückzieher mehr.',
   WELT_FEHLT: 'Die Regionaldaten sind noch nicht geladen. Versuch es gleich noch einmal.',
+  ANTRAG_UNBEKANNT: 'Diesen Kreditantrag gibt es in deinem Spiel nicht.',
+  ANTRAG_EXISTIERT: 'Bei dieser Bank läuft für diesen Kauf schon ein Antrag.',
+  BANK_UNBEKANNT: 'Wähle mindestens eine Bank aus, jede nur einmal.',
+  WUNSCH_UNGUELTIG: 'Prüfe Darlehensbetrag, Zinsbindung und Tilgung. Alle Angaben müssen größer als 0 sein.',
+  UNTERLAGEN_UNBEKANNT: 'Diese Unterlage kennt das Spiel nicht.',
+  KEINE_RUECKFRAGE: 'Die Bank hat bei diesem Antrag nichts nachgefragt.',
+  KEIN_ANGEBOT: 'Zu diesem Antrag liegt kein Angebot der Bank vor.',
+  ZUSAGE_VORHANDEN: 'Für diesen Kauf hast du schon ein Kreditangebot angenommen.',
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

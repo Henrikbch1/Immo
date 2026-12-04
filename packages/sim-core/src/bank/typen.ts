@@ -12,6 +12,13 @@ export type { AntragEingabe, UnterlagenId };
 
 export type BankProfilId = 'A' | 'B';
 
+/** Was du bei der Bank beantragst (S-17 Schritt 1 und 2); Kaufpreis und Eigenkapital ergeben sich aus dem Kauf. */
+export interface Wunsch {
+  darlehenCent: Cents;
+  zinsbindungJahre: 5 | 10 | 15 | 20;
+  anfTilgungBp: Bp;
+}
+
 export interface BankWerte {
   bwFaktorBp: Bp;
   mietBasis: 'JBKM' | 'JNKM';

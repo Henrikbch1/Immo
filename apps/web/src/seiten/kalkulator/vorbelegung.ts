@@ -32,6 +32,7 @@ const QUELLE_TEXT = {
   UNTERLAGE: 'Unterlagen',
   GUTACHTEN: 'Gutachten',
   BESICHTIGUNG: 'Besichtigung',
+  BANK: 'Bank',
 } as const;
 const BASIS_TEXT = { REGION: 'Region', TYP: 'Objekttyp', BESICHTIGUNG: 'Besichtigung' } as const;
 const ANGABE_TEXT = {

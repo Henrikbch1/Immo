@@ -7,7 +7,6 @@ import {
   AUFDECKUNGSMATRIX,
   type Hilfestufe,
   type MangelCode,
-  MERKMALE,
   type Merkmal,
   type MonthIndex,
   type PruefArt,
@@ -25,6 +24,7 @@ export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
   FEUCHTE: 'Feuchte',
   WEG: 'Sonderumlage der Eigentümergemeinschaft',
   GRUNDBUCH: 'Baulast im Grundbuch und Baulastenverzeichnis',
+  BELEIHUNGSWERT: 'Beleihungswert deiner Bank',
 };
 
 /** Reihenfolge der Zeilen: erst das, was das Exposé nennt. */
@@ -62,6 +62,7 @@ const QUELLE_NAME = {
   GRUNDBUCH: 'Grundbuch',
   BEHOERDE: 'Behörde',
   NOTAR: 'Notar',
+  BANK: 'Bank',
 } as const;
 
 /** Wert eines Merkmals in seiner Einheit (Kerntypen: Fläche m² × 100, Miete Cent, Lage Basispunkte, Rest Kosten). */
@@ -123,7 +124,8 @@ function ohneVerdacht(m: Merkmal, erledigt: ErledigtePruefungen): ErledigtePruef
 }
 
 /** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
-function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG'): string {
+function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG' | 'BANK'): string {
+  if (quelle === 'BANK') return 'laut Bank';
   if (quelle === 'GUTACHTEN') return 'laut Gutachten';
   if (quelle === 'BESICHTIGUNG') return 'bei der Besichtigung';
   switch (m) {
@@ -247,11 +249,12 @@ export function wissensZeilen(
 
 /** Geprüft: so viele Merkmale haben mindestens eine Prüfstufe erreicht (Zähler „2 von 7 geprüft“). */
 export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'>): { geprueft: number; gesamt: number } {
-  const geprueft = MERKMALE.filter((m) => {
+  // Der Beleihungswert gehört der Bank und steht nicht in der Merkmalstabelle des Exposés.
+  const geprueft = MERKMAL_REIHENFOLGE.filter((m) => {
     const s = sicht.wissen[m].stufe;
     return s === 'GEPRUEFT' || s === 'AMTLICH';
   }).length;
-  return { geprueft, gesamt: MERKMALE.length };
+  return { geprueft, gesamt: MERKMAL_REIHENFOLGE.length };
 }
 
 /** Dauer als Text: „ca. 1 Monat“ oder „1 bis 2 Monate“. */

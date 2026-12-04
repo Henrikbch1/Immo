@@ -1,10 +1,11 @@
 /**
  * Registrierte Engines der Monats-Pipeline (02 §0.3, §1.5). Eine neue Engine = eine Zeile in `ENGINES`;
  * ihre Schritte laufen nach `SchrittId` sortiert (Teil A vor B, dann numerisch), bei gleicher Id in Listenreihenfolge.
- * Die Reihenfolge ist Teil der rulesVersion. Z6: makro (B02), region (B03), angebote (B07), akquise (B08 nach spieler).
+ * Die Reihenfolge ist Teil der rulesVersion. Z6: makro (B02), region (B03), angebote (B07), akquise (B08 nach spieler). Z7: bank (A05, A07) vor akquise (A07, B06), damit die Auszahlung vor dem Kaufpreis bucht.
  */
 import { akquiseEngine } from '../akquise/engine.ts';
 import { angebotEngine } from '../angebote/engine.ts';
+import { bankEngine } from '../bank/engine.ts';
 import { makroEngine } from '../makro/engine.ts';
 import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
@@ -16,6 +17,7 @@ export const ENGINES: readonly Engine[] = [
   makroEngine,
   regionEngine,
   angebotEngine,
+  bankEngine,
   akquiseEngine,
 ];
 

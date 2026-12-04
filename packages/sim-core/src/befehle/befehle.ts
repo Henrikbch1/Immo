@@ -6,6 +6,8 @@ import { beauftrage, pruefFehler } from '../akquise/aufdeckung.ts';
 import { dealFehler, wendeDealBefehlAn } from '../akquise/kaufprozess.ts';
 import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
+import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
+import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -40,7 +42,21 @@ export type Befehl =
   | (BefehlBasis & { typ: 'kaufangebot'; dealId: string; preisCent: number })
   | (BefehlBasis & { typ: 'gegenangebotAnnehmen'; dealId: string })
   | (BefehlBasis & { typ: 'beurkunden'; dealId: string; erwartungText?: string })
-  | (BefehlBasis & { typ: 'dealAbbrechen'; dealId: string });
+  | (BefehlBasis & { typ: 'dealAbbrechen'; dealId: string })
+  /**
+   * Bank (02 §2.6, Z7): Kreditanfrage an eine oder mehrere Banken (der Antrag friert deine Zahlen und den Basiszins ein),
+   * fehlende Unterlagen nachreichen, Angebot annehmen oder ablehnen. Die Antwort kommt nach der Bearbeitungsdauer.
+   */
+  | (BefehlBasis & {
+      typ: 'kreditanfrage';
+      dealId: string;
+      bankIds: string[];
+      wunsch: Wunsch;
+      unterlagen: UnterlagenId[];
+    })
+  | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
+  | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
+  | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -78,7 +94,15 @@ export type FehlerCode =
   | 'FRIST_ABGELAUFEN'
   | 'ENTWURF_FEHLT'
   | 'BEREITS_BEURKUNDET'
-  | 'WELT_FEHLT';
+  | 'WELT_FEHLT'
+  | 'ANTRAG_UNBEKANNT'
+  | 'ANTRAG_EXISTIERT'
+  | 'BANK_UNBEKANNT'
+  | 'WUNSCH_UNGUELTIG'
+  | 'UNTERLAGEN_UNBEKANNT'
+  | 'KEINE_RUECKFRAGE'
+  | 'KEIN_ANGEBOT'
+  | 'ZUSAGE_VORHANDEN';
 
 export interface Fehler {
   code: FehlerCode;
@@ -110,11 +134,18 @@ export function lebenshaltungObergrenzeCent(stand: Spielstand): number {
   return lebenshaltungObergrenzeFuerNetto(stand.spieler.nettoMonatCent);
 }
 
-/** Annehmen eines Gegenangebots im Entscheidungsdialog: Id des Kaufs, sonst null. */
-function gegenangebotDealId(n: Nachricht, optionId: string): string | null {
-  return n.code === 'VERKAEUFER_ANTWORT' && optionId === 'annehmen' && typeof n.params.dealId === 'string'
-    ? n.params.dealId
-    : null;
+/**
+ * Entscheidungsdialog: Annehmen eines Gegenangebots des Verkäufers sowie Annehmen oder Ablehnen eines Kreditangebots
+ * sind dieselben Schritte wie die Befehle (die markieren die Nachricht selbst). Sonst null (nur Nachricht entscheiden).
+ */
+function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Befehl | null {
+  if (n.code === 'VERKAEUFER_ANTWORT' && optionId === 'annehmen' && typeof n.params.dealId === 'string')
+    return { ...b, typ: 'gegenangebotAnnehmen', dealId: n.params.dealId };
+  if (n.code === 'BANK_ANTWORT' && typeof n.params.antragId === 'string') {
+    if (optionId === 'annehmen') return { ...b, typ: 'kreditangebotAnnehmen', antragId: n.params.antragId };
+    if (optionId === 'ablehnen') return { ...b, typ: 'kreditangebotAblehnen', antragId: n.params.antragId };
+  }
+  return null;
 }
 
 function nachricht(stand: Spielstand, id: string): Nachricht | undefined {
@@ -143,8 +174,8 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       if (!(n.optionen ?? []).includes(b.optionId)) {
         return { code: 'OPTION_UNBEKANNT', params: { nachrichtId: n.id, optionId: b.optionId } };
       }
-      const dealId = gegenangebotDealId(n, b.optionId);
-      return dealId === null ? null : dealFehler(stand, { ...b, typ: 'gegenangebotAnnehmen', dealId }, welt);
+      const folge = folgebefehl(n, b.optionId, b);
+      return folge === null ? null : validieren(stand, folge, welt);
     }
     case 'lebenshaltungAnpassen': {
       if (!Number.isSafeInteger(b.neuCent) || b.neuCent <= 0) {
@@ -166,6 +197,11 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'beurkunden':
     case 'dealAbbrechen':
       return dealFehler(stand, b, welt);
+    case 'kreditanfrage':
+    case 'unterlagenNachreichen':
+    case 'kreditangebotAnnehmen':
+    case 'kreditangebotAblehnen':
+      return bankFehler(stand, b, welt);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -194,6 +230,16 @@ function mitNachricht(stand: Spielstand, n: Nachricht): Spielstand {
 export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null): Spielstand {
   const fehler = validieren(stand, b, welt);
   if (fehler) throw new BefehlFehler(fehler);
+  const neu = wende(stand, b, welt);
+  return {
+    ...neu,
+    uhr: { ...neu.uhr, befehlNr: neu.uhr.befehlNr + 1 },
+    befehlslog: [...neu.befehlslog, b],
+  };
+}
+
+/** Wirkung eines (validierten) Befehls ohne Befehlsnummer und Log. */
+function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
   let neu: Spielstand;
   switch (b.typ) {
     case 'nachrichtLesen': {
@@ -203,10 +249,9 @@ export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null)
     }
     case 'ereignisEntscheiden': {
       const n = stand.posteingang[b.nachrichtId] as Nachricht;
-      const dealId = gegenangebotDealId(n, b.optionId);
-      // Annehmen im Entscheidungsdialog ist derselbe Schritt wie der Befehl `gegenangebotAnnehmen` (der markiert die Nachricht selbst).
+      const folge = folgebefehl(n, b.optionId, b);
       neu =
-        dealId === null
+        folge === null
           ? mitNachricht(stand, {
               ...n,
               gelesen: true,
@@ -214,7 +259,7 @@ export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null)
               status: 'ENTSCHIEDEN',
               stoppt: false,
             })
-          : wendeDealBefehlAn(stand, { ...b, typ: 'gegenangebotAnnehmen', dealId }, welt);
+          : wende(stand, folge, welt);
       break;
     }
     case 'lebenshaltungAnpassen': {
@@ -248,15 +293,18 @@ export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null)
       neu = wendeDealBefehlAn(stand, b, welt);
       break;
     }
+    case 'kreditanfrage':
+    case 'unterlagenNachreichen':
+    case 'kreditangebotAnnehmen':
+    case 'kreditangebotAblehnen': {
+      neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern': {
       neu = beauftrage(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
       break;
     }
   }
-  return {
-    ...neu,
-    uhr: { ...neu.uhr, befehlNr: neu.uhr.befehlNr + 1 },
-    befehlslog: [...neu.befehlslog, b],
-  };
+  return neu;
 }

@@ -510,6 +510,10 @@ export function dealsB06(ctx: SchrittKontext): void {
       };
       ctx.aendere((e) => {
         e.objekte[objektId] = objekt as Draft<typeof objekt>;
+        for (const lid of objekt.darlehenIds) {
+          const l = e.darlehen[lid];
+          if (l) l.objektId = objektId;
+        }
       });
       d = dealSchritt(d, 'NLW');
       ctx.melde(info('UEBERGABE', monat, d.id, { dealId: d.id, objektId, angebotId: d.angebotId }));

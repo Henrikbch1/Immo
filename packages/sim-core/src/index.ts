@@ -5,16 +5,24 @@
 export const SIM_CORE_VERSION = '0.3.0';
 
 export * from './akquise/aufdeckung.ts';
+export * from './akquise/deal.ts';
 export * from './akquise/engine.ts';
+export * from './akquise/kaufprozess.ts';
 export * from './akquise/merkliste.ts';
 export * from './akquise/parameter.ts';
 export * from './akquise/select.ts';
 export * from './akquise/typen.ts';
+export * from './akquise/verkaeufer.ts';
 export * from './angebote/engine.ts';
 export * from './angebote/logik.ts';
 export * from './angebote/parameter.ts';
 export * from './angebote/select.ts';
 export * from './angebote/typen.ts';
+export * from './bank/antrag.ts';
+export * from './bank/hebel.ts';
+export * from './bank/konditionen.ts';
+export * from './bank/profile.ts';
+export * from './bank/pruefe.ts';
 export * from './bank/typen.ts';
 export * from './befehle/befehle.ts';
 export * from './befehle/neuesSpiel.ts';

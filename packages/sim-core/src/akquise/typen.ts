@@ -7,6 +7,7 @@
  * - MIKROLAGE: Basispunkte relativ zur Region (10 000 = Regionsschnitt).
  * - IST_MIETE: Cent je Monat (netto kalt).
  * - WOHNFLAECHE: m² × 100.
+ * - BELEIHUNGSWERT: Cent (Marktwert × Beleihungswertfaktor der Bank).
  * - GEWERKE, FEUCHTE, WEG, GRUNDBUCH: Kosten des zugehörigen Mangels in Cent (0 = keiner), siehe `MANGEL_JE_MERKMAL`.
  */
 import type { MangelCode } from '../angebote/typen.ts';
@@ -21,6 +22,8 @@ export const MERKMALE = [
   'FEUCHTE',
   'WEG',
   'GRUNDBUCH',
+  /** Beleihungswert der Bank (Z7): nur Banken decken ihn auf (Quelle `BANK`). */
+  'BELEIHUNGSWERT',
 ] as const;
 export type Merkmal = (typeof MERKMALE)[number];
 
@@ -45,7 +48,7 @@ export type Wissensstand =
       stufe: 'GEPRUEFT';
       wert: number;
       genauigkeitBp: Bp;
-      quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG';
+      quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG' | 'BANK';
       monat: MonthIndex;
     }
   | { stufe: 'AMTLICH'; wert: number; quelle: 'GRUNDBUCH' | 'BEHOERDE' | 'NOTAR'; monat: MonthIndex };
