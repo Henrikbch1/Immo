@@ -849,7 +849,7 @@ interface Deal { id: DealId; angebotId: AngebotId; rt: RtId; status: DealStatus;
 Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VERLOREN` = Konkurrent/Verkäufer zieht zurück [DES].
 
 **Ablauf.** Befehle (1.4) schieben `Deal` voran; A07 (`NEGOTIATION`, `COMPETITION`) wertet Verkäuferreaktionen, Wegkauf, Fristen aus; Gebote laufen in
-**Runden** (Monatstakt; Gegenangebot = nächste Runde). Beurkundung → Termin: KNK fällig (A07), Kaufpreisfälligkeit nach `kaufpreisFristMonate`, **Nutzen-Lasten-Wechsel
+**Runden** (Monatstakt; Gegenangebot = nächste Runde). Beurkundung → Termin: KNK (Notarrechnung, GrESt-Bescheid) fällig `acq.dauer.knkNachBeurkundung` = 1 Monat nach Beurkundung (A07), Kaufpreisfälligkeit danach nach `kaufpreisFristMonate` (1 bis 2 Monate nach Beurkundung, also nie vor den KNK), **Nutzen-Lasten-Wechsel
 (NLW) immer am Monatsersten** (B06); ab NLW starten Miete, BK, AfA, 15-%-Fenster (2.13).
 
 **Kernlogik.**

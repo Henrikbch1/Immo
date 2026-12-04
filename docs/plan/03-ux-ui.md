@@ -830,8 +830,8 @@ Mobil: Ergebnis-Karten untereinander, Begründung jeweils offen; Vergleich als 2
 | 3 | Beurkundung | „Termin Jan. 2027“ | **Prüfschritt O-05:** „Kaufvertrag über 189.000 € beurkunden“ |
 | 4 | Vorkaufsrecht / Negativattest | „Gemeinde prüft · ca. 1–2 Monate“ | – (Risiko „Vorkaufsrecht ausgeübt“ angezeigt) |
 | 5 | Auflassungsvormerkung | „eingetragen“ | – |
-| 6 | Kaufpreisfälligkeit | „189.000 € fällig Mär. 2027 · Auszahlung Darlehen“ | Zahlung bestätigt sich automatisch; Liquiditätsprüfung |
-| 7 | Grunderwerbsteuer-Bescheid & Nebenkosten | „GrESt 10.395 € fällig · Notar 3.780 €“ | – |
+| 6 | Grunderwerbsteuer-Bescheid & Nebenkosten | „GrESt 10.395 € fällig Feb. 2027 · Notar 3.780 €“ (etwa 1 Monat nach Beurkundung, Parameter `acq.dauer.knkNachBeurkundung`) | – |
+| 7 | Kaufpreisfälligkeit | „189.000 € fällig Mär. 2027 · Auszahlung Darlehen“ (1 bis 2 Monate nach Beurkundung) | Zahlung bestätigt sich automatisch; Liquiditätsprüfung |
 | 8 | **Nutzen-Lasten-Wechsel / Übergabe** | „Ab Apr. 2027 gehören dir Miete und Kosten“ · Kaution, Zählerstände | „Übergabe durchführen“ (Checkliste) |
 | 9 | Grundbucheintrag (Eigentum) | „erwartet Jun.–Aug. 2027“ | – |
 

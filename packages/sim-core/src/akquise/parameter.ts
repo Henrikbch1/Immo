@@ -105,14 +105,14 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
     p(
       'acq.dauer.knkNachBeurkundung',
       'Monate von der Beurkundung bis zur Fälligkeit der Kaufnebenkosten',
-      0,
+      1,
       'monate',
       'GESCHÄTZT',
       {
         ...k,
         luecke: 'LR-13',
         hinweis:
-          '02 Zeile 852 „Beurkundung → KNK fällig“; 03 Zeile 834 zeigt die Nebenkosten nach dem Kaufpreis. Rückfrage an Henrik.',
+          'Aufgelöst (Q18): Notarrechnung und GrESt-Bescheid kommen etwa einen Monat nach der Beurkundung, also vor oder mit der Kaufpreisfälligkeit (1 bis 2 Monate nach Beurkundung). 02 und 03 sind darauf angeglichen.',
       },
     ),
     p(
