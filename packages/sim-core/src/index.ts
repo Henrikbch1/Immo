@@ -4,6 +4,8 @@
  */
 export const SIM_CORE_VERSION = '0.3.0';
 
+export * from './akquise/typen.ts';
+export * from './angebote/typen.ts';
 export * from './befehle/befehle.ts';
 export * from './befehle/neuesSpiel.ts';
 export * from './buch/konto.ts';
@@ -15,10 +17,14 @@ export * from './kern/geld.ts';
 export * from './kern/kalender.ts';
 export * from './kern/pruefsumme.ts';
 export * from './kern/zufall.ts';
+export * from './makro/typen.ts';
 export * from './parameter/parameter.ts';
+export * from './region/typen.ts';
+export * from './speichern/migration.ts';
 export * from './speichern/referenz.ts';
 export * from './speichern/spielstand.ts';
 export * from './spieler/startprofile.ts';
+export * from './welt/typen.ts';
 export * from './zeit/engine.ts';
 export * from './zeit/monat.ts';
 export * from './zeit/pipeline.ts';

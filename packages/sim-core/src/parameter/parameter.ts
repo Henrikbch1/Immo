@@ -14,6 +14,8 @@ export interface Parameter<T = number> {
   gueltigAb?: string;
   gueltigBis?: string;
   hinweis?: string;
+  /** Eintrag im Lücken-Register (02 §5, 09 §10), solange der Wert nicht belegt ist, z. B. „LR-74“. */
+  luecke?: string;
 }
 
 /** Regelstand der Spieldaten (rulesVersion). */
@@ -383,18 +385,105 @@ export const SPIELER_PARAMETER = {
   },
 } satisfies Record<string, Parameter>;
 
+const WELT_QUELLE = 'Annahme Z6 (keine Quelle im IC-Vault, Plan 09 §4 nennt keinen Bundeswert)';
+const WELT_STAND = '2026-12-04';
+const WELT_LUECKE = 'LR-74';
+
+/** Schätzwert der untersten Kaskadenstufe (02 §2.2, 05 §3): Bund oder Faktor je Lageklasse, GESCHÄTZT bis LR-74. */
+function weltSchaetzung(id: string, titel: string, wert: number, einheit: 'cent' | 'bp'): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit,
+    status: 'GESCHÄTZT',
+    quelle: WELT_QUELLE,
+    stand: WELT_STAND,
+    luecke: WELT_LUECKE,
+  };
+}
+
+/**
+ * Schätzkaskade der Welt (Z6): Bundeswerte und Faktoren je Lageklasse für Regionen ohne eigenen Marktwert.
+ * Die Faktoren sind so gewählt, dass der Kaufpreisfaktor (Preis / Jahresmiete) im Band je Lageklasse aus 02 §2.2 liegt.
+ */
+export const WELT_PARAMETER = {
+  'welt.bund.etwPreisJeM2': weltSchaetzung(
+    'welt.bund.etwPreisJeM2',
+    'ETW-Kaufpreis Bestand je m², Bund',
+    300_000,
+    'cent',
+  ),
+  'welt.bund.mieteJeM2': weltSchaetzung(
+    'welt.bund.mieteJeM2',
+    'Angebotsmiete netto kalt je m², Bund',
+    1_050,
+    'cent',
+  ),
+  'welt.lagefaktor.preis.A': weltSchaetzung(
+    'welt.lagefaktor.preis.A',
+    'Preisfaktor Lageklasse A',
+    13_000,
+    'bp',
+  ),
+  'welt.lagefaktor.preis.B': weltSchaetzung(
+    'welt.lagefaktor.preis.B',
+    'Preisfaktor Lageklasse B',
+    10_000,
+    'bp',
+  ),
+  'welt.lagefaktor.preis.C': weltSchaetzung(
+    'welt.lagefaktor.preis.C',
+    'Preisfaktor Lageklasse C',
+    7_500,
+    'bp',
+  ),
+  'welt.lagefaktor.preis.D': weltSchaetzung(
+    'welt.lagefaktor.preis.D',
+    'Preisfaktor Lageklasse D',
+    5_500,
+    'bp',
+  ),
+  'welt.lagefaktor.miete.A': weltSchaetzung(
+    'welt.lagefaktor.miete.A',
+    'Mietfaktor Lageklasse A',
+    12_000,
+    'bp',
+  ),
+  'welt.lagefaktor.miete.B': weltSchaetzung(
+    'welt.lagefaktor.miete.B',
+    'Mietfaktor Lageklasse B',
+    10_000,
+    'bp',
+  ),
+  'welt.lagefaktor.miete.C': weltSchaetzung(
+    'welt.lagefaktor.miete.C',
+    'Mietfaktor Lageklasse C',
+    8_500,
+    'bp',
+  ),
+  'welt.lagefaktor.miete.D': weltSchaetzung(
+    'welt.lagefaktor.miete.D',
+    'Mietfaktor Lageklasse D',
+    7_500,
+    'bp',
+  ),
+} satisfies Record<string, Parameter>;
+
 export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...PARAMETER,
   ...GREST_PARAMETER,
   ...KALKULATION_PARAMETER,
   ...SPIELER_PARAMETER,
+  ...WELT_PARAMETER,
 };
 
 export type ParameterId =
   | keyof typeof PARAMETER
   | keyof typeof GREST_PARAMETER
   | keyof typeof KALKULATION_PARAMETER
-  | keyof typeof SPIELER_PARAMETER;
+  | keyof typeof SPIELER_PARAMETER
+  | keyof typeof WELT_PARAMETER;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

@@ -21,6 +21,7 @@ import {
   weiter as weiterImKern,
 } from '@immo/sim-core';
 import type { LadeErgebnis, LadeGrund } from '@immo/storage';
+import { weltDerApp } from './welt.ts';
 
 export type Ladezustand = 'laedt' | 'bereit' | 'fehler';
 export type Speicherstatus = 'ruhe' | 'speichert' | 'gespeichert' | 'fehler';
@@ -166,6 +167,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const stand = neuesSpiel({
         profilId,
         seed: seed(),
+        welt: weltDerApp(),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });
       neuerStand(stand, { meldung: null });

@@ -6,7 +6,14 @@
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
-import { type Nachricht, SCHEMA_VERSION, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
+import {
+  HILFESTUFE_VORGABE,
+  type Hilfestufe,
+  type Nachricht,
+  SCHEMA_VERSION,
+  type Spielstand,
+  seedZahl,
+} from '../speichern/spielstand.ts';
 import {
   erwachseneVon,
   type Haushalt,
@@ -14,6 +21,7 @@ import {
   type StartprofilId,
   startwerte,
 } from '../spieler/startprofile.ts';
+import type { Welt } from '../welt/typen.ts';
 import { nachrichtenId } from '../zeit/monat.ts';
 import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
 
@@ -35,6 +43,9 @@ export interface NeuesSpielEingabe {
   seed: string;
   /** Nur für S6 („Mein echtes Profil“). */
   eigeneAngaben?: EigeneAngaben;
+  /** Statische Regionaldaten; gespeichert wird nur ihr Hash (`meta.weltHash`). */
+  welt?: Welt;
+  hilfestufe?: Hilfestufe;
 }
 
 function pruefeAngaben(a: EigeneAngaben): void {
@@ -102,6 +113,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
       profilId,
       modus: 'FREI',
       startMonat: monat,
+      weltHash: eingabe.welt?.hash ?? null,
     },
     uhr: { monat, befehlNr: 0 },
     spieler: {
@@ -123,5 +135,10 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     posteingang,
     historie: [],
     befehlslog: [],
+    makro: null,
+    regionen: {},
+    angebote: {},
+    wissen: {},
+    einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },
   };
 }

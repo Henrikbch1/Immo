@@ -1,14 +1,23 @@
 /**
- * Spielstand (Z5): bewusst kleine Teilmenge von GameState (02 §1.2). Nur Integer, Codes und Parameter;
+ * Spielstand: bewusst kleine Teilmenge von GameState (02 §1.2). Nur Integer, Codes und Parameter;
  * Texte formuliert die UI. Der Zustand wird nie verändert, jeder Schritt liefert ein neues Objekt.
+ * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen; ältere Stände über `migriere`.
  */
+import type { AngebotsWissen } from '../akquise/typen.ts';
+import type { Angebot } from '../angebote/typen.ts';
 import type { Befehl } from '../befehle/befehle.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
+import type { MakroZustand } from '../makro/typen.ts';
+import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+/** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
+export type Hilfestufe = 1 | 2 | 3;
+export const HILFESTUFE_VORGABE: Hilfestufe = 2;
 
 export type BuchungsArt = 'START' | 'GEHALT' | 'LEBENSHALTUNG' | 'KORREKTUR';
 
@@ -89,6 +98,11 @@ export interface Spielstand {
     profilId: StartprofilId;
     modus: 'FREI';
     startMonat: MonthIndex;
+    /**
+     * `Welt.hash` der statischen Regionaldaten, mit denen das Spiel läuft. `null`: noch an keine Welt gebunden
+     * (aus Schema 1 migriert oder ohne Welt gestartet); die erste Markt-Engine bindet es.
+     */
+    weltHash: string | null;
   };
   uhr: { monat: MonthIndex; befehlNr: number };
   spieler: Spieler;
@@ -97,6 +111,15 @@ export interface Spielstand {
   posteingang: Record<string, Nachricht>;
   historie: MonatsAbschluss[];
   befehlslog: Befehl[];
+  /** Makro-Zustand (02 §2.1). `null`: Markt noch nicht gestartet (Schema 1 oder vor der Makro-Engine, Z6 T2). */
+  makro: MakroZustand | null;
+  /** Dynamischer Zustand je Referenzregion (Schlüssel `RegionStatisch.id`); leer = Markt noch nicht gestartet. */
+  regionen: Record<string, RegionZustand>;
+  /** Angebote nach `Angebot.id`, inklusive verdeckter Wahrheit. */
+  angebote: Record<string, Angebot>;
+  /** Spielerwissen je Angebot (Schlüssel `Angebot.id`). */
+  wissen: Record<string, AngebotsWissen>;
+  einstellungen: { hilfestufe: Hilfestufe };
 }
 
 /** Gesamt-Hash des Spielstands (kanonische Serialisierung + SHA-256, 02 §1.10 `hash`). */

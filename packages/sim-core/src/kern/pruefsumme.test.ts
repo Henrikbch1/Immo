@@ -1,12 +1,15 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { kalkuliere } from '../kalkulation/kalkulation.ts';
+import V1_FIXTURE from '../speichern/fixtures/spielstand-v1.json' with { type: 'json' };
+import { migriere } from '../speichern/migration.ts';
 import {
   BEISPIELOBJEKT,
   REFERENZ_MONATE,
   referenzPruefsumme,
   referenzZustand,
 } from '../speichern/referenz.ts';
+import { spielstandHash } from '../speichern/spielstand.ts';
 import { kanonisch, pruefsumme, sha256 } from './pruefsumme.ts';
 
 describe('SHA-256 (ohne crypto)', () => {
@@ -46,6 +49,15 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     expect(z.monate).toHaveLength(REFERENZ_MONATE);
     // Nie einfach „aktualisieren“: Änderung nur mit benannter Ursache (CLAUDE.md, Tests).
     expect(referenzPruefsumme(42)).toBe('a04be39d2899dfced591131755c3918ec14f5ce9bdfc47d70fb0f67ee4282f17');
+  });
+
+  it('Spielstand je Schema-Version (Fixture aus Z5)', () => {
+    // Schema 1: der Z5-Stand selbst, bleibt fest.
+    expect(pruefsumme(V1_FIXTURE)).toBe('a66b0263636f78a04d7e831e2dcb3b17caf5415dde87c58fa7e734851d6ea545');
+    // Schema 2 (Z6): neu durch die Migration v1 → v2 (meta.weltHash, makro, regionen, angebote, wissen, einstellungen).
+    expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
+      '0fdf6ef4974fa12fd83f1ee639d00560331f0a8f1481be9282fca37a98d8f024',
+    );
   });
 
   it('gleiche Eingabe → gleiche Prüfsumme, anderer Seed → andere', () => {

@@ -1,0 +1,70 @@
+/**
+ * Welt (Z6): statische Regionaldaten, die von außen kommen (Web baut sie aus `@immo/data`). Der Kern speichert nur
+ * Ids und den Hash (`meta.weltHash`), nie die Welt selbst (02 §1.2, Z06 Architektur).
+ */
+import { pruefsumme } from '../kern/pruefsumme.ts';
+import type { ParameterStatus } from '../parameter/parameter.ts';
+
+export type Lageklasse = 'A' | 'B' | 'C' | 'D';
+export type WeltLand = 'NDS' | 'NRW' | 'HB';
+
+/** Stufe der Schätzkaskade (02 §2.2, 05 §3), auf der ein Wert gefunden wurde. */
+export type KaskadenStufe = 'GEMEINDE' | 'KREIS' | 'BUND';
+
+/** Wert mit Status und Herkunft. `quelle`: Quellen-Id des Marktwerts oder Parameter-Ids der Schätzung (mit „×“). */
+export interface WeltWert {
+  /** Integer, hier immer Cent je m². */
+  wert: number;
+  status: ParameterStatus;
+  stufe: KaskadenStufe;
+  quelle: string;
+}
+
+export interface RegionStatisch {
+  /** Referenzregion, z. B. 'R01'. */
+  id: string;
+  /** ARS des ersten Gebiets der Referenzregion (5 oder 12 Stellen, wie `Spieler.regionArs`). */
+  ars: string;
+  name: string;
+  land: WeltLand;
+  lageklasse: Lageklasse;
+  /** ETW-Kaufpreis je m² (Marktwert oder Schätzkaskade). */
+  etwPreisCentJeM2: WeltWert;
+  /** Angebotsmiete netto kalt je m² (Marktwert oder Schätzkaskade). */
+  mieteCentJeM2: WeltWert;
+}
+
+export interface Welt {
+  /** Nach `id` sortiert. */
+  regionen: readonly RegionStatisch[];
+  /** `pruefsumme(regionen)`; landet beim Spielstart in `meta.weltHash`. */
+  hash: string;
+}
+
+function pruefeWert(id: string, feld: string, w: WeltWert): void {
+  if (!Number.isSafeInteger(w.wert) || w.wert <= 0) {
+    throw new RangeError(`Welt ${id}: ${feld} muss eine positive ganze Zahl (Cent je m²) sein: ${w.wert}`);
+  }
+}
+
+/** Baut die Welt: prüft Ids und Werte, sortiert nach `id` und berechnet den Hash. Reihenfolge der Eingabe egal. */
+export function baueWelt(regionen: readonly RegionStatisch[]): Welt {
+  const sortiert = [...regionen].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const ids = new Set<string>();
+  for (const r of sortiert) {
+    if (!r.id) throw new RangeError('Welt: Region ohne Id');
+    if (ids.has(r.id)) throw new RangeError(`Welt: Region ${r.id} doppelt`);
+    ids.add(r.id);
+    if (!/^\d{5}(\d{7})?$/.test(r.ars)) throw new RangeError(`Welt ${r.id}: ARS ungültig: ${r.ars}`);
+    pruefeWert(r.id, 'etwPreisCentJeM2', r.etwPreisCentJeM2);
+    pruefeWert(r.id, 'mieteCentJeM2', r.mieteCentJeM2);
+  }
+  return { regionen: sortiert, hash: pruefsumme(sortiert) };
+}
+
+/** Statische Daten einer Region; wirft bei unbekannter Id (Kern und Welt passen dann nicht zusammen). */
+export function regionStatisch(welt: Welt, id: string): RegionStatisch {
+  const r = welt.regionen.find((x) => x.id === id);
+  if (!r) throw new RangeError(`Region ${id} ist nicht Teil der Welt`);
+  return r;
+}

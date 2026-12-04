@@ -2,7 +2,15 @@
  * Speicher für Spielstände (ADR 0005): IndexedDB über Dexie. Z5: ein Autosave-Slot mit vollständigem Snapshot
  * und Prüfsumme; Keyframes, weitere Slots und Export folgen ab Z8.
  */
-import { RULES_VERSION, SCHEMA_VERSION, type Spielstand, spielstandHash } from '@immo/sim-core';
+import {
+  istBekannteSchemaVersion,
+  migriere,
+  pruefsumme,
+  RULES_VERSION,
+  type Spielstand,
+  type SpielstandV1,
+  spielstandHash,
+} from '@immo/sim-core';
 import { Dexie, type Table } from 'dexie';
 
 export type Slot = 'auto';
@@ -16,12 +24,16 @@ export interface SpeicherEnvelope {
   gespeichertMonat: number;
   /** Echtzeit-Stempel (ISO 8601), nur zur Anzeige; nicht Teil der Prüfsumme. */
   gespeichertAm: string;
-  snapshot: Spielstand;
+  /** Stand in der Version `schemaVersion`; ältere Versionen hebt `migriere` beim Laden an. */
+  snapshot: Spielstand | SpielstandV1;
   /** `spielstandHash(snapshot)`. */
   pruefsumme: string;
 }
 
-/** REGELSTAND: gespeichert mit anderen Regeln (`RULES_VERSION`); Weiterrechnen würde Regeln mischen. */
+/**
+ * SCHEMA: unbekannte Schema-Version (ältere bekannte werden migriert).
+ * REGELSTAND: gespeichert mit anderen Regeln (`RULES_VERSION`); Weiterrechnen würde Regeln mischen.
+ */
 export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'KEIN_SPIEL';
 export type LadeErgebnis = { ok: true; stand: Spielstand } | { ok: false; grund: LadeGrund };
 
@@ -65,10 +77,13 @@ export async function speichereSpiel(
   await db.spielstaende.put(envelope(slot, stand, new Date().toISOString()));
 }
 
-/** Prüft Schema, Regelstand und Prüfsumme eines gelesenen Envelopes (ohne Datenbank, auch für Import nutzbar). */
+/**
+ * Prüft Schema, Regelstand und Prüfsumme eines gelesenen Envelopes (ohne Datenbank, auch für Import nutzbar).
+ * Die Prüfsumme gilt für den gespeicherten Stand; danach hebt `migriere` ihn auf die aktuelle Schema-Version.
+ */
 export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   if (!e) return { ok: false, grund: 'KEIN_SPIEL' };
-  if (e.schemaVersion !== SCHEMA_VERSION || e.snapshot?.meta?.schemaVersion !== SCHEMA_VERSION) {
+  if (!istBekannteSchemaVersion(e.schemaVersion) || e.snapshot?.meta?.schemaVersion !== e.schemaVersion) {
     return { ok: false, grund: 'SCHEMA' };
   }
   if (e.rulesVersion !== RULES_VERSION || e.snapshot.meta.rulesVersion !== RULES_VERSION) {
@@ -76,12 +91,17 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   }
   let hash: string;
   try {
-    hash = spielstandHash(e.snapshot);
+    // Gleiche Rechnung wie `spielstandHash`, aber für jede bekannte Schema-Version.
+    hash = pruefsumme(e.snapshot);
   } catch {
     return { ok: false, grund: 'PRUEFSUMME' };
   }
   if (hash !== e.pruefsumme) return { ok: false, grund: 'PRUEFSUMME' };
-  return { ok: true, stand: e.snapshot };
+  try {
+    return { ok: true, stand: migriere(e.snapshot) };
+  } catch {
+    return { ok: false, grund: 'SCHEMA' };
+  }
 }
 
 export async function ladeSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): Promise<LadeErgebnis> {

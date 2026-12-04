@@ -164,5 +164,6 @@ Priorität für Fokusländer (erster Batch ≤ 20 Notizen, Freigabe durch dich):
 | LR-71 | RLP: Landkreise Alzey-Worms und Rhein-Pfalz-Kreis als Kreis-ARS geführt, Gemeinden der Verordnung nicht einzeln belegt | P2 |
 | LR-72 | BW-Neufassung 2027 bis 2029: Fundstelle widersprüchlich (GBl. 2026 Nr. 95 / GBl. 2025 Nr. 96), Verkündung und vollständige Liste (130 plus Mannheim, Konstanz, Kehl) nicht belegt; Sperrfrist 2027 von 2026 übernommen | P2 |
 | LR-73 | Primärtexte (GVBl.) aller übrigen Länder nicht gelesen, alle Gemeindelisten und Daten aus Haufe (Sicherheit B); offen u. a. SH-Kappungsverordnung (Name, Fundstelle), MV-Küstenverordnung (Enddatum 31.12.2029 oder 18.03.2031), Zeiträume der Kappungsgrenze BB/SN/TH, Hessen-VO vom 17.11.2026 (Verkündung), Weingarten BW (Ravensburg oder Baden), § 250 BauGB und Zweckentfremdung außer NDS/HB/NRW/BE/HH | P2 |
+| LR-74 | Bundeswerte ETW-Kaufpreis und Angebotsmiete je m² sowie Faktoren je Lageklasse (unterste Stufe der Schätzkaskade, `welt.bund.*`, `welt.lagefaktor.*` in `parameter.ts`) ohne Quelle angenommen, GESCHÄTZT; Strukturfaktoren je Kreis fehlen ganz | P3 |
 
 **Pflege (G-09):** Jahreswechsel (Hebesätze, Verordnungs-Änderungen), 31.12.2026 (§ 201a NRW), 2029 (Auslauf Verordnungen), Mietrecht II (Beschluss), GModG-Stufen 01.01.2027.
