@@ -3,10 +3,11 @@ import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Briefcase, CalendarPlus, Clock, Globe, KeyRound, TrendingDown } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { alterText, bierdeckelHinweis, KANAL_TEXT, type MarktZeile } from './ansicht.ts';
+import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
 
 const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as const;
 
@@ -22,7 +23,13 @@ export function AngebotLink({
 }) {
   const params = { spielId: SPIEL_ID, angebotId } as { spielId: string };
   return (
-    <Link to="/spiel/$spielId/markt/$angebotId" params={params} {...(className ? { className } : {})}>
+    <Link
+      to="/spiel/$spielId/markt/$angebotId"
+      params={params}
+      data-angebot-id={angebotId}
+      onClick={() => merkeMarktPosition(angebotId)}
+      {...(className ? { className } : {})}
+    >
       {children}
     </Link>
   );
@@ -41,6 +48,24 @@ export function AngebotsListe({
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const rand = useSeitenversatz(ref);
+  // Rückkehr aus dem Exposé: Scrollposition wiederherstellen und die zuletzt geöffnete Karte fokussieren.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nur beim ersten Anzeigen der Liste
+  useEffect(() => {
+    const pos = holeMarktPosition();
+    if (!pos) return;
+    loescheMarktPosition();
+    window.scrollTo(0, pos.y);
+    let versuche = 0;
+    let frame = 0;
+    const fokussiere = () => {
+      const karte = document.querySelector<HTMLElement>(`a[data-angebot-id="${CSS.escape(pos.id)}"]`);
+      if (karte) karte.focus({ preventScroll: true });
+      else if (++versuche < 20) frame = requestAnimationFrame(fokussiere);
+    };
+    frame = requestAnimationFrame(fokussiere);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const v = useWindowVirtualizer({
     count: zeilen.length,
     estimateSize: () => 148,

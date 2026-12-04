@@ -11,10 +11,10 @@ import { Cockpit } from './seiten/Cockpit.tsx';
 import { Darlehensrechner } from './seiten/Darlehensrechner.tsx';
 import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
+import { Expose } from './seiten/expose/Expose.tsx';
 import { Finanzen } from './seiten/Finanzen.tsx';
 import { KalkulatorSeite, kalkulatorSucheAus } from './seiten/kalkulator/KalkulatorSeite.tsx';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
-import { ExposePlatzhalter } from './seiten/markt/ExposePlatzhalter.tsx';
 import { Markt } from './seiten/markt/Markt.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
@@ -128,7 +128,7 @@ const exposeRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/markt/$angebotId',
   beforeLoad: nurAktuellesSpiel,
-  component: ExposePlatzhalter,
+  component: Expose,
 });
 
 const routeTree = wurzel.addChildren([

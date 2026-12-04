@@ -5,6 +5,7 @@
 import {
   type Beschaeftigung,
   type BuchungsArt,
+  type ExposeBaustein,
   type FehlerCode,
   type Haushalt,
   jahrVon,
@@ -344,3 +345,29 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
 export function offenText(n: number): string {
   return n === 1 ? '1 Entscheidung offen' : `${n} Entscheidungen offen`;
 }
+
+/** Typische Maklerformulierungen zu den Exposé-Bausteinen des Kerns (geschönt, wie in echten Exposés). */
+export const EXPOSE_BAUSTEIN_TEXTE: Readonly<Record<ExposeBaustein, string>> = {
+  ZUSTAND_GEPFLEGT: 'Gepflegtes Haus, laufend instand gehalten und ohne Aufwand bezugsfertig.',
+  ZUSTAND_SOLIDE: 'Solide Bausubstanz in ordentlichem Zustand, sofort bezugsfertig.',
+  ZUSTAND_RENOVIERUNG: 'Mit etwas Fantasie ein Schmuckstück: Renovierungspotenzial für Macher.',
+  LAGE_BELIEBT: 'Beliebte Lage, ruhig und doch zentral, mit bester Anbindung.',
+  RUECKLAGE_SOLIDE: 'Solide Rücklage der Eigentümergemeinschaft, keine Sonderumlagen in Sicht.',
+  MIETE_STEIGERBAR: 'Mietsteigerungspotenzial: die aktuelle Miete liegt unter dem Marktniveau.',
+};
+
+/** Decoder für den Lernmodus: was die Formulierung verschweigt und womit du es prüfst. */
+export const EXPOSE_DECODER_TEXTE: Readonly<Record<ExposeBaustein, string>> = {
+  ZUSTAND_GEPFLEGT:
+    'Eine Meinung des Verkäufers, kein Nachweis. Ob Heizung, Fenster, Elektrik und Dach in Ordnung sind, zeigen Besichtigung und Unterlagen.',
+  ZUSTAND_SOLIDE:
+    '„Solide“ ist dehnbar. Sanierungsbedarf nennt das Exposé selten. Besichtigung und Unterlagen zeigen ihn.',
+  ZUSTAND_RENOVIERUNG:
+    'Übersetzt: Es gibt Arbeit und Kosten. Wie viel, schätzt du bei der Besichtigung und belegst es mit Unterlagen.',
+  LAGE_BELIEBT:
+    'Die Lage im Exposé ist Werbung. Die Mikrolage, also Straße und Umgebung, siehst du erst bei der Besichtigung.',
+  RUECKLAGE_SOLIDE:
+    'Eine Behauptung ohne Zahl. Protokolle, Wirtschaftsplan und Vermögensbericht der Eigentümergemeinschaft stehen in den Unterlagen.',
+  MIETE_STEIGERBAR:
+    'Steigern darfst du nur im Rahmen des Mietrechts. Ob die genannte Ist-Miete stimmt, belegen Mietverträge in den Unterlagen.',
+};

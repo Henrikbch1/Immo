@@ -22,3 +22,36 @@ test('Markt: Liste nach Monatswechsel, Filter in der URL, Link zum Exposé', asy
   await page.getByRole('list', { name: 'Angebote' }).getByRole('link').first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Exposé' })).toBeVisible();
 });
+
+test('Exposé: Prüfschritt mit Folgenvorschau, Escape gibt den Fokus zurück, Rückkehr zur Karte im Markt', async ({
+  page,
+}) => {
+  await neuesSpiel(page);
+  const weiter = page.getByRole('button', { name: /^Weiter zum nächsten Monat/ });
+  for (let i = 0; i < 2; i++) {
+    await weiter.click();
+    await expect(weiter).not.toHaveAttribute('aria-busy', 'true');
+  }
+  await page.goto('./#/spiel/aktuell/markt?sort=preis');
+  const karte = page.getByRole('list', { name: 'Angebote' }).getByRole('link').nth(1);
+  const id = await karte.getAttribute('data-angebot-id');
+  await karte.click();
+  await expect(page.getByRole('heading', { level: 1, name: /Exposé/ })).toBeVisible();
+
+  const knopf = page.getByRole('button', { name: /Besichtigung buchen/ });
+  await knopf.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Kontostand danach')).toBeVisible();
+  await expect(dialog.getByText('Fertig im Monat')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(knopf).toBeFocused();
+
+  await knopf.click();
+  await dialog.getByRole('button', { name: 'Besichtigung buchen' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Besichtigung gebucht' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Zurück zum Markt' }).click();
+  await expect(page).toHaveURL(/sort=preis/);
+  await expect(page.locator(`a[data-angebot-id="${id}"]`)).toBeFocused();
+});

@@ -1,0 +1,230 @@
+/**
+ * Reine Ansichtslogik des Exposés (S-13, Z6 T7): je Merkmal die Anzeige nach Wissensstand, Prüfschritte mit Text.
+ * Gelesen wird nur die Spielersicht (`AngebotSicht`), nie `wahr` (INV-09).
+ */
+import {
+  type AngebotSicht,
+  AUFDECKUNGSMATRIX,
+  type Hilfestufe,
+  type MangelCode,
+  MERKMALE,
+  type Merkmal,
+  type MonthIndex,
+  type PruefArt,
+  plusMonate,
+  type Wissensstand,
+} from '@immo/sim-core';
+import { formatProzentAusBp } from '@immo/ui';
+import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+
+export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
+  WOHNFLAECHE: 'Wohnfläche',
+  IST_MIETE: 'Ist-Miete im Monat',
+  MIKROLAGE: 'Mikrolage',
+  GEWERKE: 'Sanierungsbedarf an Heizung, Fenstern, Elektrik und Dach',
+  FEUCHTE: 'Feuchte',
+  WEG: 'Sonderumlage der Eigentümergemeinschaft',
+  GRUNDBUCH: 'Baulast im Grundbuch und Baulastenverzeichnis',
+};
+
+/** Reihenfolge der Zeilen: erst das, was das Exposé nennt. */
+export const MERKMAL_REIHENFOLGE: readonly Merkmal[] = [
+  'WOHNFLAECHE',
+  'IST_MIETE',
+  'GEWERKE',
+  'WEG',
+  'MIKROLAGE',
+  'FEUCHTE',
+  'GRUNDBUCH',
+];
+
+export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string; erledigt: string }>> = {
+  BESICHTIGUNG: { name: 'Besichtigung', knopf: 'Besichtigung buchen', erledigt: 'Besichtigt' },
+  UNTERLAGEN: { name: 'Unterlagen', knopf: 'Unterlagen anfordern', erledigt: 'Unterlagen erhalten' },
+};
+
+export const MANGEL_NAME: Readonly<Record<MangelCode, string>> = {
+  GEWERK: 'Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach',
+  FEUCHTE: 'Feuchte',
+  SONDERUMLAGE: 'Sonderumlage der Eigentümergemeinschaft',
+  BAULAST: 'Baulast, sie mindert den Wert',
+  MIETRUECKSTAND: 'Mietrückstand des Mieters',
+};
+
+const QUELLE_NAME = {
+  EXPOSE: 'Exposé',
+  VERKAEUFER: 'Verkäufer',
+  MAKLER: 'Makler',
+  MIETER: 'Mieter',
+  BESICHTIGUNG: 'Besichtigung',
+  UNTERLAGE: 'Unterlagen',
+  GUTACHTEN: 'Gutachten',
+  GRUNDBUCH: 'Grundbuch',
+  BEHOERDE: 'Behörde',
+  NOTAR: 'Notar',
+} as const;
+
+/** Wert eines Merkmals in seiner Einheit (Kerntypen: Fläche m² × 100, Miete Cent, Lage Basispunkte, Rest Kosten). */
+export function formatMerkmal(m: Merkmal, wert: number): string {
+  switch (m) {
+    case 'WOHNFLAECHE':
+      return flaeche(wert);
+    case 'IST_MIETE':
+      return euro(wert);
+    case 'MIKROLAGE':
+      return `${formatProzentAusBp(wert, 0)} des Regionsschnitts`;
+    default:
+      return euro(wert, true);
+  }
+}
+
+export type AnzeigeArt = 'unbekannt' | 'angabe' | 'spanne' | 'geprueft';
+
+export interface Anzeige {
+  art: AnzeigeArt;
+  /** Hauptaussage: der Wert in Worten („zwischen 59 m² und 62 m²“, „laut Aufmaß 61,2 m² statt 64 m²“). */
+  text: string;
+  /** Zweite Zeile: Herkunft und Stand („Unterlagen, Mai 2027“, „geschätzt“). */
+  quelle: string | null;
+  /** Hinweis je Hilfestufe („noch nicht geprüft“, „prüfen mit: Unterlagen“); in Stufe 3 leer. */
+  hinweis: string | null;
+}
+
+/** Prüfschritte, die ein Merkmal (mindestens teilweise) aufdecken. */
+export function pruefartenFuer(m: Merkmal): PruefArt[] {
+  return (Object.keys(AUFDECKUNGSMATRIX) as PruefArt[]).filter((a) => AUFDECKUNGSMATRIX[a][m] !== undefined);
+}
+
+function pruefHinweis(m: Merkmal): string {
+  return `prüfen mit: ${pruefartenFuer(m)
+    .map((a) => PRUEF_NAME[a].name)
+    .join(' oder ')}`;
+}
+
+/** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
+function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG'): string {
+  if (quelle === 'GUTACHTEN') return 'laut Gutachten';
+  if (quelle === 'BESICHTIGUNG') return 'bei der Besichtigung';
+  switch (m) {
+    case 'WOHNFLAECHE':
+      return 'laut Aufmaß';
+    case 'IST_MIETE':
+      return 'laut Mietvertrag';
+    case 'WEG':
+      return 'laut Protokollen';
+    case 'GEWERKE':
+      return 'laut Nachweisen';
+    case 'GRUNDBUCH':
+      return 'laut Grundbuch';
+    default:
+      return 'laut Unterlagen';
+  }
+}
+
+/** Was das Exposé zu Wohnfläche und Miete selbst nennt, zum Vergleich mit dem geprüften Wert. */
+function exposeWert(m: Merkmal, expose: AngebotSicht['expose']): number | null {
+  if (m === 'WOHNFLAECHE') return expose.flaecheM2x100;
+  if (m === 'IST_MIETE') return expose.istMieteCent;
+  return null;
+}
+
+/**
+ * Anzeige eines Merkmals nach Wissensstand (Z06 T7): Angabe „laut Exposé“, Spanne „zwischen … und …“, Prüfergebnis
+ * mit Quelle und Monat und, wo das Exposé etwas anderes behauptet hatte, mit der Abweichung. Hilfestufe 1 erklärt,
+ * 2 nennt den Stand knapp, 3 zeigt nur die Werte.
+ */
+export function anzeigeFuer(
+  m: Merkmal,
+  w: Wissensstand,
+  expose: AngebotSicht['expose'],
+  hilfestufe: Hilfestufe,
+): Anzeige {
+  switch (w.stufe) {
+    case 'UNBEKANNT':
+      return {
+        art: 'unbekannt',
+        text: 'unbekannt',
+        quelle: null,
+        hinweis: hilfestufe === 3 ? null : pruefHinweis(m),
+      };
+    case 'ANGABE':
+      return {
+        art: 'angabe',
+        text: `${formatMerkmal(m, w.wert)} laut ${QUELLE_NAME[w.quelle]}`,
+        quelle: null,
+        hinweis:
+          hilfestufe === 1
+            ? `noch nicht geprüft, ${pruefHinweis(m)}`
+            : hilfestufe === 2
+              ? 'nicht geprüft'
+              : null,
+      };
+    case 'SCHAETZUNG': {
+      const [von, bis] = w.spanne;
+      const ex = exposeWert(m, expose);
+      return {
+        art: 'spanne',
+        text: `zwischen ${formatMerkmal(m, von)} und ${formatMerkmal(m, bis)}`,
+        quelle: 'geschätzt',
+        hinweis:
+          hilfestufe === 3
+            ? null
+            : `${w.basis === 'BESICHTIGUNG' ? 'Eindruck bei der Besichtigung' : 'Schätzung'}${
+                ex === null ? '' : `, im Exposé ${formatMerkmal(m, ex)}`
+              }`,
+      };
+    }
+    case 'GEPRUEFT': {
+      const ex = exposeWert(m, expose);
+      const wert = formatMerkmal(m, w.wert);
+      const vergleich =
+        ex === null ? '' : ex === w.wert ? ', wie im Exposé' : ` statt ${formatMerkmal(m, ex)} im Exposé`;
+      return {
+        art: 'geprueft',
+        text: `${laut(m, w.quelle)} ${wert}${vergleich}`,
+        quelle: `${QUELLE_NAME[w.quelle]}, ${monatLang(w.monat)}`,
+        hinweis: null,
+      };
+    }
+    case 'AMTLICH':
+      return {
+        art: 'geprueft',
+        text: `laut ${QUELLE_NAME[w.quelle]} ${formatMerkmal(m, w.wert)}`,
+        quelle: `${QUELLE_NAME[w.quelle]}, ${monatLang(w.monat)}`,
+        hinweis: null,
+      };
+  }
+}
+
+/** Zeilen der Wissenstabelle in fester Reihenfolge. */
+export function wissensZeilen(
+  sicht: Pick<AngebotSicht, 'wissen' | 'expose'>,
+  hilfestufe: Hilfestufe,
+): { merkmal: Merkmal; name: string; anzeige: Anzeige }[] {
+  return MERKMAL_REIHENFOLGE.map((m) => ({
+    merkmal: m,
+    name: MERKMAL_NAME[m],
+    anzeige: anzeigeFuer(m, sicht.wissen[m], sicht.expose, hilfestufe),
+  }));
+}
+
+/** Geprüft: so viele Merkmale haben mindestens eine Prüfstufe erreicht (Zähler „2 von 7 geprüft“). */
+export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'>): { geprueft: number; gesamt: number } {
+  const geprueft = MERKMALE.filter((m) => {
+    const s = sicht.wissen[m].stufe;
+    return s === 'GEPRUEFT' || s === 'AMTLICH';
+  }).length;
+  return { geprueft, gesamt: MERKMALE.length };
+}
+
+/** Dauer als Text: „ca. 1 Monat“ oder „1 bis 2 Monate“. */
+export function dauerText(min: number, max: number): string {
+  if (min === max) return min === 1 ? 'ca. 1 Monat' : `ca. ${min} Monate`;
+  return `${min} bis ${max} Monate`;
+}
+
+/** Monat des Ergebnisses als Text: „Jan. 2027“ bzw. „zwischen Jan. 2027 und Feb. 2027“. */
+export function fertigText(jetzt: MonthIndex, min: number, max: number): string {
+  const von = monatLang(plusMonate(jetzt, min));
+  return min === max ? von : `zwischen ${von} und ${monatLang(plusMonate(jetzt, max))}`;
+}
