@@ -73,3 +73,9 @@ und Unterlagen buchen.
 4. Hilfestufe „Lernen“ zeigt Hinweise im Exposé, „Profi“ nicht.
 5. Link `/#/spiel/aktuell/markt?region=R01` öffnet den Bremer Markt; Zurück-Taste funktioniert.
 6. Ein Spiel aus Z5 lädt weiter (Migration auf Schema 2, Markt entsteht beim nächsten Monat).
+
+## Nachtrag Restpunkte (04.12.2026)
+
+- Biome: 8 Warnungen auf 0 (Darlehensrechner nutzt `startschuld`, `detmath`-Konstanten mit begründetem `biome-ignore`, tote Suppression entfernt).
+- Bündel: alle Seiten außer Start und Cockpit sind lazy (`router.tsx`, `kalkulator/suche.ts` ausgelagert). Einstieg 270 auf 223 KB gzip, Budget 180 KB noch offen (ZQ T9).
+- Verify und E2E (66 Tests) grün. Offen bleiben `meta.weltHash`-Prüfung (mit echten Marktwerten), `simplify` und `ux-reviewer` (ZQ).
