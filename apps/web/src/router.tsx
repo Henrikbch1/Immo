@@ -13,6 +13,9 @@ import { Daten } from './seiten/Daten.tsx';
 import { Einstellungen } from './seiten/Einstellungen.tsx';
 import { Finanzen } from './seiten/Finanzen.tsx';
 import { Kalkulator } from './seiten/kalkulator/Kalkulator.tsx';
+import { marktSucheAus } from './seiten/markt/ansicht.ts';
+import { ExposePlatzhalter } from './seiten/markt/ExposePlatzhalter.tsx';
+import { Markt } from './seiten/markt/Markt.tsx';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Posteingang } from './seiten/Posteingang.tsx';
@@ -86,7 +89,7 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
 };
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post').map((b) =>
+const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post' && b.id !== 'markt').map((b) =>
   createRoute({
     getParentRoute: () => wurzel,
     path: `/spiel/$spielId/${b.pfad}`,
@@ -110,6 +113,22 @@ const postDetail = createRoute({
   component: () => <Posteingang />,
 });
 
+// Markt (S-11): Region, Sortierung, Höchstpreis und „nur neue“ stehen in der URL (Deep-Link, 03 §2).
+// zod-adapter entfällt: er unterstützt nur zod 3, der Katalog hat zod 4; die Prüfung ist reine Funktion mit Test.
+const markt = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: marktSucheAus,
+  component: Markt,
+});
+const exposeRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId',
+  beforeLoad: nurAktuellesSpiel,
+  component: ExposePlatzhalter,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -120,6 +139,8 @@ const routeTree = wurzel.addChildren([
   darlehen,
   kalkulator,
   ...bereichsRouten,
+  markt,
+  exposeRoute,
   post,
   postDetail,
 ]);

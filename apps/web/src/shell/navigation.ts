@@ -47,7 +47,7 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Markt',
     kurz: 'Markt',
     icon: Search,
-    ab: 'Z2',
+    ab: 'Z6',
     beschreibung: 'Angebote finden, Exposés prüfen und Objekte durchrechnen.',
   },
   {

@@ -202,7 +202,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n, s) => [
       `Es ist ${monatLang(n.monat)}. Du startest als ${PROFIL_TEXTE[s.meta.profilId].name} in ${s.spieler.regionName}. Auf deinem Konto liegen ${formatEuro(startkapital(s))}.`,
       'Jeden Monat geht dein Gehalt ein und die Lebenshaltung ab. Mit „Weiter“ schließt du einen Monat ab, das Kalenderblatt oben zeigt, wo du stehst.',
-      'Den Markt mit echten Angeboten gibt es ab Sprint Z6. Bis dahin kannst du Monate vorspulen und mit dem Kalkulator üben.',
+      'Im Markt findest du Angebote in 23 Regionen. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
     ],
   },
   ERBE_ETW_FOLGT: {
