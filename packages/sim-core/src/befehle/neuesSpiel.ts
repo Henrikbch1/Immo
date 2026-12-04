@@ -5,6 +5,8 @@
 
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
+import { makroStart } from '../makro/logik.ts';
+import { makroParameter } from '../makro/parameter.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
 import {
   HILFESTUFE_VORGABE,
@@ -135,7 +137,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     posteingang,
     historie: [],
     befehlslog: [],
-    makro: null,
+    makro: makroStart(makroParameter()),
     regionen: {},
     angebote: {},
     wissen: {},

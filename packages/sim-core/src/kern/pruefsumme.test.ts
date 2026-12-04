@@ -55,8 +55,11 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // Schema 1: der Z5-Stand selbst, bleibt fest.
     expect(pruefsumme(V1_FIXTURE)).toBe('a66b0263636f78a04d7e831e2dcb3b17caf5415dde87c58fa7e734851d6ea545');
     // Schema 2 (Z6): neu durch die Migration v1 → v2 (meta.weltHash, makro, regionen, angebote, wissen, einstellungen).
+    // Geändert in Z6 T2 (vorher 0fdf6ef4…): Die Migration setzt jetzt `makro` (vorher null) auf den vom Start bis zum
+    // Monat des Fixtures nachgerechneten AR(1)-Pfad (neue Makro-Engine, 02 §2.1). Der Wert ist identisch mit dem
+    // Hash desselben Spiels, neu gespielt (migration.test.ts). `referenzPruefsumme` bleibt unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '0fdf6ef4974fa12fd83f1ee639d00560331f0a8f1481be9282fca37a98d8f024',
+      '1eed9ff29b59598de86d49862f0b75c3b5324c138673c13d817d947556932e44',
     );
   });
 

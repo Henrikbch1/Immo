@@ -2,6 +2,8 @@
  * Migrationen des Spielstands (02 §1.10, ADR 0005): reine Vorwärtsfunktionen je `schemaVersion`, ohne Zufall.
  * Gleiche Eingabe ergibt immer denselben Stand; ein Stand der aktuellen Version bleibt unverändert.
  */
+import { makroBis } from '../makro/logik.ts';
+import { makroParameter } from '../makro/parameter.ts';
 import { HILFESTUFE_VORGABE, SCHEMA_VERSION, type Spielstand } from './spielstand.ts';
 
 /** Schema 1 (Z5): Spielstand ohne Markt, ohne Einstellungen und ohne `meta.weltHash`. */
@@ -37,12 +39,12 @@ export function schemaVersionVon(roh: unknown): unknown {
   return (meta as { schemaVersion?: unknown }).schemaVersion;
 }
 
-/** v1 → v2: leerer Markt (kein Makro, keine Regionen, Angebote, kein Wissen), Hilfestufe Standard, keine Welt. */
+/** v1 → v2: Makro nachgerechnet vom Start bis zum aktuellen Monat (Pfad hängt nur vom Seed ab), leerer Markt (keine Regionen, Angebote, kein Wissen), Hilfestufe Standard, keine Welt. */
 function v1ZuV2(alt: SpielstandV1): Spielstand {
   return {
     ...alt,
     meta: { ...alt.meta, schemaVersion: 2, weltHash: null },
-    makro: null,
+    makro: makroBis(alt.meta.seed, alt.meta.startMonat, alt.uhr.monat, makroParameter()),
     regionen: {},
     angebote: {},
     wissen: {},

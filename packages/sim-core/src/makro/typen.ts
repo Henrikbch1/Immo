@@ -1,5 +1,5 @@
 /**
- * Makro-Zustand (02 §2.1). Z6 T1 legt nur den Typ für Schema 2 an; Startzustand, Parameter und Pfad folgen in T2.
+ * Makro-Zustand (02 §2.1). Startzustand und Pfad: `logik.ts`, Parameter: `parameter.ts`.
  */
 import type { Bp } from '../kern/geld.ts';
 

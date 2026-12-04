@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
+import { makroBis } from '../makro/logik.ts';
+import { makroParameter } from '../makro/parameter.ts';
 import { weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import V1_FIXTURE from './fixtures/spielstand-v1.json' with { type: 'json' };
@@ -34,7 +36,8 @@ describe('Migration v1 → v2', () => {
     const s = migriere(V1);
     expect(s.meta.schemaVersion).toBe(SCHEMA_VERSION);
     expect(s.meta.weltHash).toBeNull();
-    expect(s.makro).toBeNull();
+    // Makro wird vom Start bis zum Monat des v1-Stands nachgerechnet (02 §2.1, Pfad nur vom Seed abhängig).
+    expect(s.makro).toEqual(makroBis(V1.meta.seed, V1.meta.startMonat, V1.uhr.monat, makroParameter()));
     expect(s.regionen).toEqual({});
     expect(s.angebote).toEqual({});
     expect(s.wissen).toEqual({});

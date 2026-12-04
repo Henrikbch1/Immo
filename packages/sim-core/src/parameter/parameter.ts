@@ -1,4 +1,6 @@
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
+import { MAKRO_PARAMETER } from '../makro/parameter.ts';
+
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
 export interface Parameter<T = number> {
@@ -476,6 +478,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...KALKULATION_PARAMETER,
   ...SPIELER_PARAMETER,
   ...WELT_PARAMETER,
+  ...MAKRO_PARAMETER,
 };
 
 export type ParameterId =
@@ -483,7 +486,8 @@ export type ParameterId =
   | keyof typeof GREST_PARAMETER
   | keyof typeof KALKULATION_PARAMETER
   | keyof typeof SPIELER_PARAMETER
-  | keyof typeof WELT_PARAMETER;
+  | keyof typeof WELT_PARAMETER
+  | keyof typeof MAKRO_PARAMETER;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

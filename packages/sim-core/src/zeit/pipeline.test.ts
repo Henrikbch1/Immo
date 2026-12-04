@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { anwenden, type BefehlDaten, befehl, validieren } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
+import { spielerEngine } from '../spieler/engine.ts';
 import type { Engine } from './engine.ts';
 import { weiter } from './monat.ts';
-import { ENGINES, pruefeInvarianten, schrittliste } from './pipeline.ts';
+import { pruefeInvarianten, schrittliste } from './pipeline.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
 
@@ -30,7 +31,7 @@ describe('Pipeline-Registrierung', () => {
   });
 
   it('Spieler-Engine liefert die Schritte von 02 §1.5 in dieser Reihenfolge', () => {
-    expect(schrittliste(ENGINES).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B05', 'B08']);
+    expect(schrittliste([spielerEngine]).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B05', 'B08']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {
@@ -46,7 +47,7 @@ describe('Pipeline-Registrierung', () => {
         },
       ],
     };
-    const liste = schrittliste([...ENGINES, extra]);
+    const liste = schrittliste([spielerEngine, extra]);
     expect(liste.map((s) => s.id)).toEqual(['A01', 'A05', 'A13', 'A14', 'B05', 'B08']);
   });
 });

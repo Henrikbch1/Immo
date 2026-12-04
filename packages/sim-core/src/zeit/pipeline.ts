@@ -3,11 +3,12 @@
  * ihre Schritte laufen nach `SchrittId` sortiert (Teil A vor B, dann numerisch), bei gleicher Id in Listenreihenfolge.
  * Die Reihenfolge ist Teil der rulesVersion. Z6: makro, region, angebote, akquise hier eintragen.
  */
+import { makroEngine } from '../makro/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
 import type { Engine, SchrittId, SchrittKontext } from './engine.ts';
 
-export const ENGINES: readonly Engine[] = [spielerEngine];
+export const ENGINES: readonly Engine[] = [spielerEngine, makroEngine];
 
 export interface PipelineSchritt {
   id: SchrittId;
