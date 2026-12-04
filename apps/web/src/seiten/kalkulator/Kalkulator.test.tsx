@@ -62,3 +62,32 @@ describe('Kalkulator (Charakterisierung, Beispielobjekt)', () => {
     expect(text(document.body)).toContain('Bruttorendite 9,00 %');
   });
 });
+
+describe('Kalkulator: Hilfestufe und Herkunft', () => {
+  const LERN = 'Der Mieter zahlt diesen Teil nicht mit.';
+  const STANDARD = 'Nettokaltmiete laut Mietvertrag';
+
+  it('Wechsel der Hilfestufe ändert die sichtbaren Hinweise', () => {
+    const { container, rerender } = render(<Kalkulator hilfe={1} />);
+    expect(text(container)).toContain(LERN);
+    expect(text(container)).toContain(STANDARD);
+    rerender(<Kalkulator hilfe={2} />);
+    expect(text(container)).not.toContain(LERN);
+    expect(text(container)).toContain(STANDARD);
+    expect(text(container)).toContain('Rechne eine Wohnung');
+    rerender(<Kalkulator hilfe={3} />);
+    expect(text(container)).not.toContain(STANDARD);
+    expect(text(container)).not.toContain('Rechne eine Wohnung');
+  });
+
+  it('zeigt die Herkunft vorbelegter Felder, auch im Profi-Modus', () => {
+    const { container } = render(
+      <Kalkulator
+        herkunft={{ miete: 'geprüft, Unterlagen 03/2027', land: 'aus der Region Teststadt' }}
+        hilfe={3}
+      />,
+    );
+    expect(text(container)).toContain('Herkunft: geprüft, Unterlagen 03/2027');
+    expect(text(container)).toContain('Herkunft: aus der Region Teststadt');
+  });
+});

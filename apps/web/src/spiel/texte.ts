@@ -296,6 +296,7 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld für diese Prüfung.',
+  HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

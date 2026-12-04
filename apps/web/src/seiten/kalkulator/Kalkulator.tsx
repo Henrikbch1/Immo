@@ -1,3 +1,4 @@
+import type { Hilfestufe } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
@@ -6,6 +7,7 @@ import { BEISPIEL_EINGABE, type KalkulatorEingabe, kalkulatorAnsicht } from './a
 import { Annahmen, ObjektFormular, type Setze } from './Eingaben.tsx';
 import { BierdeckelTeil } from './Ergebnis.tsx';
 import { Vollkalkulation } from './Vollkalkulation.tsx';
+import type { Herkunft } from './vorbelegung.ts';
 
 export type { KalkulatorEingabe } from './ansicht.ts';
 export { BEISPIEL_EINGABE, eingabeAusObjekt } from './ansicht.ts';
@@ -14,7 +16,17 @@ export { BEISPIEL_EINGABE, eingabeAusObjekt } from './ansicht.ts';
  * Seite „Bierdeckel & Kalkulator“ (Sprint Z2, Meilenstein M-A): ein Objekt fachlich durchrechnen, mit Rechenweg.
  * `vorbelegung` setzt nur den Startstand der Felder (Z6: Spielobjekt); für ein anderes Objekt neu mounten (key).
  */
-export function Kalkulator({ vorbelegung = BEISPIEL_EINGABE }: { vorbelegung?: KalkulatorEingabe }) {
+export function Kalkulator({
+  vorbelegung = BEISPIEL_EINGABE,
+  herkunft = {},
+  hilfe = 2,
+}: {
+  vorbelegung?: KalkulatorEingabe;
+  /** Herkunft vorbelegter Felder (Spielobjekt), als Text unter dem Feld. */
+  herkunft?: Herkunft;
+  /** Hilfestufe aus den Einstellungen: 1 Lernmodus, 2 Standard, 3 Profi. */
+  hilfe?: Hilfestufe;
+}) {
   const [eingabe, setEingabe] = useState(vorbelegung);
   const [offen, setOffen] = useState<string | null>(null);
   const ansicht = useMemo(() => kalkulatorAnsicht(eingabe), [eingabe]);
@@ -28,18 +40,22 @@ export function Kalkulator({ vorbelegung = BEISPIEL_EINGABE }: { vorbelegung?: K
   }, [ergebnis?.hash]);
   useEffect(() => () => setzePruefsumme(null), []);
 
-  const annahmen = <Annahmen eingabe={eingabe} ansicht={ansicht} setze={setze} />;
+  const annahmen = (
+    <Annahmen eingabe={eingabe} ansicht={ansicht} setze={setze} hilfe={hilfe} herkunft={herkunft} />
+  );
 
   return (
     <div className="max-w-5xl">
       <h1 className="mt-0 text-3xl font-semibold">Bierdeckel &amp; Kalkulator</h1>
-      <p className="max-w-prose text-muted">
-        Rechne eine Wohnung in zwei Stufen durch: erst der schnelle Bierdeckel-Filter, dann die
-        Vollkalkulation mit Kaufnebenkosten, Rücklagen und Cashflow. Jede Zahl zeigt dir per Klick, wie sie
-        entsteht.
-      </p>
+      {hilfe === 3 ? null : (
+        <p className="max-w-prose text-muted">
+          Rechne eine Wohnung in zwei Stufen durch: erst der schnelle Bierdeckel-Filter, dann die
+          Vollkalkulation mit Kaufnebenkosten, Rücklagen und Cashflow. Jede Zahl zeigt dir per Klick, wie sie
+          entsteht.
+        </p>
+      )}
 
-      <ObjektFormular eingabe={eingabe} ansicht={ansicht} setze={setze} />
+      <ObjektFormular eingabe={eingabe} ansicht={ansicht} setze={setze} hilfe={hilfe} herkunft={herkunft} />
 
       {ergebnis ? (
         <>

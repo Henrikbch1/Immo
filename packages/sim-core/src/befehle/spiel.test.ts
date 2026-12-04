@@ -383,3 +383,20 @@ describe('Konto negativ und Entscheidungen', () => {
     ).toBe(false);
   });
 });
+
+describe('Befehl hilfestufeSetzen', () => {
+  const s0 = neuesSpiel({ profilId: 'S1', seed: SEED });
+  it('setzt die Hilfestufe im Spielstand, ungültige Stufen werden abgelehnt', () => {
+    expect(s0.einstellungen.hilfestufe).toBe(2);
+    for (const stufe of [1, 3] as const) {
+      const s1 = anwenden(s0, befehl(s0, { typ: 'hilfestufeSetzen', stufe }));
+      expect(s1.einstellungen.hilfestufe).toBe(stufe);
+      expect(s1.befehlslog).toHaveLength(1);
+    }
+    for (const stufe of [0, 4, 1.5]) {
+      const b = befehl(s0, { typ: 'hilfestufeSetzen', stufe: stufe as 1 });
+      expect(validieren(s0, b)?.code).toBe('HILFESTUFE_UNGUELTIG');
+      expect(() => anwenden(s0, b)).toThrow(BefehlFehler);
+    }
+  });
+});

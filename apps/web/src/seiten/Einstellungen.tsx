@@ -1,9 +1,11 @@
+import type { Hilfestufe } from '@immo/sim-core';
 import { gespeichertesThema, type Thema, wendeThemaAn } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
-import { euro, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
+import { useBefehl } from '../spiel/hooks.ts';
+import { euro, FEHLER_TEXTE, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
 
 const THEMEN: { wert: Thema; titel: string; text: string }[] = [
   { wert: 'system', titel: 'Wie das System', text: 'Folgt der Einstellung deines Geräts.' },
@@ -46,8 +48,80 @@ export function Einstellungen() {
           ))}
         </div>
       </fieldset>
+      <Hilfe />
       <Spielstand />
     </div>
+  );
+}
+
+export const HILFESTUFEN: { stufe: Hilfestufe; titel: string; text: string; folge: string }[] = [
+  {
+    stufe: 1,
+    titel: 'Lernmodus',
+    text: 'Ausführliche Hinweise zu jedem Feld und jeder Kennzahl.',
+    folge:
+      'Im Kalkulator und im Exposé erklärt dir jedes Feld, worauf es ankommt. Das Spiel selbst bleibt gleich.',
+  },
+  {
+    stufe: 2,
+    titel: 'Standard',
+    text: 'Kurze Hinweise, wo sie wirklich helfen.',
+    folge: 'Du siehst die kurzen Hinweise unter den Feldern, aber keine ausführlichen Erklärungen.',
+  },
+  {
+    stufe: 3,
+    titel: 'Profi',
+    text: 'Nur Zahlen und ihre Herkunft.',
+    folge: 'Hinweise und Einführungstexte verschwinden. Die Herkunft jeder Zahl bleibt sichtbar.',
+  },
+];
+
+/** Hilfestufe: wirkt nur auf Hinweise, nie auf Zahlen. Wechsel ist jederzeit umkehrbar. */
+function Hilfe() {
+  const { stand } = useSpiel();
+  const befehl = useBefehl();
+  const [fehler, setFehler] = useState<string | null>(null);
+  const aktuell = stand?.einstellungen.hilfestufe;
+  const folge = HILFESTUFEN.find((h) => h.stufe === aktuell)?.folge;
+
+  return (
+    <fieldset
+      className="mt-6 rounded-blatt border border-border-decor p-4"
+      disabled={!stand}
+      aria-describedby="hilfe-folge"
+    >
+      <legend className="px-1 text-lg font-semibold">Hilfe</legend>
+      <div className="grid gap-2">
+        {HILFESTUFEN.map((h) => (
+          <label
+            key={h.stufe}
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface"
+          >
+            <input
+              type="radio"
+              name="hilfestufe"
+              value={h.stufe}
+              checked={aktuell === h.stufe}
+              onChange={() => {
+                const r = befehl({ typ: 'hilfestufeSetzen', stufe: h.stufe });
+                setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
+              }}
+              className="mt-1 size-4 accent-[var(--action-primary)]"
+            />
+            <span>
+              <span className="block font-medium">{h.titel}</span>
+              <span className="block text-sm text-muted">{h.text}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p id="hilfe-folge" className="mt-3 mb-0 px-1 text-sm" aria-live="polite">
+        {fehler ??
+          (folge
+            ? `Folge: ${folge}`
+            : 'Die Hilfestufe gehört zu deinem Spiel. Starte ein Spiel, um sie zu wählen.')}
+      </p>
+    </fieldset>
   );
 }
 
