@@ -1,3 +1,5 @@
+import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
+
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 
@@ -407,19 +409,20 @@ function weltSchaetzung(id: string, titel: string, wert: number, einheit: 'cent'
 
 /**
  * Schätzkaskade der Welt (Z6): Bundeswerte und Faktoren je Lageklasse für Regionen ohne eigenen Marktwert.
- * Die Faktoren sind so gewählt, dass der Kaufpreisfaktor (Preis / Jahresmiete) im Band je Lageklasse aus 02 §2.2 liegt.
+ * Die Faktoren sind so gewählt, dass der Kaufpreisfaktor (Preis / Jahresmiete) im Band je Lageklasse aus 02 §2.2 liegt
+ * (A 25,8 · B 20,4 · C 17,4 · D 15,2) und Preise mit der Lageklasse fallen (Z6: Bremerhaven unter Bremen).
  */
 export const WELT_PARAMETER = {
   'welt.bund.etwPreisJeM2': weltSchaetzung(
     'welt.bund.etwPreisJeM2',
     'ETW-Kaufpreis Bestand je m², Bund',
-    300_000,
+    260_000,
     'cent',
   ),
   'welt.bund.mieteJeM2': weltSchaetzung(
     'welt.bund.mieteJeM2',
     'Angebotsmiete netto kalt je m², Bund',
-    1_050,
+    950,
     'cent',
   ),
   'welt.lagefaktor.preis.A': weltSchaetzung(
@@ -431,31 +434,31 @@ export const WELT_PARAMETER = {
   'welt.lagefaktor.preis.B': weltSchaetzung(
     'welt.lagefaktor.preis.B',
     'Preisfaktor Lageklasse B',
-    10_000,
+    8_500,
     'bp',
   ),
   'welt.lagefaktor.preis.C': weltSchaetzung(
     'welt.lagefaktor.preis.C',
     'Preisfaktor Lageklasse C',
-    7_500,
+    6_500,
     'bp',
   ),
   'welt.lagefaktor.preis.D': weltSchaetzung(
     'welt.lagefaktor.preis.D',
     'Preisfaktor Lageklasse D',
-    5_500,
+    5_000,
     'bp',
   ),
   'welt.lagefaktor.miete.A': weltSchaetzung(
     'welt.lagefaktor.miete.A',
     'Mietfaktor Lageklasse A',
-    12_000,
+    11_500,
     'bp',
   ),
   'welt.lagefaktor.miete.B': weltSchaetzung(
     'welt.lagefaktor.miete.B',
     'Mietfaktor Lageklasse B',
-    10_000,
+    9_500,
     'bp',
   ),
   'welt.lagefaktor.miete.C': weltSchaetzung(
@@ -479,6 +482,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...SPIELER_PARAMETER,
   ...WELT_PARAMETER,
   ...MAKRO_PARAMETER,
+  ...REGION_PARAMETER,
 };
 
 export type ParameterId =
@@ -487,7 +491,8 @@ export type ParameterId =
   | keyof typeof KALKULATION_PARAMETER
   | keyof typeof SPIELER_PARAMETER
   | keyof typeof WELT_PARAMETER
-  | keyof typeof MAKRO_PARAMETER;
+  | keyof typeof MAKRO_PARAMETER
+  | RegionParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

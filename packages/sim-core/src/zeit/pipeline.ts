@@ -4,11 +4,12 @@
  * Die Reihenfolge ist Teil der rulesVersion. Z6: makro, region, angebote, akquise hier eintragen.
  */
 import { makroEngine } from '../makro/engine.ts';
+import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
 import type { Engine, SchrittId, SchrittKontext } from './engine.ts';
 
-export const ENGINES: readonly Engine[] = [spielerEngine, makroEngine];
+export const ENGINES: readonly Engine[] = [spielerEngine, makroEngine, regionEngine];
 
 export interface PipelineSchritt {
   id: SchrittId;

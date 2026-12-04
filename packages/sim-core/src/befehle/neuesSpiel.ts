@@ -8,6 +8,8 @@ import { monthIndex } from '../kern/kalender.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { regionenStart } from '../region/logik.ts';
+import { regionParameter } from '../region/parameter.ts';
 import {
   HILFESTUFE_VORGABE,
   type Hilfestufe,
@@ -73,6 +75,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const { profilId, eigeneAngaben } = eingabe;
   seedZahl(eingabe.seed); // prüft das Format
   const seed = eingabe.seed.toLowerCase();
+  const makro = makroStart(makroParameter());
   if (eigeneAngaben && !STARTPROFILE[profilId].eigeneAngaben) {
     throw new RangeError(`Eigene Angaben sind nur für S6 vorgesehen, nicht für ${profilId}`);
   }
@@ -137,8 +140,9 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     posteingang,
     historie: [],
     befehlslog: [],
-    makro: makroStart(makroParameter()),
-    regionen: {},
+    makro,
+    // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
+    regionen: eingabe.welt ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat) : {},
     angebote: {},
     wissen: {},
     einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },

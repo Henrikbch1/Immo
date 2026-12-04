@@ -6,7 +6,7 @@ import { type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
 import type { Engine } from './engine.ts';
 import { weiter } from './monat.ts';
-import { pruefeInvarianten, schrittliste } from './pipeline.ts';
+import { ENGINES, pruefeInvarianten, schrittliste } from './pipeline.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
 
@@ -32,6 +32,10 @@ describe('Pipeline-Registrierung', () => {
 
   it('Spieler-Engine liefert die Schritte von 02 §1.5 in dieser Reihenfolge', () => {
     expect(schrittliste([spielerEngine]).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B05', 'B08']);
+  });
+
+  it('registrierte Engines: Makro B02 vor Region B03', () => {
+    expect(schrittliste(ENGINES).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B02', 'B03', 'B05', 'B08']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {
