@@ -6,6 +6,8 @@
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { regionenStart } from '../region/logik.ts';
+import { regionParameter } from '../region/parameter.ts';
 import {
   HILFESTUFE_VORGABE,
   type Hilfestufe,
@@ -136,7 +138,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     historie: [],
     befehlslog: [],
     makro: null,
-    regionen: {},
+    regionen: eingabe.welt ? regionenStart(eingabe.welt, regionParameter()) : {},
     angebote: {},
     wissen: {},
     einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },

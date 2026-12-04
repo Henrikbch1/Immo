@@ -1,6 +1,6 @@
 /**
- * Regionalmarkt-Zustand je Referenzregion (02 §2.2). Z6 T1 legt nur den Typ für Schema 2 an; Logik folgt in T3.
- * Statische Werte (Preis, Miete, Lageklasse) stehen in der `Welt`, nicht hier.
+ * Regionalmarkt-Zustand je Referenzregion (02 §2.2). Statische Werte (Preis, Miete, Lageklasse) stehen in der
+ * `Welt`, nicht hier; Niveau je m² = Startwert der Welt × Index.
  */
 import type { Bp } from '../kern/geld.ts';
 
@@ -14,4 +14,9 @@ export interface RegionZustand {
   leerstandBp: Bp;
   phase: MarktPhase;
   angebotsdruckBp: Bp;
+  /**
+   * Nationaler Preisindex des Vormonats (Basis = Startwert). Die Region braucht ΔlnP_nat und kennt den Vormonat
+   * der Makro-Engine nicht; ohne dieses Feld wäre β·ΔlnP_nat nicht rechenbar (02 §2.2, Z6 T3).
+   */
+  natPreisIdxVor: number;
 }

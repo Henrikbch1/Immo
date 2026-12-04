@@ -30,7 +30,7 @@ describe('Pipeline-Registrierung', () => {
   });
 
   it('Spieler-Engine liefert die Schritte von 02 §1.5 in dieser Reihenfolge', () => {
-    expect(schrittliste(ENGINES).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B05', 'B08']);
+    expect(schrittliste(ENGINES).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B03', 'B05', 'B08']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {
@@ -47,7 +47,7 @@ describe('Pipeline-Registrierung', () => {
       ],
     };
     const liste = schrittliste([...ENGINES, extra]);
-    expect(liste.map((s) => s.id)).toEqual(['A01', 'A05', 'A13', 'A14', 'B05', 'B08']);
+    expect(liste.map((s) => s.id)).toEqual(['A01', 'A05', 'A13', 'A14', 'B03', 'B05', 'B08']);
   });
 });
 
