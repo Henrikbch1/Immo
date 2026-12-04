@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
+import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
@@ -143,6 +144,26 @@ const exposeRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
+// Finanzierung (S-17): Anfrage in vier Schritten (Kauf und Schritt in der URL) und Bankentscheidung je Kauf.
+const AnfrageSeite = lazyRouteComponent(() => import('./seiten/finanzierung/Anfrage.tsx'), 'Anfrage');
+function AnfrageRoute() {
+  return <AnfrageSeite suche={anfrage.useSearch() as AnfrageSuche} />;
+}
+const anfrage = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen/anfrage',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: anfrageSucheAus,
+  component: AnfrageRoute,
+});
+
+const entscheidung = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen/finanzierung/$dealId',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/finanzierung/Entscheidung.tsx'), 'Entscheidung'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -155,6 +176,8 @@ const routeTree = wurzel.addChildren([
   ...bereichsRouten,
   markt,
   exposeRoute,
+  anfrage,
+  entscheidung,
   post,
   postDetail,
 ]);

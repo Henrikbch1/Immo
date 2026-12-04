@@ -1,0 +1,78 @@
+/**
+ * Texte der Bankentscheidung (03 S-17): der Kern liefert Begründungscodes mit Zahlen, die Oberfläche formuliert.
+ * Du-Anrede, keine Gedankenstriche, Beträge nur über `@immo/ui`.
+ */
+import type { Begruendungscode, Entscheidung, Grund, Hebel } from '@immo/sim-core';
+import { formatProzentAusBp } from '@immo/ui';
+import { euro } from '../../spiel/texte.ts';
+
+const z = (g: Grund, k: string): number => g.zahlen[k] ?? 0;
+
+type SatzFn = (g: Grund) => string;
+
+export const GRUND_SAETZE: Readonly<Record<Begruendungscode, SatzFn>> = {
+  BESCHAEFTIGUNG_NICHT_GEFESTIGT: () =>
+    'Dein Arbeitsverhältnis ist befristet oder noch in der Probezeit. Diese Bank finanziert nur bei unbefristeter Beschäftigung.',
+  SELBSTSTAENDIG_ZU_KURZ: (g) =>
+    `Du bist erst ${z(g, 'jahre')} Jahre selbständig. Diese Bank verlangt mindestens ${z(g, 'minJahre')} Jahre.`,
+  SCHUFA: () => 'Die Schufa zeigt einen negativen Eintrag. Damit finanziert diese Bank nicht.',
+  KAUFPREIS_UEBER_MARKTWERT: (g) =>
+    `Der Kaufpreis ${euro(z(g, 'kaufpreisCent'), true)} liegt über dem Marktwert von ${euro(z(g, 'marktwertCent'), true)}. Das sind ${euro(z(g, 'differenzCent'), true)} mehr, die keine Sicherheit hinterlegen.`,
+  NEBENKOSTEN_NICHT_FINANZIERBAR: (g) =>
+    `Das Darlehen ${euro(z(g, 'darlehenCent'), true)} würde die Kaufnebenkosten von ${euro(z(g, 'knkCent'), true)} mitfinanzieren. Diese Bank beleiht höchstens ${euro(z(g, 'maxFormalCent'), true)}.`,
+  DARLEHEN_UEBER_BELEIHUNGSWERT: (g) =>
+    `Das Darlehen ${euro(z(g, 'darlehenCent'), true)} liegt über dem Beleihungswert von ${euro(z(g, 'beleihungswertCent'), true)}, also um ${euro(z(g, 'differenzCent'), true)}.`,
+  EK_DECKT_NEBENKOSTEN_NICHT: (g) =>
+    `Dein Eigenkapital im Objekt deckt die Kaufnebenkosten von ${euro(z(g, 'knkCent'), true)} nicht: Es fehlen ${euro(z(g, 'fehltCent'), true)}.`,
+  VOLLFINANZIERUNG_OHNE_TOP_BONITAET: (g) =>
+    `Du bringst nur ${formatProzentAusBp(z(g, 'ekQuoteBp'), 1)} Eigenkapital mit, die Bank wünscht ${formatProzentAusBp(z(g, 'gewuenschtBp'), 1)}. Eine Vollfinanzierung gibt es nur bei sehr guter Bonität.`,
+  HAUSHALT_UNTERDECKUNG_STRESS: (g) =>
+    `Haushaltsüberschuss zum Prüfzins von ${formatProzentAusBp(z(g, 'stresszinsBp'), 2)}: ${euro(z(g, 'ueberschussCent'), true)} im Monat. Die Bank verlangt mindestens 0 €. Dein Haushalt trägt höchstens ${euro(z(g, 'haushaltsMaxCent'), true)} Darlehen.`,
+  KEIN_LIQUIDITAETSPUFFER: (g) =>
+    `Nach dem Kauf blieben dir ${euro(z(g, 'liquideNachKaufCent'), true)} liquide. Die Bank verlangt ${euro(z(g, 'minPufferCent'), true)}, es fehlen ${euro(z(g, 'fehltCent'), true)}.`,
+};
+
+export function grundSatz(g: Grund): string {
+  return GRUND_SAETZE[g.code](g);
+}
+
+export const ERGEBNIS_TEXT: Readonly<Record<Entscheidung['typ'] | 'LAEUFT', string>> = {
+  ZUSAGE: 'Zusage',
+  GEGENANGEBOT: 'Gegenangebot',
+  RUECKFRAGE: 'Rückfrage',
+  ABSAGE: 'Absage',
+  LAEUFT: 'Bank prüft',
+};
+
+export const AUFLAGEN_TEXT: Readonly<Record<string, string>> = {
+  BESTAETIGUNG_VOR_NOTAR: 'Die Bank bestätigt die Zusage vor dem Notartermin schriftlich.',
+  MIETVERTRAG_NACHREICHEN: 'Mietvertrag nachreichen.',
+};
+
+export function auflageText(id: string): string {
+  return AUFLAGEN_TEXT[id] ?? id;
+}
+
+/** Hebel in einem Satz mit berechneter Wirkung („+12.000 € Eigenkapital: Überschuss +66 € im Monat“). */
+export function hebelText(h: Hebel): string {
+  const wirkung = `Überschuss ${h.wirkung.ueberschussDeltaCent >= 0 ? '+' : '−'}${euro(Math.abs(h.wirkung.ueberschussDeltaCent))} im Monat`;
+  const betrag = euro(h.betragCent, true);
+  const folge =
+    h.wirkung.ergebnisNeu === 'ZUSAGE'
+      ? 'dann sagt die Bank zu'
+      : h.wirkung.ergebnisNeu === 'GEGENANGEBOT'
+        ? 'dann macht die Bank ein Gegenangebot'
+        : 'das reicht noch nicht';
+  switch (h.art) {
+    case 'EK_ERHOEHEN':
+      return `${betrag} mehr Eigenkapital einsetzen: ${wirkung}, ${folge}.`;
+    case 'DARLEHEN_SENKEN':
+      return `Darlehen um ${betrag} senken: ${wirkung}, ${folge}.`;
+    case 'RAHMEN_KUENDIGEN':
+      return `Dispo und Kreditkartenrahmen von ${betrag} kündigen: ${wirkung}, ${folge}.`;
+    case 'KAUFPREIS_SENKEN':
+      return `Kaufpreis um ${betrag} verhandeln: ${wirkung}, ${folge}.`;
+  }
+}
+
+export const KEIN_HEBEL_TEXT = 'Mit diesem Profil finanziert keine Bank dieses Objekt.';

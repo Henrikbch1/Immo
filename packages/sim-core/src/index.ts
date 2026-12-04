@@ -38,6 +38,7 @@ export * from './historie/interpolation.ts';
 export * from './historie/reihen.ts';
 export * from './kalkulation/bankkennzahlen.ts';
 export * from './kalkulation/darlehen.ts';
+export * from './kalkulation/hoechstpreis.ts';
 export * from './kalkulation/kalkulation.ts';
 export * from './kalkulation/kennzahl.ts';
 export * from './kern/detmath.ts';

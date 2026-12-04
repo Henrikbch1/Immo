@@ -57,6 +57,64 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Notar und Grundbuch',
     satz: (k) => `Für Beurkundung und Grundbucheintrag planst du pauschal ${w(k)} ein.`,
   },
+  'bank.beleihungswert': {
+    titel: 'Beleihungswert',
+    satz: (k) =>
+      `Die Bank setzt das Objekt mit ${w(k)} an. Das ist vorsichtiger als der Marktwert und begrenzt, wie viel sie beleiht.`,
+  },
+  'bank.beleihungsauslauf': {
+    titel: 'Beleihungsauslauf',
+    satz: (k) => `Das Darlehen ist ${w(k)} des Beleihungswerts. Je höher, desto teurer der Zins.`,
+  },
+  'bank.mietbasis': {
+    titel: 'Mietbasis der Bank',
+    satz: (k) => `Die Bank geht von ${w(k)} Miete im Monat aus, bevor sie einen Abschlag macht.`,
+  },
+  'bank.anrechenbareMiete': {
+    titel: 'Angerechnete Miete',
+    satz: (k) => `Die Bank rechnet dir ${w(k)} Miete im Monat an, weil sie nie die volle Miete ansetzt.`,
+  },
+  'bank.einnahmen': {
+    titel: 'Einnahmen im Bankansatz',
+    satz: (k) => `Die Bank zählt ${w(k)} Einnahmen im Monat: Netto plus den angerechneten Teil der Miete.`,
+  },
+  'bank.ausgaben': {
+    titel: 'Ausgaben im Bankansatz',
+    satz: (k) =>
+      `Die Bank zieht ${w(k)} im Monat ab: Wohnkosten, Lebenshaltung (mindestens Pauschale), Raten und ein Teil deiner Rahmen.`,
+  },
+  'bank.stressJahr': {
+    titel: 'Jahreskapitaldienst zum Prüfzins',
+    satz: (k) => `Zum Prüfzins kostet das Darlehen ${w(k)} im Jahr.`,
+  },
+  'bank.kapitaldienstStress': {
+    titel: 'Kapitaldienst zum Prüfzins',
+    satz: (k) =>
+      `Zum Prüfzins wäre die Belastung ${w(k)} im Monat. Der Prüfzins ist höher als dein Zins, damit du auch nach der Zinsbindung zahlen kannst.`,
+  },
+  'bank.freiVorKapitaldienst': {
+    titel: 'Frei vor Kapitaldienst',
+    satz: (k) => `Nach allen Ausgaben bleiben ${w(k)} im Monat, bevor das neue Darlehen bedient wird.`,
+  },
+  'bank.ueberschuss': {
+    titel: 'Überschuss im Bankansatz',
+    satz: (k) =>
+      k.wert >= 0
+        ? `Nach Kapitaldienst bleiben ${w(k)} im Monat übrig. Die Bank verlangt mindestens 0 €.`
+        : `Nach Kapitaldienst fehlen ${formatEuro(-k.wert)} im Monat. Die Bank verlangt mindestens 0 €.`,
+  },
+  'bank.haushaltsMax': {
+    titel: 'Höchstes Darlehen nach Haushaltsrechnung',
+    satz: (k) => `Dein Haushalt trägt nach Bankrechnung höchstens ${w(k)} Darlehen.`,
+  },
+  'bank.liquideNachKauf': {
+    titel: 'Liquidität nach dem Kauf',
+    satz: (k) => `Nach dem Eigenkapital bleiben dir ${w(k)} auf dem Konto.`,
+  },
+  'bank.ekQuote': {
+    titel: 'Eigenkapitalquote',
+    satz: (k) => `Du bringst ${w(k)} des Kaufpreises als Eigenkapital mit.`,
+  },
   'knk.makler': {
     titel: 'Maklerprovision (dein Anteil)',
     satz: (k) => (k.wert > 0 ? `Für den Makler zahlst du ${w(k)}.` : 'Ohne Makler fällt keine Provision an.'),
@@ -192,6 +250,21 @@ export const EINGABE_TEXTE: Record<string, string> = {
   kaufnebenkostenSumme: 'Kaufnebenkosten',
   darlehenAuszahlungSumme: 'Ausgezahlte Darlehen',
   kapitaldienstSumme: 'Zinsen und Tilgung',
+  bestehendeRaten: 'Bestehende Raten',
+  bwFaktor: 'Beleihungswertfaktor der Bank',
+  ekEinsatz: 'Eigenkapital für Kaufpreis und Nebenkosten',
+  freiJahr: 'Frei im Jahr vor Kapitaldienst',
+  lebenshaltungBank: 'Lebenshaltung im Bankansatz',
+  liquide: 'Liquide Mittel',
+  marktwert: 'Marktwert',
+  mietAnrechnung: 'Anteil der angerechneten Miete',
+  monateProJahr: 'Monate im Jahr',
+  netto: 'Nettoeinkommen',
+  nettokaltmiete: 'Nettokaltmiete pro Monat',
+  rahmenBelastung: 'Belastung durch Dispo und Kreditkarten',
+  stresssatz: 'Prüfsatz der Bank (Zins plus Tilgung)',
+  stresszins: 'Prüfzins',
+  wohnkosten: 'Wohnkosten',
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {

@@ -18,12 +18,14 @@
     "@immo/sim-core": "workspace:*",
     "@immo/storage": "workspace:*",
     "@immo/ui": "workspace:*",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-virtual": "catalog:",
     "d3-geo": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

@@ -32,6 +32,8 @@ export function Dialog({
     if (offen && !d.open) {
       ausloeser.current = document.activeElement;
       d.showModal();
+      // Ein Element mit `data-startfokus` bekommt den Fokus statt des ersten Knopfs (Prüfschritt O-05).
+      d.querySelector<HTMLElement>('[data-startfokus]')?.focus();
     } else if (!offen && d.open) {
       d.close();
     }

@@ -60,6 +60,11 @@ export function antragEingabe(
   wunsch: Wunsch,
   unterlagen: readonly UnterlagenId[],
   welt: Welt | null,
+  /**
+   * Objektwerte, die du kennst: ohne Angabe rechnet die Bank mit der Wahrheit (INV-17). Die Anfrage-Seite zeigt
+   * vor der Bankantwort nur, was du weißt, und gibt hier Marktwert (Annahme), bekannte Miete und Hausgeld mit.
+   */
+  bekannt?: Partial<AntragEingabe['objekt']>,
 ): AntragEingabe | null {
   const d = s.deals[dealId] as Deal;
   const a = s.angebote[d.angebotId] as Angebot;
@@ -80,6 +85,7 @@ export function antragEingabe(
       kalteBkMonatCent: cents(roundHalfAwayFromZero((a.wahr.hausgeldCent * pw('weg.umlagequote')) / EINS)),
       mietvertragVorhanden: unterlagen.includes('MIETVERTRAG'),
       maklerSatzBp: a.kanal === 'MAKLER' ? bp(pw('knk.makler.kaeuferSatz')) : null,
+      ...bekannt,
     },
     darlehenWunschCent: wunsch.darlehenCent,
     zinsbindungJahre: wunsch.zinsbindungJahre,
