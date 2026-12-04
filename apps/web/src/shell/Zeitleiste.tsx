@@ -1,6 +1,6 @@
 import { jahrVon, type MonthIndex, monthIndex, pw, type WeiterModus } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Undo2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
 import { anzahlMonate, euro, monatLang, offenText } from '../spiel/texte.ts';
@@ -18,6 +18,8 @@ export interface ZeitleisteProps {
   onWeiter?: () => void;
   /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
   onWeiterBis?: (modus: WeiterModus) => void;
+  /** Letzter umkehrbarer Befehl des Monats; ohne Angabe gibt es keinen Rückgängig-Knopf (Z7 T6, 03 §3.4). */
+  rueckgaengig?: { aktion: string; onClick: () => void };
   /** Während der Monat gerechnet wird. */
   beschaeftigt?: boolean;
   /** Kleine Darstellung für die Leiste unten auf schmalen Bildschirmen. */
@@ -44,6 +46,7 @@ export function Zeitleiste({
   offeneEntscheidungen,
   onWeiter,
   onWeiterBis,
+  rueckgaengig,
   beschaeftigt = false,
   kompakt = false,
 }: ZeitleisteProps) {
@@ -85,7 +88,19 @@ export function Zeitleiste({
           {offenText(offeneEntscheidungen)}
         </Link>
       ) : null}
-      <div className="ml-auto flex">
+      {rueckgaengig ? (
+        <button
+          type="button"
+          onClick={rueckgaengig.onClick}
+          aria-keyshortcuts="Control+Z"
+          title={`Rückgängig: ${rueckgaengig.aktion} (Strg+Z)`}
+          className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-bedien px-2 text-sm font-medium text-primary hover:underline"
+        >
+          <Undo2 aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
+          <span className={kompakt ? 'sr-only' : 'max-w-44 truncate'}>Rückgängig: {rueckgaengig.aktion}</span>
+        </button>
+      ) : null}
+      <div className={rueckgaengig ? 'flex' : 'ml-auto flex'}>
         <button
           type="button"
           onClick={bedienbar ? onWeiter : undefined}

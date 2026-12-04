@@ -1,0 +1,47 @@
+/**
+ * Befehlskatalog (02 §1.4, INV-06): Welche Befehle setzen eine Undo-Barriere? Befehle mit Informationsgewinn oder
+ * Gegenreaktion eines Akteurs sind irreversibel, sonst wäre die Information per Undo gratis.
+ * Die Funktionsform bekommt den Stand NACH dem Befehl (die Nachrichten bleiben dort auffindbar).
+ */
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { type Befehl, type BefehlTyp, folgebefehl } from './befehle.ts';
+
+export interface KatalogEintrag {
+  irreversibel: boolean | ((s: Spielstand, b: Befehl) => boolean);
+}
+
+export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
+  nachrichtLesen: { irreversibel: false },
+  /** Der Entscheidungsdialog löst bei Verkäuferantwort und Bankangebot die jeweiligen Befehle aus. */
+  ereignisEntscheiden: {
+    irreversibel: (s, b) => {
+      if (b.typ !== 'ereignisEntscheiden') return false;
+      const n = Object.hasOwn(s.posteingang, b.nachrichtId) ? s.posteingang[b.nachrichtId] : undefined;
+      if (!n) return false;
+      const folge = folgebefehl(n, b.optionId, b);
+      return folge !== null && istIrreversibel(s, folge);
+    },
+  },
+  lebenshaltungAnpassen: { irreversibel: false },
+  hilfestufeSetzen: { irreversibel: false },
+  merken: { irreversibel: false },
+  entmerken: { irreversibel: false },
+  merkNotiz: { irreversibel: false },
+  besichtigungBuchen: { irreversibel: true },
+  unterlagenAnfordern: { irreversibel: true },
+  dealStarten: { irreversibel: false },
+  kaufangebot: { irreversibel: true },
+  gegenangebotAnnehmen: { irreversibel: true },
+  beurkunden: { irreversibel: true },
+  dealAbbrechen: { irreversibel: false },
+  kreditanfrage: { irreversibel: true },
+  unterlagenNachreichen: { irreversibel: false },
+  kreditangebotAnnehmen: { irreversibel: false },
+  kreditangebotAblehnen: { irreversibel: false },
+};
+
+/** Setzt dieser Befehl eine Undo-Barriere? */
+export function istIrreversibel(s: Spielstand, b: Befehl): boolean {
+  const e = KATALOG[b.typ].irreversibel;
+  return typeof e === 'function' ? e(s, b) : e;
+}

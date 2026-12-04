@@ -2,8 +2,15 @@
  * Store-Hooks (ZQ T6): Seiten lesen nur, was sie brauchen (`useSpielAuswahl`) und senden Befehle als Wert
  * (`useBefehl`, Fehler kommen als Ergebnis zurück statt als Exception).
  */
-import { type BefehlDaten, BefehlFehler, type Fehler } from '@immo/sim-core';
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import {
+  type BefehlDaten,
+  BefehlFehler,
+  type BefehlTyp,
+  type Fehler,
+  letzterRueckgaengigBefehl,
+  type Vorschau,
+} from '@immo/sim-core';
+import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { spielStore } from './app.ts';
 import type { SpielStore, SpielZustand } from './store.ts';
 
@@ -46,4 +53,44 @@ export function useBefehl(store: SpielStore = spielStore): (daten: BefehlDaten) 
     },
     [store],
   );
+}
+
+export interface RueckgaengigZustand {
+  moeglich: boolean;
+  /** Typ des Befehls, der zurückgenommen würde. */
+  letzter?: BefehlTyp;
+  /** Länge des Befehlslogs: wächst mit jedem Befehl, nützlich als Schlüssel für Hinweise. */
+  befehlNr: number;
+  ausfuehren: () => void;
+}
+
+/** Undo im laufenden Monat (02 §1.10): nur möglich, solange der letzte Befehl keine Barriere ist. */
+export function useRueckgaengig(store: SpielStore = spielStore): RueckgaengigZustand {
+  const info = useSpielAuswahl(
+    (z) => ({
+      letzter: z.stand ? letzterRueckgaengigBefehl(z.monatsanfang, z.stand)?.typ : undefined,
+      befehlNr: z.stand?.befehlslog.length ?? 0,
+    }),
+    (a, b) => a.letzter === b.letzter && a.befehlNr === b.befehlNr,
+    store,
+  );
+  const ausfuehren = useCallback(() => {
+    store.rueckgaengig();
+  }, [store]);
+  return {
+    moeglich: info.letzter !== undefined,
+    ...(info.letzter ? { letzter: info.letzter } : {}),
+    befehlNr: info.befehlNr,
+    ausfuehren,
+  };
+}
+
+/**
+ * Folgen eines Befehls vor dem Anwenden (O-04). Rechnet neu, wenn sich der Spielstand oder der Befehl ändert;
+ * `null` ohne Spiel oder ohne Befehl.
+ */
+export function useVorschau(daten: BefehlDaten | null, store: SpielStore = spielStore): Vorschau | null {
+  const stand = useSpielAuswahl((z) => z.stand, Object.is, store);
+  const schluessel = daten ? JSON.stringify(daten) : null;
+  return useMemo(() => (stand && daten ? store.vorschau(daten) : null), [stand, schluessel, store]);
 }

@@ -28,6 +28,12 @@ export interface SpeicherEnvelope {
   snapshot: Spielstand | SpielstandV1;
   /** `spielstandHash(snapshot)`. */
   pruefsumme: string;
+  /**
+   * Stand zu Beginn des laufenden Monats für Undo (02 §1.10). Optional: Spielstände ohne das Feld bleiben ladbar,
+   * dann gibt es erst nach dem nächsten „Weiter“ wieder Undo.
+   */
+  monatsanfang?: Spielstand | SpielstandV1;
+  monatsanfangPruefsumme?: string;
 }
 
 /**
@@ -35,7 +41,9 @@ export interface SpeicherEnvelope {
  * REGELSTAND: gespeichert mit anderen Regeln (`RULES_VERSION`); Weiterrechnen würde Regeln mischen.
  */
 export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'KEIN_SPIEL';
-export type LadeErgebnis = { ok: true; stand: Spielstand } | { ok: false; grund: LadeGrund };
+export type LadeErgebnis =
+  | { ok: true; stand: Spielstand; monatsanfang?: Spielstand }
+  | { ok: false; grund: LadeGrund };
 
 export const DB_NAME = 'immo';
 
@@ -56,7 +64,12 @@ export function standardDatenbank(): ImmoDb {
   return standardDb;
 }
 
-export function envelope(slot: Slot, stand: Spielstand, gespeichertAm: string): SpeicherEnvelope {
+export function envelope(
+  slot: Slot,
+  stand: Spielstand,
+  gespeichertAm: string,
+  monatsanfang?: Spielstand | null,
+): SpeicherEnvelope {
   return {
     slot,
     schemaVersion: stand.meta.schemaVersion,
@@ -66,6 +79,9 @@ export function envelope(slot: Slot, stand: Spielstand, gespeichertAm: string): 
     gespeichertAm,
     snapshot: stand,
     pruefsumme: spielstandHash(stand),
+    ...(monatsanfang && monatsanfang !== stand
+      ? { monatsanfang, monatsanfangPruefsumme: spielstandHash(monatsanfang) }
+      : {}),
   };
 }
 
@@ -73,8 +89,9 @@ export async function speichereSpiel(
   slot: Slot,
   stand: Spielstand,
   db: ImmoDb = standardDatenbank(),
+  monatsanfang: Spielstand | null = null,
 ): Promise<void> {
-  await db.spielstaende.put(envelope(slot, stand, new Date().toISOString()));
+  await db.spielstaende.put(envelope(slot, stand, new Date().toISOString(), monatsanfang));
 }
 
 /**
@@ -98,9 +115,23 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   }
   if (hash !== e.pruefsumme) return { ok: false, grund: 'PRUEFSUMME' };
   try {
-    return { ok: true, stand: migriere(e.snapshot) };
+    const stand = migriere(e.snapshot);
+    const anfang = ladeMonatsanfang(e, stand);
+    return { ok: true, stand, ...(anfang ? { monatsanfang: anfang } : {}) };
   } catch {
     return { ok: false, grund: 'SCHEMA' };
+  }
+}
+
+/** Monatsanfang nur, wenn er unversehrt ist und zu Spiel und Monat des Standes passt; sonst gibt es kein Undo. */
+function ladeMonatsanfang(e: SpeicherEnvelope, stand: Spielstand): Spielstand | null {
+  if (!e.monatsanfang || e.monatsanfangPruefsumme === undefined) return null;
+  try {
+    if (pruefsumme(e.monatsanfang) !== e.monatsanfangPruefsumme) return null;
+    const anfang = migriere(e.monatsanfang);
+    return anfang.meta.seed === stand.meta.seed && anfang.uhr.monat === stand.uhr.monat ? anfang : null;
+  } catch {
+    return null;
   }
 }
 

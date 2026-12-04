@@ -1,8 +1,11 @@
 import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
 import { Link, Outlet } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
+import { useRueckgaengig } from '../spiel/hooks.ts';
+import { BEFEHL_AKTION } from '../spiel/texte.ts';
 import { Fusszeile } from './Fusszeile.tsx';
 import { Menue } from './Menue.tsx';
 import { BEREICHE, SPIEL_ID } from './navigation.ts';
@@ -46,11 +49,52 @@ function useWeiterTaste(aktiv: boolean) {
   }, [aktiv]);
 }
 
+/** Strg+Z = letzten umkehrbaren Befehl des Monats zurücknehmen (03 §3.4), nicht in Eingabefeldern. */
+function useRueckgaengigTaste(aktiv: boolean) {
+  useEffect(() => {
+    if (!aktiv) return;
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      const ziel = e.target as HTMLElement | null;
+      if (ziel?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (spielStore.rueckgaengig()) e.preventDefault();
+    };
+    document.addEventListener('keydown', beiTaste);
+    return () => document.removeEventListener('keydown', beiTaste);
+  }, [aktiv]);
+}
+
+/** Bestätigung mit „Rückgängig“ nach jedem neuen umkehrbaren Befehl (O-07). Nach einem Undo erscheint kein Hinweis. */
+function RueckgaengigAnzeige() {
+  const r = useRueckgaengig();
+  const [zeige, setZeige] = useState<{ nr: number; text: string } | null>(null);
+  const vorher = useRef(r.befehlNr);
+  useEffect(() => {
+    const gewachsen = r.befehlNr > vorher.current;
+    vorher.current = r.befehlNr;
+    if (!r.moeglich || !r.letzter) setZeige(null);
+    else if (gewachsen) setZeige({ nr: r.befehlNr, text: BEFEHL_AKTION[r.letzter].tat });
+  }, [r.befehlNr, r.moeglich, r.letzter]);
+  if (!zeige || !r.moeglich) return null;
+  return (
+    <RueckgaengigToast
+      key={zeige.nr}
+      text={zeige.text}
+      onRueckgaengig={() => {
+        r.ausfuehren();
+        setZeige(null);
+      }}
+      onSchliessen={() => setZeige(null)}
+    />
+  );
+}
+
 /** App-Shell (03 §1.2, ADR 0012): Register ≥ 600 px (Rail bis 1199 px), Tab-Leiste und Zeitleiste unten < 600 px. */
 export function AppShell() {
   const spielId = SPIEL_ID;
   const { stand } = useSpiel();
   const offen = stand ? offeneEntscheidungen(stand).length : 0;
+  const rueck = useRueckgaengig();
   const zeit: ZeitleisteProps = stand
     ? {
         monat: stand.uhr.monat,
@@ -58,9 +102,13 @@ export function AppShell() {
         offeneEntscheidungen: offen,
         onWeiter: weiterEinMonat,
         onWeiterBis: weiterBis,
+        ...(rueck.moeglich && rueck.letzter
+          ? { rueckgaengig: { aktion: BEFEHL_AKTION[rueck.letzter].knopf, onClick: rueck.ausfuehren } }
+          : {}),
       }
     : OHNE_SPIEL;
   useWeiterTaste(stand !== null);
+  useRueckgaengigTaste(stand !== null);
 
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
@@ -135,6 +183,7 @@ export function AppShell() {
       </main>
 
       <Fusszeile />
+      <RueckgaengigAnzeige />
       {/* Platzhalter für die feste Leiste unten auf kompakten Breiten */}
       <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] mittel:hidden" />
 

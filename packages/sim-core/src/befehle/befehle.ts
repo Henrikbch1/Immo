@@ -14,7 +14,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 
-interface BefehlBasis {
+export interface BefehlBasis {
   /** Deterministisch aus Monat und Befehlsnummer: `${monat}-${befehlNr}`. */
   id: string;
   monat: MonthIndex;
@@ -138,7 +138,7 @@ export function lebenshaltungObergrenzeCent(stand: Spielstand): number {
  * Entscheidungsdialog: Annehmen eines Gegenangebots des Verkäufers sowie Annehmen oder Ablehnen eines Kreditangebots
  * sind dieselben Schritte wie die Befehle (die markieren die Nachricht selbst). Sonst null (nur Nachricht entscheiden).
  */
-function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Befehl | null {
+export function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Befehl | null {
   if (n.code === 'VERKAEUFER_ANTWORT' && optionId === 'annehmen' && typeof n.params.dealId === 'string')
     return { ...b, typ: 'gegenangebotAnnehmen', dealId: n.params.dealId };
   if (n.code === 'BANK_ANTWORT' && typeof n.params.antragId === 'string') {

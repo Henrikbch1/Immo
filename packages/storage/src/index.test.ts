@@ -155,3 +155,29 @@ describe('Spielstand speichern und laden', () => {
     expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'REGELSTAND' });
   });
 });
+
+describe('Monatsanfang für Undo', () => {
+  it('wird mit gespeichert, geprüft und beim Laden zurückgegeben', async () => {
+    const db = neueDb();
+    const anfang = spiel(1);
+    const jetzt = { ...anfang, uhr: { ...anfang.uhr, befehlNr: 1 } };
+    await speichereSpiel('auto', jetzt, db, anfang);
+    const r = await ladeSpiel('auto', db);
+    expect(r.ok && r.monatsanfang && spielstandHash(r.monatsanfang)).toBe(spielstandHash(anfang));
+  });
+
+  it('ohne Feld, mit falscher Prüfsumme oder aus einem anderen Monat bleibt der Stand ladbar, aber ohne Monatsanfang', async () => {
+    const anfang = spiel(1);
+    const jetzt = { ...anfang, uhr: { ...anfang.uhr, befehlNr: 1 } };
+    const e = envelope('auto', jetzt, 'x', anfang);
+    const { monatsanfang: _m, ...rest } = e;
+    const ohne = pruefeEnvelope(rest);
+    expect(ohne.ok && ohne.monatsanfang).toBeFalsy();
+    const kaputt = pruefeEnvelope({ ...e, monatsanfangPruefsumme: 'abc' });
+    expect(kaputt.ok).toBe(true);
+    expect(kaputt.ok && kaputt.monatsanfang).toBeFalsy();
+    const alt = spiel(0);
+    const andererMonat = pruefeEnvelope(envelope('auto', jetzt, 'x', alt));
+    expect(andererMonat.ok && andererMonat.monatsanfang).toBeFalsy();
+  });
+});

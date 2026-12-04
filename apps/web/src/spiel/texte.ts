@@ -3,6 +3,7 @@
  * Du-Form, keine Gedankenstriche, keine Mittelpunkte als Trenner. Beträge nur über `@immo/ui`.
  */
 import {
+  type BefehlTyp,
   type Beschaeftigung,
   type BuchungsArt,
   type ExposeBaustein,
@@ -363,6 +364,28 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   KEINE_RUECKFRAGE: 'Die Bank hat bei diesem Antrag nichts nachgefragt.',
   KEIN_ANGEBOT: 'Zu diesem Antrag liegt kein Angebot der Bank vor.',
   ZUSAGE_VORHANDEN: 'Für diesen Kauf hast du schon ein Kreditangebot angenommen.',
+};
+
+/** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
+export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: string }>> = {
+  nachrichtLesen: { tat: 'Nachricht gelesen', knopf: 'Nachricht lesen' },
+  ereignisEntscheiden: { tat: 'Entscheidung getroffen', knopf: 'Entscheidung' },
+  lebenshaltungAnpassen: { tat: 'Lebenshaltung angepasst', knopf: 'Lebenshaltung anpassen' },
+  hilfestufeSetzen: { tat: 'Hilfestufe geändert', knopf: 'Hilfestufe ändern' },
+  merken: { tat: 'Angebot gemerkt', knopf: 'Angebot merken' },
+  entmerken: { tat: 'Angebot von der Merkliste genommen', knopf: 'Angebot entmerken' },
+  merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },
+  besichtigungBuchen: { tat: 'Besichtigung gebucht', knopf: 'Besichtigung buchen' },
+  unterlagenAnfordern: { tat: 'Unterlagen angefordert', knopf: 'Unterlagen anfordern' },
+  dealStarten: { tat: 'Kauf gestartet', knopf: 'Kauf starten' },
+  kaufangebot: { tat: 'Kaufangebot abgegeben', knopf: 'Kaufangebot abgeben' },
+  gegenangebotAnnehmen: { tat: 'Gegenangebot angenommen', knopf: 'Gegenangebot annehmen' },
+  beurkunden: { tat: 'Kaufvertrag beurkundet', knopf: 'Kaufvertrag beurkunden' },
+  dealAbbrechen: { tat: 'Kauf abgebrochen', knopf: 'Kauf abbrechen' },
+  kreditanfrage: { tat: 'Kreditanfrage gestellt', knopf: 'Kreditanfrage stellen' },
+  unterlagenNachreichen: { tat: 'Unterlagen nachgereicht', knopf: 'Unterlagen nachreichen' },
+  kreditangebotAnnehmen: { tat: 'Kreditangebot angenommen', knopf: 'Kreditangebot annehmen' },
+  kreditangebotAblehnen: { tat: 'Kreditangebot abgelehnt', knopf: 'Kreditangebot ablehnen' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

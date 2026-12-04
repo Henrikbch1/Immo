@@ -17,7 +17,7 @@ const offen: ImmoDb[] = [];
 function speicherMit(db: ImmoDb): Speicher {
   return {
     laden: () => ladeSpiel('auto', db),
-    speichern: (s) => speichereSpiel('auto', s, db),
+    speichern: (s, anfang) => speichereSpiel('auto', s, db, anfang),
     loeschen: () => loescheSpiel('auto', db),
   };
 }
@@ -256,5 +256,64 @@ describe('Spiel-Store', () => {
     });
     await Promise.all([store.initialisiere(), store.initialisiere()]);
     expect(store.get()).toMatchObject({ ladezustand: 'bereit', ladefehler: null, stand: s });
+  });
+});
+
+describe('Undo im Monat (Z7 T6)', () => {
+  async function bereit(db = neueDb()) {
+    const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await store.initialisiere();
+    store.starte('S1');
+    return { store, db };
+  }
+
+  it('nach dem Start ist nichts zurückzunehmen; nach einem Befehl wieder der Stand davor; nach „Weiter“ nichts mehr', async () => {
+    const { store } = await bereit();
+    expect(store.rueckgaengig()).toBe(false);
+    const s0 = store.get().stand as Spielstand;
+    expect(store.fuehreAus({ typ: 'hilfestufeSetzen', stufe: 1 })).toBeNull();
+    expect(store.rueckgaengig()).toBe(true);
+    expect(spielstandHash(store.get().stand as Spielstand)).toBe(spielstandHash(s0));
+    expect(store.rueckgaengig()).toBe(false);
+    store.fuehreAus({ typ: 'hilfestufeSetzen', stufe: 3 });
+    store.weiter({ typ: 'MONAT' });
+    expect(store.rueckgaengig()).toBe(false);
+    expect(store.get().monatsanfang).toBe(store.get().stand);
+  });
+
+  it('Folgenvorschau ändert den Zustand nicht', async () => {
+    const { store } = await bereit();
+    const vorher = store.get().stand as Spielstand;
+    const v = store.vorschau({ typ: 'hilfestufeSetzen', stufe: 3 });
+    expect(v?.ok).toBe(true);
+    expect(store.get().stand).toBe(vorher);
+  });
+
+  it('der Monatsanfang überlebt Speichern und Laden: Undo geht auch nach einem Neustart', async () => {
+    const { store, db } = await bereit();
+    const s0 = store.get().stand as Spielstand;
+    store.fuehreAus({ typ: 'hilfestufeSetzen', stufe: 1 });
+    await store.gespeichert();
+    const neu = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await neu.initialisiere();
+    expect(neu.rueckgaengig()).toBe(true);
+    expect(spielstandHash(neu.get().stand as Spielstand)).toBe(spielstandHash(s0));
+  });
+
+  it('ohne gespeicherten Monatsanfang gibt es Undo erst im nächsten Monat, nach einem Befehl im selben Monat nicht', async () => {
+    const db = neueDb();
+    const s0 = neuesSpiel({ profilId: 'S1', seed: SEED });
+    await speichereSpiel('auto', s0, db);
+    const a = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await a.initialisiere();
+    expect(a.get().monatsanfang).toBe(a.get().stand);
+    a.fuehreAus({ typ: 'hilfestufeSetzen', stufe: 1 });
+    await a.gespeichert();
+    // Gleicher Slot, aber ohne Monatsanfang geschrieben (wie vor Z7).
+    await speichereSpiel('auto', a.get().stand as Spielstand, db);
+    const b = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await b.initialisiere();
+    expect(b.get().monatsanfang).toBeNull();
+    expect(b.rueckgaengig()).toBe(false);
   });
 });

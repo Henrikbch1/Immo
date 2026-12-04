@@ -13,9 +13,12 @@ import {
   type Fehler,
   type MonthIndex,
   neuesSpiel,
+  rueckgaengig as rueckgaengigImKern,
   type Spielstand,
   type StartprofilId,
+  type Vorschau,
   validieren,
+  vorschau as vorschauImKern,
   type WeiterErgebnis,
   type WeiterModus,
   weiter as weiterImKern,
@@ -42,6 +45,8 @@ export interface WeiterMeldung {
 
 export interface SpielZustand {
   stand: Spielstand | null;
+  /** Stand zu Beginn des laufenden Monats (Grundlage für Undo, 02 §1.10); `null`, wenn unbekannt. */
+  monatsanfang: Spielstand | null;
   ladezustand: Ladezustand;
   /** Gesetzt bei `ladezustand === 'fehler'`. */
   ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | null;
@@ -55,7 +60,7 @@ export interface SpielZustand {
 
 export interface Speicher {
   laden: () => Promise<LadeErgebnis>;
-  speichern: (stand: Spielstand) => Promise<void>;
+  speichern: (stand: Spielstand, monatsanfang: Spielstand | null) => Promise<void>;
   loeschen: () => Promise<void>;
 }
 
@@ -69,6 +74,10 @@ export interface SpielStore {
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /** Wendet einen Spielerbefehl an. Liefert den Fehler des Kerns, wenn er ungültig ist. */
   fuehreAus: (daten: BefehlDaten) => Fehler | null;
+  /** Folgen eines Befehls, ohne ihn anzuwenden. `null` ohne Spiel. */
+  vorschau: (daten: BefehlDaten) => Vorschau | null;
+  /** Nimmt den letzten umkehrbaren Befehl dieses Monats zurück. Liefert false, wenn nichts zurückzunehmen ist. */
+  rueckgaengig: () => boolean;
   /**
    * Verwirft das Spiel sofort im Speicher und löscht danach den Slot. Liefert false, wenn das Löschen
    * scheiterte; der Fehler steht dann in `loeschfehler`, ein neues Spiel ist trotzdem möglich.
@@ -90,6 +99,7 @@ export function neuerSeed(): string {
 
 const ANFANG: SpielZustand = {
   stand: null,
+  monatsanfang: null,
   ladezustand: 'laedt',
   ladefehler: null,
   speicherstatus: 'ruhe',
@@ -116,14 +126,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   }
 
   /** Speichern in Reihe: der zuletzt angestoßene Stand landet zuletzt in der Datenbank. */
-  function autosave(stand: Spielstand) {
+  function autosave(stand: Spielstand, monatsanfang: Spielstand | null) {
     const gen = generation;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
       // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
       if (gen !== generation) return;
       try {
-        await speicher.speichern(stand);
+        await speicher.speichern(stand, monatsanfang);
         if (zustand.stand === stand)
           setze({ speicherstatus: 'gespeichert', speicherfehler: null, loeschfehler: null });
       } catch (e) {
@@ -132,9 +142,9 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     });
   }
 
-  function neuerStand(stand: Spielstand, teil: Partial<SpielZustand> = {}) {
-    setze({ ...teil, stand, ladezustand: 'bereit', ladefehler: null });
-    autosave(stand);
+  function neuerStand(stand: Spielstand, monatsanfang: Spielstand | null, teil: Partial<SpielZustand> = {}) {
+    setze({ ...teil, stand, monatsanfang, ladezustand: 'bereit', ladefehler: null });
+    autosave(stand, monatsanfang);
   }
 
   return {
@@ -157,10 +167,18 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       }
       // Liegt schon ein Spiel vor oder wurde inzwischen gelöscht, bleibt es dabei.
       if (zustand.stand || gen !== generation) return;
-      if (ergebnis.ok) setze({ stand: ergebnis.stand, ladezustand: 'bereit', ladefehler: null });
-      else if (ergebnis.grund === 'KEIN_SPIEL')
-        setze({ stand: null, ladezustand: 'bereit', ladefehler: null });
-      else setze({ stand: null, ladezustand: 'fehler', ladefehler: ergebnis.grund });
+      if (ergebnis.ok) {
+        // Ohne gespeicherten Monatsanfang gibt es Undo nur, wenn in diesem Monat noch kein Befehl lief.
+        const hatBefehle = ergebnis.stand.befehlslog.at(-1)?.monat === ergebnis.stand.uhr.monat;
+        setze({
+          stand: ergebnis.stand,
+          monatsanfang: ergebnis.monatsanfang ?? (hatBefehle ? null : ergebnis.stand),
+          ladezustand: 'bereit',
+          ladefehler: null,
+        });
+      } else if (ergebnis.grund === 'KEIN_SPIEL')
+        setze({ stand: null, monatsanfang: null, ladezustand: 'bereit', ladefehler: null });
+      else setze({ stand: null, monatsanfang: null, ladezustand: 'fehler', ladefehler: ergebnis.grund });
     },
     starte(profilId, eigeneAngaben) {
       if (zustand.ladezustand === 'laedt') return null;
@@ -170,7 +188,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         welt: weltDerApp(),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });
-      neuerStand(stand, { meldung: null });
+      neuerStand(stand, stand, { meldung: null });
       return stand;
     },
     weiter(modus) {
@@ -191,7 +209,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         ...(offen[0] ? { entscheidungId: offen[0].id } : {}),
       };
       if (ergebnis.stand === alt) setze({ meldung });
-      else neuerStand(ergebnis.stand, { meldung });
+      else neuerStand(ergebnis.stand, ergebnis.stand, { meldung });
       return ergebnis;
     },
     fuehreAus(daten) {
@@ -201,14 +219,27 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const welt = weltDerApp();
       const fehler = validieren(alt, b, welt);
       if (fehler) return fehler;
-      neuerStand(anwenden(alt, b, welt));
+      neuerStand(anwenden(alt, b, welt), zustand.monatsanfang);
       return null;
+    },
+    vorschau(daten) {
+      const s = zustand.stand;
+      return s ? vorschauImKern(s, daten, weltDerApp()) : null;
+    },
+    rueckgaengig() {
+      const { stand, monatsanfang } = zustand;
+      if (!stand || !monatsanfang) return false;
+      const neu = rueckgaengigImKern(monatsanfang, stand, weltDerApp());
+      if ('fehler' in neu) return false;
+      neuerStand(neu, monatsanfang);
+      return true;
     },
     async loesche() {
       // Erst im Speicher verwerfen (vor jedem await), damit kein Weiter mehr auf dem alten Stand läuft.
       generation += 1;
       setze({
         stand: null,
+        monatsanfang: null,
         ladezustand: 'bereit',
         ladefehler: null,
         meldung: null,
@@ -232,7 +263,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     },
     gespeichert: () => kette,
     speichereErneut() {
-      if (zustand.stand) autosave(zustand.stand);
+      if (zustand.stand) autosave(zustand.stand, zustand.monatsanfang);
     },
     meldungSchliessen() {
       setze({ meldung: null });

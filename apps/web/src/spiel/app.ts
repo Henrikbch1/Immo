@@ -23,7 +23,7 @@ function seedFuerNeuesSpiel(): string {
 export const spielStore = erzeugeSpielStore(
   {
     laden: () => ladeSpiel('auto'),
-    speichern: (stand) => speichereSpiel('auto', stand),
+    speichern: (stand, monatsanfang) => speichereSpiel('auto', stand, undefined, monatsanfang),
     loeschen: () => loescheSpiel('auto'),
   },
   seedFuerNeuesSpiel,
