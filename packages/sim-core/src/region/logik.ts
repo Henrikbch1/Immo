@@ -1,6 +1,6 @@
 /**
  * Regionalmarkt v1 (02 §2.2): ein Monatsschritt je Referenzregion aus nationalem Pfad, Lageklasse und Leerstand.
- * Reine Funktionen, nur + − × ÷ und detmath; gerundet wird nur der gespeicherte Basispunkt-Zustand.
+ * Reine Funktionen, nur + − × ÷ und detmath; gerundet wird nur der gespeicherte Zustand (Indizes ganzzahlig, Basis 10 000).
  *
  * Vereinfachungen v1 (Rest in P5): Preisschock je Monat unabhängig statt AR(1); Leerstand durch Rückkehr und
  * Nachfragesog statt Fertigstellungsbilanz (LR-06); Phase aus Preistrend ohne Zins- und Momentum-Historie;
@@ -34,12 +34,12 @@ export function normalZahl(wurf: Zufall): number {
   return s;
 }
 
-/** Startzustand einer Region im Nov. 2026: Indizes 1 (Basis = Welt), Leerstand und Phase aus Lageklasse. */
-export function regionStart(statisch: RegionStatisch, p: RegionParameter, natPreisIdx = 1): RegionZustand {
+/** Startzustand einer Region im Nov. 2026: Indizes 10 000 (Basis = Welt), Leerstand und Phase aus Lageklasse. */
+export function regionStart(statisch: RegionStatisch, p: RegionParameter, natPreisIdx = EINS): RegionZustand {
   const phase: MarktPhase = 'ERHOLUNG';
   return {
-    preisIdx: 1,
-    mietIdx: 1,
+    preisIdx: EINS,
+    mietIdx: EINS,
     leerstandBp: bp(p.startLeerstandBp[statisch.lageklasse]),
     phase,
     angebotsdruckBp: bp(p.druckBp[phase]),
@@ -51,7 +51,7 @@ export function regionStart(statisch: RegionStatisch, p: RegionParameter, natPre
 export function regionenStart(
   welt: Welt,
   p: RegionParameter,
-  natPreisIdx = 1,
+  natPreisIdx = EINS,
 ): Record<string, RegionZustand> {
   return Object.fromEntries(welt.regionen.map((r) => [r.id, regionStart(r, p, natPreisIdx)]));
 }
@@ -81,6 +81,7 @@ export function naechstePhase(phase: MarktPhase, trendJahrBp: number, p: RegionP
 export function kaufpreisfaktor(statisch: RegionStatisch, z: RegionZustand): number {
   const preis = statisch.etwPreisCentJeM2.wert * z.preisIdx;
   const miete = statisch.mieteCentJeM2.wert * z.mietIdx;
+  // Beide Indizes haben dieselbe Basis, sie kürzt sich im Quotienten.
   return roundHalfAwayFromZero((preis * 100) / (12 * miete));
 }
 
@@ -102,13 +103,21 @@ export function regionSchritt(
   const signal = p.beta[k] * natLn + p.trendMonatBp[k] / EINS + (p.thetaBp / EINS) * luecke;
   const eta = (p.sigmaEtaBp[k] / EINS) * normalZahl(wurf);
 
-  const mietIdx =
-    z.mietIdx * Math.max(MIETE_MIN_FAKTOR, 1 + (p.aMBp / EINS) * luecke + makro.vpiJahresrateBp / 12 / EINS);
-  // Preis im Band F ∈ [min, max]: preisIdx ≤ F_max/100 × 12 × m·Idx / P0 (und analog nach unten).
-  const jeFaktor = (12 * statisch.mieteCentJeM2.wert * mietIdx) / (100 * statisch.etwPreisCentJeM2.wert);
+  // Indizes als Verhältnis (Basis 10 000 → 1); gerundet wird erst beim Speichern. Die Miete wird zuerst gerundet,
+  // damit das Faktorband gegen den gespeicherten Mietindex gilt; Bandgrenzen werden einwärts gerundet (ceil/floor).
+  const mietIdx = roundHalfAwayFromZero(
+    (z.mietIdx / EINS) *
+      Math.max(MIETE_MIN_FAKTOR, 1 + (p.aMBp / EINS) * luecke + makro.vpiJahresrateBp / 12 / EINS) *
+      EINS,
+  );
+  // Preis im Band F ∈ [min, max]: Preisverhältnis ≤ F_max/100 × 12 × m·Verh / P0 (und analog nach unten).
+  const jeFaktor =
+    (12 * statisch.mieteCentJeM2.wert * (mietIdx / EINS)) / (100 * statisch.etwPreisCentJeM2.wert);
+  const untergrenze = Math.ceil(p.faktorMinX100 * jeFaktor * EINS);
+  const obergrenze = Math.floor(p.faktorMaxX100 * jeFaktor * EINS);
   const preisIdx = Math.min(
-    Math.max(z.preisIdx * expDet(signal + eta), p.faktorMinX100 * jeFaktor),
-    p.faktorMaxX100 * jeFaktor,
+    Math.max(roundHalfAwayFromZero((z.preisIdx / EINS) * expDet(signal + eta) * EINS), untergrenze),
+    obergrenze,
   );
 
   const leerstandBp = Math.min(

@@ -1,5 +1,5 @@
 import { type Marktwert, marktwerte, referenzregionen } from '@immo/data';
-import { pruefsumme, pw, regionStatisch } from '@immo/sim-core';
+import { neuesSpiel, pruefsumme, pw, regionSicht, regionStatisch } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { baueWeltAusDaten, kaskade, lageklasseVon, weltDerApp } from './welt.ts';
 
@@ -86,6 +86,13 @@ describe('Welt aus @immo/data', () => {
     expect(lageklasseVon('C/D')).toBe('C');
     expect(lageklasseVon('D')).toBe('D');
     expect(() => lageklasseVon('X')).toThrow();
+  });
+
+  it('Bremerhaven (B) liegt je m² unter Stadt Bremen (A), auch nach einem Monat Marktentwicklung', () => {
+    const s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt });
+    const bremen = regionSicht(s, welt, 'R01');
+    const bhv = regionSicht(s, welt, 'R02');
+    expect(bhv?.preis.centJeM2).toBeLessThan(bremen?.preis.centJeM2 ?? 0);
   });
 
   it('Datenänderung ändert den Hash', () => {

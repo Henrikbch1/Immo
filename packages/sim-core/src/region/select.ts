@@ -1,6 +1,6 @@
 /**
  * Lesesicht auf den Regionalmarkt (02 §2.2): Preis und Miete je m² mit Status, Phase, Leerstand, Druck.
- * Niveau = Startwert der Welt × Index; auf Cent gerundet (Anzeigegröße, kein Buchungsbetrag).
+ * Niveau = Startwert der Welt × Index ÷ 10 000; auf Cent gerundet (Anzeigegröße, kein Buchungsbetrag).
  */
 
 import { abgeleitet, type Kennzahl } from '../kalkulation/kennzahl.ts';
@@ -32,9 +32,11 @@ export interface RegionSicht {
   kaufpreisfaktorX100: number;
 }
 
+const INDEX_BASIS = 10_000;
+
 function wertSicht(w: WeltWert, idx: number): RegionWertSicht {
   return {
-    centJeM2: roundHalfAwayFromZero(w.wert * idx),
+    centJeM2: roundHalfAwayFromZero((w.wert * idx) / INDEX_BASIS),
     status: w.status,
     stufe: w.stufe,
     quelle: w.quelle,
@@ -72,8 +74,8 @@ export function alleRegionSichten(s: Spielstand, welt: Welt): RegionSicht[] {
 
 /** Rechenweg des Kaufpreisfaktors F = Preis ÷ (12 × Monatsmiete) (explain, 04 §3.3). */
 export function erklaereKaufpreisfaktor(statisch: RegionStatisch, z: RegionZustand): Kennzahl {
-  const preis = statisch.etwPreisCentJeM2.wert * z.preisIdx;
-  const miete = statisch.mieteCentJeM2.wert * z.mietIdx;
+  const preis = (statisch.etwPreisCentJeM2.wert * z.preisIdx) / INDEX_BASIS;
+  const miete = (statisch.mieteCentJeM2.wert * z.mietIdx) / INDEX_BASIS;
   const k = abgeleitet({
     schluessel: 'region.kaufpreisfaktor',
     einheit: 'FAKTOR',

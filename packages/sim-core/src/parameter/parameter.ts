@@ -1,7 +1,6 @@
-import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
-
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
+import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 

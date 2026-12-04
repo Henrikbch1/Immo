@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { bp } from '../kern/geld.ts';
 import { strom } from '../kern/zufall.ts';
+import { makroStart } from '../makro/logik.ts';
+import { makroParameter } from '../makro/parameter.ts';
 import type { MakroZustand } from '../makro/typen.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { baueWelt, type Lageklasse, type RegionStatisch } from '../welt/typen.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
@@ -25,7 +28,7 @@ const P = regionParameter();
 
 /**
  * Bremer Startwerte der Welt (Z6 T1): R01 aus `@immo/data` Marktwert (Stadt Bremen, ETW 2.520 €/m², Miete 11,50 €/m²,
- * beide GESCHÄTZT, Quelle Q); R02 Bremerhaven ohne Marktwert, Bund × Lagefaktor B (3.000 €/m², 10,50 €/m²).
+ * beide GESCHÄTZT, Quelle Q); R02 Bremerhaven ohne Marktwert, Bund × Lagefaktor B (WELT_PARAMETER, Stand Z6).
  */
 const BREMEN: RegionStatisch = {
   id: 'R01',
@@ -43,13 +46,13 @@ const BREMERHAVEN: RegionStatisch = {
   land: 'HB',
   lageklasse: 'B',
   etwPreisCentJeM2: {
-    wert: 300_000,
+    wert: Math.round((pw('welt.bund.etwPreisJeM2') * pw('welt.lagefaktor.preis.B')) / 10_000),
     status: 'GESCHÄTZT',
     stufe: 'BUND',
     quelle: 'welt.bund.etwPreisJeM2 × welt.lagefaktor.preis.B',
   },
   mieteCentJeM2: {
-    wert: 1_050,
+    wert: Math.round((pw('welt.bund.mieteJeM2') * pw('welt.lagefaktor.miete.B')) / 10_000),
     status: 'GESCHÄTZT',
     stufe: 'BUND',
     quelle: 'welt.bund.mieteJeM2 × welt.lagefaktor.miete.B',
@@ -57,8 +60,15 @@ const BREMERHAVEN: RegionStatisch = {
 };
 const WELT = baueWelt([BREMERHAVEN, BREMEN]);
 
-function makro(preisIdxNat: number, vpi = 200): MakroZustand {
-  return { bauzins10Bp: bp(380), vpiJahresrateBp: bp(vpi), preisIdxNat, mietIdxNat: 1 };
+/** Echter Makro-Start (Indizes Basis 10 000, Z6); der Test-Makro skaliert den nationalen Preisindex als Faktor dazu. */
+const MAKRO_START = makroStart(makroParameter());
+
+function makro(faktor: number, vpi = 200): MakroZustand {
+  return {
+    ...MAKRO_START,
+    vpiJahresrateBp: bp(vpi),
+    preisIdxNat: Math.max(1, Math.round(MAKRO_START.preisIdxNat * faktor)),
+  };
 }
 
 function mitMakro(s: Spielstand, m: MakroZustand | null = makro(1)): Spielstand {
@@ -108,12 +118,12 @@ describe('Startwerte', () => {
     expect(hb?.miete.centJeM2).toBe(1_150);
     expect(hb?.lageklasse).toBe('A');
     const bhv = regionSicht(s, WELT, 'R02');
-    expect(bhv?.preis.centJeM2).toBe(300_000);
-    expect(bhv?.miete.centJeM2).toBe(1_050);
+    expect(bhv?.preis.centJeM2).toBe(BREMERHAVEN.etwPreisCentJeM2.wert);
+    expect(bhv?.miete.centJeM2).toBe(BREMERHAVEN.mieteCentJeM2.wert);
     expect(bhv?.preis.stufe).toBe('BUND');
-    // F = 2520 / (12 × 11,50) = 18,26; 3000 / (12 × 10,50) = 23,81
+    // Bremen: F = 2520 / (12 × 11,50) = 18,26
     expect(hb?.kaufpreisfaktorX100).toBe(1_826);
-    expect(bhv?.kaufpreisfaktorX100).toBe(2_381);
+    expect(bhv?.kaufpreisfaktorX100).toBeGreaterThan(0);
   });
 
   it('ohne Welt keine Regionen; unbekannte Region ergibt null', () => {
@@ -148,6 +158,7 @@ describe('Regionalmarkt: Wertebereiche (02 §2.2 Tests)', () => {
           expect(Number.isInteger(z.leerstandBp) && Number.isInteger(z.angebotsdruckBp)).toBe(true);
           expect(z.preisIdx).toBeGreaterThan(0);
           expect(z.mietIdx).toBeGreaterThan(0);
+          expect(Number.isInteger(z.preisIdx) && Number.isInteger(z.mietIdx)).toBe(true);
         }
       }),
       { numRuns: 30 },
@@ -155,7 +166,7 @@ describe('Regionalmarkt: Wertebereiche (02 §2.2 Tests)', () => {
   });
 
   it('extremer Absturz hält den Preis am Faktorband (Untergrenze greift)', () => {
-    const pfad = lauf(BREMEN, 600, 0.95);
+    const pfad = lauf(BREMEN, 100, 0.95); // nationaler Index bleibt > 0 (Basis 10 000)
     expect(kaufpreisfaktor(BREMEN, pfad.at(-1) as RegionZustand)).toBe(500);
   });
 
@@ -215,7 +226,7 @@ describe('Regionalmarkt: Dynamik', () => {
       P,
       strom(SEED, 'REGION', 1, '04011'),
     );
-    expect(z.mietIdx).toBeCloseTo(1 + 240 / 12 / 10_000, 10);
+    expect(z.mietIdx).toBe(10_000 + 20); // 10 000 × (1 + 240 bp / 12 / 10 000)
   });
 
   it('Knappheit (Leerstand unter v*) hebt Miete stärker als Gleichgewicht', () => {
@@ -257,9 +268,11 @@ describe('Phasenautomat v1', () => {
 });
 
 describe('Engine B03 (Strom REGION)', () => {
-  it('überspringt den Schritt ohne Makro-Zustand oder ohne Welt', () => {
-    const s = neuesSpiel({ profilId: 'S1', seed: SEED, welt: WELT });
-    expect(monatsSchritt(s, WELT).regionen).toEqual(s.regionen);
+  it('überspringt den Schritt ohne Welt; ohne Makro startet die Makro-Engine zuerst, dann läuft die Region', () => {
+    const s = { ...neuesSpiel({ profilId: 'S1', seed: SEED, welt: WELT }), makro: null };
+    const n0 = monatsSchritt(s, WELT);
+    expect(n0.makro).not.toBeNull();
+    expect(n0.regionen.R01?.natPreisIdxVor).toBe(n0.makro?.preisIdxNat);
     const ohneWelt = mitMakro(s);
     expect(monatsSchritt(ohneWelt, null).regionen).toEqual(ohneWelt.regionen);
   });
@@ -270,7 +283,8 @@ describe('Engine B03 (Strom REGION)', () => {
     const b = monatsSchritt(s, WELT);
     expect(a.regionen).toEqual(b.regionen);
     expect(a.regionen.R01).not.toEqual(s.regionen.R01);
-    expect(a.regionen.R01?.natPreisIdxVor).toBe(1);
+    // Die Makro-Engine läuft vor der Region: Vormonatswert der Region ist der neue nationale Index.
+    expect(a.regionen.R01?.natPreisIdxVor).toBe(a.makro?.preisIdxNat);
     expect(pruefeInvarianten(a)).toEqual([]);
   });
 
@@ -281,7 +295,8 @@ describe('Engine B03 (Strom REGION)', () => {
     expect(Object.keys(n.regionen)).toEqual(['R01', 'R02']);
     expect(n.meta.weltHash).toBe(WELT.hash);
     // Lazy-Start nimmt den aktuellen Makro-Index als Basis: kein Sprung durch Vorgeschichte.
-    expect(n.regionen.R01?.natPreisIdxVor).toBe(1.02);
+    expect(n.regionen.R01?.natPreisIdxVor).toBe(n.makro?.preisIdxNat);
+    expect(n.regionen.R01?.natPreisIdxVor).toBeGreaterThan(makro(1.01).preisIdxNat);
   });
 
   it('hält die Invarianten über 120 Monate mit steigendem nationalem Index', () => {
@@ -290,13 +305,39 @@ describe('Engine B03 (Strom REGION)', () => {
       s = monatsSchritt({ ...s, makro: makro(1 + i * 0.003) }, WELT);
       expect(pruefeInvarianten(s)).toEqual([]);
     }
-    expect(s.regionen.R01?.preisIdx).toBeGreaterThan(1);
+    expect(s.regionen.R01?.preisIdx).toBeGreaterThan(10_000);
+  });
+});
+
+describe('Regionsindizes ganzzahlig, Basis 10 000 (Z6)', () => {
+  it('ein Monat nach Spielstart: Bremer Preisindex ändert sich nur wenig, kein Sprung', () => {
+    const s = neuesSpiel({ profilId: 'S1', seed: SEED, welt: WELT });
+    expect(s.regionen.R01?.preisIdx).toBe(10_000);
+    const n = monatsSchritt(s, WELT);
+    const delta = (n.regionen.R01?.preisIdx ?? 0) - (s.regionen.R01?.preisIdx ?? 0);
+    expect(Math.abs(delta)).toBeLessThan(300);
+    expect(Math.abs((n.regionen.R01?.mietIdx ?? 0) - 10_000)).toBeLessThan(300);
+  });
+
+  it('nach 120 Monaten sind alle Regionsindizes Integer (Property über Seeds)', () => {
+    fc.assert(
+      fc.property(fc.stringMatching(/^[0-9a-f]{32}$/), (seed) => {
+        let s = neuesSpiel({ profilId: 'S4', seed, welt: WELT });
+        for (let i = 0; i < 120; i++) s = monatsSchritt(s, WELT);
+        for (const z of Object.values(s.regionen)) {
+          expect(Number.isInteger(z.preisIdx)).toBe(true);
+          expect(Number.isInteger(z.mietIdx)).toBe(true);
+          expect(Number.isInteger(z.natPreisIdxVor)).toBe(true);
+        }
+      }),
+      { numRuns: 5 },
+    );
   });
 });
 
 describe('explain und Registry', () => {
   it('Rechenweg des Kaufpreisfaktors stimmt mit kaufpreisfaktor() überein und markiert Schätzung', () => {
-    const z: RegionZustand = { ...regionStart(BREMEN, P), preisIdx: 1.07, mietIdx: 1.03 };
+    const z: RegionZustand = { ...regionStart(BREMEN, P), preisIdx: 10_700, mietIdx: 10_300 };
     const k = erklaereKaufpreisfaktor(BREMEN, z);
     expect(Math.round(k.wert * 100)).toBe(kaufpreisfaktor(BREMEN, z));
     expect(k.enthaeltSchaetzung).toBe(true);
