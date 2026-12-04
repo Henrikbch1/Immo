@@ -396,7 +396,13 @@ const WELT_STAND = '2026-12-04';
 const WELT_LUECKE = 'LR-74';
 
 /** Schätzwert der untersten Kaskadenstufe (02 §2.2, 02 §2.2): Bund oder Faktor je Lageklasse, GESCHÄTZT bis LR-74. */
-function weltSchaetzung(id: string, titel: string, wert: number, einheit: 'cent' | 'bp'): Parameter {
+function weltSchaetzung(
+  id: string,
+  titel: string,
+  wert: number,
+  einheit: 'cent' | 'bp',
+  hinweis?: string,
+): Parameter {
   return {
     id,
     titel,
@@ -406,6 +412,7 @@ function weltSchaetzung(id: string, titel: string, wert: number, einheit: 'cent'
     quelle: WELT_QUELLE,
     stand: WELT_STAND,
     luecke: WELT_LUECKE,
+    ...(hinweis ? { hinweis } : {}),
   };
 }
 
@@ -420,12 +427,14 @@ export const WELT_PARAMETER = {
     'ETW-Kaufpreis Bestand je m², Bund',
     260_000,
     'cent',
+    'Kein belastbarer Bundeswert (docs/research/20 §B.2). Gegenprobe: 12 × Bundesmiete 9,50 € × Kaufpreisfaktor ca. 22,8 ergibt rund 2.600 €/m².',
   ),
   'welt.bund.mieteJeM2': weltSchaetzung(
     'welt.bund.mieteJeM2',
     'Angebotsmiete netto kalt je m², Bund',
     950,
     'cent',
+    'Zwischen Zensus-Bestandsmiete 7,28 €/m² (Stichtag 2022) und GREIX-Angebotsmiete 14,60 €/m² (37 Städte, Q3 2026, Sicherheit A), docs/research/20 §B.3. Bundesweite Angebotsmiete aller Kreise nicht belegt.',
   ),
   'welt.lagefaktor.preis.A': weltSchaetzung(
     'welt.lagefaktor.preis.A',

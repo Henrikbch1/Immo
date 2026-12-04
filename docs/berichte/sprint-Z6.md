@@ -79,3 +79,10 @@ und Unterlagen buchen.
 - Biome: 8 Warnungen auf 0 (Darlehensrechner nutzt `startschuld`, `detmath`-Konstanten mit begründetem `biome-ignore`, tote Suppression entfernt).
 - Bündel: alle Seiten außer Start und Cockpit sind lazy (`router.tsx`, `kalkulator/suche.ts` ausgelagert). Einstieg 270 auf 223 KB gzip, Budget 180 KB noch offen (ZQ T9).
 - Verify und E2E (66 Tests) grün. Offen bleiben `meta.weltHash`-Prüfung (mit echten Marktwerten), `simplify` und `ux-reviewer` (ZQ).
+
+## Nachtrag Marktdaten (04.12.2026)
+
+Die Cloud-Umgebung hat keinen Zugriff auf Bundesbank, Destatis, Eurostat (curl liefert 000), der IC-Vault hat nur 2 Datenpunkte (Bremen). Auf Rat des Opus-Agenten:
+- Belegte Web-Werte (`docs/research/20`, Sicherheit A/B) stehen jetzt als Quelle und Hinweis an `macro.start.*` und `welt.bund.*`; Status bleibt GESCHÄTZT, bis die Werte im Vault stehen. Werte unverändert, Goldens stabil.
+- Neu `packages/sim-core/src/historie/`: eingebettete Bauzins-Stützstellen (nur Werte aus `20 §B.9`, GESCHÄTZT) mit deterministischer linearer Interpolation und Test.
+- Offen (Folgeaufgabe): Kaskadenstufe LAND (Zensus-Länderwerte), Mietanker Bestand/Angebot trennen, Preis aus Miete × Faktor ableiten, VPI/HPI-Stützstellen, echte Reihen SUD119/61262 per `tools/`-Skript, sobald Netz (Hosts `api.statistiken.bundesbank.de`, `www-genesis.destatis.de`) freigeschaltet ist.

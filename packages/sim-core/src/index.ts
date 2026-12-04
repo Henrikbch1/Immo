@@ -19,6 +19,8 @@ export * from './befehle/neuesSpiel.ts';
 export * from './bewertung/parameter.ts';
 export * from './bewertung/wertkern.ts';
 export * from './buch/konto.ts';
+export * from './historie/interpolation.ts';
+export * from './historie/reihen.ts';
 export * from './kalkulation/darlehen.ts';
 export * from './kalkulation/kalkulation.ts';
 export * from './kalkulation/kennzahl.ts';

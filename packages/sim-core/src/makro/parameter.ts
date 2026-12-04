@@ -48,7 +48,7 @@ export const MAKRO_PARAMETER = {
     'Bauzins 10 Jahre effektiv, Start',
     430,
     'GESCHÄTZT',
-    'Beobachtete Spanne 400 bis 450 bp; Startwert 430 bp (02 §2.1).',
+    'Web-Beleg Nov. 2026, Sicherheit B: Dr. Klein 4,07 % (25.11.), Interhyp 4,26 bis 4,30 %, Oktober 4,42 % (docs/research/20 §B.1, 23). Bundesbank-Monatswert SUD119 für Deutschland nicht abgerufen. Startwert 430 bp liegt in der Spanne 400 bis 450 bp.',
     'LR-01',
   ),
   'macro.start.vpiJahresrateBp': start(
@@ -56,7 +56,7 @@ export const MAKRO_PARAMETER = {
     'Verbraucherpreise gegenüber Vorjahr, Start',
     280,
     'GESCHÄTZT',
-    'VPI +2,8 % gegenüber Vorjahr (02 §2.1); nur Plan-Satz, keine belastbare Quelle.',
+    'Web-Beleg Okt. 2026, Sicherheit A: VPI +2,8 % gegenüber Vorjahr, Nettokaltmiete +1,9 % (docs/research/20 §B.3). Noch nicht im IC-Vault, deshalb nicht BELEGT.',
     'LR-02',
   ),
   'macro.start.preisIdxNat': {
