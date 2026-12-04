@@ -1,4 +1,4 @@
-# Sprint Z7 – Spiel III: Bank, Finanzierung, Kaufprozess (Umsetzung läuft)
+# Sprint Z7 – Spiel III: Bank, Finanzierung, Kaufprozess 
 
 Umsetzung in einer Sonnet-Sitzung (Branch `claude/dreamy-mccarthy-1staph`), Plan `docs/plan/sprints/Z07.md`.
 Ausgangsstand: Z6 auf `main` (`21479ac`); ZQ-Rest (T1, T2, T3, T5, T9) ist weiter offen und nicht Teil dieses Sprints.
@@ -13,19 +13,36 @@ Ausgangsstand: Z6 auf `main` (`21479ac`); ZQ-Rest (T1, T2, T3, T5, T9) ist weite
 | T3 Kaufprozess-Automat und Pipeline | siehe `git log` | fertig (ein Commit statt zwei). Neu: `akquise/{deal,verkaeufer,kaufprozess}.ts`, `dealSicht`/`zahlungsplan` in `select.ts`, Befehle `dealStarten`, `kaufangebot`, `gegenangebotAnnehmen`, `beurkunden`, `dealAbbrechen`, Schritte A07 und B06, Invariante `deal-konsistent`. Abweichungen: (1) `validieren`/`anwenden` bekommen optional die `Welt` (Reservationspreis braucht `wertKern`, Nebenkosten das Bundesland); der Store reicht `weltDerApp()` durch. (2) `reservationspreis` nimmt zusätzlich den Wurf `u` und die Parameter. (3) Der Notarentwurf (Unterzustand TERMIN) entsteht in B06, nicht in A07, weil der Spieler am Monatsanfang schon beurkunden können muss. (4) Annehmen im Entscheidungsdialog (`ereignisEntscheiden` mit `annehmen` auf `VERKAEUFER_ANTWORT`) ruft denselben Code wie `gegenangebotAnnehmen`. (5) Beurkundete Angebote sperrt der Markt (`gesperrt`), `acq.wegkauf.verhandlungsBonus` senkt die Wegkaufrate bei Käufen mit Gebot. (6) `erwartung` enthält nur Miete (bestes Wissen) und Kapitaldienst der Zusage, nicht umlagefähiges Hausgeld folgt mit Z8. (7) `acq.dauer.knkNachBeurkundung` = 1 (Widerspruch 02/03 aufgelöst: KNK einen Monat nach Beurkundung, Fälligkeit des Kaufpreises 1 bis 2 Monate danach; 02 und 03 angeglichen). Alle neuen `acq.*`-Parameter: Dauern GESCHÄTZT (LR-13), Nachlass je Phase GESCHÄTZT (LR-14), Rest DESIGN (Vorschlag Z7). Offen für T5: Kaufpreis ohne Darlehen belastet das Konto voll, `ANTRAG`-Ereignis und `antragIds`/`darlehenId` setzt die Bank-Engine. |
 | T5 Bank-Engine | siehe `git log` | fertig. Neu: `bank/{antrag,engine}.ts`, Befehle `kreditanfrage`, `unterlagenNachreichen`, `kreditangebotAnnehmen`, `kreditangebotAblehnen`, `antragEingabe`, `darlehenSicht`, Schritte A05 (Auszahlung im Monat der Kaufpreisfälligkeit, ab Folgemonat Zins und Tilgung) und A07 (Entscheidung, Ablauf, Löschen von Zusagen zu beendeten Käufen), Merkmal `BELEIHUNGSWERT` (Quelle `BANK`, nur Anzeige). Reihenfolge: `bankEngine` steht vor `akquiseEngine`, damit die Auszahlung vor dem Kaufpreis bucht. Abweichungen: (1) `kreditanfrage` kennt kein `'VERMITTLER'` und keine AP (kommt mit dem Vermittler in P5). (2) Antworten kommen im Monat `antwortMonat` (Nachricht im Antwortmonat, entschieden in A07 des Vormonats); `RUECKFRAGE` verlängert um `bank.rueckfrage.verzugMonate` ab `unterlagenNachreichen`. (3) Der Antrag friert den Basiszins als `basiszinsBp` ein, `pruefe` bekommt daraus den 10-Jahres-Bauzins zurückgerechnet (kein neues Schemafeld). (4) Kalte Betriebskosten für Profil A: Hausgeld × `weg.umlagequote`. (5) `bestand` im Antrag ist leer, die Portfoliobetrachtung (PS7) fehlt bewusst (Z8). (6) Nachrichten: `BANK_ANTWORT` und `BANK_RUECKFRAGE` stoppen; Annehmen oder Ablehnen im Entscheidungsdialog (`ereignisEntscheiden`) ruft denselben Code wie die Befehle. (7) Zinsbindungsende wird in Z7 nicht ausgewertet (Prolongation P5). (8) Kaufpreis ohne Darlehen belastet das Konto voll (Folgen laut 02 §2.6 und §2.17 später). Bank deckt Ist-Miete nur auf, wenn der Mietvertrag unter den Unterlagen ist. Golden grün: 100.000 € zu 2 %/2 % nach 120 Monaten 77.880 € ± 1 €, Kaufnebenkosten 189.000 € ergeben 10.395 € und 3.780 €. |
 
-## Übergabe (Stand nach T5)
+| T6 Undo, Vorschau, Katalog | `git log` | fertig. Undo = Monatsanfangs-Snapshot plus Replay ohne letzten Befehl, Barrieren über `KATALOG`; `vorschau` wendet auf einer Kopie an (Hash vorher gleich nachher). |
+| T7 bis T8 Oberfläche S-16/S-17, O-04, O-05 | `git log` | fertig (Finanzierungsanfrage, Entscheidung, Prüfschritt, Posteingang-Ziele). |
+| T9 Kauf (S-18, S-19), Merkliste | `21d6ec4` | fertig: Gebotsdialog, Tracker mit 9 Schritten, Zahlungsplan, Käufe-Liste, Merkliste mit Notiz. |
+| T10 E2E | `8a0c72a` | fertig: `kauf`, `finanzierung`, `merkliste`, `a11y` (Desktop und Handy). |
 
-Fertig und gepusht: **T1, T2, T3, T4, T5** (Rechenkern komplett: Schema 3, Bankrechnung und Entscheidung, Kaufprozess mit
-Verkäuferreaktion, Bank-Engine mit Auszahlung und Kapitaldienst). `pnpm verify:kurz` grün (564 Tests). Offen: **T6** (Undo,
-Folgenvorschau, Katalog, Store-Snapshot `monatsanfang`, Toast), **T7 bis T10** (Oberfläche S-16 bis S-19, O-04, O-05, E2E),
-**T11** (Abschluss: `e2e:kurz`, Review-Skills, STATUS, `sprint.ts`).
-Hinweise für die nächste Sitzung:
-- Die Befehle laufen über `validieren(stand, b, welt)` und `anwenden(stand, b, welt)`; der Store übergibt `weltDerApp()`.
-  `vorschau` (T6) braucht dieselbe `welt`.
-- Oberflächen lesen nur `dealSicht(s, dealId, welt)`, `zahlungsplan`, `darlehenSicht`, `spielerSicht`, nie `deal.verdeckt`.
-- Für Tests im Kern: `start()`-Muster mit `neuesSpiel` plus `bucheSofort(START)` und höherem Netto, siehe
-  `akquise/kaufprozess.test.ts` und `bank/engine.test.ts`.
-- Nachrichten `VERKAEUFER_ANTWORT` und `BANK_ANTWORT` tragen `optionen` (`annehmen`, `ablehnen`, `ok`); der Entscheidungsdialog
-  ruft `ereignisEntscheiden`, das intern die passenden Befehle auslöst. Texte für die neuen NachrichtCodes und FehlerCodes
-  stehen in `apps/web/src/spiel/texte.ts` (Fehlercodes vollständig, Nachrichtentexte prüfen).
+## Abschluss (T11)
 
+`pnpm verify:kurz` grün (61 Dateien, 637 Tests), `pnpm e2e:kurz` grün (77 bestanden). Code-Review (medium): 7 Befunde,
+1 behoben (Fehlertext im Rücktrittsdialog), 1 nicht zutreffend (Darlehen kennen nur ZUGESAGT und AUSGEZAHLT), 5 bewusst
+offen (siehe unten).
+
+### Abweichungen und offene Punkte
+- Gebotsdialog nutzt `Dialog` direkt (Zahlenfeld nötig). `Entscheidungsdialog` ist gebaut, aber ungenutzt; der Z6-Dialog in
+  `expose/PruefSchritte.tsx` ist nicht umgestellt.
+- Haushaltszeilen in der Anfrage sind nur lesbar. „Vergleichen“ in der Merkliste fehlt.
+- Vorkaufsrecht und Vormerkung sind nur Information, ohne Modellereignisse.
+- Reserve = 3 Monate Lebenshaltung: DESIGN. Höchstpreis ignoriert offene Zahlungen paralleler Käufe (Vereinfachung).
+- Schnellannahme im Posteingang umgeht den Prüfschritt (Entscheidungsseite hat ihn), Rückgängig ist vorhanden.
+- Offene Absage- oder Zusage-Nachrichten blockieren „Weiter“, bis sie entschieden sind.
+- Das Standardprofil S1 bekommt von allen Banken eine Absage; E2E nutzt S2 (Kauf) und S3 (Absage).
+- Echter Fehler gefunden und behoben: Objektunterlagen wurden nicht mitgeschickt (`vorhanden`), die Bank fragte immer zurück.
+- Formularentscheidung: react-form mit zod; Bundle-Größe nicht separat gemessen.
+- Einstieg 250 KB gzip (Budget 180 KB, vorher 223 KB): Rest ist ZQ T9 (sim-core-Barrel, Start).
+- Zielzins-Bandprüfung und DESIGN-Vorschläge aus T3 stehen in den Parameterkommentaren.
+- Widerspruch KNK (02 gegen 03) aufgelöst: `acq.dauer.knkNachBeurkundung` = 1 Monat.
+- Undo-Replay prüft Befehle nicht erneut mit `validieren` (Review, bewusst offen).
+
+## Übergabe
+
+Z7 ist abgeschlossen. Nächster Sprint: ZQ-Rest, danach Z8. Hinweise zur Pipeline aus der früheren Übergabe gelten weiter:
+- Befehle laufen über `validieren`/`anwenden(stand, b, welt)`; Oberflächen lesen nur `dealSicht`, `zahlungsplan`,
+  `darlehenSicht`, `spielerSicht`, nie `deal.verdeckt`.
+- Für Kerntests: Muster `start()` aus `akquise/kaufprozess.test.ts` und `bank/engine.test.ts`.

@@ -174,7 +174,14 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
               </h2>
               <p className="mt-0 mb-3 text-muted">{t.abbrechenGrund}</p>
               {t.abbrechenMoeglich ? (
-                <button type="button" className={knopfUmriss} onClick={() => setAbbruchOffen(true)}>
+                <button
+                  type="button"
+                  className={knopfUmriss}
+                  onClick={() => {
+                    setFehler(null);
+                    setAbbruchOffen(true);
+                  }}
+                >
                   Vom Kauf zurücktreten
                 </button>
               ) : null}
