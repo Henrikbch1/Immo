@@ -240,7 +240,8 @@ describe('pruefe: Invarianten', () => {
     schufa: fc.boolean(),
     vollMw: fc.integer({ min: 8_000, max: 12_000 }),
   });
-  const bauen = (x: fc.GetRecordValue<typeof antrag>): AntragEingabe => {
+  type Beispiel = typeof antrag extends fc.Arbitrary<infer T> ? T : never;
+  const bauen = (x: Beispiel): AntragEingabe => {
     const e = gut();
     return {
       ...e,
