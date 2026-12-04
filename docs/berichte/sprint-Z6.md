@@ -85,4 +85,4 @@ und Unterlagen buchen.
 Die Cloud-Umgebung hat keinen Zugriff auf Bundesbank, Destatis, Eurostat (curl liefert 000), der IC-Vault hat nur 2 Datenpunkte (Bremen). Auf Rat des Opus-Agenten:
 - Belegte Web-Werte (`docs/research/20`, Sicherheit A/B) stehen jetzt als Quelle und Hinweis an `macro.start.*` und `welt.bund.*`; Status bleibt GESCHÄTZT, bis die Werte im Vault stehen. Werte unverändert, Goldens stabil.
 - Neu `packages/sim-core/src/historie/`: eingebettete Bauzins-Stützstellen (nur Werte aus `20 §B.9`, GESCHÄTZT) mit deterministischer linearer Interpolation und Test.
-- Offen (Folgeaufgabe): Kaskadenstufe LAND (Zensus-Länderwerte), Mietanker Bestand/Angebot trennen, Preis aus Miete × Faktor ableiten, VPI/HPI-Stützstellen, echte Reihen SUD119/61262 per `tools/`-Skript, sobald Netz (Hosts `api.statistiken.bundesbank.de`, `www-genesis.destatis.de`) freigeschaltet ist.
+- Offene Schritte: `docs/berichte/offen-marktdaten.md`.
