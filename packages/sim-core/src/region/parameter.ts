@@ -46,6 +46,7 @@ function p(
   status: ParameterStatus,
   hinweis?: string,
   einheit: Parameter['einheit'] = 'bp',
+  luecke = 'LR-05',
 ): Parameter {
   return {
     id,
@@ -56,7 +57,7 @@ function p(
     quelle: QUELLE,
     stand: STAND,
     ...(hinweis ? { hinweis } : {}),
-    ...(status === 'GESCHÄTZT' ? { luecke: 'LR-05' } : {}),
+    ...(status === 'GESCHÄTZT' ? { luecke } : {}),
   };
 }
 
@@ -66,10 +67,11 @@ function jeKlasse(
   werte: Record<Lageklasse, number>,
   status: ParameterStatus,
   hinweis: string,
+  luecke?: string,
 ): [string, Parameter][] {
   return LAGEKLASSEN.map((k) => [
     `${praefix}.${k}`,
-    p(`${praefix}.${k}`, `${titel} ${k}`, werte[k], status, hinweis),
+    p(`${praefix}.${k}`, `${titel} ${k}`, werte[k], status, hinweis, 'bp', luecke),
   ]);
 }
 
@@ -168,7 +170,7 @@ const EINZELN: [string, Parameter][] = [
       500,
       'DESIGN',
       'Test in 02 §2.2: kein Kreis mit F < 5.',
-      'anteil',
+      'faktor_x100',
     ),
   ],
   [
@@ -179,7 +181,7 @@ const EINZELN: [string, Parameter][] = [
       6_000,
       'DESIGN',
       'Test in 02 §2.2: kein Kreis mit F > 60.',
-      'anteil',
+      'faktor_x100',
     ),
   ],
   [
@@ -194,7 +196,7 @@ const EINZELN: [string, Parameter][] = [
       500_000,
       'DESIGN',
       '≥ 500.000 EW → A-ähnlich (02 §2.2).',
-      'anteil',
+      'einwohner',
     ),
   ],
   [
@@ -205,7 +207,7 @@ const EINZELN: [string, Parameter][] = [
       100_000,
       'DESIGN',
       '100.000 bis 499.999 EW und DEGURBA 1 → B; ohne DEGURBA 1 → C (Annahme).',
-      'anteil',
+      'einwohner',
     ),
   ],
   [
@@ -216,7 +218,7 @@ const EINZELN: [string, Parameter][] = [
       20_000,
       'DESIGN',
       '20.000 bis 99.999 EW → C, darunter D.',
-      'anteil',
+      'einwohner',
     ),
   ],
 ];
@@ -235,6 +237,7 @@ export const REGION_PARAMETER = Object.fromEntries([
     { A: 100, B: 50, C: 0, D: -100 },
     'GESCHÄTZT',
     'Basispunkte je Jahr; Haushalte Bund +0,58 %/J. (13 §2.1), regional LR-07.',
+    'LR-07',
   ),
   ...jeKlasse(
     'region.vstar',
@@ -242,6 +245,7 @@ export const REGION_PARAMETER = Object.fromEntries([
     { A: 200, B: 300, C: 500, D: 800 },
     'GESCHÄTZT',
     'Zielwert der Rückkehr; regionale Werte LR-06.',
+    'LR-06',
   ),
   ...jeKlasse(
     'region.start.leerstand',
@@ -249,6 +253,7 @@ export const REGION_PARAMETER = Object.fromEntries([
     { A: 200, B: 300, C: 500, D: 800 },
     'GESCHÄTZT',
     'Bis regionale Leerstandsdaten vorliegen (LR-06) gleich dem Gleichgewicht v*.',
+    'LR-06',
   ),
   ...jeKlasse(
     'region.sigma_eta',

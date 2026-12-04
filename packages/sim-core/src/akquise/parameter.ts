@@ -58,7 +58,8 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
       'Behördenauskünfte und Vorkaufsrecht verzögern; die Dauer wird je Auftrag gleichverteilt gezogen.',
   }),
   p('acq.kosten.besichtigung', 'Kosten einer Besichtigung (Fahrt, Zeit)', 5_000, 'cent', 'GESCHÄTZT', {
-    luecke: 'LR-10',
+    luecke: 'LR-13',
+    hinweis: 'Annahme Z6.',
   }),
   p(
     'acq.kosten.unterlagen',
@@ -66,7 +67,10 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     15_000,
     'cent',
     'GESCHÄTZT',
-    { luecke: 'LR-10' },
+    {
+      luecke: 'LR-13',
+      hinweis: 'Annahme Z6, Grundbuchauszug real etwa 10 bis 20 €, Baulastenauskunft etwa 30 bis 100 €.',
+    },
   ),
   p(
     'acq.genauigkeit.besichtigung',
@@ -82,7 +86,7 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     500,
     'bp',
     'DESIGN',
-    { quelle: MATRIX },
+    { quelle: MATRIX, hinweis: 'Annahme Z6.' },
   ),
   p(
     'acq.genauigkeit.geprueft',
@@ -102,7 +106,10 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     7_000,
     'bp',
     'DESIGN',
-    { quelle: MATRIX, hinweis: 'Die Ursache klärt erst ein Gutachter (Matrix: Besichtigung „Verdacht“).' },
+    {
+      quelle: MATRIX,
+      hinweis: 'Annahme Z6. Die Ursache klärt erst ein Gutachter (Matrix: Besichtigung „Verdacht“).',
+    },
   ),
 ]) as Record<AkquiseParameterId, Parameter>;
 

@@ -14,8 +14,19 @@ function start(
   wert: number,
   status: Parameter['status'],
   hinweis: string,
+  luecke?: string,
 ): Parameter {
-  return { id, titel, wert, einheit: 'bp', status, quelle: START_QUELLE, stand: STAND, hinweis };
+  return {
+    id,
+    titel,
+    wert,
+    einheit: 'bp',
+    status,
+    quelle: START_QUELLE,
+    stand: STAND,
+    hinweis,
+    ...(luecke ? { luecke } : {}),
+  };
 }
 
 function platzhalter(id: string, titel: string, wert: number, luecke: string): Parameter {
@@ -38,13 +49,15 @@ export const MAKRO_PARAMETER = {
     430,
     'GESCHÄTZT',
     'Beobachtete Spanne 400 bis 450 bp; Startwert 430 bp (02 §2.1).',
+    'LR-01',
   ),
   'macro.start.vpiJahresrateBp': start(
     'macro.start.vpiJahresrateBp',
     'Verbraucherpreise gegenüber Vorjahr, Start',
     280,
-    'BELEGT',
-    'VPI +2,8 % gegenüber Vorjahr (02 §2.1).',
+    'GESCHÄTZT',
+    'VPI +2,8 % gegenüber Vorjahr (02 §2.1); nur Plan-Satz, keine belastbare Quelle.',
+    'LR-02',
   ),
   'macro.start.preisIdxNat': {
     id: 'macro.start.preisIdxNat',

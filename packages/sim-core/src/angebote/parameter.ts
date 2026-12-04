@@ -301,11 +301,11 @@ export const ANGEBOT_PARAMETER = Object.fromEntries([
     { hinweis: 'Eine Verteilung für alle Regionen; regionale Archetypen (09 §7) folgen.' },
   ),
   p('offers.baujahr.min', 'Ältestes Baujahr', 1_890, 'DESIGN', {
-    einheit: 'anteil',
+    einheit: 'jahr',
     hinweis: 'Kalenderjahr.',
   }),
-  p('offers.baujahr.max', 'Jüngstes Baujahr (Bestand, Neubau erst P7)', 2_024, 'DESIGN', {
-    einheit: 'anteil',
+  p('offers.baujahr.max', 'Jüngstes Baujahr (Bestand, Neubau erst P7)', 2_026, 'DESIGN', {
+    einheit: 'jahr',
     hinweis: 'Kalenderjahr.',
   }),
   ...je(

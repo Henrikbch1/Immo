@@ -11,7 +11,7 @@ export interface Parameter<T = number> {
   id: string;
   titel: string;
   wert: T;
-  einheit: 'bp' | 'cent' | 'jahre' | 'monate' | 'anteil' | 'text';
+  einheit: 'bp' | 'cent' | 'jahre' | 'monate' | 'anteil' | 'jahr' | 'einwohner' | 'faktor_x100' | 'text';
   status: ParameterStatus;
   /** Vault-Notiz oder Recherche-Dokument, z. B. „[[Zins]]“. */
   quelle: string;
@@ -395,7 +395,7 @@ const WELT_QUELLE = 'Annahme Z6 (keine Quelle im IC-Vault, Plan 09 §4 nennt kei
 const WELT_STAND = '2026-12-04';
 const WELT_LUECKE = 'LR-74';
 
-/** Schätzwert der untersten Kaskadenstufe (02 §2.2, 05 §3): Bund oder Faktor je Lageklasse, GESCHÄTZT bis LR-74. */
+/** Schätzwert der untersten Kaskadenstufe (02 §2.2, 02 §2.2): Bund oder Faktor je Lageklasse, GESCHÄTZT bis LR-74. */
 function weltSchaetzung(id: string, titel: string, wert: number, einheit: 'cent' | 'bp'): Parameter {
   return {
     id,
