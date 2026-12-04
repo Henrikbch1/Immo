@@ -49,7 +49,6 @@ export function AngebotsListe({
   const ref = useRef<HTMLUListElement>(null);
   const rand = useSeitenversatz(ref);
   // Rückkehr aus dem Exposé: Scrollposition wiederherstellen und die zuletzt geöffnete Karte fokussieren.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: nur beim ersten Anzeigen der Liste
   useEffect(() => {
     const pos = holeMarktPosition();
     if (!pos) return;

@@ -2,6 +2,7 @@
  * Deterministische Mathematik (ADR 0004): nur + − × ÷ und feste Termzahlen, damit Ergebnisse in allen
  * JavaScript-Engines bitgleich sind. Ersatz für Math.pow/exp/log im Kern.
  */
+// biome-ignore lint/suspicious/noApproximativeNumericConstant: feste Termzahl, bewusst kein Math.*-Zugriff (ADR 0004)
 const LN2 = 0.6931471805599453;
 const TAYLOR_TERME = 24;
 const ATANH_TERME = 40;
@@ -40,7 +41,9 @@ export function lnDet(x: number): number {
   if (!(x > 0)) throw new RangeError(`lnDet braucht x > 0: ${x}`);
   let m = x;
   let e = 0;
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: feste Termzahl (ADR 0004)
   const OBERGRENZE = 1.4142135623730951;
+  // biome-ignore lint/suspicious/noApproximativeNumericConstant: feste Termzahl (ADR 0004)
   const UNTERGRENZE = 0.7071067811865476;
   while (m >= OBERGRENZE) {
     m /= 2;

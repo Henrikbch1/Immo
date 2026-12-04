@@ -174,10 +174,7 @@ function Ergebnis({
   const reihe = (name: string, farbe: string, r: Darlehensergebnis, jahre: typeof jahreOhne): Reihe => ({
     name,
     farbe,
-    werte: [
-      r.plan.length ? r.plan[0]!.restschuld + r.plan[0]!.tilgung + r.plan[0]!.sondertilgung : 0,
-      ...jahre.map((j) => j.restschuld),
-    ],
+    werte: [startschuld(r), ...jahre.map((j) => j.restschuld)],
   });
   const reihen =
     jahreMit && mit
