@@ -77,7 +77,14 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             ? `Im ${monat} sind keine Angebote online.`
             : `${alle.length} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
         </p>
-        <p className="mt-2 mb-0">
+        <p className="mt-2 mb-0 flex flex-wrap gap-x-5">
+          <Link
+            to="/spiel/$spielId/markt/merkliste"
+            params={{ spielId: SPIEL_ID }}
+            className="text-primary underline hover:no-underline"
+          >
+            Merkliste
+          </Link>
           <Link
             to="/spiel/$spielId/markt/kaeufe"
             params={{ spielId: SPIEL_ID }}

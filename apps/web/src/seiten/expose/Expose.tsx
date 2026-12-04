@@ -8,6 +8,7 @@ import {
 import { formatEuro } from '@immo/ui';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
+import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang } from '../../spiel/texte.ts';
@@ -96,7 +97,10 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
         <p className="m-0 text-muted">
           {region}, Baujahr {sicht.expose.baujahr}. {alterText(sicht.alterMonate)}, {KANAL_TEXT[sicht.kanal]}.
         </p>
-        <p className="tabular mt-3 mb-0 font-display text-3xl font-semibold">
+        <div className="mt-2 -ml-2">
+          <MerkStern angebotId={sicht.id} titel={`Eigentumswohnung in ${region}`} />
+        </div>
+        <p className="tabular mt-1 mb-0 font-display text-3xl font-semibold">
           {formatEuro(sicht.preisCent, { ganz: true })}
           <span className="ml-3 text-lg font-normal text-muted">
             {formatEuro(Math.round(sicht.preisCent / (sicht.expose.flaecheM2x100 / 100)), { ganz: true })}/m²

@@ -8,6 +8,17 @@ export async function neuesSpiel(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
 }
 
+/** Legt über den Startassistenten ein Spiel mit dem benannten Profil an („Paar mit zwei Einkommen“) und landet im Cockpit. */
+export async function neuesSpielMitProfil(page: Page, profilName: string): Promise<void> {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Neues Spiel starten' }).click();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await page.getByRole('radio', { name: new RegExp(profilName) }).check();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await page.getByRole('button', { name: /^Spiel starten, / }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
+}
+
 /** Setzt das Thema wie in den Einstellungen (Speicher und `data-theme`), vor dem ersten Laden. */
 export async function setzeThema(page: Page, thema: 'hell' | 'dunkel'): Promise<void> {
   await page.addInitScript((t) => {
@@ -47,4 +58,56 @@ export async function bucheSchritt(
 /** Leerzeichen-Varianten (geschützt, schmal) als normales Leerzeichen, für Textvergleiche. */
 export function normal(text: string): string {
   return text.replace(/[  ]/g, ' ');
+}
+
+/**
+ * Geht Monat für Monat weiter, bis alle angefragten Banken geantwortet haben. Eine Absage oder Rückfrage hält
+ * „Weiter“ an, bis du sie in der Nachricht gelesen hast; das tut die Hilfe wie ein Spieler.
+ */
+export async function bisBankAntwort(page: Page, kauf: string): Promise<void> {
+  const laeuft = page.getByText(/^Bank prüft, Antwort erwartet/).first();
+  const annehmen = page.getByRole('button', { name: /^Angebot der .+ annehmen: / }).first();
+  const seite = `./#/spiel/aktuell/finanzen/finanzierung/${kauf}`;
+  for (let i = 0; i < 8; i++) {
+    if (await annehmen.isVisible()) return;
+    const zurEntscheidung = page.getByRole('link', { name: 'Zur Entscheidung' }).first();
+    if (await zurEntscheidung.isVisible()) {
+      await zurEntscheidung.click();
+      const kenntnis = page.getByRole('radio', { name: 'Zur Kenntnis genommen' });
+      if ((await kenntnis.count()) > 0) {
+        await kenntnis.check();
+        await page.getByRole('button', { name: 'Entscheiden' }).click();
+      }
+      // Ein Angebot nimmst du auf der Entscheidungsseite an, mit Prüfschritt.
+      await page.goto(seite);
+    } else if (await laeuft.isVisible()) {
+      await naechsterMonat(page);
+    } else {
+      return;
+    }
+  }
+}
+
+/**
+ * Nimmt offene Hinweise zur Kenntnis (Absagen, Antworten des Verkäufers), die „Weiter“ anhalten. Entscheidungen
+ * mit Annehmen und Ablehnen bleiben offen; die trifft der Test an der richtigen Stelle.
+ */
+export async function liesOffeneNachrichten(page: Page): Promise<void> {
+  await page.goto('./#/spiel/aktuell/post?filter=offen');
+  const kenntnis = page.getByRole('radio', { name: 'Zur Kenntnis genommen' });
+  for (let i = 0; i < 6; i++) {
+    const nachrichten = page.getByRole('tabpanel').getByRole('link');
+    const anzahl = await nachrichten.count();
+    let gelesen = false;
+    for (let n = 0; n < anzahl && !gelesen; n++) {
+      await nachrichten.nth(n).click();
+      if ((await kenntnis.count()) > 0) {
+        await kenntnis.check();
+        await page.getByRole('button', { name: 'Entscheiden' }).click();
+        gelesen = true;
+      }
+      await page.goto('./#/spiel/aktuell/post?filter=offen');
+    }
+    if (!gelesen) return;
+  }
 }

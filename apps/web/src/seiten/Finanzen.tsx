@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Kontoauszug } from '../komponenten/Kontoauszug.tsx';
 import { knopfPrimaer } from '../komponenten/knopf.ts';
+import { SPIEL_ID } from '../shell/navigation.ts';
 import { useSpiel } from '../spiel/app.ts';
 import { anzahlMonate, euro } from '../spiel/texte.ts';
 
@@ -49,6 +50,14 @@ export function Finanzen() {
           Schon nutzbar
         </h2>
         <div className="border-t border-border-decor">
+          <Link to="/spiel/$spielId/finanzen/anfrage" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+            <span className="font-medium">Finanzierung anfragen</span>
+            <span className="text-muted">Bei mehreren Banken anfragen und die Angebote vergleichen</span>
+          </Link>
+          <Link to="/spiel/$spielId/markt/kaeufe" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+            <span className="font-medium">Deine Käufe</span>
+            <span className="text-muted">Wo jeder Kauf steht und was du wann zahlst</span>
+          </Link>
           <Link to="/rechner/darlehen" className={werkzeug}>
             <span className="font-medium">Darlehensrechner</span>
             <span className="text-muted">Rate, Tilgungsplan, Restschuld und Sondertilgung</span>

@@ -311,6 +311,9 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
 /** Beschriftung der Antwortmöglichkeiten (Options-IDs des Kerns). */
 export const OPTION_TEXTE: Readonly<Record<string, string>> = {
   verstanden: 'Verstanden, ich spiele weiter',
+  ok: 'Zur Kenntnis genommen',
+  annehmen: 'Annehmen',
+  ablehnen: 'Ablehnen',
 };
 
 export function optionText(id: string): string {

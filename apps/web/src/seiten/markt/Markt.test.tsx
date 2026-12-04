@@ -28,6 +28,26 @@ vi.mock('../../spiel/app.ts', async () => {
     },
   };
 });
+vi.mock('../../spiel/hooks.ts', async () => {
+  const { useCallback, useSyncExternalStore } = await import('react');
+  return {
+    useBefehl: () =>
+      useCallback((daten: Parameters<SpielStore['fuehreAus']>[0]) => {
+        const fehler = (holder.store as SpielStore).fuehreAus(daten);
+        return fehler ? { ok: false as const, fehler } : { ok: true as const };
+      }, []),
+    useSpielAuswahl: (sel: (z: ReturnType<SpielStore['get']>) => unknown) => {
+      const s = holder.store as SpielStore;
+      return useSyncExternalStore(
+        s.subscribe,
+        () => sel(s.get()),
+        () => sel(s.get()),
+      );
+    },
+    useVorschau: (daten: Parameters<SpielStore['vorschau']>[0] | null) =>
+      daten ? (holder.store as SpielStore).vorschau(daten) : null,
+  };
+});
 vi.mock('./MarktKarte.tsx', () => ({ default: () => <p>Karte</p> }));
 
 const { Markt } = await import('./Markt.tsx');

@@ -184,6 +184,8 @@ export interface AnfrageAnsicht {
   /** Alle Kennzahlen beider Rechnungen für die Erklär-Karte. */
   erklaerung: { deine: Record<string, Kennzahl>; bank: Record<string, Kennzahl> };
   unterlagen: UnterlageZeile[];
+  /** Unterlagen, die du der Bank gibst: deine gewählten und die Objektunterlagen, die dir vorliegen. */
+  vorhanden: UnterlagenId[];
   banken: BankKarte[];
   /** Früheste und späteste Antwort über die gewählten Banken (alle, wenn keine gewählt ist). */
   antwortZwischen: [MonthIndex, MonthIndex];
@@ -313,6 +315,7 @@ export function anfrageAnsicht(
     haushalt: [],
     erklaerung: { deine: {}, bank: {} },
     unterlagen,
+    vorhanden,
     banken,
     antwortZwischen,
   };

@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Briefcase, CalendarPlus, Clock, Globe, KeyRound, TrendingDown } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { alterText, bierdeckelHinweis, KANAL_TEXT, type MarktZeile } from './ansicht.ts';
@@ -91,6 +92,9 @@ export function AngebotsListe({
             style={{ transform: `translateY(${item.start - v.options.scrollMargin}px)` }}
           >
             <Zeile z={z} hilfestufe={hilfestufe} />
+            <div className="absolute right-2 bottom-1">
+              <MerkStern angebotId={z.id} titel={z.titel} />
+            </div>
           </li>
         );
       })}

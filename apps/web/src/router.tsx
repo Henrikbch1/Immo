@@ -144,6 +144,13 @@ const exposeRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
+const merkliste = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/merkliste',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/merkliste/Merkliste.tsx'), 'Merkliste'),
+});
+
 // Käufe (S-19): Liste und Tracker je Kauf. Statische Segmente gehen den Angebots-Parametern vor.
 const kaeufe = createRoute({
   getParentRoute: () => wurzel,
@@ -190,6 +197,7 @@ const routeTree = wurzel.addChildren([
   ...bereichsRouten,
   markt,
   exposeRoute,
+  merkliste,
   kaeufe,
   kauf,
   anfrage,

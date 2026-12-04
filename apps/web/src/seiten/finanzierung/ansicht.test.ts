@@ -96,6 +96,10 @@ describe('anfrageAnsicht', () => {
     expect(ohne.unterlagen.find((u) => u.id === 'EXPOSE')?.status).toBe('VORHANDEN');
     expect(ohne.unterlagen.find((u) => u.id === 'GRUNDBUCHAUSZUG')?.status).toBe('FEHLT');
     expect(ohne.haushalt.length).toBe(4);
+    // Was die Liste als vorhanden zeigt, geht auch an die Bank: sonst fragt sie nach Unterlagen, die du hast.
+    expect(ohne.vorhanden).toContain('EXPOSE');
+    expect(ohne.vorhanden).not.toContain('SELBSTAUSKUNFT');
+    expect(ohne.vorhanden).not.toContain('GRUNDBUCHAUSZUG');
     for (const u of ohne.unterlagen) expect(UNTERLAGEN_TEXT[u.id]).toBeTruthy();
   });
 

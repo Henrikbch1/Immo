@@ -114,7 +114,7 @@ function AnfrageMitKauf({
   const wunsch = wunschAusFormular(werte);
   const daten: BefehlDaten | null =
     wunsch && banken.length > 0
-      ? { typ: 'kreditanfrage', dealId, bankIds: banken, wunsch, unterlagen }
+      ? { typ: 'kreditanfrage', dealId, bankIds: banken, wunsch, unterlagen: ansicht.vorhanden }
       : null;
   const vorschau = useVorschau(daten);
 

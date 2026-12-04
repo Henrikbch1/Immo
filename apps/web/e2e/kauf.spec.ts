@@ -1,0 +1,91 @@
+import { expect, test } from '@playwright/test';
+import {
+  bisBankAntwort,
+  bucheSchritt,
+  liesOffeneNachrichten,
+  naechsterMonat,
+  neuesSpielMitProfil,
+  normal,
+  SEED_A,
+  setzeSeed,
+} from './hilfen.ts';
+
+test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkommen)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await setzeSeed(page, SEED_A);
+  await neuesSpielMitProfil(page, 'Paar mit zwei Einkommen');
+
+  // Kleinstes Angebot in Bremen, Unterlagen anfordern, Kauf starten.
+  await page.goto('./#/spiel/aktuell/markt?region=R01&sort=preis');
+  const karte = page.getByRole('list', { name: 'Angebote' }).getByRole('link').first();
+  const id = await karte.getAttribute('data-angebot-id');
+  await page.goto(`./#/spiel/aktuell/markt/${id}`);
+  await bucheSchritt(page, 'Unterlagen anfordern');
+  // Die Objektunterlagen brauchen ein bis zwei Monate; erst mit ihnen fragt keine Bank nach.
+  const erhalten = page.getByText(/^Unterlagen erhalten, Ergebnis im/);
+  for (let i = 0; i < 3 && !(await erhalten.isVisible()); i++) await naechsterMonat(page);
+  await expect(erhalten).toBeVisible();
+  await page.getByRole('button', { name: 'Kauf starten' }).click();
+  await expect(page.getByText('Kauf gestartet. Jetzt kannst du ein Gebot abgeben.')).toBeVisible();
+
+  // Finanzierung bei allen Banken anfragen, Standardwerte.
+  await page.goto('./#/spiel/aktuell/finanzen/anfrage?deal=D1&schritt=4');
+  await page.getByRole('button', { name: /^Finanzierung bei \d+ Banken anfragen$/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Bankentscheidung/ })).toBeVisible();
+
+  // Antworten kommen nach ein bis zwei Monaten; dann das erste Angebot über den Prüfschritt annehmen.
+  const annehmen = page.getByRole('button', { name: /^Angebot der .+ annehmen: / });
+  await bisBankAntwort(page, 'D1');
+  await annehmen.first().click();
+  const pruef = page.getByRole('dialog');
+  await expect(pruef.getByText('Offene Punkte')).toBeVisible();
+  await pruef.getByRole('button', { name: /^Angebot der .+ annehmen: / }).click();
+  await expect(pruef).toBeHidden();
+  await liesOffeneNachrichten(page);
+
+  // Gebot zum Angebotspreis: der Verkäufer nimmt an.
+  await page.goto(`./#/spiel/aktuell/markt/${id}`);
+  await page.getByRole('button', { name: 'Gebot abgeben' }).click();
+  const gebot = page.getByRole('dialog');
+  await expect(gebot.getByText('Dein Höchstpreis')).toBeVisible();
+  await gebot
+    .getByRole('button', { name: /^Gebot über .+ abgeben \(bindet dich nicht, erst der Notarvertrag\)$/ })
+    .click();
+  await expect(page.getByText(/^Gebot über .+ abgegeben\. Der Verkäufer antwortet/)).toBeVisible();
+  await naechsterMonat(page);
+  await liesOffeneNachrichten(page);
+
+  // Tracker: Einigung, danach liegt der Entwurf vor und die Beurkundung ist aktiv.
+  await page.goto('./#/spiel/aktuell/markt/kaeufe/D1');
+  const schritte = page.getByRole('list', { name: 'Schritte' });
+  await expect(schritte.getByRole('listitem')).toHaveCount(9);
+  const beurkunden = page.getByRole('button', { name: /^Kaufvertrag über .+ beurkunden$/ });
+  for (let i = 0; i < 3 && !(await beurkunden.isVisible()); i++) await naechsterMonat(page);
+  await expect(schritte.locator('[aria-current="step"]')).toContainText('Beurkundung');
+  for (const li of await schritte.getByRole('listitem').all()) {
+    await expect(li).toContainText(/(erledigt|aktiv|wartet|blockiert|entfällt), /);
+  }
+  const plan = page.getByRole('table', { name: /Wann welcher Betrag/ });
+  const grestZeile = normal((await plan.getByRole('row', { name: /Grunderwerbsteuer/ }).textContent()) ?? '');
+  const grest = grestZeile.match(/([\d.]+,\d{2}) €/)?.[1] ?? '';
+  expect(grest).not.toBe('');
+
+  // Beurkunden nur über den Prüfschritt mit Vorher und Nachher.
+  await beurkunden.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/^Vorher und nachher, ab/)).toBeVisible();
+  await dialog.getByRole('button', { name: /^Kaufvertrag über .+ beurkunden$/ }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Vom Kauf zurücktreten' })).toHaveCount(0);
+
+  // Weiter bis zum Nutzen-Lasten-Wechsel: das Objekt steht im Bestand.
+  const fertig = page.getByText(/^Abgeschlossen: Die Wohnung gehört dir/);
+  for (let i = 0; i < 8 && !(await fertig.isVisible()); i++) await naechsterMonat(page);
+  await expect(fertig).toBeVisible();
+
+  // Die Buchung der Grunderwerbsteuer im Kontoauszug entspricht dem Zahlungsplan.
+  await page.goto('./#/spiel/aktuell/finanzen');
+  const buchungen = normal((await page.getByRole('main').textContent()) ?? '');
+  expect(buchungen).toContain('Grunderwerbsteuer');
+  expect(buchungen).toContain(grest);
+});
