@@ -4,10 +4,12 @@
  * Zustand, sondern über `buche` und `melde`; die Pipeline wendet beides nach jedem Schritt an.
  * Registrierung: eine Zeile in `zeit/pipeline.ts`.
  */
+import type { Draft } from 'immer';
 import type { Befehl, BefehlTyp, Fehler } from '../befehle/befehle.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { StromName, Zufall } from '../kern/zufall.ts';
 import type { Buchung, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
 
 /** A = Monatsanfang (Teil A, Monat t), B = Monatslauf (Teil B, Übergang nach t+1). Reihenfolge laut 02 §1.5. */
 export type SchrittId = `${'A' | 'B'}${number}`;
@@ -25,8 +27,16 @@ export interface SchrittKontext {
   monat: MonthIndex;
   /** Benannter Zufallsstrom dieses Spiels (Seed aus `s.meta.seed`); den Monat im Schlüssel angeben. */
   rng: (strom: StromName, ...schluessel: (string | number)[]) => Zufall;
+  /** Statische Regionaldaten (von außen übergeben, nicht gespeichert); null in reinen Kern-Tests ohne Welt. */
+  welt: Welt | null;
   buche: (b: BuchungsEingabe) => void;
   melde: (n: NachrichtEingabe) => void;
+  /**
+   * Ändert den dynamischen Zustand der eigenen Engine (z. B. `makro`, `regionen`, `angebote`) über einen
+   * immer-Entwurf. Geld und Nachrichten laufen weiter nur über `buche`/`melde`. Rezepte werden nach dem Schritt
+   * in Aufrufreihenfolge angewendet, vor Buchungen und Meldungen.
+   */
+  aendere: (rezept: (entwurf: Draft<Spielstand>) => void) => void;
 }
 
 export interface BefehlHandler {

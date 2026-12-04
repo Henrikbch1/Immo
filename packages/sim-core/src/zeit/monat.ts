@@ -1,13 +1,15 @@
 /**
  * Monats-Pipeline (02 §1.5). Ein „Weiter“ = Teil A für Monat t, dann Teil B (Übergang nach t+1).
  * Die Schritte kommen aus den Engines in `pipeline.ts` (Spieler: A01, A13, A14, B05, B08); der Kern selbst
- * führt nur Buchungen und Meldungen aus, schreibt die Historie und stellt die Uhr (B01).
+ * führt nur Zustandsänderungen (`aendere`), Buchungen und Meldungen aus, schreibt die Historie und stellt die Uhr (B01).
  * Die Reihenfolge ist Teil der rulesVersion.
  */
+import { type Draft, produce } from 'immer';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import { type Buchung, offeneEntscheidungen, type Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
 import type { SchrittKontext } from './engine.ts';
 import { ENGINES, schrittliste } from './pipeline.ts';
 
@@ -23,16 +25,23 @@ export interface WeiterErgebnis {
 }
 
 /** Führt die Schritte eines Teils aus; jeder Schritt sieht den Zustand nach dem vorigen Schritt. */
-function fuehreSchritte(stand: Spielstand, teil: 'A' | 'B', monat: MonthIndex): Spielstand {
+function fuehreSchritte(
+  stand: Spielstand,
+  teil: 'A' | 'B',
+  monat: MonthIndex,
+  welt: Welt | null,
+): Spielstand {
   let s = stand;
   for (const schritt of schrittliste(ENGINES)) {
     if (!schritt.id.startsWith(teil)) continue;
     const buchungen: Buchung[] = [];
     let saldo = s.konten.giroCent;
     const nachrichten: Record<string, Spielstand['posteingang'][string]> = {};
+    const rezepte: ((entwurf: Draft<Spielstand>) => void)[] = [];
     const ctx: SchrittKontext = {
       s,
       monat,
+      welt,
       rng: (name, ...schluessel) => strom(s.meta.seed, name, ...schluessel),
       buche: (b) => {
         saldo += b.betragCent;
@@ -41,8 +50,16 @@ function fuehreSchritte(stand: Spielstand, teil: 'A' | 'B', monat: MonthIndex): 
       melde: (n) => {
         nachrichten[n.id] = n;
       },
+      aendere: (rezept) => {
+        rezepte.push(rezept);
+      },
     };
     schritt.lauf(ctx);
+    if (rezepte.length > 0) {
+      s = produce(s, (entwurf) => {
+        for (const r of rezepte) r(entwurf);
+      });
+    }
     if (buchungen.length === 0 && Object.keys(nachrichten).length === 0) continue;
     s = {
       ...s,
@@ -55,9 +72,9 @@ function fuehreSchritte(stand: Spielstand, teil: 'A' | 'B', monat: MonthIndex): 
 }
 
 /** Ein vollständiger Monatsschritt ohne Stoppprüfung: Teil A für t, Monatsabschluss, Uhr t+1, Teil B. */
-export function monatsSchritt(stand: Spielstand): Spielstand {
+export function monatsSchritt(stand: Spielstand, welt: Welt | null = null): Spielstand {
   const t = stand.uhr.monat;
-  const a = fuehreSchritte(stand, 'A', t);
+  const a = fuehreSchritte(stand, 'A', t, welt);
   // Monatsabschluss (Historie) aus den Journalbuchungen des Monats.
   let einnahmenCent = 0;
   let ausgabenCent = 0;
@@ -81,14 +98,14 @@ export function monatsSchritt(stand: Spielstand): Spielstand {
   };
   // B01 Uhr
   const neu = plusMonate(t, 1);
-  return fuehreSchritte({ ...abgeschlossen, uhr: { ...abgeschlossen.uhr, monat: neu } }, 'B', neu);
+  return fuehreSchritte({ ...abgeschlossen, uhr: { ...abgeschlossen.uhr, monat: neu } }, 'B', neu, welt);
 }
 
 /**
  * „Weiter“ (02 §1.5). Offene Entscheidungen (`stoppt`) halten in jedem Modus vor dem nächsten Schritt an.
  * `BIS_DATUM` ohne Stopp ist bitgleich zu n × `MONAT` (INV-22).
  */
-export function weiter(stand: Spielstand, modus: WeiterModus): WeiterErgebnis {
+export function weiter(stand: Spielstand, modus: WeiterModus, welt: Welt | null = null): WeiterErgebnis {
   let s = stand;
   let n = 0;
   const limit =
@@ -100,7 +117,7 @@ export function weiter(stand: Spielstand, modus: WeiterModus): WeiterErgebnis {
   while (n < limit) {
     if (offeneEntscheidungen(s).length > 0)
       return { stand: s, simulierteMonate: n, stoppGrund: 'ENTSCHEIDUNG' };
-    s = monatsSchritt(s);
+    s = monatsSchritt(s, welt);
     n++;
   }
   if (modus.typ === 'BIS_DATUM') return { stand: s, simulierteMonate: n, stoppGrund: 'ZIEL' };

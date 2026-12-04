@@ -176,7 +176,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     weiter(modus) {
       const alt = zustand.stand;
       if (!alt) return null;
-      const ergebnis = weiterImKern(alt, modus);
+      const ergebnis = weiterImKern(alt, modus, weltDerApp());
       const offen = Object.values(ergebnis.stand.posteingang)
         .filter((n) => n.stoppt && n.status === 'OFFEN')
         .sort((a, b) => a.monat - b.monat || (a.id < b.id ? -1 : 1));
