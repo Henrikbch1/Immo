@@ -1,4 +1,10 @@
-import { type AngebotSicht, EXPOSE_BAUSTEINE, type Spielstand, spielerSicht } from '@immo/sim-core';
+import {
+  type AngebotSicht,
+  EXPOSE_BAUSTEINE,
+  offenerDealZu,
+  type Spielstand,
+  spielerSicht,
+} from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
@@ -7,6 +13,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
+import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { alterText, KANAL_TEXT } from '../markt/ansicht.ts';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
@@ -152,6 +159,9 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
           ) : null}
 
           <PruefSchritte stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
+          {sicht.status === 'AKTIV' || offenerDealZu(stand, sicht.id) ? (
+            <KaufBereich stand={stand} angebotId={sicht.id} />
+          ) : null}
         </div>
 
         <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">

@@ -144,6 +144,20 @@ const exposeRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
+// Käufe (S-19): Liste und Tracker je Kauf. Statische Segmente gehen den Angebots-Parametern vor.
+const kaeufe = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/kaeufe',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/kauf/Kaeufe.tsx'), 'Kaeufe'),
+});
+const kauf = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/kaeufe/$dealId',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/kauf/Tracker.tsx'), 'Tracker'),
+});
+
 // Finanzierung (S-17): Anfrage in vier Schritten (Kauf und Schritt in der URL) und Bankentscheidung je Kauf.
 const AnfrageSeite = lazyRouteComponent(() => import('./seiten/finanzierung/Anfrage.tsx'), 'Anfrage');
 function AnfrageRoute() {
@@ -176,6 +190,8 @@ const routeTree = wurzel.addChildren([
   ...bereichsRouten,
   markt,
   exposeRoute,
+  kaeufe,
+  kauf,
   anfrage,
   entscheidung,
   post,

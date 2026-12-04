@@ -334,9 +334,42 @@ function Detail({ stand, id, filter }: { stand: Spielstand; id: string; filter: 
         ))}
       </div>
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
+      <NachrichtZiel n={n} />
       {n.optionen && n.optionen.length > 0 ? <Entscheidung n={n} /> : null}
     </article>
   );
+}
+
+/** Link von einer Nachricht zum Kauf oder zur Bankentscheidung, wenn sie einen Kauf betrifft. */
+function NachrichtZiel({ n }: { n: Nachricht }) {
+  const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
+  if (!dealId) return null;
+  const params = { spielId: SPIEL_ID, dealId } as never;
+  if (n.code === 'BANK_ANTWORT' || n.code === 'BANK_RUECKFRAGE' || n.code === 'ZUSAGE_LAEUFT_AB') {
+    return (
+      <p className="mt-0 mb-4">
+        <Link to="/spiel/$spielId/finanzen/finanzierung/$dealId" params={params} className={textLink}>
+          Zur Entscheidung der Bank
+        </Link>
+      </p>
+    );
+  }
+  if (
+    n.code === 'VERKAEUFER_ANTWORT' ||
+    n.code === 'NOTARENTWURF' ||
+    n.code === 'KAUFPREIS_FAELLIG' ||
+    n.code === 'UEBERGABE' ||
+    n.code === 'DEAL_VERLOREN'
+  ) {
+    return (
+      <p className="mt-0 mb-4">
+        <Link to="/spiel/$spielId/markt/kaeufe/$dealId" params={params} className={textLink}>
+          Zum Kauf
+        </Link>
+      </p>
+    );
+  }
+  return null;
 }
 
 function Abschluss({ n }: { n: Nachricht }) {

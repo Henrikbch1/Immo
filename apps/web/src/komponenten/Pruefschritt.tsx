@@ -1,6 +1,6 @@
 import type { Vorschau } from '@immo/sim-core';
 import { TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { Dialog } from './Dialog.tsx';
 import { knopfPrimaer, knopfUmriss } from './knopf.ts';
 import { VorherNachher } from './VorherNachher.tsx';
@@ -26,6 +26,7 @@ export function Pruefschritt({
   aktionText,
   onBestaetigen,
   fehler,
+  erwartung,
 }: {
   offen: boolean;
   onSchliessen: () => void;
@@ -37,7 +38,10 @@ export function Pruefschritt({
   aktionText: string;
   onBestaetigen: () => void;
   fehler?: string | null;
+  /** Freiwillige Notiz, was du erwartest (Kauf-Review, Z8). Fehlt die Angabe, gibt es kein Feld. */
+  erwartung?: { wert: string; onChange: (v: string) => void };
 }) {
+  const erwartungId = useId();
   return (
     <Dialog
       offen={offen}
@@ -86,6 +90,21 @@ export function Pruefschritt({
           </ul>
         )}
       </section>
+      {erwartung ? (
+        <div className="mt-4">
+          <label htmlFor={erwartungId} className="block text-sm font-medium">
+            Erwartung notieren (freiwillig)
+          </label>
+          <input
+            id={erwartungId}
+            type="text"
+            value={erwartung.wert}
+            onChange={(e) => erwartung.onChange(e.target.value)}
+            placeholder="z. B. Die Wohnung bringt nach Zinsen 100 € im Monat."
+            className="mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-3"
+          />
+        </div>
+      ) : null}
       {fehler ? (
         <p role="alert" className="mt-4 mb-0 font-medium text-critical">
           {fehler}

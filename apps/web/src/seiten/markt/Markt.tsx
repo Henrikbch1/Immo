@@ -3,6 +3,7 @@ import { angebotSichten } from '@immo/sim-core';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
@@ -75,6 +76,15 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
           {alle.length === 0
             ? `Im ${monat} sind keine Angebote online.`
             : `${alle.length} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
+        </p>
+        <p className="mt-2 mb-0">
+          <Link
+            to="/spiel/$spielId/markt/kaeufe"
+            params={{ spielId: SPIEL_ID }}
+            className="text-primary underline hover:no-underline"
+          >
+            Deine Käufe
+          </Link>
         </p>
       </header>
 

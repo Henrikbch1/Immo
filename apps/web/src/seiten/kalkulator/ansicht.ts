@@ -127,6 +127,8 @@ export interface KaskadeZeile {
 }
 
 export interface ErgebnisAnsicht {
+  /** Die geprüfte Rechenvorgabe, aus der `r` entstand (für Höchstpreis und weitere Rechnungen). */
+  eingabe: KalkulationsEingabe;
   r: Kalkulation;
   hash: string;
   ampel: (typeof AMPEL)[BierdeckelStufe];
@@ -199,6 +201,7 @@ export function kalkulatorAnsicht(e: KalkulatorEingabe): Ansicht {
   return {
     ...basis,
     ergebnis: {
+      eingabe,
       r,
       hash: pruefsumme({ eingabe, kennzahlen: r.kennzahlen }),
       ampel: AMPEL[r.bierdeckel.stufe],
@@ -206,4 +209,9 @@ export function kalkulatorAnsicht(e: KalkulatorEingabe): Ansicht {
       kaskade: kaskadeZeilen(r),
     },
   };
+}
+
+/** Rechenvorgabe aus den Texteingaben; `null`, solange ein Feld ungültig ist. */
+export function kalkulationsEingabeAus(e: KalkulatorEingabe): KalkulationsEingabe | null {
+  return kalkulatorAnsicht(e).ergebnis?.eingabe ?? null;
 }
