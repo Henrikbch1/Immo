@@ -50,7 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium --with-deps
         working-directory: apps/web
-      - run: pnpm --filter @immo/web build
+      # Playwright baut selbst im Modus e2e (webServer in apps/web/playwright.config.ts).
       - run: pnpm e2e
 
   deploy:

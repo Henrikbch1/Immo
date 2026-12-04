@@ -31,10 +31,12 @@ export default defineConfig({
       },
     },
   ],
+  // Eigener Build im Modus `e2e` (Test-Hook für den Seed, siehe `src/spiel/app.ts`); der Prod-Build in `dist` hat ihn nicht.
   webServer: {
-    command: 'pnpm --filter @immo/web preview --port 4173 --strictPort',
+    command:
+      'pnpm exec vite build --mode e2e --outDir dist-e2e --emptyOutDir && pnpm exec vite preview --outDir dist-e2e --port 4173 --strictPort',
     url: 'http://localhost:4173/Immo/',
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 120_000,
   },
 });

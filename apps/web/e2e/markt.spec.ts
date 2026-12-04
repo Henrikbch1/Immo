@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { neuesSpiel } from './hilfen.ts';
+import { bucheSchritt, naechsterMonat, neuesSpiel, normal, SEED_A, SEED_B, setzeSeed } from './hilfen.ts';
 
 test('Markt: Liste nach Monatswechsel, Filter in der URL, Link zum Exposé', async ({ page }) => {
   await neuesSpiel(page);
@@ -54,4 +54,186 @@ test('Exposé: Prüfschritt mit Folgenvorschau, Escape gibt den Fokus zurück, R
   await page.getByRole('link', { name: 'Zurück zum Markt' }).click();
   await expect(page).toHaveURL(/sort=preis/);
   await expect(page.locator(`a[data-angebot-id="${id}"]`)).toBeFocused();
+});
+
+test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Nachricht, geprüftes Exposé, Kalkulator vorbelegt', async ({
+  page,
+}) => {
+  await setzeSeed(page, SEED_A);
+  await neuesSpiel(page);
+
+  await page.goto('./#/spiel/aktuell/markt?region=R01');
+  await expect(page.getByRole('heading', { level: 1, name: 'Markt' })).toBeVisible();
+  const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
+  await expect(karten.first()).toContainText('Stadt Bremen');
+  for (const text of await karten.allInnerTexts()) expect(text).toContain('Stadt Bremen');
+
+  // Zurück-Taste des Browsers führt aus dem Exposé in den gefilterten Markt.
+  const id = await karten.first().getAttribute('data-angebot-id');
+  await karten.first().click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Exposé/ })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/region=R01/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Markt' })).toBeVisible();
+
+  await page.locator(`a[data-angebot-id="${id}"]`).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Exposé/ })).toBeVisible();
+  await expect(page.getByText('0 von 7 Merkmalen geprüft.')).toBeVisible();
+  await bucheSchritt(page, 'Besichtigung buchen');
+  await bucheSchritt(page, 'Unterlagen anfordern');
+
+  // Unterlagen brauchen ein bis zwei Monate.
+  await naechsterMonat(page);
+  if (!(await page.getByText(/^Unterlagen erhalten/).isVisible())) await naechsterMonat(page);
+  await expect(page.getByText(/^Besichtigt, Ergebnis im/)).toBeVisible();
+  await expect(page.getByText(/^Unterlagen erhalten, Ergebnis im/)).toBeVisible();
+
+  await page.goto('./#/spiel/aktuell/post');
+  await page
+    .getByRole('link', { name: /Ergebnis deiner Besichtigung/ })
+    .first()
+    .click();
+  await expect(page.getByText(/^Du hast die Wohnung mit .* laut Exposé besichtigt\.$/)).toBeVisible();
+  await page.goto('./#/spiel/aktuell/post');
+  await page
+    .getByRole('link', { name: /Die Unterlagen sind da/ })
+    .first()
+    .click();
+  await expect(page.getByText(/^Wohnfläche laut Unterlagen \(Aufmaß nach WoFlV\)/)).toBeVisible();
+
+  await page.goto(`./#/spiel/aktuell/markt/${id}`);
+  const wissen = page.getByRole('table', { name: 'Was du über die Wohnung weißt' });
+  await expect(wissen.getByRole('row', { name: /^Wohnfläche/ })).toContainText('laut Aufmaß');
+  await expect(wissen.getByRole('row', { name: /^Ist-Miete/ })).toContainText('laut Mietvertrag');
+  await expect(wissen.getByRole('row', { name: /^Feuchte/ })).toContainText(
+    'bei der Besichtigung kein Verdacht',
+  );
+  await expect(wissen).not.toContainText('prüfen mit: Besichtigung');
+  await expect(page.getByText('6 von 7 Merkmalen geprüft.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Im Kalkulator rechnen' }).click();
+  await expect(page).toHaveURL(new RegExp(`angebot=${id}`));
+  const objekt = page.getByRole('form', { name: 'Objekt' });
+  await expect(objekt.getByText(/^Herkunft: geprüft, Unterlagen \d{2}\/\d{4}$/).first()).toBeVisible();
+  await expect(objekt.getByText('Herkunft: Angebotspreis').first()).toBeVisible();
+});
+
+test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläche oder Miete vom Exposé ab, mit Erklärung', async ({
+  page,
+}) => {
+  await setzeSeed(page, SEED_A);
+  await neuesSpiel(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R01');
+  const ids = (
+    await page
+      .getByRole('list', { name: 'Angebote' })
+      .getByRole('link')
+      .evaluateAll((a) => a.map((e) => e.getAttribute('data-angebot-id') ?? ''))
+  ).slice(0, 10);
+  expect(ids.length).toBe(10);
+  for (const id of ids) {
+    await page.goto(`./#/spiel/aktuell/markt/${id}`);
+    await bucheSchritt(page, 'Besichtigung buchen');
+    await bucheSchritt(page, 'Unterlagen anfordern');
+  }
+  // Unterlagen brauchen ein bis zwei Monate; manche Angebote kauft vorher jemand anderes.
+  await naechsterMonat(page);
+  await naechsterMonat(page);
+
+  const wissen = page.getByRole('table', { name: 'Was du über die Wohnung weißt' });
+  let abweichend: string | null = null;
+  for (const id of ids) {
+    await page.goto(`./#/spiel/aktuell/markt/${id}`);
+    await expect(wissen).toBeVisible();
+    const zeilen = wissen.getByRole('row', { name: /^(Wohnfläche|Ist-Miete)/ });
+    const texte = (await zeilen.allTextContents()).map(normal);
+    if (texte.some((t) => / statt [\d.,]+ (m²|€) im Exposé/.test(t))) {
+      abweichend = id;
+      // Erklärt: Wert mit Beleg, Quelle und Monat.
+      await expect(zeilen.filter({ hasText: 'im Exposé' }).first()).toContainText(/Unterlagen, \S+ 20\d\d/);
+      break;
+    }
+  }
+  expect(abweichend, 'kein Angebot mit Abweichung vom Exposé').not.toBeNull();
+
+  // Die Nachricht mit den Unterlagen nennt die Abweichung in Worten. Jede Nachricht frisch geladen, damit kein
+  // Text der vorigen Nachricht mitgelesen wird. Die Liste ist virtualisiert: hohes Fenster, damit alle Zeilen da sind.
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 6000 });
+  await page.goto('./#/spiel/aktuell/post');
+  const links = page.getByRole('link', { name: /Die Unterlagen sind da/ });
+  await expect(links.first()).toBeVisible();
+  const adressen = await links.evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).href));
+  expect(adressen.length).toBeGreaterThan(5);
+  let erklaert = false;
+  for (const adresse of adressen) {
+    await page.goto(adresse);
+    await page.reload();
+    const nachricht = page.getByRole('article', { name: 'Die Unterlagen sind da' });
+    await expect(nachricht).toContainText('Die Unterlagen für die Wohnung');
+    const text = normal((await nachricht.textContent()) ?? '');
+    if (/(Wohnfläche laut Unterlagen|Ist-Miete laut Mietvertrag)[^.]* statt [^.]+ im Exposé\./.test(text)) {
+      erklaert = true;
+      break;
+    }
+  }
+  expect(erklaert).toBe(true);
+});
+
+test('Hilfestufe: Lernmodus zeigt Hinweise im Exposé, Profi keine', async ({ page }) => {
+  await neuesSpiel(page);
+  await page.goto('./#/spiel/aktuell/markt');
+  const id = await page
+    .getByRole('list', { name: 'Angebote' })
+    .getByRole('link')
+    .first()
+    .getAttribute('data-angebot-id');
+
+  await page.goto('./#/einstellungen');
+  await page.getByRole('radio', { name: /Lernmodus/ }).check();
+  await page.goto(`./#/spiel/aktuell/markt/${id}`);
+  const wissen = page.getByRole('table', { name: 'Was du über die Wohnung weißt' });
+  await expect(wissen.getByText(/^noch nicht geprüft/).first()).toBeVisible();
+  await expect(wissen.getByText(/prüfen mit: /).first()).toBeVisible();
+  await expect(
+    page.getByText('Alles andere sind Angaben des Verkäufers oder unbekannt.', { exact: false }),
+  ).toBeVisible();
+
+  await page.goto('./#/einstellungen');
+  await page.getByRole('radio', { name: /Profi/ }).check();
+  await page.goto(`./#/spiel/aktuell/markt/${id}`);
+  await expect(wissen).toBeVisible();
+  await expect(wissen).not.toContainText('geprüft');
+  await expect(wissen).not.toContainText('prüfen mit');
+  await expect(page.getByText('Alles andere sind Angaben des Verkäufers', { exact: false })).toHaveCount(0);
+});
+
+test('Seed: zwei Spiele mit gleichem Seed zeigen dieselben ersten fünf Angebote, ein anderer Seed andere', async ({
+  page,
+}) => {
+  async function ersteFuenf(): Promise<string[]> {
+    await page.goto('./#/spiel/aktuell/markt');
+    const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
+    await expect(karten.nth(4)).toBeVisible();
+    return (await karten.allInnerTexts()).slice(0, 5);
+  }
+  async function neuStarten(seed: string): Promise<void> {
+    await page.evaluate((s) => localStorage.setItem('immo.e2e.seed', s), seed);
+    await page.goto('./#/neu');
+    await page.getByRole('button', { name: 'Mit Standardwerten starten' }).click();
+    await page.getByRole('button', { name: 'Altes Spiel löschen und neu starten' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
+  }
+
+  // Seed über den Speicher statt Init-Skript, damit der Wechsel auf SEED_B nicht beim nächsten Laden überschrieben wird.
+  await page.goto('./');
+  await page.evaluate((s) => localStorage.setItem('immo.e2e.seed', s), SEED_A);
+  await neuesSpiel(page);
+  const erstes = await ersteFuenf();
+  expect(erstes).toHaveLength(5);
+
+  await neuStarten(SEED_A);
+  expect(await ersteFuenf()).toEqual(erstes);
+
+  await neuStarten(SEED_B);
+  expect(await ersteFuenf()).not.toEqual(erstes);
 });
