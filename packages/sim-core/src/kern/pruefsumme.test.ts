@@ -60,14 +60,14 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // Monat des Fixtures nachgerechneten AR(1)-Pfad (neue Makro-Engine, 02 §2.1). Der Wert ist identisch mit dem
     // Hash desselben Spiels, neu gespielt (migration.test.ts). `referenzPruefsumme` bleibt unverändert.
     // Schema 3 (Z7): neu durch die Migration v2 → v3. Ursache: neue Felder `spieler.finanzen`, `deals`, `bank`,
-    // `darlehen`, `objekte`, `merkliste`, `einstellungen.bankProfil` und `meta.schemaVersion` 3 (vorher 1eed9ff2…).
+    // `darlehen`, `objekte`, `merkliste`, `einstellungen.bankProfil`, `meta.schemaVersion` 3 und die drei Banken aus dem Seed (Strom `BANK`; vorher 1eed9ff2…).
     // Sonst unverändert: Fixture, Makro-Pfad und Journal sind dieselben wie in Schema 2.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '38b956745214ff0b7dd7c51d072b19d09316f2dc4934671c43831d154fb9a056',
+      '044f61338c73589288bc39c0939cac78ba94a8346f7fa2032a85df147b5b50f4',
     );
     // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 denselben Stand.
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      '38b956745214ff0b7dd7c51d072b19d09316f2dc4934671c43831d154fb9a056',
+      '044f61338c73589288bc39c0939cac78ba94a8346f7fa2032a85df147b5b50f4',
     );
   });
 

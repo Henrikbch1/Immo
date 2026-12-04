@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bankenErzeugen } from '../bank/profile.ts';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { makroBis } from '../makro/logik.ts';
@@ -114,7 +115,8 @@ describe('Migration v1 → v3', () => {
     const s = migriere(V2);
     expect(s.meta.schemaVersion).toBe(3);
     expect(s.deals).toEqual({});
-    expect(s.bank).toEqual({ banken: {}, antraege: {} });
+    expect(s.bank).toEqual({ banken: bankenErzeugen(V2.meta.seed, BANK_PROFIL_VORGABE), antraege: {} });
+    expect(Object.keys(s.bank.banken)).toEqual(['B1', 'B2', 'B3']);
     expect(s.darlehen).toEqual({});
     expect(s.objekte).toEqual({});
     expect(s.merkliste).toEqual({});

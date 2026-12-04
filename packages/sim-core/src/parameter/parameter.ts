@@ -1,6 +1,7 @@
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
 import { AKQUISE_PARAMETER, type AkquiseParameterId } from '../akquise/parameter.ts';
 import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/parameter.ts';
+import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
@@ -635,6 +636,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...BEWERTUNG_PARAMETER,
   ...ANGEBOT_PARAMETER,
   ...AKQUISE_PARAMETER,
+  ...BANK_PARAMETER,
 };
 
 export type ParameterId =
@@ -647,7 +649,8 @@ export type ParameterId =
   | RegionParameterId
   | BewertungParameterId
   | AngebotParameterId
-  | AkquiseParameterId;
+  | AkquiseParameterId
+  | BankParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

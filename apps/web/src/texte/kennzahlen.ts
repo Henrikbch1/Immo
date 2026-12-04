@@ -195,6 +195,8 @@ export const EINGABE_TEXTE: Record<string, string> = {
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
+  stresszinsNurZins:
+    'Vereinfachung im Spiel: Die Bank rechnet das neue Darlehen nur mit dem Stresszins, ohne Tilgung. Ob Banken die Tilgung zusätzlich einrechnen, ist offen.',
   notarPauschale:
     'Vereinfachung im Spiel: Notar und Grundbuch als Pauschale; tatsächlich sind die Gebühren gestaffelt, die Grundschuld kostet extra.',
   iiBvOrientierung:

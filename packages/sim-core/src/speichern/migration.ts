@@ -2,6 +2,7 @@
  * Migrationen des Spielstands (02 §1.10, ADR 0005): reine Vorwärtsfunktionen je `schemaVersion`, ohne Zufall.
  * Gleiche Eingabe ergibt immer denselben Stand; ein Stand der aktuellen Version bleibt unverändert.
  */
+import { bankenErzeugen } from '../bank/profile.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { startwerte } from '../spieler/startprofile.ts';
@@ -70,8 +71,7 @@ function v1ZuV2(alt: SpielstandV1): SpielstandV2 {
 }
 
 /**
- * v2 → v3: keine Käufe, Darlehen, Objekte, Merkliste; Banken noch leer (die Engine erzeugt sie beim ersten Bedarf
- * aus dem Seed, `bank/engine.ts`); Finanzdaten des Spielers aus den Startwerten seines Profils (LR-51), Bank-Profil Standard.
+ * v2 → v3: keine Käufe, Darlehen, Objekte, Merkliste; Banken aus dem Seed (Strom `BANK`, wie `neuesSpiel`); Finanzdaten des Spielers aus den Startwerten seines Profils (LR-51), Bank-Profil Standard.
  */
 function v2ZuV3(alt: SpielstandV2): Spielstand {
   const w = startwerte(alt.spieler.profilId);
@@ -90,7 +90,7 @@ function v2ZuV3(alt: SpielstandV2): Spielstand {
       },
     },
     deals: {},
-    bank: { banken: {}, antraege: {} },
+    bank: { banken: bankenErzeugen(alt.meta.seed, BANK_PROFIL_VORGABE), antraege: {} },
     darlehen: {},
     objekte: {},
     merkliste: {},

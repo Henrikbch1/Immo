@@ -4,6 +4,7 @@
  */
 
 import { angeboteVorlauf } from '../angebote/logik.ts';
+import { bankenErzeugen } from '../bank/profile.ts';
 import type { BankProfilId } from '../bank/typen.ts';
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
@@ -90,6 +91,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const haushalt = eigeneAngaben?.haushalt ?? w.haushalt;
   const eigenkapitalCent = eigeneAngaben?.eigenkapitalCent ?? w.eigenkapitalCent;
   const monat = startMonat();
+  const bankProfil = eingabe.bankProfil ?? BANK_PROFIL_VORGABE;
 
   const posteingang: Record<string, Nachricht> = {};
   const willkommen = nachrichtenId('WILLKOMMEN', monat);
@@ -165,13 +167,13 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     angebote,
     wissen: {},
     deals: {},
-    bank: { banken: {}, antraege: {} },
+    bank: { banken: bankenErzeugen(seed, bankProfil), antraege: {} },
     darlehen: {},
     objekte: {},
     merkliste: {},
     einstellungen: {
       hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,
-      bankProfil: eingabe.bankProfil ?? BANK_PROFIL_VORGABE,
+      bankProfil,
     },
   };
 }
