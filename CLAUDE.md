@@ -67,12 +67,12 @@ Golden + Property für Formeln; Determinismus-Hash nie „aktualisieren“, ohne
 ## Git und Deploy
 - Kleine Commits `Z<sprint>: <kurz>` bzw. `P<phase>.<paket>: <kurz>`; `docs(...)` für Doku; ADR bei Architekturänderung.
 - Live-Demo: GitHub Pages (`.github/workflows/pages.yml`), `https://henrikbch1.github.io/Immo/`. Deployt nach grünem
-  `pnpm verify` bei Push auf `main` oder `claude/*` (sofern in *Settings → Environments → github-pages* erlaubt).
+  `pnpm verify` bei Push auf `main` oder `claude/*`.
 - Sprint-Ende: `pnpm verify` → push → `docs/berichte/sprint-ZNN.md` → `docs/STATUS.md` → `apps/web/src/sprint.ts` hochzählen.
 
 ## Subagents und Modelle (verbindlich: ausdrücklicher Auftrag zum Delegieren)
 Diese Regel ist eine Anweisung des Nutzers, Subagents zu nutzen, nicht nur eine Modellwahl.
-- **Recherche** (Code/Doku durchsuchen, IC-Vault, Web, Projektstand erfassen) → immer Agent `rechercheur` (Haiku).
+- **Recherche** (Code/Doku durchsuchen, IC-Vault, Web, Projektstand erfassen) → Agent `rechercheur` (Haiku).
   Der Hauptchat liest nur dessen Zusammenfassung, nicht die Rohdateien.
 - **Umsetzung, Tests, Doku** über ~20 Zeilen → Agent mit Sonnet (`sim-tester`, `daten-kurator` oder
   `general-purpose` mit `model: "sonnet"`).
