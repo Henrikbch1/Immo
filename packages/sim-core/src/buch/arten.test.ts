@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { ARTEN, BUCHUNGS_ARTEN, DARLEHENS_ARTEN, KNK_ARTEN } from './arten.ts';
+
+describe('Buchungsarten (02 §1.3)', () => {
+  it('jede Art genau einmal klassifiziert', () => {
+    expect(new Set(BUCHUNGS_ARTEN).size).toBe(BUCHUNGS_ARTEN.length);
+    expect(Object.keys(ARTEN).sort()).toEqual([...BUCHUNGS_ARTEN].sort());
+    for (const a of BUCHUNGS_ARTEN) {
+      expect(['OPERATIV', 'FINANZIERUNG', 'INVESTITION', 'PRIVAT']).toContain(ARTEN[a].stufe);
+    }
+  });
+
+  it('externe Quellen: nur Startkapital, Gehalt und Darlehensauszahlung (INV-02)', () => {
+    const extern = BUCHUNGS_ARTEN.filter((a) => ARTEN[a].externeQuelle);
+    expect(extern.sort()).toEqual(['DARLEHEN_AUSZAHLUNG', 'GEHALT', 'START']);
+  });
+
+  it('Darlehensarten sind Finanzierung, Kaufnebenkosten Investition', () => {
+    for (const a of DARLEHENS_ARTEN) expect(ARTEN[a].stufe).toBe('FINANZIERUNG');
+    for (const a of KNK_ARTEN) expect(ARTEN[a].stufe).toBe('INVESTITION');
+  });
+});

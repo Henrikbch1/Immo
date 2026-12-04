@@ -321,24 +321,134 @@ function lebenshaltung(id: string, titel: string, wert: number): Parameter {
   };
 }
 
+/** Finanzdaten für die Bankprüfung (Z7): Annahme, bis LR-51 ausgewertet ist (02 §2.7 `player.start.*`). */
+function finanzAnnahme(
+  id: string,
+  titel: string,
+  wert: number,
+  einheit: Parameter['einheit'],
+  hinweis: string,
+): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit,
+    status: 'GESCHÄTZT',
+    quelle: PROFIL_QUELLE,
+    stand: '2026-12-04',
+    luecke: 'LR-51',
+    hinweis,
+  };
+}
+
+const WOHNKOSTEN_HINWEIS =
+  'Warmmiete oder Wohnkosten je Monat, Teil der Lebenshaltung des Profils; die Bank rechnet sie getrennt (research/10 §2.4).';
+const RAHMEN_HINWEIS =
+  'Eingeräumter Rahmen, der bei der Bank mit einer Pauschale als Belastung zählt, auch wenn er nicht genutzt wird (research/10 §2.4).';
+
 /** Startprofile S1 bis S5 und Spielablauf (Z5, 01 §5, 02 §1.5/§2.7). S6 nutzt die Vorgaben von S1. */
 export const SPIELER_PARAMETER = {
   'spieler.S1.netto': profil('spieler.S1.netto', 'Netto je Monat S1', 310_000, 'cent'),
   'spieler.S1.eigenkapital': profil('spieler.S1.eigenkapital', 'Eigenkapital S1', 4_500_000, 'cent'),
   'spieler.S1.lebenshaltung': lebenshaltung('spieler.S1.lebenshaltung', 'Lebenshaltung je Monat S1', 235_000),
   'spieler.S1.alter': profil('spieler.S1.alter', 'Alter S1', 29, 'jahre'),
+  'spieler.S1.wohnkosten': finanzAnnahme(
+    'spieler.S1.wohnkosten',
+    'Wohnkosten je Monat S1',
+    80_000,
+    'cent',
+    WOHNKOSTEN_HINWEIS,
+  ),
+  'spieler.S1.dispoRahmen': finanzAnnahme(
+    'spieler.S1.dispoRahmen',
+    'Dispositionsrahmen S1',
+    500_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S1.kartenRahmen': finanzAnnahme(
+    'spieler.S1.kartenRahmen',
+    'Kreditkartenrahmen S1',
+    200_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
   'spieler.S2.netto': profil('spieler.S2.netto', 'Netto je Monat S2', 560_000, 'cent'),
   'spieler.S2.eigenkapital': profil('spieler.S2.eigenkapital', 'Eigenkapital S2', 8_000_000, 'cent'),
   'spieler.S2.lebenshaltung': lebenshaltung('spieler.S2.lebenshaltung', 'Lebenshaltung je Monat S2', 390_000),
   'spieler.S2.alter': profil('spieler.S2.alter', 'Alter S2', 34, 'jahre'),
+  'spieler.S2.wohnkosten': finanzAnnahme(
+    'spieler.S2.wohnkosten',
+    'Wohnkosten je Monat S2',
+    125_000,
+    'cent',
+    WOHNKOSTEN_HINWEIS,
+  ),
+  'spieler.S2.dispoRahmen': finanzAnnahme(
+    'spieler.S2.dispoRahmen',
+    'Dispositionsrahmen S2',
+    1_000_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S2.kartenRahmen': finanzAnnahme(
+    'spieler.S2.kartenRahmen',
+    'Kreditkartenrahmen S2',
+    400_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
   'spieler.S3.netto': profil('spieler.S3.netto', 'Netto je Monat S3', 450_000, 'cent'),
   'spieler.S3.eigenkapital': profil('spieler.S3.eigenkapital', 'Eigenkapital S3', 2_000_000, 'cent'),
   'spieler.S3.lebenshaltung': lebenshaltung('spieler.S3.lebenshaltung', 'Lebenshaltung je Monat S3', 290_000),
   'spieler.S3.alter': profil('spieler.S3.alter', 'Alter S3', 31, 'jahre'),
+  'spieler.S3.wohnkosten': finanzAnnahme(
+    'spieler.S3.wohnkosten',
+    'Wohnkosten je Monat S3',
+    95_000,
+    'cent',
+    WOHNKOSTEN_HINWEIS,
+  ),
+  'spieler.S3.dispoRahmen': finanzAnnahme(
+    'spieler.S3.dispoRahmen',
+    'Dispositionsrahmen S3',
+    600_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S3.kartenRahmen': finanzAnnahme(
+    'spieler.S3.kartenRahmen',
+    'Kreditkartenrahmen S3',
+    300_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
   'spieler.S4.netto': profil('spieler.S4.netto', 'Netto je Monat S4 (Durchschnitt)', 400_000, 'cent'),
   'spieler.S4.eigenkapital': profil('spieler.S4.eigenkapital', 'Eigenkapital S4', 12_000_000, 'cent'),
   'spieler.S4.lebenshaltung': lebenshaltung('spieler.S4.lebenshaltung', 'Lebenshaltung je Monat S4', 270_000),
   'spieler.S4.alter': profil('spieler.S4.alter', 'Alter S4', 41, 'jahre'),
+  'spieler.S4.wohnkosten': finanzAnnahme(
+    'spieler.S4.wohnkosten',
+    'Wohnkosten je Monat S4',
+    100_000,
+    'cent',
+    WOHNKOSTEN_HINWEIS,
+  ),
+  'spieler.S4.dispoRahmen': finanzAnnahme(
+    'spieler.S4.dispoRahmen',
+    'Dispositionsrahmen S4',
+    800_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S4.kartenRahmen': finanzAnnahme(
+    'spieler.S4.kartenRahmen',
+    'Kreditkartenrahmen S4',
+    300_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
   'spieler.S4.nettoSchwankung': {
     id: 'spieler.S4.nettoSchwankung',
     titel: 'Schwankungsbreite Netto S4 (± um den Durchschnitt, gleichverteilt)',
@@ -353,6 +463,34 @@ export const SPIELER_PARAMETER = {
   'spieler.S5.eigenkapital': profil('spieler.S5.eigenkapital', 'Eigenkapital S5', 3_000_000, 'cent'),
   'spieler.S5.lebenshaltung': lebenshaltung('spieler.S5.lebenshaltung', 'Lebenshaltung je Monat S5', 330_000),
   'spieler.S5.alter': profil('spieler.S5.alter', 'Alter S5', 38, 'jahre'),
+  'spieler.S5.wohnkosten': finanzAnnahme(
+    'spieler.S5.wohnkosten',
+    'Wohnkosten je Monat S5',
+    115_000,
+    'cent',
+    WOHNKOSTEN_HINWEIS,
+  ),
+  'spieler.S5.dispoRahmen': finanzAnnahme(
+    'spieler.S5.dispoRahmen',
+    'Dispositionsrahmen S5',
+    800_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S5.kartenRahmen': finanzAnnahme(
+    'spieler.S5.kartenRahmen',
+    'Kreditkartenrahmen S5',
+    300_000,
+    'cent',
+    RAHMEN_HINWEIS,
+  ),
+  'spieler.S4.jahreSelbststaendig': finanzAnnahme(
+    'spieler.S4.jahreSelbststaendig',
+    'Jahre der Selbständigkeit S4',
+    5,
+    'jahre',
+    'Annahme; Banken verlangen je Profil Mindestjahre (bank.profil.*.minJahreSelbststaendig).',
+  ),
   'spieler.lebenshaltung.obergrenze': {
     id: 'spieler.lebenshaltung.obergrenze',
     titel: 'Obergrenze Lebenshaltung als Vielfaches des Nettos',

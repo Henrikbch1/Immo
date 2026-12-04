@@ -1,11 +1,15 @@
 /**
  * Spielstand: bewusst kleine Teilmenge von GameState (02 §1.2). Nur Integer, Codes und Parameter;
  * Texte formuliert die UI. Der Zustand wird nie verändert, jeder Schritt liefert ein neues Objekt.
- * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen; ältere Stände über `migriere`.
+ * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen. Schema 3 (Z7): Käufe (`deals`), Bank
+ * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers; ältere Stände über `migriere`.
  */
-import type { AngebotsWissen } from '../akquise/typen.ts';
+import type { AngebotsWissen, Deal, MerkEintrag } from '../akquise/typen.ts';
 import type { Angebot } from '../angebote/typen.ts';
+import type { BankProfilId, BankZustand, Darlehen } from '../bank/typen.ts';
 import type { Befehl } from '../befehle/befehle.ts';
+import type { Objekt } from '../bestand/typen.ts';
+import type { BuchungsArt } from '../buch/arten.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
@@ -13,14 +17,22 @@ import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
 export const HILFESTUFE_VORGABE: Hilfestufe = 2;
 
-/** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
-export type BuchungsArt = 'START' | 'GEHALT' | 'LEBENSHALTUNG' | 'KORREKTUR' | 'BESICHTIGUNG' | 'UNTERLAGEN';
+export type { BuchungsArt };
+
+/** Bank-Profil für neue Spiele (02 §2.6 „B 2026 Standard“); wirkt auf die erzeugten Banken. */
+export const BANK_PROFIL_VORGABE: BankProfilId = 'B';
+
+/** Ursache einer Buchung (02 §1.3 `ursache`): Befehl oder Pipeline-Schritt. */
+export interface BuchungsUrsache {
+  typ: 'BEFEHL' | 'SCHRITT';
+  id: string;
+}
 
 export interface Buchung {
   monat: MonthIndex;
@@ -30,6 +42,11 @@ export interface Buchung {
   saldoNachCent: number;
   /** Nur LEBENSHALTUNG: Betrag kam aus dem GESCHÄTZT-Parameter des Profils (LR-51). Sonst weggelassen. */
   geschaetzt?: true;
+  /** Z7: Bezug zu Objekt, Darlehen, Kauf und Ursache (nur gesetzt, wenn vorhanden). */
+  objektId?: string;
+  darlehenId?: string;
+  dealId?: string;
+  ursache?: BuchungsUrsache;
 }
 
 export type NachrichtCode =
@@ -42,7 +59,16 @@ export type NachrichtCode =
   | 'BESICHTIGUNG_ERGEBNIS'
   | 'UNTERLAGEN_ERGEBNIS'
   /** Angebot während laufender Prüfung weggekauft oder zurückgezogen; Kosten bleiben. */
-  | 'ANGEBOT_NICHT_VERFUEGBAR';
+  | 'ANGEBOT_NICHT_VERFUEGBAR'
+  /** Z7: Bank, Verkäufer, Notar, Kaufpreis, Übergabe (Parameter je Code in `bank/engine.ts` und `akquise/kaufprozess.ts`). */
+  | 'BANK_ANTWORT'
+  | 'BANK_RUECKFRAGE'
+  | 'ZUSAGE_LAEUFT_AB'
+  | 'VERKAEUFER_ANTWORT'
+  | 'NOTARENTWURF'
+  | 'KAUFPREIS_FAELLIG'
+  | 'UEBERGABE'
+  | 'DEAL_VERLOREN';
 
 export type NachrichtStatus = 'INFO' | 'OFFEN' | 'ENTSCHIEDEN' | 'VERFALLEN';
 
@@ -93,6 +119,18 @@ export interface Spieler {
   regionArs: string;
   regionName: string;
   alter: number;
+  /** Finanzdaten für die Bankprüfung (Z7, Startwerte aus `spieler.<S>.*`, LR-51). */
+  finanzen: Finanzen;
+}
+
+export interface Finanzen {
+  wohnkostenMonatCent: number;
+  dispoRahmenCent: number;
+  kartenRahmenCent: number;
+  ratenMonatCent: number;
+  schufaNegativ: boolean;
+  /** Nur Selbständige. */
+  jahreSelbststaendig?: number;
 }
 
 export interface Spielstand {
@@ -125,7 +163,16 @@ export interface Spielstand {
   angebote: Record<string, Angebot>;
   /** Spielerwissen je Angebot (Schlüssel `Angebot.id`). */
   wissen: Record<string, AngebotsWissen>;
-  einstellungen: { hilfestufe: Hilfestufe };
+  /** Käufe nach `Deal.id` (D1, D2, …). Enthält `deal.verdeckt`; die Projektion (`dealSicht`) gibt es nie heraus. */
+  deals: Record<string, Deal>;
+  /** Banken (einmal je Spiel aus dem Seed erzeugt) und Kreditanträge. */
+  bank: BankZustand;
+  darlehen: Record<string, Darlehen>;
+  /** Gekaufte Objekte nach `Objekt.id` (O1, O2, …). */
+  objekte: Record<string, Objekt>;
+  /** Merkliste nach `Angebot.id`. */
+  merkliste: Record<string, MerkEintrag>;
+  einstellungen: { hilfestufe: Hilfestufe; bankProfil: BankProfilId };
 }
 
 /** Gesamt-Hash des Spielstands (kanonische Serialisierung + SHA-256, 02 §1.10 `hash`). */

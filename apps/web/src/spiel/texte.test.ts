@@ -95,7 +95,18 @@ describe('Texte zum Spielzustand', () => {
         }
       }
     }
-    expect([...gesehen].sort()).toEqual([...codes].sort());
+    // Codes des Kaufprozesses (Z7) kommen in diesen Testständen nicht vor; ihre Texte prüft `kaufTexte.test.ts`.
+    const kauf = new Set<NachrichtCode>([
+      'BANK_ANTWORT',
+      'BANK_RUECKFRAGE',
+      'ZUSAGE_LAEUFT_AB',
+      'VERKAEUFER_ANTWORT',
+      'NOTARENTWURF',
+      'KAUFPREIS_FAELLIG',
+      'UEBERGABE',
+      'DEAL_VERLOREN',
+    ]);
+    expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
 
   it('Prüfnachrichten nennen Unterschiede zum Exposé mit Einheit', () => {

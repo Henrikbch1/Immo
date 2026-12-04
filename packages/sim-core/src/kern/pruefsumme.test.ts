@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { kalkuliere } from '../kalkulation/kalkulation.ts';
 import V1_FIXTURE from '../speichern/fixtures/spielstand-v1.json' with { type: 'json' };
+import V2_FIXTURE from '../speichern/fixtures/spielstand-v2.json' with { type: 'json' };
 import { migriere } from '../speichern/migration.ts';
 import {
   BEISPIELOBJEKT,
@@ -58,8 +59,15 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // Geändert in Z6 T2 (vorher 0fdf6ef4…): Die Migration setzt jetzt `makro` (vorher null) auf den vom Start bis zum
     // Monat des Fixtures nachgerechneten AR(1)-Pfad (neue Makro-Engine, 02 §2.1). Der Wert ist identisch mit dem
     // Hash desselben Spiels, neu gespielt (migration.test.ts). `referenzPruefsumme` bleibt unverändert.
+    // Schema 3 (Z7): neu durch die Migration v2 → v3. Ursache: neue Felder `spieler.finanzen`, `deals`, `bank`,
+    // `darlehen`, `objekte`, `merkliste`, `einstellungen.bankProfil` und `meta.schemaVersion` 3 (vorher 1eed9ff2…).
+    // Sonst unverändert: Fixture, Makro-Pfad und Journal sind dieselben wie in Schema 2.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '1eed9ff29b59598de86d49862f0b75c3b5324c138673c13d817d947556932e44',
+      '38b956745214ff0b7dd7c51d072b19d09316f2dc4934671c43831d154fb9a056',
+    );
+    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 denselben Stand.
+    expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
+      '38b956745214ff0b7dd7c51d072b19d09316f2dc4934671c43831d154fb9a056',
     );
   });
 

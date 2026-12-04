@@ -74,3 +74,68 @@ export interface AngebotsWissen {
   /** Belegte Mängel mit Kosten in Cent (aus Unterlagen; Gutachten folgt). Fehlt ein Code, ist nichts belegt. */
   befunde: Partial<Record<MangelCode, Cents>>;
 }
+
+/** Kaufprozess (02 §2.4). Status = weitester erreichter Schritt; Endzustände ABGELEHNT, VERLOREN, BESTAND ('VERKAUFT' erst P5). */
+export type DealStatus =
+  | 'SICHTUNG'
+  | 'VORPRUEFUNG'
+  | 'BESICHTIGUNG'
+  | 'DETAILPRUEFUNG'
+  | 'FINANZIERUNG'
+  | 'VERHANDLUNG'
+  | 'BEURKUNDUNG'
+  | 'BESTAND'
+  | 'ABGELEHNT'
+  | 'VERLOREN';
+export type DealUnter = 'OFFEN' | 'ENTWURF' | 'TERMIN' | 'BEURKUNDET' | 'BEZAHLT';
+
+export interface Gebot {
+  monat: MonthIndex;
+  runde: number;
+  preisCent: Cents;
+  antwort?: 'ANGENOMMEN' | 'GEGEN' | 'ABGELEHNT';
+  gegenCent?: Cents;
+}
+
+/** Erwartung beim Beurkunden, je Monat, für den Kauf-Review (Z8). */
+export interface KaufErwartung {
+  kaltmieteCent: Cents;
+  hausgeldNichtUmlagefCent: Cents;
+  zinsCent: Cents;
+  tilgungCent: Cents;
+  cfVorSteuernCent: Cents;
+  text?: string;
+}
+
+export interface Deal {
+  id: string;
+  angebotId: string;
+  status: DealStatus;
+  unter: DealUnter;
+  seit: MonthIndex;
+  gebote: Gebot[];
+  einigungCent?: Cents;
+  antragIds: string[];
+  darlehenId?: string;
+  termine: {
+    entwurfFertig?: MonthIndex;
+    terminBis?: MonthIndex;
+    beurkundet?: MonthIndex;
+    knkFaellig?: MonthIndex;
+    kaufpreisFaellig?: MonthIndex;
+    nlw?: MonthIndex;
+    grundbuch?: readonly [MonthIndex, MonthIndex];
+  };
+  warnungen: Array<'OHNE_ZUSAGE' | 'UNTERLAGEN_FEHLEN'>;
+  erwartung?: KaufErwartung;
+  /** Verdeckt: nie in der SpielerSicht (INV-09). */
+  verdeckt: { reservationCent: Cents };
+  ende?: { monat: MonthIndex; grund: 'ABBRUCH' | 'WEGGEKAUFT' | 'FRIST' | 'ZURUECKGEZOGEN' };
+}
+
+/** Merkliste (S-16): Eintrag je Angebot. */
+export interface MerkEintrag {
+  seit: MonthIndex;
+  preisBeimMerkenCent: Cents;
+  notiz?: string;
+}

@@ -2,6 +2,7 @@
  * Spieler-Engine: Einkommen und Lebenshaltung (A01), Liquiditätshinweis (A13), Monatsabschlussbericht (A14),
  * Jahreseröffnung (B05) und Fristen offener Entscheidungen (B08). Reihenfolge laut 02 §1.5.
  */
+import { ARTEN } from '../buch/arten.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
@@ -125,6 +126,27 @@ export const spielerEngine: Engine = {
         return letzte.saldoNachCent === s.konten.giroCent
           ? null
           : `Konto ${s.konten.giroCent} weicht vom letzten Journalsaldo ${letzte.saldoNachCent} ab`;
+      },
+    },
+    {
+      id: 'saldo-summe-journal',
+      pruefe: (s) => {
+        let summe = 0;
+        for (const b of s.journal) {
+          summe += b.betragCent;
+          if (b.saldoNachCent !== summe) return `Journalsaldo weicht nach Monat ${b.monat} (${b.art}) ab`;
+        }
+        return null;
+      },
+    },
+    {
+      id: 'geld-nur-aus-externer-quelle',
+      pruefe: (s) => {
+        // INV-02 (02 §1.3): Zuflüsse nur aus externen Quellen; KORREKTUR ist die Ausnahme (Rückbuchung).
+        const b = s.journal.find(
+          (x) => x.betragCent > 0 && !ARTEN[x.art].externeQuelle && x.art !== 'KORREKTUR',
+        );
+        return b ? `Zufluss ${b.betragCent} der Art ${b.art} in Monat ${b.monat} ohne externe Quelle` : null;
       },
     },
     {

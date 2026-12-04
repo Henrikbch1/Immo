@@ -3,6 +3,7 @@
  * `anwenden` liefert einen neuen Spielstand und schreibt den Befehl ins Log.
  */
 import { beauftrage, pruefFehler } from '../akquise/aufdeckung.ts';
+import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
@@ -24,7 +25,11 @@ export type Befehl =
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Wirkt nur auf Hinweise, nicht auf Fachwerte. */
-  | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe });
+  | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe })
+  /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
+  | (BefehlBasis & { typ: 'merken'; angebotId: string })
+  | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
+  | (BefehlBasis & { typ: 'merkNotiz'; angebotId: string; text: string });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -48,7 +53,10 @@ export type FehlerCode =
   | 'PRUEFUNG_LAEUFT'
   | 'PRUEFUNG_ERLEDIGT'
   | 'GELD_FEHLT'
-  | 'HILFESTUFE_UNGUELTIG';
+  | 'HILFESTUFE_UNGUELTIG'
+  | 'BEREITS_GEMERKT'
+  | 'NICHT_GEMERKT'
+  | 'NOTIZ_ZU_LANG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -121,6 +129,11 @@ export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
       }
       return null;
     }
+    case 'merken':
+    case 'entmerken':
+      return merkFehler(stand, b.typ, b.angebotId);
+    case 'merkNotiz':
+      return merkFehler(stand, b.typ, b.angebotId, b.text);
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern':
       return pruefFehler(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
@@ -171,6 +184,18 @@ export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
     }
     case 'hilfestufeSetzen': {
       neu = { ...stand, einstellungen: { ...stand.einstellungen, hilfestufe: b.stufe } };
+      break;
+    }
+    case 'merken': {
+      neu = merke(stand, b.angebotId);
+      break;
+    }
+    case 'entmerken': {
+      neu = entmerke(stand, b.angebotId);
+      break;
+    }
+    case 'merkNotiz': {
+      neu = setzeNotiz(stand, b.angebotId, b.text);
       break;
     }
     case 'besichtigungBuchen':

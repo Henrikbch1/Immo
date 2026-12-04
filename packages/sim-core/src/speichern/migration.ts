@@ -4,7 +4,14 @@
  */
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
-import { HILFESTUFE_VORGABE, SCHEMA_VERSION, type Spielstand } from './spielstand.ts';
+import { startwerte } from '../spieler/startprofile.ts';
+import {
+  BANK_PROFIL_VORGABE,
+  HILFESTUFE_VORGABE,
+  SCHEMA_VERSION,
+  type Spieler,
+  type Spielstand,
+} from './spielstand.ts';
 
 /** Schema 1 (Z5): Spielstand ohne Markt, ohne Einstellungen und ohne `meta.weltHash`. */
 export type SpielstandV1 = Omit<
@@ -14,8 +21,18 @@ export type SpielstandV1 = Omit<
   meta: Omit<Spielstand['meta'], 'schemaVersion' | 'weltHash'> & { schemaVersion: 1 };
 };
 
+/** Schema 2 (Z6): ohne Käufe, Bank, Bestand, Merkliste und Finanzdaten des Spielers. */
+export type SpielstandV2 = Omit<
+  Spielstand,
+  'meta' | 'spieler' | 'deals' | 'bank' | 'darlehen' | 'objekte' | 'merkliste' | 'einstellungen'
+> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 2 };
+  spieler: Omit<Spieler, 'finanzen'>;
+  einstellungen: { hilfestufe: Spielstand['einstellungen']['hilfestufe'] };
+};
+
 /** Alle Versionen, die `migriere` lesen kann (aufsteigend). */
-export const SCHEMA_VERSIONEN: readonly number[] = [1, SCHEMA_VERSION];
+export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, SCHEMA_VERSION];
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -40,7 +57,7 @@ export function schemaVersionVon(roh: unknown): unknown {
 }
 
 /** v1 → v2: Makro nachgerechnet vom Start bis zum aktuellen Monat (Pfad hängt nur vom Seed ab), leerer Markt (keine Regionen, Angebote, kein Wissen), Hilfestufe Standard, keine Welt. */
-function v1ZuV2(alt: SpielstandV1): Spielstand {
+function v1ZuV2(alt: SpielstandV1): SpielstandV2 {
   return {
     ...alt,
     meta: { ...alt.meta, schemaVersion: 2, weltHash: null },
@@ -52,10 +69,40 @@ function v1ZuV2(alt: SpielstandV1): Spielstand {
   };
 }
 
+/**
+ * v2 → v3: keine Käufe, Darlehen, Objekte, Merkliste; Banken noch leer (die Engine erzeugt sie beim ersten Bedarf
+ * aus dem Seed, `bank/engine.ts`); Finanzdaten des Spielers aus den Startwerten seines Profils (LR-51), Bank-Profil Standard.
+ */
+function v2ZuV3(alt: SpielstandV2): Spielstand {
+  const w = startwerte(alt.spieler.profilId);
+  return {
+    ...alt,
+    meta: { ...alt.meta, schemaVersion: 3 },
+    spieler: {
+      ...alt.spieler,
+      finanzen: {
+        wohnkostenMonatCent: w.wohnkostenMonatCent,
+        dispoRahmenCent: w.dispoRahmenCent,
+        kartenRahmenCent: w.kartenRahmenCent,
+        ratenMonatCent: 0,
+        schufaNegativ: false,
+        ...(w.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: w.jahreSelbststaendig } : {}),
+      },
+    },
+    deals: {},
+    bank: { banken: {}, antraege: {} },
+    darlehen: {},
+    objekte: {},
+    merkliste: {},
+    einstellungen: { ...alt.einstellungen, bankProfil: BANK_PROFIL_VORGABE },
+  };
+}
+
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 1) return v1ZuV2(roh as SpielstandV1);
+  if (version === 2) return v2ZuV3(roh as SpielstandV2);
+  if (version === 1) return v2ZuV3(v1ZuV2(roh as SpielstandV1));
   throw new SchemaFehler(version);
 }

@@ -98,6 +98,15 @@ export const akquiseEngine: Engine = {
       },
     },
     {
+      id: 'merkliste-und-kaeufe-zu-angebot',
+      pruefe: (s) => {
+        const ohne = [...Object.keys(s.merkliste), ...Object.values(s.deals).map((d) => d.angebotId)].find(
+          (id) => !Object.hasOwn(s.angebote, id),
+        );
+        return ohne ? `Merkliste oder Kauf zu ${ohne} ohne Angebot` : null;
+      },
+    },
+    {
       id: 'laufend-nur-aktiv',
       pruefe: (s) => {
         for (const [id, w] of Object.entries(s.wissen)) {

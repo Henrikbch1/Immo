@@ -29,6 +29,11 @@ export interface StartprofilDefinition {
     eigenkapital: ParameterId;
     lebenshaltung: ParameterId;
     alter: ParameterId;
+    wohnkosten: ParameterId;
+    dispoRahmen: ParameterId;
+    kartenRahmen: ParameterId;
+    /** Nur S4: Jahre der Selbständigkeit. */
+    jahreSelbststaendig?: ParameterId;
     /** Nur S4: Schwankungsbreite des Nettos in Basispunkten (±). */
     nettoSchwankung?: ParameterId;
   };
@@ -40,6 +45,9 @@ function paramVon(p: 'S1' | 'S2' | 'S3' | 'S4' | 'S5'): StartprofilDefinition['p
     eigenkapital: `spieler.${p}.eigenkapital`,
     lebenshaltung: `spieler.${p}.lebenshaltung`,
     alter: `spieler.${p}.alter`,
+    wohnkosten: `spieler.${p}.wohnkosten`,
+    dispoRahmen: `spieler.${p}.dispoRahmen`,
+    kartenRahmen: `spieler.${p}.kartenRahmen`,
   };
 }
 
@@ -74,7 +82,11 @@ export const STARTPROFILE: Readonly<Record<StartprofilId, StartprofilDefinition>
     beschaeftigung: 'SELBSTAENDIG',
     geerbteEtw: false,
     eigeneAngaben: false,
-    param: { ...paramVon('S4'), nettoSchwankung: 'spieler.S4.nettoSchwankung' },
+    param: {
+      ...paramVon('S4'),
+      nettoSchwankung: 'spieler.S4.nettoSchwankung',
+      jahreSelbststaendig: 'spieler.S4.jahreSelbststaendig',
+    },
   },
   S5: {
     id: 'S5',
@@ -105,6 +117,11 @@ export interface Startwerte {
   eigenkapitalCent: number;
   lebenshaltungMonatCent: number;
   alter: number;
+  wohnkostenMonatCent: number;
+  dispoRahmenCent: number;
+  kartenRahmenCent: number;
+  /** Nur Selbständige. */
+  jahreSelbststaendig?: number;
   regionId: string;
   regionArs: string;
   regionName: string;
@@ -127,6 +144,10 @@ export function startwerte(id: StartprofilId): Startwerte {
     eigenkapitalCent: pw(d.param.eigenkapital),
     lebenshaltungMonatCent: pw(d.param.lebenshaltung),
     alter: pw(d.param.alter),
+    wohnkostenMonatCent: pw(d.param.wohnkosten),
+    dispoRahmenCent: pw(d.param.dispoRahmen),
+    kartenRahmenCent: pw(d.param.kartenRahmen),
+    ...(d.param.jahreSelbststaendig ? { jahreSelbststaendig: pw(d.param.jahreSelbststaendig) } : {}),
     regionId: START_REGION.id,
     regionArs: START_REGION.ars,
     regionName: START_REGION.name,

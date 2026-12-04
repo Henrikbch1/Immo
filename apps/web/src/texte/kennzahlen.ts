@@ -188,6 +188,10 @@ export const EINGABE_TEXTE: Record<string, string> = {
   lebenshaltungSumme: 'Summe der Lebenshaltung',
   korrekturSumme: 'Korrekturen',
   pruefkostenSumme: 'Besichtigungen und Unterlagen',
+  kaufpreisSumme: 'Kaufpreise',
+  kaufnebenkostenSumme: 'Kaufnebenkosten',
+  darlehenAuszahlungSumme: 'Ausgezahlte Darlehen',
+  kapitaldienstSumme: 'Zinsen und Tilgung',
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {

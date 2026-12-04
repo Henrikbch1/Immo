@@ -288,8 +288,9 @@ export function marktSchritt(
 
 /**
  * Ein Monat des Angebotsmarkts aller Regionen der Welt: Verfall und Wegkauf der aktiven Angebote, dann neue Angebote
- * bis `offers.max_aktiv` je Region. Nicht mehr aktive Angebote bleiben nur, wenn der Spieler Wissen dazu hat
- * (sonst wächst der Spielstand unbegrenzt).
+ * bis `offers.max_aktiv` je Region. Nicht mehr aktive Angebote bleiben nur, wenn der Spieler Wissen dazu hat oder
+ * sie gemerkt sind bzw. einen Kauf haben (`behalten`, Z7; sonst bricht S-16 und S-19), sonst wächst der Spielstand
+ * unbegrenzt.
  */
 export function angebotsMonat(
   bestand: Readonly<Record<string, Angebot>>,
@@ -300,6 +301,7 @@ export function angebotsMonat(
   rng: Ziehung,
   p: AngebotParameter = angebotParameter(),
   pb: BewertungParameter = bewertungParameter(),
+  behalten: ReadonlySet<string> = new Set(),
 ): Record<string, Angebot> {
   const statischJe = new Map(welt.regionen.map((r) => [r.id, r]));
   const neu: Record<string, Angebot> = {};
@@ -310,7 +312,7 @@ export function angebotsMonat(
     const z = regionen[alt.regionId];
     const a = statisch && z ? marktSchritt(alt, statisch, z, monat, rng, p, pb) : alt;
     if (a.status === 'AKTIV') aktivJe[a.regionId] = (aktivJe[a.regionId] ?? 0) + 1;
-    if (a.status === 'AKTIV' || wissen[id] !== undefined) neu[id] = a;
+    if (a.status === 'AKTIV' || wissen[id] !== undefined || behalten.has(id)) neu[id] = a;
   }
   for (const statisch of welt.regionen) {
     const region = regionen[statisch.id];

@@ -15,7 +15,9 @@ import type { Welt } from '../welt/typen.ts';
 export type SchrittId = `${'A' | 'B'}${number}`;
 
 /** Buchung ohne Monat und Saldo: beides setzt die Pipeline (Konto = Summe aller Buchungen). */
-export type BuchungsEingabe = Pick<Buchung, 'art' | 'betragCent'> & { geschaetzt?: true };
+export type BuchungsEingabe = Pick<Buchung, 'art' | 'betragCent'> & {
+  geschaetzt?: true;
+} & Partial<Pick<Buchung, 'objektId' | 'darlehenId' | 'dealId' | 'ursache'>>;
 
 /** Neue oder geänderte Nachricht (gleiche `id` ersetzt die bisherige). */
 export type NachrichtEingabe = Nachricht;

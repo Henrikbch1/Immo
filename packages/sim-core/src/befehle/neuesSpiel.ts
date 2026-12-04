@@ -4,6 +4,7 @@
  */
 
 import { angeboteVorlauf } from '../angebote/logik.ts';
+import type { BankProfilId } from '../bank/typen.ts';
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
@@ -13,6 +14,7 @@ import { pw, RULES_VERSION } from '../parameter/parameter.ts';
 import { regionenStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
 import {
+  BANK_PROFIL_VORGABE,
   HILFESTUFE_VORGABE,
   type Hilfestufe,
   type Nachricht,
@@ -52,6 +54,7 @@ export interface NeuesSpielEingabe {
   /** Statische Regionaldaten; gespeichert wird nur ihr Hash (`meta.weltHash`). */
   welt?: Welt;
   hilfestufe?: Hilfestufe;
+  bankProfil?: BankProfilId;
 }
 
 function pruefeAngaben(a: EigeneAngaben): void {
@@ -143,6 +146,14 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
       regionArs: eigeneAngaben?.regionArs ?? w.regionArs,
       regionName: eigeneAngaben?.regionName ?? w.regionName,
       alter: w.alter,
+      finanzen: {
+        wohnkostenMonatCent: w.wohnkostenMonatCent,
+        dispoRahmenCent: w.dispoRahmenCent,
+        kartenRahmenCent: w.kartenRahmenCent,
+        ratenMonatCent: 0,
+        schufaNegativ: false,
+        ...(w.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: w.jahreSelbststaendig } : {}),
+      },
     },
     konten: { giroCent: eigenkapitalCent },
     journal: [{ monat, art: 'START', betragCent: eigenkapitalCent, saldoNachCent: eigenkapitalCent }],
@@ -153,6 +164,14 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     regionen,
     angebote,
     wissen: {},
-    einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },
+    deals: {},
+    bank: { banken: {}, antraege: {} },
+    darlehen: {},
+    objekte: {},
+    merkliste: {},
+    einstellungen: {
+      hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,
+      bankProfil: eingabe.bankProfil ?? BANK_PROFIL_VORGABE,
+    },
   };
 }

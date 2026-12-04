@@ -25,7 +25,11 @@ export const angebotEngine: Engine = {
           Object.keys(s.angebote).length > 0
             ? s.angebote
             : angeboteVorlauf(welt, s.regionen, rng, plusMonate(monat, -1), p, pb);
-        const neu = angebotsMonat(bestand, welt, s.regionen, s.wissen, monat, rng, p, pb);
+        const behalten = new Set([
+          ...Object.keys(s.merkliste),
+          ...Object.values(s.deals).map((d) => d.angebotId),
+        ]);
+        const neu = angebotsMonat(bestand, welt, s.regionen, s.wissen, monat, rng, p, pb, behalten);
         aendere((e) => {
           e.angebote = neu;
         });

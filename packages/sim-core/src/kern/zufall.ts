@@ -91,7 +91,11 @@ export type StromName =
   | 'EXPOSE'
   | 'COMPETITION'
   /** Messfehler und Bearbeitungsdauer der Aufdeckung (Besichtigung, Unterlagen; Z6 T5, neu in der Registry). */
-  | 'INSPECTION';
+  | 'INSPECTION'
+  /** Verkäuferreaktion und Reservationspreis (Z7 T3, Schlüssel dealId, Runde). */
+  | 'NEGOTIATION'
+  /** Banken beim Spielstart und Bearbeitungsdauer der Anträge (Z7 T2/T5; nie die Entscheidung selbst, INV-10). */
+  | 'BANK';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

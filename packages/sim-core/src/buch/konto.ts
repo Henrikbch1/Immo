@@ -1,5 +1,5 @@
 /**
- * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung − Σ Prüfkosten (+ Korrekturen)
+ * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung − Σ Prüfkosten − Σ Kauf und Nebenkosten + Σ Darlehen − Σ Kapitaldienst (+ Korrekturen)
  * = Saldo.
  * Grundlage ist allein das Journal; der Wert ist damit immer gleich dem gebuchten Saldo.
  */
@@ -10,6 +10,7 @@ import type { ParameterId } from '../parameter/parameter.ts';
 import type { BuchungsArt, Spielstand } from '../speichern/spielstand.ts';
 import { STARTPROFILE } from '../spieler/startprofile.ts';
 import type { BuchungsEingabe } from '../zeit/engine.ts';
+import { BUCHUNGS_ARTEN } from './arten.ts';
 
 /**
  * Bucht sofort im laufenden Monat (Befehle zwischen Monatsabschlüssen, z. B. Kosten einer Besichtigung); dieselbe
@@ -26,14 +27,7 @@ export function bucheSofort(stand: Spielstand, b: BuchungsEingabe): Spielstand {
 
 /** Kontostand nach dem Monat `monat` (Standard: alle Buchungen) mit Herleitung aus dem Journal. */
 export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl {
-  const summen: Record<BuchungsArt, number> = {
-    START: 0,
-    GEHALT: 0,
-    LEBENSHALTUNG: 0,
-    KORREKTUR: 0,
-    BESICHTIGUNG: 0,
-    UNTERLAGEN: 0,
-  };
+  const summen = Object.fromEntries(BUCHUNGS_ARTEN.map((a) => [a, 0])) as Record<BuchungsArt, number>;
   let lebenshaltungGebucht = false;
   let geschaetzt = false;
   for (const b of stand.journal) {
@@ -58,6 +52,14 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
   ];
   const pruefkosten = summen.BESICHTIGUNG + summen.UNTERLAGEN;
   if (pruefkosten !== 0) herleitung.push(eingabe('pruefkostenSumme', -pruefkosten, 'EUR', '−'));
+  const kaufpreis = summen.KAUFPREIS;
+  if (kaufpreis !== 0) herleitung.push(eingabe('kaufpreisSumme', -kaufpreis, 'EUR', '−'));
+  const knk = summen.GREST + summen.NOTAR_GRUNDBUCH + summen.MAKLER_KAUF;
+  if (knk !== 0) herleitung.push(eingabe('kaufnebenkostenSumme', -knk, 'EUR', '−'));
+  if (summen.DARLEHEN_AUSZAHLUNG !== 0)
+    herleitung.push(eingabe('darlehenAuszahlungSumme', summen.DARLEHEN_AUSZAHLUNG, 'EUR'));
+  const kapitaldienst = summen.ZINS_DARLEHEN + summen.TILGUNG;
+  if (kapitaldienst !== 0) herleitung.push(eingabe('kapitaldienstSumme', -kapitaldienst, 'EUR', '−'));
   if (summen.KORREKTUR !== 0) {
     herleitung.push(
       eingabe('korrekturSumme', Math.abs(summen.KORREKTUR), 'EUR', summen.KORREKTUR < 0 ? '−' : '+'),

@@ -1,0 +1,55 @@
+/**
+ * Buchungsarten mit Klassifikation (02 §1.3, Tabelle „Buchungsarten“). Jede Art steht genau einmal in `ARTEN`.
+ * `stufe`: Cashflow-Stufe (research/10 §1.7). `externeQuelle`: Geld entsteht nur über definierte externe Quellen
+ * (INV-02: Gehalt, Darlehensauszahlung, später Miete und Verkauf); alle anderen Arten sind Umbuchungen oder Abflüsse.
+ * Darlehensarten bucht nur `bank/engine.ts` (INV-05).
+ */
+
+export const BUCHUNGS_ARTEN = [
+  'START',
+  'GEHALT',
+  'LEBENSHALTUNG',
+  'KORREKTUR',
+  'BESICHTIGUNG',
+  'UNTERLAGEN',
+  'KAUFPREIS',
+  'GREST',
+  'NOTAR_GRUNDBUCH',
+  'MAKLER_KAUF',
+  'DARLEHEN_AUSZAHLUNG',
+  'ZINS_DARLEHEN',
+  'TILGUNG',
+] as const;
+
+/** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
+export type BuchungsArt = (typeof BUCHUNGS_ARTEN)[number];
+
+export type CashflowStufe = 'OPERATIV' | 'FINANZIERUNG' | 'INVESTITION' | 'PRIVAT';
+
+export interface ArtKlassifikation {
+  stufe: CashflowStufe;
+  /** true: darf Geld von außen ins System bringen (INV-02). */
+  externeQuelle: boolean;
+}
+
+export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
+  START: { stufe: 'PRIVAT', externeQuelle: true },
+  GEHALT: { stufe: 'PRIVAT', externeQuelle: true },
+  LEBENSHALTUNG: { stufe: 'PRIVAT', externeQuelle: false },
+  KORREKTUR: { stufe: 'PRIVAT', externeQuelle: false },
+  BESICHTIGUNG: { stufe: 'INVESTITION', externeQuelle: false },
+  UNTERLAGEN: { stufe: 'INVESTITION', externeQuelle: false },
+  KAUFPREIS: { stufe: 'INVESTITION', externeQuelle: false },
+  GREST: { stufe: 'INVESTITION', externeQuelle: false },
+  NOTAR_GRUNDBUCH: { stufe: 'INVESTITION', externeQuelle: false },
+  MAKLER_KAUF: { stufe: 'INVESTITION', externeQuelle: false },
+  DARLEHEN_AUSZAHLUNG: { stufe: 'FINANZIERUNG', externeQuelle: true },
+  ZINS_DARLEHEN: { stufe: 'FINANZIERUNG', externeQuelle: false },
+  TILGUNG: { stufe: 'FINANZIERUNG', externeQuelle: false },
+};
+
+/** Arten, die nur die Bank-Engine buchen darf (INV-05). */
+export const DARLEHENS_ARTEN: readonly BuchungsArt[] = ['DARLEHEN_AUSZAHLUNG', 'ZINS_DARLEHEN', 'TILGUNG'];
+
+/** Arten der Kaufnebenkosten (`kaufnebenkosten()`, 02 §2.5). */
+export const KNK_ARTEN: readonly BuchungsArt[] = ['GREST', 'NOTAR_GRUNDBUCH', 'MAKLER_KAUF'];

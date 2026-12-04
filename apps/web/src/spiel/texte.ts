@@ -86,6 +86,13 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   KORREKTUR: 'Korrektur',
   BESICHTIGUNG: 'Besichtigung',
   UNTERLAGEN: 'Unterlagen zur Wohnung',
+  KAUFPREIS: 'Kaufpreis',
+  GREST: 'Grunderwerbsteuer',
+  NOTAR_GRUNDBUCH: 'Notar und Grundbuch',
+  MAKLER_KAUF: 'Maklerprovision beim Kauf',
+  DARLEHEN_AUSZAHLUNG: 'Auszahlung des Darlehens',
+  ZINS_DARLEHEN: 'Darlehenszinsen',
+  TILGUNG: 'Tilgung',
 };
 
 type Param = Nachricht['params'];
@@ -247,6 +254,42 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Die Unterlagen sind da',
     text: (n) => unterlagenText(n.params),
   },
+  BANK_ANTWORT: {
+    titel: () => 'Antwort deiner Bank',
+    text: () => [
+      'Deine Bank hat über die Finanzierung entschieden. Die Entscheidung mit Begründung findest du unter Finanzen.',
+    ],
+  },
+  BANK_RUECKFRAGE: {
+    titel: () => 'Rückfrage der Bank',
+    text: () => ['Der Bank fehlen Unterlagen. Reiche sie nach, dann läuft die Prüfung weiter.'],
+  },
+  ZUSAGE_LAEUFT_AB: {
+    titel: () => 'Eine Kreditzusage läuft ab',
+    text: () => [
+      'Eine Zusage deiner Bank gilt nur noch bis Ende dieses Monats. Danach musst du neu anfragen.',
+    ],
+  },
+  VERKAEUFER_ANTWORT: {
+    titel: () => 'Antwort des Verkäufers',
+    text: () => ['Der Verkäufer hat auf dein Gebot geantwortet. Details stehen im Kauf.'],
+  },
+  NOTARENTWURF: {
+    titel: () => 'Der Kaufvertragsentwurf liegt vor',
+    text: () => ['Der Notar hat den Entwurf geschickt. Du kannst den Termin zur Beurkundung wahrnehmen.'],
+  },
+  KAUFPREIS_FAELLIG: {
+    titel: () => 'Der Kaufpreis ist fällig',
+    text: () => ['Der Kaufpreis wird jetzt fällig und von deinem Konto gebucht.'],
+  },
+  UEBERGABE: {
+    titel: () => 'Die Wohnung gehört dir',
+    text: () => ['Nutzen und Lasten sind auf dich übergegangen. Die Wohnung steht jetzt in deinem Bestand.'],
+  },
+  DEAL_VERLOREN: {
+    titel: () => 'Der Kauf ist geplatzt',
+    text: () => ['Der Kauf kommt nicht zustande. Bereits gezahlte Kosten bleiben.'],
+  },
   ANGEBOT_NICHT_VERFUEGBAR: {
     titel: () => 'Angebot nicht mehr verfügbar',
     text: (n) => {
@@ -298,6 +341,9 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld für diese Prüfung.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
+  BEREITS_GEMERKT: 'Dieses Angebot steht schon auf deiner Merkliste.',
+  NICHT_GEMERKT: 'Dieses Angebot steht nicht auf deiner Merkliste.',
+  NOTIZ_ZU_LANG: 'Die Notiz ist zu lang. Kürze sie bitte.',
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {
