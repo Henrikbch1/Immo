@@ -2,6 +2,9 @@
  * Region-Engine (02 §2.2, §1.5 Schritt B03, Strom `REGION`): je Referenzregion der Welt ein Monatsschritt.
  * Ohne Welt oder ohne Makro-Zustand passiert nichts. Fehlende Regionen (Schema-1-Spielstand, neue Welt)
  * werden hier beim ersten Schritt aus der Welt angelegt, weil die Migration keine Welt kennt.
+ * Bewusst offen (Abschlussreview Z6): `meta.weltHash` wird nur gesetzt, nicht mit `welt.hash` verglichen. Ändert
+ * sich das Datenpaket, laufen alte Regionszustände weiter und neue Regionen kommen dazu. Prüfung beim Laden mit
+ * Hinweis an den Spieler folgt, sobald echte Marktwerte nachgeliefert werden (Z3-Restumfang).
  */
 import type { Engine } from '../zeit/engine.ts';
 import { regionSchritt, regionStart } from './logik.ts';

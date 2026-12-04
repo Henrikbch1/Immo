@@ -42,7 +42,9 @@ export function PruefSchritte({
   const befehl = useBefehl();
   const [offen, setOffen] = useState<PruefArt | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
-  const [meldung, setMeldung] = useState<string | null>(null);
+  const [meldung, setMeldung] = useState<{ art: PruefArt; text: string } | null>(null);
+  // Die Buchungsmeldung gilt nur, solange der Auftrag läuft; danach steht das Ergebnis in der Tabelle.
+  const meldungText = meldung && sicht.laufend.some((l) => l.art === meldung.art) ? meldung.text : null;
 
   const vorschauen = useMemo(
     () => PRUEF_ARTEN.map((a) => pruefVorschau(stand, sicht.id, a)),
@@ -59,9 +61,10 @@ export function PruefSchritte({
     setFehler(null);
     setOffen(null);
     if (v) {
-      setMeldung(
-        `${PRUEF_NAME[art].name} gebucht. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
-      );
+      setMeldung({
+        art,
+        text: `${PRUEF_NAME[art].name} gebucht. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
+      });
     }
   };
 
@@ -77,7 +80,7 @@ export function PruefSchritte({
         Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Gebucht wird erst nach deiner Bestätigung.
       </p>
       <p role="status" className="mt-0 mb-3 min-h-0 max-w-prose font-medium empty:hidden">
-        {meldung}
+        {meldungText}
       </p>
       <ul className="m-0 grid list-none gap-3 p-0 mittel:grid-cols-2">
         {vorschauen.map((v) => {
