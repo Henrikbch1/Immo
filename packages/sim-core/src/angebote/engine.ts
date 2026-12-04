@@ -4,6 +4,8 @@
  * Ohne Welt oder Regionen passiert nichts. Ist der Bestand leer (Schema-1-Stand, Spiel ohne Welt gestartet), wird
  * zuerst der Anfangsbestand bis zum Vormonat erzeugt, wie in `neuesSpiel`.
  */
+import { istEnde } from '../akquise/deal.ts';
+import { akquiseParameter } from '../akquise/parameter.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import type { Engine } from '../zeit/engine.ts';
@@ -29,7 +31,23 @@ export const angebotEngine: Engine = {
           ...Object.keys(s.merkliste),
           ...Object.values(s.deals).map((d) => d.angebotId),
         ]);
-        const neu = angebotsMonat(bestand, welt, s.regionen, s.wissen, monat, rng, p, pb, behalten);
+        const laufend = Object.values(s.deals).filter((d) => !istEnde(d.status));
+        const gesperrt = new Set(laufend.filter((d) => d.status === 'BEURKUNDUNG').map((d) => d.angebotId));
+        const verhandelt = new Set(laufend.filter((d) => d.gebote.length > 0).map((d) => d.angebotId));
+        const neu = angebotsMonat(
+          bestand,
+          welt,
+          s.regionen,
+          s.wissen,
+          monat,
+          rng,
+          p,
+          pb,
+          behalten,
+          gesperrt,
+          verhandelt,
+          akquiseParameter().wegkaufBonusBp,
+        );
         aendere((e) => {
           e.angebote = neu;
         });

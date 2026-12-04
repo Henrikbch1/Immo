@@ -10,6 +10,7 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import type { Nachricht, NachrichtCode } from '../speichern/spielstand.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { aufdecken, einarbeiten, ergebnisParams } from './aufdeckung.ts';
+import { kaufprozessSchritte } from './kaufprozess.ts';
 import { akquiseParameter } from './parameter.ts';
 import type { AngebotsWissen, PruefArt } from './typen.ts';
 
@@ -38,6 +39,7 @@ function info(
 export const akquiseEngine: Engine = {
   id: 'akquise',
   schritte: [
+    ...kaufprozessSchritte,
     {
       id: 'B08',
       lauf: ({ s, monat, rng, melde, aendere }) => {
@@ -104,6 +106,27 @@ export const akquiseEngine: Engine = {
           (id) => !Object.hasOwn(s.angebote, id),
         );
         return ohne ? `Merkliste oder Kauf zu ${ohne} ohne Angebot` : null;
+      },
+    },
+    {
+      id: 'deal-konsistent',
+      pruefe: (s) => {
+        for (const d of Object.values(s.deals)) {
+          const t = d.termine;
+          const endet = d.status === 'ABGELEHNT' || d.status === 'VERLOREN';
+          if (endet !== (d.ende !== undefined)) return `${d.id}: Ende und Status passen nicht zusammen`;
+          if (d.unter !== 'OFFEN' && d.einigungCent === undefined)
+            return `${d.id}: Unterzustand ohne Einigung`;
+          if (d.status === 'BEURKUNDUNG' || d.status === 'BESTAND') {
+            if (t.beurkundet === undefined || t.kaufpreisFaellig === undefined || t.nlw === undefined)
+              return `${d.id}: beurkundet ohne Termine`;
+            if (t.nlw !== t.kaufpreisFaellig + 1)
+              return `${d.id}: Nutzen-Lasten-Wechsel nicht am Monat nach der Fälligkeit`;
+          }
+          if (d.status === 'BESTAND' && !Object.values(s.objekte).some((o) => o.dealId === d.id))
+            return `${d.id}: Bestand ohne Objekt`;
+        }
+        return null;
       },
     },
     {

@@ -37,11 +37,13 @@ describe('Pipeline-Registrierung', () => {
   it('registrierte Engines: Makro B02 vor Region B03 vor Angeboten B07 vor Akquise B08 (02 §1.5)', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
       'A01',
+      'A07',
       'A13',
       'A14',
       'B02',
       'B03',
       'B05',
+      'B06',
       'B07',
       'B08',
       'B08',

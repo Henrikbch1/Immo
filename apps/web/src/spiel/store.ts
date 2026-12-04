@@ -198,9 +198,10 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const alt = zustand.stand;
       if (!alt) return { code: 'NACHRICHT_UNBEKANNT', params: {} };
       const b = befehl(alt, daten);
-      const fehler = validieren(alt, b);
+      const welt = weltDerApp();
+      const fehler = validieren(alt, b, welt);
       if (fehler) return fehler;
-      neuerStand(anwenden(alt, b));
+      neuerStand(anwenden(alt, b, welt));
       return null;
     },
     async loesche() {

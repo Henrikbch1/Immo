@@ -2,7 +2,9 @@
  * Parameter der Aufdeckung (02 §2.4 „Kosten/Dauer“ und Tabelle „Parameter“; ADR 0009). Dauer und Kosten GESCHÄTZT
  * (LR-13, LR-10), Genauigkeit und Erkennungsrate Spielmechanik (DESIGN).
  */
+import type { VerkaeuferMotiv } from '../angebote/typen.ts';
 import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
+import type { MarktPhase } from '../region/typen.ts';
 
 const QUELLE =
   '02 §2.4 (Kosten/Dauer: Besichtigung 1 Monat, Unterlagen 1 bis 2 Monate); Zahlenwert Annahme Z6';
@@ -17,7 +19,23 @@ export type AkquiseParameterId =
   | 'acq.genauigkeit.besichtigung'
   | 'acq.genauigkeit.besichtigung.flaeche'
   | 'acq.genauigkeit.geprueft'
-  | 'acq.besichtigung.verdacht.feuchte';
+  | 'acq.besichtigung.verdacht.feuchte'
+  | 'acq.dauer.notar'
+  | 'acq.dauer.faelligkeit.min'
+  | 'acq.dauer.faelligkeit.max'
+  | 'acq.dauer.knkNachBeurkundung'
+  | 'acq.dauer.grundbuch.min'
+  | 'acq.dauer.grundbuch.max'
+  | `acq.verhandlung.${MarktPhase}.${'min' | 'max'}`
+  | `acq.verhandlung.motiv.${VerkaeuferMotiv}`
+  | 'acq.verhandlung.verweildauer'
+  | 'acq.verhandlung.deckel'
+  | 'acq.verhandlung.annahme.min'
+  | 'acq.verhandlung.ablehnungsabstand'
+  | 'acq.verhandlung.rundung'
+  | 'acq.frist.gegenangebot'
+  | 'acq.frist.beurkundung'
+  | 'acq.wegkauf.verhandlungsBonus';
 
 function p(
   id: AkquiseParameterId,
@@ -44,6 +62,167 @@ function p(
 }
 
 const MATRIX = '02 §2.4 Aufdeckungsmatrix und Parameter acq.genauigkeit.*';
+
+const QUELLE_KAUF = '02 §2.4 „Kosten/Dauer“ und „Verkäuferreaktion“; Zahlenwert Annahme Z7';
+const NACHLASS: Record<MarktPhase, [number, number]> = {
+  TAL: [300, 1_000],
+  KORREKTUR: [200, 700],
+  ERHOLUNG: [100, 500],
+  BOOM: [0, 300],
+  UEBERHITZUNG: [0, 200],
+};
+const MOTIV_FAKTOR: Record<VerkaeuferMotiv, number> = {
+  EILIG: 15_000,
+  NORMAL: 10_000,
+  FISHING: 5_000,
+  ERBE: 12_000,
+};
+
+/** Parameter des Kaufprozesses (Z7 T3): Notar, Fälligkeit, Grundbuch, Verhandlung, Fristen. */
+function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
+  const k = { quelle: QUELLE_KAUF };
+  const liste: [AkquiseParameterId, Parameter][] = [
+    p('acq.dauer.notar', 'Dauer bis zum Kaufvertragsentwurf des Notars', 1, 'monate', 'GESCHÄTZT', {
+      ...k,
+      luecke: 'LR-13',
+    }),
+    p(
+      'acq.dauer.faelligkeit.min',
+      'Dauer von der Beurkundung bis zur Kaufpreisfälligkeit, mindestens',
+      1,
+      'monate',
+      'GESCHÄTZT',
+      { ...k, luecke: 'LR-13' },
+    ),
+    p(
+      'acq.dauer.faelligkeit.max',
+      'Dauer von der Beurkundung bis zur Kaufpreisfälligkeit, höchstens',
+      2,
+      'monate',
+      'GESCHÄTZT',
+      { ...k, luecke: 'LR-13' },
+    ),
+    p(
+      'acq.dauer.knkNachBeurkundung',
+      'Monate von der Beurkundung bis zur Fälligkeit der Kaufnebenkosten',
+      0,
+      'monate',
+      'GESCHÄTZT',
+      {
+        ...k,
+        luecke: 'LR-13',
+        hinweis:
+          '02 Zeile 852 „Beurkundung → KNK fällig“; 03 Zeile 834 zeigt die Nebenkosten nach dem Kaufpreis. Rückfrage an Henrik.',
+      },
+    ),
+    p(
+      'acq.dauer.grundbuch.min',
+      'Monate von der Kaufpreisfälligkeit bis zum Grundbucheintrag, mindestens',
+      2,
+      'monate',
+      'GESCHÄTZT',
+      {
+        ...k,
+        luecke: 'LR-13',
+        hinweis:
+          'Nur Anzeige im Tracker; das Eigentum geht mit dem Nutzen-Lasten-Wechsel auf den Spieler über.',
+      },
+    ),
+    p(
+      'acq.dauer.grundbuch.max',
+      'Monate von der Kaufpreisfälligkeit bis zum Grundbucheintrag, höchstens',
+      4,
+      'monate',
+      'GESCHÄTZT',
+      { ...k, luecke: 'LR-13' },
+    ),
+  ];
+  for (const ph of Object.keys(NACHLASS) as MarktPhase[]) {
+    const [min, max] = NACHLASS[ph];
+    const hinweis = ph === 'TAL' ? 'Spanne laut 02 §2.4: Tal 3 bis 10 %, Boom 0 bis 3 %.' : undefined;
+    liste.push(
+      p(
+        `acq.verhandlung.${ph}.min`,
+        `Verhandlungsnachlass in der Phase ${ph}, untere Grenze`,
+        min,
+        'bp',
+        'GESCHÄTZT',
+        { ...k, luecke: 'LR-14', ...(hinweis ? { hinweis } : {}) },
+      ),
+      p(
+        `acq.verhandlung.${ph}.max`,
+        `Verhandlungsnachlass in der Phase ${ph}, obere Grenze`,
+        max,
+        'bp',
+        'GESCHÄTZT',
+        { ...k, luecke: 'LR-14' },
+      ),
+    );
+  }
+  for (const m of Object.keys(MOTIV_FAKTOR) as VerkaeuferMotiv[]) {
+    liste.push(
+      p(
+        `acq.verhandlung.motiv.${m}`,
+        `Faktor auf den Verhandlungsnachlass bei Motiv ${m} (10 000 = 1)`,
+        MOTIV_FAKTOR[m],
+        'bp',
+        'DESIGN',
+        { ...k, hinweis: 'Vorschlag Z7.' },
+      ),
+    );
+  }
+  liste.push(
+    p('acq.verhandlung.verweildauer', 'Zusätzlicher Nachlass je Monat auf dem Markt', 50, 'bp', 'DESIGN', {
+      ...k,
+      hinweis: 'Vorschlag Z7.',
+    }),
+    p('acq.verhandlung.deckel', 'Höchster Verhandlungsnachlass insgesamt', 2_500, 'bp', 'DESIGN', {
+      ...k,
+      hinweis: 'Vorschlag Z7.',
+    }),
+    p(
+      'acq.verhandlung.annahme.min',
+      'Annahmewahrscheinlichkeit bei einem Gebot genau auf dem Reservationspreis',
+      3_000,
+      'bp',
+      'DESIGN',
+      { ...k, hinweis: 'Steigt linear bis 100 % beim Angebotspreis. Vorschlag Z7.' },
+    ),
+    p(
+      'acq.verhandlung.ablehnungsabstand',
+      'Abstand unter dem Reservationspreis, ab dem der Verkäufer ablehnt',
+      1_000,
+      'bp',
+      'DESIGN',
+      { ...k, hinweis: 'Vorschlag Z7.' },
+    ),
+    p(
+      'acq.verhandlung.rundung',
+      'Gegenangebote werden auf diesen Betrag aufgerundet',
+      100_000,
+      'cent',
+      'DESIGN',
+      { ...k, hinweis: 'Vorschlag Z7.' },
+    ),
+    p('acq.frist.gegenangebot', 'Gültigkeit eines Gegenangebots des Verkäufers', 1, 'monate', 'DESIGN', {
+      ...k,
+      hinweis: 'Vorschlag Z7.',
+    }),
+    p('acq.frist.beurkundung', 'Zeit für den Notartermin nach dem fertigen Entwurf', 2, 'monate', 'DESIGN', {
+      ...k,
+      hinweis: 'Danach springt der Verkäufer ab. Vorschlag Z7.',
+    }),
+    p(
+      'acq.wegkauf.verhandlungsBonus',
+      'Minderung der Wegkaufrate, solange du verbindlich verhandelst',
+      5_000,
+      'bp',
+      'DESIGN',
+      { ...k, hinweis: '02 §2.4: zügiges, verbindliches Auftreten senkt die Rate. Vorschlag Z7.' },
+    ),
+  );
+  return liste;
+}
 
 export const AKQUISE_PARAMETER = Object.fromEntries([
   p('acq.dauer.besichtigung', 'Dauer Besichtigung inklusive Terminierung', 1, 'monate', 'GESCHÄTZT', {
@@ -111,6 +290,7 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
       hinweis: 'Annahme Z6. Die Ursache klärt erst ein Gutachter (Matrix: Besichtigung „Verdacht“).',
     },
   ),
+  ...kaufprozessParameter(),
 ]) as Record<AkquiseParameterId, Parameter>;
 
 export interface AkquiseParameter {
@@ -123,6 +303,22 @@ export interface AkquiseParameter {
   genauigkeitFlaecheBp: number;
   genauigkeitGeprueftBp: number;
   verdachtFeuchteBp: number;
+  dauerNotar: number;
+  dauerFaelligkeitMin: number;
+  dauerFaelligkeitMax: number;
+  dauerKnkNachBeurkundung: number;
+  dauerGrundbuchMin: number;
+  dauerGrundbuchMax: number;
+  verweildauerBp: number;
+  deckelBp: number;
+  annahmeMinBp: number;
+  ablehnungsabstandBp: number;
+  rundungCent: number;
+  fristGegenangebot: number;
+  fristBeurkundung: number;
+  wegkaufBonusBp: number;
+  nachlassBp: Record<MarktPhase, readonly [min: number, max: number]>;
+  motivFaktorBp: Record<VerkaeuferMotiv, number>;
 }
 
 function wert(id: AkquiseParameterId): number {
@@ -140,5 +336,32 @@ export function akquiseParameter(): AkquiseParameter {
     genauigkeitFlaecheBp: wert('acq.genauigkeit.besichtigung.flaeche'),
     genauigkeitGeprueftBp: wert('acq.genauigkeit.geprueft'),
     verdachtFeuchteBp: wert('acq.besichtigung.verdacht.feuchte'),
+    dauerNotar: wert('acq.dauer.notar'),
+    dauerFaelligkeitMin: wert('acq.dauer.faelligkeit.min'),
+    dauerFaelligkeitMax: wert('acq.dauer.faelligkeit.max'),
+    dauerKnkNachBeurkundung: wert('acq.dauer.knkNachBeurkundung'),
+    dauerGrundbuchMin: wert('acq.dauer.grundbuch.min'),
+    dauerGrundbuchMax: wert('acq.dauer.grundbuch.max'),
+    verweildauerBp: wert('acq.verhandlung.verweildauer'),
+    deckelBp: wert('acq.verhandlung.deckel'),
+    annahmeMinBp: wert('acq.verhandlung.annahme.min'),
+    ablehnungsabstandBp: wert('acq.verhandlung.ablehnungsabstand'),
+    rundungCent: wert('acq.verhandlung.rundung'),
+    fristGegenangebot: wert('acq.frist.gegenangebot'),
+    fristBeurkundung: wert('acq.frist.beurkundung'),
+    wegkaufBonusBp: wert('acq.wegkauf.verhandlungsBonus'),
+    nachlassBp: {
+      TAL: [wert('acq.verhandlung.TAL.min'), wert('acq.verhandlung.TAL.max')],
+      KORREKTUR: [wert('acq.verhandlung.KORREKTUR.min'), wert('acq.verhandlung.KORREKTUR.max')],
+      ERHOLUNG: [wert('acq.verhandlung.ERHOLUNG.min'), wert('acq.verhandlung.ERHOLUNG.max')],
+      BOOM: [wert('acq.verhandlung.BOOM.min'), wert('acq.verhandlung.BOOM.max')],
+      UEBERHITZUNG: [wert('acq.verhandlung.UEBERHITZUNG.min'), wert('acq.verhandlung.UEBERHITZUNG.max')],
+    },
+    motivFaktorBp: {
+      EILIG: wert('acq.verhandlung.motiv.EILIG'),
+      NORMAL: wert('acq.verhandlung.motiv.NORMAL'),
+      FISHING: wert('acq.verhandlung.motiv.FISHING'),
+      ERBE: wert('acq.verhandlung.motiv.ERBE'),
+    },
   };
 }

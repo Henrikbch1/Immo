@@ -339,11 +339,22 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ANGEBOT_NICHT_AKTIV: 'Dieses Angebot ist nicht mehr auf dem Markt.',
   PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
-  GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld für diese Prüfung.',
+  GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
   BEREITS_GEMERKT: 'Dieses Angebot steht schon auf deiner Merkliste.',
   NICHT_GEMERKT: 'Dieses Angebot steht nicht auf deiner Merkliste.',
   NOTIZ_ZU_LANG: 'Die Notiz ist zu lang. Kürze sie bitte.',
+  DEAL_UNBEKANNT: 'Diesen Kauf gibt es in deinem Spiel nicht.',
+  DEAL_EXISTIERT: 'Für dieses Angebot läuft schon ein Kauf.',
+  DEAL_BEENDET: 'Dieser Kauf ist schon beendet.',
+  GEBOT_OFFEN: 'Dein Kaufangebot ist noch nicht beantwortet. Die Antwort kommt im nächsten Monat.',
+  EINIGUNG_BESTEHT: 'Ihr habt euch schon auf einen Preis geeinigt. Beurkunde als Nächstes.',
+  KEINE_EINIGUNG: 'Ihr habt euch noch nicht auf einen Preis geeinigt.',
+  KEIN_GEGENANGEBOT: 'Es liegt kein Gegenangebot des Verkäufers vor.',
+  FRIST_ABGELAUFEN: 'Das Gegenangebot gilt nicht mehr. Gib ein neues Kaufangebot ab.',
+  ENTWURF_FEHLT: 'Der Notar hat den Vertragsentwurf noch nicht fertig.',
+  BEREITS_BEURKUNDET: 'Der Kaufvertrag ist schon beurkundet. Jetzt gibt es keinen Rückzieher mehr.',
+  WELT_FEHLT: 'Die Regionaldaten sind noch nicht geladen. Versuch es gleich noch einmal.',
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

@@ -269,10 +269,13 @@ export function marktSchritt(
   rng: Ziehung,
   p: AngebotParameter,
   pb: BewertungParameter,
+  wegkaufBonusBp = 0,
 ): Angebot {
   if (a.status !== 'AKTIV') return a;
   const wert = wertKern(statisch, region, a.wahr, pb);
-  if (rng('COMPETITION', monat, a.id).zahl(0) * EINS < wegkaufRateBp(a, wert, region, p)) {
+  // Verbindliches Verhandeln (laufender Kauf mit Gebot) senkt die Wegkaufrate (02 §2.4, `acq.wegkauf.verhandlungsBonus`).
+  const rate = (wegkaufRateBp(a, wert, region, p) * (EINS - wegkaufBonusBp)) / EINS;
+  if (rng('COMPETITION', monat, a.id).zahl(0) * EINS < rate) {
     return { ...a, status: 'WEGGEKAUFT' };
   }
   const alter = monat - a.eingestellt;
@@ -302,6 +305,11 @@ export function angebotsMonat(
   p: AngebotParameter = angebotParameter(),
   pb: BewertungParameter = bewertungParameter(),
   behalten: ReadonlySet<string> = new Set(),
+  /** Angebote beurkundeter Käufe: der Markt lässt sie unverändert (der Vertrag steht). */
+  gesperrt: ReadonlySet<string> = new Set(),
+  /** Angebote mit verbindlicher Verhandlung: Wegkaufrate um `wegkaufBonusBp` gesenkt. */
+  verhandelt: ReadonlySet<string> = new Set(),
+  wegkaufBonusBp = 0,
 ): Record<string, Angebot> {
   const statischJe = new Map(welt.regionen.map((r) => [r.id, r]));
   const neu: Record<string, Angebot> = {};
@@ -310,7 +318,10 @@ export function angebotsMonat(
     const alt = bestand[id] as Angebot;
     const statisch = statischJe.get(alt.regionId);
     const z = regionen[alt.regionId];
-    const a = statisch && z ? marktSchritt(alt, statisch, z, monat, rng, p, pb) : alt;
+    const a =
+      statisch && z && !gesperrt.has(id)
+        ? marktSchritt(alt, statisch, z, monat, rng, p, pb, verhandelt.has(id) ? wegkaufBonusBp : 0)
+        : alt;
     if (a.status === 'AKTIV') aktivJe[a.regionId] = (aktivJe[a.regionId] ?? 0) + 1;
     if (a.status === 'AKTIV' || wissen[id] !== undefined || behalten.has(id)) neu[id] = a;
   }

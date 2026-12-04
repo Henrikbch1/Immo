@@ -3,12 +3,14 @@
  * `anwenden` liefert einen neuen Spielstand und schreibt den Befehl ins Log.
  */
 import { beauftrage, pruefFehler } from '../akquise/aufdeckung.ts';
+import { dealFehler, wendeDealBefehlAn } from '../akquise/kaufprozess.ts';
 import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
 
 interface BefehlBasis {
   /** Deterministisch aus Monat und Befehlsnummer: `${monat}-${befehlNr}`. */
@@ -29,7 +31,16 @@ export type Befehl =
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
-  | (BefehlBasis & { typ: 'merkNotiz'; angebotId: string; text: string });
+  | (BefehlBasis & { typ: 'merkNotiz'; angebotId: string; text: string })
+  /**
+   * Kaufprozess (02 §2.4, Z7): Kauf zu einem aktiven Angebot beginnen, Kaufangebot abgeben, Gegenangebot des
+   * Verkäufers annehmen, beim Notar beurkunden (Kaufnebenkosten werden fällig), vor der Beurkundung abbrechen.
+   */
+  | (BefehlBasis & { typ: 'dealStarten'; angebotId: string })
+  | (BefehlBasis & { typ: 'kaufangebot'; dealId: string; preisCent: number })
+  | (BefehlBasis & { typ: 'gegenangebotAnnehmen'; dealId: string })
+  | (BefehlBasis & { typ: 'beurkunden'; dealId: string; erwartungText?: string })
+  | (BefehlBasis & { typ: 'dealAbbrechen'; dealId: string });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -56,7 +67,18 @@ export type FehlerCode =
   | 'HILFESTUFE_UNGUELTIG'
   | 'BEREITS_GEMERKT'
   | 'NICHT_GEMERKT'
-  | 'NOTIZ_ZU_LANG';
+  | 'NOTIZ_ZU_LANG'
+  | 'DEAL_UNBEKANNT'
+  | 'DEAL_EXISTIERT'
+  | 'DEAL_BEENDET'
+  | 'GEBOT_OFFEN'
+  | 'EINIGUNG_BESTEHT'
+  | 'KEINE_EINIGUNG'
+  | 'KEIN_GEGENANGEBOT'
+  | 'FRIST_ABGELAUFEN'
+  | 'ENTWURF_FEHLT'
+  | 'BEREITS_BEURKUNDET'
+  | 'WELT_FEHLT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -88,11 +110,19 @@ export function lebenshaltungObergrenzeCent(stand: Spielstand): number {
   return lebenshaltungObergrenzeFuerNetto(stand.spieler.nettoMonatCent);
 }
 
+/** Annehmen eines Gegenangebots im Entscheidungsdialog: Id des Kaufs, sonst null. */
+function gegenangebotDealId(n: Nachricht, optionId: string): string | null {
+  return n.code === 'VERKAEUFER_ANTWORT' && optionId === 'annehmen' && typeof n.params.dealId === 'string'
+    ? n.params.dealId
+    : null;
+}
+
 function nachricht(stand: Spielstand, id: string): Nachricht | undefined {
   return Object.hasOwn(stand.posteingang, id) ? stand.posteingang[id] : undefined;
 }
 
-export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
+/** Die Welt (statische Regionaldaten) brauchen `dealStarten` (Reservationspreis) und `beurkunden` (Nebenkosten). */
+export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = null): Fehler | null {
   if (b.monat !== stand.uhr.monat) {
     return { code: 'MONAT_FALSCH', params: { erwartet: stand.uhr.monat, erhalten: b.monat } };
   }
@@ -113,7 +143,8 @@ export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
       if (!(n.optionen ?? []).includes(b.optionId)) {
         return { code: 'OPTION_UNBEKANNT', params: { nachrichtId: n.id, optionId: b.optionId } };
       }
-      return null;
+      const dealId = gegenangebotDealId(n, b.optionId);
+      return dealId === null ? null : dealFehler(stand, { ...b, typ: 'gegenangebotAnnehmen', dealId }, welt);
     }
     case 'lebenshaltungAnpassen': {
       if (!Number.isSafeInteger(b.neuCent) || b.neuCent <= 0) {
@@ -129,6 +160,12 @@ export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
       }
       return null;
     }
+    case 'dealStarten':
+    case 'kaufangebot':
+    case 'gegenangebotAnnehmen':
+    case 'beurkunden':
+    case 'dealAbbrechen':
+      return dealFehler(stand, b, welt);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -154,8 +191,8 @@ function mitNachricht(stand: Spielstand, n: Nachricht): Spielstand {
 }
 
 /** Validiert und wendet an; wirft `BefehlFehler`, wenn `validieren` einen Fehler meldet. */
-export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
-  const fehler = validieren(stand, b);
+export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null): Spielstand {
+  const fehler = validieren(stand, b, welt);
   if (fehler) throw new BefehlFehler(fehler);
   let neu: Spielstand;
   switch (b.typ) {
@@ -166,13 +203,18 @@ export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
     }
     case 'ereignisEntscheiden': {
       const n = stand.posteingang[b.nachrichtId] as Nachricht;
-      neu = mitNachricht(stand, {
-        ...n,
-        gelesen: true,
-        gewaehlt: b.optionId,
-        status: 'ENTSCHIEDEN',
-        stoppt: false,
-      });
+      const dealId = gegenangebotDealId(n, b.optionId);
+      // Annehmen im Entscheidungsdialog ist derselbe Schritt wie der Befehl `gegenangebotAnnehmen` (der markiert die Nachricht selbst).
+      neu =
+        dealId === null
+          ? mitNachricht(stand, {
+              ...n,
+              gelesen: true,
+              gewaehlt: b.optionId,
+              status: 'ENTSCHIEDEN',
+              stoppt: false,
+            })
+          : wendeDealBefehlAn(stand, { ...b, typ: 'gegenangebotAnnehmen', dealId }, welt);
       break;
     }
     case 'lebenshaltungAnpassen': {
@@ -196,6 +238,14 @@ export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
     }
     case 'merkNotiz': {
       neu = setzeNotiz(stand, b.angebotId, b.text);
+      break;
+    }
+    case 'dealStarten':
+    case 'kaufangebot':
+    case 'gegenangebotAnnehmen':
+    case 'beurkunden':
+    case 'dealAbbrechen': {
+      neu = wendeDealBefehlAn(stand, b, welt);
       break;
     }
     case 'besichtigungBuchen':
