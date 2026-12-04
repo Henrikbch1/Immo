@@ -168,7 +168,7 @@ function dealZeile(s: Spielstand, d: Deal, phase: Phase, preis: number | null, b
     case 'BEZAHLT':
       return `Bezahlt. Die Übergabe folgt ${monatLang(d.termine.nlw ?? s.uhr.monat)}.`;
     case 'BESTAND':
-      return 'Abgeschlossen: Die Wohnung gehört dir und ist in deinem Bestand.';
+      return 'Abgeschlossen: Die Wohnung ist in deinem Bestand. Besitz, Nutzen und Lasten sind übergegangen, im Grundbuch stehst du erst später.';
     case 'ABGEBROCHEN':
     case 'VERLOREN':
       return d.ende ? ENDE_GRUND_TEXT[d.ende.grund] : 'Der Kauf ist beendet.';
@@ -286,7 +286,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       status: beurkundet ? 'ERLEDIGT' : beendet ? 'ENTFAELLT' : d.unter === 'TERMIN' ? 'AKTIV' : 'WARTET',
       zeit: beurkundet ? monatLang(d.termine.beurkundet as MonthIndex) : terminText,
       stand: beurkundet
-        ? `Der Kaufvertrag über ${euro(preis ?? 0, true)} ist beurkundet. Ab jetzt gibt es keinen Rückzieher mehr.`
+        ? `Der Kaufvertrag über ${euro(preis ?? 0, true)} ist beurkundet. Im Spiel gibt es ab jetzt keinen Rückzieher mehr.`
         : d.unter === 'TERMIN'
           ? `Beurkunde den Kaufvertrag über ${euro(preis ?? 0, true)}. Vorher zeigt dir ein Prüfschritt alle Zahlungen.`
           : 'Beurkundet wird, sobald der Entwurf da ist.',
@@ -349,7 +349,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       stand: `${euro(kaufSumme, true)} werden ${b.faellig} fällig${hatZusage ? ', das Darlehen wird zu diesem Termin ausgezahlt' : ''}.`,
       kosten: euro(kaufSumme, true),
       warum:
-        'Der Notar teilt die Fälligkeit mit, wenn alle Voraussetzungen erfüllt sind. Das braucht ein bis zwei Monate.',
+        'Der Notar teilt die Fälligkeit mit, wenn alle Voraussetzungen erfüllt sind. Das braucht geschätzt ein bis zwei Monate.',
     },
     {
       id: 'NLW',
@@ -359,7 +359,8 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       zeit: b.nlw,
       stand: `Ab ${b.nlw} gehören dir Miete und Kosten.`,
       kosten: null,
-      warum: 'Mit der Zahlung geht der Besitz am Monatsersten über. Im Grundbuch stehst du erst später.',
+      warum:
+        'Im Spiel geht der Besitz am Monatsersten nach der Zahlung über; im echten Vertrag steht der Stichtag. Im Grundbuch stehst du erst später.',
     },
     {
       id: 'GRUNDBUCH',
@@ -471,7 +472,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     abbrechenGrund:
       d.status === 'BEURKUNDUNG'
         ? 'Der Kaufvertrag ist beurkundet. Zurücktreten geht nicht mehr.'
-        : 'Du kannst vor der Beurkundung zurücktreten. Es kostet dich nichts, aber das Angebot kann bis dahin weg sein.',
+        : 'Du kannst vor der Beurkundung zurücktreten. Im Spiel kostet das nichts, aber das Angebot kann bis dahin weg sein.',
   };
 }
 

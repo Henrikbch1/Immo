@@ -46,3 +46,22 @@ Z7 ist abgeschlossen. Nächster Sprint: ZQ-Rest, danach Z8. Hinweise zur Pipelin
 - Befehle laufen über `validieren`/`anwenden(stand, b, welt)`; Oberflächen lesen nur `dealSicht`, `zahlungsplan`,
   `darlehenSicht`, `spielerSicht`, nie `deal.verdeckt`.
 - Für Kerntests: Muster `start()` aus `akquise/kaufprozess.test.ts` und `bank/engine.test.ts`.
+
+## Fachprüfung (Subagent, 20 Befunde)
+
+Behoben im Code und in Texten:
+- **Wohnkosten doppelt gezählt** (Befund 1): Die Lebenshaltung des Profils enthält die Warmmiete, die Bank addierte die
+  Wohnkosten noch einmal. Jetzt geht `lebenshaltung − wohnkosten` in die Bankrechnung (`bank/antrag.ts`).
+- Texte angepasst: Beschäftigung, Schufa, Vollfinanzierung (20 bis 30 Prozent als üblicher Wunsch), Liquiditätspuffer
+  (Praxisempfehlung statt Banknorm), „finanziert“ statt „beleiht“, Eigentum und Nutzen-Lasten-Wechsel, Rücktritt und
+  Rückzieher „im Spiel“, Fälligkeit „geschätzt“.
+
+Offen, für den Lücken-Register und eine Parameterrunde (ZQ-Rest oder Z8):
+- Flags und Stände: Profil A hat Stand 2021-04 (Befund 12); `bwFaktor` B und `ekQuoteWunsch` B ABGELEITET (13, 14);
+  `minJahreSelbststaendig` B DESIGN (15); Hinweis zur Belastungsquote ohne 2 bis 5 Prozent (16); Zielband als effektiv
+  benennen (17); Angebotsgültigkeit und Rückfrageverzug DESIGN, Spreads GESCHÄTZT (18); `weg.umlagequote` enthält Heizung
+  (19); Euro-Spannen der Auskünfte unbelegt, Zwischenphasen ABGELEITET (20).
+- Profil A ist faktisch keine 100-Prozent-Finanzierung (Befund 2, DESIGN-Auflösung des Vault-Widerspruchs, in 02 §2.6
+  dokumentieren). Vormerkung und Fälligkeitsmitteilung ohne Vault-Beleg (LR-15 erweitern).
+- Kleinigkeiten: `PROBEZEIT`/`BEFRISTET` entstehen für Spieler nie (toter Text), die geerbte Bestandsimmobilie (S5) zählt
+  in der Bankrechnung nicht (PS7), zwei Gründe zum selben Sachverhalt bei Nebenkosten, LR-51 nur im Hinweistext.

@@ -12,24 +12,25 @@ type SatzFn = (g: Grund) => string;
 
 export const GRUND_SAETZE: Readonly<Record<Begruendungscode, SatzFn>> = {
   BESCHAEFTIGUNG_NICHT_GEFESTIGT: () =>
-    'Dein Arbeitsverhältnis ist befristet oder noch in der Probezeit. Diese Bank finanziert nur bei unbefristeter Beschäftigung.',
+    'Dein Arbeitsverhältnis ist befristet oder noch in der Probezeit. Viele Banken finanzieren nur bei unbefristeter Beschäftigung; diese tut es nicht. Eine Übernahmezusage oder ein zweiter Kreditnehmer können helfen.',
   SELBSTSTAENDIG_ZU_KURZ: (g) =>
     `Du bist erst ${z(g, 'jahre')} Jahre selbständig. Diese Bank verlangt mindestens ${z(g, 'minJahre')} Jahre.`,
-  SCHUFA: () => 'Die Schufa zeigt einen negativen Eintrag. Damit finanziert diese Bank nicht.',
+  SCHUFA: () =>
+    'Die Schufa zeigt einen negativen Eintrag. In diesem Spiel finanziert diese Bank dann nicht (Annahme). Prüf deine Schufa vorab.',
   KAUFPREIS_UEBER_MARKTWERT: (g) =>
     `Der Kaufpreis ${euro(z(g, 'kaufpreisCent'), true)} liegt über dem Marktwert von ${euro(z(g, 'marktwertCent'), true)}. Das sind ${euro(z(g, 'differenzCent'), true)} mehr, die keine Sicherheit hinterlegen.`,
   NEBENKOSTEN_NICHT_FINANZIERBAR: (g) =>
-    `Das Darlehen ${euro(z(g, 'darlehenCent'), true)} würde die Kaufnebenkosten von ${euro(z(g, 'knkCent'), true)} mitfinanzieren. Diese Bank beleiht höchstens ${euro(z(g, 'maxFormalCent'), true)}.`,
+    `Das Darlehen ${euro(z(g, 'darlehenCent'), true)} würde die Kaufnebenkosten von ${euro(z(g, 'knkCent'), true)} mitfinanzieren. Diese Bank finanziert höchstens ${euro(z(g, 'maxFormalCent'), true)}.`,
   DARLEHEN_UEBER_BELEIHUNGSWERT: (g) =>
     `Das Darlehen ${euro(z(g, 'darlehenCent'), true)} liegt über dem Beleihungswert von ${euro(z(g, 'beleihungswertCent'), true)}, also um ${euro(z(g, 'differenzCent'), true)}.`,
   EK_DECKT_NEBENKOSTEN_NICHT: (g) =>
     `Dein Eigenkapital im Objekt deckt die Kaufnebenkosten von ${euro(z(g, 'knkCent'), true)} nicht: Es fehlen ${euro(z(g, 'fehltCent'), true)}.`,
   VOLLFINANZIERUNG_OHNE_TOP_BONITAET: (g) =>
-    `Du bringst nur ${formatProzentAusBp(z(g, 'ekQuoteBp'), 1)} Eigenkapital mit, die Bank wünscht ${formatProzentAusBp(z(g, 'gewuenschtBp'), 1)}. Eine Vollfinanzierung gibt es nur bei sehr guter Bonität.`,
+    `Du bringst nur ${formatProzentAusBp(z(g, 'ekQuoteBp'), 1)} Eigenkapital mit, die Bank wünscht ${formatProzentAusBp(z(g, 'gewuenschtBp'), 1)}. Üblich sind oft 20 bis 30 Prozent, je Bank verschieden. Darunter gibt es Geld nur bei sehr guter Bonität.`,
   HAUSHALT_UNTERDECKUNG_STRESS: (g) =>
     `Haushaltsüberschuss zum Prüfzins von ${formatProzentAusBp(z(g, 'stresszinsBp'), 2)}: ${euro(z(g, 'ueberschussCent'), true)} im Monat. Die Bank verlangt mindestens 0 €. Dein Haushalt trägt höchstens ${euro(z(g, 'haushaltsMaxCent'), true)} Darlehen.`,
   KEIN_LIQUIDITAETSPUFFER: (g) =>
-    `Nach dem Kauf blieben dir ${euro(z(g, 'liquideNachKaufCent'), true)} liquide. Die Bank verlangt ${euro(z(g, 'minPufferCent'), true)}, es fehlen ${euro(z(g, 'fehltCent'), true)}.`,
+    `Nach dem Kauf blieben dir ${euro(z(g, 'liquideNachKaufCent'), true)} liquide. In diesem Spiel verlangt die Bank mindestens ${euro(z(g, 'minPufferCent'), true)} (Praxisempfehlung 10 bis 20 Tausend Euro), es fehlen ${euro(z(g, 'fehltCent'), true)}.`,
 };
 
 export function grundSatz(g: Grund): string {

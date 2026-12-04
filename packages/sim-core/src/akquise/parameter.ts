@@ -125,7 +125,7 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
         ...k,
         luecke: 'LR-13',
         hinweis:
-          'Nur Anzeige im Tracker; das Eigentum geht mit dem Nutzen-Lasten-Wechsel auf den Spieler über.',
+          'Nur Anzeige im Tracker; Besitz, Nutzen und Lasten gehen mit dem Nutzen-Lasten-Wechsel über, Eigentümer wird man erst mit dem Grundbucheintrag.',
       },
     ),
     p(

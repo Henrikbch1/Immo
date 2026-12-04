@@ -97,7 +97,8 @@ export function antragEingabe(
       ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
       personen: sp.erwachsene,
       wohnkostenMonatCent: cents(f.wohnkostenMonatCent),
-      lebenshaltungIstMonatCent: cents(sp.lebenshaltungMonatCent),
+      // Die Lebenshaltung des Profils enthält die Warmmiete; die Bank rechnet Wohnkosten getrennt (research/10 §2.4).
+      lebenshaltungIstMonatCent: cents(Math.max(0, sp.lebenshaltungMonatCent - f.wohnkostenMonatCent)),
       ratenMonatCent: cents(f.ratenMonatCent),
       dispoRahmenCent: cents(f.dispoRahmenCent),
       kartenRahmenCent: cents(f.kartenRahmenCent),
