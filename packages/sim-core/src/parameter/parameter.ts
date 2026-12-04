@@ -1,4 +1,6 @@
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
+import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/parameter.ts';
+import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 
@@ -482,6 +484,8 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...WELT_PARAMETER,
   ...MAKRO_PARAMETER,
   ...REGION_PARAMETER,
+  ...BEWERTUNG_PARAMETER,
+  ...ANGEBOT_PARAMETER,
 };
 
 export type ParameterId =
@@ -491,7 +495,9 @@ export type ParameterId =
   | keyof typeof SPIELER_PARAMETER
   | keyof typeof WELT_PARAMETER
   | keyof typeof MAKRO_PARAMETER
-  | RegionParameterId;
+  | RegionParameterId
+  | BewertungParameterId
+  | AngebotParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

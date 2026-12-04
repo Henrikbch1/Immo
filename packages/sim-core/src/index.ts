@@ -5,9 +5,15 @@
 export const SIM_CORE_VERSION = '0.3.0';
 
 export * from './akquise/typen.ts';
+export * from './angebote/engine.ts';
+export * from './angebote/logik.ts';
+export * from './angebote/parameter.ts';
+export * from './angebote/select.ts';
 export * from './angebote/typen.ts';
 export * from './befehle/befehle.ts';
 export * from './befehle/neuesSpiel.ts';
+export * from './bewertung/parameter.ts';
+export * from './bewertung/wertkern.ts';
 export * from './buch/konto.ts';
 export * from './kalkulation/darlehen.ts';
 export * from './kalkulation/kalkulation.ts';

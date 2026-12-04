@@ -3,8 +3,10 @@
  * Der Seed kommt von außen (kein Zufall und kein crypto im Kern).
  */
 
+import { angeboteVorlauf } from '../angebote/logik.ts';
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
+import { strom } from '../kern/zufall.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
@@ -110,6 +112,13 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     };
   }
 
+  // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
+  const regionen = eingabe.welt ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat) : {};
+  // Anfangsbestand über denselben Generator wie Schritt B07 (Vorlauf bis zum Startmonat), damit der Markt nicht leer ist.
+  const angebote = eingabe.welt
+    ? angeboteVorlauf(eingabe.welt, regionen, (name, ...k) => strom(seed, name, ...k), monat)
+    : {};
+
   return {
     meta: {
       schemaVersion: SCHEMA_VERSION,
@@ -141,9 +150,8 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     historie: [],
     befehlslog: [],
     makro,
-    // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
-    regionen: eingabe.welt ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat) : {},
-    angebote: {},
+    regionen,
+    angebote,
     wissen: {},
     einstellungen: { hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE },
   };
