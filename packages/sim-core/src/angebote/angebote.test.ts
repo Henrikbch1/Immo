@@ -291,13 +291,17 @@ describe('Wahrheit unabhängig vom Prüfen (02 §1.6, Schlüsselregel)', () => {
     let ohne = spiel()[0] as Spielstand;
     let mit = ohne;
     for (let i = 0; i < 12; i++) {
-      // „Besichtigt“: Wissen zu den ersten drei aktiven Bremer Angeboten (Platzhalter bis T5).
+      // „Besichtigt“: Wissen zu den ersten drei aktiven Bremer Angeboten (direkt gesetzt, ohne Befehl und Kosten).
       const ids = aktiveAngebotIds(mit, 'R01').slice(0, 3);
       const wissen = { ...mit.wissen };
       for (const id of ids)
         wissen[id] ??= {
           merkmale: {},
-          laufend: [{ art: 'BESICHTIGUNG', beauftragt: mit.uhr.monat, fertig: mit.uhr.monat }],
+          laufend: [
+            { art: 'BESICHTIGUNG', beauftragt: mit.uhr.monat, fertig: mit.uhr.monat, kostenCent: cents(0) },
+          ],
+          erledigt: [],
+          befunde: {},
         };
       mit = monatsSchritt({ ...mit, wissen }, WELT);
       ohne = monatsSchritt(ohne, WELT);

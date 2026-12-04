@@ -34,7 +34,7 @@ describe('Pipeline-Registrierung', () => {
     expect(schrittliste([spielerEngine]).map((s) => s.id)).toEqual(['A01', 'A13', 'A14', 'B05', 'B08']);
   });
 
-  it('registrierte Engines: Makro B02 vor Region B03 vor Angeboten B07 (02 §1.5)', () => {
+  it('registrierte Engines: Makro B02 vor Region B03 vor Angeboten B07 vor Akquise B08 (02 §1.5)', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
       'A01',
       'A13',
@@ -44,8 +44,14 @@ describe('Pipeline-Registrierung', () => {
       'B05',
       'B07',
       'B08',
+      'B08',
     ]);
     expect(schrittliste(ENGINES).find((s) => s.id === 'B07')?.engine).toBe('angebote');
+    expect(
+      schrittliste(ENGINES)
+        .filter((s) => s.id === 'B08')
+        .map((s) => s.engine),
+    ).toEqual(['spieler', 'akquise']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {

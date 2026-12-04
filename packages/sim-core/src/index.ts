@@ -4,6 +4,10 @@
  */
 export const SIM_CORE_VERSION = '0.3.0';
 
+export * from './akquise/aufdeckung.ts';
+export * from './akquise/engine.ts';
+export * from './akquise/parameter.ts';
+export * from './akquise/select.ts';
 export * from './akquise/typen.ts';
 export * from './angebote/engine.ts';
 export * from './angebote/logik.ts';
@@ -29,6 +33,7 @@ export * from './makro/parameter.ts';
 export * from './makro/select.ts';
 export * from './makro/typen.ts';
 export * from './parameter/parameter.ts';
+export * from './projektion/spielerSicht.ts';
 export * from './region/logik.ts';
 export * from './region/parameter.ts';
 export * from './region/select.ts';

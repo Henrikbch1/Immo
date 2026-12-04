@@ -19,7 +19,8 @@ export const SCHEMA_VERSION = 2;
 export type Hilfestufe = 1 | 2 | 3;
 export const HILFESTUFE_VORGABE: Hilfestufe = 2;
 
-export type BuchungsArt = 'START' | 'GEHALT' | 'LEBENSHALTUNG' | 'KORREKTUR';
+/** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
+export type BuchungsArt = 'START' | 'GEHALT' | 'LEBENSHALTUNG' | 'KORREKTUR' | 'BESICHTIGUNG' | 'UNTERLAGEN';
 
 export interface Buchung {
   monat: MonthIndex;
@@ -36,7 +37,12 @@ export type NachrichtCode =
   | 'ERBE_ETW_FOLGT'
   | 'MONATSABSCHLUSS'
   | 'NEUES_JAHR'
-  | 'KONTO_NEGATIV';
+  | 'KONTO_NEGATIV'
+  /** Ergebnis eines Prüfschritts (Parameter siehe `akquise/aufdeckung.ts` `ergebnisParams`). */
+  | 'BESICHTIGUNG_ERGEBNIS'
+  | 'UNTERLAGEN_ERGEBNIS'
+  /** Angebot während laufender Prüfung weggekauft oder zurückgezogen; Kosten bleiben. */
+  | 'ANGEBOT_NICHT_VERFUEGBAR';
 
 export type NachrichtStatus = 'INFO' | 'OFFEN' | 'ENTSCHIEDEN' | 'VERFALLEN';
 

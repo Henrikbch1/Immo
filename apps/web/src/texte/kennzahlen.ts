@@ -187,6 +187,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   gehaltSumme: 'Summe der Gehälter',
   lebenshaltungSumme: 'Summe der Lebenshaltung',
   korrekturSumme: 'Korrekturen',
+  pruefkostenSumme: 'Besichtigungen und Unterlagen',
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {

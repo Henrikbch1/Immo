@@ -1,5 +1,6 @@
 /**
- * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung (+ Korrekturen) = Saldo.
+ * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung − Σ Prüfkosten (+ Korrekturen)
+ * = Saldo.
  * Grundlage ist allein das Journal; der Wert ist damit immer gleich dem gebuchten Saldo.
  */
 
@@ -8,10 +9,31 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import type { ParameterId } from '../parameter/parameter.ts';
 import type { BuchungsArt, Spielstand } from '../speichern/spielstand.ts';
 import { STARTPROFILE } from '../spieler/startprofile.ts';
+import type { BuchungsEingabe } from '../zeit/engine.ts';
+
+/**
+ * Bucht sofort im laufenden Monat (Befehle zwischen Monatsabschlüssen, z. B. Kosten einer Besichtigung); dieselbe
+ * Eingabe wie `buche` der Engines. Saldo und Kontostand bleiben gleich (Invariante `konto-gleich-journal`).
+ */
+export function bucheSofort(stand: Spielstand, b: BuchungsEingabe): Spielstand {
+  const saldo = stand.konten.giroCent + b.betragCent;
+  return {
+    ...stand,
+    konten: { ...stand.konten, giroCent: saldo },
+    journal: [...stand.journal, { ...b, monat: stand.uhr.monat, saldoNachCent: saldo }],
+  };
+}
 
 /** Kontostand nach dem Monat `monat` (Standard: alle Buchungen) mit Herleitung aus dem Journal. */
 export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl {
-  const summen: Record<BuchungsArt, number> = { START: 0, GEHALT: 0, LEBENSHALTUNG: 0, KORREKTUR: 0 };
+  const summen: Record<BuchungsArt, number> = {
+    START: 0,
+    GEHALT: 0,
+    LEBENSHALTUNG: 0,
+    KORREKTUR: 0,
+    BESICHTIGUNG: 0,
+    UNTERLAGEN: 0,
+  };
   let lebenshaltungGebucht = false;
   let geschaetzt = false;
   for (const b of stand.journal) {
@@ -34,6 +56,8 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     eingabe('gehaltSumme', summen.GEHALT, 'EUR'),
     lebenshaltung,
   ];
+  const pruefkosten = summen.BESICHTIGUNG + summen.UNTERLAGEN;
+  if (pruefkosten !== 0) herleitung.push(eingabe('pruefkostenSumme', -pruefkosten, 'EUR', '−'));
   if (summen.KORREKTUR !== 0) {
     herleitung.push(
       eingabe('korrekturSumme', Math.abs(summen.KORREKTUR), 'EUR', summen.KORREKTUR < 0 ? '−' : '+'),

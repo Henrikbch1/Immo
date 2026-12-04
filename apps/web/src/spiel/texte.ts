@@ -17,7 +17,7 @@ import {
   type Spielstand,
   type StartprofilId,
 } from '@immo/sim-core';
-import { formatEuro, formatMonat, formatMonatLang, formatZahl } from '@immo/ui';
+import { formatEuro, formatMonat, formatMonatLang, formatProzentAusBp, formatZahl } from '@immo/ui';
 import type { WeiterMeldung } from './store.ts';
 
 const NBSP = ' ';
@@ -83,6 +83,8 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   GEHALT: 'Gehalt',
   LEBENSHALTUNG: 'Lebenshaltung',
   KORREKTUR: 'Korrektur',
+  BESICHTIGUNG: 'Besichtigung',
+  UNTERLAGEN: 'Unterlagen zur Wohnung',
 };
 
 type Param = Nachricht['params'];
@@ -90,6 +92,99 @@ const zahl = (p: Param, k: string): number => {
   const v = p[k];
   return typeof v === 'number' ? v : 0;
 };
+
+const hat = (p: Param, k: string): boolean => typeof p[k] === 'number';
+
+/** Fläche aus m² × 100: „64 m²“, „61,2 m²“ (Nachkommastellen nur, wenn nötig). */
+export function flaeche(m2x100: number): string {
+  const nachkomma = m2x100 % 10 !== 0 ? 2 : m2x100 % 100 !== 0 ? 1 : 0;
+  return `${formatZahl(m2x100 / 100, nachkomma)}${NBSP}m²`;
+}
+
+/** „die Wohnung mit 64 m² laut Exposé“ (Prüfnachrichten tragen die Exposé-Fläche). */
+function wohnung(p: Param): string {
+  return hat(p, 'EXPOSE_WOHNFLAECHE')
+    ? `die Wohnung mit ${flaeche(zahl(p, 'EXPOSE_WOHNFLAECHE'))} laut Exposé`
+    : 'die Wohnung';
+}
+
+const PRUEF_ART_TEXT: Readonly<Record<string, string>> = {
+  BESICHTIGUNG: 'Besichtigung',
+  UNTERLAGEN: 'Anforderung der Unterlagen',
+};
+
+function besichtigungText(p: Param): string[] {
+  const absaetze = [`Du hast ${wohnung(p)} besichtigt.`];
+  if (hat(p, 'WOHNFLAECHE_VON')) {
+    const von = zahl(p, 'WOHNFLAECHE_VON');
+    const bis = zahl(p, 'WOHNFLAECHE_BIS');
+    const expose = zahl(p, 'EXPOSE_WOHNFLAECHE');
+    absaetze.push(
+      `Beim Abschreiten schätzt du die Wohnfläche auf ${formatZahl(Math.floor(von / 100))} bis ${flaeche(Math.ceil(bis / 100) * 100)}, im Exposé stehen ${flaeche(expose)}.${expose > bis ? ' Die Wohnung wirkt kleiner als angegeben.' : ''}`,
+    );
+  }
+  if (hat(p, 'MIKROLAGE')) {
+    absaetze.push(
+      `Die direkte Umgebung liegt bei ${formatProzentAusBp(zahl(p, 'MIKROLAGE'), 0)} des Schnitts der Region.`,
+    );
+  }
+  if (hat(p, 'GEWERKE_VON')) {
+    const bis = zahl(p, 'GEWERKE_BIS');
+    absaetze.push(
+      bis === 0
+        ? 'An Heizung, Fenstern, Elektrik und Dach fällt dir kein großer Sanierungsbedarf auf.'
+        : `Sichtbarer Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach: geschätzt ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)}.`,
+    );
+  }
+  if (hat(p, 'FEUCHTE_VON')) {
+    absaetze.push(
+      `Du hast einen Verdacht auf Feuchte. Die Beseitigung könnte ${euro(zahl(p, 'FEUCHTE_VON'), true)} bis ${euro(zahl(p, 'FEUCHTE_BIS'), true)} kosten. Die Ursache klärt erst ein Gutachten.`,
+    );
+  }
+  return absaetze;
+}
+
+function unterlagenText(p: Param): string[] {
+  const absaetze = [`Die Unterlagen für ${wohnung(p)} sind da.`];
+  const wf = zahl(p, 'WOHNFLAECHE');
+  const wfExpose = zahl(p, 'EXPOSE_WOHNFLAECHE');
+  absaetze.push(
+    wf === wfExpose
+      ? `Wohnfläche laut Aufmaß nach WoFlV ${flaeche(wf)}, wie im Exposé.`
+      : `Wohnfläche laut Aufmaß nach WoFlV ${flaeche(wf)} statt ${flaeche(wfExpose)} im Exposé.`,
+  );
+  const miete = zahl(p, 'IST_MIETE');
+  const mieteExpose = zahl(p, 'EXPOSE_IST_MIETE');
+  absaetze.push(
+    miete === mieteExpose
+      ? `Die Mietverträge bestätigen die Ist-Miete von ${euro(miete)} im Monat.`
+      : `Ist-Miete laut Mietvertrag ${euro(miete)} im Monat statt ${euro(mieteExpose)} im Exposé.`,
+  );
+  if (zahl(p, 'MANGEL_MIETRUECKSTAND') > 0) {
+    absaetze.push(
+      `Laut Zahlungseingängen ist der Mieter mit ${euro(zahl(p, 'MANGEL_MIETRUECKSTAND'))} im Rückstand.`,
+    );
+  }
+  const gewerke = zahl(p, 'GEWERKE');
+  absaetze.push(
+    gewerke > 0
+      ? `Die Nachweise zeigen Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach von rund ${euro(gewerke, true)}.`
+      : 'Die Nachweise zu Heizung, Fenstern, Elektrik und Dach zeigen keinen großen Sanierungsbedarf.',
+  );
+  const weg = zahl(p, 'WEG');
+  absaetze.push(
+    weg > 0
+      ? `Laut Protokollen der Eigentümerversammlung kommt eine Sonderumlage von rund ${euro(weg, true)} auf dich zu.`
+      : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
+  );
+  const grundbuch = zahl(p, 'GRUNDBUCH');
+  absaetze.push(
+    grundbuch > 0
+      ? `Im Baulastenverzeichnis ist eine Baulast eingetragen. Sie mindert den Wert um rund ${euro(grundbuch, true)}.`
+      : 'Grundbuch und Baulastenverzeichnis sind ohne Befund.',
+  );
+  return absaetze;
+}
 
 function startkapital(stand: Spielstand): number {
   return stand.journal.find((b) => b.art === 'START')?.betragCent ?? 0;
@@ -143,6 +238,29 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Deine Lebenshaltung ist höher als dein Netto. Einen Dispokredit gibt es im Spiel noch nicht, das Minus wächst also jeden Monat weiter.',
     ],
   },
+  BESICHTIGUNG_ERGEBNIS: {
+    titel: () => 'Ergebnis deiner Besichtigung',
+    text: (n) => besichtigungText(n.params),
+  },
+  UNTERLAGEN_ERGEBNIS: {
+    titel: () => 'Die Unterlagen sind da',
+    text: (n) => unterlagenText(n.params),
+  },
+  ANGEBOT_NICHT_VERFUEGBAR: {
+    titel: () => 'Angebot nicht mehr verfügbar',
+    text: (n) => {
+      const arten = String(n.params.arten ?? '')
+        .split(',')
+        .map((a) => PRUEF_ART_TEXT[a] ?? a)
+        .join(' und ');
+      return [
+        n.params.status === 'ZURUECKGEZOGEN'
+          ? `Der Verkäufer hat ${wohnung(n.params)} vom Markt genommen.`
+          : `Jemand anderes hat ${wohnung(n.params)} gekauft.`,
+        `Deine laufende ${arten} endet damit. Die Kosten von ${euro(zahl(n.params, 'kostenCent'))} bleiben bei dir.`,
+      ];
+    },
+  },
 };
 
 /** Beschriftung der Antwortmöglichkeiten (Options-IDs des Kerns). */
@@ -173,6 +291,11 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   OPTION_UNBEKANNT: 'Wähle bitte eine der angebotenen Möglichkeiten.',
   BETRAG_UNGUELTIG: 'Bitte einen Betrag größer als 0 eingeben.',
   BETRAG_ZU_HOCH: 'Der Betrag ist höher, als das Spiel zulässt.',
+  ANGEBOT_UNBEKANNT: 'Dieses Angebot gibt es in deinem Spiel nicht.',
+  ANGEBOT_NICHT_AKTIV: 'Dieses Angebot ist nicht mehr auf dem Markt.',
+  PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
+  PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
+  GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld für diese Prüfung.',
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

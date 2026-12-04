@@ -1,0 +1,226 @@
+/**
+ * Aufdeckung (02 §2.4 Aufdeckungsmatrix, §1.9): Besichtigung und Unterlagen machen aus verdeckter Wahrheit Wissen.
+ * Hier ist die einzige Stelle außerhalb der Angebots-Engine, die `wahr` liest; sie schreibt nur `wissen` (INV-16).
+ * Befehle (`besichtigungBuchen`, `unterlagenAnfordern`) validieren und beauftragen hier; das Ergebnis liefert die
+ * Engine B08 (`engine.ts`) im Monat `fertig`.
+ */
+import type { Angebot, MangelCode } from '../angebote/typen.ts';
+import type { Fehler } from '../befehle/befehle.ts';
+import { bucheSofort } from '../buch/konto.ts';
+import { bp, type Cents, cents } from '../kern/geld.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { strom, type Zufall } from '../kern/zufall.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { type AkquiseParameter, akquiseParameter } from './parameter.ts';
+import {
+  type AngebotsWissen,
+  MANGEL_JE_MERKMAL,
+  MERKMALE,
+  type Merkmal,
+  type PruefArt,
+  type Pruefauftrag,
+  type WissensStufe,
+  type Wissensstand,
+} from './typen.ts';
+
+const EINS = 10_000;
+
+/** VOLL = ✓ (geprüfter Wert), SPANNE = ◐ (Schätzspanne), VERDACHT = Spanne nur, wenn bemerkt (Feuchte). */
+export type Aufdeckung = 'VOLL' | 'SPANNE' | 'VERDACHT';
+
+/** Spalten Besichtigung und Unterlagen der Aufdeckungsmatrix (02 §2.4). Fehlt ein Merkmal: „–“. */
+export const AUFDECKUNGSMATRIX: Readonly<Record<PruefArt, Readonly<Partial<Record<Merkmal, Aufdeckung>>>>> = {
+  BESICHTIGUNG: { MIKROLAGE: 'VOLL', WOHNFLAECHE: 'SPANNE', GEWERKE: 'SPANNE', FEUCHTE: 'VERDACHT' },
+  UNTERLAGEN: { IST_MIETE: 'VOLL', WOHNFLAECHE: 'VOLL', GEWERKE: 'VOLL', WEG: 'VOLL', GRUNDBUCH: 'VOLL' },
+};
+
+const RANG: Readonly<Record<WissensStufe, number>> = {
+  UNBEKANNT: 0,
+  ANGABE: 1,
+  SCHAETZUNG: 2,
+  GEPRUEFT: 3,
+  AMTLICH: 4,
+};
+
+/** Rang eines Wissensstands; Neues ersetzt Altes nur bei gleichem oder höherem Rang. */
+export function wissensRang(w: Wissensstand): number {
+  return RANG[w.stufe];
+}
+
+/** Wahrer Wert eines Merkmals (Einheiten siehe `typen.ts`). Mängelmerkmale: Summe der zugehörigen Mängelkosten. */
+export function wahrerWert(a: Angebot, m: Merkmal): number {
+  switch (m) {
+    case 'MIKROLAGE':
+      return a.wahr.mikrolageBp;
+    case 'IST_MIETE':
+      return a.wahr.istMieteCent;
+    case 'WOHNFLAECHE':
+      return a.wahr.flaecheM2x100;
+    default: {
+      let summe = 0;
+      for (const mangel of a.wahr.maengel)
+        if (MANGEL_JE_MERKMAL[mangel.code] === m) summe += mangel.kostenCent;
+      return summe;
+    }
+  }
+}
+
+/**
+ * Schätzspanne um den wahren Wert `t` mit relativer Genauigkeit `g` (bp): Schätzer s = t × (1 + ε), ε gleichverteilt
+ * in [−g, g]; Spanne [s / (1 + g), s / (1 − g)]. Sie enthält `t` immer, ihre Mitte ist nicht `t`.
+ */
+export function schaetzSpanne(t: number, gBp: number, z: Zufall, k: number): [number, number] {
+  const e = z.ganz(-gBp, gBp, k);
+  return [Math.floor((t * (EINS + e)) / (EINS + gBp)), Math.ceil((t * (EINS + e)) / (EINS - gBp))];
+}
+
+export interface AufdeckungsErgebnis {
+  merkmale: Partial<Record<Merkmal, Wissensstand>>;
+  /** Mängel, deren Merkmal dieser Schritt voll aufdeckt (✓), mit Kosten. */
+  befunde: Partial<Record<MangelCode, Cents>>;
+}
+
+/** Ein Prüfschritt am Angebot: Wissen nach Matrix, Zufall aus dem Strom `INSPECTION` (Ziehung k = Merkmalsindex). */
+export function aufdecken(
+  a: Angebot,
+  art: PruefArt,
+  monat: MonthIndex,
+  z: Zufall,
+  p: AkquiseParameter = akquiseParameter(),
+): AufdeckungsErgebnis {
+  const merkmale: Partial<Record<Merkmal, Wissensstand>> = {};
+  const spalte = AUFDECKUNGSMATRIX[art];
+  MERKMALE.forEach((m, k) => {
+    const wie = spalte[m];
+    if (!wie) return;
+    const t = wahrerWert(a, m);
+    if (wie === 'VOLL') {
+      merkmale[m] = {
+        stufe: 'GEPRUEFT',
+        wert: t,
+        genauigkeitBp: bp(p.genauigkeitGeprueftBp),
+        quelle: art === 'UNTERLAGEN' ? 'UNTERLAGE' : 'BESICHTIGUNG',
+        monat,
+      };
+      return;
+    }
+    const g = m === 'WOHNFLAECHE' ? p.genauigkeitFlaecheBp : p.genauigkeitBesichtigungBp;
+    if (wie === 'VERDACHT') {
+      // Nur ein vorhandener Mangel kann bemerkt werden; Ziehung k + Merkmalsanzahl, damit sie unabhängig von der Spanne ist.
+      if (t === 0 || z.ganz(0, EINS - 1, k + MERKMALE.length) >= p.verdachtFeuchteBp) return;
+    }
+    merkmale[m] = { stufe: 'SCHAETZUNG', spanne: schaetzSpanne(t, g, z, k), basis: 'BESICHTIGUNG' };
+  });
+  const befunde: Partial<Record<MangelCode, Cents>> = {};
+  for (const mangel of a.wahr.maengel) {
+    if (spalte[MANGEL_JE_MERKMAL[mangel.code]] !== 'VOLL') continue;
+    befunde[mangel.code] = cents((befunde[mangel.code] ?? 0) + mangel.kostenCent);
+  }
+  return { merkmale, befunde };
+}
+
+/** Leeres Wissen zu einem Angebot. */
+export function leeresWissen(): AngebotsWissen {
+  return { merkmale: {}, laufend: [], erledigt: [], befunde: {} };
+}
+
+/** Arbeitet ein Ergebnis ein: Merkmale nur bei gleichem oder höherem Rang, Auftrag von laufend nach erledigt. */
+export function einarbeiten(
+  w: AngebotsWissen,
+  erg: AufdeckungsErgebnis,
+  auftrag: Pruefauftrag,
+): AngebotsWissen {
+  const merkmale = { ...w.merkmale };
+  for (const m of MERKMALE) {
+    const neu = erg.merkmale[m];
+    const alt = merkmale[m];
+    if (neu && (!alt || wissensRang(neu) >= wissensRang(alt))) merkmale[m] = neu;
+  }
+  return {
+    merkmale,
+    laufend: w.laufend.filter((l) => l !== auftrag),
+    erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
+    befunde: { ...w.befunde, ...erg.befunde },
+  };
+}
+
+/** Nachrichtenparameter: Exposé-Werte, je Merkmal Wert (`<MERKMAL>`) oder Spanne (`<MERKMAL>_VON`/`_BIS`), Befunde. */
+export function ergebnisParams(
+  a: Angebot,
+  art: PruefArt,
+  erg: AufdeckungsErgebnis,
+): Record<string, number | string> {
+  const params: Record<string, number | string> = {
+    angebotId: a.id,
+    art,
+    EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100,
+    EXPOSE_IST_MIETE: a.expose.istMieteCent,
+  };
+  for (const m of MERKMALE) {
+    const w = erg.merkmale[m];
+    if (!w) continue;
+    if (w.stufe === 'SCHAETZUNG') {
+      params[`${m}_VON`] = w.spanne[0];
+      params[`${m}_BIS`] = w.spanne[1];
+    } else if (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH' || w.stufe === 'ANGABE') {
+      params[m] = w.wert;
+    }
+  }
+  for (const [code, kosten] of Object.entries(erg.befunde)) params[`MANGEL_${code}`] = kosten;
+  return params;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Befehle
+
+/** Kosten eines Prüfschritts in Cent (Parameter `acq.kosten.*`). */
+export function pruefKosten(art: PruefArt, p: AkquiseParameter = akquiseParameter()): Cents {
+  return cents(art === 'BESICHTIGUNG' ? p.kostenBesichtigungCent : p.kostenUnterlagenCent);
+}
+
+/** Dauer eines Prüfschritts in Monaten als Spanne (Parameter `acq.dauer.*`). */
+export function pruefDauer(
+  art: PruefArt,
+  p: AkquiseParameter = akquiseParameter(),
+): { min: number; max: number } {
+  return art === 'BESICHTIGUNG'
+    ? { min: p.dauerBesichtigung, max: p.dauerBesichtigung }
+    : { min: p.dauerUnterlagenMin, max: p.dauerUnterlagenMax };
+}
+
+/** Prüft, ob der Prüfschritt jetzt beauftragt werden kann (ohne Monat und Befehls-Id). */
+export function pruefFehler(s: Spielstand, angebotId: string, art: PruefArt): Fehler | null {
+  const a = Object.hasOwn(s.angebote, angebotId) ? s.angebote[angebotId] : undefined;
+  if (!a) return { code: 'ANGEBOT_UNBEKANNT', params: { angebotId } };
+  if (a.status !== 'AKTIV') return { code: 'ANGEBOT_NICHT_AKTIV', params: { angebotId, status: a.status } };
+  const w = s.wissen[angebotId];
+  if (w?.laufend.some((l) => l.art === art)) return { code: 'PRUEFUNG_LAEUFT', params: { angebotId, art } };
+  if (w?.erledigt.some((l) => l.art === art && l.ergebnis === 'FERTIG')) {
+    return { code: 'PRUEFUNG_ERLEDIGT', params: { angebotId, art } };
+  }
+  const kosten = pruefKosten(art);
+  if (s.konten.giroCent < kosten) {
+    return {
+      code: 'GELD_FEHLT',
+      params: { angebotId, art, kostenCent: kosten, kontoCent: s.konten.giroCent },
+    };
+  }
+  return null;
+}
+
+/** Beauftragt den Prüfschritt: Kosten sofort buchen, Auftrag mit Fertigmonat ablegen. Setzt `pruefFehler` = null voraus. */
+export function beauftrage(s: Spielstand, angebotId: string, art: PruefArt): Spielstand {
+  const p = akquiseParameter();
+  const monat = s.uhr.monat;
+  const { min, max } = pruefDauer(art, p);
+  const dauer =
+    min === max ? min : strom(s.meta.seed, 'INSPECTION', monat, angebotId, art, 'dauer').ganz(min, max);
+  const kostenCent = pruefKosten(art, p);
+  const auftrag: Pruefauftrag = { art, beauftragt: monat, fertig: plusMonate(monat, dauer), kostenCent };
+  const w = s.wissen[angebotId] ?? leeresWissen();
+  const gebucht = bucheSofort(s, { art, betragCent: -kostenCent });
+  return {
+    ...gebucht,
+    wissen: { ...gebucht.wissen, [angebotId]: { ...w, laufend: [...w.laufend, auftrag] } },
+  };
+}

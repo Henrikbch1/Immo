@@ -2,6 +2,8 @@
  * Spielerbefehle (02 §1.4): Befehle wirken zwischen Monatsabschlüssen. `validieren` prüft ohne Anwendung,
  * `anwenden` liefert einen neuen Spielstand und schreibt den Befehl ins Log.
  */
+import { beauftrage, pruefFehler } from '../akquise/aufdeckung.ts';
+import type { PruefArt } from '../akquise/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -16,7 +18,11 @@ interface BefehlBasis {
 export type Befehl =
   | (BefehlBasis & { typ: 'nachrichtLesen'; nachrichtId: string })
   | (BefehlBasis & { typ: 'ereignisEntscheiden'; nachrichtId: string; optionId: string })
-  | (BefehlBasis & { typ: 'lebenshaltungAnpassen'; neuCent: number });
+  | (BefehlBasis & { typ: 'lebenshaltungAnpassen'; neuCent: number })
+  /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, Ergebnis nach `acq.dauer.besichtigung`. */
+  | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
+  /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
+  | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -34,12 +40,23 @@ export type FehlerCode =
   | 'NICHT_OFFEN'
   | 'OPTION_UNBEKANNT'
   | 'BETRAG_UNGUELTIG'
-  | 'BETRAG_ZU_HOCH';
+  | 'BETRAG_ZU_HOCH'
+  | 'ANGEBOT_UNBEKANNT'
+  | 'ANGEBOT_NICHT_AKTIV'
+  | 'PRUEFUNG_LAEUFT'
+  | 'PRUEFUNG_ERLEDIGT'
+  | 'GELD_FEHLT';
 
 export interface Fehler {
   code: FehlerCode;
   params: Record<string, number | string>;
 }
+
+/** Prüfschritt eines Befehls. */
+export const PRUEF_BEFEHL: Readonly<Record<'besichtigungBuchen' | 'unterlagenAnfordern', PruefArt>> = {
+  besichtigungBuchen: 'BESICHTIGUNG',
+  unterlagenAnfordern: 'UNTERLAGEN',
+};
 
 export function befehlsId(stand: Spielstand): string {
   return `${stand.uhr.monat}-${stand.uhr.befehlNr}`;
@@ -95,6 +112,9 @@ export function validieren(stand: Spielstand, b: Befehl): Fehler | null {
       if (b.neuCent > max) return { code: 'BETRAG_ZU_HOCH', params: { neuCent: b.neuCent, maxCent: max } };
       return null;
     }
+    case 'besichtigungBuchen':
+    case 'unterlagenAnfordern':
+      return pruefFehler(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
   }
 }
 
@@ -138,6 +158,11 @@ export function anwenden(stand: Spielstand, b: Befehl): Spielstand {
         ...stand,
         spieler: { ...stand.spieler, lebenshaltungMonatCent: b.neuCent, lebenshaltungGeschaetzt: false },
       };
+      break;
+    }
+    case 'besichtigungBuchen':
+    case 'unterlagenAnfordern': {
+      neu = beauftrage(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
       break;
     }
   }

@@ -82,7 +82,16 @@ export function randInt(
  * Ziehungen in einem Strom verschieben keinen anderen. Neue Engines nutzen nur `strom()`, die älteren
  * `rand`/`randInt`-Aufrufe behalten ihren Ablauf (Golden-Hash).
  */
-export type StromName = 'SPIELER' | 'MACRO' | 'REGION' | 'OFFERS' | 'OFFER_TRUTH' | 'EXPOSE' | 'COMPETITION';
+export type StromName =
+  | 'SPIELER'
+  | 'MACRO'
+  | 'REGION'
+  | 'OFFERS'
+  | 'OFFER_TRUTH'
+  | 'EXPOSE'
+  | 'COMPETITION'
+  /** Messfehler und Bearbeitungsdauer der Aufdeckung (Besichtigung, Unterlagen; Z6 T5, neu in der Registry). */
+  | 'INSPECTION';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {
