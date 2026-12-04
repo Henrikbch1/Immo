@@ -159,32 +159,25 @@ Aufbau je Sprint: **Ziel · Umfang · Nicht dabei · Vorbedingung · Demo · Abn
 
 ## 5. Start-Prompts
 
-### 5.1 Mehrere Sprints mit Opus als Orchestrator (Standard ab ZQ)
+### 5.1 Umsetzung eines Sprints (Sonnet, Standard ab 04.12.2026)
 
 ```text
-Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Setze die Sprints <VON> bis <BIS> um
-(z. B. ZQ und Z6 bis Z10), einen nach dem anderen.
-Du bist Orchestrator (Opus): Lies docs/STATUS.md, CLAUDE.md, docs/plan/12-qualitaet.md und
-docs/plan/sprints/README.md, danach je Sprint nur docs/plan/sprints/Z<nn>.md und die dort unter „Lesen“
-genannten Abschnitte. Verteile jeden Aufgabenblock an einen Agenten mit model "sonnet" (Ausnahmen stehen
-im Block), höchstens 2 parallel. Du selbst prüfst, entscheidest und schließt ab (README §3.3).
-Ist ein Sprint als „grob“ markiert, verfeinere ihn zuerst (T0) gegen den aktuellen Code.
-Nach jedem Sprint: pnpm verify und pnpm e2e grün, Bericht, STATUS, push, Pages-Lauf grün abwarten.
-Nach main mergen: <ja nach jedem Sprint | nein>.
-Am Ende: Liste der fertigen Sprints, je Sprint meine Abnahme-Checkliste und der Link
-https://henrikbch1.github.io/Immo/ mit dem Commit, der dort läuft.
+Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Setze Sprint Z<NN> um (ab T<n>, falls schon begonnen).
+Lies docs/STATUS.md, CLAUDE.md, docs/plan/12-qualitaet.md, docs/plan/sprints/README.md §3.1, die Sprintdatei
+und nur die dort unter „Lesen“ genannten Abschnitte (abschnittsweise mit grep -n und sed -n).
+Setze die Blöcke selbst als Kette um, ohne Umsetzungs-Agenten. Je Block: pnpm verify:kurz, Commit, push,
+Zeile „Stand“ im Sprintbericht. Bei etwa 70 % Limit: Notbremse nach README §3.1 Schritt 5.
+Am Ende: pnpm e2e:kurz, fach-pruefer, Bericht, STATUS „bereit für Review“, push. Nicht nach main mergen.
 Befunde aus dem letzten Test: <hier einfügen oder „keine“>
 ```
 
-### 5.2 Einzelner Sprint (wie bis Z5)
+### 5.2 Abschlussreview eines Sprints (Opus, neue Sitzung)
 
 ```text
-Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Starte Sprint Z<NN> laut docs/plan/sprints/Z<NN>.md.
-Lies nur: docs/STATUS.md, CLAUDE.md, docs/plan/12-qualitaet.md, docs/plan/sprints/README.md, die Sprintdatei
-und die dort genannten Plan-Abschnitte (große Dateien abschnittsweise mit grep -n '^## ' und sed -n).
-Aufgabenblöcke an Sonnet-Agenten, max. 2 parallel. Ende nach README §3.3, dann Abnahme-Checkliste und Link
-https://henrikbch1.github.io/Immo/ ausgeben. Bei ca. 80 % Limit: stoppen, Notfall-Bericht, pushen.
-Befunde aus dem letzten Test: <hier einfügen oder „keine“>
+Immobilien-Trainingsspiel, Repo henrikbch1/Immo. Abschlussreview Sprint Z<NN> nach
+docs/plan/sprints/README.md §3.2: Stand holen, code-review (medium) über den Sprint-Diff, Befunde beheben,
+pnpm verify:kurz und pnpm e2e:kurz, Bericht und STATUS fertig, push. Nach main mergen: <ja | nein>.
+Am Ende: meine Abnahme-Checkliste und der Link https://henrikbch1.github.io/Immo/ mit dem laufenden Commit.
 ```
 
 ## 6. Abnahme-Protokoll (für dich, 10 Minuten je Sprint)

@@ -3,7 +3,7 @@
 | Feld | Wert |
 |---|---|
 | Letzter abgeschlossener Sprint | **Z6 Spiel II: Markt, Angebote, Exposé** (`docs/berichte/sprint-Z6.md`, 04.12.2026); **ZQ nur teilweise** (`docs/berichte/sprint-ZQ.md`); davor Z5, Z4, Z3 mit Restumfang IC-Export, Z2, Z1, Z0 |
-| **Nächster Sprint** | **ZQ-Rest** (T1 Abdeckung, T2 Biome-Regeln, T3 Determinismus-Plugin, T5 dependency-cruiser und knip, T9 Routen lazy und size-limit aus `docs/plan/sprints/ZQ.md`), danach **Z7 Spiel III** (`docs/plan/sprints/Z07.md`). Arbeitsweise nach `docs/berichte/analyse-limit-Z6.md` §4 (ein Sprint je Sitzung), bis Henrik die Regeln in CLAUDE.md anpasst |
+| **Nächster Sprint** | **ZQ-Rest** (T1 Abdeckung, T2 Biome-Regeln, T3 Determinismus-Plugin, T5 dependency-cruiser und knip, T9 Routen lazy und size-limit aus `docs/plan/sprints/ZQ.md`), danach **Z7 Spiel III** (`docs/plan/sprints/Z07.md`). Neue Arbeitsweise: Sonnet setzt einen Sprint als Kette um, Opus prüft in eigener Sitzung (`docs/plan/sprints/README.md` §3, Start-Prompts `docs/plan/11-umsetzung-sprints.md` §5) |
 | Live-Demo | `https://henrikbch1.github.io/Immo/` (aktiv, deployt von `main` und von `claude/*`; Q13 erledigt, Pages-Lauf auf `claude/*` erfolgreich) |
 | Arbeitsbranch | Stand Z6 liegt auf `main` (04.12.2026); jede Sitzung arbeitet auf ihrem `claude/*`-Branch und mergt vorher `main` und den neuesten `claude/*`-Branch (CLAUDE.md „Einstieg“) |
 | Offene Vorbedingungen | **Q14:** Repo-Sichtbarkeit und Umfang der öffentlichen Daten. **Q12:** Hosts für die Primärprüfung NDS/Bremen (LR-67). Für `pnpm geo:build` braucht eine Sitzung die Cloud-Umgebung „Immo“ (Host `daten.gdz.bkg.bund.de`) |

@@ -11,7 +11,8 @@ Plan: `docs/plan/00-MASTERPLAN.md` · Sprints: `docs/plan/11-umsetzung-sprints.m
    `claude/*`-Branch. Vor Arbeitsbeginn: `git fetch origin && git branch -r --sort=-committerdate | head` und den
    neuesten Branch in den eigenen Sitzungsbranch mergen (`git merge origin/<branch>`). Nie auf alten Stand aufbauen.
 3. Sprintdatei `docs/plan/sprints/Z<nn>.md` und nur die dort unter „Lesen“ genannten Plan-Abschnitte lesen.
-4. Opus orchestriert, jeder Aufgabenblock geht an einen Sonnet-Agenten (`sprints/README.md` §3).
+4. Ein Sprint je Sitzung. Die Sitzung (Sonnet) setzt die Aufgabenblöcke selbst der Reihe nach um, ohne
+   Umsetzungs-Agenten; Opus prüft am Ende in einer eigenen Sitzung (`sprints/README.md` §3).
 
 ## Befehle
 | Befehl | Zweck |
@@ -22,6 +23,7 @@ Plan: `docs/plan/00-MASTERPLAN.md` · Sprints: `docs/plan/11-umsetzung-sprints.m
 | `pnpm lint` / `pnpm format` | Biome + Determinismus-Verbote für `sim-core` (`tools/check-sim-core.mjs`) |
 | `pnpm typecheck` | `tsc` je Paket (TypeScript 7, strict) |
 | **`pnpm verify`** | lint + typecheck + test + build – muss vor jedem Push grün sein |
+| **`pnpm verify:kurz`** / `pnpm e2e:kurz` | wie oben, gibt nur Zusammenfassung oder Fehler aus (Log in `.logs/`). **In Claude-Sitzungen immer diese Form** |
 
 ## Struktur
 `apps/web` (React-App, Routen in `src/router.tsx`, Shell in `src/shell/`, Seiten in `src/seiten/`) ·
@@ -68,20 +70,26 @@ Golden + Property für Formeln; Determinismus-Hash nie „aktualisieren“, ohne
 - Kleine Commits `Z<sprint>: <kurz>` bzw. `P<phase>.<paket>: <kurz>`; `docs(...)` für Doku; ADR bei Architekturänderung.
 - Live-Demo: GitHub Pages (`.github/workflows/pages.yml`), `https://henrikbch1.github.io/Immo/`. Deployt nach grünem
   `pnpm verify` bei Push auf `main` oder `claude/*`.
-- Sprint-Ende: `pnpm verify` → push → `docs/berichte/sprint-ZNN.md` → `docs/STATUS.md` → `apps/web/src/sprint.ts` hochzählen.
+- Sprint-Ende: `pnpm verify:kurz` und `pnpm e2e:kurz` → push → `docs/berichte/sprint-ZNN.md` → `docs/STATUS.md` → `apps/web/src/sprint.ts` hochzählen.
 
-## Subagents und Modelle (verbindlich: ausdrücklicher Auftrag zum Delegieren)
-Diese Regel ist eine Anweisung des Nutzers, Subagents zu nutzen, nicht nur eine Modellwahl.
-- **Recherche** (Code/Doku durchsuchen, IC-Vault, Web, Projektstand erfassen) → Agent `rechercheur` (Haiku).
-  Der Hauptchat liest nur dessen Zusammenfassung, nicht die Rohdateien.
-- **Umsetzung, Tests, Doku** über ~20 Zeilen → Agent mit Sonnet (`sim-tester`, `daten-kurator` oder
-  `general-purpose` mit `model: "sonnet"`).
-- **Mechanisches** → `mechaniker` (Haiku). **Opus** nur für Architektur, Fachentscheidungen, Abschlussprüfung.
-- Beim Agent-Aufruf `model` immer explizit mitgeben (sonst kann der Mod `model-router` das Modell der Agent-Datei überschreiben).
-- Max. 2 Subagents parallel.
+## Modelle und Subagents (Stand 04.12.2026, Analyse `docs/berichte/analyse-limit-Z6.md`)
+- **Umsetzung in der Hauptsitzung (Sonnet)**, Aufgabe für Aufgabe, Commit je Aufgabe. Keine Umsetzungs-Agenten:
+  jeder Agent liest Plan und Code erneut, das kostet mehr, als es spart.
+- **Opus** nur in eigenen, kurzen Sitzungen: Plan verfeinern (T0 bei „grob“), Abschlussreview (Code-Review,
+  Bericht, Fixes). Alternativ `/model opusplan`: Opus plant im Plan-Modus, Sonnet setzt um.
+- **Subagents nur für unabhängige Nebenarbeit**, deren Rohdaten den Hauptkontext füllen würden: `fach-pruefer`
+  und `ux-reviewer` am Sprint-Ende, größere Recherche im IC-Vault oder Web (`rechercheur`). Nie für Code oder Plan
+  im Repo, nie für Aufgaben einer Kette, keine parallelen Arbeitskopien (`isolation: worktree`).
+- Code, Plan und Sprintdateien selbst im Original lesen (gezielt mit `grep -n`, `sed -n`), nicht über
+  Zusammenfassungen eines anderen Modells.
+- Beim Agent-Aufruf `model` immer explizit mitgeben (sonst kann der Mod `model-router` das Modell überschreiben).
 
 ## Kosten
-Große Plan-/Research-Dateien abschnittsweise lesen (`grep -n '^## \|^### '`, dann `sed -n 'a,bp'`).
+- Große Plan-/Research-Dateien abschnittsweise lesen (`grep -n '^## \|^### '`, dann `sed -n 'a,bp'`).
+- Ausgaben kurz halten: `pnpm verify:kurz`, `git log --oneline`, `git diff --stat`; kein ganzer Diff, kein
+  ganzes Testlog im Kontext. Jede Zeile wird bei jedem späteren Schritt erneut gelesen.
+- Notbremse: bei etwa 70 % des Limits aktuellen Block committen, Notfall-Bericht `docs/berichte/sprint-ZNN.md`
+  (Stand, nächster Block), STATUS aktualisieren, pushen, stoppen.
 
 ## Verbote
 `legacy/` nicht ändern · keine Secrets · keine Portaldaten (ImmoScout & Co.) · keine ungeprüften Fachwerte ohne Status-Flag.
