@@ -2,10 +2,10 @@
  * Spielerbefehle (02 §1.4): Befehle wirken zwischen Monatsabschlüssen. `validieren` prüft ohne Anwendung,
  * `anwenden` liefert einen neuen Spielstand und schreibt den Befehl ins Log.
  */
-import { anteil, bp, cents } from './geld.ts';
-import type { MonthIndex } from './kalender.ts';
-import { pw } from './parameter.ts';
-import type { Nachricht, Spielstand } from './spielstand.ts';
+import { anteil, bp, cents } from '../kern/geld.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 
 interface BefehlBasis {
   /** Deterministisch aus Monat und Befehlsnummer: `${monat}-${befehlNr}`. */

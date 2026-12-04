@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { type Cents, eur, prozent } from '../kern/geld.ts';
 import {
   anschlussMehrbelastungJahr,
   berechneDarlehen,
@@ -9,7 +10,6 @@ import {
   monatsrate,
   restschuldJaehrlichEuro,
 } from './darlehen.ts';
-import { type Cents, eur, prozent } from './geld.ts';
 
 const euro = (c: Cents) => c / 100;
 const rund1 = (x: number) => Math.round(x * 10) / 10;

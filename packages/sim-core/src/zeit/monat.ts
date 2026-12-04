@@ -6,17 +6,17 @@
  *         A14 Monatsabschluss (Historie, Monatsbericht).
  * Teil B: B01 Uhr t+1, B05 Jahreseröffnung (Januar), B08 Fristen offener Entscheidungen.
  */
-import { anteil, bp, cents } from './geld.ts';
-import { jahrVon, type MonthIndex, monatVon, plusMonate } from './kalender.ts';
-import { pw } from './parameter.ts';
+import { anteil, bp, cents } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monatVon, plusMonate } from '../kern/kalender.ts';
+import { randInt } from '../kern/zufall.ts';
+import { pw } from '../parameter/parameter.ts';
 import {
   type Buchung,
   type Nachricht,
   offeneEntscheidungen,
   type Spielstand,
   seedZahl,
-} from './spielstand.ts';
-import { randInt } from './zufall.ts';
+} from '../speichern/spielstand.ts';
 
 export type WeiterModus = { typ: 'MONAT' } | { typ: 'BIS_DATUM'; ziel: MonthIndex } | { typ: 'BIS_EREIGNIS' };
 export type StoppGrund = 'ENTSCHEIDUNG' | 'ZIEL' | 'LIMIT';

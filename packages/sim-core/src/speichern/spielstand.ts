@@ -2,11 +2,11 @@
  * Spielstand (Z5): bewusst kleine Teilmenge von GameState (02 §1.2). Nur Integer, Codes und Parameter;
  * Texte formuliert die UI. Der Zustand wird nie verändert, jeder Schritt liefert ein neues Objekt.
  */
-import type { Befehl } from './befehle.ts';
-import type { MonthIndex } from './kalender.ts';
-import { pruefsumme } from './pruefsumme.ts';
-import type { Beschaeftigung, Haushalt, StartprofilId } from './startprofile.ts';
-import { hashString } from './zufall.ts';
+import type { Befehl } from '../befehle/befehle.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import { pruefsumme } from '../kern/pruefsumme.ts';
+import { hashString } from '../kern/zufall.ts';
+import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 
 export const SCHEMA_VERSION = 1;
 

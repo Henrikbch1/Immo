@@ -2,8 +2,8 @@
  * Datenvertrag für Kennzahlen mit Rechenweg (03 §3.1 O-01, 04 §3.3 `explain`).
  * Der Kern liefert nur Schlüssel, Werte, Parameter-IDs und Status – Texte formuliert die UI.
  */
-import { roundHalfAwayFromZero } from './geld.ts';
-import { ALLE_PARAMETER, type ParameterId, type ParameterStatus } from './parameter.ts';
+import { roundHalfAwayFromZero } from '../kern/geld.ts';
+import { ALLE_PARAMETER, type ParameterId, type ParameterStatus } from '../parameter/parameter.ts';
 
 /** EUR in Cent · BP Basispunkte (darf Nachkommastellen haben) · FAKTOR dimensionslos · ANZAHL z. B. 12 Monate. */
 export type KennzahlEinheit = 'EUR' | 'BP' | 'FAKTOR' | 'EUR_JE_M2' | 'M2' | 'JAHRE' | 'ANZAHL';

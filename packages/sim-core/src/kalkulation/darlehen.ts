@@ -3,8 +3,8 @@
  * Zinsen in Basispunkten. Gerundet wird an den Buchungsstellen Zins und Rate (kaufmännisch).
  */
 
-import { lnDet } from './detmath.ts';
-import { type Bp, bpAlsSatz, type Cents, cents, roundHalfAwayFromZero } from './geld.ts';
+import { lnDet } from '../kern/detmath.ts';
+import { type Bp, bpAlsSatz, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 
 const MONATE = 12;
 const BP_MONATSNENNER = 10_000 * MONATE;

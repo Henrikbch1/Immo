@@ -2,7 +2,7 @@
  * Startprofile S1 bis S6 für das freie Spiel (01 §5.2). Alle Zahlen kommen aus der Parameter-Registry
  * (`SPIELER_PARAMETER`), hier stehen nur Struktur und Verweise.
  */
-import { type ParameterId, pw } from './parameter.ts';
+import { type ParameterId, pw } from '../parameter/parameter.ts';
 
 export type StartprofilId = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6';
 export type Haushalt = 'SINGLE' | 'PAAR';

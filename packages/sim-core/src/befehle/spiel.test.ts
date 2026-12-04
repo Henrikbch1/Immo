@@ -1,14 +1,14 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { kontoErklaerung } from '../buch/konto.ts';
+import { eur } from '../kern/geld.ts';
+import { type MonthIndex, monatsSchluessel, monthIndex, plusMonate } from '../kern/kalender.ts';
+import { ALLE_PARAMETER } from '../parameter/parameter.ts';
+import { offeneEntscheidungen, type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
+import { STARTPROFIL_IDS, type StartprofilId, startwerte } from '../spieler/startprofile.ts';
+import { monatsSchritt, nettoImMonat, weiter } from '../zeit/monat.ts';
 import { anwenden, BefehlFehler, befehl, lebenshaltungObergrenzeCent, validieren } from './befehle.ts';
-import { eur } from './geld.ts';
-import { type MonthIndex, monatsSchluessel, monthIndex, plusMonate } from './kalender.ts';
-import { kontoErklaerung } from './konto.ts';
-import { monatsSchritt, nettoImMonat, weiter } from './monat.ts';
 import { neuesSpiel } from './neuesSpiel.ts';
-import { ALLE_PARAMETER } from './parameter.ts';
-import { offeneEntscheidungen, type Spielstand, spielstandHash } from './spielstand.ts';
-import { STARTPROFIL_IDS, type StartprofilId, startwerte } from './startprofile.ts';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const NOV_2026 = monthIndex(2026, 11);

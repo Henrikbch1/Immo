@@ -1,8 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { kalkuliere } from './kalkulation.ts';
+import { kalkuliere } from '../kalkulation/kalkulation.ts';
+import {
+  BEISPIELOBJEKT,
+  REFERENZ_MONATE,
+  referenzPruefsumme,
+  referenzZustand,
+} from '../speichern/referenz.ts';
 import { kanonisch, pruefsumme, sha256 } from './pruefsumme.ts';
-import { BEISPIELOBJEKT, REFERENZ_MONATE, referenzPruefsumme, referenzZustand } from './referenz.ts';
 
 describe('SHA-256 (ohne crypto)', () => {
   it('Testvektoren FIPS 180-2', () => {

@@ -2,10 +2,11 @@
  * Referenzobjekt und Referenzszenario für Demo, Golden-Hash-Test und Balancing (ADR 0004).
  * Werte sind DESIGN (Beispiel-ETW in Bremen, Standardregion laut Q9), keine Marktdaten.
  */
-import { eur, prozent } from './geld.ts';
-import { type KalkulationsEingabe, kalkuliere } from './kalkulation.ts';
-import { pruefsumme } from './pruefsumme.ts';
-import { randInt } from './zufall.ts';
+
+import { type KalkulationsEingabe, kalkuliere } from '../kalkulation/kalkulation.ts';
+import { eur, prozent } from '../kern/geld.ts';
+import { pruefsumme } from '../kern/pruefsumme.ts';
+import { randInt } from '../kern/zufall.ts';
 
 export const BEISPIELOBJEKT: KalkulationsEingabe = {
   kaufpreis: eur(200_000),

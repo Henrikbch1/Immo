@@ -2,19 +2,20 @@
  * Neues Spiel (02 §1.10 `newGame`, 01 §5): Startprofil auflösen, Startkapital buchen, Begrüßung in den Posteingang.
  * Der Seed kommt von außen (kein Zufall und kein crypto im Kern).
  */
-import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
-import { cents } from './geld.ts';
-import { monthIndex } from './kalender.ts';
-import { nachrichtenId } from './monat.ts';
-import { pw, RULES_VERSION } from './parameter.ts';
-import { type Nachricht, SCHEMA_VERSION, type Spielstand, seedZahl } from './spielstand.ts';
+
+import { cents } from '../kern/geld.ts';
+import { monthIndex } from '../kern/kalender.ts';
+import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { type Nachricht, SCHEMA_VERSION, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
 import {
   erwachseneVon,
   type Haushalt,
   STARTPROFILE,
   type StartprofilId,
   startwerte,
-} from './startprofile.ts';
+} from '../spieler/startprofile.ts';
+import { nachrichtenId } from '../zeit/monat.ts';
+import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
 
 export interface EigeneAngaben {
   nettoMonatCent: number;

@@ -2,11 +2,12 @@
  * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung (+ Korrekturen) = Saldo.
  * Grundlage ist allein das Journal; der Wert ist damit immer gleich dem gebuchten Saldo.
  */
-import type { MonthIndex } from './kalender.ts';
-import { abgeleitet, eingabe, type Kennzahl, type Posten } from './kennzahl.ts';
-import type { ParameterId } from './parameter.ts';
-import type { BuchungsArt, Spielstand } from './spielstand.ts';
-import { STARTPROFILE } from './startprofile.ts';
+
+import { abgeleitet, eingabe, type Kennzahl, type Posten } from '../kalkulation/kennzahl.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import type { ParameterId } from '../parameter/parameter.ts';
+import type { BuchungsArt, Spielstand } from '../speichern/spielstand.ts';
+import { STARTPROFILE } from '../spieler/startprofile.ts';
 
 /** Kontostand nach dem Monat `monat` (Standard: alle Buchungen) mit Herleitung aus dem Journal. */
 export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl {

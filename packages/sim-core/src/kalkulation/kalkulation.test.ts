@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { type Cents, eur, prozent } from './geld.ts';
+import { type Cents, eur, prozent } from '../kern/geld.ts';
+import { ALLE_PARAMETER, BUNDESLAENDER, type Bundesland, pw } from '../parameter/parameter.ts';
+import { BEISPIELOBJEKT } from '../speichern/referenz.ts';
 import {
   bankMindestrendite,
   bierdeckel,
@@ -17,8 +19,6 @@ import {
   nettomietrendite,
 } from './kalkulation.ts';
 import { abgeleitet, eingabe, explain, type Kennzahl, werteHerleitungAus } from './kennzahl.ts';
-import { ALLE_PARAMETER, BUNDESLAENDER, type Bundesland, pw } from './parameter.ts';
-import { BEISPIELOBJEKT } from './referenz.ts';
 
 const euro = (c: number) => c / 100;
 const kosten = (schluessel: string, c: Cents): Kennzahl =>

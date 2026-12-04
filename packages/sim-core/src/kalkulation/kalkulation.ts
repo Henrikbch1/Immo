@@ -2,10 +2,11 @@
  * Objektkalkulation (research/10 K01–K17, K25–K27; 02 §2.5): Kaufnebenkosten, Bierdeckel, Renditen,
  * Reserven und Cashflow-Kaskade. Reine Funktionen; jede Kennzahl trägt ihren Rechenweg (`kennzahl.ts`).
  */
+
+import { type Bp, type Cents, cents } from '../kern/geld.ts';
+import { type Bundesland, type ParameterId, pw } from '../parameter/parameter.ts';
 import { berechneDarlehen, type Darlehensergebnis } from './darlehen.ts';
-import { type Bp, type Cents, cents } from './geld.ts';
 import { abgeleitet, aus, ausParameter, eingabe, type Kennzahl, type Posten } from './kennzahl.ts';
-import { type Bundesland, type ParameterId, pw } from './parameter.ts';
 
 const MONATE = 12;
 

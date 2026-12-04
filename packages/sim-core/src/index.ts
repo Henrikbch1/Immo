@@ -4,19 +4,19 @@
  */
 export const SIM_CORE_VERSION = '0.3.0';
 
-export * from './befehle.ts';
-export * from './darlehen.ts';
-export * from './detmath.ts';
-export * from './geld.ts';
-export * from './kalender.ts';
-export * from './kalkulation.ts';
-export * from './kennzahl.ts';
-export * from './konto.ts';
-export * from './monat.ts';
-export * from './neuesSpiel.ts';
-export * from './parameter.ts';
-export * from './pruefsumme.ts';
-export * from './referenz.ts';
-export * from './spielstand.ts';
-export * from './startprofile.ts';
-export * from './zufall.ts';
+export * from './befehle/befehle.ts';
+export * from './befehle/neuesSpiel.ts';
+export * from './buch/konto.ts';
+export * from './kalkulation/darlehen.ts';
+export * from './kalkulation/kalkulation.ts';
+export * from './kalkulation/kennzahl.ts';
+export * from './kern/detmath.ts';
+export * from './kern/geld.ts';
+export * from './kern/kalender.ts';
+export * from './kern/pruefsumme.ts';
+export * from './kern/zufall.ts';
+export * from './parameter/parameter.ts';
+export * from './speichern/referenz.ts';
+export * from './speichern/spielstand.ts';
+export * from './spieler/startprofile.ts';
+export * from './zeit/monat.ts';
