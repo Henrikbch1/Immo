@@ -113,8 +113,14 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
+      {/* biome-ignore lint/a11y/useValidAnchor: Sprunglink; der Klick setzt nur den Fokus, damit die Hash-Route bleibt. */}
       <a
         href="#inhalt"
+        // Hash-History: ein echter Sprung zu „#inhalt“ würde die Route ersetzen. Nur den Fokus setzen.
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('inhalt')?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-bedien focus:bg-primary focus:p-3 focus:text-on-primary"
       >
         Zum Inhalt springen

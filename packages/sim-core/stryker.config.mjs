@@ -1,7 +1,7 @@
 /**
  * Mutationstest für den Rechenkern (12 §2, Sprint Z8 T10). Läuft nur von Hand: `pnpm mutation` (nicht in `verify`, nicht in CI).
  * Ziel-Ordner sind die fachlich heiklen: Bank, Akquise, Vermietung, Kalkulation, Buchhaltung. Ein Einzelordner lässt sich
- * mit `pnpm mutation -- --mutate "src/buch/**/*.ts"` laufen lassen. Bericht: `.logs/mutation/index.html`.
+ * mit `pnpm mutation -- --mutate "src/buch/*.ts"` laufen lassen. Bericht: `.logs/mutation/index.html`.
  * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
  */
 export default {
@@ -17,6 +17,9 @@ export default {
     '!src/**/*.test.ts',
     '!src/**/testhelfer/**',
   ],
+  // Stryker 10 kann die tsconfig unter TypeScript 7 nicht umschreiben (`parseConfigFileTextToJson` fehlt): direkt im Arbeitsverzeichnis mutieren,
+  // Stryker stellt die Dateien danach wieder her. Nur mit sauberem Arbeitsstand starten.
+  inPlace: true,
   coverageAnalysis: 'perTest',
   reporters: ['clear-text', 'progress', 'html'],
   htmlReporter: { fileName: '../../.logs/mutation/index.html' },

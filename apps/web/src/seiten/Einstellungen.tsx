@@ -1,7 +1,7 @@
 import type { Hilfestufe } from '@immo/sim-core';
 import { gespeichertesThema, type Thema, wendeThemaAn } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useBefehl } from '../spiel/hooks.ts';
@@ -182,6 +182,15 @@ function Spielstand() {
   const [frage, setFrage] = useState(false);
   const [geloescht, setGeloescht] = useState(false);
   const knopf = useRef<HTMLButtonElement>(null);
+  const abgebrochen = useRef(false);
+
+  // Der Knopf „Spiel löschen“ ist während der Frage nicht im DOM; der Fokus kehrt erst nach dem Neuaufbau zurück.
+  useEffect(() => {
+    if (!frage && abgebrochen.current) {
+      abgebrochen.current = false;
+      knopf.current?.focus();
+    }
+  }, [frage]);
 
   return (
     <section aria-labelledby="spielstand-titel" className="mt-6 rounded-blatt border border-border-decor p-4">
@@ -218,8 +227,8 @@ function Spielstand() {
                     type="button"
                     className={knopfUmriss}
                     onClick={() => {
+                      abgebrochen.current = true;
                       setFrage(false);
-                      knopf.current?.focus();
                     }}
                   >
                     Abbrechen
