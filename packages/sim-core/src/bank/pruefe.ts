@@ -109,8 +109,10 @@ function gruendeVon(k: Kontext): Record<Begruendungscode, Grund | null> {
           differenzCent: kp - a.objekt.marktwertCent,
         })
       : null,
+    // Ohne Mitfinanzierung der Nebenkosten ist „Darlehen über dem Kaufpreis“ derselbe Sachverhalt wie
+    // EK_DECKT_NEBENKOSTEN_NICHT; dann nennt die Bank nur diesen einen Grund (Fachprüfung Z7).
     NEBENKOSTEN_NICHT_FINANZIERBAR:
-      d > k.formal
+      d > k.formal && k.finanziertKnk
         ? g('NEBENKOSTEN_NICHT_FINANZIERBAR', { darlehenCent: d, maxFormalCent: k.formal, knkCent: k.knk })
         : null,
     DARLEHEN_UEBER_BELEIHUNGSWERT:
@@ -228,7 +230,8 @@ export function pruefe(
   schritte.push({ id: 'PS0', ok: fehlend.length === 0, gruende: [] });
   if (fehlend.length > 0) return ende({ typ: 'RUECKFRAGE', fehlend });
 
-  // PS1 Person
+  // PS1 Person. Probezeit und Befristung kennen die Startprofile S1 bis S5 nicht; der Zweig greift, sobald eigene
+  // Angaben (S6) eine Beschäftigungsart zulassen, und ist mit `pruefe.test.ts` abgedeckt.
   const p = a.person;
   const ungefestigt = p.beschaeftigung === 'PROBEZEIT' || p.beschaeftigung === 'BEFRISTET';
   let person: Grund | null = null;

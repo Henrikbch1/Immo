@@ -144,12 +144,12 @@ describe('pruefe: Entscheidung und Hauptgrund', () => {
     expect(r.entscheidung.typ).toBe('ABSAGE'); // kein Gegenangebot: weniger Darlehen braucht mehr Eigenkapital
   });
 
-  it('EK_DECKT_NEBENKOSTEN_NICHT: Darlehen über dem Kaufpreis, Nebenkosten nicht mitfinanziert', () => {
+  it('EK_DECKT_NEBENKOSTEN_NICHT: Darlehen über dem Kaufpreis, Nebenkosten nicht mitfinanziert; nur ein Grund dafür', () => {
     const e = { ...gut(), darlehenWunschCent: eur(102_000) };
     const r = pruefe(e, B, MARKT, MONAT);
     expect(haupt(r.entscheidung)).toBe('EK_DECKT_NEBENKOSTEN_NICHT');
     if (r.entscheidung.typ === 'ABSAGE' || r.entscheidung.typ === 'GEGENANGEBOT') {
-      expect(r.entscheidung.gruende.map((x) => x.code)).toContain('NEBENKOSTEN_NICHT_FINANZIERBAR');
+      expect(r.entscheidung.gruende.map((x) => x.code)).not.toContain('NEBENKOSTEN_NICHT_FINANZIERBAR');
     }
   });
 

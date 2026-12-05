@@ -139,22 +139,27 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
   ];
   for (const ph of Object.keys(NACHLASS) as MarktPhase[]) {
     const [min, max] = NACHLASS[ph];
-    const hinweis = ph === 'TAL' ? 'Spanne laut 02 §2.4: Tal 3 bis 10 %, Boom 0 bis 3 %.' : undefined;
+    // Tal und Boom nennt 02 §2.4; die Phasen dazwischen sind daraus abgeleitet (Fachprüfung Z7, Befund 20).
+    const randphase = ph === 'TAL' || ph === 'BOOM';
+    const hinweis = randphase
+      ? 'Spanne laut 02 §2.4: Tal 3 bis 10 %, Boom 0 bis 3 %.'
+      : 'Zwischen den Spannen für Tal und Boom aus 02 §2.4 abgeleitet.';
+    const status = randphase ? 'GESCHÄTZT' : 'ABGELEITET';
     liste.push(
       p(
         `acq.verhandlung.${ph}.min`,
         `Verhandlungsnachlass in der Phase ${ph}, untere Grenze`,
         min,
         'bp',
-        'GESCHÄTZT',
-        { ...k, luecke: 'LR-14', ...(hinweis ? { hinweis } : {}) },
+        status,
+        { ...k, luecke: 'LR-14', hinweis },
       ),
       p(
         `acq.verhandlung.${ph}.max`,
         `Verhandlungsnachlass in der Phase ${ph}, obere Grenze`,
         max,
         'bp',
-        'GESCHÄTZT',
+        status,
         { ...k, luecke: 'LR-14' },
       ),
     );
@@ -248,7 +253,8 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     'GESCHÄTZT',
     {
       luecke: 'LR-13',
-      hinweis: 'Annahme Z6, Grundbuchauszug real etwa 10 bis 20 €, Baulastenauskunft etwa 30 bis 100 €.',
+      hinweis:
+        'Annahme Z6. Die Gebühren für Grundbuchauszug und Baulastenauskunft sind im Vault nicht belegt (LR-13).',
     },
   ),
   p(

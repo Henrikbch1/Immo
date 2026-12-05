@@ -318,6 +318,7 @@ function lebenshaltung(id: string, titel: string, wert: number): Parameter {
     status: 'GESCHÄTZT',
     quelle: PROFIL_QUELLE,
     stand: PROFIL_STAND,
+    luecke: 'LR-51',
     hinweis: LEBENSHALTUNG_OFFEN,
   };
 }

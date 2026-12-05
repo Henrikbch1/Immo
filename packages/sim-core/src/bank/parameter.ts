@@ -12,6 +12,14 @@ const QUELLE_PROFIL =
 const QUELLE_GES = '02 §2.6, research/10 §2.3 (Wert im Vault nicht belegt, Annahme Z7)';
 const STAND_BEL = '2026-09-30';
 const STAND_GES = '2026-12-04';
+/** Profil A beschreibt den Markt vom Frühjahr 2021; die Belege dazu haben diesen Stand (Fachprüfung Z7, Befund 12). */
+const STAND_PROFIL_A = '2021-04-30';
+
+/** Abweichung eines Profils vom Status oder Hinweis der Zeile (Fachprüfung Z7, Befunde 13 bis 15). */
+interface Abweichung {
+  status: ParameterStatus;
+  hinweis: string;
+}
 
 type EinzelFeld =
   | 'bwFaktor'
@@ -54,6 +62,8 @@ interface Zeile {
   hinweis?: string;
   A: number | [number, number];
   B: number | [number, number];
+  /** Profil B weicht im Beleg ab (etwa abgeleitet statt wörtlich belegt). */
+  abweichungB?: Abweichung;
 }
 
 const EINZEL: Record<EinzelFeld, Zeile> = {
@@ -64,6 +74,10 @@ const EINZEL: Record<EinzelFeld, Zeile> = {
     hinweis: 'Sicherheit C. A: „meist 80 % des Marktpreises“, B: „oft rund 10 % unter Verkehrswert“.',
     A: 8_000,
     B: 9_000,
+    abweichungB: {
+      status: 'ABGELEITET',
+      hinweis: 'Sicherheit C. 90 % abgeleitet aus „oft rund 10 % unter Verkehrswert“.',
+    },
   },
   mietBasis: {
     titel: 'Mietbasis der Bank (0 = Jahresbruttokaltmiete, 1 = Jahresnettokaltmiete)',
@@ -146,6 +160,11 @@ const SPANNE: Record<SpannenFeld, Zeile> = {
     hinweis: 'Sicherheit C. A: 0 (100 % des Kaufpreises finanzierbar), B: 20 bis 30 %.',
     A: [0, 0],
     B: [2_000, 3_000],
+    abweichungB: {
+      status: 'ABGELEITET',
+      hinweis:
+        'Sicherheit C. 20 bis 30 % abgeleitet aus dem üblichen Wunsch der Banken, nicht als feste Grenze belegt.',
+    },
   },
   minPuffer: {
     titel: 'Mindest-Liquidität nach dem Kauf',
@@ -164,6 +183,10 @@ const SPANNE: Record<SpannenFeld, Zeile> = {
     hinweis: 'Sicherheit C. A: 2 bis 3 Abschlüsse, B: strenger bei Selbständigen (3).',
     A: [2, 3],
     B: [3, 3],
+    abweichungB: {
+      status: 'DESIGN',
+      hinweis: 'Vault: Profil B ist „strenger bei Selbständigen“; die Zahl 3 ist eine Festlegung des Spiels.',
+    },
   },
 };
 
@@ -174,15 +197,20 @@ function mitDefaults(
   profil: BankProfilKey,
   zusatz = '',
 ): [string, Parameter] {
+  const ab = profil === 'B' ? z.abweichungB : undefined;
+  const status = ab?.status ?? z.status;
+  const hinweis = ab?.hinweis ?? z.hinweis;
+  const stand =
+    status === 'GESCHÄTZT' || status === 'DESIGN' ? STAND_GES : profil === 'A' ? STAND_PROFIL_A : STAND_BEL;
   const p: Parameter = {
     id,
     titel: `${z.titel}, Profil ${profil}${zusatz}`,
     wert,
     einheit: z.einheit,
-    status: z.status,
+    status,
     quelle: z.quelle ?? QUELLE_PROFIL,
-    stand: z.status === 'BELEGT' ? STAND_BEL : STAND_GES,
-    ...(z.hinweis ? { hinweis: z.hinweis } : {}),
+    stand,
+    ...(hinweis ? { hinweis } : {}),
     ...(z.luecke ? { luecke: z.luecke } : {}),
   };
   return [id, p];
@@ -287,7 +315,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     350,
     'bp',
     'LR-17',
-    'Spanne 2 bis 5 % (Vault: „teils/oft“), Mitte; die Bank rechnet den Rahmen als Belastung, auch wenn er ungenutzt ist.',
+    'Vault: Banken rechnen den Rahmen „teils/oft“ als Belastung, auch wenn er ungenutzt ist; die Höhe ist dort nicht belegt, 3,5 % ist eine Annahme.',
   ),
   ...(
     [
@@ -342,15 +370,15 @@ export const BANK_PARAMETER = Object.fromEntries([
   ),
   ges(
     'bank.kalibrierung.zielband10j.min',
-    'Zielband Sollzins 10 Jahre, typischer Antrag, untere Grenze',
+    'Zielband Effektivzins 10 Jahre, typischer Antrag, untere Grenze',
     390,
     'bp',
     'LR-18',
-    'Marktbeobachtung Ende 09/2026: 3,9 bis 4,5 % effektiv für 10 Jahre (Sicherheit B). Prüfgröße der Kalibrierung, keine Spielregel.',
+    'Marktbeobachtung Ende 09/2026: 3,9 bis 4,5 % effektiv für 10 Jahre (Sicherheit B). Prüfgröße der Kalibrierung, keine Spielregel. Geprüft wird der Sollzins des Spiels, der bei monatlicher Zahlung etwas unter dem Effektivzins liegt.',
   ),
   ges(
     'bank.kalibrierung.zielband10j.max',
-    'Zielband Sollzins 10 Jahre, typischer Antrag, obere Grenze',
+    'Zielband Effektivzins 10 Jahre, typischer Antrag, obere Grenze',
     450,
     'bp',
     'LR-18',
@@ -363,14 +391,23 @@ export const BANK_PARAMETER = Object.fromEntries([
     'LR-17',
     'Definition im Vault offen (research/10 §2.4 „LÜCKE → ANNAHME“).',
   ),
-  ges('bank.angebot.gueltigMonate', 'Gültigkeit eines Kreditangebots', 3, 'monate', 'LR-17'),
+  ges(
+    'bank.angebot.gueltigMonate',
+    'Gültigkeit eines Kreditangebots',
+    3,
+    'monate',
+    'LR-17',
+    'Festlegung des Spiels; echte Angebote nennen ihre Frist einzeln.',
+    'DESIGN',
+  ),
   ges(
     'bank.rueckfrage.verzugMonate',
     'Verzug durch eine Rückfrage der Bank nach dem Nachreichen der Unterlagen',
     1,
     'monate',
     'LR-17',
-    'Vault: Unterlagen „tröpfchenweise nachgereicht“ sind ein typischer Fehler; Zeitverlust ist eine Annahme.',
+    'Vault: Unterlagen „tröpfchenweise nachgereicht“ sind ein typischer Fehler; der Zeitverlust ist eine Festlegung des Spiels.',
+    'DESIGN',
   ),
   ges(
     'weg.umlagequote',
@@ -378,6 +415,6 @@ export const BANK_PARAMETER = Object.fromEntries([
     6_500,
     'bp',
     'LR-42',
-    'Je Baujahr und Ausstattung verschieden; hier ein Mittelwert, bis LR-42 ausgewertet ist.',
+    'Je Baujahr und Ausstattung verschieden; hier ein Mittelwert, bis LR-42 ausgewertet ist. Der Anteil enthält Heizung und Warmwasser; als kalte Betriebskosten (Profil A) überschätzt er sie daher.',
   ),
 ]) as Record<BankParameterId, Parameter>;

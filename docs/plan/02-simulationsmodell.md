@@ -951,6 +951,13 @@ interface Darlehen { id: DarlehenId; bank: BankId; objekt: ObjektId; restschuld:
 | Person | unbefristet nach Probezeit, Selbständige 2–3 Abschlüsse | wie A, strenger bei Selbständigen |
 | Min. Puffer nach Kauf | 10–20 T€ | 10–20 T€ |
 
+Flags je Profil (Fachprüfung Z7): Profil A trägt den Stand der Belege vom April 2021. In Profil B sind `bwFaktor` (≈ 0,90 aus
+„oft rund 10 % unter Verkehrswert“) und die EK-Quote 20–30 % `[ABG]`, die 3 Jahre für Selbständige `[DES]`.
+**Profil A und „100 % finanzierbar“:** Der Vault nennt für 2021 zugleich „100 % des Kaufpreises“ und einen Beleihungswert
+von 80 % des Marktwerts. Das Spiel löst den Widerspruch `[DES]` so: Profil A verlangt keine EK-Quote, aber ein Darlehen
+über dem Beleihungswert gibt es nur bei sehr guter Bonität (PS2). Faktisch ist Profil A damit keine 100-Prozent-Finanzierung
+für jeden, sondern für gute Haushalte.
+
 Profilzuordnung: Szenario `bank: A|B|AUTO`; `AUTO` interpoliert nach Zinsumfeld/Regime (STRESS ⇒ strenger; „Banken behäbiger“, 20 §A). Zyklusparameter in B04.
 
 **Ablauf.** Befehl `kreditanfrage` → Entscheidung nach `bearbeitungsMonate` (A07, `BANK` für Dauer, nie für Entscheidung). Monatlich A05: Zins/Tilgung/Auszahlung. B04: Basiszins je Bindung, Spreads. B06: Zinsbindungsenden.
@@ -1485,7 +1492,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-12 | Häufigkeiten: geschönte Exposés, verdeckte Mängel (Feuchte, Sonderumlage, Rückstände), Abweichung Fläche/Miete | 2.3 | P3 | Gutachter-/Verbandsstatistik, Studien | Parameter `[GES]` + Q-Notiz | 13 §3.2/§8.7 |
 | LR-13 | Funnel-Dauern und Konversion (Besichtigung, Behördenauskünfte, Bankzusage, Notar, Grundbuch), Angebotsraten je Region | 2.3, 2.4 | P3 | Praxisquellen, Notar-/Bankinfos, Portale (nur Orientierung) | Parameter + Q-Notiz | 13 §8.8, 05 B4 |
 | LR-14 | Verhandlungsspannen je Marktphase, Wegkauf-/Off-Market-Wahrscheinlichkeiten, Preisreduktionsverhalten | 2.3, 2.4 | P3 | Gutachterausschüsse (Preis/Angebot), Marktberichte | Parameter + Q-Notiz | 13 §8.10, 05 B5 |
-| LR-15 | Reservierung (Ablauf, Kosten, Verbindlichkeit), Vorkaufsrechte (Gemeinde, Mieter) | 2.4 | P3/P5 | BGB/BauGB, Notarpraxis | Fachnotiz | 13 §8.9 |
+| LR-15 | Reservierung (Ablauf, Kosten, Verbindlichkeit), Vorkaufsrechte (Gemeinde, Mieter); seit Z7 auch Auflassungsvormerkung und Fälligkeitsmitteilung des Notars (Tracker zeigt sie nur an, Dauern `acq.dauer.*` ohne Vault-Beleg) | 2.4 | P3/P5 | BGB/BauGB, Notarpraxis | Fachnotiz | 13 §8.9 |
 | LR-16 | Rendite-/Faktor-Verteilung der Angebote nach Zinswende | 2.3 | P3 | Marktberichte 2025/26 | Parameter | 13 §8.12, 14 §7 |
 | LR-17 | Bankparameter 2026: Lebenshaltungspauschalen, Einmalzahlungs-/Rahmen-/Depotansatz, KNK-Mitfinanzierung, Bearbeitungszeit | 2.6, 2.7 | P3 | Selbstauskunftsformulare, Vermittler, Bundesbank BLS | Q-Notizen „Bankpraxis 2026“ | 10 L1/L13/L26 |
 | LR-18 | Zinsaufschläge (Beleihungsauslauf, Bonität, Vollfinanzierung, Überpreis), Zinsstruktur 5/10/15/20 J., Paketrabatt, Verhandlungsspanne | 2.6 | P3 | Vermittler-Staffeln, Bundesbank MFI-Zins | Parameter + Q-Notiz | 10 L2/L3 |
@@ -1521,7 +1528,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-48 | Mietrecht II (Index, Möblierung, Kurzzeit) – Verfahrensstand/Inhalt, Möblierungsformel | 2.8, 2.14 | P7 | Bundestag (BT-Drs. 21/6807) | Regel `zukuenftig` | 20 Nr. 3/4 |
 | LR-49 | Aufteilung in WEG: Kosten, Dauer, Mehrerlös, § 250 BauGB, Milieuschutz-Satzungen, Vorkaufsrecht | 2.10 | P7 | Behörden, Fachliteratur | Fachnotiz | 12 L-17, 11 L25, 13 §8.9 |
 | LR-50 | Zeitaufwand Vermieter (AP-Kalibrierung), Mikroapartment-/Möblierungswirtschaftlichkeit | 2.7, 2.8 | P5/P7 | Verwalterdaten, Fachliteratur | Parameter (`[DES]`-Begründung) | 12 L-32/L-22 |
-| LR-51 | Haushaltsprofile: Einkommen, Gehaltsentwicklung, Lebenshaltung nach Haushaltsgröße | 2.7 | P3 | Destatis (EVS), Tarifdaten | Parameter | 14 §4.2, 01 Startprofile. Z5: Lebenshaltung S1–S6 GESCHÄTZT im Code (`startprofile.ts`, Werte in `parameter.ts` `SPIELER_PARAMETER`), ebenso Netto-Schwankung S4 |
+| LR-51 | Haushaltsprofile: Einkommen, Gehaltsentwicklung, Lebenshaltung nach Haushaltsgröße | 2.7 | P3 | Destatis (EVS), Tarifdaten | Parameter | 14 §4.2, 01 Startprofile. Z5: Lebenshaltung S1–S6 GESCHÄTZT im Code (`startprofile.ts`, Werte in `parameter.ts` `SPIELER_PARAMETER`), ebenso Netto-Schwankung S4. Z7: Wohnkosten, Dispo- und Kartenrahmen S1–S5 GESCHÄTZT mit `luecke: LR-51` |
 | LR-52 | Bewertung: Wertfaktoren Renovierung, Liegenschaftszinsen, Gutachter-Genauigkeit/Honorar, Verkaufsnebenkosten, Vermarktungsdauern | 2.16 | P5 | Gutachterausschüsse (Liegenschaftszins), Praxis | Parameter + Q-Notiz | 10 L25, 01 §4 |
 | LR-53 | Beleihungswertmethodik (BelWertV-Novelle 2022, Ertragswert, Kapitalisierungszins) | 2.6, 2.16 | P5 | BelWertV | Fachnotiz | 10 L25 |
 | LR-54 | Zahlungsverzug Darlehen: Kündigung, Verwertung, ZVG (Wertgrenzen, Zuschlag), Nachbesicherung bei Preisverfall, Insolvenz-Vereinfachung | 2.6, 2.16, 2.17 | P5 | BGB, ZVG, AGB-Banken | Fachnotiz | 10 L15 |
