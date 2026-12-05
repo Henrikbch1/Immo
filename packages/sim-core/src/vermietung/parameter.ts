@@ -318,6 +318,15 @@ const ZEILEN = [
     'Zwölf Monate bewirtschaftet, dann der Vergleich von Erwartung und Wirklichkeit (03 S-42).',
   ],
   [
+    'speicher.papierkorbTage',
+    'Tage, die ein gelöschter Spielstand im Papierkorb wiederherstellbar bleibt',
+    30,
+    'tage',
+    'DESIGN',
+    undefined,
+    'Löschen ist weich: 30 Tage lang lässt sich der Spielstand zurückholen (03 S-03, AK-S03-2).',
+  ],
+  [
     'spieler.reserveSchwelle.standard',
     'Warnschwelle für das Girokonto (Reserve)',
     300_000,

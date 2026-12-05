@@ -14,7 +14,17 @@ export interface Parameter<T = number> {
   id: string;
   titel: string;
   wert: T;
-  einheit: 'bp' | 'cent' | 'jahre' | 'monate' | 'anteil' | 'jahr' | 'einwohner' | 'faktor_x100' | 'text';
+  einheit:
+    | 'bp'
+    | 'cent'
+    | 'jahre'
+    | 'monate'
+    | 'tage'
+    | 'anteil'
+    | 'jahr'
+    | 'einwohner'
+    | 'faktor_x100'
+    | 'text';
   status: ParameterStatus;
   /** Vault-Notiz oder Recherche-Dokument, z. B. „[[Zins]]“. */
   quelle: string;

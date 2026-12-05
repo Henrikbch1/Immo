@@ -93,6 +93,15 @@ export interface SpielStore {
   loesche: () => Promise<boolean>;
   /** Wartet, bis alle angestoßenen Speichervorgänge durch sind (Tests, Seitenwechsel). */
   gespeichert: () => Promise<void>;
+  /**
+   * Ersetzt das laufende Spiel durch einen geladenen oder importierten Stand (Spielstände S-03). Der Stand wird sofort
+   * als Autosave gesichert; `monatsanfang` hält Undo im laufenden Monat offen. Liefert false, solange noch geladen wird.
+   */
+  ersetzeSpiel: (
+    stand: Spielstand,
+    monatsanfang: Spielstand | null,
+    keyframes: readonly Keyframe[],
+  ) => boolean;
   /** Nach einem Speicherfehler erneut versuchen. */
   speichereErneut: () => void;
   meldungSchliessen: () => void;
@@ -281,6 +290,11 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       }
     },
     gespeichert: () => kette,
+    ersetzeSpiel(stand, monatsanfang, keyframes) {
+      if (zustand.ladezustand === 'laedt') return false;
+      neuerStand(stand, monatsanfang, { meldung: null, keyframes });
+      return true;
+    },
     speichereErneut() {
       if (zustand.stand) autosave(zustand.stand, zustand.monatsanfang, zustand.keyframes);
     },

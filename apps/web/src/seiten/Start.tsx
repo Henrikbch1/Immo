@@ -1,7 +1,7 @@
 import { startMonat } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
-import { knopfUmriss } from '../komponenten/knopf.ts';
+import { knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { BEREICHE, SPIEL_ID } from '../shell/navigation.ts';
 import { useSpiel } from '../spiel/app.ts';
 import { euro, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
@@ -73,6 +73,13 @@ export function Start() {
           )}
         </div>
       </section>
+
+      <p className="mt-8 mb-0">
+        <Link to="/spielstaende" className={textLink}>
+          Spielstände verwalten
+        </Link>
+        <span className="text-muted">: speichern, laden, exportieren und importieren.</span>
+      </p>
 
       <section aria-labelledby="bereiche" className="mt-14">
         <h2 id="bereiche" className="mt-0 mb-2 text-2xl">
