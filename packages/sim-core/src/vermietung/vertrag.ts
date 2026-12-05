@@ -1,0 +1,185 @@
+/**
+ * Befehle der Vermietung (02 §1.4, Z8): `inserieren`, `bewerberPruefen`, `mietvertragSchliessen`. Validierung und
+ * Anwendung getrennt wie bei Kauf und Bank. Die Mietpreisbremse greift nach `lease.mpb.haerte` als Fehler (BLOCK)
+ * oder als Hinweis (WARNUNG; `pruefeMiete` liefert ihn der Oberfläche). Der Zufall steckt in der Prüfung (Strom
+ * `TENANT`) und hängt nur von Seed, Einheit, Bewerber und Monat ab, nicht von der Reihenfolge der Befehle (INV-07).
+ */
+
+import type { Befehl, Fehler } from '../befehle/befehle.ts';
+import { bucheSofort } from '../buch/konto.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { plusMonate } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
+import { bewerberPruefDauer, bewerberPruefKosten } from './bewerber.ts';
+import { einheitOrNull, pruefeMiete } from './select.ts';
+import { BEWERBER_PRUEFUNGEN, type Bewerber, type Mieter, type Mietvertrag } from './typen.ts';
+
+export type VermietungsBefehl = Extract<
+  Befehl,
+  { typ: 'inserieren' | 'bewerberPruefen' | 'mietvertragSchliessen' }
+>;
+
+const KANAELE = ['SELBST', 'MAKLER'] as const;
+
+function bewerberOrNull(s: Spielstand, id: string): Bewerber | undefined {
+  return Object.hasOwn(s.bewerber, id) ? s.bewerber[id] : undefined;
+}
+
+function mieteFehler(s: Spielstand, welt: Welt | null, einheitId: string, miete: Cents): Fehler | null {
+  if (!welt) return { code: 'WELT_FEHLT', params: {} };
+  const p = pruefeMiete(s, welt, einheitId, miete);
+  if (p.wirkung === 'BLOCK') {
+    return {
+      code: 'MIETE_UEBER_GRENZE',
+      params: { einheitId, mieteCent: miete, grenzeCent: p.grenze.grenzeCent ?? 0, stand: p.grenze.stand },
+    };
+  }
+  return null;
+}
+
+export function vermietungFehler(s: Spielstand, b: VermietungsBefehl, welt: Welt | null): Fehler | null {
+  switch (b.typ) {
+    case 'inserieren': {
+      const e = einheitOrNull(s, b.einheitId);
+      if (!e) return { code: 'EINHEIT_UNBEKANNT', params: { einheitId: b.einheitId } };
+      if (e.status !== 'LEER_HERRICHTUNG' && e.status !== 'INSERIERT' && e.status !== 'AUSWAHL') {
+        return { code: 'EINHEIT_STATUS', params: { einheitId: e.id, status: e.status } };
+      }
+      if (!Number.isSafeInteger(b.kaltmieteCent) || b.kaltmieteCent <= 0) {
+        return { code: 'BETRAG_UNGUELTIG', params: { kaltmieteCent: b.kaltmieteCent } };
+      }
+      if (!KANAELE.includes(b.kanal)) return { code: 'KANAL_UNGUELTIG', params: { kanal: String(b.kanal) } };
+      return mieteFehler(s, welt, e.id, cents(b.kaltmieteCent));
+    }
+    case 'bewerberPruefen': {
+      const bew = bewerberOrNull(s, b.bewerberId);
+      if (!bew) return { code: 'BEWERBER_UNBEKANNT', params: { bewerberId: b.bewerberId } };
+      if (b.pruefungen.length === 0 || new Set(b.pruefungen).size !== b.pruefungen.length) {
+        return { code: 'PRUEFUNG_UNGUELTIG', params: { bewerberId: bew.id } };
+      }
+      let kosten = 0;
+      for (const art of b.pruefungen) {
+        if (!BEWERBER_PRUEFUNGEN.includes(art))
+          return { code: 'PRUEFUNG_UNGUELTIG', params: { bewerberId: bew.id, art: String(art) } };
+        if (bew.laufend.some((l) => l.art === art))
+          return { code: 'PRUEFUNG_LAEUFT', params: { bewerberId: bew.id, art } };
+        const w = bew.wissen[art];
+        if (w && w.stufe !== 'ANGABE')
+          return { code: 'PRUEFUNG_ERLEDIGT', params: { bewerberId: bew.id, art } };
+        kosten += bewerberPruefKosten(art);
+      }
+      if (s.konten.giroCent < kosten) {
+        return {
+          code: 'GELD_FEHLT',
+          params: { bewerberId: bew.id, kostenCent: kosten, kontoCent: s.konten.giroCent },
+        };
+      }
+      return null;
+    }
+    case 'mietvertragSchliessen': {
+      const e = einheitOrNull(s, b.einheitId);
+      if (!e) return { code: 'EINHEIT_UNBEKANNT', params: { einheitId: b.einheitId } };
+      if (e.status !== 'AUSWAHL')
+        return { code: 'EINHEIT_STATUS', params: { einheitId: e.id, status: e.status } };
+      const bew = bewerberOrNull(s, b.bewerberId);
+      if (!bew || bew.einheitId !== e.id)
+        return { code: 'BEWERBER_UNBEKANNT', params: { bewerberId: b.bewerberId } };
+      if (
+        !Number.isSafeInteger(b.kaltmieteCent) ||
+        b.kaltmieteCent <= 0 ||
+        !Number.isSafeInteger(b.bkVorauszahlungCent) ||
+        b.bkVorauszahlungCent < 0 ||
+        !Number.isSafeInteger(b.kautionCent) ||
+        b.kautionCent < 0
+      ) {
+        return {
+          code: 'BETRAG_UNGUELTIG',
+          params: {
+            kaltmieteCent: b.kaltmieteCent,
+            bkCent: b.bkVorauszahlungCent,
+            kautionCent: b.kautionCent,
+          },
+        };
+      }
+      const maxKaution = roundHalfAwayFromZero((b.kaltmieteCent * pw('lease.kaution.max')) / 100);
+      if (b.kautionCent > maxKaution) {
+        return { code: 'KAUTION_ZU_HOCH', params: { kautionCent: b.kautionCent, maxCent: maxKaution } };
+      }
+      if (b.beginn < s.uhr.monat)
+        return { code: 'BEGINN_UNGUELTIG', params: { beginn: b.beginn, monat: s.uhr.monat } };
+      return mieteFehler(s, welt, e.id, cents(b.kaltmieteCent));
+    }
+  }
+}
+
+/** Wirkung eines validierten Vermietungsbefehls. */
+export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Spielstand {
+  const monat = s.uhr.monat;
+  switch (b.typ) {
+    case 'inserieren': {
+      const e = s.einheiten[b.einheitId] as Spielstand['einheiten'][string];
+      const status = e.status === 'LEER_HERRICHTUNG' ? 'INSERIERT' : e.status;
+      return {
+        ...s,
+        einheiten: {
+          ...s.einheiten,
+          [e.id]: {
+            ...e,
+            status,
+            seit: status === e.status ? e.seit : monat,
+            inserat: { kaltmieteCent: cents(b.kaltmieteCent), kanal: b.kanal, ab: e.inserat?.ab ?? monat },
+          },
+        },
+      };
+    }
+    case 'bewerberPruefen': {
+      const bew = s.bewerber[b.bewerberId] as Bewerber;
+      const e = s.einheiten[bew.einheitId] as Spielstand['einheiten'][string];
+      let neu = s;
+      for (const art of b.pruefungen) {
+        const kosten = bewerberPruefKosten(art);
+        if (kosten > 0)
+          neu = bucheSofort(neu, { art: 'BEWERBERPRUEFUNG', betragCent: -kosten, objektId: e.objektId });
+      }
+      const laufend = [
+        ...bew.laufend,
+        ...b.pruefungen.map((art) => ({ art, fertig: plusMonate(monat, bewerberPruefDauer(art)) })),
+      ];
+      return { ...neu, bewerber: { ...neu.bewerber, [bew.id]: { ...bew, laufend } } };
+    }
+    case 'mietvertragSchliessen': {
+      const e = s.einheiten[b.einheitId] as Spielstand['einheiten'][string];
+      const bew = s.bewerber[b.bewerberId] as Bewerber;
+      const mvId = `MV${Object.keys(s.mietvertraege).length + 1}`;
+      const mieter: Mieter = { id: bew.id, sichtbar: bew.sichtbar, latent: bew.latent };
+      const vertrag: Mietvertrag = {
+        id: mvId,
+        einheitId: e.id,
+        mieterId: mieter.id,
+        art: 'STANDARD',
+        kaltmieteCent: cents(b.kaltmieteCent),
+        bkVorauszahlungCent: cents(b.bkVorauszahlungCent),
+        kautionCent: cents(b.kautionCent),
+        beginn: b.beginn,
+        unter: 'REGULAER',
+        rueckstandCent: cents(0),
+      };
+      const bewerber = Object.fromEntries(Object.entries(s.bewerber).filter(([, x]) => x.einheitId !== e.id));
+      const { inserat: _inserat, ...einheitOhneInserat } = e;
+      void _inserat;
+      return {
+        ...s,
+        bewerber,
+        mieter: { ...s.mieter, [mieter.id]: mieter },
+        mietvertraege: { ...s.mietvertraege, [mvId]: vertrag },
+        einheiten: {
+          ...s.einheiten,
+          [e.id]: { ...einheitOhneInserat, status: 'VERTRAG', seit: monat, bewerberIds: [], mvId },
+        },
+        konten: { ...s.konten, treuhand: { ...s.konten.treuhand, [mvId]: b.kautionCent } },
+      };
+    }
+  }
+}

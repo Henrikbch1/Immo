@@ -95,7 +95,13 @@ export type StromName =
   /** Verkäuferreaktion und Reservationspreis (Z7 T3, Schlüssel dealId, Runde). */
   | 'NEGOTIATION'
   /** Banken beim Spielstart und Bearbeitungsdauer der Anträge (Z7 T2/T5; nie die Entscheidung selbst, INV-10). */
-  | 'BANK';
+  | 'BANK'
+  /** Bewerber je Einheit und Monat, Bestandsmieter beim Kauf (Z8 T1, Schlüssel einheitId/objektId, Monat). */
+  | 'TENANT'
+  /** Zahlungswurf je Mietvertrag und Monat (Z8 T2, Schlüssel mvId, Monat). */
+  | 'PAYMENT'
+  /** Fluktuation und Auszug (ab Z9 aktiv, Name hier reserviert). */
+  | 'TURNOVER';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

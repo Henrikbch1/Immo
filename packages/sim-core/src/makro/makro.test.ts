@@ -63,7 +63,7 @@ describe('Makro (02 §2.1)', () => {
     const b = neuesSpiel({ profilId: 'S1', seed: 'ab12cd34ef56ab12cd34ef56ab12cd34' });
     // Spieler B hat anderes Geld (anderer Spielerzustand); der Makropfad darf davon nicht abhängen.
     let sa = a;
-    let sb = { ...b, konten: { giroCent: 1 }, journal: [] };
+    let sb = { ...b, konten: { ...b.konten, giroCent: 1 }, journal: [] };
     for (let i = 0; i < 120; i++) {
       sa = monatsSchritt(sa);
       sb = monatsSchritt(sb) as typeof sb;

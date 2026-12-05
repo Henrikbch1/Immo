@@ -2,7 +2,9 @@
  * Spielstand: bewusst kleine Teilmenge von GameState (02 §1.2). Nur Integer, Codes und Parameter;
  * Texte formuliert die UI. Der Zustand wird nie verändert, jeder Schritt liefert ein neues Objekt.
  * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen. Schema 3 (Z7): Käufe (`deals`), Bank
- * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers; ältere Stände über `migriere`.
+ * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers. Schema 4 (Z8): Einheiten, Bewerber,
+ * Mieter und Mietverträge, Treuhandkonto für Kautionen, Einstellungen zu Monatsbericht und Reserve, Einstiegsszenario
+ * und Kauf-Review; ältere Stände über `migriere`.
  */
 import type { AngebotsWissen, Deal, MerkEintrag } from '../akquise/typen.ts';
 import type { Angebot } from '../angebote/typen.ts';
@@ -16,8 +18,9 @@ import { hashString } from '../kern/zufall.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
+import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -68,7 +71,12 @@ export type NachrichtCode =
   | 'NOTARENTWURF'
   | 'KAUFPREIS_FAELLIG'
   | 'UEBERGABE'
-  | 'DEAL_VERLOREN';
+  | 'DEAL_VERLOREN'
+  /** Z8: Vermietung (Parameter je Code in `vermietung/engine.ts`). */
+  | 'BEWERBER_EINGANG'
+  | 'BEWERBER_PRUEFUNG_ERGEBNIS'
+  | 'MIETVERTRAG_BEGINNT'
+  | 'MIETE_FEHLT';
 
 export type NachrichtStatus = 'INFO' | 'OFFEN' | 'ENTSCHIEDEN' | 'VERFALLEN';
 
@@ -150,7 +158,11 @@ export interface Spielstand {
   };
   uhr: { monat: MonthIndex; befehlNr: number };
   spieler: Spieler;
-  konten: { giroCent: number };
+  /**
+   * `giroCent`: Girokonto (= Summe des Journals). `treuhand`: Kautionen je Mietvertrag; zählt nie zur Liquidität oder zum
+   * Vermögen (INV-24) und steht nicht im Journal.
+   */
+  konten: { giroCent: number; treuhand: Record<string, number> };
   journal: Buchung[];
   posteingang: Record<string, Nachricht>;
   historie: MonatsAbschluss[];
@@ -170,9 +182,36 @@ export interface Spielstand {
   darlehen: Record<string, Darlehen>;
   /** Gekaufte Objekte nach `Objekt.id` (O1, O2, …). */
   objekte: Record<string, Objekt>;
+  /** Vermietbare Einheiten nach `Einheit.id` (Z8: eine je Objekt, `E1` zu `O1`). */
+  einheiten: Record<string, Einheit>;
+  /** Bewerber nach `Bewerber.id`, inklusive verdecktem `latent`; die Projektion `bewerberSicht` gibt es nie heraus. */
+  bewerber: Record<string, Bewerber>;
+  mieter: Record<string, Mieter>;
+  mietvertraege: Record<string, Mietvertrag>;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
-  einstellungen: { hilfestufe: Hilfestufe; bankProfil: BankProfilId };
+  einstellungen: {
+    hilfestufe: Hilfestufe;
+    bankProfil: BankProfilId;
+    /** Wann „Weiter“ den Monatsbericht öffnet (03 S-07). */
+    monatsbericht: MonatsberichtModus;
+    /** Warnschwelle für das Girokonto (Reserve), Cent. */
+    reserveSchwelleCent: number;
+  };
+  /** Einstiegsszenario K2 (03 §K2): Schritt, gezeigte Hinweise und Suchvorschlag. Fehlt im freien Spiel. */
+  szenario?: SzenarioZustand;
+  /** Kauf-Review je Objekt (03 S-42): fällig 12 Monate nach Übergabe. */
+  review: Record<string, { faellig: MonthIndex; gesehen: boolean }>;
+}
+
+export type MonatsberichtModus = 'IMMER' | 'AUFFAELLIG' | 'NIE';
+export const MONATSBERICHT_VORGABE: MonatsberichtModus = 'AUFFAELLIG';
+
+export interface SzenarioZustand {
+  id: 'K2';
+  schritt: number;
+  coachmarks: Record<string, true>;
+  suchvorschlag?: { regionId: string; preisMaxCent: number };
 }
 
 /** Gesamt-Hash des Spielstands (kanonische Serialisierung + SHA-256, 02 §1.10 `hash`). */

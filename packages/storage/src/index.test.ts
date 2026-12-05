@@ -101,7 +101,10 @@ describe('Spielstand speichern und laden', () => {
     if (!e) throw new Error('fehlt');
     await db.spielstaende.put({
       ...e,
-      snapshot: { ...e.snapshot, konten: { giroCent: e.snapshot.konten.giroCent + 100 } },
+      snapshot: {
+        ...e.snapshot,
+        konten: { ...e.snapshot.konten, giroCent: e.snapshot.konten.giroCent + 100 },
+      },
     });
     expect(await ladeSpiel('auto', db)).toEqual({ ok: false, grund: 'PRUEFSUMME' });
   });
@@ -139,7 +142,7 @@ describe('Spielstand speichern und laden', () => {
 
   it('Z5-Spielstand mit manipulierten Daten: PRUEFSUMME vor der Migration', () => {
     const e = envelopeV1();
-    const kaputt = { ...e, snapshot: { ...V1, konten: { giroCent: V1.konten.giroCent + 1 } } };
+    const kaputt = { ...e, snapshot: { ...V1, konten: { ...V1.konten, giroCent: V1.konten.giroCent + 1 } } };
     expect(pruefeEnvelope(kaputt)).toEqual({ ok: false, grund: 'PRUEFSUMME' });
   });
 

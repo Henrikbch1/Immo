@@ -20,6 +20,7 @@ import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { type Bundesland, pw } from '../parameter/parameter.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
+import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { dealSchritt, istEnde } from './deal.ts';
@@ -481,6 +482,7 @@ export function dealsB06(ctx: SchrittKontext): void {
   const { s, monat } = ctx;
   const p = akquiseParameter();
   let neueObjekte = 0;
+  let neueVertraege = 0;
   for (const id of Object.keys(s.deals).sort()) {
     let d = s.deals[id] as Deal;
     if (istEnde(d.status)) continue;
@@ -510,12 +512,27 @@ export function dealsB06(ctx: SchrittKontext): void {
           .map((x) => x.id)
           .sort(),
       };
+      // Z8: Einheit mit Bestandsmieter, Vertrag und Kaution (Treuhand) gehen mit dem Objekt über.
+      const u = uebernahmeAnlegen({
+        seed: s.meta.seed,
+        objekt,
+        angebot: a,
+        mvNr: Object.keys(s.mietvertraege).length + neueVertraege + 1,
+      });
+      if (u.vertrag) neueVertraege++;
       ctx.aendere((e) => {
         e.objekte[objektId] = objekt as Draft<typeof objekt>;
         for (const lid of objekt.darlehenIds) {
           const l = e.darlehen[lid];
           if (l) l.objektId = objektId;
         }
+        e.einheiten[u.einheit.id] = u.einheit as Draft<typeof u.einheit>;
+        if (u.mieter && u.vertrag) {
+          e.mieter[u.mieter.id] = u.mieter as Draft<typeof u.mieter>;
+          e.mietvertraege[u.vertrag.id] = u.vertrag as Draft<typeof u.vertrag>;
+          e.konten.treuhand[u.vertrag.id] = u.treuhandCent;
+        }
+        e.review[objektId] = { faellig: plusMonate(monat, pw('review.nachMonaten')), gesehen: false };
       });
       d = dealSchritt(d, 'NLW');
       ctx.melde(info('UEBERGABE', monat, d.id, { dealId: d.id, objektId, angebotId: d.angebotId }));

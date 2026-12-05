@@ -38,6 +38,10 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   unterlagenNachreichen: { irreversibel: false },
   kreditangebotAnnehmen: { irreversibel: false },
   kreditangebotAblehnen: { irreversibel: false },
+  /** Inserieren ist bis „Weiter“ umkehrbar; Prüfen deckt Merkmale auf (Informationsgewinn, INV-06). */
+  inserieren: { irreversibel: false },
+  bewerberPruefen: { irreversibel: true },
+  mietvertragSchliessen: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */

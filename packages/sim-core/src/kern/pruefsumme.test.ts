@@ -62,12 +62,15 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // Schema 3 (Z7): neu durch die Migration v2 → v3. Ursache: neue Felder `spieler.finanzen`, `deals`, `bank`,
     // `darlehen`, `objekte`, `merkliste`, `einstellungen.bankProfil`, `meta.schemaVersion` 3 und die drei Banken aus dem Seed (Strom `BANK`; vorher 1eed9ff2…).
     // Sonst unverändert: Fixture, Makro-Pfad und Journal sind dieselben wie in Schema 2.
+    // Schema 4 (Z8): neu durch die Migration v3 → v4 (vorher 044f6133…). Ursache: neue Felder `einheiten`, `bewerber`, `mieter`,
+    // `mietvertraege`, `review`, `konten.treuhand`, `einstellungen.monatsbericht` und `einstellungen.reserveSchwelleCent`,
+    // `meta.schemaVersion` 4. Ohne Objekte im Fixture sind die neuen Sammlungen leer; sonst unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '044f61338c73589288bc39c0939cac78ba94a8346f7fa2032a85df147b5b50f4',
+      'fad8972debefa5250b2d1c26c74c788415816fbb92c258226ae9a0a71326ebf6',
     );
-    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 denselben Stand.
+    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → v4 denselben Stand.
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      '044f61338c73589288bc39c0939cac78ba94a8346f7fa2032a85df147b5b50f4',
+      'fad8972debefa5250b2d1c26c74c788415816fbb92c258226ae9a0a71326ebf6',
     );
   });
 

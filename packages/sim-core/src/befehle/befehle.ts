@@ -12,6 +12,8 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { BewerberPruefung, Vermarktungskanal } from '../vermietung/typen.ts';
+import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import type { Welt } from '../welt/typen.ts';
 
 export interface BefehlBasis {
@@ -56,7 +58,22 @@ export type Befehl =
     })
   | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
   | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
-  | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string });
+  | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string })
+  /**
+   * Vermietung (02 §2.8, Z8): Einheit inserieren (Miete gegen die Mietpreisbremse geprüft), Bewerber prüfen (deckt
+   * Merkmale auf, kostet Zeit), Mietvertrag mit einem Bewerber schließen.
+   */
+  | (BefehlBasis & { typ: 'inserieren'; einheitId: string; kaltmieteCent: number; kanal: Vermarktungskanal })
+  | (BefehlBasis & { typ: 'bewerberPruefen'; bewerberId: string; pruefungen: BewerberPruefung[] })
+  | (BefehlBasis & {
+      typ: 'mietvertragSchliessen';
+      einheitId: string;
+      bewerberId: string;
+      kaltmieteCent: number;
+      bkVorauszahlungCent: number;
+      kautionCent: number;
+      beginn: MonthIndex;
+    });
 
 export type BefehlTyp = Befehl['typ'];
 
@@ -102,7 +119,15 @@ export type FehlerCode =
   | 'UNTERLAGEN_UNBEKANNT'
   | 'KEINE_RUECKFRAGE'
   | 'KEIN_ANGEBOT'
-  | 'ZUSAGE_VORHANDEN';
+  | 'ZUSAGE_VORHANDEN'
+  | 'EINHEIT_UNBEKANNT'
+  | 'EINHEIT_STATUS'
+  | 'KANAL_UNGUELTIG'
+  | 'MIETE_UEBER_GRENZE'
+  | 'BEWERBER_UNBEKANNT'
+  | 'PRUEFUNG_UNGUELTIG'
+  | 'KAUTION_ZU_HOCH'
+  | 'BEGINN_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -202,6 +227,10 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen':
       return bankFehler(stand, b, welt);
+    case 'inserieren':
+    case 'bewerberPruefen':
+    case 'mietvertragSchliessen':
+      return vermietungFehler(stand, b, welt);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -298,6 +327,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen': {
       neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'inserieren':
+    case 'bewerberPruefen':
+    case 'mietvertragSchliessen': {
+      neu = wendeVermietungBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

@@ -383,7 +383,7 @@ describe('Kaufprozess in der Pipeline', () => {
 
   it('Geld fehlt für die Nebenkosten: beurkunden wird verweigert', () => {
     const x = bisTermin(start());
-    const arm = { ...x, konten: { giroCent: 1_000_00 } };
+    const arm = { ...x, konten: { ...x.konten, giroCent: 1_000_00 } };
     expect(validieren(arm, befehl(arm, { typ: 'beurkunden', dealId: 'D1' }), WELT)?.code).toBe('GELD_FEHLT');
   });
 

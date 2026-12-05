@@ -3,10 +3,18 @@
  * ETW-Preis und Angebotsmiete je m². Fehlende Werte über die Schätzkaskade (02 §2.2, 05 §3):
  * Wert der Gemeinde → Kreis × Strukturfaktor → Bund × Faktor der Lageklasse, geschätzt mit Status GESCHÄTZT.
  */
-import { type Marktwert, malFaktorBp, marktwerte, type Referenzregion, referenzregionen } from '@immo/data';
+import {
+  type Marktwert,
+  malFaktorBp,
+  marktwerte,
+  mietrechtFuerGemeinde,
+  type Referenzregion,
+  referenzregionen,
+} from '@immo/data';
 import {
   baueWelt,
   type Lageklasse,
+  type Mietpreisbremse,
   type ParameterId,
   pw,
   type RegionStatisch,
@@ -95,6 +103,20 @@ function marktwert(regionId: string, kennzahl: Kennzahl, werte: readonly Marktwe
   return werte.find((m) => m.regionId === regionId && m.kennzahl === kennzahl);
 }
 
+/** Stichtag der Mietrechtsregeln in der Welt (Datenstand der Regeln, ISO-Datum). */
+export const MIETRECHT_STICHTAG = '2026-12-01';
+
+/** Mietpreisbremse am Ort der Referenzregion (erstes Gebiet) aus den erfassten Regeln von `@immo/data`. */
+export function mietpreisbremseAus(ars: string, stichtag = MIETRECHT_STICHTAG): Mietpreisbremse {
+  const lage = mietrechtFuerGemeinde(ars, stichtag).mietpreisbremse;
+  return {
+    abdeckung: lage.abdeckung,
+    gilt: lage.gilt,
+    stand: stichtag,
+    ...(lage.gilt && 'rechtsgrundlage' in lage.regel ? { rechtsgrundlage: lage.regel.rechtsgrundlage } : {}),
+  };
+}
+
 export function regionStatischAus(
   r: Referenzregion,
   werte: readonly Marktwert[] = marktwerte,
@@ -114,6 +136,7 @@ export function regionStatischAus(
     lageklasse,
     etwPreisCentJeM2: wert('etwKaufpreis'),
     mieteCentJeM2: wert('angebotsmiete'),
+    mietpreisbremse: mietpreisbremseAus(erstes.ars),
   };
 }
 

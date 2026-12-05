@@ -38,6 +38,7 @@ describe('Pipeline-Registrierung', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
       'A01',
       'A05',
+      'A06',
       'A07',
       'A07',
       'A13',
@@ -45,6 +46,7 @@ describe('Pipeline-Registrierung', () => {
       'B02',
       'B03',
       'B05',
+      'B06',
       'B06',
       'B07',
       'B08',
@@ -87,7 +89,7 @@ describe('Invarianten', () => {
 
   it('melden eine Verletzung mit Engine und Invariante', () => {
     const s = neuesSpiel({ profilId: 'S1', seed: SEED });
-    const kaputt: Spielstand = { ...s, konten: { giroCent: s.konten.giroCent + 1 } };
+    const kaputt: Spielstand = { ...s, konten: { ...s.konten, giroCent: s.konten.giroCent + 1 } };
     expect(pruefeInvarianten(kaputt)[0]).toContain('spieler/konto-gleich-journal');
   });
 });

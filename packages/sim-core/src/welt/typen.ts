@@ -32,6 +32,19 @@ export interface RegionStatisch {
   etwPreisCentJeM2: WeltWert;
   /** Angebotsmiete netto kalt je m² (Marktwert oder Schätzkaskade). */
   mieteCentJeM2: WeltWert;
+  /** Mietpreisbremse der Referenzregion (Z8): aus den erfassten Mietrechtsregeln, `undefined` in Tests ohne Mietrecht. */
+  mietpreisbremse?: Mietpreisbremse;
+}
+
+/** Regel zur Mietpreisbremse am Stichtag der Welt (`@immo/data` `mietrechtFuerGemeinde`, 02 §2.8). */
+export interface Mietpreisbremse {
+  /** Wie weit das Land geprüft ist: `ungeprueft` liefert keine Grenze (keine erfundene Regel). */
+  abdeckung: 'erfasst' | 'keine-verordnung' | 'ungeprueft';
+  /** Landes- oder Gemeinderegel greift am Stichtag. */
+  gilt: boolean;
+  /** Stichtag der Regel (ISO-Datum), Anzeige. */
+  stand: string;
+  rechtsgrundlage?: string;
 }
 
 export interface Welt {

@@ -94,12 +94,19 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   DARLEHEN_AUSZAHLUNG: 'Auszahlung des Darlehens',
   ZINS_DARLEHEN: 'Darlehenszinsen',
   TILGUNG: 'Tilgung',
+  BEWERBERPRUEFUNG: 'Prüfung von Bewerbern',
 };
 
 type Param = Nachricht['params'];
 const zahl = (p: Param, k: string): number => {
   const v = p[k];
   return typeof v === 'number' ? v : 0;
+};
+
+const BEWERBER_PRUEFUNG_TEXT: Readonly<Record<string, string>> = {
+  GEHALT: 'Gehaltsprüfung',
+  SCHUFA: 'SCHUFA-Prüfung',
+  VORVERMIETER: 'Auskunft des Vorvermieters',
 };
 
 const hat = (p: Param, k: string): boolean => typeof p[k] === 'number';
@@ -291,6 +298,43 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Der Kauf ist geplatzt',
     text: () => ['Der Kauf kommt nicht zustande. Bereits gezahlte Kosten bleiben.'],
   },
+  BEWERBER_EINGANG: {
+    titel: (n) => (zahl(n.params, 'anzahl') === 1 ? 'Ein neuer Bewerber' : 'Neue Bewerber'),
+    text: (n) => [
+      zahl(n.params, 'anzahl') === 1
+        ? 'Auf dein Inserat hat sich ein Bewerber gemeldet.'
+        : `Auf dein Inserat haben sich ${zahl(n.params, 'anzahl')} Bewerber gemeldet.`,
+      'Gesehen hast du nur ihre Angaben. Gehalt, SCHUFA und Vorvermieter kannst du prüfen, das kostet Zeit.',
+    ],
+  },
+  BEWERBER_PRUEFUNG_ERGEBNIS: {
+    titel: (n) => `${BEWERBER_PRUEFUNG_TEXT[String(n.params.art)] ?? 'Prüfung'}: Ergebnis`,
+    text: (n) => {
+      const art = String(n.params.art);
+      const wert = zahl(n.params, 'wert');
+      const genau = formatProzentAusBp(zahl(n.params, 'genauigkeitBp'));
+      const beschreibung =
+        art === 'GEHALT'
+          ? `Das Netto-Einkommen liegt bei etwa ${euro(wert, true)} im Monat.`
+          : art === 'SCHUFA'
+            ? `Die Zahlungsfähigkeit liegt bei etwa ${formatProzentAusBp(wert)}.`
+            : `Der Vorvermieter bewertet die Zahlungsmoral mit etwa ${formatProzentAusBp(wert)}.`;
+      return [beschreibung, `Die Auskunft ist auf etwa ${genau} genau. Ein Rest Unsicherheit bleibt.`];
+    },
+  },
+  MIETVERTRAG_BEGINNT: {
+    titel: () => 'Der Mietvertrag beginnt',
+    text: (n) => [
+      `Die Wohnung ist vermietet. Die Kaltmiete beträgt ${euro(zahl(n.params, 'kaltmieteCent'), true)} im Monat.`,
+    ],
+  },
+  MIETE_FEHLT: {
+    titel: () => 'Miete fehlt',
+    text: (n) => [
+      `Im Monat ist weniger Miete eingegangen als vereinbart. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
+      'Ein Mahnwesen gibt es in dieser Version noch nicht. Die Miete zählt als Rückstand und wird im Monatsbericht gezeigt.',
+    ],
+  },
   ANGEBOT_NICHT_VERFUEGBAR: {
     titel: () => 'Angebot nicht mehr verfügbar',
     text: (n) => {
@@ -367,6 +411,16 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   KEINE_RUECKFRAGE: 'Die Bank hat bei diesem Antrag nichts nachgefragt.',
   KEIN_ANGEBOT: 'Zu diesem Antrag liegt kein Angebot der Bank vor.',
   ZUSAGE_VORHANDEN: 'Für diesen Kauf hast du schon ein Kreditangebot angenommen.',
+  EINHEIT_UNBEKANNT: 'Diese Wohnung gibt es in deinem Bestand nicht.',
+  EINHEIT_STATUS:
+    'Das geht bei dieser Wohnung im Moment nicht. Sie ist vermietet oder gerade im Vertragsschluss.',
+  KANAL_UNGUELTIG: 'Wähle, ob du selbst vermarktest oder einen Makler beauftragst.',
+  MIETE_UEBER_GRENZE:
+    'Die Miete liegt über der Grenze der Mietpreisbremse. Senke sie auf höchstens die angezeigte Grenze.',
+  BEWERBER_UNBEKANNT: 'Diesen Bewerber gibt es nicht mehr. Er hat sich vielleicht anderweitig entschieden.',
+  PRUEFUNG_UNGUELTIG: 'Wähle mindestens eine Prüfung, jede nur einmal.',
+  KAUTION_ZU_HOCH: 'Die Kaution ist höher als drei Nettokaltmieten. Das ist nicht zulässig.',
+  BEGINN_UNGUELTIG: 'Der Mietbeginn darf nicht in der Vergangenheit liegen.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -389,6 +443,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   unterlagenNachreichen: { tat: 'Unterlagen nachgereicht', knopf: 'Unterlagen nachreichen' },
   kreditangebotAnnehmen: { tat: 'Kreditangebot angenommen', knopf: 'Kreditangebot annehmen' },
   kreditangebotAblehnen: { tat: 'Kreditangebot abgelehnt', knopf: 'Kreditangebot ablehnen' },
+  inserieren: { tat: 'Wohnung inseriert', knopf: 'Inserat schalten' },
+  bewerberPruefen: { tat: 'Bewerber wird geprüft', knopf: 'Bewerber prüfen' },
+  mietvertragSchliessen: { tat: 'Mietvertrag geschlossen', knopf: 'Mietvertrag schließen' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

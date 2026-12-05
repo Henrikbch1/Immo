@@ -19,6 +19,7 @@ export const BUCHUNGS_ARTEN = [
   'DARLEHEN_AUSZAHLUNG',
   'ZINS_DARLEHEN',
   'TILGUNG',
+  'BEWERBERPRUEFUNG',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -46,6 +47,7 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   DARLEHEN_AUSZAHLUNG: { stufe: 'FINANZIERUNG', externeQuelle: true },
   ZINS_DARLEHEN: { stufe: 'FINANZIERUNG', externeQuelle: false },
   TILGUNG: { stufe: 'FINANZIERUNG', externeQuelle: false },
+  BEWERBERPRUEFUNG: { stufe: 'OPERATIV', externeQuelle: false },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */

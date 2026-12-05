@@ -5,6 +5,7 @@ import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
+import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
@@ -647,6 +648,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...ANGEBOT_PARAMETER,
   ...AKQUISE_PARAMETER,
   ...BANK_PARAMETER,
+  ...VERMIETUNG_PARAMETER,
 };
 
 export type ParameterId =
@@ -660,7 +662,8 @@ export type ParameterId =
   | BewertungParameterId
   | AngebotParameterId
   | AkquiseParameterId
-  | BankParameterId;
+  | BankParameterId
+  | VermietungParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];
