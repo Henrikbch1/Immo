@@ -6,6 +6,7 @@ import {
   naechsterMonat,
   neuesSpielMitProfil,
   normal,
+  raeumeBankAntwortenAuf,
   SEED_A,
   setzeSeed,
 } from './hilfen.ts';
@@ -52,6 +53,7 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkom
     .getByRole('button', { name: /^Gebot über .+ abgeben \(bindet dich nicht, erst der Notarvertrag\)$/ })
     .click();
   await expect(page.getByText(/^Gebot über .+ abgegeben\. Der Verkäufer antwortet/)).toBeVisible();
+  await raeumeBankAntwortenAuf(page);
   await naechsterMonat(page);
   await liesOffeneNachrichten(page);
 
@@ -60,13 +62,19 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkom
   const schritte = page.getByRole('list', { name: 'Schritte' });
   await expect(schritte.getByRole('listitem')).toHaveCount(9);
   const beurkunden = page.getByRole('button', { name: /^Kaufvertrag über .+ beurkunden$/ });
-  for (let i = 0; i < 3 && !(await beurkunden.isVisible()); i++) await naechsterMonat(page);
+  for (let i = 0; i < 6 && !(await beurkunden.isVisible()); i++) {
+    await raeumeBankAntwortenAuf(page);
+    await naechsterMonat(page);
+    await page.goto('./#/spiel/aktuell/markt/kaeufe/D1');
+  }
   await expect(schritte.locator('[aria-current="step"]')).toContainText('Beurkundung');
   for (const li of await schritte.getByRole('listitem').all()) {
-    await expect(li).toContainText(/(erledigt|aktiv|wartet|blockiert|entfällt), /);
+    await expect(li).toContainText(/(erledigt|aktiv|wartet|blockiert|entfällt)/);
   }
-  const plan = page.getByRole('table', { name: /Wann welcher Betrag/ });
-  const grestZeile = normal((await plan.getByRole('row', { name: /Grunderwerbsteuer/ }).textContent()) ?? '');
+  const plan = page.getByRole('list', { name: /Wann welcher Betrag/ });
+  const grestZeile = normal(
+    (await plan.getByRole('listitem').filter({ hasText: 'Grunderwerbsteuer' }).textContent()) ?? '',
+  );
   const grest = grestZeile.match(/([\d.]+,\d{2}) €/)?.[1] ?? '';
   expect(grest).not.toBe('');
 
@@ -79,7 +87,7 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkom
   await expect(page.getByRole('button', { name: 'Vom Kauf zurücktreten' })).toHaveCount(0);
 
   // Weiter bis zum Nutzen-Lasten-Wechsel: das Objekt steht im Bestand.
-  const fertig = page.getByText(/^Abgeschlossen: Die Wohnung gehört dir/);
+  const fertig = page.getByText(/^Abgeschlossen: Die Wohnung ist in deinem Bestand/);
   for (let i = 0; i < 8 && !(await fertig.isVisible()); i++) await naechsterMonat(page);
   await expect(fertig).toBeVisible();
 

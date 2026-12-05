@@ -73,11 +73,8 @@ export async function bisBankAntwort(page: Page, kauf: string): Promise<void> {
     const zurEntscheidung = page.getByRole('link', { name: 'Zur Entscheidung' }).first();
     if (await zurEntscheidung.isVisible()) {
       await zurEntscheidung.click();
-      const kenntnis = page.getByRole('radio', { name: 'Zur Kenntnis genommen' });
-      if ((await kenntnis.count()) > 0) {
-        await kenntnis.check();
-        await page.getByRole('button', { name: 'Entscheiden' }).click();
-      }
+      const kenntnis = page.getByRole('button', { name: /Kenntnis nehmen$/ });
+      if ((await kenntnis.count()) > 0) await kenntnis.click();
       // Ein Angebot nimmst du auf der Entscheidungsseite an, mit Prüfschritt.
       await page.goto(seite);
     } else if (await laeuft.isVisible()) {
@@ -94,7 +91,7 @@ export async function bisBankAntwort(page: Page, kauf: string): Promise<void> {
  */
 export async function liesOffeneNachrichten(page: Page): Promise<void> {
   await page.goto('./#/spiel/aktuell/post?filter=offen');
-  const kenntnis = page.getByRole('radio', { name: 'Zur Kenntnis genommen' });
+  const kenntnis = page.getByRole('button', { name: /Kenntnis nehmen$/ });
   for (let i = 0; i < 6; i++) {
     const nachrichten = page.getByRole('tabpanel').getByRole('link');
     const anzahl = await nachrichten.count();
@@ -102,12 +99,35 @@ export async function liesOffeneNachrichten(page: Page): Promise<void> {
     for (let n = 0; n < anzahl && !gelesen; n++) {
       await nachrichten.nth(n).click();
       if ((await kenntnis.count()) > 0) {
-        await kenntnis.check();
-        await page.getByRole('button', { name: 'Entscheiden' }).click();
+        await kenntnis.click();
         gelesen = true;
       }
       await page.goto('./#/spiel/aktuell/post?filter=offen');
     }
     if (!gelesen) return;
+  }
+}
+
+/**
+ * Lehnt offene Bankangebote ab und nimmt Absagen zur Kenntnis. Antworten weiterer Banken kommen Monate nach der
+ * ersten und halten „Weiter“ an, solange sie offen sind; wer schon ein Angebot angenommen hat, lehnt den Rest ab.
+ */
+export async function raeumeBankAntwortenAuf(page: Page): Promise<void> {
+  await page.goto('./#/spiel/aktuell/post?filter=offen');
+  for (let i = 0; i < 6; i++) {
+    const nachrichten = page
+      .getByRole('tabpanel')
+      .getByRole('link')
+      .filter({ hasText: 'Antwort deiner Bank' });
+    if ((await nachrichten.count()) === 0) return;
+    await nachrichten.first().click();
+    const kenntnis = page.getByRole('button', { name: /Kenntnis nehmen$/ });
+    const ablehnen = page.getByRole('radio', { name: 'Ablehnen' });
+    if ((await kenntnis.count()) > 0) await kenntnis.click();
+    else if ((await ablehnen.count()) > 0) {
+      await ablehnen.check();
+      await page.getByRole('button', { name: 'Entscheiden' }).click();
+    } else return;
+    await page.goto('./#/spiel/aktuell/post?filter=offen');
   }
 }
