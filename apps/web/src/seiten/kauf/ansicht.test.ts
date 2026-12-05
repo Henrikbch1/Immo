@@ -1,7 +1,7 @@
 import { monatsSchritt, monthIndex, type Spielstand } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { entscheidungAnsicht } from '../finanzierung/entscheidungAnsicht.ts';
-import { mitAntworten, tue, WELT } from '../finanzierung/testHilfe.ts';
+import { ALLE, mitAntworten, tue, WELT } from '../finanzierung/testHilfe.ts';
 import { bandText, beurkundungsPruefung, kaeufeAnsicht, SCHRITT_IDS, trackerAnsicht } from './ansicht.ts';
 
 function mitZusage(): Spielstand {
@@ -50,6 +50,32 @@ describe('trackerAnsicht', () => {
     expect(t?.aktiv).toBe('BEURKUNDUNG');
     expect(t?.beurkundenMoeglich).toBe(true);
     expect(t?.hatZusage).toBe(true);
+  });
+
+  it('Abweichung mit Grund (AK-S19-2): ohne Abweichung keine, abweichender Kaufpreis und späte Zusage mit Grund', () => {
+    const s0 = bisTermin(mitZusage());
+    const d = s0.deals.D1 as NonNullable<typeof s0.deals.D1>;
+    const bankPreis = Object.values(s0.bank.antraege)[0]?.eingabe.objekt.kaufpreisCent as number;
+    const mit = (einigungCent: number): Spielstand => ({
+      ...s0,
+      deals: { ...s0.deals, D1: { ...d, einigungCent: einigungCent as never } },
+    });
+    expect(trackerAnsicht(mit(bankPreis), 'D1', WELT)?.schritte[0]?.abweichung).toBeNull();
+    const teurer = mit(bankPreis + 500_000);
+    expect(trackerAnsicht(teurer, 'D1', WELT)?.schritte[0]?.abweichung).toMatch(
+      /^Die Bank hat mit .+ Kaufpreis gerechnet, vereinbart sind .+\. Den Unterschied zahlst du aus eigenen Mitteln\.$/,
+    );
+
+    // Rückfrage: die Zusage kommt nach dem Nachreichen, später als die Bearbeitungsdauer der Bank.
+    let r = mitAntworten({ unterlagen: ALLE.filter((u) => u !== 'EK_NACHWEIS') });
+    for (const k of Object.values(r.bank.antraege))
+      r = tue(r, { typ: 'unterlagenNachreichen', antragId: k.id, unterlagen: ['EK_NACHWEIS'] });
+    for (let i = 0; i < 4 && Object.values(r.bank.antraege).some((k) => k.status === 'LAEUFT'); i++)
+      r = monatsSchritt(r, WELT);
+    const k = entscheidungAnsicht(r, 'D1').karten.find((x) => x.annehmen);
+    if (!k?.annehmen) throw new Error('keine Zusage nach dem Nachreichen');
+    const t = trackerAnsicht(tue(r, k.annehmen.daten), 'D1', WELT);
+    expect(t?.schritte[0]?.abweichung).toMatch(/weil die Bank Unterlagen nachgefordert hat\.$/);
   });
 
   it('ohne Zusage ist der erste Schritt blockiert und die Warnung steht in den Risiken', () => {

@@ -1,5 +1,5 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { Check, Circle, CircleDot, OctagonAlert, Slash } from 'lucide-react';
+import { Check, Circle, CircleDot, History, OctagonAlert, Slash } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Dialog } from '../../komponenten/Dialog.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
@@ -289,6 +289,12 @@ function Schritt({
           <span aria-hidden>, </span>
           {x.zeit}
         </span>
+        {x.abweichung ? (
+          <span className="mt-1 flex items-start gap-1 text-sm font-normal">
+            <History aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
+            <span>Änderung: {x.abweichung}</span>
+          </span>
+        ) : null}
       </span>
     </span>
   );

@@ -63,6 +63,8 @@ export interface TrackerSchritt {
   kosten: string | null;
   /** „Warum dauert das?“ für den Lernmodus. */
   warum: string;
+  /** Abweichung vom erwarteten Ablauf mit Grund (AK-S19-2), sonst `null`. */
+  abweichung: string | null;
 }
 
 export interface ZahlungsZeile {
@@ -253,6 +255,34 @@ function offen(z: Zahlung, monat: MonthIndex): boolean {
   return z.bis >= monat;
 }
 
+/**
+ * Abweichung der Finanzierung vom erwarteten Ablauf (AK-S19-2): die angenommene Antwort kam später als die
+ * Bearbeitungsdauer der Bank (Grund: Rückfrage), oder die Bank hat mit einem anderen Kaufpreis gerechnet als dem
+ * vereinbarten. Weitere Abweichungen (Erwartung gegen Ist je Schritt) folgen mit dem Kauf-Review.
+ */
+function finanzierungsAbweichung(s: Spielstand, d: Deal): string | null {
+  const k = Object.values(s.bank.antraege).find((x) => x.dealId === d.id && x.status === 'ANGENOMMEN');
+  if (!k) return null;
+  const teile: string[] = [];
+  const bis = s.bank.banken[k.bankId]?.werte.bearbeitungMonate[1];
+  if (bis !== undefined && k.antwortMonat > plusMonate(k.gestellt, bis)) {
+    teile.push(
+      `Die Zusage kam im ${monatLang(k.antwortMonat)} statt spätestens im ${monatLang(plusMonate(k.gestellt, bis))}, weil die Bank Unterlagen nachgefordert hat.`,
+    );
+  }
+  const bankPreis = k.eingabe.objekt.kaufpreisCent;
+  if (d.einigungCent !== undefined && d.einigungCent !== bankPreis) {
+    teile.push(
+      `Die Bank hat mit ${euro(bankPreis, true)} Kaufpreis gerechnet, vereinbart sind ${euro(d.einigungCent, true)}. ${
+        d.einigungCent > bankPreis
+          ? 'Den Unterschied zahlst du aus eigenen Mitteln.'
+          : 'Das Darlehen bleibt, wie zugesagt.'
+      }`,
+    );
+  }
+  return teile.length > 0 ? teile.join(' ') : null;
+}
+
 export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null): TrackerAnsicht | null {
   if (!Object.hasOwn(s.deals, dealId)) return null;
   const d = s.deals[dealId] as Deal;
@@ -302,6 +332,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: null,
       warum:
         'Die Bank prüft Haushalt, Objekt und Unterlagen. Das dauert, weil sie jeden Antrag einzeln bewertet.',
+      abweichung: hatZusage && !beendet ? finanzierungsAbweichung(s, d) : null,
     },
     {
       id: 'ENTWURF',
@@ -326,6 +357,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: null,
       warum:
         'Der Notar muss beide Seiten neutral beraten und den Vertrag vorher schicken. So haben alle Zeit zum Lesen.',
+      abweichung: null,
     },
     {
       id: 'BEURKUNDUNG',
@@ -340,6 +372,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
           : 'Beurkundet wird, sobald der Entwurf da ist.',
       kosten: knkSumme > 0 ? `Notar und Grundbuch ${euro(notarSumme, true)}` : null,
       warum: 'Nur der Notar kann einen Grundstückskauf rechtsgültig beurkunden. Termine sind knapp.',
+      abweichung: null,
     },
     {
       id: 'VORKAUF',
@@ -357,6 +390,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: null,
       warum:
         'Die Gemeinde hat nach dem Vertrag eine Frist zur Prüfung. Vorher wird der Kaufpreis nicht fällig.',
+      abweichung: null,
     },
     {
       id: 'VORMERKUNG',
@@ -373,6 +407,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: null,
       warum:
         'Der Notar lässt die Vormerkung eintragen, bevor er die Fälligkeit mitteilt. Das schützt dich vor einem Doppelverkauf.',
+      abweichung: null,
     },
     {
       id: 'KNK',
@@ -387,6 +422,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: knkSumme > 0 ? euro(knkSumme, true) : null,
       warum:
         'Das Finanzamt schickt den Bescheid erst nach der Beurkundung. Notar und Grundbuch rechnen danach ab.',
+      abweichung: null,
     },
     {
       id: 'FAELLIGKEIT',
@@ -400,6 +436,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: einigung ? euro(kaufSumme, true) : null,
       warum:
         'Der Notar teilt die Fälligkeit mit, wenn alle Voraussetzungen erfüllt sind. Das braucht geschätzt ein bis zwei Monate.',
+      abweichung: null,
     },
     {
       id: 'NLW',
@@ -413,6 +450,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       kosten: null,
       warum:
         'Im Spiel geht der Besitz am Monatsersten nach der Zahlung über; im echten Vertrag steht der Stichtag. Im Grundbuch stehst du erst später.',
+      abweichung: null,
     },
     {
       id: 'GRUNDBUCH',
@@ -430,6 +468,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
         : 'Das steht fest, sobald ihr euch auf einen Preis geeinigt habt.',
       kosten: null,
       warum: 'Die Grundbuchämter sind ausgelastet. Der Eintrag dauert, bis alle Unterlagen geprüft sind.',
+      abweichung: null,
     },
   ];
 
