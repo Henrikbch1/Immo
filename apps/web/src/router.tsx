@@ -9,6 +9,7 @@ import {
 import { arsAusSuche } from './regionen/ars.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
+import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
@@ -106,19 +107,15 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
 };
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand').map(
-  (b) =>
-    createRoute({
-      getParentRoute: () => wurzel,
-      path: `/spiel/$spielId/${b.pfad}`,
-      beforeLoad: nurAktuellesSpiel,
-      component:
-        b.id === 'cockpit'
-          ? Cockpit
-          : b.id === 'finanzen'
-            ? FinanzenSeite
-            : () => <Platzhalter bereich={b} />,
-    }),
+const bereichsRouten = BEREICHE.filter(
+  (b) => b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
+).map((b) =>
+  createRoute({
+    getParentRoute: () => wurzel,
+    path: `/spiel/$spielId/${b.pfad}`,
+    beforeLoad: nurAktuellesSpiel,
+    component: b.id === 'cockpit' ? Cockpit : () => <Platzhalter bereich={b} />,
+  }),
 );
 const post = createRoute({
   getParentRoute: () => wurzel,
@@ -209,6 +206,17 @@ const bericht = createRoute({
 });
 
 // Bestand (S-20/S-21) und Vermietung (S-23): Objekt-Detail mit Reiter in der URL, Vermietung je Einheit.
+// Finanzen (S-27, S-28): Reiter Liquidität, Kredite, Werkzeuge in der URL.
+function FinanzenRoute() {
+  return <FinanzenSeite suche={finanzen.useSearch() as FinanzenSuche} />;
+}
+const finanzen = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: finanzenSucheAus,
+  component: FinanzenRoute,
+});
 const BestandSeite = lazyRouteComponent(() => import('./seiten/bestand/Bestand.tsx'), 'Bestand');
 const bestand = createRoute({
   getParentRoute: () => wurzel,
@@ -252,6 +260,7 @@ const routeTree = wurzel.addChildren([
   anfrage,
   entscheidung,
   bericht,
+  finanzen,
   bestand,
   objektRoute,
   vermieten,

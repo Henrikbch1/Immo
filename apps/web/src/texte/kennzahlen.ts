@@ -43,6 +43,20 @@ type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
+  'liquiditaet.kontostand': {
+    titel: 'Kontostand',
+    satz: (k) =>
+      `Auf deinem Girokonto liegen ${w(k)}. Das Treuhandkonto für Mieterkautionen zählt nicht dazu.`,
+  },
+  'liquiditaet.reichweite': {
+    titel: 'Reichweite',
+    satz: (k) =>
+      `Dein Geld reicht ${formatZahl(k.wert, 1)} Monate, wenn keine Miete eingeht und alle Kosten weiterlaufen: Lebenshaltung, Zins und Tilgung, nicht umlagefähiges Hausgeld und Rücklage.`,
+  },
+  'liquiditaet.reserveSchwelle': {
+    titel: 'Reserve-Schwelle',
+    satz: (k) => `Du hast ${w(k)} als Untergrenze gesetzt. Fällt dein Konto darunter, warnt dich das Spiel.`,
+  },
   'monatsbericht.anfang': {
     titel: 'Kontostand am Monatsanfang',
     satz: (k) => `Am Anfang des Monats lagen ${w(k)} auf deinem Girokonto.`,
@@ -281,6 +295,8 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  abflussMonat: 'Durchschnittlicher Abfluss im Krisenfall pro Monat',
+  reserveSchwelle: 'Reserve-Schwelle (deine Einstellung)',
   buchungenSumme: 'Summe der Buchungen dieses Postens',
   kontostandVormonat: 'Kontostand am Ende des Vormonats',
   mieten: 'Mieten',
