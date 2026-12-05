@@ -78,7 +78,8 @@ afterEach(() => {
   wahl.navigiert = [];
 });
 
-describe('Markt', () => {
+// Rendert die ganze Angebotsliste mit echter Welt: lokal 2 bis 3 s, auf CI-Runnern länger als die 5 s Standard.
+describe('Markt', { timeout: 20_000 }, () => {
   it('zeigt Liste mit Bierdeckel-Hinweis und Link auf das Exposé', () => {
     const { container } = render(<Markt />);
     expect(screen.getByRole('heading', { level: 1, name: 'Markt' })).toBeTruthy();
