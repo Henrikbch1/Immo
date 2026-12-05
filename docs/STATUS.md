@@ -2,7 +2,7 @@
 
 | Feld | Wert |
 |---|---|
-| Letzter abgeschlossener Sprint | **Z7 Spiel III: Bank, Finanzierung, Kaufprozess** (`docs/berichte/sprint-Z7.md`, 04.12.2026); davor Z6 (`docs/berichte/sprint-Z6.md`); **ZQ nur teilweise** (`docs/berichte/sprint-ZQ.md`); davor Z5, Z4, Z3 mit Restumfang IC-Export, Z2, Z1, Z0 |
+| Letzter abgeschlossener Sprint | **Z7 Spiel III: Bank, Finanzierung, Kaufprozess** (`docs/berichte/sprint-Z7.md`, 04.12.2026; UX-Review mit 25 Befunden am 05.12.2026 nachgearbeitet, Rest im Bericht); davor Z6 (`docs/berichte/sprint-Z6.md`); **ZQ nur teilweise** (`docs/berichte/sprint-ZQ.md`); davor Z5, Z4, Z3 mit Restumfang IC-Export, Z2, Z1, Z0 |
 | **Nächster Sprint** | **ZQ-Rest** (T1 Abdeckung, T2 Biome-Regeln, T3 Determinismus-Plugin, T5 dependency-cruiser und knip, T9 Routen lazy und size-limit aus `docs/plan/sprints/ZQ.md`), danach **Z8** (`docs/plan/sprints/Z08.md`). Neue Arbeitsweise: Sonnet setzt einen Sprint als Kette um, Opus prüft in eigener Sitzung (`docs/plan/sprints/README.md` §3, Start-Prompts `docs/plan/11-umsetzung-sprints.md` §5) |
 | Live-Demo | `https://henrikbch1.github.io/Immo/` (aktiv, deployt von `main` und von `claude/*`; Q13 erledigt, Pages-Lauf auf `claude/*` erfolgreich) |
 | Arbeitsbranch | Stand Z6 liegt auf `main` (04.12.2026); jede Sitzung arbeitet auf ihrem `claude/*`-Branch und mergt vorher `main` und den neuesten `claude/*`-Branch (CLAUDE.md „Einstieg“) |

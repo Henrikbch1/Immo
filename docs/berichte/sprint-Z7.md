@@ -65,3 +65,43 @@ Offen, für den Lücken-Register und eine Parameterrunde (ZQ-Rest oder Z8):
   dokumentieren). Vormerkung und Fälligkeitsmitteilung ohne Vault-Beleg (LR-15 erweitern).
 - Kleinigkeiten: `PROBEZEIT`/`BEFRISTET` entstehen für Spieler nie (toter Text), die geerbte Bestandsimmobilie (S5) zählt
   in der Bankrechnung nicht (PS7), zwei Gründe zum selben Sachverhalt bei Nebenkosten, LR-51 nur im Hinweistext.
+
+## Nacharbeit nach UX-Review (05.12.2026)
+
+Der UX-Review (25 Befunde, `ux-reviewer`) ist in dieser Sitzung abgearbeitet. `pnpm verify:kurz` grün (637 Tests),
+`pnpm e2e:kurz` grün (77). Der Kauf-E2E war schon vor der Nacharbeit rot (Stand nach der Fachprüfung: weitere Banken
+antworten später und halten „Weiter“ an); Hilfe `raeumeBankAntwortenAuf` und zwei Texte angepasst.
+
+Behoben (Nummer = Befund):
+- **1, 7, 8 Tracker:** Zahlungsplan ist eine Liste (Wann und Was über dem Betrag), kein Seitenscroll bei 320 px (E2E
+  prüft es). Karte „Jetzt dran“ mit Primärknopf oben, erledigte und wartende Schritte eine Zeile mit „Details“, je Schritt
+  „Was passiert hier?“. Zeiten als „zwischen Juli und September 2027“, Status für Screenreader „Status: erledigt. Stand: …“.
+- **2, 3, 4 Bankentscheidung:** Karten nach Ergebnis sortiert (Zusage, Gegenangebot, Rückfrage, Absage, Bank prüft). Kopf je
+  Ergebnisart („Hauptgrund“, „Die Bank bietet weniger an, weil“, „Zur Zusage“). Neuer Hebel `DARLEHEN_ERHOEHEN` im Kern
+  (Liquiditätsabsage: mehr Darlehen, weniger Eigenkapital); `EK_ERHOEHEN` heißt jetzt „mehr Erspartes auf dem Konto“.
+  „Überschuss +0,00 €“ entfällt. Beim Gegenangebot fehlt der Hebel „Darlehen senken“ (das ist das Angebot).
+- **5, 6, 16, 20, 21 Entscheidung und Anfrage:** Objektname statt „Kauf D1“, Zurück-Link, Hinweis Prüfzins und Kaufpreis der
+  Anfrage, Link „Im Kalkulator durchrechnen“, Lektion als Hinweis „später“. Laufende Anfrage zeigt ihre Eckdaten nur lesbar,
+  „neu anfragen“ erst nach der Antwort. Haushaltstabelle mit Spalte „Unterschied“. Vergleich mit einem Angebot ohne
+  „Nur Unterschiede“. Minuszeichen U+2212 jetzt im `@immo/ui`-Formatter.
+- **9 Käufe-Liste:** ohne Einigung „Noch kein Preis vereinbart“ und keine Zahlungen, dazu Erwartet und offenes Risiko.
+- **10, 11 Prüfschritt:** Titel „Kaufvertrag über … beurkunden?“, Doppelungen weg, Offene Punkte vor Vorher/Nachher.
+  Vorher/Nachher ohne Nullzeilen, einheitlich ohne Cent, Reichweite jetzt nach allen Zahlungen.
+- **12, 13, 14 Merkliste:** Namen mit Objekt („Entfernen: …“), Fokus nach Entfernen auf die Überschrift, Notizfeld mobil volle
+  Breite, Stern als Umschaltknopf mit gleichbleibendem Namen und `aria-pressed`. „Vergleichen“ als Hinweis „später“.
+- **15, 24 Gebot:** Satz repariert, Fokus im Gebotsfeld, Grund im Fuß, Warnsymbol, während einer offenen Runde kein zweiter
+  Primärknopf (nach Ablehnung „Neu bieten“).
+- **17, 18, 19, 23:** Microcopy Unterlagen, Banken-Hinweise je Bank im Vergleich (Prüfzins, Eigenkapital, Puffer), „später“
+  statt Sprintname, Einheit „% im Jahr“ umbricht nicht, Absage im Posteingang mit Knopf „Absage der Bank zur Kenntnis nehmen“.
+- **25 (fachlich):** Ursache geklärt: Die Bank rechnet mit dem Preis der Anfrage (Einigung oder letztes Gebot), die Liste zeigt
+  den aktuellen Angebotspreis. Die Entscheidungsseite nennt jetzt den Kaufpreis der Anfrage. Fachprüfung (`fach-pruefer`)
+  nicht erneut gelaufen.
+
+Bewusst nicht geändert oder offen:
+- **22 Toast:** bleibt (O-07 verlangt mindestens 8 Sekunden). Der Rückgängig-Knopf in der Zeitleiste bleibt bis zum
+  Monatswechsel (Z7 T6).
+- **8 Abweichung mit Grund (AK-S19-2), „Zahlungsplan exportieren“, Notiz am Kauf:** fehlen; brauchen Modell (Erwartung gegen
+  Ist je Schritt) und gehören zu Z8 (Kauf-Review).
+- **6 Haushalt editierbar (WCAG 3.3.7), Einzelposten:** weiter 4 aggregierte Zeilen, nur lesbar (Z8).
+- **17 Zeitbedarf je Unterlage, 5 „Unterlagen nachreichen“ außerhalb der Rückfrage, „keine Bank finanziert“:** offen.
+- **AK-S19-4 (Warnung unter Reserve):** Logik und Text sind da (`unterReserve`), im Review nicht ausgelöst.

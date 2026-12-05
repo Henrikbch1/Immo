@@ -78,6 +78,15 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkom
   const grest = grestZeile.match(/([\d.]+,\d{2}) €/)?.[1] ?? '';
   expect(grest).not.toBe('');
 
+  // Der Primärknopf des aktiven Schritts liegt ohne Scrollen im Blick (S-19).
+  await expect(beurkunden).toBeInViewport();
+  // Kein Seitenscroll bei 320 px, auch mit dem Zahlungsplan (DoD §7.1).
+  const groesse = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 700 });
+  const breit = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(breit).toBeLessThanOrEqual(0);
+  if (groesse) await page.setViewportSize(groesse);
+
   // Beurkunden nur über den Prüfschritt mit Vorher und Nachher.
   await beurkunden.click();
   const dialog = page.getByRole('dialog');
