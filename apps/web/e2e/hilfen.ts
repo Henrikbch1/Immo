@@ -29,6 +29,8 @@ export async function setzeThema(page: Page, thema: 'hell' | 'dunkel'): Promise<
 /** Fester Seed für E2E: wirkt nur im Build `--mode e2e` (Test-Hook in `src/spiel/app.ts`). */
 export const SEED_A = '5eed0000000000000000000000000a01';
 export const SEED_B = '5eed0000000000000000000000000b02';
+/** Seed für den Kauf mit S1: das kleinste Angebot in Bremen bleibt über die Wartezeit am Markt und ist für S1 finanzierbar. */
+export const SEED_KAUF_S1 = '5eed0000000000000000000000000017';
 
 /** Setzt den Seed für das nächste neue Spiel, vor dem ersten Laden. */
 export async function setzeSeed(page: Page, seed: string): Promise<void> {

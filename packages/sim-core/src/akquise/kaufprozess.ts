@@ -401,12 +401,14 @@ export function dealsA07(ctx: SchrittKontext): void {
     const g = d.status === 'BEURKUNDUNG' ? undefined : offenesGebot(d);
     if (g && g.monat <= monat) {
       const wurf = ctx.rng('NEGOTIATION', d.id, g.runde);
-      const antwort = verkaeuferAntwort(d, g, a.preisCent, wurf, p);
+      const erste = verkaeuferAntwort(d, g, a.preisCent, wurf, p);
       const res = wirksamerReservationspreis(d, a.preisCent);
       const vorgaenger = d.gebote.slice(0, -1).findLast((x) => x.gegenCent !== undefined)?.gegenCent;
       const forderung = cents(Math.min(vorgaenger ?? a.preisCent, a.preisCent));
-      const gegenCent =
-        antwort === 'GEGEN' ? gegenangebot(g.preisCent, forderung, res, p.rundungCent) : undefined;
+      const gegen = erste === 'GEGEN' ? gegenangebot(g.preisCent, forderung, res, p.rundungCent) : undefined;
+      // Ein Gegenangebot, das nicht über deinem Gebot liegt, ist keins: Gebot in Höhe der letzten Forderung gilt als angenommen.
+      const antwort = gegen !== undefined && gegen <= g.preisCent ? 'ANGENOMMEN' : erste;
+      const gegenCent = antwort === 'GEGEN' ? gegen : undefined;
       const neuG: Gebot = { ...g, antwort, ...(gegenCent !== undefined ? { gegenCent } : {}) };
       d = { ...d, gebote: [...d.gebote.slice(0, -1), neuG] };
       const basis = { dealId: d.id, angebotId: d.angebotId, runde: g.runde, gebotCent: g.preisCent };

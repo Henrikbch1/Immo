@@ -14,7 +14,7 @@ import { bp, cents, eur } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { baueWelt, type RegionStatisch } from '../welt/typen.ts';
-import { monatsSchritt } from '../zeit/monat.ts';
+import { monatsSchritt, weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { darlehenSicht } from './antrag.ts';
 import type { Darlehen, Kreditantrag, UnterlagenId, Wunsch } from './typen.ts';
@@ -115,7 +115,7 @@ describe('Bank-Engine: Anfrage und Antwort', () => {
     ).toBe('ANTRAG_EXISTIERT');
   });
 
-  it('Antwort kommt im Folgemonat der Antwortmonate als stoppende Nachricht; Zusage mit Zins nach Konditionen', () => {
+  it('Antwort kommt im Folgemonat der Antwortmonate; ein Angebot hält „Weiter“ an; Zusage mit Zins nach Konditionen', () => {
     const x = mitAntworten(start());
     const k = antraege(x);
     expect(k.every((y) => y.status === 'BEANTWORTET')).toBe(true);
@@ -125,6 +125,15 @@ describe('Bank-Engine: Anfrage und Antwort', () => {
     expect(n.length).toBe(k.length);
     expect(n.every((m) => m.stoppt)).toBe(true);
     expect(pruefeInvarianten(x)).toEqual([]);
+  });
+
+  it('Eine Absage ist ein Hinweis und hält „Weiter“ nicht an', () => {
+    const s = start();
+    const arm = { ...s, spieler: { ...s.spieler, finanzen: { ...s.spieler.finanzen, schufaNegativ: true } } };
+    const x = mitAntworten(arm);
+    const n = Object.values(x.posteingang).filter((m) => m.code === 'BANK_ANTWORT');
+    expect(n.length).toBeGreaterThan(0);
+    expect(n.every((m) => m.params.typ === 'ABSAGE' && !m.stoppt && m.status === 'OFFEN')).toBe(true);
   });
 
   it('Die Antwort deckt Beleihungswert und Ist-Miete auf (Quelle Bank), die Wahrheit bleibt gleich (INV-16, INV-32)', () => {
@@ -211,6 +220,11 @@ describe('Bank-Engine: Annahme, Auszahlung, Kapitaldienst', () => {
     expect(x.deals.D1?.darlehenId).toBe('L1');
     expect(x.bank.antraege[erste.id]?.status).toBe('ANGENOMMEN');
     for (const k of zusagen.slice(1)) expect(x.bank.antraege[k.id]?.status).toBe('BEANTWORTET');
+    // Die übrigen Angebote bleiben offen, halten „Weiter“ aber nicht mehr an (02 §1.5: nichts mehr zu tun).
+    const offen = Object.values(x.posteingang).filter((m) => m.code === 'BANK_ANTWORT' && m.status === 'OFFEN');
+    expect(offen.length).toBe(zusagen.length - 1);
+    expect(offen.every((m) => !m.stoppt)).toBe(true);
+    expect(weiter(x, { typ: 'MONAT' }, WELT).simulierteMonate).toBe(1);
     expect(
       validieren(x, befehl(x, { typ: 'kreditangebotAnnehmen', antragId: (zusagen[1] ?? erste).id }), WELT),
     ).not.toBeNull();

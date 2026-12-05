@@ -4,17 +4,17 @@ import {
   bucheSchritt,
   liesOffeneNachrichten,
   naechsterMonat,
-  neuesSpielMitProfil,
+  neuesSpiel,
   normal,
   raeumeBankAntwortenAuf,
-  SEED_A,
+  SEED_KAUF_S1,
   setzeSeed,
 } from './hilfen.ts';
 
-test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S2, Paar mit zwei Einkommen)', async ({ page }) => {
+test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S1, Standardprofil)', async ({ page }) => {
   test.setTimeout(180_000);
-  await setzeSeed(page, SEED_A);
-  await neuesSpielMitProfil(page, 'Paar mit zwei Einkommen');
+  await setzeSeed(page, SEED_KAUF_S1);
+  await neuesSpiel(page);
 
   // Kleinstes Angebot in Bremen, Unterlagen anfordern, Kauf starten.
   await page.goto('./#/spiel/aktuell/markt?region=R01&sort=preis');

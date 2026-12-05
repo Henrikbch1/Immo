@@ -49,7 +49,8 @@ export function wirksamerReservationspreis(d: Deal, angebotspreisCent: Cents): C
 }
 
 /**
- * Antwort des Verkäufers: Gebot ab dem Angebotspreis wird immer angenommen. Ab dem Reservationspreis steigt die
+ * Antwort des Verkäufers: Gebot ab dem Angebotspreis wird immer angenommen. Gebote sind ganze Euro, daher zählt der
+ * Angebotspreis abgerundet auf volle Euro (ein Gebot über 72.765 € trifft eine Forderung von 72.765,23 €). Ab dem Reservationspreis steigt die
  * Annahmewahrscheinlichkeit linear von `acq.verhandlung.annahme.min` auf 100 %, sonst Gegenangebot. Unter
  * Reservationspreis × (1 − Ablehnungsabstand) lehnt er ab, ohne den Wurf zu befragen.
  */
@@ -61,7 +62,7 @@ export function verkaeuferAntwort(
   p: AkquiseParameter = akquiseParameter(),
 ): NonNullable<Gebot['antwort']> {
   const res = wirksamerReservationspreis(d, angebotspreisCent);
-  if (gebot.preisCent >= angebotspreisCent) return 'ANGENOMMEN';
+  if (gebot.preisCent >= Math.floor(angebotspreisCent / 100) * 100) return 'ANGENOMMEN';
   if (gebot.preisCent < (res * (EINS - p.ablehnungsabstandBp)) / EINS) return 'ABGELEHNT';
   if (gebot.preisCent < res) return 'GEGEN';
   const spanne = angebotspreisCent - res;

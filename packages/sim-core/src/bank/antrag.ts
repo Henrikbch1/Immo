@@ -170,6 +170,26 @@ function nachrichtMit(s: Spielstand, id: string, status: Nachricht['status'], ge
   return { ...s, posteingang: { ...s.posteingang, [id]: neu } };
 }
 
+/**
+ * Nach der Annahme eines Angebots halten die Angebote anderer Banken zum selben Kauf „Weiter“ nicht mehr an. Sie bleiben
+ * offen bis „gültig bis“ und verfallen dann von selbst (AK-S17-5).
+ */
+function andereAngeboteOhneStopp(s: Spielstand, k: Kreditantrag): Spielstand {
+  const andere = Object.values(s.bank.antraege)
+    .filter((x) => x.dealId === k.dealId && x.id !== k.id)
+    .map((x) => `BANK_ANTWORT-${x.id}-`);
+  if (andere.length === 0) return s;
+  let post = s.posteingang;
+  for (const id of Object.keys(s.posteingang).sort()) {
+    const n = s.posteingang[id] as Nachricht;
+    if (n.status === 'OFFEN' && n.stoppt && andere.some((p) => id.startsWith(p))) {
+      if (post === s.posteingang) post = { ...post };
+      post[id] = { ...n, stoppt: false };
+    }
+  }
+  return post === s.posteingang ? s : { ...s, posteingang: post };
+}
+
 /** Nachricht eines Antrags (die jüngste Antwort) als entschieden oder verfallen markieren. */
 function antwortAbschliessen(
   s: Spielstand,
@@ -265,7 +285,7 @@ export function wendeBankBefehlAn(s: Spielstand, b: BankBefehl, welt: Welt | nul
       const neu: Kreditantrag = { ...k, status: 'ANGENOMMEN' };
       return antwortAbschliessen(
         {
-          ...s,
+          ...andereAngeboteOhneStopp(s, k),
           bank: { ...s.bank, antraege: { ...s.bank.antraege, [k.id]: neu } },
           darlehen: { ...s.darlehen, [id]: darlehen },
           deals: { ...s.deals, [d.id]: { ...d, darlehenId: id } },

@@ -1,6 +1,6 @@
 /**
  * Bank-Engine (02 §2.6, §1.5 A05 und A07). Schritt A07 entscheidet fällige Kreditanträge mit `pruefe` (nie mit Zufall,
- * INV-10; nur die Bearbeitungsdauer zieht aus dem Strom `BANK`), meldet die Antwort im Folgemonat (stoppt), lässt
+ * INV-10; nur die Bearbeitungsdauer zieht aus dem Strom `BANK`), meldet die Antwort im Folgemonat, lässt
  * abgelaufene Angebote verfallen und löscht Zusagen zu beendeten Käufen. Schritt A05 zahlt das Darlehen im Monat der
  * Kaufpreisfälligkeit aus und bucht ab dem Folgemonat Zins und Tilgung. Nur diese Engine bucht Darlehensarten (INV-05).
  * A05 läuft vor A07 des Kaufprozesses: erst Auszahlung, dann Kaufpreis im selben Monat.
@@ -23,7 +23,16 @@ function codes(e: Entscheidung): string {
   return 'gruende' in e ? e.gruende.map((g) => g.code).join(',') : '';
 }
 
-function antwortNachricht(k: Kreditantrag, e: Entscheidung, monat: Nachricht['monat']): Nachricht {
+/**
+ * Nachricht zur Antwort der Bank. „Weiter“ hält nur an, wenn du etwas tun musst (02 §1.5): bei einem Angebot, solange
+ * der Kauf noch kein angenommenes Darlehen hat, und bei einer Rückfrage. Eine Absage ist ein Hinweis zum Lesen.
+ */
+function antwortNachricht(
+  k: Kreditantrag,
+  e: Entscheidung,
+  monat: Nachricht['monat'],
+  darlehenAngenommen: boolean,
+): Nachricht {
   const basis = { antragId: k.id, dealId: k.dealId, bankId: k.bankId, typ: e.typ };
   const rueck = e.typ === 'RUECKFRAGE';
   const angebot = e.typ === 'ZUSAGE' || e.typ === 'GEGENANGEBOT';
@@ -52,7 +61,7 @@ function antwortNachricht(k: Kreditantrag, e: Entscheidung, monat: Nachricht['mo
     monat,
     params,
     gelesen: false,
-    stoppt: true,
+    stoppt: rueck || (angebot && !darlehenAngenommen),
     status: 'OFFEN',
     optionen: angebot ? ['annehmen', 'ablehnen'] : ['ok'],
     ...(angebot ? { frist: e.gueltigBis } : {}),
@@ -152,7 +161,7 @@ export const bankEngine: Engine = {
               );
             }
             antraege.push({ ...k, entscheidung, status: 'BEANTWORTET' });
-            melde(antwortNachricht(k, entscheidung, naechster));
+            melde(antwortNachricht(k, entscheidung, naechster, deal.darlehenId !== undefined));
             continue;
           }
           const e = k.entscheidung;

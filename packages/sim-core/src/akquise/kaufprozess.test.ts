@@ -180,6 +180,13 @@ describe('Verkäufer (verkaeufer.ts)', () => {
     );
   });
 
+  it('Gebot in ganzen Euro zum Angebotspreis mit Cent wird angenommen (72.765 € auf 72.765,23 €)', () => {
+    const d = deal1(72_765_10);
+    const wurf = { zahl: () => 0.999, ganz: () => 0 };
+    expect(verkaeuferAntwort(d, { preisCent: cents(72_765_00) }, cents(72_765_23), wurf, P)).toBe('ANGENOMMEN');
+    expect(verkaeuferAntwort(d, { preisCent: cents(72_764_00) }, cents(72_765_23), wurf, P)).toBe('GEGEN');
+  });
+
   it('Gebot auf dem Reservationspreis kann angenommen werden (Wurf 0) und wird auch abgelehnt (Wurf nahe 1)', () => {
     const d = deal1(300_000_00);
     const preis = cents(330_000_00);
@@ -260,6 +267,21 @@ describe('Kaufprozess in der Pipeline', () => {
     const y = tue(x, { typ: 'gegenangebotAnnehmen', dealId: 'D1' });
     expect(deal(y).einigungCent).toBe(g?.gegenCent);
     expect(y.posteingang['VERKAEUFER_ANTWORT-D1-1']?.status).toBe('ENTSCHIEDEN');
+  });
+
+  it('Neues Gebot in Höhe des letzten Gegenangebots: Einigung statt Gegenangebot zum selben Preis', () => {
+    const s = start();
+    const a = angebot(s);
+    let x = tue(s, { typ: 'dealStarten', angebotId: a.id });
+    const res = Math.min(deal(x).verdeckt.reservationCent, a.preisCent);
+    const gebot = cents(Math.round((res * (EINS - P.ablehnungsabstandBp / 2)) / EINS));
+    x = monate(tue(x, { typ: 'kaufangebot', dealId: 'D1', preisCent: gebot }), 1);
+    const gegen = deal(x).gebote[0]?.gegenCent as number;
+    expect(gegen).toBeGreaterThan(gebot);
+    x = tue(x, { typ: 'ereignisEntscheiden', nachrichtId: 'VERKAEUFER_ANTWORT-D1-1', optionId: 'ablehnen' });
+    x = monate(tue(x, { typ: 'kaufangebot', dealId: 'D1', preisCent: gegen }), 1);
+    expect(deal(x).gebote[1]).toMatchObject({ runde: 2, antwort: 'ANGENOMMEN' });
+    expect(deal(x).einigungCent).toBe(gegen);
   });
 
   it('Annehmen im Entscheidungsdialog ist dasselbe wie der Befehl', () => {
