@@ -17,7 +17,7 @@ const offen: ImmoDb[] = [];
 function speicherMit(db: ImmoDb): Speicher {
   return {
     laden: () => ladeSpiel('auto', db),
-    speichern: (s, anfang) => speichereSpiel('auto', s, db, anfang),
+    speichern: (s, anfang, keyframes) => speichereSpiel('auto', s, db, anfang, { keyframes }),
     loeschen: () => loescheSpiel('auto', db),
   };
 }
@@ -71,6 +71,34 @@ describe('Spiel-Store', () => {
     expect(s?.uhr.monat).toBe(monthIndex(2027, 11));
     expect(s?.historie.every((h) => h.saldoCent === 310_000 - 235_000)).toBe(true);
     await store.gespeichert();
+  });
+
+  it('Keyframes: Start und jährlich, sie überstehen das Neuladen', async () => {
+    const db = neueDb();
+    const a = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await a.initialisiere();
+    a.starte('S1');
+    expect(a.get().keyframes.map((k) => k.monat)).toEqual([monthIndex(2026, 11)]);
+    for (let i = 0; i < 13; i++) a.weiter({ typ: 'MONAT' });
+    expect(a.get().keyframes.map((k) => k.monat)).toEqual([monthIndex(2026, 11), monthIndex(2027, 11)]);
+    await a.gespeichert();
+    const b = erzeugeSpielStore(speicherMit(db));
+    await b.initialisiere();
+    expect(b.get().keyframes.map((k) => k.monat)).toEqual([monthIndex(2026, 11), monthIndex(2027, 11)]);
+  });
+
+  it('R-10: Speichern nach weiter spiegelt Monat t+1, ohne Laufzeit-Flag', async () => {
+    const db = neueDb();
+    const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await store.initialisiere();
+    const start = store.starte('S1') as Spielstand;
+    store.weiter({ typ: 'MONAT' });
+    await store.gespeichert();
+    const e = await db.spielstaende.get('auto');
+    if (!e) throw new Error('kein Slot');
+    expect(e.gespeichertMonat).toBe(start.uhr.monat + 1);
+    expect((e.snapshot as Spielstand).uhr.monat).toBe(start.uhr.monat + 1);
+    expect(JSON.stringify(e.snapshot)).not.toMatch(/running|laeuft|"weiter/);
   });
 
   it('Neu laden: ein zweiter Store findet das Spiel wieder', async () => {

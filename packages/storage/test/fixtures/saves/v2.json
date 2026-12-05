@@ -1,0 +1,149 @@
+{
+  "format": "immo-save",
+  "schemaVersion": 2,
+  "rulesVersion": "de-2026.1",
+  "dataVersion": "",
+  "appVersion": "0.0.0-fixture",
+  "seed": "0123456789abcdef0123456789abcdef",
+  "snapshot": {
+    "meta": {
+      "schemaVersion": 2,
+      "rulesVersion": "de-2026.1",
+      "seed": "0123456789abcdef0123456789abcdef",
+      "profilId": "S1",
+      "modus": "FREI",
+      "startMonat": 322,
+      "weltHash": null
+    },
+    "uhr": { "monat": 325, "befehlNr": 2 },
+    "spieler": {
+      "profilId": "S1",
+      "haushalt": "SINGLE",
+      "erwachsene": 1,
+      "beschaeftigung": "ANGESTELLT",
+      "nettoMonatCent": 310000,
+      "nettoSchwankungBp": 0,
+      "lebenshaltungMonatCent": 240000,
+      "lebenshaltungGeschaetzt": false,
+      "regionId": "R01",
+      "regionArs": "04011",
+      "regionName": "Bremen",
+      "alter": 29
+    },
+    "konten": { "giroCent": 4715000 },
+    "journal": [
+      { "monat": 322, "art": "START", "betragCent": 4500000, "saldoNachCent": 4500000 },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 322, "saldoNachCent": 4810000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 322,
+        "saldoNachCent": 4575000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 323, "saldoNachCent": 4885000 },
+      { "art": "LEBENSHALTUNG", "betragCent": -240000, "monat": 323, "saldoNachCent": 4645000 },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 324, "saldoNachCent": 4955000 },
+      { "art": "LEBENSHALTUNG", "betragCent": -240000, "monat": 324, "saldoNachCent": 4715000 }
+    ],
+    "posteingang": {
+      "WILLKOMMEN-322": {
+        "id": "WILLKOMMEN-322",
+        "code": "WILLKOMMEN",
+        "monat": 322,
+        "params": { "profilId": "S1" },
+        "gelesen": true,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-322": {
+        "id": "MONATSABSCHLUSS-322",
+        "code": "MONATSABSCHLUSS",
+        "monat": 322,
+        "params": {
+          "monat": 322,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4575000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-323": {
+        "id": "MONATSABSCHLUSS-323",
+        "code": "MONATSABSCHLUSS",
+        "monat": 323,
+        "params": {
+          "monat": 323,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 240000,
+          "saldoCent": 70000,
+          "kontostandCent": 4645000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "NEUES_JAHR-324": {
+        "id": "NEUES_JAHR-324",
+        "code": "NEUES_JAHR",
+        "monat": 324,
+        "params": { "jahr": 2027 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-324": {
+        "id": "MONATSABSCHLUSS-324",
+        "code": "MONATSABSCHLUSS",
+        "monat": 324,
+        "params": {
+          "monat": 324,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 240000,
+          "saldoCent": 70000,
+          "kontostandCent": 4715000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      }
+    },
+    "historie": [
+      {
+        "monat": 322,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4575000
+      },
+      {
+        "monat": 323,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 240000,
+        "saldoCent": 70000,
+        "kontostandCent": 4645000
+      },
+      {
+        "monat": 324,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 240000,
+        "saldoCent": 70000,
+        "kontostandCent": 4715000
+      }
+    ],
+    "befehlslog": [
+      { "typ": "nachrichtLesen", "nachrichtId": "WILLKOMMEN-322", "id": "322-0", "monat": 322 },
+      { "typ": "lebenshaltungAnpassen", "neuCent": 240000, "id": "323-1", "monat": 323 }
+    ],
+    "makro": { "bauzins10Bp": 406, "vpiJahresrateBp": 289, "preisIdxNat": 10077, "mietIdxNat": 10065 },
+    "regionen": {},
+    "angebote": {},
+    "wissen": {},
+    "einstellungen": { "hilfestufe": 2 }
+  },
+  "keyframes": [],
+  "checksum": "sha256:842f8ee3eaacd673440821e7652cc74ef1465d9b208b790138c3819e2e2890c0"
+}

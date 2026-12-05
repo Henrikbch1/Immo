@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import {
   migriere,
+  mitKeyframe,
   neuesSpiel,
   pruefsumme,
   RULES_VERSION,
@@ -10,14 +11,19 @@ import {
   spielstandHash,
   weiter,
 } from '@immo/sim-core';
+import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 // Z5-Spielstand (Schema 1) aus sim-core, unverändert seit Z5.
 import V1_FIXTURE from '../../sim-core/src/speichern/fixtures/spielstand-v1.json' with { type: 'json' };
 import {
+  benenneSlot,
   envelope,
   ImmoDb,
   ladeSpiel,
+  listeSlots,
   loescheSpiel,
+  markiereGeloescht,
+  naechsterManuellerSlot,
   pruefeEnvelope,
   type SpeicherEnvelope,
   speichereSpiel,
@@ -182,5 +188,61 @@ describe('Monatsanfang für Undo', () => {
     const alt = spiel(0);
     const andererMonat = pruefeEnvelope(envelope('auto', jetzt, 'x', alt));
     expect(andererMonat.ok && andererMonat.monatsanfang).toBeFalsy();
+  });
+});
+
+describe('Slots, Keyframes und weiches Löschen (Z8)', () => {
+  const db = new ImmoDb(`slots-${Math.random()}`);
+  afterEach(async () => {
+    await db.spielstaende.clear();
+  });
+
+  it('Keyframes überstehen Speichern und Laden und werden dem Spiel zugeordnet', async () => {
+    let s = neuesSpiel({ profilId: 'S1', seed: SEED });
+    const k0 = mitKeyframe([], s);
+    s = weiter(s, { typ: 'MONAT' }).stand;
+    await speichereSpiel('auto', s, db, null, { keyframes: k0 });
+    const r = await ladeSpiel('auto', db);
+    if (!r.ok) throw new Error(r.grund);
+    expect(r.keyframes?.map((k) => k.monat)).toEqual([k0[0]?.monat]);
+    expect(spielstandHash(r.keyframes?.[0]?.stand as never)).toBe(spielstandHash(k0[0]?.stand as never));
+  });
+
+  it('manuelle Slots mit Name, Liste jüngster zuerst, weiches Löschen und Wiederherstellen', async () => {
+    const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+    expect(await naechsterManuellerSlot(db)).toBe('manuell-1');
+    await speichereSpiel('auto', s, db);
+    await speichereSpiel('manuell-1', s, db, null, { name: 'Vor dem Kauf' });
+    expect(await naechsterManuellerSlot(db)).toBe('manuell-2');
+    expect((await listeSlots(db)).map((i) => i.name).sort()).toEqual(['Autosave', 'Vor dem Kauf']);
+    await markiereGeloescht('manuell-1', true, db);
+    expect((await listeSlots(db)).map((i) => i.slot)).toEqual(['auto']);
+    expect((await listeSlots(db, { mitGeloeschten: true })).map((i) => i.slot).sort()).toEqual([
+      'auto',
+      'manuell-1',
+    ]);
+    await markiereGeloescht('manuell-1', false, db);
+    await benenneSlot('manuell-1', 'Neuer Name', db);
+    expect((await listeSlots(db)).find((i) => i.slot === 'manuell-1')?.name).toBe('Neuer Name');
+    expect((await ladeSpiel('manuell-1', db)).ok).toBe(true);
+  });
+
+  it('Upgrade von Version 1: der Autosave bleibt lesbar und bekommt einen Namen', async () => {
+    const name = `upgrade-${Math.random()}`;
+    const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+    const alt = new Dexie(name);
+    alt.version(1).stores({ spielstaende: 'slot' });
+    const {
+      name: _n,
+      geloeschtAm: _g,
+      keyframes: _k,
+      ...ohneNeues
+    } = envelope('auto', s, '2026-11-30T00:00:00.000Z');
+    await alt.table('spielstaende').put(ohneNeues);
+    alt.close();
+    const neu = new ImmoDb(name);
+    const liste = await listeSlots(neu);
+    expect(liste.map((i) => i.name)).toEqual(['Autosave']);
+    expect((await ladeSpiel('auto', neu)).ok).toBe(true);
   });
 });

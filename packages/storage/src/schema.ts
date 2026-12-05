@@ -1,0 +1,97 @@
+/**
+ * Spielstand-Datei `.immosave` (ADR 0005, research/22 §4.3): Envelope mit zod geprüft. Der Rechenkern kennt zod nicht;
+ * hier wird nur die Hülle streng geprüft. Der Inhalt des Spielstands ist über Prüfsumme und Migration abgesichert.
+ */
+import {
+  type Keyframe,
+  type MonthIndex,
+  pruefsumme,
+  type Spielstand,
+  type SpielstandV1,
+} from '@immo/sim-core';
+import { z } from 'zod';
+
+export const SAVE_FORMAT = 'immo-save';
+
+/** Hülle eines Spielstands: Pflichtfelder, die jede Schema-Version trägt; alles Weitere bleibt unangetastet. */
+const StandHuelle = z
+  .object({
+    meta: z
+      .object({ schemaVersion: z.number().int(), rulesVersion: z.string(), seed: z.string() })
+      .passthrough(),
+    uhr: z.object({ monat: z.number().int() }).passthrough(),
+    konten: z.object({}).passthrough(),
+    journal: z.array(z.unknown()),
+  })
+  .passthrough();
+
+export const SaveEnvelopeSchema = z.object({
+  format: z.literal(SAVE_FORMAT),
+  schemaVersion: z.number().int().positive(),
+  rulesVersion: z.string().min(1),
+  dataVersion: z.string(),
+  appVersion: z.string(),
+  seed: z.string().min(1),
+  snapshot: StandHuelle,
+  keyframes: z.array(z.object({ monat: z.number().int(), stand: StandHuelle })),
+  monatsanfang: StandHuelle.optional(),
+  checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+});
+
+/** Datei, wie sie gelesen wird: Stände in der Schema-Version der Datei, noch nicht migriert. */
+export type RohSaveEnvelope = z.infer<typeof SaveEnvelopeSchema>;
+
+export interface SaveEnvelope {
+  format: typeof SAVE_FORMAT;
+  schemaVersion: number;
+  rulesVersion: string;
+  /** `Welt.hash` der statischen Daten (leer, wenn das Spiel noch an keine Welt gebunden ist). */
+  dataVersion: string;
+  appVersion: string;
+  seed: string;
+  snapshot: Spielstand | SpielstandV1;
+  keyframes: Array<{ monat: MonthIndex; stand: Spielstand | SpielstandV1 }>;
+  monatsanfang?: Spielstand | SpielstandV1;
+  checksum: `sha256:${string}`;
+}
+
+export type ImportGrund = 'FORMAT' | 'PRUEFSUMME' | 'VERSION_NEUER' | 'SCHEMA' | 'MIGRATION' | 'REGELSTAND';
+
+/** Prüfsumme über alles außer sich selbst (Erkennung von Beschädigung, kein Schummelschutz). */
+export function pruefsummeVon(
+  e: Omit<SaveEnvelope, 'checksum'> | Omit<RohSaveEnvelope, 'checksum'>,
+): `sha256:${string}` {
+  const {
+    format,
+    schemaVersion,
+    rulesVersion,
+    dataVersion,
+    appVersion,
+    seed,
+    snapshot,
+    keyframes,
+    monatsanfang,
+  } = e;
+  return `sha256:${pruefsumme({ format, schemaVersion, rulesVersion, dataVersion, appVersion, seed, snapshot, keyframes, monatsanfang: monatsanfang ?? null })}`;
+}
+
+/** Baut den Envelope zu einem Stand (aktuelle Schema-Version) samt Keyframes und Monatsanfang. */
+export function baueEnvelope(a: {
+  stand: Spielstand;
+  keyframes?: readonly Keyframe[];
+  monatsanfang?: Spielstand | null;
+  appVersion: string;
+}): SaveEnvelope {
+  const rest = {
+    format: SAVE_FORMAT,
+    schemaVersion: a.stand.meta.schemaVersion,
+    rulesVersion: a.stand.meta.rulesVersion,
+    dataVersion: a.stand.meta.weltHash ?? '',
+    appVersion: a.appVersion,
+    seed: a.stand.meta.seed,
+    snapshot: a.stand,
+    keyframes: (a.keyframes ?? []).map((k) => ({ monat: k.monat, stand: k.stand })),
+    ...(a.monatsanfang && a.monatsanfang !== a.stand ? { monatsanfang: a.monatsanfang } : {}),
+  } satisfies Omit<SaveEnvelope, 'checksum'>;
+  return { ...rest, checksum: pruefsummeVon(rest) };
+}

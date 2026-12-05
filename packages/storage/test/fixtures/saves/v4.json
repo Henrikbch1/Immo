@@ -1,0 +1,584 @@
+{
+  "format": "immo-save",
+  "schemaVersion": 4,
+  "rulesVersion": "de-2026.1",
+  "dataVersion": "",
+  "appVersion": "0.0.0-fixture",
+  "seed": "00112233445566778899aabbccddeeff",
+  "snapshot": {
+    "meta": {
+      "schemaVersion": 4,
+      "rulesVersion": "de-2026.1",
+      "seed": "00112233445566778899aabbccddeeff",
+      "profilId": "S1",
+      "modus": "FREI",
+      "startMonat": 322,
+      "weltHash": null
+    },
+    "uhr": { "monat": 325, "befehlNr": 0 },
+    "spieler": {
+      "profilId": "S1",
+      "haushalt": "SINGLE",
+      "erwachsene": 1,
+      "beschaeftigung": "ANGESTELLT",
+      "nettoMonatCent": 310000,
+      "nettoSchwankungBp": 0,
+      "lebenshaltungMonatCent": 235000,
+      "lebenshaltungGeschaetzt": true,
+      "regionId": "R01",
+      "regionArs": "04011",
+      "regionName": "Bremen",
+      "alter": 29,
+      "finanzen": {
+        "wohnkostenMonatCent": 80000,
+        "dispoRahmenCent": 500000,
+        "kartenRahmenCent": 200000,
+        "ratenMonatCent": 0,
+        "schufaNegativ": false
+      }
+    },
+    "konten": { "giroCent": 4725000, "treuhand": {} },
+    "journal": [
+      { "monat": 322, "art": "START", "betragCent": 4500000, "saldoNachCent": 4500000 },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 322, "saldoNachCent": 4810000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 322,
+        "saldoNachCent": 4575000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 323, "saldoNachCent": 4885000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 323,
+        "saldoNachCent": 4650000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 324, "saldoNachCent": 4960000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 324,
+        "saldoNachCent": 4725000
+      }
+    ],
+    "posteingang": {
+      "WILLKOMMEN-322": {
+        "id": "WILLKOMMEN-322",
+        "code": "WILLKOMMEN",
+        "monat": 322,
+        "params": { "profilId": "S1" },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-322": {
+        "id": "MONATSABSCHLUSS-322",
+        "code": "MONATSABSCHLUSS",
+        "monat": 322,
+        "params": {
+          "monat": 322,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4575000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-323": {
+        "id": "MONATSABSCHLUSS-323",
+        "code": "MONATSABSCHLUSS",
+        "monat": 323,
+        "params": {
+          "monat": 323,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4650000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "NEUES_JAHR-324": {
+        "id": "NEUES_JAHR-324",
+        "code": "NEUES_JAHR",
+        "monat": 324,
+        "params": { "jahr": 2027 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-324": {
+        "id": "MONATSABSCHLUSS-324",
+        "code": "MONATSABSCHLUSS",
+        "monat": 324,
+        "params": {
+          "monat": 324,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4725000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      }
+    },
+    "historie": [
+      {
+        "monat": 322,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4575000
+      },
+      {
+        "monat": 323,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4650000
+      },
+      {
+        "monat": 324,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4725000
+      }
+    ],
+    "befehlslog": [],
+    "makro": { "bauzins10Bp": 386, "vpiJahresrateBp": 284, "preisIdxNat": 10041, "mietIdxNat": 10012 },
+    "regionen": {},
+    "angebote": {},
+    "wissen": {},
+    "deals": {},
+    "bank": {
+      "banken": {
+        "B1": {
+          "id": "B1",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6487,
+            "stresszinsBp": 576,
+            "ekQuoteWunschBp": 2618,
+            "minPufferCent": 1700000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B2": {
+          "id": "B2",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6748,
+            "stresszinsBp": 593,
+            "ekQuoteWunschBp": 2629,
+            "minPufferCent": 1600000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B3": {
+          "id": "B3",
+          "typ": "DIREKT_HYPO",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6211,
+            "stresszinsBp": 506,
+            "ekQuoteWunschBp": 2615,
+            "minPufferCent": 1400000,
+            "minJahreSelbststaendig": 3
+          }
+        }
+      },
+      "antraege": {}
+    },
+    "darlehen": {},
+    "objekte": {},
+    "einheiten": {},
+    "bewerber": {},
+    "mieter": {},
+    "mietvertraege": {},
+    "merkliste": {},
+    "einstellungen": {
+      "hilfestufe": 2,
+      "bankProfil": "B",
+      "monatsbericht": "AUFFAELLIG",
+      "reserveSchwelleCent": 300000
+    },
+    "review": {}
+  },
+  "keyframes": [
+    {
+      "monat": 322,
+      "stand": {
+        "meta": {
+          "schemaVersion": 4,
+          "rulesVersion": "de-2026.1",
+          "seed": "00112233445566778899aabbccddeeff",
+          "profilId": "S1",
+          "modus": "FREI",
+          "startMonat": 322,
+          "weltHash": null
+        },
+        "uhr": { "monat": 322, "befehlNr": 0 },
+        "spieler": {
+          "profilId": "S1",
+          "haushalt": "SINGLE",
+          "erwachsene": 1,
+          "beschaeftigung": "ANGESTELLT",
+          "nettoMonatCent": 310000,
+          "nettoSchwankungBp": 0,
+          "lebenshaltungMonatCent": 235000,
+          "lebenshaltungGeschaetzt": true,
+          "regionId": "R01",
+          "regionArs": "04011",
+          "regionName": "Bremen",
+          "alter": 29,
+          "finanzen": {
+            "wohnkostenMonatCent": 80000,
+            "dispoRahmenCent": 500000,
+            "kartenRahmenCent": 200000,
+            "ratenMonatCent": 0,
+            "schufaNegativ": false
+          }
+        },
+        "konten": { "giroCent": 4500000, "treuhand": {} },
+        "journal": [{ "monat": 322, "art": "START", "betragCent": 4500000, "saldoNachCent": 4500000 }],
+        "posteingang": {
+          "WILLKOMMEN-322": {
+            "id": "WILLKOMMEN-322",
+            "code": "WILLKOMMEN",
+            "monat": 322,
+            "params": { "profilId": "S1" },
+            "gelesen": false,
+            "stoppt": false,
+            "status": "INFO"
+          }
+        },
+        "historie": [],
+        "befehlslog": [],
+        "makro": { "bauzins10Bp": 430, "vpiJahresrateBp": 280, "preisIdxNat": 10000, "mietIdxNat": 10000 },
+        "regionen": {},
+        "angebote": {},
+        "wissen": {},
+        "deals": {},
+        "bank": {
+          "banken": {
+            "B1": {
+              "id": "B1",
+              "typ": "REGIONAL",
+              "profil": "B",
+              "werte": {
+                "bwFaktorBp": 9000,
+                "mietBasis": "JNKM",
+                "mietAnrechnungOhneVertragBp": 0,
+                "stressModus": "NUR_STRESSZINS",
+                "vollfinanzierungNurTopBonitaet": true,
+                "knkFinanzierbarBisCent": 5000000,
+                "verlangtUnbefristet": true,
+                "bearbeitungMonate": [2, 3],
+                "mietAnrechnungBp": 6487,
+                "stresszinsBp": 576,
+                "ekQuoteWunschBp": 2618,
+                "minPufferCent": 1700000,
+                "minJahreSelbststaendig": 3
+              }
+            },
+            "B2": {
+              "id": "B2",
+              "typ": "REGIONAL",
+              "profil": "B",
+              "werte": {
+                "bwFaktorBp": 9000,
+                "mietBasis": "JNKM",
+                "mietAnrechnungOhneVertragBp": 0,
+                "stressModus": "NUR_STRESSZINS",
+                "vollfinanzierungNurTopBonitaet": true,
+                "knkFinanzierbarBisCent": 5000000,
+                "verlangtUnbefristet": true,
+                "bearbeitungMonate": [2, 3],
+                "mietAnrechnungBp": 6748,
+                "stresszinsBp": 593,
+                "ekQuoteWunschBp": 2629,
+                "minPufferCent": 1600000,
+                "minJahreSelbststaendig": 3
+              }
+            },
+            "B3": {
+              "id": "B3",
+              "typ": "DIREKT_HYPO",
+              "profil": "B",
+              "werte": {
+                "bwFaktorBp": 9000,
+                "mietBasis": "JNKM",
+                "mietAnrechnungOhneVertragBp": 0,
+                "stressModus": "NUR_STRESSZINS",
+                "vollfinanzierungNurTopBonitaet": true,
+                "knkFinanzierbarBisCent": 5000000,
+                "verlangtUnbefristet": true,
+                "bearbeitungMonate": [2, 3],
+                "mietAnrechnungBp": 6211,
+                "stresszinsBp": 506,
+                "ekQuoteWunschBp": 2615,
+                "minPufferCent": 1400000,
+                "minJahreSelbststaendig": 3
+              }
+            }
+          },
+          "antraege": {}
+        },
+        "darlehen": {},
+        "objekte": {},
+        "einheiten": {},
+        "bewerber": {},
+        "mieter": {},
+        "mietvertraege": {},
+        "merkliste": {},
+        "einstellungen": {
+          "hilfestufe": 2,
+          "bankProfil": "B",
+          "monatsbericht": "AUFFAELLIG",
+          "reserveSchwelleCent": 300000
+        },
+        "review": {}
+      }
+    }
+  ],
+  "monatsanfang": {
+    "meta": {
+      "schemaVersion": 4,
+      "rulesVersion": "de-2026.1",
+      "seed": "00112233445566778899aabbccddeeff",
+      "profilId": "S1",
+      "modus": "FREI",
+      "startMonat": 322,
+      "weltHash": null
+    },
+    "uhr": { "monat": 324, "befehlNr": 0 },
+    "spieler": {
+      "profilId": "S1",
+      "haushalt": "SINGLE",
+      "erwachsene": 1,
+      "beschaeftigung": "ANGESTELLT",
+      "nettoMonatCent": 310000,
+      "nettoSchwankungBp": 0,
+      "lebenshaltungMonatCent": 235000,
+      "lebenshaltungGeschaetzt": true,
+      "regionId": "R01",
+      "regionArs": "04011",
+      "regionName": "Bremen",
+      "alter": 29,
+      "finanzen": {
+        "wohnkostenMonatCent": 80000,
+        "dispoRahmenCent": 500000,
+        "kartenRahmenCent": 200000,
+        "ratenMonatCent": 0,
+        "schufaNegativ": false
+      }
+    },
+    "konten": { "giroCent": 4650000, "treuhand": {} },
+    "journal": [
+      { "monat": 322, "art": "START", "betragCent": 4500000, "saldoNachCent": 4500000 },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 322, "saldoNachCent": 4810000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 322,
+        "saldoNachCent": 4575000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 323, "saldoNachCent": 4885000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 323,
+        "saldoNachCent": 4650000
+      }
+    ],
+    "posteingang": {
+      "WILLKOMMEN-322": {
+        "id": "WILLKOMMEN-322",
+        "code": "WILLKOMMEN",
+        "monat": 322,
+        "params": { "profilId": "S1" },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-322": {
+        "id": "MONATSABSCHLUSS-322",
+        "code": "MONATSABSCHLUSS",
+        "monat": 322,
+        "params": {
+          "monat": 322,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4575000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-323": {
+        "id": "MONATSABSCHLUSS-323",
+        "code": "MONATSABSCHLUSS",
+        "monat": 323,
+        "params": {
+          "monat": 323,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 4650000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "NEUES_JAHR-324": {
+        "id": "NEUES_JAHR-324",
+        "code": "NEUES_JAHR",
+        "monat": 324,
+        "params": { "jahr": 2027 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      }
+    },
+    "historie": [
+      {
+        "monat": 322,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4575000
+      },
+      {
+        "monat": 323,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 4650000
+      }
+    ],
+    "befehlslog": [],
+    "makro": { "bauzins10Bp": 416, "vpiJahresrateBp": 278, "preisIdxNat": 10080, "mietIdxNat": 9999 },
+    "regionen": {},
+    "angebote": {},
+    "wissen": {},
+    "deals": {},
+    "bank": {
+      "banken": {
+        "B1": {
+          "id": "B1",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6487,
+            "stresszinsBp": 576,
+            "ekQuoteWunschBp": 2618,
+            "minPufferCent": 1700000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B2": {
+          "id": "B2",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6748,
+            "stresszinsBp": 593,
+            "ekQuoteWunschBp": 2629,
+            "minPufferCent": 1600000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B3": {
+          "id": "B3",
+          "typ": "DIREKT_HYPO",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6211,
+            "stresszinsBp": 506,
+            "ekQuoteWunschBp": 2615,
+            "minPufferCent": 1400000,
+            "minJahreSelbststaendig": 3
+          }
+        }
+      },
+      "antraege": {}
+    },
+    "darlehen": {},
+    "objekte": {},
+    "einheiten": {},
+    "bewerber": {},
+    "mieter": {},
+    "mietvertraege": {},
+    "merkliste": {},
+    "einstellungen": {
+      "hilfestufe": 2,
+      "bankProfil": "B",
+      "monatsbericht": "AUFFAELLIG",
+      "reserveSchwelleCent": 300000
+    },
+    "review": {}
+  },
+  "checksum": "sha256:05a966a683a8eda9f633997dce242e3f44bb75bd5fb16e51c64de4267c228a7d"
+}

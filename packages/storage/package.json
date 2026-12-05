@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@immo/sim-core": "workspace:*",
-    "dexie": "catalog:"
+    "dexie": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@immo/config": "workspace:*",
