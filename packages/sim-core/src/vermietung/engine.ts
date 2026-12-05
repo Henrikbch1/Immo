@@ -5,6 +5,7 @@
  * Nachricht, Verträge mit Beginn im Monat setzen die Einheit auf `AKTIV`.
  */
 import type { Draft } from 'immer';
+import { cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { regionSicht } from '../region/select.ts';
@@ -12,7 +13,8 @@ import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielsta
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { bewerberAnzahl, bewerberErzeugen, erwarteteBewerberBp, pruefErgebnis } from './bewerber.ts';
 import { mietgrenze } from './select.ts';
-import type { Bewerber, Einheit } from './typen.ts';
+import type { Bewerber, Einheit, Mietvertrag } from './typen.ts';
+import { sollCent, zahlungAufteilen, zahlungswurf } from './zahlung.ts';
 
 function info(
   code: NachrichtCode,
@@ -29,6 +31,35 @@ function info(
     stoppt: false,
     status: 'INFO',
   };
+}
+
+/** A02 Mieteingang: je aktivem Vertrag Kaltmiete und Vorauszahlung nach dem Zahlungswurf; Fehlbetrag wird Rückstand. */
+function mieteingangA02(ctx: SchrittKontext): void {
+  const { s, monat } = ctx;
+  const geaendert: Mietvertrag[] = [];
+  for (const id of Object.keys(s.einheiten).sort()) {
+    const e = s.einheiten[id] as Einheit;
+    const mv = e.status === 'AKTIV' && e.mvId ? s.mietvertraege[e.mvId] : undefined;
+    const mieter = mv ? s.mieter[mv.mieterId] : undefined;
+    if (!mv || !mieter || mv.beginn > monat) continue;
+    const w = zahlungswurf(mv, mieter.latent, ctx.rng('PAYMENT', mv.id, monat));
+    const { kaltCent, bkCent } = zahlungAufteilen(mv, w.betragCent);
+    const bezug = { objektId: e.objektId, einheitId: e.id, ursache: { typ: 'SCHRITT', id: 'A02' } as const };
+    if (kaltCent !== 0) ctx.buche({ art: 'MIETE_KALT', betragCent: kaltCent, ...bezug });
+    if (bkCent !== 0) ctx.buche({ art: 'BK_VORAUSZAHLUNG', betragCent: bkCent, ...bezug });
+    const fehlt = sollCent(mv) - w.betragCent;
+    if (fehlt > 0) {
+      const rueckstandCent = cents(mv.rueckstandCent + fehlt);
+      geaendert.push({ ...mv, rueckstandCent, unter: 'VERZUG' });
+      ctx.melde(
+        info('MIETE_FEHLT', monat, mv.id, { einheitId: e.id, mvId: mv.id, fehltCent: fehlt, rueckstandCent }),
+      );
+    }
+  }
+  if (geaendert.length === 0) return;
+  ctx.aendere((d) => {
+    for (const mv of geaendert) d.mietvertraege[mv.id] = mv as Draft<Mietvertrag>;
+  });
 }
 
 function bewerberA06(ctx: SchrittKontext): void {
@@ -160,6 +191,7 @@ function pruefeEinheit(s: Spielstand, e: Einheit): string | null {
     const mv = s.mietvertraege[e.mvId];
     if (!mv || mv.einheitId !== e.id) return `${e.id}: Mietvertrag ${e.mvId} fehlt oder gehört woanders hin`;
     if (!Object.hasOwn(s.mieter, mv.mieterId)) return `${e.id}: Mieter ${mv.mieterId} fehlt`;
+    if (mv.rueckstandCent < 0) return `${mv.id}: negativer Rückstand`;
   }
   return null;
 }
@@ -167,6 +199,7 @@ function pruefeEinheit(s: Spielstand, e: Einheit): string | null {
 export const vermietungEngine: Engine = {
   id: 'vermietung',
   schritte: [
+    { id: 'A02', lauf: mieteingangA02 },
     { id: 'A06', lauf: bewerberA06 },
     { id: 'B06', lauf: uebergangB06 },
   ],

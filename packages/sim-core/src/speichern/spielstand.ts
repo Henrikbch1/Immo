@@ -47,6 +47,7 @@ export interface Buchung {
   geschaetzt?: true;
   /** Z7: Bezug zu Objekt, Darlehen, Kauf und Ursache (nur gesetzt, wenn vorhanden). */
   objektId?: string;
+  einheitId?: string;
   darlehenId?: string;
   dealId?: string;
   ursache?: BuchungsUrsache;

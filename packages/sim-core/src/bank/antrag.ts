@@ -3,6 +3,7 @@
  * ablehnen. Hier stehen Validierung, Anwendung, der Antragsbau (`antragEingabe`) und die Sicht auf ein Darlehen. Die
  * Entscheidung trifft `pruefe.ts` im Pipeline-Schritt A07 (`engine.ts`).
  */
+
 import { dealSchritt, istEnde, naechsterStatus } from '../akquise/deal.ts';
 import { knkFuer } from '../akquise/kaufprozess.ts';
 import type { Deal } from '../akquise/typen.ts';
@@ -19,6 +20,7 @@ import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
+import { bestandAusHauptbuch } from './bestand.ts';
 import { basiszins } from './konditionen.ts';
 import type { AntragEingabe, Darlehen, Entscheidung, Kreditantrag, UnterlagenId, Wunsch } from './typen.ts';
 
@@ -105,7 +107,7 @@ export function antragEingabe(
       schufaNegativ: f.schufaNegativ,
     },
     liquideCent: cents(s.konten.giroCent),
-    bestand: [],
+    bestand: bestandAusHauptbuch(s),
     unterlagen: [...unterlagen],
   };
 }

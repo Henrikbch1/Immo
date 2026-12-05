@@ -261,6 +261,43 @@ const ZEILEN = [
     'bp',
     'DESIGN',
   ],
+  // Zahlungsverhalten (A02)
+  [
+    'lease.zahlung.verzugsfaktor',
+    'Wahrscheinlichkeit einer nicht vollen Zahlung je Monat bei Zahlungsneigung 0 (Faktor)',
+    6_000,
+    'bp',
+    'GESCHÄTZT',
+    'LR-37',
+    'P(nicht voll) = (1 − Zahlungsneigung) × Faktor.',
+  ],
+  [
+    'lease.zahlung.nullAnteil',
+    'Anteil der Störungen, in denen gar nichts gezahlt wird',
+    5_000,
+    'bp',
+    'GESCHÄTZT',
+    'LR-37',
+    'Sonst Teilzahlung nach Zahlungsfähigkeit.',
+  ],
+  [
+    'lease.zahlung.anker',
+    'Langzeit-Ausfallanteil der Miete (Anker, entspricht der Mietausfallreserve)',
+    300,
+    'bp',
+    'GESCHÄTZT',
+    'LR-37',
+    'Zur Einordnung: 15 € je 500 € Nettokaltmiete (research/10, T13).',
+  ],
+  [
+    'lease.zahlung.ankerBand',
+    'Zulässige Abweichung des gemessenen Ausfallanteils vom Anker',
+    100,
+    'bp',
+    'DESIGN',
+    undefined,
+    'Nur für den Bandtest über viele Vertragsmonate.',
+  ],
   // Vergleichsmiete und Spieler
   [
     'lease.vergleichsmiete.ansatz',

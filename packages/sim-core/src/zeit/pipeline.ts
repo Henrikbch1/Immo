@@ -11,6 +11,7 @@ import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
 import { vermietungEngine } from '../vermietung/engine.ts';
+import { wegEngine } from '../weg/engine.ts';
 import type { Engine, SchrittId, SchrittKontext } from './engine.ts';
 
 export const ENGINES: readonly Engine[] = [
@@ -21,6 +22,7 @@ export const ENGINES: readonly Engine[] = [
   bankEngine,
   akquiseEngine,
   vermietungEngine,
+  wegEngine,
 ];
 
 export interface PipelineSchritt {

@@ -17,7 +17,7 @@ export type SchrittId = `${'A' | 'B'}${number}`;
 /** Buchung ohne Monat und Saldo: beides setzt die Pipeline (Konto = Summe aller Buchungen). */
 export type BuchungsEingabe = Pick<Buchung, 'art' | 'betragCent'> & {
   geschaetzt?: true;
-} & Partial<Pick<Buchung, 'objektId' | 'darlehenId' | 'dealId' | 'ursache'>>;
+} & Partial<Pick<Buchung, 'objektId' | 'einheitId' | 'darlehenId' | 'dealId' | 'ursache'>>;
 
 /** Neue oder geänderte Nachricht (gleiche `id` ersetzt die bisherige). */
 export type NachrichtEingabe = Nachricht;

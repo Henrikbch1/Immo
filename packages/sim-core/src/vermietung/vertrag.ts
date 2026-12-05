@@ -109,9 +109,18 @@ export function vermietungFehler(s: Spielstand, b: VermietungsBefehl, welt: Welt
       }
       if (b.beginn < s.uhr.monat)
         return { code: 'BEGINN_UNGUELTIG', params: { beginn: b.beginn, monat: s.uhr.monat } };
+      const makler = e.inserat?.kanal === 'MAKLER' ? maklerkosten(cents(b.kaltmieteCent)) : 0;
+      if (s.konten.giroCent < makler) {
+        return { code: 'GELD_FEHLT', params: { kostenCent: makler, kontoCent: s.konten.giroCent } };
+      }
       return mieteFehler(s, welt, e.id, cents(b.kaltmieteCent));
     }
   }
+}
+
+/** Provision des Maklers bei der Vermietung: Vielfaches der Nettokaltmiete inklusive Umsatzsteuer. */
+export function maklerkosten(kaltmieteCent: Cents): Cents {
+  return cents(roundHalfAwayFromZero((kaltmieteCent * pw('lease.vermarktung.makler')) / 100));
 }
 
 /** Wirkung eines validierten Vermietungsbefehls. */
@@ -167,10 +176,20 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
         rueckstandCent: cents(0),
       };
       const bewerber = Object.fromEntries(Object.entries(s.bewerber).filter(([, x]) => x.einheitId !== e.id));
+      // Beim Makler fällt die Provision mit dem Vertragsschluss an (Bestellerprinzip: der Eigentümer zahlt).
+      const gebucht =
+        e.inserat?.kanal === 'MAKLER'
+          ? bucheSofort(s, {
+              art: 'VERMARKTUNG',
+              betragCent: -maklerkosten(cents(b.kaltmieteCent)),
+              objektId: e.objektId,
+              einheitId: e.id,
+            })
+          : s;
       const { inserat: _inserat, ...einheitOhneInserat } = e;
       void _inserat;
       return {
-        ...s,
+        ...gebucht,
         bewerber,
         mieter: { ...s.mieter, [mieter.id]: mieter },
         mietvertraege: { ...s.mietvertraege, [mvId]: vertrag },
@@ -178,7 +197,7 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
           ...s.einheiten,
           [e.id]: { ...einheitOhneInserat, status: 'VERTRAG', seit: monat, bewerberIds: [], mvId },
         },
-        konten: { ...s.konten, treuhand: { ...s.konten.treuhand, [mvId]: b.kautionCent } },
+        konten: { ...gebucht.konten, treuhand: { ...s.konten.treuhand, [mvId]: b.kautionCent } },
       };
     }
   }

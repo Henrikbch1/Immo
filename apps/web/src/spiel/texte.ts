@@ -95,6 +95,12 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   ZINS_DARLEHEN: 'Darlehenszinsen',
   TILGUNG: 'Tilgung',
   BEWERBERPRUEFUNG: 'Prüfung von Bewerbern',
+  MIETE_KALT: 'Kaltmiete',
+  BK_VORAUSZAHLUNG: 'Vorauszahlung Betriebskosten',
+  HAUSGELD_UMLAGEF: 'Hausgeld, umlagefähig',
+  HAUSGELD_NICHT_UMLAGEF: 'Hausgeld, nicht umlagefähig',
+  HAUSGELD_RUECKLAGE_ZUFUEHRUNG: 'Hausgeld, Zuführung zur Rücklage',
+  VERMARKTUNG: 'Vermarktung der Wohnung',
 };
 
 type Param = Nachricht['params'];
