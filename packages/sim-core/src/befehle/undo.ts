@@ -5,10 +5,10 @@
  */
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { anwenden, type Befehl } from './befehle.ts';
+import { anwenden, type Befehl, validieren } from './befehle.ts';
 import { istIrreversibel } from './katalog.ts';
 
-export type UndoFehler = { fehler: 'BARRIERE' | 'LEER' };
+export type UndoFehler = { fehler: 'BARRIERE' | 'LEER' | 'UNGUELTIG' };
 
 /** Befehle dieses Monats (nach dem Monatsanfangs-Snapshot) und deren Startindex im Log. */
 function monatsBefehle(monatsanfang: Spielstand, s: Spielstand): { ab: number; liste: Befehl[] } | null {
@@ -43,7 +43,9 @@ export function letzterRueckgaengigBefehl(monatsanfang: Spielstand | null, s: Sp
 
 /**
  * Nimmt den letzten Befehl des Monats zurück. `LEER`: in diesem Monat gibt es keinen Befehl (oder der Snapshot gehört
- * zu einem anderen Monat). `BARRIERE`: der letzte Befehl liegt vor oder auf einer Undo-Barriere.
+ * zu einem anderen Monat). `BARRIERE`: der letzte Befehl liegt vor oder auf einer Undo-Barriere. `UNGUELTIG`: ein
+ * Befehl des Monats ist auf dem Snapshot nicht mehr gültig (etwa ein Spielstand aus einer älteren Version); dann bleibt
+ * der Stand, wie er ist, statt halb neu gerechnet zu werden.
  */
 export function rueckgaengig(
   monatsanfang: Spielstand,
@@ -54,6 +56,9 @@ export function rueckgaengig(
   if (!m || m.liste.length === 0) return { fehler: 'LEER' };
   if (s.befehlslog.length <= undoGrenze(s)) return { fehler: 'BARRIERE' };
   let x = monatsanfang;
-  for (const b of m.liste.slice(0, -1)) x = anwenden(x, b, welt);
+  for (const b of m.liste.slice(0, -1)) {
+    if (validieren(x, b, welt)) return { fehler: 'UNGUELTIG' };
+    x = anwenden(x, b, welt);
+  }
   return x;
 }

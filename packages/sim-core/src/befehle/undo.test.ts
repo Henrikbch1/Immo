@@ -84,6 +84,14 @@ describe('Undo im Monat (INV-06, INV-07)', () => {
     expect(rueckgaengig(s0, u2, WELT)).toEqual({ fehler: 'LEER' });
   });
 
+  it('Replay prüft jeden Befehl: passt ein Befehl nicht zum Snapshot, UNGUELTIG statt Ausnahme', () => {
+    const s0 = start();
+    const id = angebotId(s0);
+    const s2 = tue(tue(s0, { typ: 'merken', angebotId: id }), { typ: 'merkNotiz', angebotId: id, text: 'x' });
+    const { [id]: _weg, ...ohne } = s0.angebote;
+    expect(rueckgaengig({ ...s0, angebote: ohne }, s2, WELT)).toEqual({ fehler: 'UNGUELTIG' });
+  });
+
   it('nach einer Barriere: BARRIERE; davor liegende umkehrbare Befehle bleiben gesperrt', () => {
     const s0 = start();
     const id = angebotId(s0);
