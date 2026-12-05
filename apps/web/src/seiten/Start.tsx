@@ -2,6 +2,7 @@ import { startMonat } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
 import { knopfUmriss, textLink } from '../komponenten/knopf.ts';
+import { K2Start } from '../onboarding/K2Start.tsx';
 import { BEREICHE, SPIEL_ID } from '../shell/navigation.ts';
 import { useSpiel } from '../spiel/app.ts';
 import { euro, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
@@ -73,6 +74,8 @@ export function Start() {
           )}
         </div>
       </section>
+
+      <K2Start />
 
       <p className="mt-8 mb-0">
         <Link to="/spielstaende" className={textLink}>

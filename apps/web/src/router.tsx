@@ -242,6 +242,21 @@ const vermieten = createRoute({
   component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
 });
 
+const MusterSeite = lazyRouteComponent(() => import('./onboarding/Musterpruefung.tsx'), 'Musterpruefung');
+function MusterRoute() {
+  const { stufe } = musterRoute.useSearch() as { stufe: 1 | 2 | 3 };
+  return <MusterSeite stufe={stufe} />;
+}
+const musterRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId/muster',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: (s: Record<string, unknown>): { stufe: 1 | 2 | 3 } => ({
+    stufe: s.stufe === 2 || s.stufe === '2' ? 2 : s.stufe === 3 || s.stufe === '3' ? 3 : 1,
+  }),
+  component: MusterRoute,
+});
+
 const spielstaende = createRoute({
   getParentRoute: () => wurzel,
   path: '/spielstaende',
@@ -279,6 +294,7 @@ const routeTree = wurzel.addChildren([
   objektRoute,
   vermieten,
   reviewRoute,
+  musterRoute,
   post,
   postDetail,
 ]);

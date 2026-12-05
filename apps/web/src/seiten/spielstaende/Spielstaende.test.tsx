@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { neuesSpiel } from '@immo/sim-core';
 import { ladeSpiel, loescheSpiel, speichereSpiel, standardDatenbank } from '@immo/storage';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';

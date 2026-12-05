@@ -11,6 +11,7 @@ import {
   befehl,
   type EigeneAngaben,
   type Fehler,
+  type Hilfestufe,
   type Keyframe,
   type MonthIndex,
   mitKeyframe,
@@ -78,7 +79,11 @@ export interface SpielStore {
   /** Liest den Autosave-Slot. Einmal beim App-Start. */
   initialisiere: () => Promise<void>;
   /** Startet ein neues Spiel. Liefert null (und ändert nichts), solange der gespeicherte Stand noch lädt. */
-  starte: (profilId: StartprofilId, eigeneAngaben?: EigeneAngaben) => Spielstand | null;
+  starte: (
+    profilId: StartprofilId,
+    eigeneAngaben?: EigeneAngaben,
+    optionen?: { seed?: string; hilfestufe?: Hilfestufe },
+  ) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /** Wendet einen Spielerbefehl an. Liefert den Fehler des Kerns, wenn er ungültig ist. */
   fuehreAus: (daten: BefehlDaten) => Fehler | null;
@@ -207,12 +212,13 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
           ladefehler: ergebnis.grund,
         });
     },
-    starte(profilId, eigeneAngaben) {
+    starte(profilId, eigeneAngaben, optionen) {
       if (zustand.ladezustand === 'laedt') return null;
       const stand = neuesSpiel({
         profilId,
-        seed: seed(),
+        seed: optionen?.seed ?? seed(),
         welt: weltDerApp(),
+        ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });
       neuerStand(stand, stand, { meldung: null, keyframes: [] });

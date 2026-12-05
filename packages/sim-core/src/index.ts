@@ -69,6 +69,7 @@ export * from './speichern/referenz.ts';
 export * from './speichern/replay.ts';
 export * from './speichern/spielstand.ts';
 export * from './spieler/startprofile.ts';
+export * from './szenarien/k2.ts';
 export * from './vermietung/bewerber.ts';
 export * from './vermietung/engine.ts';
 export * from './vermietung/parameter.ts';

@@ -3,6 +3,7 @@ import { Link, Outlet } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
+import { Coachmark } from '../onboarding/Coachmark.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useRueckgaengig } from '../spiel/hooks.ts';
 import { BEFEHL_AKTION } from '../spiel/texte.ts';
@@ -179,6 +180,7 @@ export function AppShell() {
         tabIndex={-1}
         className="col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10"
       >
+        <Coachmark />
         <Outlet />
       </main>
 

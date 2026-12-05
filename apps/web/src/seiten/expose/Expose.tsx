@@ -7,7 +7,7 @@ import {
 } from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
-import { knopfPrimaer } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -211,6 +211,16 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             <Link to="/rechner/kalkulator" search={kalkulatorSuche as never} className={knopfPrimaer}>
               Im Kalkulator rechnen
             </Link>
+            <p className="mt-3 mb-0">
+              <Link
+                to="/spiel/$spielId/markt/$angebotId/muster"
+                params={{ spielId: SPIEL_ID, angebotId: sicht.id } as { spielId: string; angebotId: string }}
+                search={{ stufe: 1 } as never}
+                className={textLink}
+              >
+                Geführte Prüfung in fünf Schritten
+              </Link>
+            </p>
           </section>
           <p className="m-0 text-sm text-muted">Stand: {monatLang(stand.uhr.monat)}.</p>
         </aside>
