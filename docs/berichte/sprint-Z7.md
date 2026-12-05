@@ -25,20 +25,21 @@ Ausgangsstand: Z6 auf `main` (`21479ac`); ZQ-Rest (T1, T2, T3, T5, T9) ist weite
 offen (siehe unten).
 
 ### Abweichungen und offene Punkte
-- Gebotsdialog nutzt `Dialog` direkt (Zahlenfeld nötig). `Entscheidungsdialog` ist gebaut, aber ungenutzt; der Z6-Dialog in
-  `expose/PruefSchritte.tsx` ist nicht umgestellt.
-- Haushaltszeilen in der Anfrage sind nur lesbar. „Vergleichen“ in der Merkliste fehlt.
+- ~~Gebotsdialog nutzt `Dialog` direkt; `Entscheidungsdialog` ungenutzt.~~ Behoben in der Opus-Nacharbeit.
+- Haushaltszeilen in der Anfrage sind nur lesbar. „Vergleichen“ in der Merkliste fehlt. (Beides weiter offen, Z8.)
 - Vorkaufsrecht und Vormerkung sind nur Information, ohne Modellereignisse.
-- Reserve = 3 Monate Lebenshaltung: DESIGN. Höchstpreis ignoriert offene Zahlungen paralleler Käufe (Vereinfachung).
-- Schnellannahme im Posteingang umgeht den Prüfschritt (Entscheidungsseite hat ihn), Rückgängig ist vorhanden.
-- Offene Absage- oder Zusage-Nachrichten blockieren „Weiter“, bis sie entschieden sind.
-- Das Standardprofil S1 bekommt von allen Banken eine Absage; E2E nutzt S2 (Kauf) und S3 (Absage).
+- Reserve = 3 Monate Lebenshaltung: DESIGN, jetzt Parameter `spieler.reserve.monate`. ~~Höchstpreis ignoriert offene Zahlungen
+  paralleler Käufe.~~ Behoben in der Opus-Nacharbeit.
+- ~~Schnellannahme im Posteingang umgeht den Prüfschritt.~~ Behoben in der Opus-Nacharbeit.
+- ~~Offene Absage- oder Zusage-Nachrichten blockieren „Weiter“.~~ Absagen und Angebote nach einer Annahme halten nicht mehr an.
+- ~~Das Standardprofil S1 bekommt von allen Banken eine Absage.~~ Falsch: Ursache war der Seed, dahinter ein Cent-Fehler im
+  Gegenangebot. Kauf-E2E läuft jetzt mit S1 (Opus-Nacharbeit).
 - Echter Fehler gefunden und behoben: Objektunterlagen wurden nicht mitgeschickt (`vorhanden`), die Bank fragte immer zurück.
 - Formularentscheidung: react-form mit zod; Bundle-Größe nicht separat gemessen.
 - Einstieg 250 KB gzip (Budget 180 KB, vorher 223 KB): Rest ist ZQ T9 (sim-core-Barrel, Start).
 - Zielzins-Bandprüfung und DESIGN-Vorschläge aus T3 stehen in den Parameterkommentaren.
 - Widerspruch KNK (02 gegen 03) aufgelöst: `acq.dauer.knkNachBeurkundung` = 1 Monat.
-- Undo-Replay prüft Befehle nicht erneut mit `validieren` (Review, bewusst offen).
+- ~~Undo-Replay prüft Befehle nicht erneut mit `validieren`.~~ Behoben in der Opus-Nacharbeit.
 
 ## Übergabe
 
@@ -105,3 +106,38 @@ Bewusst nicht geändert oder offen:
 - **6 Haushalt editierbar (WCAG 3.3.7), Einzelposten:** weiter 4 aggregierte Zeilen, nur lesbar (Z8).
 - **17 Zeitbedarf je Unterlage, 5 „Unterlagen nachreichen“ außerhalb der Rückfrage, „keine Bank finanziert“:** offen.
 - **AK-S19-4 (Warnung unter Reserve):** Logik und Text sind da (`unterReserve`), im Review nicht ausgelöst.
+
+## Opus-Nacharbeit (05.12.2026)
+
+Eigene Sitzung ohne Subagenten. Alle offenen Befunde aus Abschluss, Fachprüfung und UX-Review durchgegangen. `pnpm verify:kurz`
+grün (649 Tests), `pnpm e2e:kurz` grün (77 Tests).
+
+Kern (`sim-core`):
+- **S1 kann kaufen (Abnahme 2).** Die Behauptung „S1 bekommt von allen Banken eine Absage“ war falsch, Ursache war der Seed.
+  Dabei zwei echte Fehler gefunden: Ein Gebot in ganzen Euro traf eine Forderung mit Cent nie (der Verkäufer machte ein
+  Gegenangebot über denselben Euro-Betrag), und ein Gegenangebot unter dem eigenen Gebot wurde nicht als Einigung gewertet.
+  Beides behoben mit Tests. Kauf-E2E läuft mit S1 (`SEED_KAUF_S1`).
+- **„Weiter“ hält nur noch an, wo eine Entscheidung nötig ist:** Absagen stoppen nicht, nach Annahme eines Angebots stoppen
+  die anderen Angebote desselben Kaufs nicht mehr.
+- **Undo-Replay** prüft jeden Befehl mit `validieren` und meldet `UNGUELTIG` statt einer Ausnahme.
+- **Fachbefunde:** Status je Bankprofil (B: `bwFaktor`, `ekQuoteWunsch` ABGELEITET, `minJahreSelbststaendig` DESIGN),
+  `gueltigMonate` und `verzugMonate` DESIGN, Stand Profil A, Marktphasen ABGELEITET, Hinweise zu Belastungsquote,
+  Zielband (Effektivzins), Umlagequote; Nebenkosten-Grund nicht doppelt; LR-15 (Vormerkung, Fälligkeitsmitteilung) und
+  LR-51 (Lebenshaltung) ergänzt; §2.6 in `02-simulationsmodell.md` mit Flags je Profil.
+- **Reserve** als Parameter `spieler.reserve.monate` (DESIGN), genutzt in Tracker und Cockpit.
+
+Oberfläche:
+- **AK-S17-5:** Ein Bankangebot wird überall nur über den Prüfschritt angenommen (`AnnahmePruefschritt`, auch im
+  Posteingang), Fokus startet auf „Zurück zur Bearbeitung“.
+- **O-04 Entscheidungsdialog** ist jetzt im Einsatz: Gebot (Angebotspreis, Höchstpreis, eigener Betrag mit Monatseffekt) und
+  Prüfschritte im Exposé (Kosten, Zeit, Risiko, was du lernst, Vorschau). Sperrgrund statt stummer Sperre.
+- **AK-S17-2:** Sagen alle Banken ab und hilft kein Hebel, steht da „Mit diesem Profil finanziert keine Bank dieses Objekt“
+  mit Hinweis auf ein günstigeres Objekt.
+- **AK-S19-2:** Der Tracker zeigt Abweichungen mit Grund (späte Zusage nach Rückfrage, anderer Kaufpreis als in der
+  Bankrechnung).
+- **Parallele Käufe:** Höchstpreis und Liquiditätswarnung ziehen offene Zahlungen anderer Käufe ab.
+- **Zeitbedarf je Unterlage** (S-17 Schritt 3) aus den Parametern.
+
+Weiter offen (Z8): Haushalt editierbar (WCAG 3.3.7) mit Einzelposten, „Vergleichen“ in der Merkliste, „Unterlagen
+nachreichen“ außerhalb einer Rückfrage, „Zahlungsplan exportieren“ und Notiz am Kauf, Vorkaufsrecht und Vormerkung als
+Modellereignisse, PROBEZEIT/BEFRISTET in PS1 (wird mit S6 wirksam). Fachprüfung nicht erneut gelaufen.
