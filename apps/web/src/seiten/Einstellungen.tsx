@@ -6,6 +6,7 @@ import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useBefehl } from '../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
+import { BERICHT_MODI } from './monatsbericht/texte.ts';
 
 const THEMEN: { wert: Thema; titel: string; text: string }[] = [
   { wert: 'system', titel: 'Wie das System', text: 'Folgt der Einstellung deines Geräts.' },
@@ -49,6 +50,7 @@ export function Einstellungen() {
         </div>
       </fieldset>
       <Hilfe />
+      <Bericht />
       <Spielstand />
     </div>
   );
@@ -120,6 +122,55 @@ function Hilfe() {
           (folge
             ? `Folge: ${folge}`
             : 'Die Hilfestufe gehört zu deinem Spiel. Starte ein Spiel, um sie zu wählen.')}
+      </p>
+    </fieldset>
+  );
+}
+
+/** Monatsbericht: wann er sich von selbst öffnet. Wirkt nur auf die Anzeige, nie auf das Spiel. */
+function Bericht() {
+  const { stand } = useSpiel();
+  const befehl = useBefehl();
+  const [fehler, setFehler] = useState<string | null>(null);
+  const aktuell = stand?.einstellungen.monatsbericht;
+  const folge = BERICHT_MODI.find((m) => m.wert === aktuell)?.text;
+
+  return (
+    <fieldset
+      className="mt-6 rounded-blatt border border-border-decor p-4"
+      disabled={!stand}
+      aria-describedby="bericht-folge"
+    >
+      <legend className="px-1 text-lg font-semibold">Monatsbericht</legend>
+      <div className="grid gap-2">
+        {BERICHT_MODI.map((m) => (
+          <label
+            key={m.wert}
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface"
+          >
+            <input
+              type="radio"
+              name="monatsbericht"
+              value={m.wert}
+              checked={aktuell === m.wert}
+              onChange={() => {
+                const r = befehl({ typ: 'monatsberichtSetzen', modus: m.wert });
+                setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
+              }}
+              className="mt-1 size-4 accent-[var(--action-primary)]"
+            />
+            <span>
+              <span className="block font-medium">{m.titel}</span>
+              <span className="block text-sm text-muted">{m.text}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p id="bericht-folge" className="mt-3 mb-0 px-1 text-sm" aria-live="polite">
+        {fehler ??
+          (folge
+            ? `Folge: ${folge}`
+            : 'Der Bericht gehört zu deinem Spiel. Starte ein Spiel, um ihn einzustellen.')}
       </p>
     </fieldset>
   );

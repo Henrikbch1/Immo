@@ -11,7 +11,7 @@ import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
-import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { BewerberPruefung, Vermarktungskanal } from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -32,6 +32,9 @@ export type Befehl =
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Wirkt nur auf Hinweise, nicht auf Fachwerte. */
   | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe })
+  /** Einstellungen (Z8): wann „Weiter“ den Monatsbericht öffnet (03 S-07) und ab welchem Kontostand die Reserve warnt. */
+  | (BefehlBasis & { typ: 'monatsberichtSetzen'; modus: MonatsberichtModus })
+  | (BefehlBasis & { typ: 'reserveSchwelleSetzen'; betragCent: number })
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
@@ -77,6 +80,8 @@ export type Befehl =
 
 export type BefehlTyp = Befehl['typ'];
 
+const MONATSBERICHT_MODI: readonly MonatsberichtModus[] = ['IMMER', 'AUFFAELLIG', 'NIE'];
+
 /** Befehl ohne `id` und `monat` (die setzt `befehl()`). */
 export type BefehlDaten = Befehl extends infer B
   ? B extends Befehl
@@ -98,6 +103,7 @@ export type FehlerCode =
   | 'PRUEFUNG_ERLEDIGT'
   | 'GELD_FEHLT'
   | 'HILFESTUFE_UNGUELTIG'
+  | 'MODUS_UNGUELTIG'
   | 'BEREITS_GEMERKT'
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
@@ -216,6 +222,17 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       }
       return null;
     }
+    case 'monatsberichtSetzen': {
+      if (!MONATSBERICHT_MODI.includes(b.modus))
+        return { code: 'MODUS_UNGUELTIG', params: { modus: String(b.modus) } };
+      return null;
+    }
+    case 'reserveSchwelleSetzen': {
+      if (!Number.isSafeInteger(b.betragCent) || b.betragCent < 0) {
+        return { code: 'BETRAG_UNGUELTIG', params: { betragCent: b.betragCent } };
+      }
+      return null;
+    }
     case 'dealStarten':
     case 'kaufangebot':
     case 'gegenangebotAnnehmen':
@@ -300,6 +317,14 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'hilfestufeSetzen': {
       neu = { ...stand, einstellungen: { ...stand.einstellungen, hilfestufe: b.stufe } };
+      break;
+    }
+    case 'monatsberichtSetzen': {
+      neu = { ...stand, einstellungen: { ...stand.einstellungen, monatsbericht: b.modus } };
+      break;
+    }
+    case 'reserveSchwelleSetzen': {
+      neu = { ...stand, einstellungen: { ...stand.einstellungen, reserveSchwelleCent: b.betragCent } };
       break;
     }
     case 'merken': {

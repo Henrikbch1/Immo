@@ -1,0 +1,84 @@
+import type { BewegungsPosten, NachrichtCode, Termin, Vorgang } from '@immo/sim-core';
+
+const NBSP = '\u00a0';
+
+export const POSTEN_TEXT: Readonly<Record<BewegungsPosten, string>> = {
+  MIETEN: 'Mieten',
+  HAUSGELD: 'Hausgeld',
+  ZINSEN: 'Zinsen',
+  TILGUNG: 'Tilgung',
+  SPARRATE: 'Sparrate aus Gehalt',
+  EINMALIG: 'Einmaliges',
+};
+
+export const TERMIN_TEXT: Readonly<Record<Termin['code'], string>> = {
+  NOTAR_TERMIN_BIS: 'Notartermin bis',
+  KNK_FAELLIG: 'Kaufnebenkosten fällig',
+  KAUFPREIS_FAELLIG: 'Kaufpreis fällig',
+  UEBERGABE: 'Übergabe der Wohnung',
+  MIETBEGINN: 'Mietvertrag beginnt',
+  ZUSAGE_ENDE: 'Zusage der Bank läuft ab',
+  REVIEW: 'Rückblick auf deinen Kauf',
+};
+
+export const VORGANG_TYP_TEXT: Readonly<Record<Vorgang['typ'], string>> = {
+  KAUF: 'Kauf',
+  KREDIT: 'Kreditanfrage',
+  VERMIETUNG: 'Vermietung',
+};
+
+export const VORGANG_STATUS_TEXT: Readonly<Record<string, string>> = {
+  LEER_HERRICHTUNG: 'Wohnung wird hergerichtet',
+  INSERIERT: 'Inserat läuft',
+  AUSWAHL: 'Bewerber warten auf deine Wahl',
+  VERTRAG: 'Mietvertrag ist geschlossen, Beginn steht aus',
+  LAEUFT: 'Bank prüft noch',
+  BEANTWORTET: 'Bank hat geantwortet',
+};
+
+export const ROUTINE_BUCHUNG_TEXT: Readonly<Record<string, (n: number) => string>> = {
+  MIETE_KALT: (n) => (n === 1 ? `1${NBSP}Miete eingegangen` : `${n}${NBSP}Mieten eingegangen`),
+  HAUSGELD_NICHT_UMLAGEF: (n) => (n === 1 ? `1${NBSP}Hausgeldabbuchung` : `${n}${NBSP}Hausgeldabbuchungen`),
+};
+
+export const BERICHT_MODI: ReadonlyArray<{
+  wert: 'IMMER' | 'AUFFAELLIG' | 'NIE';
+  titel: string;
+  text: string;
+}> = [
+  {
+    wert: 'IMMER',
+    titel: 'Nach jedem Monat',
+    text: 'Der Bericht öffnet sich von selbst, sobald ein Monat abgeschlossen ist.',
+  },
+  {
+    wert: 'AUFFAELLIG',
+    titel: 'Nur bei Auffälligkeiten',
+    text: 'Ruhige Monate zeigen nur eine Meldung mit Link zum Bericht. Bei Auffälligem öffnet er sich.',
+  },
+  { wert: 'NIE', titel: 'Nie von selbst', text: 'Der Bericht bleibt im Archiv, du rufst ihn selbst auf.' },
+];
+
+/** Kurztitel für gebündelte Routinemeldungen (der volle Titel braucht die einzelne Nachricht). */
+export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
+  WILLKOMMEN: 'Willkommen im Spiel',
+  ERBE_ETW_FOLGT: 'Hinweis zur Erbschaft',
+  MONATSABSCHLUSS: 'Monatsabschluss',
+  NEUES_JAHR: 'Neues Jahr begonnen',
+  KONTO_NEGATIV: 'Konto im Minus',
+  BESICHTIGUNG_ERGEBNIS: 'Ergebnis einer Besichtigung',
+  UNTERLAGEN_ERGEBNIS: 'Ergebnis der Unterlagenprüfung',
+  ANGEBOT_NICHT_VERFUEGBAR: 'Angebot nicht mehr verfügbar',
+  BANK_ANTWORT: 'Antwort der Bank',
+  BANK_RUECKFRAGE: 'Rückfrage der Bank',
+  ZUSAGE_LAEUFT_AB: 'Zusage läuft ab',
+  VERKAEUFER_ANTWORT: 'Antwort des Verkäufers',
+  NOTARENTWURF: 'Notarentwurf liegt vor',
+  KAUFPREIS_FAELLIG: 'Kaufpreis fällig',
+  UEBERGABE: 'Übergabe',
+  DEAL_VERLOREN: 'Kauf gescheitert',
+  BEWERBER_EINGANG: 'Neue Bewerbungen',
+  BEWERBER_PRUEFUNG_ERGEBNIS: 'Prüfergebnis zu Bewerbern',
+  MIETVERTRAG_BEGINNT: 'Mietvertrag begonnen',
+  MIETE_FEHLT: 'Miete fehlt',
+};

@@ -24,6 +24,8 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   },
   lebenshaltungAnpassen: { irreversibel: false },
   hilfestufeSetzen: { irreversibel: false },
+  monatsberichtSetzen: { irreversibel: false },
+  reserveSchwelleSetzen: { irreversibel: false },
   merken: { irreversibel: false },
   entmerken: { irreversibel: false },
   merkNotiz: { irreversibel: false },

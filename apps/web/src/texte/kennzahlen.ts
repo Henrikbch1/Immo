@@ -43,6 +43,64 @@ type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
+  'monatsbericht.anfang': {
+    titel: 'Kontostand am Monatsanfang',
+    satz: (k) => `Am Anfang des Monats lagen ${w(k)} auf deinem Girokonto.`,
+  },
+  'monatsbericht.delta': {
+    titel: 'Veränderung im Monat',
+    satz: (k) => `Alle Buchungen des Monats zusammen ändern dein Konto um ${w(k)}.`,
+  },
+  'monatsbericht.ende': {
+    titel: 'Kontostand am Monatsende',
+    satz: (k) => `Am Ende des Monats liegen ${w(k)} auf deinem Girokonto.`,
+  },
+  'monatsbericht.mieten': {
+    titel: 'Mieten im Monat',
+    satz: (k) => `Von deinen Mietern sind ${w(k)} eingegangen, Kaltmiete und Vorauszahlung zusammen.`,
+  },
+  'monatsbericht.hausgeld': {
+    titel: 'Hausgeld im Monat',
+    satz: (k) => `Für das Hausgeld sind ${w(k)} abgegangen, auch der Teil, der in die Rücklage geht.`,
+  },
+  'monatsbericht.zinsen': {
+    titel: 'Darlehenszinsen im Monat',
+    satz: (k) => `Die Banken haben ${w(k)} Zinsen abgebucht.`,
+  },
+  'monatsbericht.tilgung': {
+    titel: 'Tilgung im Monat',
+    satz: (k) =>
+      `Mit ${w(k)} hast du Schulden zurückgezahlt. Das mindert dein Konto, aber nicht dein Vermögen.`,
+  },
+  'monatsbericht.sparrate': {
+    titel: 'Sparrate aus Gehalt',
+    satz: (k) => `Gehalt abzüglich Lebenshaltung ergibt ${w(k)} im Monat.`,
+  },
+  'monatsbericht.einmalig': {
+    titel: 'Einmaliges im Monat',
+    satz: (k) =>
+      `Alles, was nicht jeden Monat anfällt, zusammen ${w(k)}: etwa Kauf, Nebenkosten oder Prüfungen.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung': {
+    titel: 'Cashflow nach Finanzierung',
+    satz: (k) => `Mieten abzüglich Hausgeld, Zinsen und Tilgung bleiben ${w(k)} im Monat übrig.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung.delta': {
+    titel: 'Änderung des Cashflows nach Finanzierung',
+    satz: (k) => `Gegenüber dem Vormonat hat sich der Cashflow um ${w(k)} verändert.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung.vormonat': {
+    titel: 'Cashflow nach Finanzierung im Vormonat',
+    satz: (k) => `Im Vormonat blieben ${w(k)} nach Mieten, Hausgeld, Zinsen und Tilgung übrig.`,
+  },
+  'monatsbericht.mieten.vormonat': {
+    titel: 'Mieten im Vormonat',
+    satz: (k) => `Im Vormonat sind ${w(k)} Miete eingegangen.`,
+  },
+  'monatsbericht.mieten.delta': {
+    titel: 'Änderung der Mieten',
+    satz: (k) => `Gegenüber dem Vormonat sind die Mieten um ${w(k)} anders.`,
+  },
   'knk.grestBasis': {
     titel: 'Bemessungsgrundlage Grunderwerbsteuer',
     satz: (k) =>
@@ -223,6 +281,12 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  buchungenSumme: 'Summe der Buchungen dieses Postens',
+  kontostandVormonat: 'Kontostand am Ende des Vormonats',
+  mieten: 'Mieten',
+  hausgeld: 'Hausgeld',
+  zinsen: 'Zinsen',
+  tilgung: 'Tilgung',
   kaufpreis: 'Kaufpreis',
   inventarSeparat: 'Inventar mit eigenem Preis',
   maklerSatz: 'Maklersatz (deine Eingabe)',

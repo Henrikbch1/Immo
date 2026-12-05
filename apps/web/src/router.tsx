@@ -11,6 +11,7 @@ import { Cockpit } from './seiten/Cockpit.tsx';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
+import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Start } from './seiten/Start.tsx';
@@ -185,6 +186,22 @@ const entscheidung = createRoute({
   component: lazyRouteComponent(() => import('./seiten/finanzierung/Entscheidung.tsx'), 'Entscheidung'),
 });
 
+// Monatsbericht (S-07): der Monat steht in der URL (`?monat=2026-12`), ohne Angabe der zuletzt abgeschlossene.
+const BerichtSeite = lazyRouteComponent(
+  () => import('./seiten/monatsbericht/Monatsbericht.tsx'),
+  'Monatsbericht',
+);
+function BerichtRoute() {
+  return <BerichtSeite suche={bericht.useSearch() as BerichtSuche} />;
+}
+const bericht = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bericht',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: berichtSucheAus,
+  component: BerichtRoute,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -202,6 +219,7 @@ const routeTree = wurzel.addChildren([
   kauf,
   anfrage,
   entscheidung,
+  bericht,
   post,
   postDetail,
 ]);

@@ -1,8 +1,11 @@
-import { useNavigate } from '@tanstack/react-router';
+import { monatsSchluessel, plusMonate } from '@immo/sim-core';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
+import { useEffect } from 'react';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungText } from '../spiel/texte.ts';
+import { SPIEL_ID } from './navigation.ts';
 
 const knopfUmriss =
   'inline-flex min-h-11 items-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-fg hover:border-primary';
@@ -12,10 +15,13 @@ const knopfUmriss =
  * Live-Region in `SpielHinweise`, deshalb ist diese Leiste selbst keine Live-Region.
  */
 export function WeiterMeldungLeiste() {
-  const { meldung } = useSpiel();
+  const { meldung, stand } = useSpiel();
   if (!meldung) return null;
   const { text, sichtbar } = weiterMeldungText(meldung);
-  if (!sichtbar) return null;
+  // Ruhige Monate zeigen nur diese Meldung mit Link zum Bericht, außer der Bericht ist abgestellt (03 S-07).
+  const berichtLink = meldung.simulierteMonate > 0 && stand?.einstellungen.monatsbericht !== 'NIE';
+  if (!sichtbar && !berichtLink) return null;
+  const berichtMonat = monatsSchluessel(plusMonate(meldung.monat, -1));
   return (
     <div className="mt-2 flex items-start gap-2 border-l-3 border-info bg-info-tint py-2 pr-1 pl-3 text-sm text-fg">
       <Info aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" />
@@ -31,6 +37,20 @@ export function WeiterMeldungLeiste() {
             >
               Zur Entscheidung
             </NachrichtLink>
+          </>
+        ) : null}
+        {berichtLink ? (
+          <>
+            {' '}
+            <Link
+              to="/spiel/$spielId/bericht"
+              params={{ spielId: SPIEL_ID }}
+              search={{ monat: berichtMonat }}
+              className="font-medium text-primary underline hover:no-underline"
+              onClick={() => spielStore.meldungSchliessen()}
+            >
+              Bericht ansehen
+            </Link>
           </>
         ) : null}
       </p>
@@ -52,6 +72,20 @@ export function SpielHinweise() {
     useSpiel();
   const navigate = useNavigate();
   const ansage = meldung ? weiterMeldungText(meldung).text : '';
+  const oeffneBericht = stand?.einstellungen.monatsbericht === 'IMMER';
+
+  // „Nach jedem Monat“: der Bericht öffnet sich nach jedem „Weiter“ von selbst (Standard: nur Meldung mit Link).
+  const nr = meldung?.nr;
+  const berichtMonat = meldung ? monatsSchluessel(plusMonate(meldung.monat, -1)) : null;
+  const gestoppt = meldung?.simulierteMonate === 0;
+  useEffect(() => {
+    if (nr === undefined || !oeffneBericht || gestoppt || !berichtMonat) return;
+    void navigate({
+      to: '/spiel/$spielId/bericht',
+      params: { spielId: SPIEL_ID },
+      search: { monat: berichtMonat },
+    });
+  }, [nr]);
 
   return (
     <>
