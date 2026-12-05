@@ -1,17 +1,20 @@
+import { cents, cfMonatBeiPreis } from '@immo/sim-core';
 import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { Dialog } from '../../komponenten/Dialog.tsx';
-import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
-import { VorherNachher } from '../../komponenten/VorherNachher.tsx';
+import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
-import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
+import { euro, euroMitVorzeichen, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import type { GebotAnsicht } from './gebot.ts';
 
+type GebotWahl = 'ANGEBOT' | 'HOECHST' | 'EIGEN';
+
 /**
- * Gebot S-18: Betragsfeld mit Höchstpreis daneben, Konkurrenz, Hebel, Folgenvorschau und ein Knopf, der Betrag
- * und Folge nennt. Das Gebot bindet nicht, erst der Notarvertrag.
+ * Gebot S-18 als Entscheidungsdialog (O-04): drei Möglichkeiten (Angebotspreis, dein Höchstpreis, eigener Betrag)
+ * mit Monatseffekt, Risiko und Zeit, Höchstpreis neben dem Betragsfeld (AK-S18-1), Folgenvorschau und ein Knopf, der
+ * Betrag und Folge nennt. Das Gebot bindet nicht, erst der Notarvertrag. Geöffnet ist „eigener Betrag“ mit dem
+ * Angebotspreis im Feld, weil du über „Gebot abgeben“ kommst; eine Empfehlung gibt das Spiel nicht.
  */
 export function GebotDialog({
   offen,
@@ -30,17 +33,88 @@ export function GebotDialog({
   const [wert, setWert] = useState(() => gruppiereDeEingabe(String(Math.round(a.vorschlagCent / 100))));
   const [fehler, setFehler] = useState<string | null>(null);
   const euroWert = parseDeZahl(wert);
-  const preisCent = euroWert !== null && Number.isInteger(euroWert) && euroWert > 0 ? euroWert * 100 : null;
-  const vorschau = useVorschau(
-    offen && preisCent !== null ? { typ: 'kaufangebot', dealId, preisCent } : null,
-  );
-  const ueberHoechst = a.hoechstpreisCent !== null && preisCent !== null && preisCent > a.hoechstpreisCent;
-  const fehlerCode = vorschau && !vorschau.ok ? vorschau.fehler[0]?.code : undefined;
-  // Grund für den deaktivierten Primärknopf, im Fuß direkt über dem Knopf (O-04).
-  const grund =
-    preisCent === null ? 'Gib einen Betrag in ganzen Euro ein.' : fehlerCode ? FEHLER_TEXTE[fehlerCode] : '';
+  const eigenCent = euroWert !== null && Number.isInteger(euroWert) && euroWert > 0 ? euroWert * 100 : null;
+  // Der Höchstpreis ist nur eine eigene Möglichkeit, wenn er unter dem Angebotspreis liegt.
+  const hoechst =
+    a.hoechstpreisCent !== null && a.hoechstpreisCent > 0 && a.hoechstpreisCent < a.angebotspreisCent
+      ? Math.floor(a.hoechstpreisCent / 100) * 100
+      : null;
+  const preise: Record<GebotWahl, number | null> = {
+    ANGEBOT: a.angebotspreisCent,
+    HOECHST: hoechst,
+    EIGEN: eigenCent,
+  };
+  const daten = (p: number | null) =>
+    offen && p !== null ? { typ: 'kaufangebot' as const, dealId, preisCent: p } : null;
+  const vorschauen: Record<GebotWahl, ReturnType<typeof useVorschau>> = {
+    ANGEBOT: useVorschau(daten(preise.ANGEBOT)),
+    HOECHST: useVorschau(daten(preise.HOECHST)),
+    EIGEN: useVorschau(daten(preise.EIGEN)),
+  };
 
-  const abgeben = () => {
+  const option = (id: GebotWahl, titel: string, risiko: string): DialogOption | null => {
+    const preis = preise[id];
+    if (id !== 'EIGEN' && preis === null) return null;
+    const v = vorschauen[id];
+    const fehlerCode = v && !v.ok ? v.fehler[0]?.code : undefined;
+    const ueberHoechst = a.hoechstpreisCent !== null && preis !== null && preis > a.hoechstpreisCent;
+    return {
+      id,
+      titel: preis !== null && id !== 'EIGEN' ? `${titel}: ${euro(preis, true)}` : titel,
+      einmalkosten: 'keine, das Gebot kostet nichts',
+      ...(a.eingabe && preis !== null
+        ? {
+            monatlich: `${euroMitVorzeichen(cfMonatBeiPreis(a.eingabe, cents(preis)))} Überschuss nach Zins und Tilgung, ab der Übergabe`,
+          }
+        : {}),
+      zeit: 'Antwort im nächsten Monat',
+      risiko: ueberHoechst ? `${risiko} Der Betrag liegt über deinem Höchstpreis.` : risiko,
+      vorschau: v,
+      knopf:
+        preis !== null
+          ? `Gebot über ${euro(preis, true)} abgeben (bindet dich nicht, erst der Notarvertrag)`
+          : 'Gebot abgeben',
+      gesperrt:
+        preis === null
+          ? 'Gib einen Betrag in ganzen Euro ein.'
+          : fehlerCode
+            ? FEHLER_TEXTE[fehlerCode]
+            : null,
+      ...(id === 'EIGEN'
+        ? {
+            inhalt: (
+              <Zahlenfeld
+                label="Dein Gebot"
+                wert={wert}
+                onChange={setWert}
+                einheit="€"
+                min={1}
+                max={100_000_000}
+                ganzzahl
+                startfokus
+                hinweis={`Angebotspreis ${euro(a.angebotspreisCent, true)}`}
+              />
+            ),
+          }
+        : {}),
+    };
+  };
+  const optionen = [
+    option('ANGEBOT', 'Zum Angebotspreis bieten', 'Der Verkäufer nimmt an; du zahlst den vollen Preis.'),
+    option(
+      'HOECHST',
+      'Zu deinem Höchstpreis bieten',
+      'Der Verkäufer kann ablehnen oder ein Gegenangebot machen.',
+    ),
+    option(
+      'EIGEN',
+      'Eigenen Betrag bieten',
+      'Unter dem Angebotspreis kann der Verkäufer ablehnen oder ein Gegenangebot machen.',
+    ),
+  ].filter((o): o is DialogOption => o !== null);
+
+  const abgeben = (id: string) => {
+    const preisCent = preise[id as GebotWahl];
     if (preisCent === null) return;
     const r = fuehreAus({ typ: 'kaufangebot', dealId, preisCent });
     if (!r.ok) {
@@ -53,81 +127,42 @@ export function GebotDialog({
   };
 
   return (
-    <Dialog
+    <Entscheidungsdialog
       offen={offen}
-      onSchliessen={onSchliessen}
+      onSchliessen={() => {
+        setFehler(null);
+        onSchliessen();
+      }}
       titel="Gebot abgeben"
-      fuss={
-        <div className="flex flex-col gap-3">
-          <p id="gebot-grund" role="status" className="m-0 min-h-0 font-medium empty:hidden">
-            {grund}
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button type="button" className={knopfUmriss} onClick={onSchliessen}>
-              Abbrechen
-            </button>
-            <button
-              type="button"
-              className={knopfPrimaer}
-              aria-disabled={preisCent === null || fehlerCode !== undefined}
-              aria-describedby={grund ? 'gebot-grund' : undefined}
-              onClick={preisCent !== null && fehlerCode === undefined ? abgeben : undefined}
-            >
-              {preisCent !== null
-                ? `Gebot über ${euro(preisCent, true)} abgeben (bindet dich nicht, erst der Notarvertrag)`
-                : 'Gebot abgeben'}
-            </button>
-          </div>
-        </div>
-      }
+      kopf={`Angebotspreis ${euro(a.angebotspreisCent, true)}`}
+      kontext={a.konkurrenz}
+      optionen={optionen}
+      vorauswahl="EIGEN"
+      standardfolge="Ohne Gebot bleibt das Angebot am Markt, bis es verkauft oder zurückgezogen wird."
+      onWaehlen={(id) => abgeben(id)}
+      fehler={fehler}
     >
-      <div className="grid gap-4 mittel:grid-cols-2">
-        <Zahlenfeld
-          label="Dein Gebot"
-          wert={wert}
-          onChange={setWert}
-          einheit="€"
-          min={1}
-          max={100_000_000}
-          ganzzahl
-          startfokus
-          hinweis={`Angebotspreis ${euro(a.angebotspreisCent, true)}`}
-        />
-        <div>
-          <p className="m-0 text-sm font-medium">Dein Höchstpreis</p>
-          <p className="tabular mt-1 mb-0 text-2xl font-semibold">
-            {a.hoechstpreisCent !== null ? euro(a.hoechstpreisCent, true) : 'nicht berechenbar'}
-          </p>
-          <p className="mt-1 mb-0 text-sm text-muted">
-            Bis hierhin bleibt dein Überschuss nach Zins und Tilgung im Monat bei mindestens 0 €. Gerechnet
-            mit {euro(a.eigenkapitalCent, true)} Eigenkapital über deiner Reserve und dem Beispielzins.
-          </p>
-        </div>
-      </div>
-      {ueberHoechst ? (
-        <p className="mt-3 mb-0 flex items-start gap-2 font-medium">
-          <TriangleAlert aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
-          <span>Dieses Gebot liegt über deinem Höchstpreis. Du zahlst dann monatlich drauf.</span>
+      <div className="mb-4">
+        <p className="m-0 text-sm font-medium">Dein Höchstpreis</p>
+        <p className="tabular mt-1 mb-0 text-2xl font-semibold">
+          {a.hoechstpreisCent !== null ? euro(a.hoechstpreisCent, true) : 'nicht berechenbar'}
         </p>
-      ) : null}
+        <p className="mt-1 mb-0 max-w-prose text-sm text-muted">
+          Bis hierhin bleibt dein Überschuss nach Zins und Tilgung im Monat bei mindestens 0 €. Gerechnet mit{' '}
+          {euro(a.eigenkapitalCent, true)} Eigenkapital über deiner Reserve und dem Beispielzins.
+        </p>
+      </div>
       {a.warnung ? (
-        <p className="mt-3 mb-0 flex items-start gap-2 font-medium">
+        <p className="mt-0 mb-4 flex items-start gap-2 font-medium">
           <TriangleAlert aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
           <span>{a.warnung}</span>
         </p>
       ) : null}
-      <p className="mt-3 mb-0 text-muted">{a.konkurrenz}</p>
-      <ul className="mt-3 mb-4 list-disc space-y-1 pl-5">
+      <ul className="mt-0 mb-4 list-disc space-y-1 pl-5">
         {a.hebel.map((h) => (
           <li key={h}>{h}</li>
         ))}
       </ul>
-      {vorschau?.ok ? <VorherNachher vorschau={vorschau} /> : null}
-      {fehler ? (
-        <p role="alert" className="mt-3 mb-0 font-medium text-critical">
-          {fehler}
-        </p>
-      ) : null}
-    </Dialog>
+    </Entscheidungsdialog>
   );
 }

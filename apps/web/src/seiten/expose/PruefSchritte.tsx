@@ -8,9 +8,9 @@ import {
   type Spielstand,
 } from '@immo/sim-core';
 import { useMemo, useState } from 'react';
-import { Dialog } from '../../komponenten/Dialog.tsx';
-import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
-import { type BefehlErgebnis, useBefehl } from '../../spiel/hooks.ts';
+import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
+import { knopfPrimaer } from '../../komponenten/knopf.ts';
+import { type BefehlErgebnis, useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { dauerText, fertigText, MERKMAL_NAME, PRUEF_NAME } from './ansicht.ts';
 
@@ -68,8 +68,27 @@ export function PruefSchritte({
     }
   };
 
-  const dialogVorschau = vorschauen.find((x) => x.art === offen);
   const giro = stand.konten.giroCent;
+  const folgen = {
+    BESICHTIGUNG: useVorschau(offen ? { typ: BEFEHL_TYP.BESICHTIGUNG, angebotId: sicht.id } : null),
+    UNTERLAGEN: useVorschau(offen ? { typ: BEFEHL_TYP.UNTERLAGEN, angebotId: sicht.id } : null),
+  } as const;
+  // Im Dialog stehen nur Schritte, die du noch buchen kannst; der angeklickte ist gewählt.
+  const optionen: DialogOption[] = vorschauen
+    .filter(
+      (v) => !sicht.laufend.some((l) => l.art === v.art) && !sicht.erledigt.some((e) => e.art === v.art),
+    )
+    .map((v) => ({
+      id: v.art,
+      titel: PRUEF_NAME[v.art].name,
+      einmalkosten: euro(v.kostenCent),
+      zeit: `fertig ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}`,
+      risiko: 'Die Kosten bleiben gebucht, auch wenn ein anderer Käufer vorher zuschlägt.',
+      lernen: deckAuf(v.art),
+      vorschau: folgen[v.art],
+      knopf: `${PRUEF_NAME[v.art].knopf} für ${euro(v.kostenCent, true)}`,
+      gesperrt: v.fehler ? FEHLER_TEXTE[v.fehler.code] : null,
+    }));
 
   return (
     <section aria-labelledby="pruef-titel">
@@ -132,83 +151,28 @@ export function PruefSchritte({
         })}
       </ul>
 
-      <Dialog
-        offen={offen !== null}
-        onSchliessen={() => {
-          setOffen(null);
-          setFehler(null);
-        }}
-        titel={offen ? `${PRUEF_NAME[offen].knopf}?` : ''}
-        fuss={
-          offen && dialogVorschau ? (
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              {dialogVorschau.fehler ? (
-                <p role="alert" className="m-0 mr-auto text-critical">
-                  {FEHLER_TEXTE[dialogVorschau.fehler.code]}
-                </p>
-              ) : fehler ? (
-                <p role="alert" className="m-0 mr-auto text-critical">
-                  {fehler}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  setOffen(null);
-                  setFehler(null);
-                }}
-                className={knopfUmriss}
-              >
-                Doch nicht
-              </button>
-              <button
-                type="button"
-                aria-disabled={dialogVorschau.fehler !== null}
-                onClick={() => {
-                  if (dialogVorschau.fehler === null) buche(offen);
-                }}
-                className={knopfPrimaer}
-              >
-                {PRUEF_NAME[offen].knopf}
-              </button>
-            </div>
-          ) : null
-        }
-      >
-        {offen && dialogVorschau ? (
-          <>
-            <p className="mt-0 max-w-prose">
-              {offen === 'BESICHTIGUNG'
-                ? 'Du schaust dir die Wohnung vor Ort an und schätzt, was du siehst.'
-                : 'Du forderst beim Makler die Unterlagen an: Mietverträge, Aufmaß, Nachweise und Protokolle.'}
-            </p>
-            <p className="mb-4 max-w-prose text-muted">Das deckst du auf: {deckAuf(offen)}.</p>
-            <h3 className="mt-0 mb-2 text-lg">Folgen</h3>
-            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-              <dt className="text-muted">Kosten</dt>
-              <dd className="tabular m-0 font-medium">{euro(dialogVorschau.kostenCent)}</dd>
-              <dt className="text-muted">Kontostand vorher</dt>
-              <dd className="tabular m-0">{euro(giro)}</dd>
-              <dt className="text-muted">Kontostand danach</dt>
-              <dd
-                className={`tabular m-0 font-medium ${giro - dialogVorschau.kostenCent < 0 ? 'text-critical' : ''}`}
-              >
-                {euro(giro - dialogVorschau.kostenCent)}
-              </dd>
-              <dt className="text-muted">Fertig im Monat</dt>
-              <dd className="m-0 font-medium">
-                {fertigText(stand.uhr.monat, dialogVorschau.dauerMin, dialogVorschau.dauerMax)}
-              </dd>
-            </dl>
-            {hilfestufe === 1 ? (
-              <p className="mt-4 mb-0 max-w-prose text-sm text-muted">
-                Die Kosten werden sofort gebucht. Das Ergebnis erscheint im Posteingang und in der Tabelle der
-                Wohnung. Wenn ein anderer Käufer vorher zuschlägt, bleiben die Kosten trotzdem gebucht.
-              </p>
-            ) : null}
-          </>
-        ) : null}
-      </Dialog>
+      {offen ? (
+        <Entscheidungsdialog
+          key={offen}
+          offen
+          onSchliessen={() => {
+            setOffen(null);
+            setFehler(null);
+          }}
+          titel="Wie willst du die Wohnung prüfen?"
+          kopf={`Kontostand ${euro(giro)}`}
+          kontext={
+            hilfestufe === 1
+              ? 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Die Kosten werden sofort gebucht, das Ergebnis kommt in deinen Posteingang und in die Tabelle der Wohnung.'
+              : 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf.'
+          }
+          optionen={optionen}
+          vorauswahl={offen}
+          standardfolge="Ohne Prüfung kennst du nur die Angaben aus dem Exposé. Die Bank fragt nach fehlenden Unterlagen zurück."
+          onWaehlen={(id) => buche(id as PruefArt)}
+          fehler={fehler}
+        />
+      ) : null}
     </section>
   );
 }

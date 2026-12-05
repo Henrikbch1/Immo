@@ -1,5 +1,5 @@
 import type { Vorschau } from '@immo/sim-core';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Dialog } from './Dialog.tsx';
 import { knopfPrimaer, knopfUmriss } from './knopf.ts';
 import { VorherNachher } from './VorherNachher.tsx';
@@ -17,12 +17,18 @@ export interface DialogOption {
   knopf: string;
   /** Ausdrücklich gekennzeichnete Empfehlung des Modells; nie vorausgewählt. */
   standard?: boolean;
+  /** Eingabe zur Option (etwa ein Betragsfeld), sichtbar, solange die Option gewählt ist. */
+  inhalt?: ReactNode;
+  /** Grund, warum die gewählte Option gerade nicht geht; der Primärknopf bleibt dann deaktiviert. */
+  gesperrt?: string | null;
 }
 
 /**
  * Entscheidungsdialog O-04 in fester Reihenfolge: Kopf, Kontext, Optionen als Radiogruppe, Vorher → Nachher der
  * gewählten Option, Standardfolge, optional „Erwartung notieren“, Fuß mit konkretem Primärknopf. Der Primärknopf
- * ist deaktiviert, bis eine Option gewählt ist, und nennt dann den Grund im Fuß (AK-O04-1 bis -5).
+ * ist deaktiviert, bis eine Option gewählt ist oder solange die gewählte gesperrt ist, und nennt den Grund im Fuß
+ * (AK-O04-1 bis -5). `vorauswahl` übernimmt eine Wahl, die du schon außerhalb getroffen hast (etwa den Knopf, über
+ * den du den Dialog geöffnet hast); eine Empfehlung des Modells wird nie vorausgewählt.
  */
 export function Entscheidungsdialog({
   offen,
@@ -34,6 +40,9 @@ export function Entscheidungsdialog({
   standardfolge,
   mitErwartung = false,
   onWaehlen,
+  vorauswahl,
+  children,
+  fehler,
 }: {
   offen: boolean;
   onSchliessen: () => void;
@@ -45,13 +54,19 @@ export function Entscheidungsdialog({
   standardfolge: string;
   mitErwartung?: boolean;
   onWaehlen: (optionId: string, erwartung: string) => void;
+  vorauswahl?: string | null;
+  /** Weiterer Kontext zwischen Kopf und Optionen (Höchstpreis, Hinweise). */
+  children?: ReactNode;
+  /** Fehler der Ausführung, als Alarm im Fuß. */
+  fehler?: string | null;
 }) {
-  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(vorauswahl ?? null);
   const [erwartung, setErwartung] = useState('');
   const gruppe = useId();
   const option = optionen.find((o) => o.id === gewaehlt) ?? null;
+  const grund = option ? (option.gesperrt ?? null) : 'Wähle eine Option.';
   const schliessen = () => {
-    setGewaehlt(null);
+    setGewaehlt(vorauswahl ?? null);
     setErwartung('');
     onSchliessen();
   };
@@ -61,31 +76,39 @@ export function Entscheidungsdialog({
       onSchliessen={schliessen}
       titel={titel}
       fuss={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" className={knopfUmriss} onClick={schliessen}>
-            Abbrechen
-          </button>
-          <div className="flex flex-col items-end gap-1">
-            <button
-              type="button"
-              className={knopfPrimaer}
-              aria-disabled={option ? undefined : true}
-              aria-describedby={option ? undefined : `${gruppe}-grund`}
-              onClick={option ? () => onWaehlen(option.id, erwartung.trim()) : undefined}
-            >
-              {option ? option.knopf : 'Entscheiden'}
+        <div className="flex flex-col gap-2">
+          {fehler ? (
+            <p role="alert" className="m-0 font-medium text-critical">
+              {fehler}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" className={knopfUmriss} onClick={schliessen}>
+              Abbrechen
             </button>
-            {option ? null : (
-              <span id={`${gruppe}-grund`} className="text-sm text-muted">
-                Wähle eine Option.
-              </span>
-            )}
+            <div className="flex flex-col items-end gap-1">
+              <button
+                type="button"
+                className={knopfPrimaer}
+                aria-disabled={grund ? true : undefined}
+                aria-describedby={grund ? `${gruppe}-grund` : undefined}
+                onClick={option && !grund ? () => onWaehlen(option.id, erwartung.trim()) : undefined}
+              >
+                {option ? option.knopf : 'Entscheiden'}
+              </button>
+              {grund ? (
+                <span id={`${gruppe}-grund`} role="status" className="text-sm text-muted">
+                  {grund}
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
       }
     >
       <p className="mt-0 mb-1 text-sm text-muted">{kopf}</p>
       <p className="mt-0 mb-4">{kontext}</p>
+      {children}
       <fieldset className="m-0 mb-4 border-0 p-0">
         <legend className="mb-2 font-medium">Deine Möglichkeiten</legend>
         <div className="grid gap-3 erweitert:grid-cols-2">
@@ -129,6 +152,7 @@ export function Entscheidungsdialog({
           ))}
         </div>
       </fieldset>
+      {option?.inhalt ? <div className="mb-4">{option.inhalt}</div> : null}
       {option?.vorschau?.ok ? (
         <div className="mb-4">
           <VorherNachher vorschau={option.vorschau} />

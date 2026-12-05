@@ -111,10 +111,15 @@ describe('Exposé (S-13)', () => {
     const knopf = screen.getByRole('button', { name: /Unterlagen anfordern/ });
     fireEvent.click(knopf);
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Kontostand danach')).toBeTruthy();
-    expect(within(dialog).getByText('Fertig im Monat')).toBeTruthy();
+    // Entscheidungsdialog O-04: der angeklickte Schritt ist gewählt, Kosten, Zeit und Vorher und Nachher stehen da.
+    expect((within(dialog).getByRole('radio', { name: /^Unterlagen/ }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+    expect(text(dialog)).toContain('Einmalig:');
+    expect(text(dialog)).toContain('Zeit: fertig');
+    expect(text(dialog)).toContain('Ohne Entscheidung:');
     const vorher = stand().konten.giroCent;
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Unterlagen anfordern' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Unterlagen anfordern für / }));
     expect(stand().konten.giroCent).toBeLessThan(vorher);
     expect(screen.getByRole('status').textContent).toContain('Unterlagen gebucht');
     expect(text(container)).not.toContain(wahr);
@@ -129,15 +134,15 @@ describe('Exposé (S-13)', () => {
     expect(text(neu.container)).toContain(`laut Aufmaß ${wahr} statt ${expose} im Exposé`);
   });
 
-  it('Dialog: „Doch nicht“ schließt und bucht nichts', async () => {
+  it('Dialog: „Abbrechen“ schließt und bucht nichts', async () => {
     holder.store = await neuerStore();
     holder.id = praepariert(stand()).id;
     render(<Expose />);
     const vorher = stand().konten.giroCent;
     fireEvent.click(screen.getByRole('button', { name: /Besichtigung buchen/ }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Doch nicht' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Abbrechen' }));
     expect(stand().konten.giroCent).toBe(vorher);
-    expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(false);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('unbekanntes Angebot ergibt einen Leerzustand', async () => {

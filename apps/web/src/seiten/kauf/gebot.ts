@@ -30,6 +30,8 @@ export interface GebotAnsicht {
   eigenkapitalCent: number;
   /** Höchstpreis mit `HEBEL_EK_EURO` mehr Eigenkapital. */
   hoechstpreisMitMehrEkCent: number | null;
+  /** Rechenvorgabe aus deinem Wissen für den Monatseffekt je Gebot (`cfMonatBeiPreis`); `null` ohne Welt. */
+  eingabe: KalkulationsEingabe | null;
   hatZusage: boolean;
   warnung: string | null;
   konkurrenz: string;
@@ -102,6 +104,7 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     hoechstpreisCent: hoechst,
     eigenkapitalCent: r?.ekCent ?? 0,
     hoechstpreisMitMehrEkCent: mehr,
+    eingabe: r?.e ?? null,
     hatZusage,
     warnung: hatZusage
       ? null

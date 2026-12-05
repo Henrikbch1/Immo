@@ -41,8 +41,8 @@ test('Exposé: Prüfschritt mit Folgenvorschau, Escape gibt den Fokus zurück, R
   const knopf = page.getByRole('button', { name: /Besichtigung buchen/ });
   await knopf.click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('Kontostand danach')).toBeVisible();
-  await expect(dialog.getByText('Fertig im Monat')).toBeVisible();
+  await expect(dialog.getByText(/^Vorher und nachher, ab/)).toBeVisible();
+  await expect(dialog.getByText(/Zeit: fertig/).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(knopf).toBeFocused();
