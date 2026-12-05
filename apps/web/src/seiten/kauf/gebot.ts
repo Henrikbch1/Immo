@@ -16,7 +16,7 @@ import {
 import { euro } from '../../spiel/texte.ts';
 import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
-import { RESERVE_MONATE } from './ansicht.ts';
+import { gebundenInAnderenKaeufen, RESERVE_MONATE } from './ansicht.ts';
 
 /** Zusätzliches Eigenkapital für den Hebel „mehr Eigenkapital“, in Euro. */
 export const HEBEL_EK_EURO = 10_000;
@@ -62,12 +62,14 @@ export function gebotEingabe(
   s: Spielstand,
   angebotId: string,
   welt: Welt | null,
+  /** Dieser Kauf zählt nicht als „anderer Kauf“, der Geld bindet. */
+  dealId: string | null = null,
 ): { e: KalkulationsEingabe; ekCent: number } | null {
   const sicht = spielerSicht(s, angebotId);
   const region = welt?.regionen.find((r) => r.id === sicht.regionId);
   const vor = vorbelegungAusSicht(sicht, region).eingabe;
   const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
-  const ekCent = Math.max(0, s.konten.giroCent - reserve);
+  const ekCent = Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, dealId, welt));
   const e = kalkulationsEingabeAus({
     ...vor,
     kaufpreis: euroText(sicht.preisCent),
@@ -83,7 +85,7 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   if (!d) return null;
   const sicht = spielerSicht(s, d.angebotId);
   const hatZusage = d.darlehenId !== undefined && s.darlehen[d.darlehenId] !== undefined;
-  const r = gebotEingabe(s, d.angebotId, welt);
+  const r = gebotEingabe(s, d.angebotId, welt, dealId);
   const ziel = cents(0);
   const hoechst: Cents | null = r ? hoechstpreis(r.e, ziel) : null;
   const mehr: Cents | null = r

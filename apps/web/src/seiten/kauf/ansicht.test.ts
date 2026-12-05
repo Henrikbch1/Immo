@@ -2,7 +2,14 @@ import { monatsSchritt, monthIndex, type Spielstand } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { entscheidungAnsicht } from '../finanzierung/entscheidungAnsicht.ts';
 import { ALLE, mitAntworten, tue, WELT } from '../finanzierung/testHilfe.ts';
-import { bandText, beurkundungsPruefung, kaeufeAnsicht, SCHRITT_IDS, trackerAnsicht } from './ansicht.ts';
+import {
+  bandText,
+  beurkundungsPruefung,
+  gebundenInAnderenKaeufen,
+  kaeufeAnsicht,
+  SCHRITT_IDS,
+  trackerAnsicht,
+} from './ansicht.ts';
 
 function mitZusage(): Spielstand {
   const s = mitAntworten();
@@ -76,6 +83,17 @@ describe('trackerAnsicht', () => {
     if (!k?.annehmen) throw new Error('keine Zusage nach dem Nachreichen');
     const t = trackerAnsicht(tue(r, k.annehmen.daten), 'D1', WELT);
     expect(t?.schritte[0]?.abweichung).toMatch(/weil die Bank Unterlagen nachgefordert hat\.$/);
+  });
+
+  it('parallele Käufe: offene Zahlungen eines anderen Kaufs binden Geld für Höchstpreis und Liquidität', () => {
+    const s = bisTermin(mitZusage());
+    expect(gebundenInAnderenKaeufen(s, 'D1', WELT)).toBe(0);
+    const gebunden = gebundenInAnderenKaeufen(s, null, WELT);
+    const t = trackerAnsicht(s, 'D1', WELT);
+    const offen = (t?.zahlungen ?? []).reduce((n, z) => n + z.betragCent, 0);
+    // Für einen zweiten Kauf ist so viel gebunden, wie D1 nach seinem Darlehen noch aus eigenem Geld zahlt.
+    expect(gebunden).toBe(Math.max(0, -offen));
+    expect(gebunden).toBeGreaterThan(0);
   });
 
   it('ohne Zusage ist der erste Schritt blockiert und die Warnung steht in den Risiken', () => {

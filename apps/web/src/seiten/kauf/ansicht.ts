@@ -256,6 +256,37 @@ function offen(z: Zahlung, monat: MonthIndex): boolean {
 }
 
 /**
+ * Geld, das andere laufende Käufe mit Einigung noch binden: ihre offenen Zahlungen abzüglich zugesagter, noch nicht
+ * ausgezahlter Darlehen (mindestens 0). Höchstpreis und Liquiditätswarnung rechnen damit, damit zwei parallele Käufe
+ * nicht dasselbe Eigenkapital verplanen.
+ */
+export function gebundenInAnderenKaeufen(
+  s: Spielstand,
+  ohneDealId: string | null,
+  welt: Welt | null,
+): number {
+  let netto = 0;
+  for (const id of dealIds(s)) {
+    if (id === ohneDealId) continue;
+    const d = s.deals[id] as Deal;
+    const phase = phaseVon(d);
+    if (
+      phase === 'ABGEBROCHEN' ||
+      phase === 'VERLOREN' ||
+      phase === 'BESTAND' ||
+      d.einigungCent === undefined
+    )
+      continue;
+    const offenSumme = zahlungsplan(s, id, welt)
+      .filter((z) => offen(z, s.uhr.monat))
+      .reduce((n, z) => n + z.betragCent, 0);
+    const l = d.darlehenId !== undefined ? s.darlehen[d.darlehenId] : undefined;
+    netto += offenSumme + (l?.status === 'ZUGESAGT' ? l.ursprungCent : 0);
+  }
+  return Math.max(0, -netto);
+}
+
+/**
  * Abweichung der Finanzierung vom erwarteten Ablauf (AK-S19-2): die angenommene Antwort kam später als die
  * Bearbeitungsdauer der Bank (Grund: Rückfrage), oder die Bank hat mit einem anderen Kaufpreis gerechnet als dem
  * vereinbarten. Weitere Abweichungen (Erwartung gegen Ist je Schritt) folgen mit dem Kauf-Review.
@@ -522,7 +553,9 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
   const offenSumme = plan.filter((z) => offen(z, monat)).reduce((n, z) => n + z.betragCent, 0);
   const darlehenOffen = darlehen?.status === 'ZUGESAGT' && !beendet ? (darlehenCent ?? 0) : 0;
   const liquiditaetDanachCent =
-    beendet || phase === 'BESTAND' || knkSumme === 0 ? null : s.konten.giroCent + offenSumme + darlehenOffen;
+    beendet || phase === 'BESTAND' || knkSumme === 0
+      ? null
+      : s.konten.giroCent + offenSumme + darlehenOffen - gebundenInAnderenKaeufen(s, dealId, welt);
   const reserveCent = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
   const unterReserve = liquiditaetDanachCent !== null && liquiditaetDanachCent < reserveCent;
 

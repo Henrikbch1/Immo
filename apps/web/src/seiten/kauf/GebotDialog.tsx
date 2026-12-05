@@ -149,7 +149,8 @@ export function GebotDialog({
         </p>
         <p className="mt-1 mb-0 max-w-prose text-sm text-muted">
           Bis hierhin bleibt dein Überschuss nach Zins und Tilgung im Monat bei mindestens 0 €. Gerechnet mit{' '}
-          {euro(a.eigenkapitalCent, true)} Eigenkapital über deiner Reserve und dem Beispielzins.
+          {euro(a.eigenkapitalCent, true)} Eigenkapital über deiner Reserve, nach den offenen Zahlungen
+          anderer Käufe, und dem Beispielzins.
         </p>
       </div>
       {a.warnung ? (
