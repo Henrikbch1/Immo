@@ -325,6 +325,16 @@ const ZEILEN = [
     'GESCHÄTZT',
     'LR-51',
   ],
+  // Marktwert im Objekt-Detail (03 S-21): nie ein Punktwert, immer ein Band um den Modellwert
+  [
+    'bewertung.modellband',
+    'Breite des Marktwertbands um den Modellwert (je Seite)',
+    700,
+    'bp',
+    'DESIGN',
+    undefined,
+    'Der Spieler sieht nie den wahren Wert (INV-09), nur dieses Band um den Modellwert mit Stand der Bewertung.',
+  ],
 ] as const satisfies readonly Zeile[];
 
 export type VermietungParameterId = (typeof ZEILEN)[number][0];

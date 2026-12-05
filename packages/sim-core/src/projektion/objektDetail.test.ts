@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { pw } from '../parameter/parameter.ts';
+import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { objektDetail, objektIds } from './objektDetail.ts';
+
+const WELT = weltMit(MPB_GILT);
+
+describe('objektDetail', () => {
+  const s = monate(startMitObjekt(WELT), WELT, 3);
+  const id = objektIds(s)[0] as string;
+  const d = objektDetail(s, WELT, id);
+
+  it('Marktwert ist ein Band um den Modellwert mit Stand, nie ein Punkt (AK-S21-1)', () => {
+    expect(d.marktwert.vonCent).toBeLessThan(d.marktwert.bisCent);
+    const breite = (d.marktwert.bisCent - d.marktwert.vonCent) / (d.marktwert.bisCent + d.marktwert.vonCent);
+    expect(breite).toBeCloseTo(pw('bewertung.modellband') / 10_000, 2);
+    expect(d.marktwert.stand).toBe(s.uhr.monat);
+  });
+
+  it('Restschuld ist die Summe der Darlehen, Beleihung bezieht sich auf die Bandmitte', () => {
+    expect(d.restschuldCent).toBe(d.darlehen.reduce((a, x) => a + x.restschuldCent, 0));
+    if (d.restschuldCent > 0) expect(d.beleihungBp).not.toBeNull();
+  });
+
+  it('eine vermietete Einheit zählt als AKTIV, Rendite ergibt sich aus Vertragsmiete mal zwölf', () => {
+    expect(d.status.AKTIV).toBe(1);
+    const miete = d.einheiten[0]?.kaltmieteCent ?? 0;
+    expect(d.bruttorenditeBp).toBe(Math.round((miete * 12 * 10_000) / d.kaufpreisCent));
+    expect(d.leerstand).toBeNull();
+  });
+
+  it('Cashflow Ist enthält Mieten, Hausgeld, Zinsen und Tilgung des letzten Monats', () => {
+    const monat = s.uhr.monat - 1;
+    const erwartet = s.journal
+      .filter(
+        (b) =>
+          b.monat === monat &&
+          [
+            'MIETE_KALT',
+            'BK_VORAUSZAHLUNG',
+            'HAUSGELD_UMLAGEF',
+            'HAUSGELD_NICHT_UMLAGEF',
+            'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+            'ZINS_DARLEHEN',
+            'TILGUNG',
+          ].includes(b.art) &&
+          (b.objektId === id ||
+            (b.darlehenId !== undefined && s.objekte[id]?.darlehenIds.includes(b.darlehenId))),
+      )
+      .reduce((a, b) => a + b.betragCent, 0);
+    expect(d.cashflowIst.nachFinanzierungCent).toBe(erwartet);
+    const c = d.cashflowIst;
+    expect(c.mietenCent + c.hausgeldCent + c.zinsenCent + c.tilgungCent).toBe(c.nachFinanzierungCent);
+  });
+
+  it('unbekanntes Objekt wirft', () => {
+    expect(() => objektDetail(s, WELT, 'O99')).toThrow(RangeError);
+  });
+});

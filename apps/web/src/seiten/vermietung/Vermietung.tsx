@@ -1,0 +1,89 @@
+import { Link, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
+import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { useSpiel } from '../../spiel/app.ts';
+import { euro, monatKurz } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
+import { vermietungAnsicht } from './ansicht.ts';
+import { BewerberListe } from './BewerberListe.tsx';
+import { Inserat } from './Inserat.tsx';
+import { EINHEIT_STATUS_TEXT } from './texte.ts';
+
+/** S-23 Vermietung: Inserat festlegen, Bewerber vergleichen und prüfen, Mietvertrag schließen. */
+export function Vermietung() {
+  const { einheitId } = useParams({ strict: false }) as { einheitId: string };
+  const { stand, ladezustand } = useSpiel();
+  const [meldung, setMeldung] = useState('');
+  const a = stand ? vermietungAnsicht(stand, weltDerApp(), einheitId) : null;
+
+  if (!stand || !a) {
+    return (
+      <div className="max-w-5xl">
+        <h1 className="mt-0 text-3xl">Vermietung</h1>
+        {ladezustand === 'laedt' ? (
+          <p className="text-muted">Dein Spielstand wird geladen.</p>
+        ) : (
+          <div className="mt-3 rounded-blatt border border-dashed border-border-control p-6">
+            <p className="m-0 text-lg font-medium">Diese Einheit gibt es nicht</p>
+            <p className="mt-1 text-muted">Prüfe den Link oder öffne deinen Bestand.</p>
+            <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={knopfPrimaer}>
+              Zum Bestand
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const e = a.einheit;
+  const inseriert = e.status === 'INSERIERT' || e.status === 'AUSWAHL';
+  return (
+    <div className="max-w-5xl">
+      <p className="mt-0 mb-1 text-sm">
+        <ObjektLink objektId={e.objektId} className={textLink}>
+          Objekt {e.objektId}
+        </ObjektLink>
+      </p>
+      <h1 className="mt-0 mb-1 text-3xl">Vermietung Einheit {e.id}</h1>
+      <p className="mt-0 mb-2 text-lg">
+        Status: {EINHEIT_STATUS_TEXT[e.status]}.
+        {e.inserat
+          ? ` Inseriert für ${euro(e.inserat.kaltmieteCent, true)} kalt seit ${monatKurz(e.inserat.ab)}.`
+          : ''}
+      </p>
+      <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
+        {meldung}
+      </p>
+
+      {e.status === 'LEER_HERRICHTUNG' ? <Inserat stand={stand} a={a} onFertig={setMeldung} /> : null}
+
+      {inseriert ? (
+        <section aria-labelledby="bewerber-titel" className="mt-8">
+          <h2 id="bewerber-titel" className="mt-0 mb-2 text-xl">
+            Bewerber
+          </h2>
+          <BewerberListe
+            stand={stand}
+            einheitId={e.id}
+            kaltmieteCent={e.inserat?.kaltmieteCent ?? 0}
+            zeilen={a.bewerber}
+            onFertig={setMeldung}
+          />
+        </section>
+      ) : null}
+
+      {e.status === 'VERTRAG' ? (
+        <p className="mt-8 max-w-prose">
+          Der Mietvertrag ist geschlossen. Mit dem Mietbeginn geht die erste Miete ein.
+        </p>
+      ) : null}
+      {e.status === 'AKTIV' ? (
+        <p className="mt-8 max-w-prose">
+          Die Einheit ist vermietet. Die Miete geht jeden Monat ein, du siehst sie im Monatsbericht.
+        </p>
+      ) : null}
+    </div>
+  );
+}

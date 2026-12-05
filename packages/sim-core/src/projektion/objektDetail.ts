@@ -1,0 +1,225 @@
+/**
+ * Objekt-Detail (02 §1.8, 03 S-21): Marktwert als Band, Restschuld, Beleihung, Cashflow nach Finanzierung (Ist aus dem
+ * Hauptbuch), Bruttomietrendite auf den Kaufpreis, Einheiten und Statuszeilen. Liest nur Spielstand und Welt; der
+ * wahre Wert des Angebots bleibt verdeckt (INV-09): ausgegeben wird nur ein Band um den Modellwert (`bewertung.modellband`).
+ */
+import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
+import { wertKern } from '../bewertung/wertkern.ts';
+import type { BuchungsArt } from '../buch/arten.ts';
+import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { einheitIds, mietgrenze } from '../vermietung/select.ts';
+import type { EinheitStatus, Mietgrenze } from '../vermietung/typen.ts';
+import { regionStatisch, type Welt } from '../welt/typen.ts';
+
+const EINS = 10_000;
+
+export interface MarktwertBand {
+  vonCent: Cents;
+  bisCent: Cents;
+  /** Monat der Bewertung (Stand der Regionsdaten). */
+  stand: MonthIndex;
+  /** MODELL: Band um den Modellwert; KAUFPREIS: Angebot nicht mehr vorhanden, Kaufpreis als Ersatz. */
+  quelle: 'MODELL' | 'KAUFPREIS';
+}
+
+export interface EinheitZeile {
+  id: string;
+  flaecheM2x100: number;
+  status: EinheitStatus;
+  /** Bewerber auf das Inserat (nur sinnvoll bei INSERIERT oder AUSWAHL). */
+  bewerber: number;
+  mieter?: { haushalt: 'SINGLE' | 'PAAR' | 'FAMILIE'; beruf: string };
+  kaltmieteCent: Cents | null;
+  /** Kaltmiete je m² in Cent, auf Cent gerundet (Anzeigegröße). */
+  jeM2Cent: Cents | null;
+  grenze: Mietgrenze;
+  zahlung: 'REGULAER' | 'VERZUG' | null;
+  rueckstandCent: Cents;
+  beginn?: MonthIndex;
+}
+
+export interface ObjektDetail {
+  objektId: string;
+  regionId: string;
+  kaufpreisCent: Cents;
+  marktwert: MarktwertBand;
+  restschuldCent: Cents;
+  /** Restschuld zur Mitte des Marktwertbands; `null` ohne Marktwert. */
+  beleihungBp: Bp | null;
+  /** Ist des letzten abgeschlossenen Monats: Mieten, Hausgeld, Zinsen und Tilgung dieses Objekts. */
+  cashflowIst: {
+    monat: MonthIndex;
+    nachFinanzierungCent: number;
+    /** Aufteilung für den Wasserfall (Vorzeichen wie im Hauptbuch). */
+    mietenCent: number;
+    hausgeldCent: number;
+    zinsenCent: number;
+    tilgungCent: number;
+  };
+  /** Kaltmieten laut Verträgen mal zwölf, geteilt durch den Kaufpreis (Ist). */
+  bruttorenditeBp: Bp;
+  einheiten: EinheitZeile[];
+  darlehen: DarlehenSicht[];
+  /** Zählung je Status für die Statuszeilen im Kopf. */
+  status: Record<EinheitStatus, number>;
+  /** Kosten je Monat, solange Einheiten leer stehen: laufende Kosten laut Hausgeld plus entgangene Miete. */
+  leerstand: {
+    einheiten: number;
+    kostenJeMonatCent: Cents;
+    entgangeneMieteCent: Cents;
+    laufendeKostenCent: Cents;
+  } | null;
+}
+
+const FINANZ_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
+  'MIETE_KALT',
+  'BK_VORAUSZAHLUNG',
+  'HAUSGELD_UMLAGEF',
+  'HAUSGELD_NICHT_UMLAGEF',
+  'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+  'ZINS_DARLEHEN',
+  'TILGUNG',
+]);
+const HAUSGELD_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
+  'HAUSGELD_UMLAGEF',
+  'HAUSGELD_NICHT_UMLAGEF',
+  'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+]);
+
+function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBand {
+  const o = s.objekte[objektId];
+  if (!o) throw new RangeError(`Objekt unbekannt: ${objektId}`);
+  const a = s.angebote[o.angebotId];
+  const region = s.regionen[o.regionId];
+  const band = pw('bewertung.modellband');
+  if (!a || !region) {
+    const mitte = o.kaufpreisCent;
+    return {
+      vonCent: cents(roundHalfAwayFromZero((mitte * (EINS - band)) / EINS)),
+      bisCent: cents(roundHalfAwayFromZero((mitte * (EINS + band)) / EINS)),
+      stand: o.nlw,
+      quelle: 'KAUFPREIS',
+    };
+  }
+  const mitte = wertKern(regionStatisch(welt, o.regionId), region, a.wahr);
+  return {
+    vonCent: cents(roundHalfAwayFromZero((mitte * (EINS - band)) / EINS)),
+    bisCent: cents(roundHalfAwayFromZero((mitte * (EINS + band)) / EINS)),
+    stand: s.uhr.monat,
+    quelle: 'MODELL',
+  };
+}
+
+/** Sicht auf ein Objekt des Bestands. Wirft bei unbekannter Id. */
+export function objektDetail(s: Spielstand, welt: Welt, objektId: string): ObjektDetail {
+  const o = s.objekte[objektId];
+  if (!o) throw new RangeError(`Objekt unbekannt: ${objektId}`);
+  const marktwert = marktwertBand(s, welt, objektId);
+  const darlehen = o.darlehenIds
+    .filter((id) => Object.hasOwn(s.darlehen, id))
+    .map((id) => darlehenSicht(s, id));
+  const restschuldCent = darlehen.reduce((a, d) => a + d.restschuldCent, 0);
+  const mitte = (marktwert.vonCent + marktwert.bisCent) / 2;
+  const einheiten = einheitIds(s).flatMap((id) => {
+    const e = s.einheiten[id];
+    return e && e.objektId === objektId ? [e] : [];
+  });
+
+  const zeilen: EinheitZeile[] = einheiten.map((e) => {
+    const mv = e.mvId ? s.mietvertraege[e.mvId] : undefined;
+    const mieter = mv ? s.mieter[mv.mieterId] : undefined;
+    const kalt = mv?.kaltmieteCent ?? null;
+    return {
+      id: e.id,
+      flaecheM2x100: e.flaecheM2x100,
+      status: e.status,
+      bewerber: e.bewerberIds.length,
+      ...(mieter ? { mieter: { haushalt: mieter.sichtbar.haushalt, beruf: mieter.sichtbar.beruf } } : {}),
+      kaltmieteCent: kalt,
+      jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100 * 100) / e.flaecheM2x100)) : null,
+      grenze: mietgrenze(s, welt, e.id),
+      zahlung: mv ? mv.unter : null,
+      rueckstandCent: mv?.rueckstandCent ?? cents(0),
+      ...(mv ? { beginn: mv.beginn } : {}),
+    };
+  });
+
+  const status: Record<EinheitStatus, number> = {
+    LEER_HERRICHTUNG: 0,
+    INSERIERT: 0,
+    AUSWAHL: 0,
+    VERTRAG: 0,
+    AKTIV: 0,
+  };
+  for (const e of einheiten) status[e.status] += 1;
+
+  const monat = (s.uhr.monat - 1) as MonthIndex;
+  let nachFinanzierung = 0;
+  let laufend = 0;
+  const teile = { mieten: 0, hausgeld: 0, zinsen: 0, tilgung: 0 };
+  for (const b of s.journal) {
+    if (b.monat !== monat || !FINANZ_ARTEN.has(b.art)) continue;
+    const gehoert =
+      b.objektId === objektId || (b.darlehenId !== undefined && o.darlehenIds.includes(b.darlehenId));
+    if (!gehoert) continue;
+    nachFinanzierung += b.betragCent;
+    if (HAUSGELD_ARTEN.has(b.art)) {
+      laufend += -b.betragCent;
+      teile.hausgeld += b.betragCent;
+    } else if (b.art === 'ZINS_DARLEHEN') teile.zinsen += b.betragCent;
+    else if (b.art === 'TILGUNG') teile.tilgung += b.betragCent;
+    else teile.mieten += b.betragCent;
+  }
+
+  const mieteJahr = [...Object.values(s.mietvertraege)]
+    .filter((mv) => einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat)
+    .reduce((a, mv) => a + mv.kaltmieteCent * 12, 0);
+
+  const leer = zeilen.filter((z) => z.status !== 'AKTIV' && z.status !== 'VERTRAG');
+  const entgangen = leer.reduce(
+    (a, z) =>
+      a + (einheiten.find((e) => e.id === z.id)?.inserat?.kaltmieteCent ?? z.grenze.vergleichsmieteCent),
+    0,
+  );
+  const leerstand =
+    leer.length > 0
+      ? {
+          einheiten: leer.length,
+          kostenJeMonatCent: cents(entgangen + laufend),
+          entgangeneMieteCent: cents(entgangen),
+          laufendeKostenCent: cents(laufend),
+        }
+      : null;
+
+  return {
+    objektId,
+    regionId: o.regionId,
+    kaufpreisCent: o.kaufpreisCent,
+    marktwert,
+    restschuldCent: cents(restschuldCent),
+    beleihungBp: mitte > 0 ? bp(roundHalfAwayFromZero((restschuldCent * EINS) / mitte)) : null,
+    cashflowIst: {
+      monat,
+      nachFinanzierungCent: nachFinanzierung,
+      mietenCent: teile.mieten,
+      hausgeldCent: teile.hausgeld,
+      zinsenCent: teile.zinsen,
+      tilgungCent: teile.tilgung,
+    },
+    bruttorenditeBp: bp(
+      o.kaufpreisCent > 0 ? roundHalfAwayFromZero((mieteJahr * EINS) / o.kaufpreisCent) : 0,
+    ),
+    einheiten: zeilen,
+    darlehen,
+    status,
+    leerstand,
+  };
+}
+
+/** Ids der Objekte im Bestand, sortiert. */
+export function objektIds(s: Pick<Spielstand, 'objekte'>): string[] {
+  return Object.keys(s.objekte).sort();
+}

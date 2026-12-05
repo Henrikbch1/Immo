@@ -54,6 +54,7 @@ export * from './makro/select.ts';
 export * from './makro/typen.ts';
 export * from './parameter/parameter.ts';
 export * from './projektion/monatsbericht.ts';
+export * from './projektion/objektDetail.ts';
 export * from './projektion/spielerSicht.ts';
 export * from './region/logik.ts';
 export * from './region/parameter.ts';
