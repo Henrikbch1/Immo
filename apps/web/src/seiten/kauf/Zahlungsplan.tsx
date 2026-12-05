@@ -22,31 +22,18 @@ export function Zahlungsplan({ t }: { t: TrackerAnsicht }) {
       <h2 id="zahlungsplan-titel" className="mt-0 mb-2 text-xl">
         Zahlungsplan
       </h2>
-      <table className="tabular w-full border-collapse text-left">
-        <caption className="sr-only">Wann welcher Betrag abgeht oder eingeht</caption>
-        <thead>
-          <tr className="border-b border-border-decor text-sm text-muted">
-            <th scope="col" className="py-1 pr-3 font-medium">
-              Wann
-            </th>
-            <th scope="col" className="py-1 pr-3 font-medium">
-              Was
-            </th>
-            <th scope="col" className="py-1 text-right font-medium">
-              Betrag
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {t.zahlungen.map((z) => (
-            <tr key={z.id} className="border-b border-border-decor align-top">
-              <td className="py-2 pr-3">{z.zeit}</td>
-              <td className="py-2 pr-3">{z.text}</td>
-              <td className="py-2 text-right">{euroMitVorzeichen(z.betragCent)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Liste statt Tabelle: Wann und Was stehen über dem Betrag, sodass nichts bei 320 px abgeschnitten wird. */}
+      <ul aria-label="Wann welcher Betrag abgeht oder eingeht" className="tabular m-0 list-none p-0">
+        {t.zahlungen.map((z) => (
+          <li key={z.id} className="border-b border-border-decor py-2">
+            <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4">
+              <span className="font-medium">{z.text}</span>
+              <span className="text-right">{euroMitVorzeichen(z.betragCent)}</span>
+            </p>
+            <p className="m-0 text-sm text-muted">{z.zeit}</p>
+          </li>
+        ))}
+      </ul>
       {t.liquiditaetDanachCent !== null ? (
         <p className="tabular mt-3 mb-0">
           <span className="font-medium">Kontostand danach:</span> {euro(t.liquiditaetDanachCent, true)}.{' '}

@@ -65,7 +65,6 @@ export function Pruefschritt({
           </li>
         ))}
       </ul>
-      {vorschau?.ok ? <VorherNachher vorschau={vorschau} /> : null}
       <section aria-labelledby="offene-punkte" className="mt-4">
         <h3 id="offene-punkte" className="mt-0 mb-1 text-base font-semibold">
           Offene Punkte
@@ -90,6 +89,11 @@ export function Pruefschritt({
           </ul>
         )}
       </section>
+      {vorschau?.ok ? (
+        <div className="mt-4">
+          <VorherNachher vorschau={vorschau} />
+        </div>
+      ) : null}
       {erwartung ? (
         <div className="mt-4">
           <label htmlFor={erwartungId} className="block text-sm font-medium">

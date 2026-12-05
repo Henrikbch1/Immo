@@ -11,6 +11,7 @@ export function Zahlenfeld({
   max,
   ganzzahl = false,
   hinweis,
+  startfokus = false,
 }: {
   label: string;
   wert: string;
@@ -20,6 +21,8 @@ export function Zahlenfeld({
   max: number;
   ganzzahl?: boolean;
   hinweis?: ReactNode;
+  /** Das Feld bekommt beim Öffnen eines Dialogs den Fokus (`data-startfokus`). */
+  startfokus?: boolean;
 }) {
   const id = useId();
   const feld = useRef<HTMLInputElement>(null);
@@ -62,6 +65,7 @@ export function Zahlenfeld({
           inputMode="decimal"
           autoComplete="off"
           ref={feld}
+          data-startfokus={startfokus ? '' : undefined}
           value={wert}
           onChange={(e) => {
             const roh = e.target.value;

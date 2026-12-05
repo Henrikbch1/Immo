@@ -61,10 +61,18 @@ function Liste({ titel, zeilen, leer }: { titel: string; zeilen: KaufZeile[]; le
                 <dl className="tabular m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   <dt className="text-muted">Nächster Schritt</dt>
                   <dd className="m-0">{z.naechster}</dd>
-                  {z.zahlungsText ? (
+                  {z.erwartet ? (
                     <>
-                      <dt className="text-muted">Kaufpreis fällig</dt>
-                      <dd className="m-0">{z.zahlungsText}</dd>
+                      <dt className="text-muted">Erwartet</dt>
+                      <dd className="m-0">{z.erwartet}</dd>
+                    </>
+                  ) : null}
+                  <dt className="text-muted">Kaufpreis fällig</dt>
+                  <dd className="m-0">{z.zahlungsText}</dd>
+                  {z.risiko ? (
+                    <>
+                      <dt className="text-muted">Offenes Risiko</dt>
+                      <dd className="m-0">{z.risiko}</dd>
                     </>
                   ) : null}
                 </dl>

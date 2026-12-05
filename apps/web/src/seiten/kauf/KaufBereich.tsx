@@ -23,6 +23,10 @@ export function KaufBereich({ stand, angebotId }: { stand: Spielstand; angebotId
   const deal = offenerDealZu(stand, angebotId);
   const a = deal ? gebotAnsicht(stand, deal.id, welt) : null;
   const t = deal ? trackerAnsicht(stand, deal.id, welt) : null;
+  const letztesGebot = deal?.gebote.at(-1);
+  // Solange eine Runde offen ist, wartest du auf die Antwort: kein zweiter Primärknopf daneben.
+  const kannBieten =
+    t?.phase === 'VERHANDLUNG' && (letztesGebot === undefined || letztesGebot.antwort !== undefined);
 
   const starten = () => {
     const r = fuehreAus({ typ: 'dealStarten', angebotId });
@@ -62,9 +66,9 @@ export function KaufBereich({ stand, angebotId }: { stand: Spielstand; angebotId
             </ol>
           ) : null}
           <div className="flex flex-wrap gap-3">
-            {t.phase === 'VERHANDLUNG' ? (
+            {kannBieten ? (
               <button type="button" className={knopfPrimaer} onClick={() => setDialog(true)}>
-                Gebot abgeben
+                {letztesGebot ? 'Neu bieten' : 'Gebot abgeben'}
               </button>
             ) : null}
             <Link

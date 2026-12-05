@@ -94,7 +94,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
         .getAttribute('data-angebot-id');
       await page.goto(`./#/spiel/aktuell/markt/${id}`);
       await expect(page.getByRole('heading', { level: 1, name: /^Exposé/ })).toBeVisible();
-      await page.getByRole('switch', { name: /^Merken: / }).click();
+      await page.getByRole('button', { name: /^Merken: / }).click();
       await page.getByRole('button', { name: 'Kauf starten' }).click();
       await expect(page.getByText('Kauf gestartet. Jetzt kannst du ein Gebot abgeben.')).toBeVisible();
 

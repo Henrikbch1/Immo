@@ -364,11 +364,16 @@ describe('Hebel', () => {
       const mit: AntragEingabe =
         h.art === 'DARLEHEN_SENKEN'
           ? { ...e, darlehenWunschCent: cents(e.darlehenWunschCent - h.betragCent) }
-          : h.art === 'EK_ERHOEHEN'
-            ? { ...e, liquideCent: cents(e.liquideCent + h.betragCent) }
-            : h.art === 'KAUFPREIS_SENKEN'
-              ? { ...e, objekt: { ...e.objekt, kaufpreisCent: cents(e.objekt.kaufpreisCent - h.betragCent) } }
-              : { ...e, person: { ...e.person, dispoRahmenCent: cents(0), kartenRahmenCent: cents(0) } };
+          : h.art === 'DARLEHEN_ERHOEHEN'
+            ? { ...e, darlehenWunschCent: cents(e.darlehenWunschCent + h.betragCent) }
+            : h.art === 'EK_ERHOEHEN'
+              ? { ...e, liquideCent: cents(e.liquideCent + h.betragCent) }
+              : h.art === 'KAUFPREIS_SENKEN'
+                ? {
+                    ...e,
+                    objekt: { ...e.objekt, kaufpreisCent: cents(e.objekt.kaufpreisCent - h.betragCent) },
+                  }
+                : { ...e, person: { ...e.person, dispoRahmenCent: cents(0), kartenRahmenCent: cents(0) } };
       const neu = pruefe(mit, B, MARKT, MONAT);
       expect(neu.entscheidung.typ, h.art).toBe(h.wirkung.ergebnisNeu);
       expect(h.wirkung.ergebnisNeu).not.toBe(vorher.entscheidung.typ);
@@ -381,12 +386,17 @@ describe('Hebel', () => {
         const weniger: AntragEingabe =
           h.art === 'DARLEHEN_SENKEN'
             ? { ...e, darlehenWunschCent: cents(e.darlehenWunschCent - h.betragCent + 100) }
-            : h.art === 'EK_ERHOEHEN'
-              ? { ...e, liquideCent: cents(e.liquideCent + h.betragCent - 100) }
-              : {
-                  ...e,
-                  objekt: { ...e.objekt, kaufpreisCent: cents(e.objekt.kaufpreisCent - h.betragCent + 100) },
-                };
+            : h.art === 'DARLEHEN_ERHOEHEN'
+              ? { ...e, darlehenWunschCent: cents(e.darlehenWunschCent + h.betragCent - 100) }
+              : h.art === 'EK_ERHOEHEN'
+                ? { ...e, liquideCent: cents(e.liquideCent + h.betragCent - 100) }
+                : {
+                    ...e,
+                    objekt: {
+                      ...e.objekt,
+                      kaufpreisCent: cents(e.objekt.kaufpreisCent - h.betragCent + 100),
+                    },
+                  };
         const g = pruefe(weniger, B, MARKT, MONAT).entscheidung.typ;
         const guete = { RUECKFRAGE: 0, ABSAGE: 1, GEGENANGEBOT: 2, ZUSAGE: 3 } as const;
         expect(guete[g]).toBeLessThan(guete[h.wirkung.ergebnisNeu]);

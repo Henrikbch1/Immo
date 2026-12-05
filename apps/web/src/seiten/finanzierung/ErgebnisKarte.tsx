@@ -44,7 +44,9 @@ export function ErgebnisKarte({
         {karte.titel}
       </h3>
       {karte.hauptgrund ? (
-        <p className="mt-0 mb-2 font-medium">Hauptgrund: {karte.hauptgrund}</p>
+        <p className="mt-0 mb-2 font-medium">
+          {karte.grundKopf}: {karte.hauptgrund}
+        </p>
       ) : (
         <p className="mt-0 mb-2 text-muted">{karte.antwortText}</p>
       )}
@@ -54,6 +56,16 @@ export function ErgebnisKarte({
             <li key={g}>{g}</li>
           ))}
         </ul>
+      ) : null}
+      {karte.typ === 'LAEUFT' ? (
+        <dl className="tabular my-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-muted">Angefragtes Darlehen</dt>
+          <dd className="m-0">{euro(karte.anfrage.darlehenCent, true)}</dd>
+          <dt className="text-muted">Zinsbindung</dt>
+          <dd className="m-0">{karte.anfrage.zinsbindungJahre} Jahre</dd>
+          <dt className="text-muted">Anfängliche Tilgung</dt>
+          <dd className="m-0">{formatProzentAusBp(karte.anfrage.anfTilgungBp, 2)}</dd>
+        </dl>
       ) : null}
       {karte.typ === 'RUECKFRAGE' ? (
         <>
@@ -90,7 +102,11 @@ export function ErgebnisKarte({
       ) : null}
       {karte.hebel.length > 0 ? (
         <div className="mt-3">
-          <h4 className="mt-0 mb-1 text-base font-semibold">Was würde helfen?</h4>
+          <h4 className="mt-0 mb-1 text-base font-semibold">
+            {karte.typ === 'GEGENANGEBOT'
+              ? 'Was dir das volle Wunschdarlehen bringen würde'
+              : 'Was würde helfen?'}
+          </h4>
           <ul className="m-0 list-none space-y-1 p-0">
             {karte.hebel.map((h) => (
               <li key={h.art}>

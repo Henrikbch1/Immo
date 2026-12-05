@@ -18,7 +18,7 @@ export interface Kernwerte {
   liquiditaetNachZahlungenCent: Cents;
   /** Monatlicher Überschuss: Netto minus Lebenshaltung minus Raten zugesagter und ausgezahlter Darlehen. */
   cfMonatCent: Cents;
-  /** Monate, die das Konto bei laufenden Ausgaben reicht; `null` ohne laufende Ausgaben. */
+  /** Monate, die das Konto nach allen offenen Zahlungen bei laufenden Ausgaben reicht; `null` ohne laufende Ausgaben. */
   reichweiteMonate: number | null;
 }
 
@@ -55,11 +55,12 @@ export function kernwerte(s: Spielstand, welt: Welt | null = null): Kernwerte {
   const raten = Object.values(s.darlehen).reduce((a, d) => a + d.rateCent, 0);
   const laufend = s.spieler.lebenshaltungMonatCent + raten;
   const giro = s.konten.giroCent;
+  const nachZahlungen = giro + offeneZahlungen(s, welt);
   return {
     liquiditaetCent: cents(giro),
-    liquiditaetNachZahlungenCent: cents(giro + offeneZahlungen(s, welt)),
+    liquiditaetNachZahlungenCent: cents(nachZahlungen),
     cfMonatCent: cents(s.spieler.nettoMonatCent - laufend),
-    reichweiteMonate: laufend > 0 ? Math.max(0, giro) / laufend : null,
+    reichweiteMonate: laufend > 0 ? Math.max(0, nachZahlungen) / laufend : null,
   };
 }
 

@@ -2,7 +2,7 @@ import type { UnterlagenId } from '@immo/sim-core';
 import { CircleCheck, CircleDashed, CircleHelp } from 'lucide-react';
 import { UNTERLAGEN_TEXT, type UnterlageZeile } from './ansicht.ts';
 
-const STATUS_TEXT = { VORHANDEN: 'vorhanden', FEHLT: 'fehlt', AUS_PRUEFUNG: 'angefordert' } as const;
+const STATUS_TEXT = { VORHANDEN: 'liegt vor', FEHLT: 'fehlt', AUS_PRUEFUNG: 'angefordert' } as const;
 
 /** Schritt 3 (S-17): Checkliste. Fehlendes führt zur Rückfrage der Bank, nicht zur Sperre. */
 export function SchrittUnterlagen({

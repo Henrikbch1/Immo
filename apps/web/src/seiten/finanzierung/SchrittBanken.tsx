@@ -40,7 +40,7 @@ export function SchrittBanken({
         ))}
         <li className="rounded-blatt border border-dashed border-border-control p-4 text-muted">
           <p className="m-0 font-medium text-fg">Vermittler</p>
-          <p className="m-0 text-sm">Fragt mehrere Banken auf einmal an. Das gibt es ab Z15.</p>
+          <p className="m-0 text-sm">Fragt mehrere Banken auf einmal an. Das gibt es erst später im Spiel.</p>
         </li>
       </ul>
     </div>

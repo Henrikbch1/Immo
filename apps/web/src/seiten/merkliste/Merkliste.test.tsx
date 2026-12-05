@@ -67,17 +67,16 @@ describe('Merkliste (S-16)', () => {
     expect(screen.getByText('Merke Angebote mit dem Stern, um sie hier zu sammeln.')).toBeTruthy();
   });
 
-  it('Stern ist ein Schalter mit Namen und Zustand als Text; Klick merkt und entmerkt', async () => {
+  it('Stern ist ein Umschaltknopf mit gleichbleibendem Namen und aria-pressed; Klick merkt und entmerkt', async () => {
     const { id } = await start();
     render(<MerkStern angebotId={id} titel="Wohnung A" />);
-    const schalter = screen.getByRole('switch', { name: 'Merken: Wohnung A' });
-    expect(schalter.getAttribute('aria-checked')).toBe('false');
+    const schalter = screen.getByRole('button', { name: 'Merken: Wohnung A' });
+    expect(schalter.getAttribute('aria-pressed')).toBe('false');
     expect(schalter.textContent).toContain('Merken');
     fireEvent.click(schalter);
     expect(aktuell().merkliste[id]).toBeDefined();
-    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
-    expect(screen.getByRole('switch').textContent).toContain('Gemerkt');
-    fireEvent.click(screen.getByRole('switch'));
+    expect(screen.getByRole('button', { name: /^Merken: / }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /^Merken: / }));
     expect(aktuell().merkliste[id]).toBeUndefined();
   });
 
@@ -85,11 +84,11 @@ describe('Merkliste (S-16)', () => {
     const { id } = await start();
     (holder.store as SpielStore).fuehreAus({ typ: 'merken', angebotId: id });
     render(<Merkliste />);
-    fireEvent.change(screen.getByLabelText('Notiz'), { target: { value: 'Balkon prüfen' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Notiz speichern' }));
+    fireEvent.change(screen.getByRole('textbox', { name: /^Notiz/ }), { target: { value: 'Balkon prüfen' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Notiz speichern/ }));
     expect(aktuell().merkliste[id]?.notiz).toBe('Balkon prüfen');
     expect(screen.getByText('Notiz gespeichert.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Entfernen' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Entfernen/ }));
     expect(aktuell().merkliste[id]).toBeUndefined();
   });
 });

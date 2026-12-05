@@ -1,6 +1,6 @@
 import { NOTIZ_MAX } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -13,11 +13,14 @@ import { type MerkZeile, merklisteAnsicht } from './ansicht.ts';
 /** S-16 Merkliste: gemerkte Angebote mit Status, Preisänderung, Prüfstand und Notiz. */
 export function Merkliste() {
   const { stand, ladezustand } = useSpiel();
+  const ueberschrift = useRef<HTMLHeadingElement>(null);
   if (!stand) return <OhneSpiel titel="Merkliste" laedt={ladezustand === 'laedt'} />;
   const zeilen = merklisteAnsicht(stand, weltDerApp());
   return (
     <div className="max-w-4xl">
-      <h1 className="mt-0 mb-1 text-3xl">Merkliste</h1>
+      <h1 ref={ueberschrift} tabIndex={-1} className="mt-0 mb-1 text-3xl outline-none">
+        Merkliste
+      </h1>
       <p className="mt-0 mb-5 text-muted">Hier stehen die Angebote, die du dir genauer ansehen wolltest.</p>
       {zeilen.length === 0 ? (
         <div className="rounded-blatt border border-dashed border-border-control p-6">
@@ -30,15 +33,21 @@ export function Merkliste() {
       ) : (
         <ul aria-label="Gemerkte Angebote" className="m-0 list-none space-y-3 p-0">
           {zeilen.map((z) => (
-            <Karte key={z.angebotId} z={z} />
+            <Karte key={z.angebotId} z={z} onEntfernt={() => ueberschrift.current?.focus()} />
           ))}
         </ul>
       )}
+      {zeilen.length > 1 ? (
+        <p className="mt-4 mb-0 text-sm text-muted">
+          Gemerkte Angebote nebeneinander vergleichen kannst du später. Bis dahin hilft der Kalkulator im
+          Exposé.
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function Karte({ z }: { z: MerkZeile }) {
+function Karte({ z, onEntfernt }: { z: MerkZeile; onEntfernt: () => void }) {
   const fuehreAus = useBefehl();
   const [notiz, setNotiz] = useState(z.notiz);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -70,8 +79,9 @@ function Karte({ z }: { z: MerkZeile }) {
       <div className="mt-3">
         <label htmlFor={`notiz-${z.angebotId}`} className="block text-sm font-medium">
           Notiz
+          <span className="sr-only"> zu {z.titel}</span>
         </label>
-        <div className="mt-1 flex flex-wrap gap-2">
+        <div className="mt-1 flex flex-col gap-2 mittel:flex-row">
           <input
             id={`notiz-${z.angebotId}`}
             type="text"
@@ -81,18 +91,29 @@ function Karte({ z }: { z: MerkZeile }) {
               setNotiz(e.target.value);
               setGespeichert(false);
             }}
-            className="min-h-11 min-w-0 flex-1 rounded-bedien border border-border-control bg-raised px-3"
+            className="min-h-11 w-full min-w-0 rounded-bedien mittel:flex-1 border border-border-control bg-raised px-3"
           />
-          <button type="button" className={knopfUmriss} onClick={speichern}>
-            Notiz speichern
-          </button>
-          <button
-            type="button"
-            className={knopfUmriss}
-            onClick={() => fuehreAus({ typ: 'entmerken', angebotId: z.angebotId })}
-          >
-            Entfernen
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={knopfUmriss}
+              aria-label={`Notiz speichern: ${z.titel}`}
+              onClick={speichern}
+            >
+              Notiz speichern
+            </button>
+            <button
+              type="button"
+              className={knopfUmriss}
+              aria-label={`Entfernen: ${z.titel}`}
+              onClick={() => {
+                const r = fuehreAus({ typ: 'entmerken', angebotId: z.angebotId });
+                if (r.ok) onEntfernt();
+              }}
+            >
+              Entfernen
+            </button>
+          </div>
         </div>
         <p role="status" className="mt-1 mb-0 min-h-0 text-sm empty:hidden">
           {fehler ?? (gespeichert ? 'Notiz gespeichert.' : '')}

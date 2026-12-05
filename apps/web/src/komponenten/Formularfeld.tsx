@@ -53,7 +53,7 @@ export function Formularfeld({
           aria-describedby={beschreibt || undefined}
           className="tabular min-h-11 w-full min-w-0 bg-transparent px-3 text-right outline-none"
         />
-        {einheit ? <span className="pr-3 text-muted">{einheit}</span> : null}
+        {einheit ? <span className="whitespace-nowrap pr-3 text-muted">{einheit}</span> : null}
       </div>
       {hinweis ? (
         <p id={hinweisId} className="mt-1 mb-0 text-sm text-muted">

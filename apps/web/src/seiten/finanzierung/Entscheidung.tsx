@@ -8,7 +8,9 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
+import { trackerAnsicht } from '../kauf/ansicht.ts';
 import { Angebotsvergleich } from './Angebotsvergleich.tsx';
 import { UNTERLAGEN_TEXT } from './ansicht.ts';
 import { ErgebnisKarte } from './ErgebnisKarte.tsx';
@@ -27,6 +29,9 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
   const [pruef, setPruef] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const ansicht = entscheidungAnsicht(stand, dealId);
+  const titel = trackerAnsicht(stand, dealId, weltDerApp())?.titel ?? 'dein Kauf';
+  const angebotId = stand.deals[dealId]?.angebotId ?? '';
+  const laeuft = ansicht.karten.some((k) => k.typ === 'LAEUFT');
   const karte: Karte | undefined = ansicht.karten.find((k) => k.antragId === pruef);
   const daten: BefehlDaten | null = karte?.annehmen?.daten ?? null;
   const vorschau = useVorschau(daten);
@@ -56,15 +61,43 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
 
   return (
     <div className="max-w-6xl">
-      <h1 className="mt-0 mb-1 text-3xl">Bankentscheidung, Kauf {dealId}</h1>
-      <p className="mt-0 text-muted">
+      <Link
+        to="/spiel/$spielId/markt/kaeufe/$dealId"
+        params={{ spielId: SPIEL_ID, dealId } as never}
+        className="mb-3 inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+      >
+        Zurück zum Kauf
+      </Link>
+      <h1 className="mt-0 mb-1 text-3xl">Bankentscheidung: {titel}</h1>
+      <p className="mt-0 mb-1 max-w-prose text-muted">
+        Der Prüfzins der Bank ist nicht dein Zins: Sie testet, ob du die Rate auch bei höheren Zinsen trägst.
+        Wie die Bank deinen Haushalt rechnet, siehst du in Schritt 2 der Anfrage. Eine Lektion dazu gibt es,
+        sobald der Lernbereich fertig ist.
+      </p>
+      {ansicht.kaufpreisCent !== null ? (
+        <p className="mt-0 mb-1 max-w-prose text-muted">
+          Die Banken haben mit einem Kaufpreis von {euro(ansicht.kaufpreisCent, true)} gerechnet, so wie er
+          bei deiner Anfrage galt. Hat sich der Angebotspreis seitdem geändert, frag mit dem neuen Preis neu
+          an.
+        </p>
+      ) : null}
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-6">
+        {laeuft ? null : (
+          <Link
+            to="/spiel/$spielId/finanzen/anfrage"
+            params={{ spielId: SPIEL_ID }}
+            search={{ deal: dealId, schritt: 1 }}
+            className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+          >
+            Mit geänderten Eckdaten neu anfragen
+          </Link>
+        )}
         <Link
-          to="/spiel/$spielId/finanzen/anfrage"
-          params={{ spielId: SPIEL_ID }}
-          search={{ deal: dealId, schritt: 1 }}
-          className="text-primary underline hover:no-underline"
+          to="/rechner/kalkulator"
+          search={{ spiel: SPIEL_ID, angebot: angebotId } as never}
+          className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
         >
-          Mit geänderten Eckdaten neu anfragen
+          Im Kalkulator durchrechnen
         </Link>
       </p>
       {ansicht.karten.length === 0 ? (

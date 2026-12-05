@@ -16,7 +16,6 @@ import {
 import { euro } from '../../spiel/texte.ts';
 import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
-import { alterText } from '../markt/ansicht.ts';
 import { RESERVE_MONATE } from './ansicht.ts';
 
 /** Zusätzliches Eigenkapital für den Hebel „mehr Eigenkapital“, in Euro. */
@@ -37,6 +36,11 @@ export interface GebotAnsicht {
   hebel: string[];
   /** Der Verlauf aller Gebote dieses Kaufs, jüngstes zuletzt. */
   verlauf: string[];
+}
+
+function marktdauerSatz(monate: number): string {
+  if (monate <= 0) return 'Das Angebot ist neu auf dem Markt.';
+  return `Das Angebot ist seit ${monate === 1 ? 'einem Monat' : `${monate} Monaten`} auf dem Markt.`;
 }
 
 function gebotZeile(g: Gebot): string {
@@ -102,7 +106,7 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     warnung: hatZusage
       ? null
       : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
-    konkurrenz: `Das Angebot ist ${alterText(sicht.alterMonate)} auf dem Markt. Ein anderer Käufer kann es wegkaufen, bis du beurkundest.`,
+    konkurrenz: `${marktdauerSatz(sicht.alterMonate)} Ein anderer Käufer kann es wegkaufen, bis du beurkundest.`,
     hebel,
     verlauf: d.gebote.map(gebotZeile),
   };

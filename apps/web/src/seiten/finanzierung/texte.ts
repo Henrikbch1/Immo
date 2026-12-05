@@ -54,9 +54,22 @@ export function auflageText(id: string): string {
   return AUFLAGEN_TEXT[id] ?? id;
 }
 
-/** Hebel in einem Satz mit berechneter Wirkung („+12.000 € Eigenkapital: Überschuss +66 € im Monat“). */
+/** Kopf vor dem Hauptgrund: je Ergebnisart anders, damit eine Zusage nicht wie eine Absage klingt. */
+export const GRUND_KOPF: Readonly<Record<Entscheidung['typ'] | 'LAEUFT', string>> = {
+  ABSAGE: 'Hauptgrund',
+  GEGENANGEBOT: 'Die Bank bietet weniger an, weil',
+  ZUSAGE: 'Zur Zusage',
+  RUECKFRAGE: 'Rückfrage',
+  LAEUFT: '',
+};
+
+/**
+ * Hebel in einem Satz mit berechneter Wirkung. Der Überschuss steht nur, wenn er sich ändert; bei Hebeln, die nur
+ * die Liquidität betreffen, wäre „+0,00 €“ Rauschen.
+ */
 export function hebelText(h: Hebel): string {
-  const wirkung = `Überschuss ${h.wirkung.ueberschussDeltaCent >= 0 ? '+' : '−'}${euro(Math.abs(h.wirkung.ueberschussDeltaCent))} im Monat`;
+  const d = h.wirkung.ueberschussDeltaCent;
+  const wirkung = d === 0 ? '' : `Überschuss ${d > 0 ? '+' : '−'}${euro(Math.abs(d))} im Monat, `;
   const betrag = euro(h.betragCent, true);
   const folge =
     h.wirkung.ergebnisNeu === 'ZUSAGE'
@@ -66,13 +79,15 @@ export function hebelText(h: Hebel): string {
         : 'das reicht noch nicht';
   switch (h.art) {
     case 'EK_ERHOEHEN':
-      return `${betrag} mehr Eigenkapital einsetzen: ${wirkung}, ${folge}.`;
+      return `${betrag} mehr Erspartes auf dem Konto haben: ${wirkung}${folge}.`;
+    case 'DARLEHEN_ERHOEHEN':
+      return `Darlehen um ${betrag} erhöhen, dann bleibt mehr Geld liquide: ${wirkung}${folge}.`;
     case 'DARLEHEN_SENKEN':
-      return `Darlehen um ${betrag} senken: ${wirkung}, ${folge}.`;
+      return `Darlehen um ${betrag} senken: ${wirkung}${folge}.`;
     case 'RAHMEN_KUENDIGEN':
-      return `Dispo und Kreditkartenrahmen von ${betrag} kündigen: ${wirkung}, ${folge}.`;
+      return `Dispo und Kreditkartenrahmen von ${betrag} kündigen: ${wirkung}${folge}.`;
     case 'KAUFPREIS_SENKEN':
-      return `Kaufpreis um ${betrag} verhandeln: ${wirkung}, ${folge}.`;
+      return `Kaufpreis um ${betrag} verhandeln: ${wirkung}${folge}.`;
   }
 }
 

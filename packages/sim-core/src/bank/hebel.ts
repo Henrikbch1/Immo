@@ -10,7 +10,7 @@ import { type Pruefergebnis, pruefe } from './pruefe.ts';
 import type { Bank, Entscheidung } from './typen.ts';
 
 export interface Hebel {
-  art: 'EK_ERHOEHEN' | 'RAHMEN_KUENDIGEN' | 'KAUFPREIS_SENKEN' | 'DARLEHEN_SENKEN';
+  art: 'EK_ERHOEHEN' | 'RAHMEN_KUENDIGEN' | 'KAUFPREIS_SENKEN' | 'DARLEHEN_SENKEN' | 'DARLEHEN_ERHOEHEN';
   betragCent: Cents;
   wirkung: { ueberschussDeltaCent: Cents; ergebnisNeu: Entscheidung['typ'] };
 }
@@ -58,6 +58,12 @@ export function hebel(a: AntragEingabe, b: Bank, markt: Markt, monat: MonthIndex
       art: 'DARLEHEN_SENKEN',
       max: a.darlehenWunschCent,
       mit: (x) => ({ ...a, darlehenWunschCent: cents(a.darlehenWunschCent - x) }),
+    },
+    {
+      // Weniger Eigenkapital im Objekt: bleibt mehr Geld liquide (Absage wegen Liquiditätspuffer).
+      art: 'DARLEHEN_ERHOEHEN',
+      max: kp,
+      mit: (x) => ({ ...a, darlehenWunschCent: cents(a.darlehenWunschCent + x) }),
     },
     {
       art: 'KAUFPREIS_SENKEN',

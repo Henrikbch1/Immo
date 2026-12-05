@@ -3,6 +3,8 @@
  * Zwischen Zahl und Einheit steht ein geschütztes Leerzeichen (U+00A0).
  */
 const NBSP = ' ';
+/** Echtes Minuszeichen (U+2212) statt Bindestrich vor negativen Zahlen. */
+const MINUS = '\u2212';
 
 const euroFmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const euroGanzFmt = new Intl.NumberFormat('de-DE', {
@@ -17,7 +19,10 @@ const monatLangFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'nu
 /** Betrag in Cent → „1.234,56 €“. */
 export function formatEuro(cents: number, opts: { ganz?: boolean } = {}): string {
   const fmt = opts.ganz ? euroGanzFmt : euroFmt;
-  return fmt.format(cents / 100).replace(/\s/g, NBSP);
+  return fmt
+    .format(cents / 100)
+    .replace(/\s/g, NBSP)
+    .replace('-', MINUS);
 }
 
 /** Zahl mit fester Nachkommazahl → „1.234,5“. */
@@ -25,7 +30,9 @@ export function formatZahl(wert: number, nachkomma = 0): string {
   return new Intl.NumberFormat('de-DE', {
     minimumFractionDigits: nachkomma,
     maximumFractionDigits: nachkomma,
-  }).format(wert);
+  })
+    .format(wert)
+    .replace('-', MINUS);
 }
 
 /** Basispunkte → Prozent, z. B. 400 → „4,00 %“. */

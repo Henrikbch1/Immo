@@ -33,9 +33,9 @@ export function monatKurz(m: MonthIndex): string {
 }
 
 /** Betrag mit Vorzeichen: „+750,00 €“ bzw. „−120,00 €“ (echtes Minuszeichen). */
-export function euroMitVorzeichen(cent: number): string {
-  if (cent === 0) return formatEuro(0);
-  return `${cent > 0 ? '+' : '−'}${formatEuro(Math.abs(cent))}`;
+export function euroMitVorzeichen(cent: number, ganz = false): string {
+  if (cent === 0) return formatEuro(0, { ganz });
+  return `${cent > 0 ? '+' : '−'}${formatEuro(Math.abs(cent), { ganz })}`;
 }
 
 /** Betrag, negativ mit echtem Minuszeichen. */

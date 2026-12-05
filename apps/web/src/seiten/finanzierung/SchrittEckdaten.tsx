@@ -63,7 +63,7 @@ export function SchrittEckdaten({
           {(f: AnyFieldApi) => (
             <Formularfeld
               label="Anfängliche Tilgung"
-              einheit="% im Jahr"
+              einheit="% im Jahr"
               wert={f.state.value}
               onChange={f.handleChange}
               onBlur={f.handleBlur}

@@ -153,7 +153,7 @@ export function bankName(id: string): string {
 }
 
 /** Hinweise zum Profil der Bank in Worten, ohne die genauen Schwellen zu verraten. */
-export function profilHinweise(b: Bank): string[] {
+export function profilHinweise(b: Bank, alle: readonly Bank[] = [b]): string[] {
   const h: string[] = [
     b.typ === 'DIREKT_HYPO'
       ? 'Direkt- und Hypothekenbank, rechnet nüchterner'
@@ -162,6 +162,23 @@ export function profilHinweise(b: Bank): string[] {
   if (b.werte.knkFinanzierbarBisCent === 0) h.push('Finanziert Kaufnebenkosten selten');
   if (b.werte.verlangtUnbefristet) h.push('Verlangt ein unbefristetes Arbeitsverhältnis');
   if (b.werte.vollfinanzierungNurTopBonitaet) h.push('Vollfinanzierung nur bei sehr guter Bonität');
+  // Unterschiede zwischen den Banken: nur, wo sich die Werte wirklich unterscheiden, und nur als Vergleich.
+  const vergleiche: Array<[(w: Bank['werte']) => number, string, string]> = [
+    [(w) => w.stresszinsBp, 'Rechnet mit dem höchsten Prüfzins', 'Rechnet mit dem niedrigsten Prüfzins'],
+    [(w) => w.ekQuoteWunschBp, 'Wünscht am meisten Eigenkapital', 'Kommt mit dem wenigsten Eigenkapital aus'],
+    [
+      (w) => w.minPufferCent,
+      'Verlangt nach dem Kauf das meiste Geld auf dem Konto',
+      'Verlangt nach dem Kauf das wenigste Geld auf dem Konto',
+    ],
+  ];
+  for (const [wert, hoch, tief] of vergleiche) {
+    const alleWerte = alle.map((x) => wert(x.werte));
+    const mein = wert(b.werte);
+    if (Math.max(...alleWerte) === Math.min(...alleWerte)) continue;
+    if (mein === Math.max(...alleWerte)) h.push(hoch);
+    else if (mein === Math.min(...alleWerte)) h.push(tief);
+  }
   return h;
 }
 
@@ -269,7 +286,7 @@ export function anfrageAnsicht(
         persoenlich: true,
         status: gewaehlteUnterlagen.includes(id) ? 'VORHANDEN' : 'FEHLT',
         hinweis: gewaehlteUnterlagen.includes(id)
-          ? 'Hast du, hakst du ab.'
+          ? 'Haken setzen, wenn du die Unterlage zur Hand hast.'
           : 'Fehlt: Die Bank fragt nach und die Antwort verzögert sich.',
       }),
     ),
@@ -289,6 +306,7 @@ export function anfrageAnsicht(
   ];
   const vorhanden = unterlagen.filter((u) => u.status === 'VORHANDEN').map((u) => u.id);
 
+  const alleBanken = Object.keys(s.bank.banken).map((id) => s.bank.banken[id] as Bank);
   const banken: BankKarte[] = Object.keys(s.bank.banken)
     .sort()
     .map((id) => {
@@ -296,7 +314,7 @@ export function anfrageAnsicht(
       return {
         id,
         name: bankName(id),
-        profilHinweise: profilHinweise(b),
+        profilHinweise: profilHinweise(b, alleBanken),
         antwortZwischen: [
           plusMonate(s.uhr.monat, b.werte.bearbeitungMonate[0]),
           plusMonate(s.uhr.monat, b.werte.bearbeitungMonate[1]),

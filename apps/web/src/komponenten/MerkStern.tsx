@@ -2,7 +2,7 @@ import { Star } from 'lucide-react';
 import { useBefehl, useSpielAuswahl } from '../spiel/hooks.ts';
 
 /**
- * Stern zum Merken (03 S-16): Schalter mit Namen, der Zustand steht auch als Text („Gemerkt“). Ein Befehl je
+ * Stern zum Merken (03 S-16): Umschaltknopf mit gleichbleibendem Namen (sichtbarer Text steckt im Namen, WCAG 2.5.3); der Zustand steht in `aria-pressed` und als ausgefüllter Stern. Ein Befehl je
  * Klick, den der Rückgängig-Hinweis der Shell zurücknimmt.
  */
 export function MerkStern({ angebotId, titel }: { angebotId: string; titel: string }) {
@@ -11,8 +11,7 @@ export function MerkStern({ angebotId, titel }: { angebotId: string; titel: stri
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={gemerkt}
+      aria-pressed={gemerkt}
       aria-label={`Merken: ${titel}`}
       onClick={() => fuehreAus({ typ: gemerkt ? 'entmerken' : 'merken', angebotId })}
       className="inline-flex min-h-11 items-center gap-1.5 rounded-bedien px-2 text-sm text-primary hover:bg-surface"
@@ -23,7 +22,7 @@ export function MerkStern({ angebotId, titel }: { angebotId: string; titel: stri
         strokeWidth={1.75}
         className={gemerkt ? 'fill-primary text-primary' : 'text-muted'}
       />
-      <span>{gemerkt ? 'Gemerkt' : 'Merken'}</span>
+      <span>Merken</span>
     </button>
   );
 }

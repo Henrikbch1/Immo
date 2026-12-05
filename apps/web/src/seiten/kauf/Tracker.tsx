@@ -88,6 +88,32 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
       setAbbruchOffen(false);
     }
   };
+  const jetzt = t.schritte.find((x) => x.id === t.aktiv);
+  const jetztAktion =
+    t.aktiv === 'BEURKUNDUNG' && t.beurkundenMoeglich ? (
+      <button
+        type="button"
+        className={knopfPrimaer}
+        onClick={() => {
+          setFehler(null);
+          setPruefOffen(true);
+        }}
+      >
+        {pruefung?.aktionText ?? 'Kaufvertrag beurkunden'}
+      </button>
+    ) : null;
+  const zusageStatus = t.schritte.find((x) => x.id === 'ZUSAGE')?.status;
+  const zusageAktion =
+    zusageStatus !== 'ERLEDIGT' && !beendet ? (
+      <Link
+        to="/spiel/$spielId/finanzen/anfrage"
+        params={{ spielId: SPIEL_ID }}
+        search={{ deal: t.dealId, schritt: 1 }}
+        className={knopfUmriss}
+      >
+        Finanzierung anfragen
+      </Link>
+    ) : null;
   const beurkundenFehler = vorschau && !vorschau.ok ? vorschau.fehler[0] : undefined;
 
   return (
@@ -107,6 +133,22 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
         {t.miete && !beendet ? <p className="mt-2 mb-0 max-w-prose text-muted">{t.miete}</p> : null}
       </header>
 
+      {jetzt && !beendet ? (
+        <section
+          aria-labelledby="jetzt-titel"
+          className="mb-6 rounded-blatt border-2 border-primary bg-surface p-4"
+        >
+          <h2 id="jetzt-titel" className="mt-0 mb-1 text-xl">
+            Jetzt dran: {jetzt.titel}
+          </h2>
+          <p className="tabular mt-0 mb-1 text-sm text-muted">
+            Status: aktiv. Erwartet: {jetzt.zeit}. Akteur: {jetzt.akteur}.
+          </p>
+          <p className="tabular mt-0 mb-0 max-w-prose">{jetzt.stand}</p>
+          {jetztAktion ? <div className="mt-3">{jetztAktion}</div> : null}
+        </section>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-x-10 gap-y-8 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="schritte-titel" className="min-w-0">
           <h2 id="schritte-titel" className="mt-0 mb-3 text-xl">
@@ -120,29 +162,7 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
                 x={x}
                 aktiv={t.aktiv === x.id}
                 lernmodus={lernmodus}
-                aktion={
-                  t.aktiv === x.id && x.id === 'BEURKUNDUNG' && t.beurkundenMoeglich ? (
-                    <button
-                      type="button"
-                      className={knopfPrimaer}
-                      onClick={() => {
-                        setFehler(null);
-                        setPruefOffen(true);
-                      }}
-                    >
-                      {pruefung?.aktionText ?? 'Kaufvertrag beurkunden'}
-                    </button>
-                  ) : x.id === 'ZUSAGE' && x.status !== 'ERLEDIGT' && !beendet ? (
-                    <Link
-                      to="/spiel/$spielId/finanzen/anfrage"
-                      params={{ spielId: SPIEL_ID }}
-                      search={{ deal: t.dealId, schritt: 1 }}
-                      className={knopfUmriss}
-                    >
-                      Finanzierung anfragen
-                    </Link>
-                  ) : null
-                }
+                aktion={x.id === 'ZUSAGE' ? zusageAktion : null}
               />
             ))}
           </ol>
@@ -253,31 +273,58 @@ function Schritt({
   aktion: ReactNode;
 }) {
   const Icon = ICON[x.status];
+  // Aktive oder blockierte Schritte stehen aufgeklappt, alle anderen sind eine Zeile mit Details auf Wunsch.
+  const offen = aktiv || x.status === 'BLOCKIERT';
+  const kopf = (
+    <span className="flex min-w-0 flex-1 items-start gap-3">
+      <Icon aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-muted" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">
+          {nr}. {x.titel}
+        </span>
+        <span className="tabular block text-sm text-muted">
+          <span className="sr-only">Status: </span>
+          {STATUS_TEXT[x.status]}
+          <span className="sr-only">. {x.status === 'ERLEDIGT' ? 'Stand' : 'Erwartet'}: </span>
+          <span aria-hidden>, </span>
+          {x.zeit}
+        </span>
+      </span>
+    </span>
+  );
+  const koerper = (
+    <div className="mt-2 ml-8">
+      <p className="m-0 text-sm text-muted">Akteur: {x.akteur}</p>
+      <p className="tabular mt-1 mb-0">{x.stand}</p>
+      {x.kosten ? <p className="tabular mt-1 mb-0 text-sm">Kosten: {x.kosten}</p> : null}
+      <details className="mt-2 text-sm" open={lernmodus}>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-primary underline">
+          Was passiert hier?
+        </summary>
+        <p className="mt-1 mb-0 max-w-prose text-muted">{x.warum}</p>
+      </details>
+      {aktion ? <div className="mt-2">{aktion}</div> : null}
+    </div>
+  );
   return (
     <li
       aria-current={aktiv ? 'step' : undefined}
       className={`rounded-blatt border p-3 ${aktiv ? 'border-primary bg-surface' : 'border-border-decor'}`}
     >
-      <div className="flex items-start gap-3">
-        <Icon aria-hidden size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-muted" />
-        <div className="min-w-0 flex-1">
-          <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4">
-            <span className="font-semibold">
-              {nr}. {x.titel}
-            </span>
-            <span className="tabular text-sm text-muted">
-              <span className="sr-only">Status: </span>
-              {STATUS_TEXT[x.status]}, <span className="sr-only">erwartet </span>
-              {x.zeit}
-            </span>
-          </p>
-          <p className="mt-1 mb-0 text-sm text-muted">Akteur: {x.akteur}</p>
-          <p className="tabular mt-1 mb-0">{x.stand}</p>
-          {x.kosten ? <p className="tabular mt-1 mb-0 text-sm">Kosten: {x.kosten}</p> : null}
-          {lernmodus ? <p className="mt-1 mb-0 text-sm text-muted">Warum dauert das? {x.warum}</p> : null}
-          {aktion ? <div className="mt-3">{aktion}</div> : null}
-        </div>
-      </div>
+      {offen ? (
+        <>
+          <div className="flex items-start gap-3">{kopf}</div>
+          {aktiv ? null : koerper}
+        </>
+      ) : (
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-start gap-3">
+            {kopf}
+            <span className="shrink-0 text-sm text-primary underline">Details</span>
+          </summary>
+          {koerper}
+        </details>
+      )}
     </li>
   );
 }

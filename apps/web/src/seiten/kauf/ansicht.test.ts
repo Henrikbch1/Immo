@@ -87,7 +87,7 @@ describe('trackerAnsicht', () => {
     expect(t?.abbrechenMoeglich).toBe(false);
     expect(t?.abbrechenGrund).toContain('Zurücktreten geht nicht mehr');
     expect(t?.schritte.find((x) => x.id === 'BEURKUNDUNG')?.status).toBe('ERLEDIGT');
-    expect(t?.miete).toContain('gehören dir Miete und Kosten');
+    expect(t?.miete).toContain('Miete und Kosten gehören dir');
   });
 
   it('Wegfall des Kaufs: Schritte entfallen, kein Zahlungsplan', () => {
@@ -120,7 +120,8 @@ describe('kaeufeAnsicht', () => {
     const s = mitZusage();
     const z = kaeufeAnsicht(s, WELT);
     expect(z).toHaveLength(1);
-    expect(z[0]?.naechster).toContain(',');
+    expect(z[0]?.naechster).toBe('Gebot abgeben');
+    expect(z[0]?.zahlungsText).toBe('Noch kein Preis vereinbart');
     expect(kaeufeAnsicht(tue(s, { typ: 'dealAbbrechen', dealId: 'D1' }), WELT)[0]?.beendet).toBe(true);
   });
 });

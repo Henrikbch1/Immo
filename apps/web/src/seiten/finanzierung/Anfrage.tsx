@@ -15,6 +15,7 @@ import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
+import { trackerAnsicht } from '../kauf/ansicht.ts';
 import {
   type AnfrageFormular,
   type AnfrageSuche,
@@ -69,7 +70,7 @@ function OhneKauf({ stand }: { stand: Spielstand }) {
                   search={{ deal: d.id, schritt: 1 }}
                   className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
                 >
-                  Kauf {d.id} anfragen
+                  {trackerAnsicht(stand, d.id, weltDerApp())?.titel ?? `Kauf ${d.id}`} anfragen
                 </Link>
               </li>
             ))}
@@ -107,6 +108,7 @@ function AnfrageMitKauf({
   });
   const werte = useStore(form.store, (s) => s.values);
   const welt = weltDerApp();
+  const titel = trackerAnsicht(stand, dealId, welt)?.titel ?? 'Dein Kauf';
   const ansicht = useMemo(
     () => anfrageAnsicht(stand, dealId, werte, unterlagen, banken, welt),
     [stand, dealId, werte, unterlagen, banken, welt],
@@ -161,9 +163,7 @@ function AnfrageMitKauf({
   return (
     <div className="max-w-4xl" ref={formRef}>
       <h1 className="mt-0 mb-1 text-3xl">Finanzierung anfragen</h1>
-      <p className="mt-0 text-muted">
-        Kauf {dealId}. Du fragst, die Bank antwortet nach ein bis zwei Monaten.
-      </p>
+      <p className="mt-0 text-muted">{titel}. Du fragst, die Bank antwortet nach ein bis zwei Monaten.</p>
       <ol className="m-0 mb-6 flex list-none flex-wrap gap-2 p-0" aria-label="Schritte der Anfrage">
         {SCHRITTE.map((s) => (
           <li key={s.nr}>

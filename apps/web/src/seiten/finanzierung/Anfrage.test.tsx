@@ -129,7 +129,7 @@ describe('Finanzierungsanfrage (S-17)', () => {
   it('Banken wählen: Knopf nennt die Zahl, Absenden stellt die Anträge, Vermittler ist ein Leerzustand', async () => {
     holder.store = await storeMitKauf();
     render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
-    expect(screen.getByText(/Das gibt es ab Z15/)).toBeTruthy();
+    expect(screen.getByText(/Das gibt es erst später im Spiel/)).toBeTruthy();
     const knopf = screen.getByRole('button', { name: 'Finanzierung bei 3 Banken anfragen' });
     expect(screen.getByText(/Antwort erwartet zwischen/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Direktbank'));

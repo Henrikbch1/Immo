@@ -9,22 +9,26 @@ export function Angebotsvergleich({
   vergleich: NonNullable<EntscheidungAnsicht['vergleich']>;
 }) {
   const [nurUnterschiede, setNurUnterschiede] = useState(false);
-  const zeilen = nurUnterschiede ? vergleich.zeilen.filter((z) => z.unterschiedlich) : vergleich.zeilen;
+  const einzeln = vergleich.spalten.length < 2;
+  const zeilen =
+    nurUnterschiede && !einzeln ? vergleich.zeilen.filter((z) => z.unterschiedlich) : vergleich.zeilen;
   return (
     <section aria-labelledby="vergleich-titel" className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="vergleich-titel" className="m-0 text-xl">
           Angebotsvergleich
         </h2>
-        <label className="flex min-h-11 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={nurUnterschiede}
-            onChange={(e) => setNurUnterschiede(e.target.checked)}
-            className="size-5"
-          />
-          Nur Unterschiede
-        </label>
+        {einzeln ? null : (
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              checked={nurUnterschiede}
+              onChange={(e) => setNurUnterschiede(e.target.checked)}
+              className="size-5"
+            />
+            Nur Unterschiede
+          </label>
+        )}
       </div>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full border-collapse text-left">
@@ -63,6 +67,11 @@ export function Angebotsvergleich({
           </tbody>
         </table>
       </div>
+      {einzeln ? (
+        <p className="mt-2 mb-0 text-sm font-medium">
+          Erst ein Angebot liegt vor. Vergleichen kannst du, sobald weitere Banken geantwortet haben.
+        </p>
+      ) : null}
       <p className="mt-2 mb-0 text-sm text-muted">
         Der Effektivzins ist eine Näherung ohne Gebühren und Disagio. Für den Vergleich der Angebote reicht
         sie.

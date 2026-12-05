@@ -86,7 +86,9 @@ describe('Kauf-Tracker (S-19)', () => {
     const aktiv = punkte.filter((p) => p.getAttribute('aria-current') === 'step');
     expect(aktiv).toHaveLength(1);
     expect(aktiv[0]?.textContent).toContain('Beurkundung');
-    expect(aktiv[0]?.textContent).toContain('Akteur: Notar');
+    expect(aktiv[0]?.textContent).toContain('Status: aktiv');
+    const jetzt = screen.getByRole('region', { name: /Jetzt dran: Beurkundung/ });
+    expect(jetzt.textContent).toContain('Akteur: Notar');
     expect(punkte[0]?.textContent).toContain('erledigt');
   });
 

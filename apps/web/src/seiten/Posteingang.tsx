@@ -392,6 +392,16 @@ function Abschluss({ n }: { n: Nachricht }) {
   );
 }
 
+/** Knopftext einer Nachricht mit nur einer Antwort („Absage zur Kenntnis nehmen“). */
+function einzelKnopfText(n: Nachricht, option: string): string {
+  if (option === 'ok') {
+    if (n.code === 'BANK_ANTWORT') return 'Absage der Bank zur Kenntnis nehmen';
+    if (n.code === 'BANK_RUECKFRAGE') return 'Rückfrage der Bank zur Kenntnis nehmen';
+    return 'Zur Kenntnis nehmen';
+  }
+  return optionText(option);
+}
+
 function Entscheidung({ n }: { n: Nachricht }) {
   const optionen = n.optionen ?? [];
   const [wahl, setWahl] = useState<string | null>(optionen.length === 1 ? (optionen[0] ?? null) : null);
@@ -413,6 +423,31 @@ function Entscheidung({ n }: { n: Nachricht }) {
           </>
         )}
       </p>
+    );
+  }
+
+  // Eine einzige Antwort ist keine Wahl: ein Knopf mit konkreter Handlung statt Radio und „Entscheiden“.
+  const einzige = optionen.length === 1 ? (optionen[0] as string) : null;
+  if (einzige !== null) {
+    return (
+      <div className="mt-4 max-w-prose border-t border-border-decor pt-3">
+        <button
+          type="button"
+          className={knopfPrimaer}
+          onClick={() =>
+            setFehler(
+              spielStore.fuehreAus({ typ: 'ereignisEntscheiden', nachrichtId: n.id, optionId: einzige }),
+            )
+          }
+        >
+          {einzelKnopfText(n, einzige)}
+        </button>
+        {fehler ? (
+          <p role="alert" className="mt-2 mb-0 text-sm text-critical">
+            ✕ {FEHLER_TEXTE[fehler.code]}
+          </p>
+        ) : null}
+      </div>
     );
   }
 

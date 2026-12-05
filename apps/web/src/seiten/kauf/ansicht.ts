@@ -67,6 +67,8 @@ export interface TrackerSchritt {
 export interface ZahlungsZeile {
   id: string;
   zeit: string;
+  von: MonthIndex;
+  bis: MonthIndex;
   text: string;
   /** Negativ: geht ab, positiv: kommt herein. */
   betragCent: number;
@@ -88,6 +90,8 @@ export interface TrackerAnsicht {
   phase: Phase;
   /** Status in einem Satz für die Kopfzeile. */
   statusZeile: string;
+  /** Was du in der Verhandlung als Nächstes tust („Neu bieten“); in den späteren Phasen leer. */
+  naechsteAktion: string;
   schritte: TrackerSchritt[];
   aktiv: SchrittId | null;
   zahlungen: ZahlungsZeile[];
@@ -116,6 +120,16 @@ export function bandText(von: MonthIndex, bis: MonthIndex): string {
   return jahrA === jahrB ? `${a.replace(` ${jahrA}`, '')} bis ${b}` : `${a} bis ${b}`;
 }
 
+/** Satzteil für Zeiträume: „im Juli 2027“ oder „zwischen Juli und September 2027“. */
+export function zwischenText(von: MonthIndex, bis: MonthIndex): string {
+  if (von === bis) return `im ${monatLang(von)}`;
+  const a = monatLang(von);
+  const b = monatLang(bis);
+  const jahrA = a.split(' ').at(-1);
+  const jahrB = b.split(' ').at(-1);
+  return `zwischen ${jahrA === jahrB ? a.replace(` ${jahrA}`, '') : a} und ${b}`;
+}
+
 function summe(z: readonly Zahlung[], arten: readonly Zahlung['art'][]): number {
   return z.filter((x) => arten.includes(x.art)).reduce((n, x) => n + Math.abs(x.betragCent), 0);
 }
@@ -141,6 +155,14 @@ function phaseVon(d: Deal): Phase {
   return 'VERHANDLUNG';
 }
 
+function naechsteAktionVon(d: Deal): string {
+  const g = d.gebote.at(-1);
+  if (!g) return 'Gebot abgeben';
+  if (g.antwort === undefined) return 'Antwort des Verkäufers abwarten';
+  if (g.antwort === 'GEGEN') return 'Gegenangebot im Posteingang beantworten';
+  return 'Neu bieten';
+}
+
 const ENDE_GRUND_TEXT: Readonly<Record<NonNullable<Deal['ende']>['grund'], string>> = {
   ABBRUCH: 'Du hast den Kauf abgebrochen.',
   WEGGEKAUFT: 'Ein anderer Käufer hat den Zuschlag bekommen.',
@@ -164,7 +186,7 @@ function dealZeile(s: Spielstand, d: Deal, phase: Phase, preis: number | null, b
     case 'TERMIN':
       return `Beurkundung steht an, spätestens ${monatLang(d.termine.terminBis ?? s.uhr.monat)}.`;
     case 'BEURKUNDET':
-      return `Beurkundet. Der Kaufpreis wird ${band.faellig} fällig.`;
+      return `Beurkundet. Der Kaufpreis wird ${band.faelligSatz} fällig.`;
     case 'BEZAHLT':
       return `Bezahlt. Die Übergabe folgt ${monatLang(d.termine.nlw ?? s.uhr.monat)}.`;
     case 'BESTAND':
@@ -176,28 +198,52 @@ function dealZeile(s: Spielstand, d: Deal, phase: Phase, preis: number | null, b
 }
 
 interface Bands {
+  /** Bandbreiten als Überschrift („Juli bis September 2027“). */
   faellig: string;
   nlw: string;
   grundbuch: string;
   knk: string;
+  /** Dieselben Zeiträume als Satzteil („zwischen Juli und September 2027“). */
+  faelligSatz: string;
+  nlwSatz: string;
+  grundbuchSatz: string;
+  knkSatz: string;
 }
 
 function baender(s: Spielstand, d: Deal, plan: Zahlung[]): Bands {
+  if (plan.length === 0) {
+    const t = 'nach der Einigung';
+    return {
+      faellig: t,
+      nlw: t,
+      grundbuch: t,
+      knk: t,
+      faelligSatz: t,
+      nlwSatz: t,
+      grundbuchSatz: t,
+      knkSatz: t,
+    };
+  }
   const p = akquiseParameter();
   const kauf = plan.find((z) => z.art === 'KAUFPREIS');
   const fVon = kauf?.von ?? s.uhr.monat;
   const fBis = kauf?.bis ?? s.uhr.monat;
   const knk = plan.find((z) => z.art !== 'KAUFPREIS');
+  const nlw: [MonthIndex, MonthIndex] =
+    d.termine.nlw !== undefined ? [d.termine.nlw, d.termine.nlw] : [plusMonate(fVon, 1), plusMonate(fBis, 1)];
+  const gb: [MonthIndex, MonthIndex] = d.termine.grundbuch
+    ? [d.termine.grundbuch[0], d.termine.grundbuch[1]]
+    : [plusMonate(fVon, p.dauerGrundbuchMin), plusMonate(fBis, p.dauerGrundbuchMax)];
+  const k: [MonthIndex, MonthIndex] = knk ? [knk.von, knk.bis] : [fVon, fBis];
   return {
     faellig: bandText(fVon, fBis),
-    nlw:
-      d.termine.nlw !== undefined
-        ? monatLang(d.termine.nlw)
-        : bandText(plusMonate(fVon, 1), plusMonate(fBis, 1)),
-    grundbuch: d.termine.grundbuch
-      ? bandText(d.termine.grundbuch[0], d.termine.grundbuch[1])
-      : bandText(plusMonate(fVon, p.dauerGrundbuchMin), plusMonate(fBis, p.dauerGrundbuchMax)),
-    knk: knk ? bandText(knk.von, knk.bis) : bandText(fVon, fBis),
+    nlw: bandText(...nlw),
+    grundbuch: bandText(...gb),
+    knk: bandText(...k),
+    faelligSatz: zwischenText(fVon, fBis),
+    nlwSatz: zwischenText(...nlw),
+    grundbuchSatz: zwischenText(...gb),
+    knkSatz: zwischenText(...k),
   };
 }
 
@@ -213,9 +259,10 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
   const phase = phaseVon(d);
   const monat = s.uhr.monat;
   const beendet = phase === 'ABGEBROCHEN' || phase === 'VERLOREN';
-  const plan = zahlungsplan(s, dealId, welt);
-  const b = baender(s, d, plan);
   const preis = d.einigungCent ?? null;
+  // Ohne Einigung gibt es keinen Preis, also auch keinen Zahlungsplan (kein „Kaufpreis fällig“ nach einer Absage).
+  const plan = preis === null ? [] : zahlungsplan(s, dealId, welt);
+  const b = baender(s, d, plan);
   const darlehen = d.darlehenId !== undefined ? (s.darlehen[d.darlehenId] ?? null) : null;
   const hatZusage = darlehen !== null;
   const einigung = preis !== null;
@@ -303,7 +350,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
           : beendet
             ? 'ENTFAELLT'
             : warte(beurkundet),
-      zeit: beurkundet ? `bis ${b.faellig}` : 'nach der Beurkundung',
+      zeit: beurkundet ? b.faellig : 'nach der Beurkundung',
       stand:
         'Die Gemeinde prüft, ob sie ihr Vorkaufsrecht nutzt. Im Spiel hat dieser Schritt keine Folgen für dich.',
       kosten: null,
@@ -320,7 +367,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
           : beendet
             ? 'ENTFAELLT'
             : warte(beurkundet),
-      zeit: beurkundet ? `bis ${b.faellig}` : 'nach der Beurkundung',
+      zeit: beurkundet ? b.faellig : 'nach der Beurkundung',
       stand: 'Eine Vormerkung im Grundbuch sichert deinen Anspruch, bevor du zahlst.',
       kosten: null,
       warum:
@@ -334,7 +381,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       zeit: b.knk,
       stand:
         knkSumme > 0
-          ? `Grunderwerbsteuer ${euro(grestSumme, true)} und Notar mit Grundbuch ${euro(notarSumme, true)} werden ${b.knk} fällig.`
+          ? `Grunderwerbsteuer ${euro(grestSumme, true)} und Notar mit Grundbuch ${euro(notarSumme, true)} werden ${b.knkSatz} fällig.`
           : 'Die Nebenkosten stehen fest, sobald die Regionaldaten geladen sind.',
       kosten: knkSumme > 0 ? euro(knkSumme, true) : null,
       warum:
@@ -346,8 +393,10 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       akteur: 'Verkäufer und Bank',
       status: bezahlt || phase === 'BEZAHLT' ? 'ERLEDIGT' : beendet ? 'ENTFAELLT' : warte(beurkundet),
       zeit: b.faellig,
-      stand: `${euro(kaufSumme, true)} werden ${b.faellig} fällig${hatZusage ? ', das Darlehen wird zu diesem Termin ausgezahlt' : ''}.`,
-      kosten: euro(kaufSumme, true),
+      stand: einigung
+        ? `${euro(kaufSumme, true)} werden ${b.faelligSatz} fällig${hatZusage ? ', das Darlehen wird zu diesem Termin ausgezahlt' : ''}.`
+        : 'Der Kaufpreis steht fest, sobald ihr euch auf einen Preis geeinigt habt.',
+      kosten: einigung ? euro(kaufSumme, true) : null,
       warum:
         'Der Notar teilt die Fälligkeit mit, wenn alle Voraussetzungen erfüllt sind. Das braucht geschätzt ein bis zwei Monate.',
     },
@@ -357,7 +406,9 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       akteur: 'Verkäufer',
       status: d.status === 'BESTAND' ? 'ERLEDIGT' : beendet ? 'ENTFAELLT' : 'WARTET',
       zeit: b.nlw,
-      stand: `Ab ${b.nlw} gehören dir Miete und Kosten.`,
+      stand: einigung
+        ? `Miete und Kosten gehören dir ${b.nlwSatz}.`
+        : 'Das steht fest, sobald ihr euch auf einen Preis geeinigt habt.',
       kosten: null,
       warum:
         'Im Spiel geht der Besitz am Monatsersten nach der Zahlung über; im echten Vertrag steht der Stichtag. Im Grundbuch stehst du erst später.',
@@ -373,7 +424,9 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
             ? 'ENTFAELLT'
             : 'WARTET',
       zeit: b.grundbuch,
-      stand: `Das Grundbuchamt trägt dich ${b.grundbuch} als Eigentümer ein.`,
+      stand: einigung
+        ? `Das Grundbuchamt trägt dich ${b.grundbuchSatz} als Eigentümer ein.`
+        : 'Das steht fest, sobald ihr euch auf einen Preis geeinigt habt.',
       kosten: null,
       warum: 'Die Grundbuchämter sind ausgelastet. Der Eintrag dauert, bis alle Unterlagen geprüft sind.',
     },
@@ -395,6 +448,8 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       zahlungen.push({
         id: z.art,
         zeit: bandText(z.von, z.bis),
+        von: z.von,
+        bis: z.bis,
         text:
           z.art === 'GREST'
             ? 'Grunderwerbsteuer'
@@ -407,6 +462,8 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     zahlungen.push({
       id: 'KAUFPREIS',
       zeit: bandText(kauf.von, kauf.bis),
+      von: kauf.von,
+      bis: kauf.bis,
       text: 'Kaufpreis',
       betragCent: kauf.betragCent,
     });
@@ -414,6 +471,8 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
       zahlungen.push({
         id: 'DARLEHEN',
         zeit: bandText(kauf.von, kauf.bis),
+        von: kauf.von,
+        bis: kauf.bis,
         text: 'Auszahlung Darlehen',
         betragCent: darlehenCent,
       });
@@ -449,13 +508,14 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
   const nlwText =
     beendet || preis === null
       ? null
-      : `Ab ${b.nlw} gehören dir Miete und Kosten (Nutzen-Lasten-Wechsel). Im Grundbuch stehst du erst ${b.grundbuch}.`;
+      : `Miete und Kosten gehören dir ${b.nlwSatz} (Nutzen-Lasten-Wechsel). Im Grundbuch stehst du erst ${b.grundbuchSatz}.`;
 
   return {
     dealId,
     titel: sichtTitel(s, d, welt),
     phase,
     statusZeile: dealZeile(s, d, phase, preis, b),
+    naechsteAktion: naechsteAktionVon(d),
     schritte,
     aktiv,
     zahlungen,
@@ -482,7 +542,12 @@ export interface KaufZeile {
   phase: Phase;
   statusZeile: string;
   naechster: string;
-  zahlungsText: string | null;
+  /** Fälliger Kaufpreis, oder „Noch kein Preis vereinbart“, solange es keine Einigung gibt. */
+  zahlungsText: string;
+  /** Wann der nächste Meilenstein erwartet wird („Februar bis März 2027“), `null` ohne Plan. */
+  erwartet: string | null;
+  /** Das wichtigste offene Risiko, `null` wenn keins. */
+  risiko: string | null;
   beendet: boolean;
 }
 
@@ -494,13 +559,18 @@ export function kaeufeAnsicht(s: Spielstand, welt: Welt | null): KaufZeile[] {
       if (!t) return null;
       const naechst = t.schritte.find((x) => x.id === t.aktiv);
       const z = t.zahlungen.find((x) => x.id === 'KAUFPREIS');
+      const verhandlung = t.phase === 'VERHANDLUNG';
       return {
         dealId: id,
         titel: t.titel,
         phase: t.phase,
         statusZeile: t.statusZeile,
-        naechster: naechst ? `${naechst.titel}, ${naechst.zeit}` : 'nichts offen',
-        zahlungsText: z ? `${euro(Math.abs(z.betragCent), true)} ${z.zeit}` : null,
+        naechster: verhandlung ? t.naechsteAktion : naechst ? naechst.titel : 'nichts offen',
+        zahlungsText: z
+          ? `${euro(Math.abs(z.betragCent), true)} ${zwischenText(z.von, z.bis)}`
+          : 'Noch kein Preis vereinbart',
+        erwartet: !verhandlung && naechst ? naechst.zeit : null,
+        risiko: t.risiken[0] ?? null,
         beendet: t.phase === 'ABGEBROCHEN' || t.phase === 'VERLOREN' || t.phase === 'BESTAND',
       } satisfies KaufZeile;
     })
@@ -531,15 +601,12 @@ export function beurkundungsPruefung(s: Spielstand, dealId: string, welt: Welt |
       ? `Darlehen: ${euro(t.darlehenCent, true)}`
       : 'Darlehen: keins, du zahlst aus eigenen Mitteln',
     `Eigenanteil: ${euro(eigenanteil, true)}`,
-    ...t.zahlungen
-      .filter((z) => z.id !== 'DARLEHEN')
-      .map((z) => `${z.zeit}: ${z.text} ${euro(Math.abs(z.betragCent), true)}`),
     ...(t.liquiditaetDanachCent !== null
       ? [`Kontostand nach allen Zahlungen: ${euro(t.liquiditaetDanachCent, true)}`]
       : []),
   ];
   return {
-    frage: 'Kaufvertrag beurkunden?',
+    frage: `Kaufvertrag über ${euro(t.kaufpreisCent, true)} beurkunden?`,
     zusammenfassung,
     offenePunkte: t.risiken,
     aktionText: `Kaufvertrag über ${euro(t.kaufpreisCent, true)} beurkunden`,

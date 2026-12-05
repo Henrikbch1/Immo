@@ -16,67 +16,82 @@ function delta(v: number | null, n: number | null): string {
 /** Vorher → Nachher (K-17, O-04, O-05): Kernwerte mit Δ und Vorzeichen, dazu wann die Wirkung eintritt. */
 export function VorherNachher({ vorschau }: { vorschau: Vorschau }) {
   const { vorher: v, nachher: n } = vorschau;
-  const zeilen: Array<[string, string, string, string]> = [
+  const alle: Array<[string, string, string, string, boolean]> = [
     [
       'Kontostand jetzt',
       euro(v.liquiditaetCent, true),
       euro(n.liquiditaetCent, true),
-      euroMitVorzeichen(n.liquiditaetCent - v.liquiditaetCent),
+      euroMitVorzeichen(n.liquiditaetCent - v.liquiditaetCent, true),
+      n.liquiditaetCent !== v.liquiditaetCent,
     ],
     [
       'Kontostand nach allen offenen Zahlungen',
       euro(v.liquiditaetNachZahlungenCent, true),
       euro(n.liquiditaetNachZahlungenCent, true),
-      euroMitVorzeichen(n.liquiditaetNachZahlungenCent - v.liquiditaetNachZahlungenCent),
+      euroMitVorzeichen(n.liquiditaetNachZahlungenCent - v.liquiditaetNachZahlungenCent, true),
+      n.liquiditaetNachZahlungenCent !== v.liquiditaetNachZahlungenCent,
     ],
     [
       'Überschuss im Monat',
-      euro(v.cfMonatCent),
-      euro(n.cfMonatCent),
-      euroMitVorzeichen(n.cfMonatCent - v.cfMonatCent),
+      euro(v.cfMonatCent, true),
+      euro(n.cfMonatCent, true),
+      euroMitVorzeichen(n.cfMonatCent - v.cfMonatCent, true),
+      n.cfMonatCent !== v.cfMonatCent,
     ],
     [
-      'Reichweite',
+      'Reichweite nach allen Zahlungen',
       monateText(v.reichweiteMonate),
       monateText(n.reichweiteMonate),
       delta(v.reichweiteMonate, n.reichweiteMonate),
+      v.reichweiteMonate !== n.reichweiteMonate,
     ],
   ];
+  // Zeilen ohne Wirkung weglassen: Nullzeilen sind Rauschen und verdecken, was sich wirklich ändert.
+  const zeilen = alle.filter((z) => z[4]);
+  if (zeilen.length === 0 && vorschau.zahlungen.length === 0) {
+    return (
+      <p className="m-0 text-sm text-muted">
+        Das ändert deinen Kontostand, deinen Überschuss und deine Reichweite jetzt nicht.
+      </p>
+    );
+  }
   return (
     <div>
-      <table className="w-full border-collapse text-left text-sm">
-        <caption className="mb-1 text-left font-medium">
-          Vorher und nachher, ab {monatLang(vorschau.wirkungAb)}
-        </caption>
-        <thead>
-          <tr className="border-b border-border-decor text-muted">
-            <th scope="col" className="py-1 pr-3 font-medium">
-              Kennzahl
-            </th>
-            <th scope="col" className="py-1 pr-3 font-medium">
-              Vorher
-            </th>
-            <th scope="col" className="py-1 pr-3 font-medium">
-              Nachher
-            </th>
-            <th scope="col" className="py-1 font-medium">
-              Veränderung
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {zeilen.map(([titel, a, b, d]) => (
-            <tr key={titel} className="border-b border-border-decor">
-              <th scope="row" className="py-1 pr-3 font-normal">
-                {titel}
+      {zeilen.length > 0 ? (
+        <table className="w-full border-collapse text-left text-sm">
+          <caption className="mb-1 text-left font-medium">
+            Vorher und nachher, ab {monatLang(vorschau.wirkungAb)}
+          </caption>
+          <thead>
+            <tr className="border-b border-border-decor text-muted">
+              <th scope="col" className="py-1 pr-3 font-medium">
+                Kennzahl
               </th>
-              <td className="tabular py-1 pr-3">{a}</td>
-              <td className="tabular py-1 pr-3">{b}</td>
-              <td className="tabular py-1 font-medium">{d}</td>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                Vorher
+              </th>
+              <th scope="col" className="py-1 pr-3 font-medium">
+                Nachher
+              </th>
+              <th scope="col" className="py-1 font-medium">
+                Veränderung
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {zeilen.map(([titel, a, b, d]) => (
+              <tr key={titel} className="border-b border-border-decor">
+                <th scope="row" className="py-1 pr-3 font-normal">
+                  {titel}
+                </th>
+                <td className="tabular py-1 pr-3">{a}</td>
+                <td className="tabular py-1 pr-3">{b}</td>
+                <td className="tabular py-1 font-medium">{d}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
       {vorschau.zahlungen.length > 0 ? (
         <ul className="mt-2 mb-0 list-none p-0 text-sm text-muted">
           {vorschau.zahlungen.map((z) => (

@@ -16,7 +16,7 @@ const NBSP = ' ';
 describe('Formatter de-DE (K-01)', () => {
   it('formatiert Euro aus Cent mit geschütztem Leerzeichen', () => {
     expect(formatEuro(123456)).toBe(`1.234,56${NBSP}€`);
-    expect(formatEuro(-5000)).toBe(`-50,00${NBSP}€`);
+    expect(formatEuro(-5000)).toBe(`\u221250,00${NBSP}€`);
     expect(formatEuro(30000000, { ganz: true })).toBe(`300.000${NBSP}€`);
   });
 

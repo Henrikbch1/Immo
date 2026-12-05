@@ -1,4 +1,5 @@
 import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog } from '../../komponenten/Dialog.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
@@ -35,6 +36,9 @@ export function GebotDialog({
   );
   const ueberHoechst = a.hoechstpreisCent !== null && preisCent !== null && preisCent > a.hoechstpreisCent;
   const fehlerCode = vorschau && !vorschau.ok ? vorschau.fehler[0]?.code : undefined;
+  // Grund für den deaktivierten Primärknopf, im Fuß direkt über dem Knopf (O-04).
+  const grund =
+    preisCent === null ? 'Gib einen Betrag in ganzen Euro ein.' : fehlerCode ? FEHLER_TEXTE[fehlerCode] : '';
 
   const abgeben = () => {
     if (preisCent === null) return;
@@ -54,21 +58,26 @@ export function GebotDialog({
       onSchliessen={onSchliessen}
       titel="Gebot abgeben"
       fuss={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" className={knopfUmriss} onClick={onSchliessen}>
-            Abbrechen
-          </button>
-          <button
-            type="button"
-            className={knopfPrimaer}
-            aria-disabled={preisCent === null || fehlerCode !== undefined}
-            aria-describedby="gebot-grund"
-            onClick={preisCent !== null && fehlerCode === undefined ? abgeben : undefined}
-          >
-            {preisCent !== null
-              ? `Gebot über ${euro(preisCent, true)} abgeben (bindet dich nicht, erst der Notarvertrag)`
-              : 'Gebot abgeben'}
-          </button>
+        <div className="flex flex-col gap-3">
+          <p id="gebot-grund" role="status" className="m-0 min-h-0 font-medium empty:hidden">
+            {grund}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" className={knopfUmriss} onClick={onSchliessen}>
+              Abbrechen
+            </button>
+            <button
+              type="button"
+              className={knopfPrimaer}
+              aria-disabled={preisCent === null || fehlerCode !== undefined}
+              aria-describedby={grund ? 'gebot-grund' : undefined}
+              onClick={preisCent !== null && fehlerCode === undefined ? abgeben : undefined}
+            >
+              {preisCent !== null
+                ? `Gebot über ${euro(preisCent, true)} abgeben (bindet dich nicht, erst der Notarvertrag)`
+                : 'Gebot abgeben'}
+            </button>
+          </div>
         </div>
       }
     >
@@ -81,6 +90,7 @@ export function GebotDialog({
           min={1}
           max={100_000_000}
           ganzzahl
+          startfokus
           hinweis={`Angebotspreis ${euro(a.angebotspreisCent, true)}`}
         />
         <div>
@@ -94,16 +104,18 @@ export function GebotDialog({
           </p>
         </div>
       </div>
-      <p id="gebot-grund" role="status" className="mt-3 mb-0 min-h-0 font-medium empty:hidden">
-        {preisCent === null
-          ? 'Gib einen Betrag in ganzen Euro ein.'
-          : fehlerCode
-            ? FEHLER_TEXTE[fehlerCode]
-            : ueberHoechst
-              ? 'Dieses Gebot liegt über deinem Höchstpreis. Du zahlst dann monatlich drauf.'
-              : ''}
-      </p>
-      {a.warnung ? <p className="mt-3 mb-0 font-medium">{a.warnung}</p> : null}
+      {ueberHoechst ? (
+        <p className="mt-3 mb-0 flex items-start gap-2 font-medium">
+          <TriangleAlert aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
+          <span>Dieses Gebot liegt über deinem Höchstpreis. Du zahlst dann monatlich drauf.</span>
+        </p>
+      ) : null}
+      {a.warnung ? (
+        <p className="mt-3 mb-0 flex items-start gap-2 font-medium">
+          <TriangleAlert aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
+          <span>{a.warnung}</span>
+        </p>
+      ) : null}
       <p className="mt-3 mb-0 text-muted">{a.konkurrenz}</p>
       <ul className="mt-3 mb-4 list-disc space-y-1 pl-5">
         {a.hebel.map((h) => (

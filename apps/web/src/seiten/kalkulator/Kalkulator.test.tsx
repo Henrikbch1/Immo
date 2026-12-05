@@ -26,8 +26,8 @@ describe('Kalkulator (Charakterisierung, Beispielobjekt)', () => {
     expect(t).toContain('185.000,00 €'); // Darlehen
     expect(t).toContain('Nettomietrendite3,57 %');
     expect(t).toContain('Finanzierungsquote92,50 %');
-    expect(t).toContain('-4.900,30 €'); // Liquidität nach Rücklagen
-    expect(t).toContain('-408,36 €');
+    expect(t).toContain('\u22124.900,30 €'); // Liquidität nach Rücklagen
+    expect(t).toContain('\u2212408,36 €');
     expect(t).toContain('Beispielzins Ende 2026');
   });
 

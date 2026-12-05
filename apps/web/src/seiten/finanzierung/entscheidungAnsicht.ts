@@ -18,7 +18,7 @@ import {
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { bankName } from './ansicht.ts';
-import { auflageText, ERGEBNIS_TEXT, grundSatz, hebelText, KEIN_HEBEL_TEXT } from './texte.ts';
+import { auflageText, ERGEBNIS_TEXT, GRUND_KOPF, grundSatz, hebelText, KEIN_HEBEL_TEXT } from './texte.ts';
 
 export interface HebelZeile {
   art: Hebel['art'];
@@ -48,6 +48,8 @@ export interface ErgebnisKarte {
   titel: string;
   /** Der Hauptgrund als Satz mit Zahlen, immer das erste Element unter der Überschrift. */
   hauptgrund: string | null;
+  /** Einleitung des Hauptgrunds je Ergebnisart („Hauptgrund“ nur bei Absagen). */
+  grundKopf: string;
   weitereGruende: string[];
   fehlend: UnterlagenId[];
   angebot: AngebotsDaten | null;
@@ -57,6 +59,8 @@ export interface ErgebnisKarte {
   annehmen: { text: string; daten: BefehlDaten } | null;
   antwortMonat: MonthIndex;
   antwortText: string;
+  /** Die abgeschickte Anfrage, nur lesbar (laufende Anträge). */
+  anfrage: { darlehenCent: number; zinsbindungJahre: number; anfTilgungBp: number };
 }
 
 export interface VergleichsZeile {
@@ -75,6 +79,8 @@ export interface EntscheidungAnsicht {
   alleAbsagen: boolean;
   haeufigsterGrund: string | null;
   angenommen: string | null;
+  /** Kaufpreis, mit dem die Banken beim Anfragen gerechnet haben (Einigung, letztes Gebot oder Angebotspreis damals). */
+  kaufpreisCent: number | null;
 }
 
 function angebotAus(k: Kreditantrag, e: Entscheidung): AngebotsDaten | null {
@@ -119,7 +125,11 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
   const gruende = e && 'gruende' in e ? e.gruende : [];
   const saetze = gruende.map(grundSatz);
   const angebot = e ? angebotAus(k, e) : null;
-  const hebelListe = e && (e.typ === 'ABSAGE' || e.typ === 'GEGENANGEBOT') ? hebelZeilen(s, k) : [];
+  // Beim Gegenangebot ist „Darlehen senken“ das Angebot selbst: es bleiben die Wege zum vollen Wunschdarlehen.
+  const hebelListe =
+    e && (e.typ === 'ABSAGE' || e.typ === 'GEGENANGEBOT')
+      ? hebelZeilen(s, k).filter((h) => !(e.typ === 'GEGENANGEBOT' && h.art === 'DARLEHEN_SENKEN'))
+      : [];
   const gueltig = angebot !== null && angebot.gueltigBis >= s.uhr.monat && k.status === 'BEANTWORTET';
   const knopfZins = angebot ? formatProzentAusBp(angebot.sollzinsBp, 2) : '';
   return {
@@ -130,15 +140,18 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
     status: k.status,
     titel: `${name}: ${ERGEBNIS_TEXT[typ]}`,
     hauptgrund: saetze[0] ?? null,
+    grundKopf: GRUND_KOPF[typ],
     weitereGruende: saetze.slice(1),
     fehlend: e?.typ === 'RUECKFRAGE' ? e.fehlend : [],
     angebot,
     hebel: hebelListe.map((h) => ({
       art: h.art,
       text: hebelText(h),
-      ...(h.art === 'EK_ERHOEHEN' || h.art === 'DARLEHEN_SENKEN'
+      ...(h.art === 'DARLEHEN_SENKEN'
         ? { darlehenEuro: Math.max(1, Math.round((k.eingabe.darlehenWunschCent - h.betragCent) / 100)) }
-        : {}),
+        : h.art === 'DARLEHEN_ERHOEHEN'
+          ? { darlehenEuro: Math.round((k.eingabe.darlehenWunschCent + h.betragCent) / 100) }
+          : {}),
     })),
     keinHebel:
       e && (e.typ === 'ABSAGE' || e.typ === 'GEGENANGEBOT') && hebelListe.length === 0
@@ -152,6 +165,11 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
           }
         : null,
     antwortMonat: k.antwortMonat,
+    anfrage: {
+      darlehenCent: k.eingabe.darlehenWunschCent,
+      zinsbindungJahre: k.eingabe.zinsbindungJahre,
+      anfTilgungBp: k.eingabe.anfTilgungBp,
+    },
     antwortText:
       typ === 'LAEUFT'
         ? `Bank prüft, Antwort erwartet im ${monatLang(k.antwortMonat)}.`
@@ -205,13 +223,24 @@ function vergleich(karten: ErgebnisKarte[]): EntscheidungAnsicht['vergleich'] {
   };
 }
 
+const REIHENFOLGE: Readonly<Record<ErgebnisKarte['typ'], number>> = {
+  ZUSAGE: 0,
+  GEGENANGEBOT: 1,
+  RUECKFRAGE: 2,
+  ABSAGE: 3,
+  LAEUFT: 4,
+};
+
 export function entscheidungAnsicht(s: Spielstand, dealId: string): EntscheidungAnsicht {
   const antraege = Object.keys(s.bank.antraege)
     .sort()
     .map((id) => s.bank.antraege[id] as Kreditantrag)
     .filter((k) => k.dealId === dealId);
   const angenommenAntrag = antraege.find((k) => k.status === 'ANGENOMMEN');
-  const karten = antraege.map((k) => karte(s, k, angenommenAntrag?.id ?? null));
+  // Das Wichtigste zuerst, auch auf dem Handy (AK-S17-1): Zusage, Gegenangebot, Rückfrage, Absage, dann „Bank prüft“.
+  const karten = antraege
+    .map((k) => karte(s, k, angenommenAntrag?.id ?? null))
+    .sort((p, q) => REIHENFOLGE[p.typ] - REIHENFOLGE[q.typ]);
   const beantwortet = karten.filter((x) => x.typ !== 'LAEUFT' && x.typ !== 'RUECKFRAGE');
   const alleAbsagen =
     beantwortet.length > 0 &&
@@ -228,5 +257,6 @@ export function entscheidungAnsicht(s: Spielstand, dealId: string): Entscheidung
     alleAbsagen,
     haeufigsterGrund: alleAbsagen ? haeufigster : null,
     angenommen: angenommenAntrag?.id ?? null,
+    kaufpreisCent: antraege[0]?.eingabe.objekt.kaufpreisCent ?? null,
   };
 }
