@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { pw } from '../parameter/parameter.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import type { Einheit } from '../vermietung/typen.ts';
+import { kaufReview } from './kaufReview.ts';
+
+const WELT = weltMit(MPB_GILT);
+
+function leerStellen(s: Spielstand): Spielstand {
+  const e = s.einheiten.E1 as Einheit;
+  const { mvId, ...ohneMv } = e;
+  const { [mvId as string]: _v, ...mvRest } = s.mietvertraege;
+  const { [mvId as string]: _t, ...treuRest } = s.konten.treuhand;
+  void _v;
+  void _t;
+  return {
+    ...s,
+    einheiten: { ...s.einheiten, E1: { ...ohneMv, status: 'LEER_HERRICHTUNG' } },
+    mietvertraege: mvRest,
+    konten: { ...s.konten, treuhand: treuRest },
+  };
+}
+
+describe('kaufReview', () => {
+  const s0 = startMitObjekt(WELT);
+  const faellig = s0.review.O1?.faellig ?? 0;
+
+  it('liefert null ohne Objekt', () => {
+    expect(kaufReview(s0, 'O99')).toBeNull();
+  });
+
+  it('der Termin liegt review.nachMonaten nach der Übergabe', () => {
+    expect(faellig - s0.uhr.monat).toBeLessThanOrEqual(pw('review.nachMonaten'));
+  });
+
+  it('Nachricht KAUF_REVIEW erscheint im Fälligkeitsmonat, einmal', () => {
+    const s = monate(s0, WELT, faellig - s0.uhr.monat + 1);
+    const treffer = Object.values(s.posteingang).filter((n) => n.code === 'KAUF_REVIEW');
+    expect(treffer).toHaveLength(1);
+    expect(treffer[0]?.params.objektId).toBe('O1');
+  });
+
+  it('AK-S42-1: jede Abweichung über der Schwelle hat eine Ursache, mit Mieter wie ohne', () => {
+    for (const start of [s0, leerStellen(s0)]) {
+      const s = monate(start, WELT, 13);
+      const r = kaufReview(s, 'O1');
+      expect(r).not.toBeNull();
+      for (const z of r?.zeilen ?? []) {
+        if (z.abweichungBp > pw('review.abweichung.schwelle')) {
+          expect(z.ursache, `${z.posten} ohne Ursache`).toBeDefined();
+        }
+      }
+    }
+  });
+
+  it('Leerstand: Miete fehlt, Ursache und Lernfrage nennen den Leerstand', () => {
+    const r = kaufReview(monate(leerStellen(s0), WELT, 13), 'O1');
+    const miete = r?.zeilen.find((z) => z.posten === 'KALTMIETE');
+    expect(miete?.ist.wert).toBe(0);
+    expect(miete?.ursache).toBe('LEERSTAND');
+    expect(r?.lernfrage).toBe('LEERSTAND');
+  });
+
+  it('Ist kommt nur aus dem Hauptbuch: Kaltmiete = Summe der Mieten ÷ Monate', () => {
+    const s = monate(s0, WELT, 13);
+    const r = kaufReview(s, 'O1');
+    const n = r?.monate ?? 1;
+    const summe = s.journal
+      .filter(
+        (b) =>
+          b.art === 'MIETE_KALT' &&
+          b.objektId === 'O1' &&
+          b.monat >= Math.max(s.objekte.O1?.nlw ?? 0, s.uhr.monat - 12) &&
+          b.monat <= s.uhr.monat - 1,
+      )
+      .reduce((a, b) => a + b.betragCent, 0);
+    expect(r?.zeilen.find((z) => z.posten === 'KALTMIETE')?.ist.wert).toBe(Math.round(summe / n));
+  });
+});

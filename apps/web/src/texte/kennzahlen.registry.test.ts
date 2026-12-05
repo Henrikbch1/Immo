@@ -1,0 +1,51 @@
+import { type Kennzahl, kaufReview, liquiditaet, monatsbericht, objektDetail } from '@immo/sim-core';
+import { describe, expect, it } from 'vitest';
+import { monate } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { mitBestandsmieter, TEST_WELT } from '../seiten/vermietung/testHilfe.ts';
+import { EINGABE_TEXTE, KENNZAHL_TEXTE, titelVon } from './kennzahlen.ts';
+
+/** Sammelt rekursiv alles, was wie eine Kennzahl (Schlüssel, Wert, Herleitung) aussieht. */
+function kennzahlenIn(x: unknown, aus = new Map<string, Kennzahl>()): Map<string, Kennzahl> {
+  if (Array.isArray(x)) for (const e of x) kennzahlenIn(e, aus);
+  else if (x && typeof x === 'object') {
+    const o = x as Record<string, unknown>;
+    if (typeof o.schluessel === 'string' && Array.isArray(o.herleitung) && typeof o.wert === 'number')
+      aus.set(o.schluessel, o as unknown as Kennzahl);
+    for (const v of Object.values(o)) kennzahlenIn(v, aus);
+  }
+  return aus;
+}
+
+describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
+  const s = monate(mitBestandsmieter(), TEST_WELT, 8);
+  const quellen = {
+    monatsbericht: monatsbericht(s, s.uhr.monat),
+    liquiditaet: liquiditaet(s),
+    objektDetail: objektDetail(s, TEST_WELT, 'O1'),
+    kaufReview: kaufReview(s, 'O1'),
+  };
+
+  for (const [name, wert] of Object.entries(quellen)) {
+    it(`${name}: jede Kennzahl und jeder Herleitungsposten hat einen Text`, () => {
+      const alle = kennzahlenIn(wert);
+      // Die Objekt-Detail-Projektion liefert Rohwerte; ihre Kennzahlen entstehen in den anderen Projektionen.
+      if (name !== 'objektDetail') expect(alle.size).toBeGreaterThan(0);
+      const fehlend: string[] = [];
+      for (const k of alle.values()) {
+        if (!KENNZAHL_TEXTE[k.schluessel]) fehlend.push(k.schluessel);
+        for (const p of k.herleitung) {
+          if (p.schluessel.startsWith('eingabe.')) {
+            if (!EINGABE_TEXTE[p.schluessel.slice('eingabe.'.length)]) fehlend.push(p.schluessel);
+          } else if (
+            !p.schluessel.startsWith('param.') &&
+            !p.schluessel.startsWith('konst.') &&
+            !alle.has(p.schluessel)
+          ) {
+            if (titelVon(p.schluessel) === p.schluessel) fehlend.push(p.schluessel);
+          }
+        }
+      }
+      expect([...new Set(fehlend)]).toEqual([]);
+    });
+  }
+});

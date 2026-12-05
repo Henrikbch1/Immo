@@ -35,6 +35,7 @@ export type Befehl =
   /** Einstellungen (Z8): wann „Weiter“ den Monatsbericht öffnet (03 S-07) und ab welchem Kontostand die Reserve warnt. */
   | (BefehlBasis & { typ: 'monatsberichtSetzen'; modus: MonatsberichtModus })
   | (BefehlBasis & { typ: 'reserveSchwelleSetzen'; betragCent: number })
+  | (BefehlBasis & { typ: 'kaufReviewAbschliessen'; objektId: string; notiz?: string })
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
@@ -107,6 +108,7 @@ export type FehlerCode =
   | 'BEREITS_GEMERKT'
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
+  | 'OBJEKT_UNBEKANNT'
   | 'DEAL_UNBEKANNT'
   | 'DEAL_EXISTIERT'
   | 'DEAL_BEENDET'
@@ -233,6 +235,12 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       }
       return null;
     }
+    case 'kaufReviewAbschliessen': {
+      if (!Object.hasOwn(stand.review, b.objektId))
+        return { code: 'OBJEKT_UNBEKANNT', params: { objektId: b.objektId } };
+      if ((b.notiz ?? '').length > 500) return { code: 'NOTIZ_ZU_LANG', params: { max: 500 } };
+      return null;
+    }
     case 'dealStarten':
     case 'kaufangebot':
     case 'gegenangebotAnnehmen':
@@ -325,6 +333,21 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'reserveSchwelleSetzen': {
       neu = { ...stand, einstellungen: { ...stand.einstellungen, reserveSchwelleCent: b.betragCent } };
+      break;
+    }
+    case 'kaufReviewAbschliessen': {
+      const alt = stand.review[b.objektId];
+      neu = {
+        ...stand,
+        review: {
+          ...stand.review,
+          [b.objektId]: {
+            faellig: alt?.faellig ?? stand.uhr.monat,
+            gesehen: true,
+            ...(b.notiz ? { notiz: b.notiz } : {}),
+          },
+        },
+      };
       break;
     }
     case 'merken': {

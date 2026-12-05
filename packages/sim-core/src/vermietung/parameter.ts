@@ -335,6 +335,15 @@ const ZEILEN = [
     undefined,
     'Der Spieler sieht nie den wahren Wert (INV-09), nur dieses Band um den Modellwert mit Stand der Bewertung.',
   ],
+  [
+    'review.abweichung.schwelle',
+    'Schwelle, ab der eine Abweichung im Kauf-Review eine Ursache braucht',
+    1_000,
+    'bp',
+    'DESIGN',
+    undefined,
+    'Anzeigeschwelle des Rückblicks (03 S-42): ab zehn Prozent Abweichung nennt das Spiel die Ursache.',
+  ],
 ] as const satisfies readonly Zeile[];
 
 export type VermietungParameterId = (typeof ZEILEN)[number][0];

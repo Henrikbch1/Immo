@@ -165,6 +165,10 @@ function uebergangB06(ctx: SchrittKontext): void {
       }),
     );
   }
+  for (const id of Object.keys(s.review).sort()) {
+    const r = s.review[id];
+    if (r && !r.gesehen && r.faellig === monat) ctx.melde(info('KAUF_REVIEW', monat, id, { objektId: id }));
+  }
   if (bewerber.length === 0 && aktiv.length === 0) return;
   ctx.aendere((d) => {
     for (const b of bewerber) d.bewerber[b.id] = b as Draft<Bewerber>;

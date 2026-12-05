@@ -2,6 +2,7 @@ import { monatsbericht, type ObjektDetail, offeneEntscheidungen, type Spielstand
 import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
 import { textLink } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { terminText } from '../monatsbericht/ansicht.ts';
 
@@ -19,6 +20,7 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
   const ids = new Set([objekt?.dealId, ...d.einheiten.map((e) => e.id)]);
   const demnaechst = monatsbericht(stand, stand.uhr.monat).demnaechst.filter((t) => ids.has(t.id));
   const offen = offeneEntscheidungen(stand);
+  const rev = stand.review[d.objektId];
   const beschreibung = `Cashflow nach Finanzierung im ${monatLang(c.monat)}: ${euroMitVorzeichen(c.nachFinanzierungCent, true)}.`;
 
   return (
@@ -75,9 +77,19 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
           Erwartet gegen Ist
         </h3>
         <p className="m-0 max-w-prose text-muted">
-          Der Rückblick auf deine Erwartung beim Kauf erscheint 12 Monate nach der Übergabe. Bis dahin
-          vergleichst du im Überblick Miete und Kosten mit deiner Rechnung.
-          {` Gekauft hast du für ${euro(d.kaufpreisCent, true)}.`}
+          {`Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
+          {rev?.gesehen
+            ? 'Den Rückblick hast du abgeschlossen. '
+            : rev && stand.uhr.monat >= rev.faellig
+              ? 'Der Rückblick auf deine Erwartung ist fällig. '
+              : rev
+                ? `Der volle Rückblick ist ab ${monatLang(rev.faellig)} fällig. `
+                : ''}
+          {rev ? (
+            <ObjektLink objektId={d.objektId} review className={textLink}>
+              Erwartet gegen Ist ansehen
+            </ObjektLink>
+          ) : null}
         </p>
       </section>
     </div>

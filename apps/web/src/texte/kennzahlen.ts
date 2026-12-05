@@ -43,6 +43,54 @@ type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
+  'review.kaltmiete.erwartet': {
+    titel: 'Kaltmiete, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Kaltmiete im Monat erwartet.`,
+  },
+  'review.kaltmiete.ist': {
+    titel: 'Kaltmiete, tatsächlich',
+    satz: (k) => `In den ersten Monaten sind im Schnitt ${w(k)} Miete im Monat eingegangen.`,
+  },
+  'review.hausgeld.erwartet': {
+    titel: 'Hausgeld, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} nicht umlagefähiges Hausgeld im Monat erwartet.`,
+  },
+  'review.hausgeld.ist': {
+    titel: 'Hausgeld, tatsächlich',
+    satz: (k) => `Tatsächlich sind im Schnitt ${w(k)} im Monat abgegangen.`,
+  },
+  'review.zins.erwartet': {
+    titel: 'Zinsen, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Zinsen im Monat erwartet.`,
+  },
+  'review.zins.ist': {
+    titel: 'Zinsen, tatsächlich',
+    satz: (k) => `Tatsächlich hat die Bank im Schnitt ${w(k)} Zinsen im Monat abgebucht.`,
+  },
+  'review.tilgung.erwartet': {
+    titel: 'Tilgung, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Tilgung im Monat erwartet.`,
+  },
+  'review.tilgung.ist': {
+    titel: 'Tilgung, tatsächlich',
+    satz: (k) => `Tatsächlich sind im Schnitt ${w(k)} Tilgung im Monat abgegangen.`,
+  },
+  'review.cf_vor_steuern.erwartet': {
+    titel: 'Cashflow vor Steuern, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Überschuss im Monat erwartet, nach Zinsen, vor Steuern.`,
+  },
+  'review.cf_vor_steuern.ist': {
+    titel: 'Cashflow vor Steuern, tatsächlich',
+    satz: (k) => `Tatsächlich blieben im Schnitt ${w(k)} im Monat übrig, nach Zinsen, vor Steuern.`,
+  },
+  'review.leerstand.erwartet': {
+    titel: 'Leerstand, erwartet',
+    satz: () => 'Beim Kauf hast du keinen Leerstand eingeplant.',
+  },
+  'review.leerstand.ist': {
+    titel: 'Leerstand, tatsächlich',
+    satz: (k) => `Die Wohnung stand ${formatZahl(k.wert)} Monate ohne Miete.`,
+  },
   'liquiditaet.kontostand': {
     titel: 'Kontostand',
     satz: (k) =>
@@ -295,6 +343,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  mittelProMonat: 'Mittelwert je Monat aus dem Hauptbuch',
   abflussMonat: 'Durchschnittlicher Abfluss im Krisenfall pro Monat',
   reserveSchwelle: 'Reserve-Schwelle (deine Einstellung)',
   buchungenSumme: 'Summe der Buchungen dieses Postens',

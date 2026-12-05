@@ -110,6 +110,7 @@ describe('Texte zum Spielzustand', () => {
       'BEWERBER_PRUEFUNG_ERGEBNIS',
       'MIETVERTRAG_BEGINNT',
       'MIETE_FEHLT',
+      'KAUF_REVIEW',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -205,6 +206,7 @@ describe('Vermietungstexte (Z8)', () => {
     ],
     ['MIETVERTRAG_BEGINNT', { einheitId: 'E1', kaltmieteCent: 62_000 }],
     ['MIETE_FEHLT', { rueckstandCent: 31_000 }],
+    ['KAUF_REVIEW', { objektId: 'O1' }],
   ];
 
   it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {

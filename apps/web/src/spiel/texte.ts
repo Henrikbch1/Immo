@@ -334,6 +334,13 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Die Wohnung ist vermietet. Die Kaltmiete beträgt ${euro(zahl(n.params, 'kaltmieteCent'), true)} im Monat.`,
     ],
   },
+  KAUF_REVIEW: {
+    titel: () => 'Rückblick auf deinen Kauf',
+    text: (n) => [
+      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} ist ein Jahr vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
+      'Du findest den Rückblick im Bestand beim Objekt, im Überblick.',
+    ],
+  },
   MIETE_FEHLT: {
     titel: () => 'Miete fehlt',
     text: (n) => [
@@ -399,6 +406,7 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   BEREITS_GEMERKT: 'Dieses Angebot steht schon auf deiner Merkliste.',
   NICHT_GEMERKT: 'Dieses Angebot steht nicht auf deiner Merkliste.',
   NOTIZ_ZU_LANG: 'Die Notiz ist zu lang. Kürze sie bitte.',
+  OBJEKT_UNBEKANNT: 'Dieses Objekt gibt es nicht.',
   DEAL_UNBEKANNT: 'Diesen Kauf gibt es in deinem Spiel nicht.',
   DEAL_EXISTIERT: 'Für dieses Angebot läuft schon ein Kauf.',
   DEAL_BEENDET: 'Dieser Kauf ist schon beendet.',
@@ -438,6 +446,7 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   hilfestufeSetzen: { tat: 'Hilfestufe geändert', knopf: 'Hilfestufe ändern' },
   monatsberichtSetzen: { tat: 'Einstellung zum Monatsbericht geändert', knopf: 'Berichtseinstellung ändern' },
   reserveSchwelleSetzen: { tat: 'Reserveschwelle geändert', knopf: 'Reserveschwelle ändern' },
+  kaufReviewAbschliessen: { tat: 'Kauf-Rückblick abgeschlossen', knopf: 'Rückblick abschließen' },
   merken: { tat: 'Angebot gemerkt', knopf: 'Angebot merken' },
   entmerken: { tat: 'Angebot von der Merkliste genommen', knopf: 'Angebot entmerken' },
   merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },

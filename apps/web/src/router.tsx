@@ -242,6 +242,13 @@ const vermieten = createRoute({
   component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
 });
 
+const reviewRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/review',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/review/KaufReview.tsx'), 'KaufReview'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -264,6 +271,7 @@ const routeTree = wurzel.addChildren([
   bestand,
   objektRoute,
   vermieten,
+  reviewRoute,
   post,
   postDetail,
 ]);

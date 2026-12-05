@@ -77,7 +77,9 @@ export type NachrichtCode =
   | 'BEWERBER_EINGANG'
   | 'BEWERBER_PRUEFUNG_ERGEBNIS'
   | 'MIETVERTRAG_BEGINNT'
-  | 'MIETE_FEHLT';
+  | 'MIETE_FEHLT'
+  /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
+  | 'KAUF_REVIEW';
 
 export type NachrichtStatus = 'INFO' | 'OFFEN' | 'ENTSCHIEDEN' | 'VERFALLEN';
 
@@ -202,7 +204,7 @@ export interface Spielstand {
   /** Einstiegsszenario K2 (03 §K2): Schritt, gezeigte Hinweise und Suchvorschlag. Fehlt im freien Spiel. */
   szenario?: SzenarioZustand;
   /** Kauf-Review je Objekt (03 S-42): fällig 12 Monate nach Übergabe. */
-  review: Record<string, { faellig: MonthIndex; gesehen: boolean }>;
+  review: Record<string, { faellig: MonthIndex; gesehen: boolean; notiz?: string }>;
 }
 
 export type MonatsberichtModus = 'IMMER' | 'AUFFAELLIG' | 'NIE';

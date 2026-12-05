@@ -11,17 +11,25 @@ export function ObjektLink({
   objektId,
   einheitId,
   reiter,
+  review,
   className,
   children,
 }: {
   objektId: string;
   einheitId?: string;
   reiter?: string;
+  review?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   const params = { spielId: SPIEL_ID, objektId, ...(einheitId ? { einheitId } : {}) } as { spielId: string };
   const gemeinsam = { params, ...(className ? { className } : {}) };
+  if (review)
+    return (
+      <Link to="/spiel/$spielId/bestand/$objektId/review" {...gemeinsam}>
+        {children}
+      </Link>
+    );
   return einheitId ? (
     <Link to="/spiel/$spielId/bestand/$objektId/vermieten/$einheitId" {...gemeinsam}>
       {children}
