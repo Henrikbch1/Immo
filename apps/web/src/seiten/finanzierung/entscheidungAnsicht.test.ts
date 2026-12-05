@@ -13,6 +13,7 @@ describe('entscheidungAnsicht', () => {
     expect(k?.annehmen?.text).toMatch(/^Angebot der .+ annehmen: \d+,\d+\s%\sfür\s10\sJahre$/);
     expect(a.vergleich?.zeilen.map((z) => z.merkmal)).toContain('Effektivzins (Näherung)');
     expect(a.alleAbsagen).toBe(false);
+    expect(a.keineBank).toBe(false);
   });
 
   it('Rückfrage: nennt die fehlende Unterlage und keinen Grund', () => {
@@ -35,6 +36,9 @@ describe('entscheidungAnsicht', () => {
     expect(a.haeufigsterGrund).toBe(a.karten[0]?.hauptgrund);
     expect(a.karten[0]?.hauptgrund).toContain('Schufa');
     expect(a.vergleich).toBeNull();
+    // Gegen die Schufa hilft kein Hebel: Mit diesem Profil finanziert keine Bank (AK-S17-2).
+    expect(a.karten.every((k) => k.hebel.length === 0)).toBe(true);
+    expect(a.keineBank).toBe(true);
   });
 
   it('Gegenangebot und Absage durch den Haushalt: Hauptgrund nennt Beträge, Hebel mit berechneter Wirkung oder Hinweis', () => {

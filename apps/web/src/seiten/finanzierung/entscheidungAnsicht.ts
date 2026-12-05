@@ -77,6 +77,8 @@ export interface EntscheidungAnsicht {
   vergleich: { spalten: string[]; zeilen: VergleichsZeile[] } | null;
   /** Alle Antworten sind Absagen: die Seite beginnt mit dem häufigsten Grund. */
   alleAbsagen: boolean;
+  /** Alle Banken sagen ab und keine nennt einen Hebel: mit diesem Profil finanziert keine Bank (AK-S17-2). */
+  keineBank: boolean;
   haeufigsterGrund: string | null;
   angenommen: string | null;
   /** Kaufpreis, mit dem die Banken beim Anfragen gerechnet haben (Einigung, letztes Gebot oder Angebotspreis damals). */
@@ -255,6 +257,7 @@ export function entscheidungAnsicht(s: Spielstand, dealId: string): Entscheidung
     karten,
     vergleich: vergleich(karten),
     alleAbsagen,
+    keineBank: alleAbsagen && karten.every((x) => x.hebel.length === 0),
     haeufigsterGrund: alleAbsagen ? haeufigster : null,
     angenommen: angenommenAntrag?.id ?? null,
     kaufpreisCent: antraege[0]?.eingabe.objekt.kaufpreisCent ?? null,

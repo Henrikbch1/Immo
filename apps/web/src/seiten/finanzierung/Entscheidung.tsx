@@ -13,6 +13,7 @@ import { Angebotsvergleich } from './Angebotsvergleich.tsx';
 import { AnnahmePruefschritt } from './AnnahmePruefschritt.tsx';
 import { ErgebnisKarte } from './ErgebnisKarte.tsx';
 import { entscheidungAnsicht } from './entscheidungAnsicht.ts';
+import { KEIN_HEBEL_TEXT } from './texte.ts';
 
 /** S-17 Bankentscheidung je Kauf: Ergebnis-Karten mit Begründung, Hebel, Vergleich, Annahme über den Prüfschritt. */
 export function Entscheidung() {
@@ -116,7 +117,14 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
               role="status"
               className="mb-4 rounded-blatt border border-border-control bg-surface p-4 font-medium"
             >
-              Alle Banken sagen ab. Häufigster Grund: {ansicht.haeufigsterGrund}
+              {ansicht.keineBank ? `${KEIN_HEBEL_TEXT} ` : 'Alle Banken sagen ab. '}
+              Häufigster Grund: {ansicht.haeufigsterGrund}
+              {ansicht.keineBank ? (
+                <span className="mt-1 block font-normal text-muted">
+                  Such ein günstigeres Objekt: Im Gebot siehst du deinen Höchstpreis, und mehr Eigenkapital
+                  auf dem Konto ändert die Rechnung der Bank.
+                </span>
+              ) : null}
             </p>
           ) : null}
           <div className="grid gap-4 erweitert:grid-cols-3">

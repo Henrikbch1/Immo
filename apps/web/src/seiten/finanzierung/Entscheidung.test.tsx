@@ -69,7 +69,9 @@ describe('Bankentscheidung (S-17)', () => {
     const kinder = Array.from(karte.children);
     expect(kinder[0]?.tagName).toBe('H3');
     expect(kinder[1]?.textContent).toMatch(/^Hauptgrund: .*Schufa/);
-    expect(screen.getByRole('status').textContent).toMatch(/Alle Banken sagen ab/);
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Mit diesem Profil finanziert keine Bank dieses Objekt\. Häufigster Grund/,
+    );
   });
 
   it('Annehmen läuft über den Prüfschritt: Fokus auf „Zurück zur Bearbeitung“, Escape bricht ab, erst der Primärknopf nimmt an', async () => {
