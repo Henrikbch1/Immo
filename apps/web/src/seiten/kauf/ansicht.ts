@@ -12,6 +12,7 @@ import {
   type MonthIndex,
   offenerDealZu,
   plusMonate,
+  pw,
   type Spielstand,
   spielerSicht,
   type Welt,
@@ -22,10 +23,10 @@ import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
 
 /**
- * Reserve für die Liquiditätswarnung in Monaten Lebenshaltung. DESIGN, gleiche Schwelle wie die Reserve-Kachel
- * im Cockpit (unter 3 Monaten kritisch).
+ * Reserve für die Liquiditätswarnung in Monaten Lebenshaltung (Registry `spieler.reserve.monate`, DESIGN), gleiche
+ * Schwelle wie die Reserve-Kachel im Cockpit.
  */
-export const RESERVE_MONATE = 3;
+export const RESERVE_MONATE = pw('spieler.reserve.monate');
 
 export const SCHRITT_IDS = [
   'ZUSAGE',

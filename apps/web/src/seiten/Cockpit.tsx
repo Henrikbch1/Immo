@@ -1,4 +1,4 @@
-import { jahrVon, kontoErklaerung, offeneEntscheidungen, type Spielstand } from '@immo/sim-core';
+import { jahrVon, kontoErklaerung, offeneEntscheidungen, pw, type Spielstand } from '@immo/sim-core';
 import { formatEuro, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { ArrowDown, ArrowUp, CalendarDays, CircleAlert, Equal } from 'lucide-react';
@@ -165,7 +165,7 @@ function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: () => v
           titel="Reserve"
           wert={reserve === null || giro <= 0 ? 'Keine Reserve' : `${formatZahl(reserve, 1)}${NBSP}Monate`}
           wertKlein={reserve === null || giro <= 0}
-          kritisch={reserve !== null && reserve < 3}
+          kritisch={reserve !== null && reserve < pw('spieler.reserve.monate')}
           zusatz={
             <>
               So lange reicht dein Kontostand für die Lebenshaltung: {euro(Math.max(0, giro))} geteilt durch{' '}

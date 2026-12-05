@@ -529,6 +529,15 @@ export const SPIELER_PARAMETER = {
     quelle: 'Z5-Auftrag (02 §1.5 Weiter-Modi)',
     stand: PROFIL_STAND,
   },
+  'spieler.reserve.monate': {
+    id: 'spieler.reserve.monate',
+    titel: 'Eigene Reserve nach dem Kauf in Monaten Lebenshaltung (Warnung im Kauf-Tracker, Höchstpreis)',
+    wert: 3,
+    einheit: 'monate',
+    status: 'DESIGN',
+    quelle: 'Z7 T9 (03 S-19 AK-S19-4); keine Banknorm, die Bank prüft ihren eigenen Puffer',
+    stand: '2026-12-04',
+  },
 } satisfies Record<string, Parameter>;
 
 const WELT_QUELLE = 'Annahme Z6 (keine Quelle im IC-Vault, Plan 09 §4 nennt keinen Bundeswert)';
