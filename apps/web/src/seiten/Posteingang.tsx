@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { KontoZeile } from '../komponenten/KontoZeile.tsx';
-import { knopfPrimaer, textLink } from '../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { useSeitenversatz } from '../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
@@ -36,6 +36,7 @@ import {
   statusText,
 } from '../spiel/texte.ts';
 import { OhneSpiel } from './Cockpit.tsx';
+import { AnnahmePruefschritt } from './finanzierung/AnnahmePruefschritt.tsx';
 
 const REITER: Record<PostFilter, string> = {
   offen: 'Zu entscheiden',
@@ -426,6 +427,9 @@ function Entscheidung({ n }: { n: Nachricht }) {
     );
   }
 
+  // Ein Bankangebot nimmst du nur über den Prüfschritt an (AK-S17-5), nie mit einem Klick im Posteingang.
+  if (n.code === 'BANK_ANTWORT' && optionen.includes('annehmen')) return <BankAngebot n={n} />;
+
   // Eine einzige Antwort ist keine Wahl: ein Knopf mit konkreter Handlung statt Radio und „Entscheiden“.
   const einzige = optionen.length === 1 ? (optionen[0] as string) : null;
   if (einzige !== null) {
@@ -496,5 +500,47 @@ function Entscheidung({ n }: { n: Nachricht }) {
         Entscheiden
       </button>
     </form>
+  );
+}
+
+/** Bankangebot im Posteingang: Annehmen öffnet den Prüfschritt, Ablehnen wirkt sofort. */
+function BankAngebot({ n }: { n: Nachricht }) {
+  const { stand } = useSpiel();
+  const [pruefen, setPruefen] = useState(false);
+  const [fehler, setFehler] = useState<Fehler | null>(null);
+  const dealId = String(n.params.dealId ?? '');
+  const antragId = String(n.params.antragId ?? '');
+  return (
+    <div className="mt-4 max-w-prose border-t border-border-decor pt-3">
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className={knopfPrimaer} onClick={() => setPruefen(true)}>
+          Angebot prüfen und annehmen
+        </button>
+        <button
+          type="button"
+          className={knopfUmriss}
+          onClick={() =>
+            setFehler(
+              spielStore.fuehreAus({ typ: 'ereignisEntscheiden', nachrichtId: n.id, optionId: 'ablehnen' }),
+            )
+          }
+        >
+          Angebot ablehnen
+        </button>
+      </div>
+      {fehler ? (
+        <p role="alert" className="mt-2 mb-0 text-sm text-critical">
+          ✕ {FEHLER_TEXTE[fehler.code]}
+        </p>
+      ) : null}
+      {pruefen && stand ? (
+        <AnnahmePruefschritt
+          stand={stand}
+          dealId={dealId}
+          antragId={antragId}
+          onSchliessen={() => setPruefen(false)}
+        />
+      ) : null}
+    </div>
   );
 }

@@ -111,8 +111,8 @@ export async function liesOffeneNachrichten(page: Page): Promise<void> {
 }
 
 /**
- * Lehnt offene Bankangebote ab und nimmt Absagen zur Kenntnis. Antworten weiterer Banken kommen Monate nach der
- * ersten und halten „Weiter“ an, solange sie offen sind; wer schon ein Angebot angenommen hat, lehnt den Rest ab.
+ * Lehnt offene Bankangebote ab und nimmt Absagen zur Kenntnis, damit der Posteingang aufgeräumt ist. Nach der
+ * Annahme eines Angebots halten die übrigen „Weiter“ nicht mehr an; wer will, lehnt sie trotzdem ab.
  */
 export async function raeumeBankAntwortenAuf(page: Page): Promise<void> {
   await page.goto('./#/spiel/aktuell/post?filter=offen');
@@ -124,12 +124,10 @@ export async function raeumeBankAntwortenAuf(page: Page): Promise<void> {
     if ((await nachrichten.count()) === 0) return;
     await nachrichten.first().click();
     const kenntnis = page.getByRole('button', { name: /Kenntnis nehmen$/ });
-    const ablehnen = page.getByRole('radio', { name: 'Ablehnen' });
+    const ablehnen = page.getByRole('button', { name: 'Angebot ablehnen' });
     if ((await kenntnis.count()) > 0) await kenntnis.click();
-    else if ((await ablehnen.count()) > 0) {
-      await ablehnen.check();
-      await page.getByRole('button', { name: 'Entscheiden' }).click();
-    } else return;
+    else if ((await ablehnen.count()) > 0) await ablehnen.click();
+    else return;
     await page.goto('./#/spiel/aktuell/post?filter=offen');
   }
 }

@@ -1,20 +1,18 @@
 import type { BefehlDaten, Spielstand } from '@immo/sim-core';
-import { formatProzentAusBp } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
-import { Pruefschritt } from '../../komponenten/Pruefschritt.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
-import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
+import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
 import { trackerAnsicht } from '../kauf/ansicht.ts';
 import { Angebotsvergleich } from './Angebotsvergleich.tsx';
-import { UNTERLAGEN_TEXT } from './ansicht.ts';
+import { AnnahmePruefschritt } from './AnnahmePruefschritt.tsx';
 import { ErgebnisKarte } from './ErgebnisKarte.tsx';
-import { entscheidungAnsicht, type ErgebnisKarte as Karte } from './entscheidungAnsicht.ts';
+import { entscheidungAnsicht } from './entscheidungAnsicht.ts';
 
 /** S-17 Bankentscheidung je Kauf: Ergebnis-Karten mit Begründung, Hebel, Vergleich, Annahme über den Prüfschritt. */
 export function Entscheidung() {
@@ -32,9 +30,6 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
   const titel = trackerAnsicht(stand, dealId, weltDerApp())?.titel ?? 'dein Kauf';
   const angebotId = stand.deals[dealId]?.angebotId ?? '';
   const laeuft = ansicht.karten.some((k) => k.typ === 'LAEUFT');
-  const karte: Karte | undefined = ansicht.karten.find((k) => k.antragId === pruef);
-  const daten: BefehlDaten | null = karte?.annehmen?.daten ?? null;
-  const vorschau = useVorschau(daten);
 
   if (!stand.deals[dealId]) {
     return (
@@ -50,7 +45,6 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
     if (!r.ok) setFehler(FEHLER_TEXTE[r.fehler.code]);
     else {
       setFehler(null);
-      setPruef(null);
     }
     return r.ok;
   };
@@ -140,33 +134,20 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
           {ansicht.vergleich ? <Angebotsvergleich vergleich={ansicht.vergleich} /> : null}
         </>
       )}
-      {fehler && !karte ? (
+      {fehler ? (
         <p role="alert" className="mt-4 font-medium text-critical">
           {fehler}
         </p>
       ) : null}
-      {karte?.annehmen && karte.angebot ? (
-        <Pruefschritt
-          offen
+      {pruef ? (
+        <AnnahmePruefschritt
+          stand={stand}
+          dealId={dealId}
+          antragId={pruef}
           onSchliessen={() => {
             setPruef(null);
             setFehler(null);
           }}
-          frage={`Angebot der ${karte.bankName} annehmen?`}
-          zusammenfassung={[
-            `Darlehen: ${euro(karte.angebot.darlehenCent, true)}`,
-            `Zins: ${formatProzentAusBp(karte.angebot.sollzinsBp, 2)} für ${karte.angebot.zinsbindungJahre} Jahre`,
-            `Rate: ${euro(karte.angebot.rateCent)} im Monat`,
-            'Die Auszahlung kommt erst bei Fälligkeit des Kaufpreises.',
-          ]}
-          vorschau={vorschau}
-          offenePunkte={[
-            ...karte.angebot.auflagen.map((text) => ({ text })),
-            ...karte.fehlend.map((u) => ({ text: `${UNTERLAGEN_TEXT[u]} fehlt.` })),
-          ]}
-          aktionText={karte.annehmen.text}
-          onBestaetigen={() => daten && ausfuehren(daten)}
-          fehler={fehler}
         />
       ) : null}
     </div>

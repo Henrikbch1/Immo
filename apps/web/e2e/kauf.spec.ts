@@ -37,6 +37,20 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S1, Standardprofil)', as
   // Antworten kommen nach ein bis zwei Monaten; dann das erste Angebot über den Prüfschritt annehmen.
   const annehmen = page.getByRole('button', { name: /^Angebot der .+ annehmen: / });
   await bisBankAntwort(page, 'D1');
+  // Im Posteingang führt „Annehmen“ ebenfalls nur über den Prüfschritt (AK-S17-5).
+  await page.goto('./#/spiel/aktuell/post?filter=offen');
+  await page
+    .getByRole('tabpanel')
+    .getByRole('link')
+    .filter({ hasText: 'Antwort deiner Bank' })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Angebot prüfen und annehmen' }).click();
+  const postPruef = page.getByRole('dialog');
+  await expect(postPruef.getByRole('button', { name: 'Zurück zur Bearbeitung' })).toBeFocused();
+  await postPruef.getByRole('button', { name: 'Zurück zur Bearbeitung' }).click();
+  await expect(postPruef).toBeHidden();
+  await page.goto('./#/spiel/aktuell/finanzen/finanzierung/D1');
   await annehmen.first().click();
   const pruef = page.getByRole('dialog');
   await expect(pruef.getByText('Offene Punkte')).toBeVisible();
