@@ -183,7 +183,9 @@ describe('Verkäufer (verkaeufer.ts)', () => {
   it('Gebot in ganzen Euro zum Angebotspreis mit Cent wird angenommen (72.765 € auf 72.765,23 €)', () => {
     const d = deal1(72_765_10);
     const wurf = { zahl: () => 0.999, ganz: () => 0 };
-    expect(verkaeuferAntwort(d, { preisCent: cents(72_765_00) }, cents(72_765_23), wurf, P)).toBe('ANGENOMMEN');
+    expect(verkaeuferAntwort(d, { preisCent: cents(72_765_00) }, cents(72_765_23), wurf, P)).toBe(
+      'ANGENOMMEN',
+    );
     expect(verkaeuferAntwort(d, { preisCent: cents(72_764_00) }, cents(72_765_23), wurf, P)).toBe('GEGEN');
   });
 

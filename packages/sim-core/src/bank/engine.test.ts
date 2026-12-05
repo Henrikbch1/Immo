@@ -221,7 +221,9 @@ describe('Bank-Engine: Annahme, Auszahlung, Kapitaldienst', () => {
     expect(x.bank.antraege[erste.id]?.status).toBe('ANGENOMMEN');
     for (const k of zusagen.slice(1)) expect(x.bank.antraege[k.id]?.status).toBe('BEANTWORTET');
     // Die übrigen Angebote bleiben offen, halten „Weiter“ aber nicht mehr an (02 §1.5: nichts mehr zu tun).
-    const offen = Object.values(x.posteingang).filter((m) => m.code === 'BANK_ANTWORT' && m.status === 'OFFEN');
+    const offen = Object.values(x.posteingang).filter(
+      (m) => m.code === 'BANK_ANTWORT' && m.status === 'OFFEN',
+    );
     expect(offen.length).toBe(zusagen.length - 1);
     expect(offen.every((m) => !m.stoppt)).toBe(true);
     expect(weiter(x, { typ: 'MONAT' }, WELT).simulierteMonate).toBe(1);
