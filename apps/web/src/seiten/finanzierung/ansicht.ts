@@ -115,6 +115,12 @@ export function standardFormular(s: Spielstand, dealId: string): AnfrageFormular
   };
 }
 
+/** Zeitbedarf in Worten: „1 Monat“, „2 Monate“ oder „1 bis 2 Monate“. */
+export function monateText(min: number, max: number = min): string {
+  const einheit = max === 1 ? 'Monat' : 'Monate';
+  return min === max ? `${min}\u00a0${einheit}` : `${min} bis ${max}\u00a0${einheit}`;
+}
+
 export interface UnterlageZeile {
   id: UnterlagenId;
   persoenlich: boolean;
@@ -287,7 +293,7 @@ export function anfrageAnsicht(
         status: gewaehlteUnterlagen.includes(id) ? 'VORHANDEN' : 'FEHLT',
         hinweis: gewaehlteUnterlagen.includes(id)
           ? 'Haken setzen, wenn du die Unterlage zur Hand hast.'
-          : 'Fehlt: Die Bank fragt nach und die Antwort verzögert sich.',
+          : `Fehlt: Die Bank fragt nach, die Antwort verzögert sich um etwa ${monateText(pw('bank.rueckfrage.verzugMonate'))}.`,
       }),
     ),
     ...OBJEKT_UNTERLAGEN.map((id): UnterlageZeile => {
@@ -300,7 +306,7 @@ export function anfrageAnsicht(
           ? 'Liegt dir vor.'
           : laeuft
             ? 'Deine Anforderung läuft, das Ergebnis kommt in den Posteingang.'
-            : 'Fordere die Objektunterlagen im Exposé an, sonst fragt die Bank nach.',
+            : `Fordere die Objektunterlagen im Exposé an, das dauert ${monateText(pw('acq.dauer.unterlagen.min'), pw('acq.dauer.unterlagen.max'))}. Sonst fragt die Bank nach.`,
       };
     }),
   ];

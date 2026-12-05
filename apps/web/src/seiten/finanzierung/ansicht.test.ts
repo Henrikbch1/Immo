@@ -15,6 +15,7 @@ import {
   anfrageAnsicht,
   anfrageSucheAus,
   formularSchema,
+  monateText,
   standardFormular,
   UNTERLAGEN_TEXT,
   wunschAusFormular,
@@ -131,5 +132,20 @@ describe('anfrageAnsicht', () => {
     const x = anfrageAnsicht(s, 'D1', f, ALLE_PERSOENLICH, ['B1'], WELT);
     const y = anfrageAnsicht(t, 'D1', f, ALLE_PERSOENLICH, ['B1'], WELT);
     expect(y).toEqual(x);
+  });
+});
+
+describe('Zeitbedarf der Unterlagen', () => {
+  it('nennt den Zeitbedarf in Worten mit geschütztem Leerzeichen', () => {
+    expect(monateText(1)).toBe('1\u00a0Monat');
+    expect(monateText(1, 2)).toBe('1 bis 2\u00a0Monate');
+  });
+
+  it('fehlende Unterlagen nennen, wie lange es dauert', () => {
+    const s = mitKauf();
+    const a = anfrageAnsicht(s, 'D1', standardFormular(s, 'D1'), [], ['B1'], WELT);
+    const fehlend = a.unterlagen.filter((u) => u.status === 'FEHLT');
+    expect(fehlend.length).toBeGreaterThan(0);
+    for (const u of fehlend) expect(u.hinweis).toMatch(/\d(\u00a0| bis \d\u00a0)Monat/);
   });
 });
