@@ -340,6 +340,86 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Die Wohnung ist vermietet. Die Kaltmiete beträgt ${euro(zahl(n.params, 'kaltmieteCent'), true)} im Monat.`,
     ],
   },
+  NKA_ERSTELLEN: {
+    titel: (n) => `Nebenkostenabrechnung ${zahl(n.params, 'jahr')} erstellen`,
+    text: (n) => [
+      `Das Abrechnungsjahr ${zahl(n.params, 'jahr')} ist vorbei. Du musst deinem Mieter die Abrechnung der Nebenkosten schicken.`,
+      `Sie muss ihm spätestens im ${monatLang(zahl(n.params, 'frist') as MonthIndex)} zugehen. Danach kannst du keine Nachzahlung mehr verlangen. Ein Guthaben musst du auch dann auszahlen.`,
+    ],
+  },
+  NKA_FRIST_DROHT: {
+    titel: () => 'Die Frist für die Nebenkostenabrechnung läuft ab',
+    text: (n) => [
+      `Die Abrechnung für ${zahl(n.params, 'jahr')} ist noch nicht beim Mieter. Sie muss ihm bis Ende ${monatLang(zahl(n.params, 'frist') as MonthIndex)} zugehen.`,
+      'Verschickst du sie jetzt, kommt sie im nächsten Monat an. Verpasst du die Frist, entfällt eine Nachzahlung.',
+    ],
+  },
+  NKA_ZUGEGANGEN: {
+    titel: (n) => `Abrechnung ${zahl(n.params, 'jahr')} ist beim Mieter`,
+    text: (n) => {
+      const nach = zahl(n.params, 'nachforderungCent');
+      const gut = zahl(n.params, 'guthabenCent');
+      const ergebnis =
+        gut > 0
+          ? `Der Mieter bekommt ${euro(gut, true)} zurück.`
+          : nach > 0
+            ? `Du verlangst ${euro(nach, true)} nach.`
+            : 'Es ergibt sich weder eine Nachzahlung noch ein Guthaben.';
+      const spaet = zahl(n.params, 'fristVerpasst') === 1;
+      return [
+        ergebnis,
+        spaet
+          ? 'Die Abrechnung kam nach der Frist an. Eine Nachzahlung kannst du deshalb nicht mehr verlangen.'
+          : 'Der Betrag wird im Monat nach dem Zugang gebucht.',
+      ];
+    },
+  },
+  NKA_WIDERSPRUCH: {
+    titel: () => 'Der Mieter widerspricht der Abrechnung',
+    text: (n) => [
+      `Dein Mieter hat in der Abrechnung ${zahl(n.params, 'jahr')} einen Fehler gefunden. Du hattest ${euro(zahl(n.params, 'zuVielCent'), true)} zu viel verlangt.`,
+      'Du erstattest den Betrag und trägst die Kosten für die Rechtsberatung des Mieters.',
+    ],
+  },
+  NKA_FRIST_VERSTRICHEN: {
+    titel: (n) => `Frist für die Abrechnung ${zahl(n.params, 'jahr')} verpasst`,
+    text: (n) => {
+      const gut = zahl(n.params, 'guthabenCent');
+      return [
+        'Die Abrechnung ist nicht rechtzeitig beim Mieter angekommen. Eine Nachzahlung ist damit ausgeschlossen.',
+        gut > 0
+          ? `Ein Guthaben von ${euro(gut, true)} steht dem Mieter trotzdem zu und wird erstattet.`
+          : 'Ein Guthaben gab es nicht, du verlierst nur die Nachzahlung.',
+      ];
+    },
+  },
+  VORAUSZAHLUNG_ANGEPASST: {
+    titel: () => 'Die Vorauszahlung wurde angepasst',
+    text: (n) => [
+      `Die Betriebskostenvorauszahlung beträgt jetzt ${euro(zahl(n.params, 'betragCent'), true)} im Monat, vorher waren es ${euro(zahl(n.params, 'vorherCent'), true)}.`,
+    ],
+  },
+  WEG_EINLADUNG: {
+    titel: () => 'Einladung zur Eigentümerversammlung',
+    text: (n) => [
+      'Die Eigentümergemeinschaft lädt zur Versammlung ein. Du stimmst nach deinem Anteil am Gemeinschaftseigentum ab.',
+      ...(typeof n.params.titel === 'string' ? [`Thema: ${n.params.titel}`] : []),
+    ],
+  },
+  WEG_BESCHLUSS: {
+    titel: () => 'Beschluss der Eigentümerversammlung',
+    text: (n) => [
+      typeof n.params.titel === 'string'
+        ? `Beschlossen oder abgelehnt wurde: ${n.params.titel}`
+        : 'Die Versammlung hat abgestimmt.',
+    ],
+  },
+  SONDERUMLAGE_FAELLIG: {
+    titel: () => 'Sonderumlage fällig',
+    text: (n) => [
+      `Die Eigentümergemeinschaft erhebt eine Sonderumlage. Dein Anteil beträgt ${euro(zahl(n.params, 'betragCent'), true)}.`,
+    ],
+  },
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
     text: (n) => [
@@ -447,6 +527,9 @@ export const OPTION_TEXTE: Readonly<Record<string, string>> = {
   ok: 'Zur Kenntnis genommen',
   annehmen: 'Annehmen',
   ablehnen: 'Ablehnen',
+  zustimmen: 'Dafür stimmen',
+  dagegen: 'Dagegen stimmen',
+  enthalten: 'Enthalten',
 };
 
 export function optionText(id: string): string {
@@ -521,6 +604,12 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ERHOEHUNG_UNZULAESSIG: 'Diese Mieterhöhung ist im Moment nicht zulässig. Der Assistent nennt den Grund.',
   BETRAG_UEBER_MAXIMUM:
     'Die Miete liegt über dem zulässigen Maximum. Senke den Betrag auf höchstens das Maximum.',
+  ABRECHNUNG_UNBEKANNT: 'Diese Abrechnung gibt es nicht.',
+  ABRECHNUNG_STATUS: 'Dieser Schritt ist beim aktuellen Stand der Abrechnung nicht möglich.',
+  WEG_UNBEKANNT: 'Diese Eigentümergemeinschaft gibt es nicht.',
+  BESCHLUSS_UNBEKANNT: 'Diesen Beschlussantrag gibt es nicht.',
+  ABSTIMMUNG_GESCHLOSSEN: 'Über diesen Antrag wird nicht mehr abgestimmt.',
+  STIMME_UNGUELTIG: 'Diese Stimme ist nicht zulässig.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -556,6 +645,10 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   raeumungsklage: { tat: 'Räumungsklage eingereicht', knopf: 'Räumungsklage einreichen' },
   mieterhoehungVormerken: { tat: 'Mieterhöhung vorgemerkt', knopf: 'Mieterhöhung vormerken' },
   mieterhoehungKlage: { tat: 'Klage auf Zustimmung eingereicht', knopf: 'Klage auf Zustimmung' },
+  nkaErstellen: { tat: 'Nebenkostenabrechnung erstellt', knopf: 'Abrechnung erstellen' },
+  nkaVersenden: { tat: 'Nebenkostenabrechnung verschickt', knopf: 'Abrechnung verschicken' },
+  vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
+  wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

@@ -119,6 +119,16 @@ describe('Texte zum Spielzustand', () => {
       'MIETER_AUSZUG',
       'MIETERHOEHUNG_ABGELEHNT',
       'MIETERHOEHUNG_WIRKT',
+      // Z10: Betriebskosten und WEG, Texte prüft „Betriebskosten- und WEG-Texte“ unten.
+      'NKA_ERSTELLEN',
+      'NKA_FRIST_DROHT',
+      'NKA_ZUGEGANGEN',
+      'NKA_WIDERSPRUCH',
+      'NKA_FRIST_VERSTRICHEN',
+      'VORAUSZAHLUNG_ANGEPASST',
+      'WEG_EINLADUNG',
+      'WEG_BESCHLUSS',
+      'SONDERUMLAGE_FAELLIG',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -231,6 +241,33 @@ describe('Vermietungstexte (Z8 und Z9)', () => {
       'MIETER_AUSZUG',
       { grund: 'RAEUMUNG', kautionCent: 186_000, verrechnetCent: 186_000, auszahlungCent: 0 },
     ],
+  ];
+
+  it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {
+    const n = { ...basis, id: `${code}-test`, code, params };
+    const t = NACHRICHT_TEXTE[code];
+    sauber(t.titel(n));
+    for (const absatz of t.text(n, s)) sauber(absatz);
+  });
+});
+
+describe('Betriebskosten- und WEG-Texte (Z10)', () => {
+  const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+  const basis = { monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+  const abr = { abrechnungId: 'NKA-MV1-2027', mvId: 'MV1', einheitId: 'E1', jahr: 2027 };
+  const faelle: [NachrichtCode, Record<string, number | string>][] = [
+    ['NKA_ERSTELLEN', { ...abr, frist: 335 }],
+    ['NKA_FRIST_DROHT', { ...abr, frist: 335 }],
+    ['NKA_ZUGEGANGEN', { ...abr, nachforderungCent: 12_000, guthabenCent: 0, fristVerpasst: 0 }],
+    ['NKA_ZUGEGANGEN', { ...abr, nachforderungCent: 0, guthabenCent: 8_000, fristVerpasst: 0 }],
+    ['NKA_ZUGEGANGEN', { ...abr, nachforderungCent: 0, guthabenCent: 0, fristVerpasst: 1 }],
+    ['NKA_WIDERSPRUCH', { ...abr, klasse: 'WEG_UEBERNAHME', positionId: 'VERWALTUNG', zuVielCent: 50_000 }],
+    ['NKA_FRIST_VERSTRICHEN', { ...abr, guthabenCent: 0 }],
+    ['NKA_FRIST_VERSTRICHEN', { ...abr, guthabenCent: 9_000 }],
+    ['VORAUSZAHLUNG_ANGEPASST', { mvId: 'MV1', einheitId: 'E1', betragCent: 22_000, vorherCent: 18_000 }],
+    ['WEG_EINLADUNG', { wegId: 'WEG-O1' }],
+    ['WEG_BESCHLUSS', { wegId: 'WEG-O1' }],
+    ['SONDERUMLAGE_FAELLIG', { wegId: 'WEG-O1', betragCent: 90_000 }],
   ];
 
   it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {

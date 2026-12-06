@@ -91,6 +91,17 @@ export type NachrichtCode =
   /** Z9: Mieterhöhung wirkt (Zustimmung, Staffel, Urteil) oder wurde abgelehnt (Entscheidung Klage oder Verzicht). */
   | 'MIETERHOEHUNG_ABGELEHNT'
   | 'MIETERHOEHUNG_WIRKT'
+  /** Z10: Nebenkostenabrechnung (Aufgabe, Frist, Zugang, Widerspruch, Fristablauf) und Anpassung der Vorauszahlung. */
+  | 'NKA_ERSTELLEN'
+  | 'NKA_FRIST_DROHT'
+  | 'NKA_ZUGEGANGEN'
+  | 'NKA_WIDERSPRUCH'
+  | 'NKA_FRIST_VERSTRICHEN'
+  | 'VORAUSZAHLUNG_ANGEPASST'
+  /** Z10: Eigentümerversammlung (Einladung mit Abstimmung, Ergebnis) und fällige Sonderumlage. */
+  | 'WEG_EINLADUNG'
+  | 'WEG_BESCHLUSS'
+  | 'SONDERUMLAGE_FAELLIG'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

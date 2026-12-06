@@ -1,0 +1,302 @@
+/**
+ * Betriebskosten-Engine (02 §1.5 A03 und B15, §2.9, Z10). A03: Grundsteuer (Nr. 1 BetrKV) quartalsweise im Februar, Mai,
+ * August und November. B15 (Übergang in den neuen Monat): Jahreswechsel legt je Mietvertrag mit Mietmonaten im Vorjahr
+ * die Aufgabe `nkaErstellen` an (Abweichung vom Plan „A15 im Dezember“: im Januar stehen alle Dezemberbuchungen im
+ * Hauptbuch und die Aufgabe liegt direkt nach dem Jahreswechsel im Posteingang); Versand wird zum Zugang im Folgemonat,
+ * im Monat danach wird der Saldo gebucht; innerhalb der Einwendungsfrist kann der Mieter Fehler bemerken; ohne Zugang
+ * bis zur Frist entfällt die Nachforderung, ein Guthaben bleibt (INV-26).
+ */
+import type { Draft } from 'immer';
+import type { Objekt } from '../bestand/typen.ts';
+import { cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import type { Nachricht } from '../speichern/spielstand.ts';
+import { entscheidung, info } from '../vermietung/meldung.ts';
+import type { Einheit, Mietvertrag } from '../vermietung/typen.ts';
+import { einheitIdFuer } from '../vermietung/uebernahme.ts';
+import type { Engine, SchrittKontext } from '../zeit/engine.ts';
+import { berechneAbrechnung } from './abrechnung.ts';
+import { abrechnungId, abrechnungsEingabe, abrechnungsFrist, eigentumAb, mietZeitraum } from './select.ts';
+import type { AbrFehler, Nebenkostenabrechnung } from './typen.ts';
+
+const GRUNDSTEUER_MONATE = [2, 5, 8, 11];
+
+function grundsteuerA03(ctx: SchrittKontext): void {
+  const { s, monat } = ctx;
+  if (!GRUNDSTEUER_MONATE.includes(monatVon(monat))) return;
+  for (const id of Object.keys(s.objekte).sort()) {
+    const o = s.objekte[id] as Objekt;
+    if (monat < o.nlw) continue;
+    const e = s.einheiten[einheitIdFuer(o.id)] as Einheit | undefined;
+    if (!e) continue;
+    const jahr = roundHalfAwayFromZero((pw('opex.grundsteuer.jeM2Jahr') * e.flaecheM2x100) / 100);
+    const quartal = roundHalfAwayFromZero(jahr / 4);
+    if (quartal === 0) continue;
+    ctx.buche({
+      art: 'GRUNDSTEUER',
+      betragCent: -quartal,
+      betrkvNr: 1,
+      objektId: o.id,
+      einheitId: e.id,
+      ursache: { typ: 'SCHRITT', id: 'A03' },
+    });
+  }
+}
+
+interface Aenderung {
+  abrechnungen: Map<string, Nebenkostenabrechnung>;
+  vertraege: Map<string, Mietvertrag>;
+}
+
+function fehlerNachEntdeckung(fehler: AbrFehler[], monat: MonthIndex, welcher: number): AbrFehler[] {
+  return fehler.map((f, i) => (i === welcher ? { ...f, entdeckt: monat } : f));
+}
+
+function abrechnungB15(ctx: SchrittKontext): void {
+  const { s, monat } = ctx;
+  const aend: Aenderung = { abrechnungen: new Map(), vertraege: new Map() };
+  const meldungen: Nachricht[] = [];
+  const setze = (a: Nebenkostenabrechnung) => aend.abrechnungen.set(a.id, a);
+  const vertrag = (id: string): Mietvertrag => (aend.vertraege.get(id) ?? s.mietvertraege[id]) as Mietvertrag;
+  const bezug = (a: Nebenkostenabrechnung) => ({
+    objektId: a.objektId,
+    einheitId: a.einheitId,
+    ursache: { typ: 'SCHRITT', id: 'B15' } as const,
+  });
+
+  // Jahreswechsel: Aufgabe je Mietvertrag mit Mietmonaten im Vorjahr.
+  if (monatVon(monat) === 1) {
+    const jahr = jahrVon(monat) - 1;
+    for (const id of Object.keys(s.mietvertraege).sort()) {
+      const mv = s.mietvertraege[id] as Mietvertrag;
+      const z = mietZeitraum(mv, jahr, eigentumAb(s, mv.einheitId));
+      const aid = abrechnungId(mv.id, jahr);
+      const e = s.einheiten[mv.einheitId];
+      if (!z || !e || Object.hasOwn(s.abrechnungen, aid)) continue;
+      const a: Nebenkostenabrechnung = {
+        id: aid,
+        mvId: mv.id,
+        einheitId: e.id,
+        objektId: e.objektId,
+        jahr,
+        von: z.von,
+        bis: z.bis,
+        status: 'OFFEN',
+        frist: abrechnungsFrist(jahr),
+        positionen: [],
+        vorauszahlungCent: cents(0),
+        kostenCent: cents(0),
+        umlageCent: cents(0),
+        gefordertCent: cents(0),
+        saldoCent: 0,
+        nachforderungCent: cents(0),
+        guthabenCent: cents(0),
+        eigentuemerCent: cents(0),
+        leerstandCent: cents(0),
+        fehler: [],
+        mietmonate: z.bis - z.von + 1,
+      };
+      setze(a);
+      meldungen.push(
+        info('NKA_ERSTELLEN', monat, aid, {
+          abrechnungId: aid,
+          mvId: mv.id,
+          einheitId: e.id,
+          jahr,
+          frist: a.frist,
+        }),
+      );
+    }
+  }
+
+  const alle = new Map<string, Nebenkostenabrechnung>(Object.entries(s.abrechnungen));
+  for (const [id, a] of aend.abrechnungen) alle.set(id, a);
+  for (const id of [...alle.keys()].sort()) {
+    let a = alle.get(id) as Nebenkostenabrechnung;
+    const mv = vertrag(a.mvId);
+    // Zugang: Der Versand im Vormonat kommt beim Mieter an. Nach Fristablauf entfällt die Nachforderung (INV-26).
+    if (a.status === 'ERSTELLT' && a.versandMonat !== undefined && a.versandMonat + 1 === monat) {
+      const spaet = monat > a.frist;
+      a = {
+        ...a,
+        status: 'ZUGEGANGEN',
+        zugangMonat: monat,
+        ...(spaet
+          ? {
+              nachforderungCent: cents(0),
+              saldoCent: Math.min(a.saldoCent, 0),
+              fehler: [...a.fehler, { klasse: 'FORMELL' as const, zuVielCent: cents(0) }],
+            }
+          : {}),
+      };
+      setze(a);
+      meldungen.push(
+        info('NKA_ZUGEGANGEN', monat, a.id, {
+          abrechnungId: a.id,
+          mvId: a.mvId,
+          einheitId: a.einheitId,
+          jahr: a.jahr,
+          nachforderungCent: a.nachforderungCent,
+          guthabenCent: a.guthabenCent,
+          fristVerpasst: spaet ? 1 : 0,
+        }),
+      );
+    }
+    // Saldo im Monat nach dem Zugang: Nachzahlung des Mieters oder Guthaben (nur wenn der Mieter regulär zahlt).
+    if (
+      a.status === 'ZUGEGANGEN' &&
+      !a.saldoGebucht &&
+      a.zugangMonat !== undefined &&
+      monat > a.zugangMonat
+    ) {
+      if (a.nachforderungCent > 0) {
+        if (mv.unter === 'REGULAER' || mv.unter === 'MINDERUNG') {
+          ctx.buche({ art: 'NKA_SALDO', betragCent: a.nachforderungCent, ...bezug(a) });
+        } else {
+          aend.vertraege.set(mv.id, {
+            ...mv,
+            rueckstandCent: cents(mv.rueckstandCent + a.nachforderungCent),
+          });
+        }
+      }
+      if (a.guthabenCent > 0) ctx.buche({ art: 'NKA_SALDO', betragCent: -a.guthabenCent, ...bezug(a) });
+      a = { ...a, saldoGebucht: true };
+      setze(a);
+    }
+    // Entdeckung: Der Mieter bemerkt einen Fehler innerhalb der Einwendungsfrist; zu viel Gezahltes geht zurück.
+    if (
+      a.status === 'ZUGEGANGEN' &&
+      a.saldoGebucht &&
+      a.zugangMonat !== undefined &&
+      monat <= a.zugangMonat + pw('opex.fristen.einwendung')
+    ) {
+      const offen = a.fehler.findIndex((f) => f.entdeckt === undefined && f.zuVielCent > 0);
+      if (offen >= 0) {
+        const wurf = ctx.rng('OPEX', 'entdeckung', a.id, monat).zahl(0) * 10_000;
+        if (wurf < pw('opex.fehler.entdeckung')) {
+          const f = a.fehler[offen] as AbrFehler;
+          a = { ...a, fehler: fehlerNachEntdeckung(a.fehler, monat, offen) };
+          setze(a);
+          ctx.buche({ art: 'NKA_SALDO', betragCent: -f.zuVielCent, ...bezug(a) });
+          ctx.buche({ art: 'RECHTSKOSTEN_MIETER', betragCent: -pw('opex.fehler.korrektur'), ...bezug(a) });
+          meldungen.push(
+            info('NKA_WIDERSPRUCH', monat, `${a.id}-${offen}`, {
+              abrechnungId: a.id,
+              mvId: a.mvId,
+              einheitId: a.einheitId,
+              jahr: a.jahr,
+              klasse: f.klasse,
+              positionId: f.positionId ?? '',
+              zuVielCent: f.zuVielCent,
+            }),
+          );
+        }
+      }
+    }
+    // Frist verstrichen ohne Zugang: keine Nachforderung, ein Guthaben bleibt erstattungsfähig (INV-26).
+    if (
+      (a.status === 'OFFEN' || (a.status === 'ERSTELLT' && a.versandMonat === undefined)) &&
+      monat > a.frist
+    ) {
+      let guthaben = a.guthabenCent;
+      if (a.status === 'OFFEN' && mv) {
+        const e = abrechnungsEingabe(s, mv, a.jahr, 'PRUEFEN', false, monat);
+        if (e) {
+          const r = berechneAbrechnung({ ...e, fruehesterZugang: monat });
+          guthaben = cents(Math.max(0, r.vorauszahlungCent - r.umlageCent));
+        }
+      }
+      a = {
+        ...a,
+        status: 'FRIST_VERSTRICHEN',
+        nachforderungCent: cents(0),
+        guthabenCent: guthaben,
+        saldoGebucht: true,
+      };
+      setze(a);
+      if (guthaben > 0) ctx.buche({ art: 'NKA_SALDO', betragCent: -guthaben, ...bezug(a) });
+      meldungen.push(
+        info('NKA_FRIST_VERSTRICHEN', monat, a.id, {
+          abrechnungId: a.id,
+          mvId: a.mvId,
+          einheitId: a.einheitId,
+          jahr: a.jahr,
+          guthabenCent: guthaben,
+        }),
+      );
+    }
+    // Frist droht: ein Monat vor dem letzten möglichen Versand hält „Weiter“ an.
+    if (
+      (a.status === 'OFFEN' || (a.status === 'ERSTELLT' && a.versandMonat === undefined)) &&
+      monat === a.frist - 1
+    ) {
+      meldungen.push({
+        ...entscheidung(
+          'NKA_FRIST_DROHT',
+          monat,
+          a.id,
+          { abrechnungId: a.id, mvId: a.mvId, einheitId: a.einheitId, jahr: a.jahr, frist: a.frist },
+          ['verstanden'],
+        ),
+        stoppt: true,
+        frist: a.frist,
+      });
+    }
+  }
+
+  // Anpassung der Vorauszahlung (§ 560 Abs. 4): wirksam im vorgemerkten Monat, der Mieter reagiert mit einer Meldung.
+  for (const id of Object.keys(s.mietvertraege).sort()) {
+    const mv = vertrag(id);
+    if (!mv.bkAnpassung || mv.bkAnpassung.wirksamAb > monat) continue;
+    const { bkAnpassung: an, ...rest } = mv;
+    aend.vertraege.set(id, { ...rest, bkVorauszahlungCent: an.betragCent });
+    meldungen.push(
+      info('VORAUSZAHLUNG_ANGEPASST', monat, id, {
+        mvId: id,
+        einheitId: mv.einheitId,
+        betragCent: an.betragCent,
+        vorherCent: mv.bkVorauszahlungCent,
+      }),
+    );
+  }
+
+  for (const n of meldungen) ctx.melde(n);
+  if (aend.abrechnungen.size === 0 && aend.vertraege.size === 0) return;
+  ctx.aendere((d) => {
+    for (const a of aend.abrechnungen.values()) d.abrechnungen[a.id] = a as Draft<Nebenkostenabrechnung>;
+    for (const v of aend.vertraege.values()) d.mietvertraege[v.id] = v as Draft<Mietvertrag>;
+  });
+}
+
+export const betriebskostenEngine: Engine = {
+  id: 'betriebskosten',
+  schritte: [
+    { id: 'A03', lauf: grundsteuerA03 },
+    { id: 'B15', lauf: abrechnungB15 },
+  ],
+  invarianten: [
+    {
+      id: 'abrechnung-konsistent',
+      pruefe: (s) => {
+        for (const id of Object.keys(s.abrechnungen).sort()) {
+          const a = s.abrechnungen[id] as Nebenkostenabrechnung;
+          if (!Object.hasOwn(s.mietvertraege, a.mvId)) return `${a.id}: Mietvertrag ${a.mvId} fehlt`;
+          if (a.status === 'FRIST_VERSTRICHEN' && a.nachforderungCent !== 0)
+            return `${a.id}: Nachforderung trotz verstrichener Frist (INV-26)`;
+          if (
+            a.status === 'ZUGEGANGEN' &&
+            a.zugangMonat !== undefined &&
+            a.zugangMonat > a.frist &&
+            a.nachforderungCent !== 0
+          )
+            return `${a.id}: Nachforderung trotz verspätetem Zugang (INV-26)`;
+          const umlage = a.positionen.reduce((x, p) => x + (p.art === 'CO2_VERMIETER' ? 0 : p.umlageCent), 0);
+          if (a.status !== 'OFFEN' && umlage !== a.umlageCent)
+            return `${a.id}: Summe der Umlagen stimmt nicht`;
+        }
+        return null;
+      },
+    },
+  ],
+};

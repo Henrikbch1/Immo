@@ -174,6 +174,12 @@ export interface Nebenkostenabrechnung {
   nachforderungCent: Cents;
   guthabenCent: Cents;
   co2?: { kgJeM2x10: number; stufe: number; vermieterBp: number; kostenCent: Cents; vermieterCent: Cents };
+  /** Kosten des Jahres, die der Eigentümer trägt: nicht umlagefähige Positionen, Kürzungen, CO₂-Anteil, Leerstand. */
+  eigentuemerCent: Cents;
+  /** Kosten der Monate ohne Mieter (INV-36), Teil von `eigentuemerCent`. */
+  leerstandCent: Cents;
+  /** Saldo ist bereits gebucht (Nachzahlung oder Guthaben, im Monat nach dem Zugang). */
+  saldoGebucht?: boolean;
   fehler: AbrFehler[];
   /** Leerstandsmonate (Eigentümer trägt) und Mietmonate im Jahr. */
   mietmonate: number;

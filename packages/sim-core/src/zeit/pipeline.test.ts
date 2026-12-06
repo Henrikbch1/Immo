@@ -39,6 +39,7 @@ describe('Pipeline-Registrierung', () => {
       'A01',
       'A02',
       'A03',
+      'A03',
       'A05',
       'A06',
       'A07',
@@ -55,6 +56,7 @@ describe('Pipeline-Registrierung', () => {
       'B07',
       'B08',
       'B08',
+      'B15',
     ]);
     expect(schrittliste(ENGINES).find((s) => s.id === 'B07')?.engine).toBe('angebote');
     expect(

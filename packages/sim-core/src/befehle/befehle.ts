@@ -8,6 +8,8 @@ import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts
 import type { PruefArt } from '../akquise/typen.ts';
 import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
+import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
+import type { NkaModus } from '../betriebskosten/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -16,6 +18,8 @@ import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalat
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
 import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
+import { wegFehler, wendeWegBefehlAn } from '../weg/beschluss.ts';
+import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
 
 export interface BefehlBasis {
@@ -91,6 +95,15 @@ export type Befehl =
       grundlage: ErhoehungsGrundlage;
     })
   | (BefehlBasis & { typ: 'mieterhoehungKlage'; mvId: string })
+  /**
+   * Betriebskosten (02 §2.9, Z10): Abrechnung erstellen (prüfen oder 1:1 aus der WEG-Abrechnung), Versand vormerken (wirkt
+   * nach „Weiter“) und Vorauszahlung nach der Abrechnung anpassen (§ 560 Abs. 4 BGB, ab dem Folgemonat).
+   */
+  | (BefehlBasis & { typ: 'nkaErstellen'; abrechnungId: string; modus: NkaModus })
+  | (BefehlBasis & { typ: 'nkaVersenden'; abrechnungId: string })
+  | (BefehlBasis & { typ: 'vorauszahlungAnpassen'; mvId: string; betragCent: number })
+  /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
+  | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
       einheitId: string;
@@ -165,7 +178,13 @@ export type FehlerCode =
   | 'RUECKSTAND_ZU_GERING'
   | 'MONATE_UNGUELTIG'
   | 'ERHOEHUNG_UNZULAESSIG'
-  | 'BETRAG_UEBER_MAXIMUM';
+  | 'BETRAG_UEBER_MAXIMUM'
+  | 'ABRECHNUNG_UNBEKANNT'
+  | 'ABRECHNUNG_STATUS'
+  | 'WEG_UNBEKANNT'
+  | 'BESCHLUSS_UNBEKANNT'
+  | 'ABSTIMMUNG_GESCHLOSSEN'
+  | 'STIMME_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -310,6 +329,12 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'mieterhoehungVormerken':
     case 'mieterhoehungKlage':
       return erhoehungFehler(stand, b, welt);
+    case 'nkaErstellen':
+    case 'nkaVersenden':
+    case 'vorauszahlungAnpassen':
+      return abrechnungsFehler(stand, b);
+    case 'wegAbstimmen':
+      return wegFehler(stand, b);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -448,6 +473,16 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'mieterhoehungVormerken':
     case 'mieterhoehungKlage': {
       neu = wendeErhoehungBefehlAn(stand, b);
+      break;
+    }
+    case 'nkaErstellen':
+    case 'nkaVersenden':
+    case 'vorauszahlungAnpassen': {
+      neu = wendeAbrechnungsBefehlAn(stand, b);
+      break;
+    }
+    case 'wegAbstimmen': {
+      neu = wendeWegBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

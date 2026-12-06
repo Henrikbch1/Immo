@@ -106,6 +106,9 @@ const HAUSGELD_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'HAUSGELD_UMLAGEF',
   'HAUSGELD_NICHT_UMLAGEF',
   'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+  'HAUSGELD_SPITZE',
+  'GRUNDSTEUER',
+  'SONDERUMLAGE',
 ]);
 
 function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBand {

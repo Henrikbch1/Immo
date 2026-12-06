@@ -4,6 +4,7 @@
  * Prüfung); die Projektion `bewerberSicht` gibt es nie heraus (INV-09).
  */
 import type { Wissensstand } from '../akquise/typen.ts';
+import type { BetriebskostenVereinbarung } from '../betriebskosten/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -116,6 +117,10 @@ export interface Mietvertrag {
   staffel?: Array<{ ab: MonthIndex; kaltmieteCent: Cents }>;
   /** Laufende Mieterhöhung (Z9). */
   vormerkung?: Mieterhoehung;
+  /** Z10: Vereinbarung zu Betriebskosten; ohne Angabe gilt `STANDARD_VEREINBARUNG` (Nr. 1 bis 16, keine Nr. 17). */
+  betriebskosten?: BetriebskostenVereinbarung;
+  /** Z10: Anpassung der Betriebskostenvorauszahlung nach einer Abrechnung (§ 560 Abs. 4), wirksam ab dem Monat. */
+  bkAnpassung?: { betragCent: Cents; wirksamAb: MonthIndex };
   /** Indexmiete (§ 557b): VPI-Niveau bei Vertragsbeginn oder bei der letzten Indexanpassung (Basis wie `makro.vpiIdx`). */
   indexBasis?: number;
 }

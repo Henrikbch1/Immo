@@ -53,6 +53,12 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   raeumungsklage: { irreversibel: false },
   mieterhoehungVormerken: { irreversibel: false },
   mieterhoehungKlage: { irreversibel: false },
+  /** Der Fehlerwurf der Abrechnung ist verdeckt und hängt nur an der Abrechnung, nicht an der Reihenfolge der Befehle. */
+  nkaErstellen: { irreversibel: false },
+  nkaVersenden: { irreversibel: false },
+  vorauszahlungAnpassen: { irreversibel: false },
+  /** Die Stimme wirkt erst mit der Versammlung; das Ergebnis bleibt bis dahin verdeckt (kein Informationsgewinn). */
+  wegAbstimmen: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */

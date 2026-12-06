@@ -41,6 +41,10 @@ describe('objektDetail', () => {
             'HAUSGELD_UMLAGEF',
             'HAUSGELD_NICHT_UMLAGEF',
             'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+            'HAUSGELD_SPITZE',
+            'GRUNDSTEUER',
+            'SONDERUMLAGE',
+            'NKA_SALDO',
             'ZINS_DARLEHEN',
             'TILGUNG',
           ].includes(b.art) &&
