@@ -3,6 +3,7 @@
 | Feld | Wert |
 |---|---|
 | Letzter abgeschlossener Sprint | **Z8 Spiel IV: Vermietung, Monatsbericht, Speichern, Onboarding (Meilenstein M-B)** (`docs/berichte/sprint-Z8.md`, 05.12.2026; Opus-Abschlussreview mit Code-, Fach- und UX-Prüfung am 06.12.2026, Fixes und Rest im Bericht); davor Z7 (`docs/berichte/sprint-Z7.md`), Z6; **ZQ nur teilweise** (`docs/berichte/sprint-ZQ.md`); davor Z5, Z4, Z3 mit Restumfang IC-Export, Z2, Z1, Z0 |
+| **Z9 (in Arbeit, Branch `ccr-3258ec47-qm9tgb`)** | Kern fertig (Regel-Auflöser, Mieter-Automat, Mieterhöhung, Mietpreisbremse), Oberfläche teilweise (Posteingang zerlegt, Einheit mit Assistent). Offen: S-39, S-23-Oberfläche, RegionProfil, Rest E2E. Siehe `docs/berichte/sprint-Z9.md` |
 | **Nächster Sprint** | **ZQ-Rest** (T1 Schwellen sind mit Z8 T10 gesetzt; T2, T3, T5, T9 aus `docs/plan/sprints/ZQ.md`), danach **Z9** (`docs/plan/11-umsetzung-sprints.md`). Arbeitsweise: Sonnet setzt einen Sprint als Kette um, Opus prüft in eigener Sitzung (`docs/plan/sprints/README.md` §3) |
 | Live-Demo | `https://henrikbch1.github.io/Immo/` (aktiv, deployt von `main` und von `claude/*`; Q13 erledigt, Pages-Lauf auf `claude/*` erfolgreich) |
 | Arbeitsbranch | Stand Z8 mit Opus-Review liegt auf `ccr-dda6e59b-ywkrbx` (noch nicht auf `main`; Merge nach `main` steht aus); jede Sitzung arbeitet auf ihrem `claude/*`-Branch und mergt vorher `main` und den neuesten `claude/*`-Branch (CLAUDE.md „Einstieg“) |
