@@ -138,8 +138,6 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await pruefe(page, '#/spiel/aktuell/kalender');
       await pruefe(page, '#/spiel/aktuell/bestand/O1/weg');
       await naechsterMonat(page);
-      // Das abgerissene Kalenderblatt blendet noch aus; axe soll die ruhige Seite prüfen.
-      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
       const abrechnung = `#/spiel/aktuell/bestand/O1/abrechnung/${jahr}`;
       await pruefe(page, abrechnung);
       await page.getByRole('button', { name: `Abrechnung ${jahr} erstellen` }).click();

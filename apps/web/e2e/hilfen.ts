@@ -44,6 +44,8 @@ export async function naechsterMonat(page: Page): Promise<void> {
   const weiter = page.getByRole('button', { name: /^Weiter zum nächsten Monat/ });
   await weiter.click();
   await expect(weiter).not.toHaveAttribute('aria-busy', 'true');
+  // Das abgerissene Kalenderblatt blendet noch 320 ms aus; axe würde sonst dessen Zwischenfarben messen.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
 }
 
 /** Bucht im offenen Exposé einen Prüfschritt über den Bestätigungsdialog. */
