@@ -51,3 +51,39 @@ test('Rückgängig: nach der Besichtigung gibt es keinen Rückgängig-Knopf mehr
   await expect(page.getByRole('button', { name: /^Rückgängig/ })).toHaveCount(0);
   await naechsterMonat(page);
 });
+
+test('Rückgängig übersteht das Neuladen: der Monatsanfang liegt im gespeicherten Stand', async ({ page }) => {
+  await setzeSeed(page, SEED_A);
+  await neuesSpiel(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R01&sort=preis');
+  const stern = page.getByRole('button', { name: /^Merken: / }).first();
+  await expect(stern).toHaveAttribute('aria-pressed', 'false');
+  await stern.click();
+  await expect(stern).toHaveAttribute('aria-pressed', 'true');
+  const zurueck = page.getByRole('button', { name: /^Rückgängig: / });
+  await expect(zurueck).toBeVisible();
+
+  // Warten, bis der Autosave die Merkliste in IndexedDB geschrieben hat, dann neu laden.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((fertig) => {
+            const anfrage = indexedDB.open('immo');
+            anfrage.onsuccess = () => {
+              const get = anfrage.result.transaction('spielstaende').objectStore('spielstaende').get('auto');
+              get.onsuccess = () => {
+                anfrage.result.close();
+                fertig(Object.keys(get.result?.snapshot?.merkliste ?? {}).length);
+              };
+            };
+          }),
+      ),
+    )
+    .toBe(1);
+  await page.reload();
+  await expect(stern).toHaveAttribute('aria-pressed', 'true');
+  await expect(zurueck).toBeVisible();
+  await zurueck.click();
+  await expect(stern).toHaveAttribute('aria-pressed', 'false');
+});

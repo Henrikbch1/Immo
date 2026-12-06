@@ -5,6 +5,8 @@ import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
+import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
+import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
@@ -12,7 +14,17 @@ export interface Parameter<T = number> {
   id: string;
   titel: string;
   wert: T;
-  einheit: 'bp' | 'cent' | 'jahre' | 'monate' | 'anteil' | 'jahr' | 'einwohner' | 'faktor_x100' | 'text';
+  einheit:
+    | 'bp'
+    | 'cent'
+    | 'jahre'
+    | 'monate'
+    | 'tage'
+    | 'anteil'
+    | 'jahr'
+    | 'einwohner'
+    | 'faktor_x100'
+    | 'text';
   status: ParameterStatus;
   /** Vault-Notiz oder Recherche-Dokument, z. B. „[[Zins]]“. */
   quelle: string;
@@ -647,6 +659,8 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...ANGEBOT_PARAMETER,
   ...AKQUISE_PARAMETER,
   ...BANK_PARAMETER,
+  ...VERMIETUNG_PARAMETER,
+  ...WEG_PARAMETER,
 };
 
 export type ParameterId =
@@ -660,7 +674,9 @@ export type ParameterId =
   | BewertungParameterId
   | AngebotParameterId
   | AkquiseParameterId
-  | BankParameterId;
+  | BankParameterId
+  | VermietungParameterId
+  | WegParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

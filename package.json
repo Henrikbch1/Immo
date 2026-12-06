@@ -19,10 +19,15 @@
     "e2e:kurz": "node tools/kurz.mjs e2e",
     "geo:build": "node packages/geo/build.ts",
     "e2e": "pnpm --filter @immo/web e2e",
+    "coverage": "vitest run --coverage",
+    "mutation": "pnpm --filter @immo/sim-core exec ../../node_modules/.bin/stryker run",
     "balance": "node tools/balance/balance.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

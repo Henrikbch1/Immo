@@ -1,9 +1,11 @@
 /**
- * Speicher für Spielstände (ADR 0005): IndexedDB über Dexie. Z5: ein Autosave-Slot mit vollständigem Snapshot
- * und Prüfsumme; Keyframes, weitere Slots und Export folgen ab Z8.
+ * Speicher für Spielstände (ADR 0005): IndexedDB über Dexie. Slots `auto` und `manuell-<n>` mit vollständigem
+ * Snapshot, Prüfsumme, Keyframes (jährlich) und Name; Löschen ist weich (`geloeschtAm`). Die Datei `.immosave`
+ * (Export und Import) steht in `datei.ts`, ihre Hülle in `schema.ts`.
  */
 import {
   istBekannteSchemaVersion,
+  type Keyframe,
   migriere,
   pruefsumme,
   RULES_VERSION,
@@ -13,7 +15,11 @@ import {
 } from '@immo/sim-core';
 import { Dexie, type Table } from 'dexie';
 
-export type Slot = 'auto';
+export type Slot = 'auto' | `manuell-${number}`;
+
+export function istSlot(s: unknown): s is Slot {
+  return s === 'auto' || (typeof s === 'string' && /^manuell-[0-9]+$/.test(s));
+}
 
 export interface SpeicherEnvelope {
   slot: Slot;
@@ -34,6 +40,12 @@ export interface SpeicherEnvelope {
    */
   monatsanfang?: Spielstand | SpielstandV1;
   monatsanfangPruefsumme?: string;
+  /** Anzeigename des Slots (frei wählbar bei manuellen Slots). */
+  name?: string;
+  /** Jährliche Keyframes (Schema wie `snapshot`; je Keyframe wird beim Laden migriert). */
+  keyframes?: Array<{ monat: number; stand: Spielstand | SpielstandV1 }>;
+  /** Weich gelöscht (ISO 8601); der Slot erscheint nicht mehr in der Liste, bis er wiederhergestellt wird. */
+  geloeschtAm?: string | null;
 }
 
 /**
@@ -42,7 +54,7 @@ export interface SpeicherEnvelope {
  */
 export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'KEIN_SPIEL';
 export type LadeErgebnis =
-  | { ok: true; stand: Spielstand; monatsanfang?: Spielstand }
+  | { ok: true; stand: Spielstand; monatsanfang?: Spielstand; keyframes?: Keyframe[] }
   | { ok: false; grund: LadeGrund };
 
 export const DB_NAME = 'immo';
@@ -53,6 +65,18 @@ export class ImmoDb extends Dexie {
   constructor(name: string = DB_NAME) {
     super(name);
     this.version(1).stores({ spielstaende: 'slot' });
+    // Z8: manuelle Slots mit Name, Keyframes und weichem Löschen; Index auf den Speicherzeitpunkt für die Liste.
+    this.version(2)
+      .stores({ spielstaende: 'slot, gespeichertAm' })
+      .upgrade((tx) =>
+        tx
+          .table<SpeicherEnvelope, Slot>('spielstaende')
+          .toCollection()
+          .modify((e) => {
+            e.name ??= e.slot === 'auto' ? 'Autosave' : e.slot;
+            e.geloeschtAm ??= null;
+          }),
+      );
   }
 }
 
@@ -69,6 +93,7 @@ export function envelope(
   stand: Spielstand,
   gespeichertAm: string,
   monatsanfang?: Spielstand | null,
+  extra: { name?: string; keyframes?: readonly Keyframe[] } = {},
 ): SpeicherEnvelope {
   return {
     slot,
@@ -79,6 +104,11 @@ export function envelope(
     gespeichertAm,
     snapshot: stand,
     pruefsumme: spielstandHash(stand),
+    name: extra.name ?? (slot === 'auto' ? 'Autosave' : slot),
+    geloeschtAm: null,
+    ...(extra.keyframes && extra.keyframes.length > 0
+      ? { keyframes: extra.keyframes.map((k) => ({ monat: k.monat as number, stand: k.stand })) }
+      : {}),
     ...(monatsanfang && monatsanfang !== stand
       ? { monatsanfang, monatsanfangPruefsumme: spielstandHash(monatsanfang) }
       : {}),
@@ -90,8 +120,9 @@ export async function speichereSpiel(
   stand: Spielstand,
   db: ImmoDb = standardDatenbank(),
   monatsanfang: Spielstand | null = null,
+  extra: { name?: string; keyframes?: readonly Keyframe[] } = {},
 ): Promise<void> {
-  await db.spielstaende.put(envelope(slot, stand, new Date().toISOString(), monatsanfang));
+  await db.spielstaende.put(envelope(slot, stand, new Date().toISOString(), monatsanfang, extra));
 }
 
 /**
@@ -117,7 +148,13 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   try {
     const stand = migriere(e.snapshot);
     const anfang = ladeMonatsanfang(e, stand);
-    return { ok: true, stand, ...(anfang ? { monatsanfang: anfang } : {}) };
+    const keyframes = ladeKeyframes(e, stand);
+    return {
+      ok: true,
+      stand,
+      ...(anfang ? { monatsanfang: anfang } : {}),
+      ...(keyframes.length > 0 ? { keyframes } : {}),
+    };
   } catch {
     return { ok: false, grund: 'SCHEMA' };
   }
@@ -133,6 +170,21 @@ function ladeMonatsanfang(e: SpeicherEnvelope, stand: Spielstand): Spielstand | 
   } catch {
     return null;
   }
+}
+
+/** Keyframes desselben Spiels; beschädigte oder fremde werden ausgelassen (sie sind nur Zusatz zum Snapshot). */
+function ladeKeyframes(e: SpeicherEnvelope, stand: Spielstand): Keyframe[] {
+  const aus: Keyframe[] = [];
+  for (const k of e.keyframes ?? []) {
+    try {
+      const s = migriere(k.stand);
+      if (s.meta.seed === stand.meta.seed && s.uhr.monat === k.monat)
+        aus.push({ monat: s.uhr.monat, stand: s });
+    } catch {
+      // Zusatzdaten: ein unlesbarer Keyframe macht den Spielstand nicht unbrauchbar.
+    }
+  }
+  return aus.sort((a, b) => a.monat - b.monat);
 }
 
 export async function ladeSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): Promise<LadeErgebnis> {
@@ -153,3 +205,56 @@ export async function spielInfo(
   const { snapshot: _s, ...rest } = e;
   return rest;
 }
+
+export interface SlotInfo {
+  slot: Slot;
+  name: string;
+  seed: string;
+  gespeichertMonat: number;
+  gespeichertAm: string;
+  geloeschtAm: string | null;
+}
+
+/** Alle Slots, jüngster zuerst; weich gelöschte nur mit `mitGeloeschten`. */
+export async function listeSlots(
+  db: ImmoDb = standardDatenbank(),
+  opts: { mitGeloeschten?: boolean } = {},
+): Promise<SlotInfo[]> {
+  const alle = await db.spielstaende.toArray();
+  return alle
+    .filter((e) => opts.mitGeloeschten || !e.geloeschtAm)
+    .map((e) => ({
+      slot: e.slot,
+      name: e.name ?? (e.slot === 'auto' ? 'Autosave' : e.slot),
+      seed: e.seed,
+      gespeichertMonat: e.gespeichertMonat,
+      gespeichertAm: e.gespeichertAm,
+      geloeschtAm: e.geloeschtAm ?? null,
+    }))
+    .sort((a, b) => (a.gespeichertAm < b.gespeichertAm ? 1 : a.gespeichertAm > b.gespeichertAm ? -1 : 0));
+}
+
+/** Nächster freier manueller Slot. */
+export async function naechsterManuellerSlot(db: ImmoDb = standardDatenbank()): Promise<Slot> {
+  const nummern = (await db.spielstaende.toArray())
+    .map((e) => /^manuell-([0-9]+)$/.exec(e.slot)?.[1])
+    .filter((n): n is string => n !== undefined)
+    .map(Number);
+  return `manuell-${Math.max(0, ...nummern) + 1}`;
+}
+
+/** Setzt `geloeschtAm` (oder nimmt es zurück). Der Spielstand bleibt erhalten, bis `loescheSpiel` ihn entfernt. */
+export async function markiereGeloescht(
+  slot: Slot,
+  geloescht: boolean,
+  db: ImmoDb = standardDatenbank(),
+): Promise<void> {
+  await db.spielstaende.update(slot, { geloeschtAm: geloescht ? new Date().toISOString() : null });
+}
+
+export async function benenneSlot(slot: Slot, name: string, db: ImmoDb = standardDatenbank()): Promise<void> {
+  await db.spielstaende.update(slot, { name });
+}
+
+export * from './datei.ts';
+export * from './schema.ts';

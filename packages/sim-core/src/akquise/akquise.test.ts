@@ -269,7 +269,9 @@ describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
     expect(pruefe(s, 'A-R99-0-1')).toBe('ANGEBOT_UNBEKANNT');
     const weg = { ...s, angebote: { ...s.angebote, [a.id]: { ...a, status: 'WEGGEKAUFT' as const } } };
     expect(pruefe(weg, a.id)).toBe('ANGEBOT_NICHT_AKTIV');
-    expect(pruefe({ ...s, konten: { giroCent: P.kostenUnterlagenCent - 1 } }, a.id)).toBe('GELD_FEHLT');
+    expect(pruefe({ ...s, konten: { ...s.konten, giroCent: P.kostenUnterlagenCent - 1 } }, a.id)).toBe(
+      'GELD_FEHLT',
+    );
     expect(pruefe(s, a.id)).toBeUndefined();
   });
 

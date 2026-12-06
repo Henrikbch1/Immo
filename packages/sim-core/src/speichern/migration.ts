@@ -2,13 +2,20 @@
  * Migrationen des Spielstands (02 §1.10, ADR 0005): reine Vorwärtsfunktionen je `schemaVersion`, ohne Zufall.
  * Gleiche Eingabe ergibt immer denselben Stand; ein Stand der aktuellen Version bleibt unverändert.
  */
+
+import { erwartetesHausgeldEigentuemer } from '../akquise/kaufprozess.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
+import { cents } from '../kern/geld.ts';
+import { plusMonate } from '../kern/kalender.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
+import { pw } from '../parameter/parameter.ts';
 import { startwerte } from '../spieler/startprofile.ts';
+import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
 import {
   BANK_PROFIL_VORGABE,
   HILFESTUFE_VORGABE,
+  MONATSBERICHT_VORGABE,
   SCHEMA_VERSION,
   type Spieler,
   type Spielstand,
@@ -22,9 +29,30 @@ export type SpielstandV1 = Omit<
   meta: Omit<Spielstand['meta'], 'schemaVersion' | 'weltHash'> & { schemaVersion: 1 };
 };
 
+/** Schema 3 (Z7): ohne Einheiten, Bewerber, Mieter, Mietverträge, Treuhand, Monatsbericht-Einstellungen und Review. */
+export type SpielstandV3 = Omit<
+  Spielstand,
+  | 'meta'
+  | 'konten'
+  | 'einheiten'
+  | 'bewerber'
+  | 'mieter'
+  | 'mietvertraege'
+  | 'einstellungen'
+  | 'szenario'
+  | 'review'
+> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 3 };
+  konten: { giroCent: number };
+  einstellungen: {
+    hilfestufe: Spielstand['einstellungen']['hilfestufe'];
+    bankProfil: Spielstand['einstellungen']['bankProfil'];
+  };
+};
+
 /** Schema 2 (Z6): ohne Käufe, Bank, Bestand, Merkliste und Finanzdaten des Spielers. */
 export type SpielstandV2 = Omit<
-  Spielstand,
+  SpielstandV3,
   'meta' | 'spieler' | 'deals' | 'bank' | 'darlehen' | 'objekte' | 'merkliste' | 'einstellungen'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 2 };
@@ -33,7 +61,7 @@ export type SpielstandV2 = Omit<
 };
 
 /** Alle Versionen, die `migriere` lesen kann (aufsteigend). */
-export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, SCHEMA_VERSION];
+export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, SCHEMA_VERSION];
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -73,7 +101,7 @@ function v1ZuV2(alt: SpielstandV1): SpielstandV2 {
 /**
  * v2 → v3: keine Käufe, Darlehen, Objekte, Merkliste; Banken aus dem Seed (Strom `BANK`, wie `neuesSpiel`); Finanzdaten des Spielers aus den Startwerten seines Profils (LR-51), Bank-Profil Standard.
  */
-function v2ZuV3(alt: SpielstandV2): Spielstand {
+function v2ZuV3(alt: SpielstandV2): SpielstandV3 {
   const w = startwerte(alt.spieler.profilId);
   return {
     ...alt,
@@ -98,11 +126,77 @@ function v2ZuV3(alt: SpielstandV2): Spielstand {
   };
 }
 
+/**
+ * v3 → v4: jedes Objekt bekommt eine Einheit; vermietete übernehmen Mietvertrag und Kaution (Treuhand), der Mieter
+ * entsteht aus dem Strom `TENANT` mit der Objekt-Id als Schlüssel. Review 12 Monate nach der Übergabe; Monatsbericht
+ * „auffällig“, Reserveschwelle aus dem Parameter.
+ */
+function v3ZuV4(alt: SpielstandV3): Spielstand {
+  const einheiten: Spielstand['einheiten'] = {};
+  const mieter: Spielstand['mieter'] = {};
+  const mietvertraege: Spielstand['mietvertraege'] = {};
+  const treuhand: Record<string, number> = {};
+  const review: Spielstand['review'] = {};
+  let mvNr = 0;
+  for (const id of Object.keys(alt.objekte).sort()) {
+    const objekt = alt.objekte[id] as Spielstand['objekte'][string];
+    const angebot = alt.angebote[objekt.angebotId];
+    // Das Angebot eines Kaufs wird nie entfernt (angebote/engine `behalten`); fehlt es, ist der Stand beschädigt.
+    if (!angebot) throw new Error(`Objekt ${id}: Angebot ${objekt.angebotId} fehlt, Einheit nicht ableitbar`);
+    const u = uebernahmeAnlegen({ seed: alt.meta.seed, objekt, angebot, mvNr: mvNr + 1 });
+    einheiten[u.einheit.id] = u.einheit;
+    if (u.mieter && u.vertrag) {
+      mvNr += 1;
+      mieter[u.mieter.id] = u.mieter;
+      mietvertraege[u.vertrag.id] = u.vertrag;
+      treuhand[u.vertrag.id] = u.treuhandCent;
+    }
+    // Liegt der reguläre Termin schon zurück, kommt das Review mit dem nächsten Monatswechsel (B06 meldet nur im
+    // Fälligkeitsmonat).
+    const regulaer = plusMonate(objekt.nlw, pw('review.nachMonaten'));
+    review[id] = {
+      faellig: regulaer > alt.uhr.monat ? regulaer : plusMonate(alt.uhr.monat, 1),
+      gesehen: false,
+    };
+  }
+  // Bis Z7 fehlte in der Kauferwartung das Hausgeld (stand auf 0): mit derselben Regel wie beim Beurkunden nachrechnen.
+  const deals: Spielstand['deals'] = {};
+  for (const id of Object.keys(alt.deals).sort()) {
+    const d = alt.deals[id] as Spielstand['deals'][string];
+    const erw = d.erwartung;
+    const angebot = alt.angebote[d.angebotId];
+    if (erw?.hausgeldNichtUmlagefCent !== 0 || !angebot) {
+      deals[id] = d;
+      continue;
+    }
+    const haus = erwartetesHausgeldEigentuemer(alt, d.angebotId, angebot);
+    const cf = cents(erw.kaltmieteCent - haus - erw.zinsCent - erw.tilgungCent);
+    deals[id] = { ...d, erwartung: { ...erw, hausgeldNichtUmlagefCent: haus, cfVorSteuernCent: cf } };
+  }
+  return {
+    ...alt,
+    meta: { ...alt.meta, schemaVersion: 4 },
+    deals,
+    konten: { ...alt.konten, treuhand },
+    einheiten,
+    bewerber: {},
+    mieter,
+    mietvertraege,
+    einstellungen: {
+      ...alt.einstellungen,
+      monatsbericht: MONATSBERICHT_VORGABE,
+      reserveSchwelleCent: pw('spieler.reserveSchwelle.standard'),
+    },
+    review,
+  };
+}
+
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 2) return v2ZuV3(roh as SpielstandV2);
-  if (version === 1) return v2ZuV3(v1ZuV2(roh as SpielstandV1));
+  if (version === 3) return v3ZuV4(roh as SpielstandV3);
+  if (version === 2) return v3ZuV4(v2ZuV3(roh as SpielstandV2));
+  if (version === 1) return v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1)));
   throw new SchemaFehler(version);
 }

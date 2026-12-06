@@ -3,6 +3,7 @@ import { Link, Outlet } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
+import { Coachmark } from '../onboarding/Coachmark.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useRueckgaengig } from '../spiel/hooks.ts';
 import { BEFEHL_AKTION } from '../spiel/texte.ts';
@@ -112,8 +113,14 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
+      {/* biome-ignore lint/a11y/useValidAnchor: Sprunglink; der Klick setzt nur den Fokus, damit die Hash-Route bleibt. */}
       <a
         href="#inhalt"
+        // Hash-History: ein echter Sprung zu „#inhalt“ würde die Route ersetzen. Nur den Fokus setzen.
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('inhalt')?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-bedien focus:bg-primary focus:p-3 focus:text-on-primary"
       >
         Zum Inhalt springen
@@ -179,6 +186,7 @@ export function AppShell() {
         tabIndex={-1}
         className="col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10"
       >
+        <Coachmark />
         <Outlet />
       </main>
 

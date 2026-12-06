@@ -55,6 +55,12 @@ export function Menue({ spielId }: { spielId: string }) {
             <Link to="/einstellungen" className={eintrag} onClick={schliessen}>
               Einstellungen
             </Link>
+            <Link to="/spielstaende" className={eintrag} onClick={schliessen}>
+              Spielstände
+            </Link>
+            <Link to="/spielstaende" className={eintrag} onClick={schliessen}>
+              Spiel speichern unter …
+            </Link>
             <Link to="/quellen" className={eintrag} onClick={schliessen}>
               Datenquellen &amp; Lizenzen
             </Link>

@@ -4,15 +4,19 @@ import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
+import { pw } from '../parameter/parameter.ts';
+import { MPB_GILT, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
 import { weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import V1_FIXTURE from './fixtures/spielstand-v1.json' with { type: 'json' };
 import V2_FIXTURE from './fixtures/spielstand-v2.json' with { type: 'json' };
+import V3_FIXTURE from './fixtures/spielstand-v3.json' with { type: 'json' };
 import {
   migriere,
   SchemaFehler,
   type SpielstandV1,
   type SpielstandV2,
+  type SpielstandV3,
   schemaVersionVon,
 } from './migration.ts';
 import {
@@ -30,6 +34,11 @@ import {
 const V1 = V1_FIXTURE as unknown as SpielstandV1;
 /** Fixture Schema 2 (Z6): v1-Fixture, durch die Z6-Migration gehoben, vor Z7 erzeugt. Nie neu erzeugen. */
 const V2 = V2_FIXTURE as unknown as SpielstandV2;
+/**
+ * Fixture Schema 3 (Z7-Format): Spielstand mit gekauftem Objekt O1 und übernommenem Mieter, ohne die Felder von Schema 4
+ * (Einheiten, Bewerber, Mieter, Mietverträge, Treuhand, Review, Einstellungen zu Monatsbericht und Reserve). Nie neu erzeugen.
+ */
+const V3 = V3_FIXTURE as unknown as SpielstandV3;
 const klon = (x: unknown): unknown => JSON.parse(JSON.stringify(x));
 
 /** Dasselbe Spiel mit dem aktuellen Kern. */
@@ -42,13 +51,13 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration v1 → v3', () => {
+describe('Migration auf Schema 4', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
   });
 
-  it('v1 wird gültiges v3 mit leerem Markt; alle v1-Felder bleiben', () => {
+  it('v1 wird gültiges v4 mit leerem Markt; alle v1-Felder bleiben', () => {
     const s = migriere(V1);
     expect(s.meta.schemaVersion).toBe(SCHEMA_VERSION);
     expect(s.meta.weltHash).toBeNull();
@@ -57,7 +66,12 @@ describe('Migration v1 → v3', () => {
     expect(s.regionen).toEqual({});
     expect(s.angebote).toEqual({});
     expect(s.wissen).toEqual({});
-    expect(s.einstellungen).toEqual({ hilfestufe: HILFESTUFE_VORGABE, bankProfil: BANK_PROFIL_VORGABE });
+    expect(s.einstellungen).toEqual({
+      hilfestufe: HILFESTUFE_VORGABE,
+      bankProfil: BANK_PROFIL_VORGABE,
+      monatsbericht: 'AUFFAELLIG',
+      reserveSchwelleCent: pw('spieler.reserveSchwelle.standard'),
+    });
     const {
       meta,
       makro,
@@ -70,14 +84,30 @@ describe('Migration v1 → v3', () => {
       darlehen,
       objekte,
       merkliste,
+      einheiten,
+      bewerber,
+      mieter,
+      mietvertraege,
+      review,
+      konten,
       ...rest
     } = s;
+    expect({ einheiten, bewerber, mieter, mietvertraege, review, treuhand: konten.treuhand }).toEqual({
+      einheiten: {},
+      bewerber: {},
+      mieter: {},
+      mietvertraege: {},
+      review: {},
+      treuhand: {},
+    });
+    expect(konten.giroCent).toBe(V1.konten.giroCent);
     const { meta: altMeta, spieler: altSpieler, ...altRest } = V1;
     const { finanzen, ...spielerRest } = s.spieler;
     expect(spielerRest).toEqual(altSpieler);
     expect(finanzen.wohnkostenMonatCent).toBeGreaterThan(0);
     const { spieler: _s, ...restOhneSpieler } = rest;
-    expect(restOhneSpieler).toEqual(altRest);
+    const { konten: _k, ...altOhneKonten } = altRest;
+    expect(restOhneSpieler).toEqual(altOhneKonten);
     expect({ ...meta, schemaVersion: 1, weltHash: undefined }).toEqual({ ...altMeta, weltHash: undefined });
     expect(pruefeInvarianten(s)).toEqual([]);
   });
@@ -105,15 +135,15 @@ describe('Migration v1 → v3', () => {
     expect(kopie).toEqual(V1);
   });
 
-  it('v3 bleibt unverändert (dasselbe Objekt)', () => {
+  it('v4 bleibt unverändert (dasselbe Objekt)', () => {
     const s = neuesSpiel({ profilId: 'S4', seed: 'abcdef' });
     expect(migriere(s)).toBe(s);
   });
 
-  it('v2 wird gültiges v3: leere Käufe, Darlehen, Bestand, Merkliste, Finanzdaten aus dem Profil', () => {
+  it('v2 wird gültiges v4: leere Käufe, Darlehen, Bestand, Merkliste, Finanzdaten aus dem Profil', () => {
     expect(schemaVersionVon(V2)).toBe(2);
     const s = migriere(V2);
-    expect(s.meta.schemaVersion).toBe(3);
+    expect(s.meta.schemaVersion).toBe(SCHEMA_VERSION);
     expect(s.deals).toEqual({});
     expect(s.bank).toEqual({ banken: bankenErzeugen(V2.meta.seed, BANK_PROFIL_VORGABE), antraege: {} });
     expect(Object.keys(s.bank.banken)).toEqual(['B1', 'B2', 'B3']);
@@ -123,9 +153,11 @@ describe('Migration v1 → v3', () => {
     expect(s.einstellungen).toEqual({
       hilfestufe: V2.einstellungen.hilfestufe,
       bankProfil: BANK_PROFIL_VORGABE,
+      monatsbericht: 'AUFFAELLIG',
+      reserveSchwelleCent: pw('spieler.reserveSchwelle.standard'),
     });
     expect(s.spieler.finanzen).toEqual(neuesSpiel({ profilId: 'S1', seed: 'abcdef' }).spieler.finanzen);
-    expect(s.konten).toEqual(V2.konten);
+    expect(s.konten).toEqual({ ...V2.konten, treuhand: {} });
     expect(s.journal).toEqual(V2.journal);
     expect(pruefeInvarianten(s)).toEqual([]);
   });
@@ -136,15 +168,40 @@ describe('Migration v1 → v3', () => {
     expect(kopie).toEqual(V2);
   });
 
-  it('v1 und v2 (aus v1 gehoben) führen zum selben v3', () => {
+  it('v1 und v2 (aus v1 gehoben) führen zum selben v4', () => {
     expect(spielstandHash(migriere(V1))).toBe(spielstandHash(migriere(V2)));
   });
 
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 4 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 5 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);
+  });
+
+  it('v3 mit Objekt: Einheit E1 mit Bestandsvertrag, Kaution im Treuhandkonto, Review nach 12 Monaten', () => {
+    expect(schemaVersionVon(V3)).toBe(3);
+    const s = migriere(V3);
+    expect(s.meta.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(Object.keys(s.objekte)).toEqual(['O1']);
+    expect(s.einheiten.E1).toMatchObject({ objektId: 'O1', status: 'AKTIV', mvId: 'MV1', bewerberIds: [] });
+    const mv = s.mietvertraege.MV1;
+    expect(mv).toMatchObject({
+      einheitId: 'E1',
+      mieterId: 'M-O1',
+      beginn: s.objekte.O1?.nlw,
+      unter: 'REGULAER',
+    });
+    expect(s.konten.treuhand.MV1).toBe(mv?.kautionCent);
+    expect(s.review.O1).toEqual({ faellig: (s.objekte.O1?.nlw as number) + 12, gesehen: false });
+    expect(s.konten.giroCent).toBe(V3.konten.giroCent);
+    expect(pruefeInvarianten(s)).toEqual([]);
+  });
+
+  it('v3 migriert ist bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
+    const neu = startMitObjekt(weltMit(MPB_GILT));
+    expect(spielstandHash(migriere(V3))).toBe(spielstandHash(neu));
+    expect(spielstandHash(migriere(klon(V3)))).toBe(spielstandHash(migriere(klon(V3))));
   });
 });

@@ -11,7 +11,10 @@ import {
   befehl,
   type EigeneAngaben,
   type Fehler,
+  type Hilfestufe,
+  type Keyframe,
   type MonthIndex,
+  mitKeyframe,
   neuesSpiel,
   rueckgaengig as rueckgaengigImKern,
   type Spielstand,
@@ -47,6 +50,8 @@ export interface SpielZustand {
   stand: Spielstand | null;
   /** Stand zu Beginn des laufenden Monats (Grundlage für Undo, 02 §1.10); `null`, wenn unbekannt. */
   monatsanfang: Spielstand | null;
+  /** Jährliche Keyframes (Start und je zwölf Monate); liegen in der Datei, nicht im Spielstand. */
+  keyframes: readonly Keyframe[];
   ladezustand: Ladezustand;
   /** Gesetzt bei `ladezustand === 'fehler'`. */
   ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | null;
@@ -60,7 +65,11 @@ export interface SpielZustand {
 
 export interface Speicher {
   laden: () => Promise<LadeErgebnis>;
-  speichern: (stand: Spielstand, monatsanfang: Spielstand | null) => Promise<void>;
+  speichern: (
+    stand: Spielstand,
+    monatsanfang: Spielstand | null,
+    keyframes: readonly Keyframe[],
+  ) => Promise<void>;
   loeschen: () => Promise<void>;
 }
 
@@ -70,7 +79,11 @@ export interface SpielStore {
   /** Liest den Autosave-Slot. Einmal beim App-Start. */
   initialisiere: () => Promise<void>;
   /** Startet ein neues Spiel. Liefert null (und ändert nichts), solange der gespeicherte Stand noch lädt. */
-  starte: (profilId: StartprofilId, eigeneAngaben?: EigeneAngaben) => Spielstand | null;
+  starte: (
+    profilId: StartprofilId,
+    eigeneAngaben?: EigeneAngaben,
+    optionen?: { seed?: string; hilfestufe?: Hilfestufe },
+  ) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /** Wendet einen Spielerbefehl an. Liefert den Fehler des Kerns, wenn er ungültig ist. */
   fuehreAus: (daten: BefehlDaten) => Fehler | null;
@@ -85,6 +98,15 @@ export interface SpielStore {
   loesche: () => Promise<boolean>;
   /** Wartet, bis alle angestoßenen Speichervorgänge durch sind (Tests, Seitenwechsel). */
   gespeichert: () => Promise<void>;
+  /**
+   * Ersetzt das laufende Spiel durch einen geladenen oder importierten Stand (Spielstände S-03). Der Stand wird sofort
+   * als Autosave gesichert; `monatsanfang` hält Undo im laufenden Monat offen. Liefert false, solange noch geladen wird.
+   */
+  ersetzeSpiel: (
+    stand: Spielstand,
+    monatsanfang: Spielstand | null,
+    keyframes: readonly Keyframe[],
+  ) => boolean;
   /** Nach einem Speicherfehler erneut versuchen. */
   speichereErneut: () => void;
   meldungSchliessen: () => void;
@@ -100,6 +122,7 @@ export function neuerSeed(): string {
 const ANFANG: SpielZustand = {
   stand: null,
   monatsanfang: null,
+  keyframes: [],
   ladezustand: 'laedt',
   ladefehler: null,
   speicherstatus: 'ruhe',
@@ -126,14 +149,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   }
 
   /** Speichern in Reihe: der zuletzt angestoßene Stand landet zuletzt in der Datenbank. */
-  function autosave(stand: Spielstand, monatsanfang: Spielstand | null) {
+  function autosave(stand: Spielstand, monatsanfang: Spielstand | null, keyframes: readonly Keyframe[]) {
     const gen = generation;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
       // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
       if (gen !== generation) return;
       try {
-        await speicher.speichern(stand, monatsanfang);
+        await speicher.speichern(stand, monatsanfang, keyframes);
         if (zustand.stand === stand)
           setze({ speicherstatus: 'gespeichert', speicherfehler: null, loeschfehler: null });
       } catch (e) {
@@ -143,8 +166,9 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   }
 
   function neuerStand(stand: Spielstand, monatsanfang: Spielstand | null, teil: Partial<SpielZustand> = {}) {
-    setze({ ...teil, stand, monatsanfang, ladezustand: 'bereit', ladefehler: null });
-    autosave(stand, monatsanfang);
+    const keyframes = mitKeyframe(teil.keyframes ?? zustand.keyframes, stand);
+    setze({ ...teil, stand, monatsanfang, keyframes, ladezustand: 'bereit', ladefehler: null });
+    autosave(stand, monatsanfang, keyframes);
   }
 
   return {
@@ -173,28 +197,41 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         setze({
           stand: ergebnis.stand,
           monatsanfang: ergebnis.monatsanfang ?? (hatBefehle ? null : ergebnis.stand),
+          keyframes: ergebnis.keyframes ?? [],
           ladezustand: 'bereit',
           ladefehler: null,
         });
       } else if (ergebnis.grund === 'KEIN_SPIEL')
-        setze({ stand: null, monatsanfang: null, ladezustand: 'bereit', ladefehler: null });
-      else setze({ stand: null, monatsanfang: null, ladezustand: 'fehler', ladefehler: ergebnis.grund });
+        setze({ stand: null, monatsanfang: null, keyframes: [], ladezustand: 'bereit', ladefehler: null });
+      else
+        setze({
+          stand: null,
+          monatsanfang: null,
+          keyframes: [],
+          ladezustand: 'fehler',
+          ladefehler: ergebnis.grund,
+        });
     },
-    starte(profilId, eigeneAngaben) {
+    starte(profilId, eigeneAngaben, optionen) {
       if (zustand.ladezustand === 'laedt') return null;
       const stand = neuesSpiel({
         profilId,
-        seed: seed(),
+        seed: optionen?.seed ?? seed(),
         welt: weltDerApp(),
+        ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });
-      neuerStand(stand, stand, { meldung: null });
+      neuerStand(stand, stand, { meldung: null, keyframes: [] });
       return stand;
     },
     weiter(modus) {
       const alt = zustand.stand;
       if (!alt) return null;
-      const ergebnis = weiterImKern(alt, modus, weltDerApp());
+      // Jeder Monatsschritt kann einen jährlichen Keyframe fällig machen, nicht nur der letzte (A15).
+      let keyframes = zustand.keyframes;
+      const ergebnis = weiterImKern(alt, modus, weltDerApp(), (s) => {
+        keyframes = mitKeyframe(keyframes, s);
+      });
       const offen = Object.values(ergebnis.stand.posteingang)
         .filter((n) => n.stoppt && n.status === 'OFFEN')
         .sort((a, b) => a.monat - b.monat || (a.id < b.id ? -1 : 1));
@@ -209,7 +246,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         ...(offen[0] ? { entscheidungId: offen[0].id } : {}),
       };
       if (ergebnis.stand === alt) setze({ meldung });
-      else neuerStand(ergebnis.stand, ergebnis.stand, { meldung });
+      else neuerStand(ergebnis.stand, ergebnis.stand, { meldung, keyframes });
       return ergebnis;
     },
     fuehreAus(daten) {
@@ -240,6 +277,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       setze({
         stand: null,
         monatsanfang: null,
+        keyframes: [],
         ladezustand: 'bereit',
         ladefehler: null,
         meldung: null,
@@ -262,8 +300,13 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       }
     },
     gespeichert: () => kette,
+    ersetzeSpiel(stand, monatsanfang, keyframes) {
+      if (zustand.ladezustand === 'laedt') return false;
+      neuerStand(stand, monatsanfang, { meldung: null, keyframes });
+      return true;
+    },
     speichereErneut() {
-      if (zustand.stand) autosave(zustand.stand, zustand.monatsanfang);
+      if (zustand.stand) autosave(zustand.stand, zustand.monatsanfang, zustand.keyframes);
     },
     meldungSchliessen() {
       setze({ meldung: null });

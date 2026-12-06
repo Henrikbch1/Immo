@@ -124,12 +124,13 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   await setzeSeed(page, SEED_A);
   await neuesSpiel(page);
   await page.goto('./#/spiel/aktuell/markt?region=R01');
-  const ids = (
-    await page
-      .getByRole('list', { name: 'Angebote' })
-      .getByRole('link')
-      .evaluateAll((a) => a.map((e) => e.getAttribute('data-angebot-id') ?? ''))
-  ).slice(0, 10);
+  // Erst lesen, wenn die Liste gerendert ist (auf dem CI-Runner dauert das länger).
+  const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
+  await expect(karten.first()).toBeVisible();
+  const ids = (await karten.evaluateAll((a) => a.map((e) => e.getAttribute('data-angebot-id') ?? ''))).slice(
+    0,
+    10,
+  );
   expect(ids.length).toBe(10);
   for (const id of ids) {
     await page.goto(`./#/spiel/aktuell/markt/${id}`);

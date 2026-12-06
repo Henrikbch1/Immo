@@ -11,7 +11,9 @@ import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
-import type { Hilfestufe, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { BewerberPruefung, Vermarktungskanal } from '../vermietung/typen.ts';
+import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import type { Welt } from '../welt/typen.ts';
 
 export interface BefehlBasis {
@@ -30,6 +32,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Wirkt nur auf Hinweise, nicht auf Fachwerte. */
   | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe })
+  /** Einstellungen (Z8): wann „Weiter“ den Monatsbericht öffnet (03 S-07) und ab welchem Kontostand die Reserve warnt. */
+  | (BefehlBasis & { typ: 'monatsberichtSetzen'; modus: MonatsberichtModus })
+  | (BefehlBasis & { typ: 'reserveSchwelleSetzen'; betragCent: number })
+  | (BefehlBasis & { typ: 'kaufReviewAbschliessen'; objektId: string; notiz?: string })
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
@@ -56,9 +62,26 @@ export type Befehl =
     })
   | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
   | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
-  | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string });
+  | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string })
+  /**
+   * Vermietung (02 §2.8, Z8): Einheit inserieren (Miete gegen die Mietpreisbremse geprüft), Bewerber prüfen (deckt
+   * Merkmale auf, kostet Zeit), Mietvertrag mit einem Bewerber schließen.
+   */
+  | (BefehlBasis & { typ: 'inserieren'; einheitId: string; kaltmieteCent: number; kanal: Vermarktungskanal })
+  | (BefehlBasis & { typ: 'bewerberPruefen'; bewerberId: string; pruefungen: BewerberPruefung[] })
+  | (BefehlBasis & {
+      typ: 'mietvertragSchliessen';
+      einheitId: string;
+      bewerberId: string;
+      kaltmieteCent: number;
+      bkVorauszahlungCent: number;
+      kautionCent: number;
+      beginn: MonthIndex;
+    });
 
 export type BefehlTyp = Befehl['typ'];
+
+const MONATSBERICHT_MODI: readonly MonatsberichtModus[] = ['IMMER', 'AUFFAELLIG', 'NIE'];
 
 /** Befehl ohne `id` und `monat` (die setzt `befehl()`). */
 export type BefehlDaten = Befehl extends infer B
@@ -81,9 +104,11 @@ export type FehlerCode =
   | 'PRUEFUNG_ERLEDIGT'
   | 'GELD_FEHLT'
   | 'HILFESTUFE_UNGUELTIG'
+  | 'MODUS_UNGUELTIG'
   | 'BEREITS_GEMERKT'
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
+  | 'OBJEKT_UNBEKANNT'
   | 'DEAL_UNBEKANNT'
   | 'DEAL_EXISTIERT'
   | 'DEAL_BEENDET'
@@ -102,7 +127,15 @@ export type FehlerCode =
   | 'UNTERLAGEN_UNBEKANNT'
   | 'KEINE_RUECKFRAGE'
   | 'KEIN_ANGEBOT'
-  | 'ZUSAGE_VORHANDEN';
+  | 'ZUSAGE_VORHANDEN'
+  | 'EINHEIT_UNBEKANNT'
+  | 'EINHEIT_STATUS'
+  | 'KANAL_UNGUELTIG'
+  | 'MIETE_UEBER_GRENZE'
+  | 'BEWERBER_UNBEKANNT'
+  | 'PRUEFUNG_UNGUELTIG'
+  | 'KAUTION_ZU_HOCH'
+  | 'BEGINN_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -191,6 +224,23 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       }
       return null;
     }
+    case 'monatsberichtSetzen': {
+      if (!MONATSBERICHT_MODI.includes(b.modus))
+        return { code: 'MODUS_UNGUELTIG', params: { modus: String(b.modus) } };
+      return null;
+    }
+    case 'reserveSchwelleSetzen': {
+      if (!Number.isSafeInteger(b.betragCent) || b.betragCent < 0) {
+        return { code: 'BETRAG_UNGUELTIG', params: { betragCent: b.betragCent } };
+      }
+      return null;
+    }
+    case 'kaufReviewAbschliessen': {
+      if (!Object.hasOwn(stand.review, b.objektId))
+        return { code: 'OBJEKT_UNBEKANNT', params: { objektId: b.objektId } };
+      if ((b.notiz ?? '').length > 500) return { code: 'NOTIZ_ZU_LANG', params: { max: 500 } };
+      return null;
+    }
     case 'dealStarten':
     case 'kaufangebot':
     case 'gegenangebotAnnehmen':
@@ -202,6 +252,10 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen':
       return bankFehler(stand, b, welt);
+    case 'inserieren':
+    case 'bewerberPruefen':
+    case 'mietvertragSchliessen':
+      return vermietungFehler(stand, b, welt);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -273,6 +327,29 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
       neu = { ...stand, einstellungen: { ...stand.einstellungen, hilfestufe: b.stufe } };
       break;
     }
+    case 'monatsberichtSetzen': {
+      neu = { ...stand, einstellungen: { ...stand.einstellungen, monatsbericht: b.modus } };
+      break;
+    }
+    case 'reserveSchwelleSetzen': {
+      neu = { ...stand, einstellungen: { ...stand.einstellungen, reserveSchwelleCent: b.betragCent } };
+      break;
+    }
+    case 'kaufReviewAbschliessen': {
+      const alt = stand.review[b.objektId];
+      neu = {
+        ...stand,
+        review: {
+          ...stand.review,
+          [b.objektId]: {
+            faellig: alt?.faellig ?? stand.uhr.monat,
+            gesehen: true,
+            ...(b.notiz ? { notiz: b.notiz } : {}),
+          },
+        },
+      };
+      break;
+    }
     case 'merken': {
       neu = merke(stand, b.angebotId);
       break;
@@ -298,6 +375,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen': {
       neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'inserieren':
+    case 'bewerberPruefen':
+    case 'mietvertragSchliessen': {
+      neu = wendeVermietungBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

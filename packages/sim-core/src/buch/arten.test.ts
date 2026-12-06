@@ -10,9 +10,15 @@ describe('Buchungsarten (02 §1.3)', () => {
     }
   });
 
-  it('externe Quellen: nur Startkapital, Gehalt und Darlehensauszahlung (INV-02)', () => {
+  it('externe Quellen: Startkapital, Gehalt, Darlehensauszahlung und Miete samt Vorauszahlung (INV-02)', () => {
     const extern = BUCHUNGS_ARTEN.filter((a) => ARTEN[a].externeQuelle);
-    expect(extern.sort()).toEqual(['DARLEHEN_AUSZAHLUNG', 'GEHALT', 'START']);
+    expect(extern.sort()).toEqual([
+      'BK_VORAUSZAHLUNG',
+      'DARLEHEN_AUSZAHLUNG',
+      'GEHALT',
+      'MIETE_KALT',
+      'START',
+    ]);
   });
 
   it('Darlehensarten sind Finanzierung, Kaufnebenkosten Investition', () => {

@@ -131,3 +131,29 @@ export async function raeumeBankAntwortenAuf(page: Page): Promise<void> {
     await page.goto('./#/spiel/aktuell/post?filter=offen');
   }
 }
+
+/** Legt einen vorbereiteten Spielstand (Envelope aus `bestandStand.ts`) in IndexedDB und lädt die Seite neu. */
+export async function legeStandAb(page: Page, envelope: Record<string, unknown>): Promise<void> {
+  await page.goto('./');
+  await expect(page.getByRole('link', { name: 'Neues Spiel starten' }).first()).toBeVisible();
+  await page.evaluate(
+    (e) =>
+      new Promise<void>((fertig, fehler) => {
+        const anfrage = indexedDB.open('immo');
+        anfrage.onerror = () => fehler(anfrage.error);
+        anfrage.onsuccess = () => {
+          const tx = anfrage.result.transaction('spielstaende', 'readwrite');
+          tx.objectStore('spielstaende').put(e);
+          tx.oncomplete = () => {
+            anfrage.result.close();
+            fertig();
+          };
+          tx.onerror = () => fehler(tx.error);
+        };
+      }),
+    envelope,
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Weiterspielen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
+}

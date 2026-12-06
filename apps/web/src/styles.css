@@ -10,6 +10,8 @@ html {
   font-size: 100%;
   line-height: 1.5;
   font-kerning: normal;
+  /* Kursiv kommt aus dem echten Schnitt, nie als künstliche Schräge. */
+  font-synthesis: none;
   -webkit-text-size-adjust: 100%;
 }
 

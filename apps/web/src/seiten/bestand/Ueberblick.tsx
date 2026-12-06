@@ -1,0 +1,97 @@
+import { monatsbericht, type ObjektDetail, offeneEntscheidungen, type Spielstand } from '@immo/sim-core';
+import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
+import { textLink } from '../../komponenten/knopf.ts';
+import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
+import { terminText } from '../monatsbericht/ansicht.ts';
+
+/** Überblick (S-21): Cashflow-Wasserfall des Objekts, offene Entscheidungen, Demnächst, Erwartet gegen Ist. */
+export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail }) {
+  const c = d.cashflowIst;
+  const zeilen = [
+    { schluessel: 'mieten', label: 'Mieten', art: 'delta' as const, wertCent: c.mietenCent },
+    { schluessel: 'hausgeld', label: 'Hausgeld', art: 'delta' as const, wertCent: c.hausgeldCent },
+    { schluessel: 'zinsen', label: 'Zinsen', art: 'delta' as const, wertCent: c.zinsenCent },
+    { schluessel: 'tilgung', label: 'Tilgung', art: 'delta' as const, wertCent: c.tilgungCent },
+    { schluessel: 'ergebnis', label: 'Cashflow', art: 'summe' as const, wertCent: c.nachFinanzierungCent },
+  ].filter((z) => z.art === 'summe' || z.wertCent !== 0);
+  const objekt = stand.objekte[d.objektId];
+  const ids = new Set([objekt?.dealId, ...d.einheiten.map((e) => e.id)]);
+  const demnaechst = monatsbericht(stand, stand.uhr.monat).demnaechst.filter((t) => ids.has(t.id));
+  const offen = offeneEntscheidungen(stand);
+  const rev = stand.review[d.objektId];
+  const beschreibung = `Cashflow nach Finanzierung im ${monatLang(c.monat)}: ${euroMitVorzeichen(c.nachFinanzierungCent, true)}.`;
+
+  return (
+    <div className="grid gap-8">
+      <section aria-labelledby="cf-titel">
+        <h3 id="cf-titel" className="mt-0 mb-1 text-lg">
+          Cashflow im {monatLang(c.monat)}
+        </h3>
+        <p className="mt-0 mb-3 max-w-prose text-muted">
+          Ist aus deinen Buchungen: Mieten, Hausgeld, Zinsen und Tilgung dieses Objekts. {beschreibung}
+        </p>
+        {zeilen.length > 1 ? (
+          <Wasserfall zeilen={zeilen} beschreibung={beschreibung} />
+        ) : (
+          <p className="m-0 text-muted">Für diesen Monat gibt es noch keine Buchungen zu diesem Objekt.</p>
+        )}
+      </section>
+      <section aria-labelledby="entsch-titel">
+        <h3 id="entsch-titel" className="mt-0 mb-2 text-lg">
+          Offene Entscheidungen
+        </h3>
+        {offen.length === 0 ? (
+          <p className="m-0 text-muted">Nichts wartet auf deine Entscheidung.</p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {offen.map((n) => (
+              <li key={n.id} className="border-b border-border-decor py-1.5">
+                <NachrichtLink nachrichtId={n.id} className={textLink}>
+                  {NACHRICHT_TEXTE[n.code].titel(n)}
+                </NachrichtLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="dn-titel">
+        <h3 id="dn-titel" className="mt-0 mb-2 text-lg">
+          Demnächst
+        </h3>
+        {demnaechst.length === 0 ? (
+          <p className="m-0 text-muted">In den nächsten drei Monaten steht für dieses Objekt nichts an.</p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {demnaechst.map((t) => (
+              <li key={`${t.code}-${t.id}`} className="border-b border-border-decor py-1.5">
+                {terminText(t)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="ev-titel">
+        <h3 id="ev-titel" className="mt-0 mb-2 text-lg">
+          Erwartet gegen Ist
+        </h3>
+        <p className="m-0 max-w-prose text-muted">
+          {`Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
+          {rev?.gesehen
+            ? 'Den Rückblick hast du abgeschlossen. '
+            : rev && stand.uhr.monat >= rev.faellig
+              ? 'Der Rückblick auf deine Erwartung ist fällig. '
+              : rev
+                ? `Der volle Rückblick ist ab ${monatLang(rev.faellig)} fällig. `
+                : ''}
+          {rev ? (
+            <ObjektLink objektId={d.objektId} review className={textLink}>
+              Erwartet gegen Ist ansehen
+            </ObjektLink>
+          ) : null}
+        </p>
+      </section>
+    </div>
+  );
+}

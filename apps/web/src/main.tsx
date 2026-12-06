@@ -1,6 +1,8 @@
 // Schriften selbst gehostet (ADR 0012), nur benötigte Schnitte; woff2 wird vom Service Worker vorgeladen.
 import '@fontsource/fira-sans/latin-400.css';
 import '@fontsource/fira-sans/latin-ext-400.css';
+import '@fontsource/fira-sans/latin-400-italic.css';
+import '@fontsource/fira-sans/latin-ext-400-italic.css';
 import '@fontsource/fira-sans/latin-500.css';
 import '@fontsource/fira-sans/latin-ext-500.css';
 import '@fontsource/fira-sans/latin-600.css';

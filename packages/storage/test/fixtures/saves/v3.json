@@ -1,0 +1,1440 @@
+{
+  "format": "immo-save",
+  "schemaVersion": 3,
+  "rulesVersion": "de-2026.1",
+  "dataVersion": "4f0eafee3c14b931a4dc30805c3840c54641a9e179d91f283f01f3d1d4d18152",
+  "appVersion": "0.0.0-fixture",
+  "seed": "00112233445566778899aabbccddeeff",
+  "snapshot": {
+    "meta": {
+      "schemaVersion": 3,
+      "rulesVersion": "de-2026.1",
+      "seed": "00112233445566778899aabbccddeeff",
+      "profilId": "S1",
+      "modus": "FREI",
+      "startMonat": 322,
+      "weltHash": "4f0eafee3c14b931a4dc30805c3840c54641a9e179d91f283f01f3d1d4d18152"
+    },
+    "uhr": { "monat": 326, "befehlNr": 3 },
+    "spieler": {
+      "profilId": "S1",
+      "haushalt": "SINGLE",
+      "erwachsene": 1,
+      "beschaeftigung": "ANGESTELLT",
+      "nettoMonatCent": 310000,
+      "nettoSchwankungBp": 0,
+      "lebenshaltungMonatCent": 235000,
+      "lebenshaltungGeschaetzt": true,
+      "regionId": "R01",
+      "regionArs": "04011",
+      "regionName": "Bremen",
+      "alter": 29,
+      "finanzen": {
+        "wohnkostenMonatCent": 80000,
+        "dispoRahmenCent": 500000,
+        "kartenRahmenCent": 200000,
+        "ratenMonatCent": 0,
+        "schufaNegativ": false
+      }
+    },
+    "konten": { "giroCent": 193715478 },
+    "journal": [
+      { "monat": 322, "art": "START", "betragCent": 4500000, "saldoNachCent": 4500000 },
+      { "art": "START", "betragCent": 200000000, "monat": 322, "saldoNachCent": 204500000 },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 322, "saldoNachCent": 204810000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 322,
+        "saldoNachCent": 204575000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 323, "saldoNachCent": 204885000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 323,
+        "saldoNachCent": 204650000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 324, "saldoNachCent": 204960000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 324,
+        "saldoNachCent": 204725000
+      },
+      { "art": "GEHALT", "betragCent": 310000, "monat": 325, "saldoNachCent": 205035000 },
+      {
+        "art": "LEBENSHALTUNG",
+        "betragCent": -235000,
+        "geschaetzt": true,
+        "monat": 325,
+        "saldoNachCent": 204800000
+      },
+      { "art": "GREST", "betragCent": -567100, "dealId": "D1", "monat": 325, "saldoNachCent": 204232900 },
+      {
+        "art": "NOTAR_GRUNDBUCH",
+        "betragCent": -206224,
+        "dealId": "D1",
+        "monat": 325,
+        "saldoNachCent": 204026676
+      },
+      {
+        "art": "KAUFPREIS",
+        "betragCent": -10311198,
+        "dealId": "D1",
+        "monat": 325,
+        "saldoNachCent": 193715478
+      }
+    ],
+    "posteingang": {
+      "WILLKOMMEN-322": {
+        "id": "WILLKOMMEN-322",
+        "code": "WILLKOMMEN",
+        "monat": 322,
+        "params": { "profilId": "S1" },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "VERKAEUFER_ANTWORT-D1-1": {
+        "id": "VERKAEUFER_ANTWORT-D1-1",
+        "code": "VERKAEUFER_ANTWORT",
+        "monat": 323,
+        "params": {
+          "dealId": "D1",
+          "angebotId": "A-R01-322-1",
+          "runde": 1,
+          "gebotCent": 10311198,
+          "preisCent": 10311198,
+          "antwort": "ANGENOMMEN"
+        },
+        "gelesen": false,
+        "stoppt": true,
+        "optionen": ["ok"],
+        "status": "OFFEN"
+      },
+      "MONATSABSCHLUSS-322": {
+        "id": "MONATSABSCHLUSS-322",
+        "code": "MONATSABSCHLUSS",
+        "monat": 322,
+        "params": {
+          "monat": 322,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 204575000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-323": {
+        "id": "MONATSABSCHLUSS-323",
+        "code": "MONATSABSCHLUSS",
+        "monat": 323,
+        "params": {
+          "monat": 323,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 204650000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "NEUES_JAHR-324": {
+        "id": "NEUES_JAHR-324",
+        "code": "NEUES_JAHR",
+        "monat": 324,
+        "params": { "jahr": 2027 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "NOTARENTWURF-D1-324": {
+        "id": "NOTARENTWURF-D1-324",
+        "code": "NOTARENTWURF",
+        "monat": 324,
+        "params": { "dealId": "D1", "preisCent": 10311198, "terminBis": 326 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-324": {
+        "id": "MONATSABSCHLUSS-324",
+        "code": "MONATSABSCHLUSS",
+        "monat": 324,
+        "params": {
+          "monat": 324,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 235000,
+          "saldoCent": 75000,
+          "kontostandCent": 204725000
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "KAUFPREIS_FAELLIG-D1-326": {
+        "id": "KAUFPREIS_FAELLIG-D1-326",
+        "code": "KAUFPREIS_FAELLIG",
+        "monat": 326,
+        "params": { "dealId": "D1", "kaufpreisCent": 10311198, "nlw": 326 },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "MONATSABSCHLUSS-325": {
+        "id": "MONATSABSCHLUSS-325",
+        "code": "MONATSABSCHLUSS",
+        "monat": 325,
+        "params": {
+          "monat": 325,
+          "einnahmenCent": 310000,
+          "ausgabenCent": 11319522,
+          "saldoCent": -11009522,
+          "kontostandCent": 193715478
+        },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      },
+      "UEBERGABE-D1-326": {
+        "id": "UEBERGABE-D1-326",
+        "code": "UEBERGABE",
+        "monat": 326,
+        "params": { "dealId": "D1", "objektId": "O1", "angebotId": "A-R01-322-1" },
+        "gelesen": false,
+        "stoppt": false,
+        "status": "INFO"
+      }
+    },
+    "historie": [
+      {
+        "monat": 322,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 204575000
+      },
+      {
+        "monat": 323,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 204650000
+      },
+      {
+        "monat": 324,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 235000,
+        "saldoCent": 75000,
+        "kontostandCent": 204725000
+      },
+      {
+        "monat": 325,
+        "einnahmenCent": 310000,
+        "ausgabenCent": 11319522,
+        "saldoCent": -11009522,
+        "kontostandCent": 193715478
+      }
+    ],
+    "befehlslog": [
+      { "typ": "dealStarten", "angebotId": "A-R01-322-1", "id": "322-0", "monat": 322 },
+      { "typ": "kaufangebot", "dealId": "D1", "preisCent": 10311198, "id": "322-1", "monat": 322 },
+      { "typ": "beurkunden", "dealId": "D1", "id": "324-2", "monat": 324 }
+    ],
+    "makro": { "bauzins10Bp": 399, "vpiJahresrateBp": 274, "preisIdxNat": 10096, "mietIdxNat": 10025 },
+    "regionen": {
+      "R01": {
+        "preisIdx": 10165,
+        "mietIdx": 10095,
+        "leerstandBp": 182,
+        "phase": "TAL",
+        "angebotsdruckBp": 3934,
+        "natPreisIdxVor": 10096
+      }
+    },
+    "angebote": {
+      "A-R01-318-1": {
+        "id": "A-R01-318-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 318,
+        "preisCent": 14492853,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 5822,
+          "istMieteCent": 58597,
+          "marktmieteCent": 68208,
+          "baujahr": 1950,
+          "zustand": "MITTEL",
+          "maengel": [{ "code": "FEUCHTE", "kostenCent": 713651 }],
+          "hausgeldCent": 23093,
+          "mikrolageBp": 10375
+        },
+        "expose": {
+          "flaecheM2x100": 6115,
+          "istMieteCent": 72197,
+          "baujahr": 1950,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1256 },
+        "status": "AKTIV"
+      },
+      "A-R01-319-2": {
+        "id": "A-R01-319-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "OFFMARKET",
+        "eingestellt": 319,
+        "preisCent": 14253145,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 6855,
+          "istMieteCent": 73462,
+          "marktmieteCent": 74520,
+          "baujahr": 1967,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 21883,
+          "mikrolageBp": 8906
+        },
+        "expose": {
+          "flaecheM2x100": 6855,
+          "istMieteCent": 73462,
+          "baujahr": 1967,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "EILIG", "aufschlagBp": 291 },
+        "status": "AKTIV"
+      },
+      "A-R01-319-4": {
+        "id": "A-R01-319-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 319,
+        "preisCent": 15871300,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 6542,
+          "istMieteCent": 72622,
+          "marktmieteCent": 78536,
+          "baujahr": 1963,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 29722,
+          "mikrolageBp": 10878
+        },
+        "expose": {
+          "flaecheM2x100": 6816,
+          "istMieteCent": 79404,
+          "baujahr": 1963,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 92 },
+        "status": "AKTIV"
+      },
+      "A-R01-319-5": {
+        "id": "A-R01-319-5",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 319,
+        "preisCent": 24975616,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 8609,
+          "istMieteCent": 110524,
+          "marktmieteCent": 112493,
+          "baujahr": 1982,
+          "zustand": "GUT",
+          "maengel": [{ "code": "MIETRUECKSTAND", "kostenCent": 491748 }],
+          "hausgeldCent": 30373,
+          "mikrolageBp": 11643
+        },
+        "expose": {
+          "flaecheM2x100": 8609,
+          "istMieteCent": 110524,
+          "baujahr": 1982,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "ERBE", "aufschlagBp": 462 },
+        "status": "AKTIV"
+      },
+      "A-R01-320-1": {
+        "id": "A-R01-320-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 320,
+        "preisCent": 16773804,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 8073,
+          "istMieteCent": 70992,
+          "marktmieteCent": 83217,
+          "baujahr": 1944,
+          "zustand": "SCHLECHT",
+          "maengel": [
+            { "code": "GEWERK", "kostenCent": 1225172 },
+            { "code": "SONDERUMLAGE", "kostenCent": 985421 }
+          ],
+          "hausgeldCent": 25027,
+          "mikrolageBp": 9919
+        },
+        "expose": {
+          "flaecheM2x100": 8073,
+          "istMieteCent": 70992,
+          "baujahr": 1944,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1536 },
+        "status": "AKTIV"
+      },
+      "A-R01-320-2": {
+        "id": "A-R01-320-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 320,
+        "preisCent": 6447658,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 2870,
+          "istMieteCent": 29270,
+          "marktmieteCent": 31355,
+          "baujahr": 1996,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 11244,
+          "mikrolageBp": 9000
+        },
+        "expose": {
+          "flaecheM2x100": 2870,
+          "istMieteCent": 29270,
+          "baujahr": 1996,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "ERBE", "aufschlagBp": 199 },
+        "status": "AKTIV"
+      },
+      "A-R01-320-3": {
+        "id": "A-R01-320-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 320,
+        "preisCent": 10550803,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 5585,
+          "istMieteCent": 52618,
+          "marktmieteCent": 55733,
+          "baujahr": 1942,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 26076,
+          "mikrolageBp": 7355
+        },
+        "expose": {
+          "flaecheM2x100": 5602,
+          "istMieteCent": 55206,
+          "baujahr": 1942,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 295 },
+        "status": "AKTIV"
+      },
+      "A-R01-320-4": {
+        "id": "A-R01-320-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 320,
+        "preisCent": 11614057,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 4909,
+          "istMieteCent": 49780,
+          "marktmieteCent": 52705,
+          "baujahr": 1960,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 15908,
+          "mikrolageBp": 8672
+        },
+        "expose": {
+          "flaecheM2x100": 4924,
+          "istMieteCent": 52801,
+          "baujahr": 1960,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1482 },
+        "status": "AKTIV"
+      },
+      "A-R01-320-7": {
+        "id": "A-R01-320-7",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 320,
+        "preisCent": 15110658,
+        "preisschritt": 2,
+        "wahr": {
+          "flaecheM2x100": 5618,
+          "istMieteCent": 54461,
+          "marktmieteCent": 67780,
+          "baujahr": 1998,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 16946,
+          "mikrolageBp": 9983
+        },
+        "expose": {
+          "flaecheM2x100": 5683,
+          "istMieteCent": 54891,
+          "baujahr": 1998,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 603 },
+        "status": "AKTIV"
+      },
+      "A-R01-321-2": {
+        "id": "A-R01-321-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 321,
+        "preisCent": 18406924,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 8137,
+          "istMieteCent": 75226,
+          "marktmieteCent": 87625,
+          "baujahr": 1974,
+          "zustand": "SCHLECHT",
+          "maengel": [],
+          "hausgeldCent": 27321,
+          "mikrolageBp": 10809
+        },
+        "expose": {
+          "flaecheM2x100": 8472,
+          "istMieteCent": 90910,
+          "baujahr": 1974,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 320 },
+        "status": "AKTIV"
+      },
+      "A-R01-321-4": {
+        "id": "A-R01-321-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 321,
+        "preisCent": 7668991,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 2702,
+          "istMieteCent": 27113,
+          "marktmieteCent": 32844,
+          "baujahr": 1994,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 12185,
+          "mikrolageBp": 11140
+        },
+        "expose": {
+          "flaecheM2x100": 2702,
+          "istMieteCent": 27113,
+          "baujahr": 1994,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "ERBE", "aufschlagBp": 440 },
+        "status": "AKTIV"
+      },
+      "A-R01-321-5": {
+        "id": "A-R01-321-5",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 321,
+        "preisCent": 9382390,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 3924,
+          "istMieteCent": 39858,
+          "marktmieteCent": 43461,
+          "baujahr": 1904,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 17174,
+          "mikrolageBp": 9262
+        },
+        "expose": {
+          "flaecheM2x100": 3924,
+          "istMieteCent": 39858,
+          "baujahr": 1904,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 131 },
+        "status": "AKTIV"
+      },
+      "A-R01-321-6": {
+        "id": "A-R01-321-6",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 321,
+        "preisCent": 25294586,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 10120,
+          "istMieteCent": 96372,
+          "marktmieteCent": 111775,
+          "baujahr": 1986,
+          "zustand": "SCHLECHT",
+          "maengel": [],
+          "hausgeldCent": 35745,
+          "mikrolageBp": 11343
+        },
+        "expose": {
+          "flaecheM2x100": 10120,
+          "istMieteCent": 96372,
+          "baujahr": 1986,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 631 },
+        "status": "AKTIV"
+      },
+      "A-R01-322-1": {
+        "id": "A-R01-322-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "OFFMARKET",
+        "eingestellt": 322,
+        "preisCent": 9937933,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 4084,
+          "istMieteCent": 39984,
+          "marktmieteCent": 43273,
+          "baujahr": 1996,
+          "zustand": "SCHLECHT",
+          "maengel": [{ "code": "BAULAST", "kostenCent": 185752 }],
+          "hausgeldCent": 18073,
+          "mikrolageBp": 10475
+        },
+        "expose": {
+          "flaecheM2x100": 4084,
+          "istMieteCent": 39984,
+          "baujahr": 1996,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1308 },
+        "status": "AKTIV"
+      },
+      "A-R01-322-2": {
+        "id": "A-R01-322-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 322,
+        "preisCent": 22290504,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 9593,
+          "istMieteCent": 106962,
+          "marktmieteCent": 107705,
+          "baujahr": 1977,
+          "zustand": "MITTEL",
+          "maengel": [{ "code": "FEUCHTE", "kostenCent": 938946 }],
+          "hausgeldCent": 32984,
+          "mikrolageBp": 9526
+        },
+        "expose": {
+          "flaecheM2x100": 9593,
+          "istMieteCent": 106962,
+          "baujahr": 1977,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 596 },
+        "status": "AKTIV"
+      },
+      "A-R01-322-3": {
+        "id": "A-R01-322-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 322,
+        "preisCent": 16166858,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 5477,
+          "istMieteCent": 60525,
+          "marktmieteCent": 65652,
+          "baujahr": 1931,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 16605,
+          "mikrolageBp": 9854
+        },
+        "expose": {
+          "flaecheM2x100": 5625,
+          "istMieteCent": 63962,
+          "baujahr": 1931,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1387 },
+        "status": "AKTIV"
+      },
+      "A-R01-322-4": {
+        "id": "A-R01-322-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 322,
+        "preisCent": 11110112,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 4551,
+          "istMieteCent": 51704,
+          "marktmieteCent": 53106,
+          "baujahr": 1975,
+          "zustand": "MITTEL",
+          "maengel": [{ "code": "FEUCHTE", "kostenCent": 450761 }],
+          "hausgeldCent": 22331,
+          "mikrolageBp": 10294
+        },
+        "expose": {
+          "flaecheM2x100": 4551,
+          "istMieteCent": 51704,
+          "baujahr": 1975,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 491 },
+        "status": "AKTIV"
+      },
+      "A-R01-323-1": {
+        "id": "A-R01-323-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 323,
+        "preisCent": 27972314,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 9515,
+          "istMieteCent": 111615,
+          "marktmieteCent": 113315,
+          "baujahr": 1983,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 32009,
+          "mikrolageBp": 9680
+        },
+        "expose": {
+          "flaecheM2x100": 9781,
+          "istMieteCent": 126984,
+          "baujahr": 1983,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1828 },
+        "status": "AKTIV"
+      },
+      "A-R01-323-2": {
+        "id": "A-R01-323-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 323,
+        "preisCent": 10315778,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 4338,
+          "istMieteCent": 44590,
+          "marktmieteCent": 46212,
+          "baujahr": 1923,
+          "zustand": "MITTEL",
+          "maengel": [{ "code": "SONDERUMLAGE", "kostenCent": 380144 }],
+          "hausgeldCent": 17237,
+          "mikrolageBp": 8484
+        },
+        "expose": {
+          "flaecheM2x100": 4338,
+          "istMieteCent": 44590,
+          "baujahr": 1923,
+          "textBausteine": ["ZUSTAND_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 1414 },
+        "status": "AKTIV"
+      },
+      "A-R01-323-3": {
+        "id": "A-R01-323-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 323,
+        "preisCent": 14124210,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 6129,
+          "istMieteCent": 51774,
+          "marktmieteCent": 63047,
+          "baujahr": 1920,
+          "zustand": "SCHLECHT",
+          "maengel": [{ "code": "GEWERK", "kostenCent": 668098 }],
+          "hausgeldCent": 28089,
+          "mikrolageBp": 9832
+        },
+        "expose": {
+          "flaecheM2x100": 6129,
+          "istMieteCent": 51774,
+          "baujahr": 1920,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 1177 },
+        "status": "AKTIV"
+      },
+      "A-R01-323-4": {
+        "id": "A-R01-323-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 323,
+        "preisCent": 23361194,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 9686,
+          "istMieteCent": 108161,
+          "marktmieteCent": 112868,
+          "baujahr": 1950,
+          "zustand": "MITTEL",
+          "maengel": [
+            { "code": "GEWERK", "kostenCent": 1419469 },
+            { "code": "BAULAST", "kostenCent": 500602 }
+          ],
+          "hausgeldCent": 43192,
+          "mikrolageBp": 10219
+        },
+        "expose": {
+          "flaecheM2x100": 9686,
+          "istMieteCent": 108161,
+          "baujahr": 1950,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 950 },
+        "status": "AKTIV"
+      },
+      "A-R01-323-5": {
+        "id": "A-R01-323-5",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 323,
+        "preisCent": 21106744,
+        "preisschritt": 1,
+        "wahr": {
+          "flaecheM2x100": 6330,
+          "istMieteCent": 66541,
+          "marktmieteCent": 79920,
+          "baujahr": 2016,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 27914,
+          "mikrolageBp": 10864
+        },
+        "expose": {
+          "flaecheM2x100": 6516,
+          "istMieteCent": 68996,
+          "baujahr": 2016,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 547 },
+        "status": "AKTIV"
+      },
+      "A-R01-324-1": {
+        "id": "A-R01-324-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 324,
+        "preisCent": 15790996,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 5862,
+          "istMieteCent": 59594,
+          "marktmieteCent": 69684,
+          "baujahr": 1988,
+          "zustand": "MITTEL",
+          "maengel": [{ "code": "GEWERK", "kostenCent": 905520 }],
+          "hausgeldCent": 24973,
+          "mikrolageBp": 10577
+        },
+        "expose": {
+          "flaecheM2x100": 5862,
+          "istMieteCent": 59594,
+          "baujahr": 1988,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "EILIG", "aufschlagBp": 638 },
+        "status": "AKTIV"
+      },
+      "A-R01-324-2": {
+        "id": "A-R01-324-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 324,
+        "preisCent": 17813269,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 5932,
+          "istMieteCent": 62850,
+          "marktmieteCent": 72167,
+          "baujahr": 1988,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 17854,
+          "mikrolageBp": 10056
+        },
+        "expose": {
+          "flaecheM2x100": 5972,
+          "istMieteCent": 76639,
+          "baujahr": 1988,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 1134 },
+        "status": "AKTIV"
+      },
+      "A-R01-324-3": {
+        "id": "A-R01-324-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 324,
+        "preisCent": 17053660,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 6025,
+          "istMieteCent": 66196,
+          "marktmieteCent": 72085,
+          "baujahr": 1916,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 20600,
+          "mikrolageBp": 9724
+        },
+        "expose": {
+          "flaecheM2x100": 6328,
+          "istMieteCent": 77336,
+          "baujahr": 1916,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 511 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-1": {
+        "id": "A-R01-325-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 17180473,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 6666,
+          "istMieteCent": 67546,
+          "marktmieteCent": 71289,
+          "baujahr": 1925,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 31436,
+          "mikrolageBp": 8466
+        },
+        "expose": {
+          "flaecheM2x100": 6666,
+          "istMieteCent": 67546,
+          "baujahr": 1925,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1289 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-2": {
+        "id": "A-R01-325-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 16650742,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 5946,
+          "istMieteCent": 67843,
+          "marktmieteCent": 75659,
+          "baujahr": 1981,
+          "zustand": "GUT",
+          "maengel": [{ "code": "SONDERUMLAGE", "kostenCent": 1006345 }],
+          "hausgeldCent": 19225,
+          "mikrolageBp": 10925
+        },
+        "expose": {
+          "flaecheM2x100": 6390,
+          "istMieteCent": 79450,
+          "baujahr": 1981,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 298 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-3": {
+        "id": "A-R01-325-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 13079273,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 5933,
+          "istMieteCent": 49257,
+          "marktmieteCent": 60856,
+          "baujahr": 1987,
+          "zustand": "SCHLECHT",
+          "maengel": [{ "code": "SONDERUMLAGE", "kostenCent": 978269 }],
+          "hausgeldCent": 25654,
+          "mikrolageBp": 9679
+        },
+        "expose": {
+          "flaecheM2x100": 5933,
+          "istMieteCent": 49257,
+          "baujahr": 1987,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1214 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-4": {
+        "id": "A-R01-325-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 22308088,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 10111,
+          "istMieteCent": 112088,
+          "marktmieteCent": 113015,
+          "baujahr": 1960,
+          "zustand": "MITTEL",
+          "maengel": [
+            { "code": "GEWERK", "kostenCent": 874185 },
+            { "code": "MIETRUECKSTAND", "kostenCent": 316345 }
+          ],
+          "hausgeldCent": 40200,
+          "mikrolageBp": 9300
+        },
+        "expose": {
+          "flaecheM2x100": 10111,
+          "istMieteCent": 112088,
+          "baujahr": 1960,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 6 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-5": {
+        "id": "A-R01-325-5",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 325,
+        "preisCent": 11860725,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 3403,
+          "istMieteCent": 35569,
+          "marktmieteCent": 41586,
+          "baujahr": 2002,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 10215,
+          "mikrolageBp": 10096
+        },
+        "expose": {
+          "flaecheM2x100": 3522,
+          "istMieteCent": 43724,
+          "baujahr": 2002,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "FISHING", "aufschlagBp": 1373 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-6": {
+        "id": "A-R01-325-6",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "OFFMARKET",
+        "eingestellt": 325,
+        "preisCent": 13314408,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 6843,
+          "istMieteCent": 64484,
+          "marktmieteCent": 65639,
+          "baujahr": 1895,
+          "zustand": "SCHLECHT",
+          "maengel": [],
+          "hausgeldCent": 32744,
+          "mikrolageBp": 8403
+        },
+        "expose": {
+          "flaecheM2x100": 6843,
+          "istMieteCent": 64484,
+          "baujahr": 1895,
+          "textBausteine": ["ZUSTAND_RENOVIERUNG", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 152 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-7": {
+        "id": "A-R01-325-7",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 15952748,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 6706,
+          "istMieteCent": 67364,
+          "marktmieteCent": 78991,
+          "baujahr": 1949,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 23885,
+          "mikrolageBp": 10339
+        },
+        "expose": {
+          "flaecheM2x100": 6706,
+          "istMieteCent": 67364,
+          "baujahr": 1949,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "EILIG", "aufschlagBp": -639 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-8": {
+        "id": "A-R01-325-8",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 325,
+        "preisCent": 20075910,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 7219,
+          "istMieteCent": 73711,
+          "marktmieteCent": 87595,
+          "baujahr": 1992,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 33639,
+          "mikrolageBp": 9954
+        },
+        "expose": {
+          "flaecheM2x100": 7712,
+          "istMieteCent": 85453,
+          "baujahr": 1992,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 402 },
+        "status": "AKTIV"
+      },
+      "A-R01-325-9": {
+        "id": "A-R01-325-9",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 325,
+        "preisCent": 23557948,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 10219,
+          "istMieteCent": 102210,
+          "marktmieteCent": 114559,
+          "baujahr": 1953,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 43919,
+          "mikrolageBp": 9357
+        },
+        "expose": {
+          "flaecheM2x100": 10219,
+          "istMieteCent": 102210,
+          "baujahr": 1953,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": -126 },
+        "status": "AKTIV"
+      },
+      "A-R01-326-1": {
+        "id": "A-R01-326-1",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 326,
+        "preisCent": 11512302,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 5382,
+          "istMieteCent": 50763,
+          "marktmieteCent": 55461,
+          "baujahr": 1999,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 20355,
+          "mikrolageBp": 7753
+        },
+        "expose": {
+          "flaecheM2x100": 5382,
+          "istMieteCent": 50763,
+          "baujahr": 1999,
+          "textBausteine": ["ZUSTAND_SOLIDE", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": 297 },
+        "status": "AKTIV"
+      },
+      "A-R01-326-2": {
+        "id": "A-R01-326-2",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 326,
+        "preisCent": 22751618,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 8955,
+          "istMieteCent": 91590,
+          "marktmieteCent": 102968,
+          "baujahr": 1993,
+          "zustand": "SCHLECHT",
+          "maengel": [{ "code": "BAULAST", "kostenCent": 228593 }],
+          "hausgeldCent": 43947,
+          "mikrolageBp": 12010
+        },
+        "expose": {
+          "flaecheM2x100": 8996,
+          "istMieteCent": 93046,
+          "baujahr": 1993,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "ERBE", "aufschlagBp": -310 },
+        "status": "AKTIV"
+      },
+      "A-R01-326-3": {
+        "id": "A-R01-326-3",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 326,
+        "preisCent": 25555025,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 10217,
+          "istMieteCent": 105216,
+          "marktmieteCent": 123247,
+          "baujahr": 1944,
+          "zustand": "GUT",
+          "maengel": [{ "code": "GEWERK", "kostenCent": 1686312 }],
+          "hausgeldCent": 50236,
+          "mikrolageBp": 9792
+        },
+        "expose": {
+          "flaecheM2x100": 10217,
+          "istMieteCent": 105216,
+          "baujahr": 1944,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": -216 },
+        "status": "AKTIV"
+      },
+      "A-R01-326-4": {
+        "id": "A-R01-326-4",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "PORTAL",
+        "eingestellt": 326,
+        "preisCent": 7370113,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 2817,
+          "istMieteCent": 32640,
+          "marktmieteCent": 33940,
+          "baujahr": 1945,
+          "zustand": "GUT",
+          "maengel": [],
+          "hausgeldCent": 9077,
+          "mikrolageBp": 9768
+        },
+        "expose": {
+          "flaecheM2x100": 2817,
+          "istMieteCent": 32640,
+          "baujahr": 1945,
+          "textBausteine": ["ZUSTAND_GEPFLEGT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "ERBE", "aufschlagBp": -367 },
+        "status": "AKTIV"
+      },
+      "A-R01-326-5": {
+        "id": "A-R01-326-5",
+        "regionId": "R01",
+        "objektart": "ETW",
+        "kanal": "MAKLER",
+        "eingestellt": 326,
+        "preisCent": 24468824,
+        "preisschritt": 0,
+        "wahr": {
+          "flaecheM2x100": 10026,
+          "istMieteCent": 108597,
+          "marktmieteCent": 118297,
+          "baujahr": 1972,
+          "zustand": "MITTEL",
+          "maengel": [],
+          "hausgeldCent": 45100,
+          "mikrolageBp": 10327
+        },
+        "expose": {
+          "flaecheM2x100": 10026,
+          "istMieteCent": 108597,
+          "baujahr": 1972,
+          "textBausteine": ["ZUSTAND_SOLIDE", "LAGE_BELIEBT", "RUECKLAGE_SOLIDE", "MIETE_STEIGERBAR"]
+        },
+        "verkaeufer": { "motiv": "NORMAL", "aufschlagBp": -438 },
+        "status": "AKTIV"
+      }
+    },
+    "wissen": {},
+    "deals": {
+      "D1": {
+        "id": "D1",
+        "angebotId": "A-R01-322-1",
+        "status": "BESTAND",
+        "unter": "BEZAHLT",
+        "seit": 322,
+        "gebote": [{ "monat": 322, "runde": 1, "preisCent": 10311198, "antwort": "ANGENOMMEN" }],
+        "antragIds": [],
+        "termine": {
+          "entwurfFertig": 324,
+          "terminBis": 326,
+          "beurkundet": 324,
+          "knkFaellig": 325,
+          "kaufpreisFaellig": 325,
+          "nlw": 326,
+          "grundbuch": [327, 329]
+        },
+        "warnungen": ["UNTERLAGEN_FEHLEN", "OHNE_ZUSAGE"],
+        "verdeckt": { "reservationCent": 8986280 },
+        "einigungCent": 10311198,
+        "erwartung": {
+          "kaltmieteCent": 39984,
+          "hausgeldNichtUmlagefCent": 0,
+          "zinsCent": 0,
+          "tilgungCent": 0,
+          "cfVorSteuernCent": 39984
+        }
+      }
+    },
+    "bank": {
+      "banken": {
+        "B1": {
+          "id": "B1",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6487,
+            "stresszinsBp": 576,
+            "ekQuoteWunschBp": 2618,
+            "minPufferCent": 1700000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B2": {
+          "id": "B2",
+          "typ": "REGIONAL",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6748,
+            "stresszinsBp": 593,
+            "ekQuoteWunschBp": 2629,
+            "minPufferCent": 1600000,
+            "minJahreSelbststaendig": 3
+          }
+        },
+        "B3": {
+          "id": "B3",
+          "typ": "DIREKT_HYPO",
+          "profil": "B",
+          "werte": {
+            "bwFaktorBp": 9000,
+            "mietBasis": "JNKM",
+            "mietAnrechnungOhneVertragBp": 0,
+            "stressModus": "NUR_STRESSZINS",
+            "vollfinanzierungNurTopBonitaet": true,
+            "knkFinanzierbarBisCent": 5000000,
+            "verlangtUnbefristet": true,
+            "bearbeitungMonate": [2, 3],
+            "mietAnrechnungBp": 6211,
+            "stresszinsBp": 506,
+            "ekQuoteWunschBp": 2615,
+            "minPufferCent": 1400000,
+            "minJahreSelbststaendig": 3
+          }
+        }
+      },
+      "antraege": {}
+    },
+    "darlehen": {},
+    "objekte": {
+      "O1": {
+        "id": "O1",
+        "dealId": "D1",
+        "angebotId": "A-R01-322-1",
+        "regionId": "R01",
+        "kaufpreisCent": 10311198,
+        "knkCent": 773324,
+        "nlw": 326,
+        "darlehenIds": []
+      }
+    },
+    "merkliste": {},
+    "einstellungen": { "hilfestufe": 2, "bankProfil": "B" }
+  },
+  "keyframes": [],
+  "checksum": "sha256:a95106c503d1915c3f33830d8c136e6f2e6271ee701e02c30a40a33bb0e667c0"
+}

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { bucheSchritt, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
+import { standMitLeererEinheit } from './bestandStand.ts';
+import { bucheSchritt, legeStandAb, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
 
 /** Alle Routen aus `src/router.tsx`; Spielrouten brauchen ein angelegtes Spiel. */
 const OFFENE_ROUTEN = [
@@ -12,6 +13,7 @@ const OFFENE_ROUTEN = [
   '#/regionen',
   '#/rechner/darlehen',
   '#/rechner/kalkulator',
+  '#/spielstaende',
   '#/gibt-es-nicht',
 ];
 const SPIEL_ROUTEN = [
@@ -28,6 +30,14 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand',
   '#/spiel/aktuell/finanzen',
   '#/spiel/aktuell/akademie',
+  '#/spiel/aktuell/bericht',
+  '#/spiel/aktuell/finanzen?reiter=kredite',
+  '#/spiel/aktuell/finanzen?reiter=werkzeuge',
+  // Objekt und Angebot, die es nicht gibt: Leerzustände der neuen Seiten.
+  '#/spiel/aktuell/bestand/O9',
+  '#/spiel/aktuell/bestand/O9/review',
+  '#/spiel/aktuell/bestand/O9/vermieten/E9',
+  '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 
 for (const thema of ['hell', 'dunkel'] as const) {
@@ -80,6 +90,24 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await naechsterMonat(page);
       await naechsterMonat(page);
       await pruefe(page, expose);
+    });
+
+    test('Bestand mit Objekt: Detail-Reiter, Vermietung, Review, Bericht und Finanzen', async ({ page }) => {
+      test.setTimeout(120_000);
+      await legeStandAb(page, standMitLeererEinheit().envelope);
+      for (const reiter of ['ueberblick', 'einheiten', 'finanzierung']) {
+        await pruefe(page, `#/spiel/aktuell/bestand/O1?reiter=${reiter}`);
+      }
+      for (const route of [
+        '#/spiel/aktuell/bestand/O1/vermieten/E1',
+        '#/spiel/aktuell/bestand/O1/review',
+        '#/spiel/aktuell/bericht',
+        '#/spiel/aktuell/finanzen',
+        '#/spiel/aktuell/finanzen?reiter=kredite',
+        '#/spielstaende',
+      ]) {
+        await pruefe(page, route);
+      }
     });
 
     test('Kauf: Anfrage in vier Schritten, Tracker, Bankentscheidung, Gebot und Merkliste', async ({

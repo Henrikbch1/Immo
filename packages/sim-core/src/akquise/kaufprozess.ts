@@ -15,11 +15,13 @@ import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import { KNK_ARTEN } from '../buch/arten.ts';
 import { type Kaufnebenkosten, kaufnebenkosten } from '../kalkulation/kalkulation.ts';
-import { bp, type Cents, cents } from '../kern/geld.ts';
+import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { type Bundesland, pw } from '../parameter/parameter.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
+import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
+import { hausgeldAufteilung } from '../weg/hausgeld.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { dealSchritt, istEnde } from './deal.ts';
@@ -326,10 +328,38 @@ function einigen(d: Deal, preisCent: Cents, monat: MonthIndex, notarMonate: numb
   );
 }
 
-/** Erwartung zum Zeitpunkt der Beurkundung (Kauf-Review, Z8): Miete mit bestem Wissen, Kapitaldienst der Zusage. */
+function belegtOderExpose(
+  s: Pick<Spielstand, 'wissen'>,
+  angebotId: string,
+  m: 'IST_MIETE' | 'WOHNFLAECHE',
+  rueck: number,
+): number {
+  const w = s.wissen[angebotId]?.merkmale[m];
+  return w && (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH') ? w.wert : rueck;
+}
+
+/** Erwarteter Hausgeldanteil des Eigentümers je Monat (nicht umlagefähig plus Rücklage) aus dem Richtwert je m². */
+export function erwartetesHausgeldEigentuemer(
+  s: Pick<Spielstand, 'wissen'>,
+  angebotId: string,
+  a: Pick<Angebot, 'expose'>,
+): Cents {
+  const flaecheM2x100 = belegtOderExpose(s, angebotId, 'WOHNFLAECHE', a.expose.flaecheM2x100);
+  const teile = hausgeldAufteilung(
+    cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * flaecheM2x100) / 100)),
+  );
+  return cents(teile.NICHT_UMLAGEF + teile.RUECKLAGE);
+}
+
+/**
+ * Erwartung zum Zeitpunkt der Beurkundung (Kauf-Review, Z8): Miete und Fläche mit bestem Wissen, Kapitaldienst der
+ * Zusage. Das Exposé nennt kein Hausgeld; erwartet wird der Richtwert je m² (`offers.hausgeld.jeM2`, GESCHÄTZT), davon
+ * der Teil, den der Eigentümer trägt (nicht umlagefähig plus Rücklage). Cashflow vor Steuern wie im Review:
+ * Kaltmiete − nicht umlagefähiges Hausgeld − Zins − Tilgung.
+ */
 function erwartungBeurkundung(s: Spielstand, d: Deal, a: Angebot, text?: string): KaufErwartung {
-  const w = s.wissen[d.angebotId]?.merkmale.IST_MIETE;
-  const miete = w && (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH') ? w.wert : a.expose.istMieteCent;
+  const miete = belegtOderExpose(s, d.angebotId, 'IST_MIETE', a.expose.istMieteCent);
+  const haus = erwartetesHausgeldEigentuemer(s, d.angebotId, a);
   const dar = Object.values(s.darlehen)
     .filter((x) => x.dealId === d.id)
     .sort((x, y) => x.id.localeCompare(y.id))[0];
@@ -337,10 +367,10 @@ function erwartungBeurkundung(s: Spielstand, d: Deal, a: Angebot, text?: string)
   const tilgung = dar ? Math.max(0, dar.rateCent - zins) : 0;
   return {
     kaltmieteCent: cents(miete),
-    hausgeldNichtUmlagefCent: cents(0),
+    hausgeldNichtUmlagefCent: cents(haus),
     zinsCent: cents(zins),
     tilgungCent: cents(tilgung),
-    cfVorSteuernCent: cents(miete - zins - tilgung),
+    cfVorSteuernCent: cents(miete - haus - zins - tilgung),
     ...(text ? { text } : {}),
   };
 }
@@ -481,6 +511,7 @@ export function dealsB06(ctx: SchrittKontext): void {
   const { s, monat } = ctx;
   const p = akquiseParameter();
   let neueObjekte = 0;
+  let neueVertraege = 0;
   for (const id of Object.keys(s.deals).sort()) {
     let d = s.deals[id] as Deal;
     if (istEnde(d.status)) continue;
@@ -510,12 +541,27 @@ export function dealsB06(ctx: SchrittKontext): void {
           .map((x) => x.id)
           .sort(),
       };
+      // Z8: Einheit mit Bestandsmieter, Vertrag und Kaution (Treuhand) gehen mit dem Objekt über.
+      const u = uebernahmeAnlegen({
+        seed: s.meta.seed,
+        objekt,
+        angebot: a,
+        mvNr: Object.keys(s.mietvertraege).length + neueVertraege + 1,
+      });
+      if (u.vertrag) neueVertraege++;
       ctx.aendere((e) => {
         e.objekte[objektId] = objekt as Draft<typeof objekt>;
         for (const lid of objekt.darlehenIds) {
           const l = e.darlehen[lid];
           if (l) l.objektId = objektId;
         }
+        e.einheiten[u.einheit.id] = u.einheit as Draft<typeof u.einheit>;
+        if (u.mieter && u.vertrag) {
+          e.mieter[u.mieter.id] = u.mieter as Draft<typeof u.mieter>;
+          e.mietvertraege[u.vertrag.id] = u.vertrag as Draft<typeof u.vertrag>;
+          e.konten.treuhand[u.vertrag.id] = u.treuhandCent;
+        }
+        e.review[objektId] = { faellig: plusMonate(monat, pw('review.nachMonaten')), gesehen: false };
       });
       d = dealSchritt(d, 'NLW');
       ctx.melde(info('UEBERGABE', monat, d.id, { dealId: d.id, objektId, angebotId: d.angebotId }));

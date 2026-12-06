@@ -1,8 +1,23 @@
-import { useNavigate } from '@tanstack/react-router';
+import { monatsbericht, monatsSchluessel, type NachrichtCode, plusMonate } from '@immo/sim-core';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
+import { useEffect } from 'react';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungText } from '../spiel/texte.ts';
+import { SPIEL_ID } from './navigation.ts';
+
+/**
+ * Auffälligkeiten, für die sich der Bericht bei „bei Auffälligkeiten“ von selbst öffnet: Ereignisse, mit denen du
+ * nicht rechnest. Antworten in einem laufenden Vorgang (Bank, Verkäufer, Notar, Übergabe) erwartest du auf der Seite
+ * des Vorgangs; dafür bleibt es bei der Meldung mit Link, damit dich der Bericht nicht aus dem Ablauf reißt.
+ */
+const UNERWARTET: ReadonlySet<NachrichtCode> = new Set<NachrichtCode>([
+  'MIETE_FEHLT',
+  'KONTO_NEGATIV',
+  'DEAL_VERLOREN',
+  'ZUSAGE_LAEUFT_AB',
+]);
 
 const knopfUmriss =
   'inline-flex min-h-11 items-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-fg hover:border-primary';
@@ -15,7 +30,10 @@ export function WeiterMeldungLeiste() {
   const { meldung } = useSpiel();
   if (!meldung) return null;
   const { text, sichtbar } = weiterMeldungText(meldung);
-  if (!sichtbar) return null;
+  // Ruhige Monate (und die Einstellung „nie“) zeigen nur diese Meldung mit Link zum Bericht (03 §1.6, S-07).
+  const berichtLink = meldung.simulierteMonate > 0;
+  if (!sichtbar && !berichtLink) return null;
+  const berichtMonat = monatsSchluessel(plusMonate(meldung.monat, -1));
   return (
     <div className="mt-2 flex items-start gap-2 border-l-3 border-info bg-info-tint py-2 pr-1 pl-3 text-sm text-fg">
       <Info aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" />
@@ -31,6 +49,20 @@ export function WeiterMeldungLeiste() {
             >
               Zur Entscheidung
             </NachrichtLink>
+          </>
+        ) : null}
+        {berichtLink ? (
+          <>
+            {' '}
+            <Link
+              to="/spiel/$spielId/bericht"
+              params={{ spielId: SPIEL_ID }}
+              search={{ monat: berichtMonat }}
+              className="font-medium text-primary underline hover:no-underline"
+              onClick={() => spielStore.meldungSchliessen()}
+            >
+              Bericht ansehen
+            </Link>
           </>
         ) : null}
       </p>
@@ -52,6 +84,26 @@ export function SpielHinweise() {
     useSpiel();
   const navigate = useNavigate();
   const ansage = meldung ? weiterMeldungText(meldung).text : '';
+  const verhalten = stand?.einstellungen.monatsbericht;
+
+  // „immer“: der Bericht öffnet sich nach jedem „Weiter“; „bei Auffälligkeiten“ (Standard) nur bei unerwarteten
+  // Ereignissen im letzten Monat (`UNERWARTET`); sonst und bei „nie“ bleibt es bei der Meldung mit Link.
+  const nr = meldung?.nr;
+  const berichtMonat = meldung ? monatsSchluessel(plusMonate(meldung.monat, -1)) : null;
+  const gestoppt = meldung?.simulierteMonate === 0;
+  useEffect(() => {
+    if (nr === undefined || gestoppt || !berichtMonat || !meldung || !stand) return;
+    if (verhalten === 'NIE') return;
+    if (verhalten !== 'IMMER') {
+      const b = monatsbericht(stand, plusMonate(meldung.monat, -1));
+      if (!b.auffaellig.some((n) => UNERWARTET.has(n.code))) return;
+    }
+    void navigate({
+      to: '/spiel/$spielId/bericht',
+      params: { spielId: SPIEL_ID },
+      search: { monat: berichtMonat },
+    });
+  }, [nr]);
 
   return (
     <>

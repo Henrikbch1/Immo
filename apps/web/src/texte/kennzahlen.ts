@@ -43,6 +43,129 @@ type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
+  'review.kaltmiete.erwartet': {
+    titel: 'Kaltmiete, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Kaltmiete im Monat erwartet.`,
+  },
+  'review.kaltmiete.ist': {
+    titel: 'Kaltmiete, tatsächlich',
+    satz: (k) => `In den ersten Monaten sind im Schnitt ${w(k)} Miete im Monat eingegangen.`,
+  },
+  'review.hausgeld.erwartet': {
+    titel: 'Hausgeld, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} nicht umlagefähiges Hausgeld im Monat erwartet.`,
+  },
+  'review.hausgeld.ist': {
+    titel: 'Hausgeld, tatsächlich',
+    satz: (k) => `Tatsächlich sind im Schnitt ${w(k)} im Monat abgegangen.`,
+  },
+  'review.zins.erwartet': {
+    titel: 'Zinsen, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Zinsen im Monat erwartet.`,
+  },
+  'review.zins.ist': {
+    titel: 'Zinsen, tatsächlich',
+    satz: (k) => `Tatsächlich hat die Bank im Schnitt ${w(k)} Zinsen im Monat abgebucht.`,
+  },
+  'review.tilgung.erwartet': {
+    titel: 'Tilgung, erwartet',
+    satz: (k) => `Beim Kauf hast du ${w(k)} Tilgung im Monat erwartet.`,
+  },
+  'review.tilgung.ist': {
+    titel: 'Tilgung, tatsächlich',
+    satz: (k) => `Tatsächlich sind im Schnitt ${w(k)} Tilgung im Monat abgegangen.`,
+  },
+  'review.cf_vor_steuern.erwartet': {
+    titel: 'Cashflow vor Steuern, erwartet',
+    satz: (k) =>
+      `Beim Kauf hast du ${w(k)} Überschuss im Monat erwartet, nach Hausgeld, Zins und Tilgung, vor Steuern.`,
+  },
+  'review.cf_vor_steuern.ist': {
+    titel: 'Cashflow vor Steuern, tatsächlich',
+    satz: (k) =>
+      `Tatsächlich blieben im Schnitt ${w(k)} im Monat übrig, nach Hausgeld, Zins und Tilgung, vor Steuern.`,
+  },
+  'review.leerstand.erwartet': {
+    titel: 'Leerstand, erwartet',
+    satz: () => 'Beim Kauf hast du keinen Leerstand eingeplant.',
+  },
+  'review.leerstand.ist': {
+    titel: 'Leerstand, tatsächlich',
+    satz: (k) =>
+      `Die Wohnung stand ${formatZahl(k.wert)}\u00a0${k.wert === 1 ? 'Monat' : 'Monate'} ohne Mietvertrag.`,
+  },
+  'liquiditaet.kontostand': {
+    titel: 'Kontostand',
+    satz: (k) =>
+      `Auf deinem Girokonto liegen ${w(k)}. Das Treuhandkonto für Mieterkautionen zählt nicht dazu.`,
+  },
+  'liquiditaet.reichweite': {
+    titel: 'Reichweite',
+    satz: (k) =>
+      `Dein Geld reicht ${formatZahl(k.wert, 1)} Monate, wenn keine Miete eingeht und alle Kosten weiterlaufen: Lebenshaltung, Zins und Tilgung und das ganze Hausgeld samt Rücklage, denn ohne Miete fehlt auch die Vorauszahlung der Betriebskosten.`,
+  },
+  'liquiditaet.reserveSchwelle': {
+    titel: 'Reserve-Schwelle',
+    satz: (k) => `Du hast ${w(k)} als Untergrenze gesetzt. Fällt dein Konto darunter, warnt dich das Spiel.`,
+  },
+  'monatsbericht.anfang': {
+    titel: 'Kontostand am Monatsanfang',
+    satz: (k) => `Am Anfang des Monats lagen ${w(k)} auf deinem Girokonto.`,
+  },
+  'monatsbericht.delta': {
+    titel: 'Veränderung im Monat',
+    satz: (k) => `Alle Buchungen des Monats zusammen ändern dein Konto um ${w(k)}.`,
+  },
+  'monatsbericht.ende': {
+    titel: 'Kontostand am Monatsende',
+    satz: (k) => `Am Ende des Monats liegen ${w(k)} auf deinem Girokonto.`,
+  },
+  'monatsbericht.mieten': {
+    titel: 'Mieten im Monat',
+    satz: (k) => `Von deinen Mietern sind ${w(k)} eingegangen, Kaltmiete und Vorauszahlung zusammen.`,
+  },
+  'monatsbericht.hausgeld': {
+    titel: 'Hausgeld im Monat',
+    satz: (k) => `Für das Hausgeld sind ${w(k)} abgegangen, auch der Teil, der in die Rücklage geht.`,
+  },
+  'monatsbericht.zinsen': {
+    titel: 'Darlehenszinsen im Monat',
+    satz: (k) => `Die Banken haben ${w(k)} Zinsen abgebucht.`,
+  },
+  'monatsbericht.tilgung': {
+    titel: 'Tilgung im Monat',
+    satz: (k) =>
+      `Mit ${w(k)} hast du Schulden zurückgezahlt. Das mindert dein Konto, aber nicht dein Vermögen.`,
+  },
+  'monatsbericht.sparrate': {
+    titel: 'Sparrate aus Gehalt',
+    satz: (k) => `Gehalt abzüglich Lebenshaltung ergibt ${w(k)} im Monat.`,
+  },
+  'monatsbericht.einmalig': {
+    titel: 'Einmaliges im Monat',
+    satz: (k) =>
+      `Alles, was nicht jeden Monat anfällt, zusammen ${w(k)}: etwa Kauf, Nebenkosten oder Prüfungen.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung': {
+    titel: 'Cashflow nach Finanzierung',
+    satz: (k) => `Mieten abzüglich Hausgeld, Zinsen und Tilgung bleiben ${w(k)} im Monat übrig.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung.delta': {
+    titel: 'Änderung des Cashflows nach Finanzierung',
+    satz: (k) => `Gegenüber dem Vormonat hat sich der Cashflow um ${w(k)} verändert.`,
+  },
+  'monatsbericht.cashflowNachFinanzierung.vormonat': {
+    titel: 'Cashflow nach Finanzierung im Vormonat',
+    satz: (k) => `Im Vormonat blieben ${w(k)} nach Mieten, Hausgeld, Zinsen und Tilgung übrig.`,
+  },
+  'monatsbericht.mieten.vormonat': {
+    titel: 'Mieten im Vormonat',
+    satz: (k) => `Im Vormonat sind ${w(k)} Miete eingegangen.`,
+  },
+  'monatsbericht.mieten.delta': {
+    titel: 'Änderung der Mieten',
+    satz: (k) => `Gegenüber dem Vormonat sind die Mieten um ${w(k)} anders.`,
+  },
   'knk.grestBasis': {
     titel: 'Bemessungsgrundlage Grunderwerbsteuer',
     satz: (k) =>
@@ -223,6 +346,15 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  mittelProMonat: 'Mittelwert je Monat aus dem Hauptbuch',
+  abflussMonat: 'Durchschnittlicher Abfluss im Krisenfall pro Monat',
+  reserveSchwelle: 'Reserve-Schwelle (deine Einstellung)',
+  buchungenSumme: 'Summe der Buchungen dieses Postens',
+  kontostandVormonat: 'Kontostand am Ende des Vormonats',
+  mieten: 'Mieten',
+  hausgeld: 'Hausgeld',
+  zinsen: 'Zinsen',
+  tilgung: 'Tilgung',
   kaufpreis: 'Kaufpreis',
   inventarSeparat: 'Inventar mit eigenem Preis',
   maklerSatz: 'Maklersatz (deine Eingabe)',
@@ -250,6 +382,9 @@ export const EINGABE_TEXTE: Record<string, string> = {
   kaufnebenkostenSumme: 'Kaufnebenkosten',
   darlehenAuszahlungSumme: 'Ausgezahlte Darlehen',
   kapitaldienstSumme: 'Zinsen und Tilgung',
+  mieteneingangSumme: 'Eingegangene Mieten und Vorauszahlungen',
+  hausgeldSumme: 'Hausgeld',
+  vermietungskostenSumme: 'Vermarktung und Bewerberprüfung',
   bestehendeRaten: 'Bestehende Raten',
   bwFaktor: 'Beleihungswertfaktor der Bank',
   ekEinsatz: 'Eigenkapital für Kaufpreis und Nebenkosten',

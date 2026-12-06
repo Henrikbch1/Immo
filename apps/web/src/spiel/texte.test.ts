@@ -105,6 +105,12 @@ describe('Texte zum Spielzustand', () => {
       'KAUFPREIS_FAELLIG',
       'UEBERGABE',
       'DEAL_VERLOREN',
+      // Z8: Vermietung, Texte prüft der Test „Vermietungstexte“ unten.
+      'BEWERBER_EINGANG',
+      'BEWERBER_PRUEFUNG_ERGEBNIS',
+      'MIETVERTRAG_BEGINNT',
+      'MIETE_FEHLT',
+      'KAUF_REVIEW',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -183,5 +189,30 @@ describe('Texte zum Spielzustand', () => {
     for (const grund of ['ENTSCHEIDUNG', 'ZIEL', 'LIMIT'] as const) {
       sauber(weiterMeldungText({ ...basis, stoppGrund: grund }).text);
     }
+  });
+});
+
+describe('Vermietungstexte (Z8)', () => {
+  const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+  const basis = { monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+  const faelle: [NachrichtCode, Record<string, number | string>][] = [
+    ['BEWERBER_EINGANG', { einheitId: 'E1', anzahl: 1 }],
+    ['BEWERBER_EINGANG', { einheitId: 'E1', anzahl: 3 }],
+    ['BEWERBER_PRUEFUNG_ERGEBNIS', { bewerberId: 'B1', art: 'GEHALT', wert: 250_000, genauigkeitBp: 9_500 }],
+    ['BEWERBER_PRUEFUNG_ERGEBNIS', { bewerberId: 'B1', art: 'SCHUFA', wert: 9_100, genauigkeitBp: 9_000 }],
+    [
+      'BEWERBER_PRUEFUNG_ERGEBNIS',
+      { bewerberId: 'B1', art: 'VORVERMIETER', wert: 8_700, genauigkeitBp: 8_000 },
+    ],
+    ['MIETVERTRAG_BEGINNT', { einheitId: 'E1', kaltmieteCent: 62_000 }],
+    ['MIETE_FEHLT', { rueckstandCent: 31_000 }],
+    ['KAUF_REVIEW', { objektId: 'O1' }],
+  ];
+
+  it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {
+    const n = { ...basis, id: `${code}-test`, code, params };
+    const t = NACHRICHT_TEXTE[code];
+    sauber(t.titel(n));
+    for (const absatz of t.text(n, s)) sauber(absatz);
   });
 });

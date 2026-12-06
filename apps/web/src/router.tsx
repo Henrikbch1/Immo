@@ -7,10 +7,13 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
+import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
+import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
+import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Start } from './seiten/Start.tsx';
@@ -104,13 +107,14 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
 };
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter((b) => b.id !== 'post' && b.id !== 'markt').map((b) =>
+const bereichsRouten = BEREICHE.filter(
+  (b) => b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
+).map((b) =>
   createRoute({
     getParentRoute: () => wurzel,
     path: `/spiel/$spielId/${b.pfad}`,
     beforeLoad: nurAktuellesSpiel,
-    component:
-      b.id === 'cockpit' ? Cockpit : b.id === 'finanzen' ? FinanzenSeite : () => <Platzhalter bereich={b} />,
+    component: b.id === 'cockpit' ? Cockpit : () => <Platzhalter bereich={b} />,
   }),
 );
 const post = createRoute({
@@ -185,10 +189,92 @@ const entscheidung = createRoute({
   component: lazyRouteComponent(() => import('./seiten/finanzierung/Entscheidung.tsx'), 'Entscheidung'),
 });
 
+// Monatsbericht (S-07): der Monat steht in der URL (`?monat=2026-12`), ohne Angabe der zuletzt abgeschlossene.
+const BerichtSeite = lazyRouteComponent(
+  () => import('./seiten/monatsbericht/Monatsbericht.tsx'),
+  'Monatsbericht',
+);
+function BerichtRoute() {
+  return <BerichtSeite suche={bericht.useSearch() as BerichtSuche} />;
+}
+const bericht = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bericht',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: berichtSucheAus,
+  component: BerichtRoute,
+});
+
+// Bestand (S-20/S-21) und Vermietung (S-23): Objekt-Detail mit Reiter in der URL, Vermietung je Einheit.
+// Finanzen (S-27, S-28): Reiter Liquidität, Kredite, Werkzeuge in der URL.
+function FinanzenRoute() {
+  return <FinanzenSeite suche={finanzen.useSearch() as FinanzenSuche} />;
+}
+const finanzen = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: finanzenSucheAus,
+  component: FinanzenRoute,
+});
+const BestandSeite = lazyRouteComponent(() => import('./seiten/bestand/Bestand.tsx'), 'Bestand');
+const bestand = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand',
+  beforeLoad: nurAktuellesSpiel,
+  component: BestandSeite,
+});
+const ObjektSeite = lazyRouteComponent(() => import('./seiten/bestand/ObjektDetail.tsx'), 'ObjektDetail');
+function ObjektRoute() {
+  return <ObjektSeite suche={objektRoute.useSearch() as BestandSuche} />;
+}
+const objektRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: bestandSucheAus,
+  component: ObjektRoute,
+});
+const vermieten = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/vermieten/$einheitId',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
+});
+
+const MusterSeite = lazyRouteComponent(() => import('./onboarding/Musterpruefung.tsx'), 'Musterpruefung');
+function MusterRoute() {
+  const { stufe } = musterRoute.useSearch() as { stufe: 1 | 2 | 3 };
+  return <MusterSeite stufe={stufe} />;
+}
+const musterRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId/muster',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: (s: Record<string, unknown>): { stufe: 1 | 2 | 3 } => ({
+    stufe: s.stufe === 2 || s.stufe === '2' ? 2 : s.stufe === 3 || s.stufe === '3' ? 3 : 1,
+  }),
+  component: MusterRoute,
+});
+
+const spielstaende = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spielstaende',
+  component: lazyRouteComponent(() => import('./seiten/spielstaende/Spielstaende.tsx'), 'Spielstaende'),
+});
+
+const reviewRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/review',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/review/KaufReview.tsx'), 'KaufReview'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
   einstellungen,
+  spielstaende,
   quellen,
   daten,
   regionen,
@@ -202,6 +288,13 @@ const routeTree = wurzel.addChildren([
   kauf,
   anfrage,
   entscheidung,
+  bericht,
+  finanzen,
+  bestand,
+  objektRoute,
+  vermieten,
+  reviewRoute,
+  musterRoute,
   post,
   postDetail,
 ]);

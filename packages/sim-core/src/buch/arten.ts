@@ -19,6 +19,13 @@ export const BUCHUNGS_ARTEN = [
   'DARLEHEN_AUSZAHLUNG',
   'ZINS_DARLEHEN',
   'TILGUNG',
+  'BEWERBERPRUEFUNG',
+  'MIETE_KALT',
+  'BK_VORAUSZAHLUNG',
+  'HAUSGELD_UMLAGEF',
+  'HAUSGELD_NICHT_UMLAGEF',
+  'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+  'VERMARKTUNG',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -46,6 +53,14 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   DARLEHEN_AUSZAHLUNG: { stufe: 'FINANZIERUNG', externeQuelle: true },
   ZINS_DARLEHEN: { stufe: 'FINANZIERUNG', externeQuelle: false },
   TILGUNG: { stufe: 'FINANZIERUNG', externeQuelle: false },
+  BEWERBERPRUEFUNG: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Miete ist neben Gehalt und Darlehen die dritte externe Quelle (INV-02); Hausgeld und Vermarktung sind Abflüsse. */
+  MIETE_KALT: { stufe: 'OPERATIV', externeQuelle: true },
+  BK_VORAUSZAHLUNG: { stufe: 'OPERATIV', externeQuelle: true },
+  HAUSGELD_UMLAGEF: { stufe: 'OPERATIV', externeQuelle: false },
+  HAUSGELD_NICHT_UMLAGEF: { stufe: 'OPERATIV', externeQuelle: false },
+  HAUSGELD_RUECKLAGE_ZUFUEHRUNG: { stufe: 'OPERATIV', externeQuelle: false },
+  VERMARKTUNG: { stufe: 'OPERATIV', externeQuelle: false },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */
