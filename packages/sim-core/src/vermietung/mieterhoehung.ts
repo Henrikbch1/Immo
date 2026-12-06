@@ -132,7 +132,7 @@ export function wirksamAb(
   );
 }
 
-function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
+export function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
   const wirk = pw('lease.mieterhoehung.wirksam558');
   return {
     // Unverändert seit u; Wirksamkeit = Versand + 3; 15 Monate ⇒ Versand ≥ u + 12.

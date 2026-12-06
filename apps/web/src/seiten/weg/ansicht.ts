@@ -11,6 +11,7 @@ import {
   jahrVon,
   type KostenArt,
   type MonthIndex,
+  naechsterVersammlungsMonat,
   pw,
   ruecklageAnteilCent,
   ruecklageZufuehrungMonat,
@@ -19,8 +20,6 @@ import {
   sonderumlageVorschau,
   stimmGewichtBp,
   uebersetze,
-  versammlungsMonat,
-  type Weg,
   wegVonObjekt,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
@@ -103,15 +102,6 @@ export function beschlussTitel(b: Pick<Beschluss, 'art' | 'betragGesamtCent'>): 
   return `Sonderumlage über ${euro(b.betragGesamtCent, true)} für die ganze Gemeinschaft`;
 }
 
-/** Nächste Versammlung ab dem aktuellen Monat; solange ein Antrag zur Abstimmung offen ist, dessen Termin. */
-export function naechsteVersammlung(weg: Weg, monat: MonthIndex): MonthIndex {
-  const offen = weg.beschluesse.filter((b) => b.ergebnis === undefined && b.versammlung >= monat);
-  if (offen.length > 0) return Math.min(...offen.map((b) => b.versammlung)) as MonthIndex;
-  const j = jahrVon(monat);
-  const dieses = versammlungsMonat(weg, j);
-  return dieses >= monat ? dieses : versammlungsMonat(weg, j + 1);
-}
-
 const STIMME_TEXT: Readonly<Record<Stimme, string>> = {
   ZUSTIMMEN: 'dafür',
   ABLEHNEN: 'dagegen',
@@ -160,7 +150,7 @@ export function wegAnsicht(s: Spielstand, objektId: string): WegAnsicht | null {
   const summe = hausgeldSumme(weg);
   const fuell =
     weg.ruecklageSollCent > 0 ? Math.round((weg.ruecklageCent * EINS) / weg.ruecklageSollCent) : 0;
-  const naechste = naechsteVersammlung(weg, monat);
+  const naechste = naechsterVersammlungsMonat(weg, monat);
   const offene = weg.beschluesse.filter((b) => b.ergebnis === undefined && b.versammlung >= monat);
   const vorjahr = jahrVon(naechste) - 1;
   const tagesordnung = [

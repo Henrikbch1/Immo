@@ -63,6 +63,7 @@ export * from './makro/parameter.ts';
 export * from './makro/select.ts';
 export * from './makro/typen.ts';
 export * from './parameter/parameter.ts';
+export * from './projektion/fristen.ts';
 export * from './projektion/kaufReview.ts';
 export * from './projektion/liquiditaet.ts';
 export * from './projektion/monatsbericht.ts';

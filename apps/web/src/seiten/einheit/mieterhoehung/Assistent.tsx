@@ -1,7 +1,7 @@
 import type { Spielstand, Welt } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { knopfPrimaer, knopfUmriss } from '../../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink } from '../../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../../shell/navigation.ts';
 import { useBefehl } from '../../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../../spiel/texte.ts';
@@ -50,7 +50,19 @@ export function Assistent({
       <h2 id="assistent-titel" className="mt-0 mb-1 text-2xl">
         Mieterhöhung, Schritt {schritt} von 4: {SCHRITTE[schritt - 1]}
       </h2>
-      {a.fruehestensText ? <p className="mt-0 mb-3 font-medium">{a.fruehestensText}</p> : null}
+      {a.fruehestensText ? (
+        <p className="mt-0 mb-3 font-medium">
+          {a.fruehestensText}{' '}
+          <Link
+            to="/spiel/$spielId/kalender"
+            params={{ spielId: SPIEL_ID }}
+            search={{ art: 'MIETE' } as never}
+            className={textLink}
+          >
+            Im Kalender ansehen
+          </Link>
+        </p>
+      ) : null}
       {schritt === 1 ? <SchrittWege a={a} /> : null}
       {schritt === 2 ? <SchrittGrenzen a={a} /> : null}
       {schritt === 3 ? (

@@ -1,7 +1,14 @@
-import { BETRKV_KATALOG, KOSTENARTEN, monthIndex, type Spielstand, type Weg } from '@immo/sim-core';
+import {
+  BETRKV_KATALOG,
+  KOSTENARTEN,
+  monthIndex,
+  naechsterVersammlungsMonat,
+  type Spielstand,
+  type Weg,
+} from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
-import { naechsteVersammlung, wegAnsicht } from './ansicht.ts';
+import { wegAnsicht } from './ansicht.ts';
 import { mitAntrag } from './testHilfe.ts';
 import { grundText } from './texte.ts';
 
@@ -48,7 +55,7 @@ describe('WEG-Ansicht', () => {
   it('Versammlung: nächster Termin im Quartal der WEG, Tagesordnung mit Jahresabrechnung', () => {
     const s = imJanuar();
     const weg = Object.values(s.weg)[0] as Weg;
-    const m = naechsteVersammlung(weg, s.uhr.monat);
+    const m = naechsterVersammlungsMonat(weg, s.uhr.monat);
     expect(m).toBeGreaterThanOrEqual(s.uhr.monat);
     expect(m - s.uhr.monat).toBeLessThanOrEqual(12);
     const a = wegAnsicht(s, 'O1');
@@ -95,7 +102,7 @@ describe('WEG-Ansicht', () => {
 
   it('naechsteVersammlung springt ins Folgejahr, wenn der Termin vorbei ist', () => {
     const weg = { versammlungQuartal: 1, beschluesse: [] } as unknown as Weg;
-    expect(naechsteVersammlung(weg, monthIndex(2028, 1))).toBe(monthIndex(2028, 2));
-    expect(naechsteVersammlung(weg, monthIndex(2028, 3))).toBe(monthIndex(2029, 2));
+    expect(naechsterVersammlungsMonat(weg, monthIndex(2028, 1))).toBe(monthIndex(2028, 2));
+    expect(naechsterVersammlungsMonat(weg, monthIndex(2028, 3))).toBe(monthIndex(2029, 2));
   });
 });

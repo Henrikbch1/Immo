@@ -23,6 +23,15 @@ export function versammlungsMonat(weg: Pick<Weg, 'versammlungQuartal'>, jahr: nu
   return monthIndex(jahr, weg.versammlungQuartal * 3 - 1);
 }
 
+/** Nächste Versammlung ab `monat`; solange ein Antrag zur Abstimmung offen ist, dessen Termin. */
+export function naechsterVersammlungsMonat(weg: Weg, monat: MonthIndex): MonthIndex {
+  const offen = weg.beschluesse.filter((b) => b.ergebnis === undefined && b.versammlung >= monat);
+  if (offen.length > 0) return Math.min(...offen.map((b) => b.versammlung)) as MonthIndex;
+  const j = jahrVon(monat);
+  const dieses = versammlungsMonat(weg, j);
+  return dieses >= monat ? dieses : versammlungsMonat(weg, j + 1);
+}
+
 export function beschlussId(jahr: number): string {
   return `B-${jahr}`;
 }

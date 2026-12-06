@@ -12,6 +12,7 @@ import { Cockpit } from './seiten/Cockpit.tsx';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
+import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
@@ -255,6 +256,18 @@ const vermieten = createRoute({
   component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
 });
 
+const KalenderSeite = lazyRouteComponent(() => import('./seiten/kalender/Kalender.tsx'), 'Kalender');
+function KalenderRoute() {
+  return <KalenderSeite suche={kalenderRoute.useSearch() as KalenderSuche} />;
+}
+const kalenderRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/kalender',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: kalenderSucheAus,
+  component: KalenderRoute,
+});
+
 const wegRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/weg',
@@ -341,6 +354,7 @@ const routeTree = wurzel.addChildren([
   reviewRoute,
   abrechnungRoute,
   wegRoute,
+  kalenderRoute,
   musterRoute,
   post,
   postDetail,

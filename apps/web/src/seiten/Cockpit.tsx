@@ -321,6 +321,11 @@ function Demnaechst({ stand }: { stand: Spielstand }) {
           </li>
         ))}
       </ul>
+      <p className="mt-3 mb-0 text-sm">
+        <Link to="/spiel/$spielId/kalender" params={{ spielId: SPIEL_ID }} className={textLink}>
+          Alle Fristen im Kalender
+        </Link>
+      </p>
     </section>
   );
 }
