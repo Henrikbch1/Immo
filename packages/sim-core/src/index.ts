@@ -31,6 +31,8 @@ export * from './befehle/neuesSpiel.ts';
 export * from './befehle/undo.ts';
 export * from './befehle/vorschau.ts';
 export * from './bestand/typen.ts';
+export * from './betriebskosten/co2.ts';
+export * from './betriebskosten/heizkosten.ts';
 export * from './betriebskosten/katalog.ts';
 export * from './betriebskosten/parameter.ts';
 export * from './betriebskosten/pruefkette.ts';
