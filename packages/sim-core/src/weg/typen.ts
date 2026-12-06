@@ -44,6 +44,8 @@ export interface Beschluss {
   ergebnis?: 'ANGENOMMEN' | 'ABGELEHNT';
   /** Anteil der Zustimmung in bp nach Gewicht, verdeckt bis zur Versammlung. */
   zustimmungBp?: Bp;
+  /** Die Sonderumlage ist im Fälligkeitsmonat gebucht. */
+  gebucht?: boolean;
 }
 
 /** Positionen der WEG-Jahresabrechnung: Plan gegen Ist je Position für die Wohnung des Spielers (12 Monate). */

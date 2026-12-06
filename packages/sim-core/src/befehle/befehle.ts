@@ -242,6 +242,20 @@ export function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Bef
     if (optionId === 'kuendigen') return { ...b, typ: 'kuendigenWegenVerzug', mvId };
     if (optionId === 'raeumungsklage') return { ...b, typ: 'raeumungsklage', mvId };
   }
+  if (
+    n.code === 'WEG_EINLADUNG' &&
+    typeof n.params.wegId === 'string' &&
+    typeof n.params.beschlussId === 'string'
+  ) {
+    const stimmen: Record<string, Stimme> = {
+      zustimmen: 'ZUSTIMMEN',
+      ablehnen: 'ABLEHNEN',
+      enthalten: 'ENTHALTEN',
+    };
+    const stimme = stimmen[optionId];
+    if (stimme)
+      return { ...b, typ: 'wegAbstimmen', wegId: n.params.wegId, beschlussId: n.params.beschlussId, stimme };
+  }
   return null;
 }
 
