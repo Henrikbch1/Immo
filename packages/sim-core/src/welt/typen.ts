@@ -4,6 +4,7 @@
  */
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import type { ParameterStatus } from '../parameter/parameter.ts';
+import type { RegelStatisch } from '../regeln/typen.ts';
 
 export type Lageklasse = 'A' | 'B' | 'C' | 'D';
 export type WeltLand = 'NDS' | 'NRW' | 'HB';
@@ -50,7 +51,11 @@ export interface Mietpreisbremse {
 export interface Welt {
   /** Nach `id` sortiert. */
   regionen: readonly RegionStatisch[];
-  /** `pruefsumme(regionen)`; landet beim Spielstart in `meta.weltHash`. */
+  /** Regionale und kommunale Rechtsregeln (Z9, 02 §2.14); ohne Angabe gelten nur die Rückfallparameter. */
+  regeln?: readonly RegelStatisch[];
+  /** Bundesrechtlicher Rückfall je Thema. */
+  bundesregeln?: readonly RegelStatisch[];
+  /** `pruefsumme(regionen)` (mit Regeln: `pruefsumme({regionen, regeln, bundesregeln})`); landet in `meta.weltHash`. */
   hash: string;
 }
 
@@ -61,7 +66,10 @@ function pruefeWert(id: string, feld: string, w: WeltWert): void {
 }
 
 /** Baut die Welt: prüft Ids und Werte, sortiert nach `id` und berechnet den Hash. Reihenfolge der Eingabe egal. */
-export function baueWelt(regionen: readonly RegionStatisch[]): Welt {
+export function baueWelt(
+  regionen: readonly RegionStatisch[],
+  rechtsregeln: { regeln?: readonly RegelStatisch[]; bundesregeln?: readonly RegelStatisch[] } = {},
+): Welt {
   const sortiert = [...regionen].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const ids = new Set<string>();
   for (const r of sortiert) {
@@ -72,7 +80,18 @@ export function baueWelt(regionen: readonly RegionStatisch[]): Welt {
     pruefeWert(r.id, 'etwPreisCentJeM2', r.etwPreisCentJeM2);
     pruefeWert(r.id, 'mieteCentJeM2', r.mieteCentJeM2);
   }
-  return { regionen: sortiert, hash: pruefsumme(sortiert) };
+  const nachId = (liste: readonly RegelStatisch[] = []) =>
+    [...liste].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const regeln = nachId(rechtsregeln.regeln);
+  const bundesregeln = nachId(rechtsregeln.bundesregeln);
+  if (regeln.length === 0 && bundesregeln.length === 0)
+    return { regionen: sortiert, hash: pruefsumme(sortiert) };
+  return {
+    regionen: sortiert,
+    regeln,
+    bundesregeln,
+    hash: pruefsumme({ regionen: sortiert, regeln, bundesregeln }),
+  };
 }
 
 /** Statische Daten einer Region; wirft bei unbekannter Id (Kern und Welt passen dann nicht zusammen). */

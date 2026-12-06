@@ -22,6 +22,7 @@ import {
   type WeltWert,
 } from '@immo/sim-core';
 import { statusAusDaten } from '../regionen/land.ts';
+import { bundesregelnAusDaten, gemeindeArsFuerRegel, regionaleRegelnAusDaten } from './regeln.ts';
 
 type Kennzahl = Marktwert['kennzahl'];
 
@@ -108,7 +109,7 @@ export const MIETRECHT_STICHTAG = '2026-12-01';
 
 /** Mietpreisbremse am Ort der Referenzregion (erstes Gebiet) aus den erfassten Regeln von `@immo/data`. */
 export function mietpreisbremseAus(ars: string, stichtag = MIETRECHT_STICHTAG): Mietpreisbremse {
-  const lage = mietrechtFuerGemeinde(ars, stichtag).mietpreisbremse;
+  const lage = mietrechtFuerGemeinde(gemeindeArsFuerRegel(ars), stichtag).mietpreisbremse;
   return {
     abdeckung: lage.abdeckung,
     gilt: lage.gilt,
@@ -145,7 +146,10 @@ export function baueWeltAusDaten(
   regionen: readonly Referenzregion[] = referenzregionen,
   werte: readonly Marktwert[] = marktwerte,
 ): Welt {
-  return baueWelt(regionen.map((r) => regionStatischAus(r, werte)));
+  return baueWelt(
+    regionen.map((r) => regionStatischAus(r, werte)),
+    { regeln: regionaleRegelnAusDaten(), bundesregeln: bundesregelnAusDaten() },
+  );
 }
 
 let welt: Welt | null = null;

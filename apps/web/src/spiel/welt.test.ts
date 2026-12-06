@@ -6,9 +6,11 @@ import { baueWeltAusDaten, kaskade, lageklasseVon, weltDerApp } from './welt.ts'
 const welt = baueWeltAusDaten();
 
 describe('Welt aus @immo/data', () => {
-  it('enthält jede Referenzregion genau einmal, sortiert; Hash = pruefsumme(regionen)', () => {
+  it('enthält jede Referenzregion genau einmal, sortiert; Hash = pruefsumme(regionen, Regeln)', () => {
     expect(welt.regionen.map((r) => r.id)).toEqual(referenzregionen.map((r) => r.id).sort());
-    expect(welt.hash).toBe(pruefsumme(welt.regionen));
+    expect(welt.hash).toBe(
+      pruefsumme({ regionen: welt.regionen, regeln: welt.regeln, bundesregeln: welt.bundesregeln }),
+    );
     expect(weltDerApp().hash).toBe(welt.hash);
   });
 
