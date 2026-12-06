@@ -60,10 +60,15 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     herleitung.push(eingabe('darlehenAuszahlungSumme', summen.DARLEHEN_AUSZAHLUNG, 'EUR'));
   const kapitaldienst = summen.ZINS_DARLEHEN + summen.TILGUNG;
   if (kapitaldienst !== 0) herleitung.push(eingabe('kapitaldienstSumme', -kapitaldienst, 'EUR', '−'));
-  const miete = summen.MIETE_KALT + summen.BK_VORAUSZAHLUNG;
+  const miete = summen.MIETE_KALT + summen.BK_VORAUSZAHLUNG + summen.NKA_SALDO;
   if (miete !== 0) herleitung.push(eingabe('mieteneingangSumme', miete, 'EUR'));
   const hausgeld =
-    summen.HAUSGELD_UMLAGEF + summen.HAUSGELD_NICHT_UMLAGEF + summen.HAUSGELD_RUECKLAGE_ZUFUEHRUNG;
+    summen.HAUSGELD_UMLAGEF +
+    summen.HAUSGELD_NICHT_UMLAGEF +
+    summen.HAUSGELD_RUECKLAGE_ZUFUEHRUNG +
+    summen.HAUSGELD_SPITZE +
+    summen.GRUNDSTEUER +
+    summen.SONDERUMLAGE;
   if (hausgeld !== 0) herleitung.push(eingabe('hausgeldSumme', -hausgeld, 'EUR', '−'));
   const vermietung = summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG + summen.RECHTSKOSTEN_MIETER;
   if (vermietung !== 0) herleitung.push(eingabe('vermietungskostenSumme', -vermietung, 'EUR', '−'));

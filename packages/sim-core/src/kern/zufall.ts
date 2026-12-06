@@ -101,7 +101,11 @@ export type StromName =
   /** Zahlungswurf je Mietvertrag und Monat (Z8 T2, Schlüssel mvId, Monat). */
   | 'PAYMENT'
   /** Fluktuation und Auszug (ab Z9 aktiv, Name hier reserviert). */
-  | 'TURNOVER';
+  | 'TURNOVER'
+  /** WEG (Z10): Erzeugung der Gemeinschaft, Abrechnungsabweichungen, Beschlüsse und Stimmen der Miteigentümer. */
+  | 'WEG'
+  /** Betriebskostenabrechnung (Z10): Fehlerwurf je Position und Entdeckung durch den Mieter. */
+  | 'OPEX';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

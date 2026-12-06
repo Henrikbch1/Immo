@@ -51,7 +51,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 5', () => {
+describe('Migration auf Schema 6', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -90,8 +90,11 @@ describe('Migration auf Schema 5', () => {
       mietvertraege,
       review,
       konten,
+      weg,
+      abrechnungen,
       ...rest
     } = s;
+    expect({ weg, abrechnungen }).toEqual({ weg: {}, abrechnungen: {} });
     expect({ einheiten, bewerber, mieter, mietvertraege, review, treuhand: konten.treuhand }).toEqual({
       einheiten: {},
       bewerber: {},
@@ -179,7 +182,7 @@ describe('Migration auf Schema 5', () => {
     void _v;
     const v4 = { ...s, meta: { ...s.meta, schemaVersion: 4 }, makro: ohne };
     const m = migriere(v4);
-    expect(m.meta.schemaVersion).toBe(5);
+    expect(m.meta.schemaVersion).toBe(SCHEMA_VERSION);
     expect(m.makro?.vpiIdx).toBe(s.makro?.vpiIdx);
     expect(m.makro?.vpiIdx).toBeGreaterThan(makroParameter().start.vpiIdx);
   });
@@ -199,9 +202,20 @@ describe('Migration auf Schema 5', () => {
     expect(migriere({ ...s, meta: { ...s.meta, schemaVersion: 4 } }).deals).toEqual(s.deals);
   });
 
+  it('v5 → v6: leere WEG und Abrechnungen, Rest unverändert', () => {
+    const s = startMitObjekt(weltMit(MPB_GILT));
+    const { weg: _w, abrechnungen: _a, ...alt } = s;
+    void _w;
+    void _a;
+    const m = migriere({ ...alt, meta: { ...s.meta, schemaVersion: 5 } });
+    expect(m).toEqual(s);
+    expect(m.weg).toEqual({});
+    expect(m.abrechnungen).toEqual({});
+  });
+
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 6 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 7 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);

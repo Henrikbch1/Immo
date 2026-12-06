@@ -4,13 +4,14 @@
  * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen. Schema 3 (Z7): Käufe (`deals`), Bank
  * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers. Schema 4 (Z8): Einheiten, Bewerber,
  * Mieter und Mietverträge, Treuhandkonto für Kautionen, Einstellungen zu Monatsbericht und Reserve, Einstiegsszenario
- * und Kauf-Review; ältere Stände über `migriere`.
+ * und Kauf-Review; ältere Stände über `migriere`. Schema 6 (Z10): `weg` und `abrechnungen`.
  */
 import type { AngebotsWissen, Deal, MerkEintrag } from '../akquise/typen.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import type { BankProfilId, BankZustand, Darlehen } from '../bank/typen.ts';
 import type { Befehl } from '../befehle/befehle.ts';
 import type { Objekt } from '../bestand/typen.ts';
+import type { Nebenkostenabrechnung } from '../betriebskosten/typen.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
@@ -19,8 +20,9 @@ import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
+import type { Weg } from '../weg/typen.ts';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -51,6 +53,8 @@ export interface Buchung {
   darlehenId?: string;
   dealId?: string;
   ursache?: BuchungsUrsache;
+  /** Z10: Nummer des § 2 BetrKV bei umlagefähigen Kosten (Grundlage der Nebenkostenabrechnung, INV-04). */
+  betrkvNr?: number;
 }
 
 export type NachrichtCode =
@@ -200,6 +204,9 @@ export interface Spielstand {
   bewerber: Record<string, Bewerber>;
   mieter: Record<string, Mieter>;
   mietvertraege: Record<string, Mietvertrag>;
+  /** Z10: WEG je Objekt (`W-O1`), Nebenkostenabrechnungen (`NKA-<mvId>-<jahr>`). */
+  weg: Record<string, Weg>;
+  abrechnungen: Record<string, Nebenkostenabrechnung>;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
   einstellungen: {

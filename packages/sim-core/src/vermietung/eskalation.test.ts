@@ -231,7 +231,7 @@ describe('Lebenszyklus', () => {
       const nach = monate(s, WELT, 3);
       const spaeter = nach.journal.filter((b) => b.monat >= ab + 1);
       expect(spaeter.some((b) => b.art === 'BK_VORAUSZAHLUNG' || b.art === 'MIETE_KALT')).toBe(false);
-      const hausgeld = spaeter.filter((b) => b.art.startsWith('HAUSGELD'));
+      const hausgeld = spaeter.filter((b) => b.art.startsWith('HAUSGELD') && b.art !== 'HAUSGELD_SPITZE');
       expect(hausgeld.length).toBeGreaterThan(0);
       expect(hausgeld.every((b) => b.betragCent < 0)).toBe(true);
       return;

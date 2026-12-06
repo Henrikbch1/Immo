@@ -175,6 +175,8 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     bewerber: {},
     mieter: {},
     mietvertraege: {},
+    weg: {},
+    abrechnungen: {},
     merkliste: {},
     einstellungen: {
       hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,

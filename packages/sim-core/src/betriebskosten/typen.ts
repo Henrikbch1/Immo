@@ -112,3 +112,71 @@ export interface PruefKontext {
   schluesselWechsel?: { nach: Schluessel; ab: MonthIndex };
   formell: FormellKontext;
 }
+
+export type NkaStatus = 'OFFEN' | 'ERSTELLT' | 'ZUGEGANGEN' | 'FRIST_VERSTRICHEN';
+
+/** `PRUEFEN`: Hausgeld-Übersetzer mit Prüfkette; `EINSZUEINS`: die WEG-Abrechnung wird ungeprüft weitergegeben. */
+export type NkaModus = 'PRUEFEN' | 'EINSZUEINS';
+
+export type AbrFehlerKlasse = 'FORMELL' | 'MATERIELL' | 'HKV_CO2' | 'WEG_UEBERNAHME';
+
+export interface AbrFehler {
+  klasse: AbrFehlerKlasse;
+  positionId?: string;
+  /** Betrag, den der Mieter zu viel zahlen sollte (bei formellem Fehler 0). */
+  zuVielCent: Cents;
+  /** Monat, in dem der Mieter den Fehler bemerkte; ohne Angabe unentdeckt. */
+  entdeckt?: MonthIndex;
+}
+
+export interface NkaPosition {
+  id: string;
+  art: KostenArt;
+  betrkvNr?: number;
+  /** Kosten, die der Eigentümer in den Mietmonaten getragen hat. */
+  kostenCent: Cents;
+  /** Betrag, der dem Mieter in Rechnung gestellt wird (kann zu hoch sein, siehe `fehler`). */
+  gefordertCent: Cents;
+  /** Betrag, der nach Prüfkette und Kürzung auf den Mieter umlagefähig ist. */
+  umlageCent: Cents;
+  schluessel: Schluessel;
+  ergebnis: UmlageErgebnis;
+  /** Position enthält einen materiellen Fehler (zu viel gefordert). */
+  fehlerhaft?: true;
+}
+
+export interface Nebenkostenabrechnung {
+  id: string;
+  mvId: string;
+  einheitId: string;
+  objektId: string;
+  jahr: number;
+  /** Erster und letzter Mietmonat des Mieters in der Periode. */
+  von: MonthIndex;
+  bis: MonthIndex;
+  status: NkaStatus;
+  /** Letzter Monat, in dem der Zugang beim Mieter noch fristwahrend ist. */
+  frist: MonthIndex;
+  modus?: NkaModus;
+  erstelltMonat?: MonthIndex;
+  versandMonat?: MonthIndex;
+  zugangMonat?: MonthIndex;
+  positionen: NkaPosition[];
+  /** Gezahlte Vorauszahlungen in den Mietmonaten. */
+  vorauszahlungCent: Cents;
+  kostenCent: Cents;
+  /** Σ umlagefähig (richtig). */
+  umlageCent: Cents;
+  /** Σ gefordert; Basis der Zahlung des Mieters. */
+  gefordertCent: Cents;
+  /** Gefordert minus Vorauszahlung; positiv Nachzahlung, negativ Guthaben. Bei Fristablauf ohne Nachforderung. */
+  saldoCent: number;
+  nachforderungCent: Cents;
+  guthabenCent: Cents;
+  co2?: { kgJeM2x10: number; stufe: number; vermieterBp: number; kostenCent: Cents; vermieterCent: Cents };
+  fehler: AbrFehler[];
+  /** Leerstandsmonate (Eigentümer trägt) und Mietmonate im Jahr. */
+  mietmonate: number;
+  /** Vorauszahlung nach der Abrechnung angepasst (§ 560 Abs. 4). */
+  vorauszahlungAngepasst?: boolean;
+}

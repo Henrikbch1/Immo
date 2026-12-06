@@ -94,6 +94,8 @@ export * from './vermietung/zahlung.ts';
 export * from './weg/engine.ts';
 export * from './weg/hausgeld.ts';
 export * from './weg/parameter.ts';
+export * from './weg/typen.ts';
+export * from './weg/versammlung.ts';
 export * from './welt/typen.ts';
 export * from './zeit/engine.ts';
 export * from './zeit/monat.ts';

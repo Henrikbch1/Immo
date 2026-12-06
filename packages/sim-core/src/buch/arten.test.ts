@@ -16,7 +16,10 @@ describe('Buchungsarten (02 §1.3)', () => {
       'BK_VORAUSZAHLUNG',
       'DARLEHEN_AUSZAHLUNG',
       'GEHALT',
+      // Z10: Guthaben der WEG-Jahresabrechnung und Nachzahlung des Mieters aus der Nebenkostenabrechnung.
+      'HAUSGELD_SPITZE',
       'MIETE_KALT',
+      'NKA_SALDO',
       'START',
     ]);
   });

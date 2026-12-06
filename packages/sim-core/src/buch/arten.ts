@@ -25,6 +25,10 @@ export const BUCHUNGS_ARTEN = [
   'HAUSGELD_UMLAGEF',
   'HAUSGELD_NICHT_UMLAGEF',
   'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+  'HAUSGELD_SPITZE',
+  'GRUNDSTEUER',
+  'SONDERUMLAGE',
+  'NKA_SALDO',
   'VERMARKTUNG',
   'RECHTSKOSTEN_MIETER',
 ] as const;
@@ -61,6 +65,17 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   HAUSGELD_UMLAGEF: { stufe: 'OPERATIV', externeQuelle: false },
   HAUSGELD_NICHT_UMLAGEF: { stufe: 'OPERATIV', externeQuelle: false },
   HAUSGELD_RUECKLAGE_ZUFUEHRUNG: { stufe: 'OPERATIV', externeQuelle: false },
+  /**
+   * Abrechnungsspitze der WEG-Jahresabrechnung (Z10): Nachschuss (Abfluss) oder Guthaben (Zufluss aus der Gemeinschaft,
+   * deshalb externe Quelle). Mit `betrkvNr` bei umlagefähigen Positionen.
+   */
+  HAUSGELD_SPITZE: { stufe: 'OPERATIV', externeQuelle: true },
+  /** Grundsteuer (Nr. 1 BetrKV), quartalsweise; umlagefähig. */
+  GRUNDSTEUER: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Sonderumlage nach Beschluss der Eigentümerversammlung; nie umlagefähig. */
+  SONDERUMLAGE: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Saldo der Nebenkostenabrechnung: Nachzahlung des Mieters (Zufluss) oder Guthaben (Abfluss). */
+  NKA_SALDO: { stufe: 'OPERATIV', externeQuelle: true },
   VERMARKTUNG: { stufe: 'OPERATIV', externeQuelle: false },
   /** Mahn-, Anwalts- und Gerichtskosten gegen Mieter: Verwaltungskosten, nicht umlagefähig (Z9). */
   RECHTSKOSTEN_MIETER: { stufe: 'OPERATIV', externeQuelle: false },

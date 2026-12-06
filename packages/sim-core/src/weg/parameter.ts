@@ -1,21 +1,223 @@
 /**
- * Parameter der WEG (02 §2.10, Hausgeld). `weg.umlagequote` steht seit Z7 in `bank/parameter.ts`; hier kommt der Anteil
- * der Rücklagenzuführung dazu. Beides GESCHÄTZT (LR-42), bis die Wirtschaftspläne ausgewertet sind.
+ * Parameter der WEG (02 §2.10, Hausgeld, Wirtschaftsplan, Rücklage, Beschlüsse; ADR 0009). `weg.umlagequote` steht seit Z7
+ * in `bank/parameter.ts`. Alle Werte GESCHÄTZT (LR-42, LR-43), solange die Wirtschaftspläne nicht ausgewertet sind; die
+ * II.-BV-Sätze für Verwaltung und Instandhaltung werden nicht übernommen (02 §2.10).
  */
-import type { Parameter } from '../parameter/parameter.ts';
+import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 
-export type WegParameterId = 'weg.ruecklage.anteil';
+const STAND = '2026-12-06';
+const QUELLE = '02 §2.10 WEG und Verwaltung; Zahlenwert Annahme Z10';
 
-export const WEG_PARAMETER: Record<WegParameterId, Parameter> = {
-  'weg.ruecklage.anteil': {
-    id: 'weg.ruecklage.anteil',
-    titel: 'Anteil der Zuführung zur Instandhaltungsrücklage am Hausgeld',
-    wert: 1_800,
-    einheit: 'bp',
-    status: 'GESCHÄTZT',
-    quelle: '02 §2.10 Hausgeld und Übersetzungstabelle; Zahlenwert Annahme Z8',
-    stand: '2026-12-05',
-    luecke: 'LR-42',
-    hinweis: 'Ein Mittelwert. Die Rücklage ist nie umlagefähig und bleibt beim Eigentümer.',
-  },
-};
+type Zeile = readonly [
+  string,
+  string,
+  number,
+  Parameter['einheit'],
+  ParameterStatus,
+  string,
+  (string | undefined)?,
+  (string | undefined)?,
+];
+
+const ZEILEN = [
+  [
+    'weg.ruecklage.anteil',
+    'Anteil der Zuführung zur Instandhaltungsrücklage am Hausgeld',
+    1_800,
+    'bp',
+    'GESCHÄTZT',
+    '02 §2.10 Hausgeld und Übersetzungstabelle; Zahlenwert Annahme Z8',
+    'LR-42',
+    'Ein Mittelwert. Die Rücklage ist nie umlagefähig und bleibt beim Eigentümer.',
+  ],
+  [
+    'weg.plan.umlagef.WASSER',
+    'Anteil Wasser an den umlagefähigen Kosten (Nr. 2)',
+    1_200,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+  ],
+  ['weg.plan.umlagef.ENTWAESSERUNG', 'Anteil Entwässerung (Nr. 3)', 600, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  [
+    'weg.plan.umlagef.MUELL',
+    'Anteil Müll und Straßenreinigung (Nr. 8)',
+    800,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+  ],
+  ['weg.plan.umlagef.REINIGUNG', 'Anteil Gebäudereinigung (Nr. 9)', 700, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  ['weg.plan.umlagef.GARTEN', 'Anteil Gartenpflege (Nr. 10)', 400, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  ['weg.plan.umlagef.STROM', 'Anteil Allgemeinstrom (Nr. 11)', 500, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  [
+    'weg.plan.umlagef.VERSICHERUNG',
+    'Anteil Gebäudeversicherung (Nr. 13)',
+    1_000,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+  ],
+  ['weg.plan.umlagef.HAUSWART', 'Anteil Hauswart (Nr. 14)', 800, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  [
+    'weg.plan.warmwasser',
+    'Anteil des Warmwassers an Heizung und Warmwasser (Nr. 4 und 5)',
+    2_500,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-45',
+    'Heizung und Warmwasser zusammen: `opex.heizkosten.anteil` der umlagefähigen Kosten.',
+  ],
+  [
+    'weg.plan.nicht.VERWALTUNG',
+    'Anteil Verwaltervergütung an den nicht umlagefähigen Kosten',
+    4_000,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+  ],
+  [
+    'weg.plan.nicht.INSTANDHALTUNG',
+    'Anteil Reparaturen und Instandhaltung',
+    4_500,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+  ],
+  ['weg.plan.nicht.KONTOFUEHRUNG', 'Anteil Kontoführung', 600, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  ['weg.plan.nicht.VERSAMMLUNG', 'Anteil Eigentümerversammlung', 900, 'bp', 'GESCHÄTZT', QUELLE, 'LR-42'],
+  [
+    'weg.miteigentuemer.min',
+    'Mindestzahl der weiteren Eigentümer einer WEG',
+    4,
+    'anteil',
+    'DESIGN',
+    '02 §2.10; Spielmechanik Z10',
+  ],
+  [
+    'weg.miteigentuemer.max',
+    'Höchstzahl der weiteren Eigentümer einer WEG',
+    11,
+    'anteil',
+    'DESIGN',
+    '02 §2.10; Spielmechanik Z10',
+  ],
+  [
+    'weg.ruecklage.sollJahre',
+    'Soll der Rücklage in Jahreszuführungen',
+    10,
+    'jahre',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+    'Bis zum Bauteilmodell (Z11) ein Vielfaches der jährlichen Zuführung.',
+  ],
+  [
+    'weg.ruecklage.start',
+    'Stand der Rücklage beim Kauf in Basispunkten des Solls',
+    4_500,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+    'Streuung ±30 % des Startwerts je WEG.',
+  ],
+  [
+    'weg.abrechnung.streuung',
+    'Streuung der Ist-Kosten gegen den Wirtschaftsplan je Position (±)',
+    1_500,
+    'bp',
+    'GESCHÄTZT',
+    QUELLE,
+    'LR-42',
+    'Abweichungen über 10 % markiert die Abrechnungsansicht (03 §3.7.2).',
+  ],
+  [
+    'weg.abrechnung.schwelle',
+    'Schwelle, ab der die Abrechnung eine Abweichung vom Plan markiert',
+    1_000,
+    'bp',
+    'DESIGN',
+    '03 §3.7.2 Schritt 1: Abweichungen über 10 % markiert',
+  ],
+  [
+    'weg.stimmrecht',
+    'Stimmrecht in der Eigentümerversammlung (1 = nach Miteigentumsanteil, 0 = nach Köpfen)',
+    1,
+    'anteil',
+    'DESIGN',
+    '02 §2.10: Standard MEA bis LR-42 geklärt, Alternative Kopfprinzip',
+    'LR-42',
+  ],
+  [
+    'weg.beschluss.quorum',
+    'Mehrheit für einen Beschluss (einfache Mehrheit der abgegebenen Stimmen), in bp',
+    5_000,
+    'bp',
+    'GESCHÄTZT',
+    '02 §2.10: einfache Mehrheit; Zahlenwert Annahme Z10',
+    'LR-42',
+    'Ein Beschluss ist angenommen, wenn die Zustimmung mehr als diesen Anteil der abgegebenen Stimmen erreicht.',
+  ],
+  [
+    'weg.sonderumlage.rate',
+    'Wahrscheinlichkeit je Jahr, dass die Gemeinschaft eine Sonderumlage vorschlägt',
+    1_800,
+    'bp',
+    'GESCHÄTZT',
+    '02 §2.10, Bauteilmodell erst in Z11; Zahlenwert Annahme Z10',
+    'LR-43',
+    'Bis zum Bauteilmodell in Z11 ein Platzhalter.',
+  ],
+  [
+    'weg.sonderumlage.hoehe',
+    'Höhe einer Sonderumlage für die ganze WEG in Jahreszuführungen der Rücklage',
+    3,
+    'anteil',
+    'GESCHÄTZT',
+    '02 §2.10, Bauteilmodell erst in Z11; Zahlenwert Annahme Z10',
+    'LR-43',
+    'Bis zum Bauteilmodell in Z11 ein Platzhalter.',
+  ],
+  [
+    'weg.sonderumlage.faelligkeit',
+    'Monate von der Versammlung bis zur Fälligkeit der Sonderumlage',
+    2,
+    'monate',
+    'DESIGN',
+    '02 §2.10; Spielmechanik Z10',
+  ],
+  [
+    'weg.beschluss.ankuendigung',
+    'Monate Vorlauf, mit denen die Einladung zur Versammlung den Spieler erreicht',
+    1,
+    'monate',
+    'DESIGN',
+    '02 §2.10; Spielmechanik Z10',
+  ],
+] as const satisfies readonly Zeile[];
+
+export type WegParameterId = (typeof ZEILEN)[number][0];
+
+export const WEG_PARAMETER = Object.fromEntries(
+  (ZEILEN as readonly Zeile[]).map(([id, titel, wert, einheit, status, quelle, luecke, hinweis]) => [
+    id,
+    {
+      id,
+      titel,
+      wert,
+      einheit,
+      status,
+      quelle,
+      stand: STAND,
+      ...(hinweis ? { hinweis } : {}),
+      ...(luecke ? { luecke } : {}),
+    } satisfies Parameter,
+  ]),
+) as Record<WegParameterId, Parameter>;

@@ -101,6 +101,10 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   HAUSGELD_UMLAGEF: 'Hausgeld, umlagefähig',
   HAUSGELD_NICHT_UMLAGEF: 'Hausgeld, nicht umlagefähig',
   HAUSGELD_RUECKLAGE_ZUFUEHRUNG: 'Hausgeld, Zuführung zur Rücklage',
+  HAUSGELD_SPITZE: 'Abrechnungsspitze der Hausgeldabrechnung',
+  GRUNDSTEUER: 'Grundsteuer',
+  SONDERUMLAGE: 'Sonderumlage',
+  NKA_SALDO: 'Nachzahlung oder Guthaben der Nebenkostenabrechnung',
   VERMARKTUNG: 'Vermarktung der Wohnung',
   RECHTSKOSTEN_MIETER: 'Mahn-, Anwalts- und Gerichtskosten',
 };
