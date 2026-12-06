@@ -1,4 +1,4 @@
-import { monatsbericht, monatsSchluessel, plusMonate } from '@immo/sim-core';
+import { monatsbericht, monatsSchluessel, type NachrichtCode, plusMonate } from '@immo/sim-core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
 import { useEffect } from 'react';
@@ -6,6 +6,18 @@ import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungText } from '../spiel/texte.ts';
 import { SPIEL_ID } from './navigation.ts';
+
+/**
+ * Auffälligkeiten, für die sich der Bericht bei „bei Auffälligkeiten“ von selbst öffnet: Ereignisse, mit denen du
+ * nicht rechnest. Antworten in einem laufenden Vorgang (Bank, Verkäufer, Notar, Übergabe) erwartest du auf der Seite
+ * des Vorgangs; dafür bleibt es bei der Meldung mit Link, damit dich der Bericht nicht aus dem Ablauf reißt.
+ */
+const UNERWARTET: ReadonlySet<NachrichtCode> = new Set<NachrichtCode>([
+  'MIETE_FEHLT',
+  'KONTO_NEGATIV',
+  'DEAL_VERLOREN',
+  'ZUSAGE_LAEUFT_AB',
+]);
 
 const knopfUmriss =
   'inline-flex min-h-11 items-center rounded-bedien border border-border-control bg-raised px-4 font-medium text-fg hover:border-primary';
@@ -74,8 +86,8 @@ export function SpielHinweise() {
   const ansage = meldung ? weiterMeldungText(meldung).text : '';
   const verhalten = stand?.einstellungen.monatsbericht;
 
-  // „immer“: der Bericht öffnet sich nach jedem „Weiter“; „bei Auffälligkeiten“ (Standard) nur, wenn der letzte
-  // Monat Auffälliges oder offene Entscheidungen hat; sonst und bei „nie“ bleibt es bei der Meldung mit Link.
+  // „immer“: der Bericht öffnet sich nach jedem „Weiter“; „bei Auffälligkeiten“ (Standard) nur bei unerwarteten
+  // Ereignissen im letzten Monat (`UNERWARTET`); sonst und bei „nie“ bleibt es bei der Meldung mit Link.
   const nr = meldung?.nr;
   const berichtMonat = meldung ? monatsSchluessel(plusMonate(meldung.monat, -1)) : null;
   const gestoppt = meldung?.simulierteMonate === 0;
@@ -84,7 +96,7 @@ export function SpielHinweise() {
     if (verhalten === 'NIE') return;
     if (verhalten !== 'IMMER') {
       const b = monatsbericht(stand, plusMonate(meldung.monat, -1));
-      if (b.auffaellig.length === 0 && b.kopf.offeneEntscheidungen === 0) return;
+      if (!b.auffaellig.some((n) => UNERWARTET.has(n.code))) return;
     }
     void navigate({
       to: '/spiel/$spielId/bericht',
