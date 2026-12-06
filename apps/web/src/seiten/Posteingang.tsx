@@ -147,7 +147,7 @@ function Liste({
         role="tablist"
         aria-label="Filter"
         onKeyDown={beiTaste}
-        className="flex overflow-x-auto border-b border-border-decor"
+        className="flex flex-wrap border-b border-border-decor"
       >
         {POST_FILTER.map((f) => {
           const aktiv = f === filter;

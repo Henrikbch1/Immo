@@ -39,7 +39,7 @@ export function Reiterleiste<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto border-b border-border-decor"
+        className="flex flex-wrap gap-x-1 border-b border-border-decor"
       >
         {reiter.map((r, i) => (
           <button
