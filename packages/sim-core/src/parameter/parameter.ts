@@ -2,6 +2,7 @@
 import { AKQUISE_PARAMETER, type AkquiseParameterId } from '../akquise/parameter.ts';
 import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/parameter.ts';
 import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
+import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
@@ -663,6 +664,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...VERMIETUNG_PARAMETER,
   ...REGEL_PARAMETER,
   ...WEG_PARAMETER,
+  ...BETRIEBSKOSTEN_PARAMETER,
 };
 
 export type ParameterId =
@@ -679,7 +681,8 @@ export type ParameterId =
   | BankParameterId
   | VermietungParameterId
   | RegelParameterId
-  | WegParameterId;
+  | WegParameterId
+  | BetriebskostenParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];
