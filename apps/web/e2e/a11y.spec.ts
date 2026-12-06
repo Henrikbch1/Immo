@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { standMitLeererEinheit } from './bestandStand.ts';
+import { standMitLeererEinheit, standMitMieter } from './bestandStand.ts';
 import { bucheSchritt, legeStandAb, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
 
 /** Alle Routen aus `src/router.tsx`; Spielrouten brauchen ein angelegtes Spiel. */
@@ -37,6 +37,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand/O9',
   '#/spiel/aktuell/bestand/O9/review',
   '#/spiel/aktuell/bestand/O9/vermieten/E9',
+  '#/spiel/aktuell/bestand/O9/einheit/E9',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 
@@ -107,6 +108,15 @@ for (const thema of ['hell', 'dunkel'] as const) {
         '#/spielstaende',
       ]) {
         await pruefe(page, route);
+      }
+    });
+
+    test('Einheit mit Mieter: Mieterhöhungs-Assistent in allen vier Schritten', async ({ page }) => {
+      test.setTimeout(120_000);
+      await legeStandAb(page, standMitMieter().envelope);
+      await pruefe(page, '#/spiel/aktuell/bestand/O1/einheit/E1');
+      for (const schritt of [1, 2, 3, 4]) {
+        await pruefe(page, `#/spiel/aktuell/bestand/O1/einheit/E1?schritt=${schritt}`);
       }
     });
 

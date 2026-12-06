@@ -68,3 +68,60 @@ export function standMitLeererEinheit(): { stand: Spielstand; envelope: Record<s
     },
   };
 }
+
+/**
+ * Spielstand mit vermieteter Einheit E1 (Bestandsmieter), ein Jahr nach dem Kauf: Sperrfristen der Mieterhöhung sind
+ * erfüllt. Die Miete wird niedrig gesetzt, damit Spielraum bis zur Vergleichsmiete bleibt; der Mieter zahlt zuverlässig.
+ */
+export function standMitMieter(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const basis = (() => {
+    // Wie `standMitLeererEinheit` bis zur Übergabe, aber der Bestandsmieter bleibt.
+    let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+      art: 'START',
+      betragCent: 2_000_000_00,
+    });
+    const region = Object.keys(s.regionen)[0] as string;
+    const angebotId = aktiveAngebotIds(s, region)[0] as string;
+    const preis = s.angebote[angebotId]?.preisCent as number;
+    const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+    s = tue(s, { typ: 'dealStarten', angebotId });
+    s = tue(s, { typ: 'kaufangebot', dealId: 'D1', preisCent: preis });
+    for (let i = 0; i < 10 && s.deals.D1?.unter !== 'TERMIN'; i++) s = monatsSchritt(s, welt);
+    s = tue(s, { typ: 'beurkunden', dealId: 'D1' });
+    for (let i = 0; i < 10 && !s.objekte.O1; i++) s = monatsSchritt(s, welt);
+    return s;
+  })();
+  const mv = basis.mietvertraege.MV1;
+  const m = mv ? basis.mieter[mv.mieterId] : undefined;
+  if (!mv || !m) throw new Error('E2E-Stand: kein Bestandsmieter');
+  let s: Spielstand = {
+    ...basis,
+    mieter: {
+      ...basis.mieter,
+      [m.id]: { ...m, latent: { ...m.latent, zahlungsneigungBp: 10_000 as never } },
+    },
+    mietvertraege: { ...basis.mietvertraege, MV1: { ...mv, kaltmieteCent: 20_000 as never } },
+  };
+  for (let i = 0; i < 12; i++) s = monatsSchritt(s, welt);
+  const post = Object.fromEntries(
+    Object.entries(s.posteingang).map(([id, n]) => [
+      id,
+      n.status === 'OFFEN' ? { ...n, status: 'VERFALLEN' as const, stoppt: false } : n,
+    ]),
+  );
+  const stand: Spielstand = { ...s, posteingang: post };
+  return {
+    stand,
+    envelope: {
+      slot: 'auto',
+      schemaVersion: stand.meta.schemaVersion,
+      rulesVersion: stand.meta.rulesVersion,
+      seed: stand.meta.seed,
+      gespeichertMonat: stand.uhr.monat,
+      gespeichertAm: '2026-12-05T10:00:00.000Z',
+      snapshot: stand,
+      pruefsumme: pruefsumme(stand),
+    },
+  };
+}
