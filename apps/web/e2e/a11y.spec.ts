@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
+import { jahrVon } from '@immo/sim-core';
 import { expect, test } from '@playwright/test';
-import { standMitLeererEinheit, standMitMieter } from './bestandStand.ts';
+import { standMitLeererEinheit, standMitMieter, standVorJahreswechsel } from './bestandStand.ts';
 import { bucheSchritt, legeStandAb, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
 
 /** Alle Routen aus `src/router.tsx`; Spielrouten brauchen ein angelegtes Spiel. */
@@ -31,6 +32,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/finanzen',
   '#/spiel/aktuell/akademie',
   '#/spiel/aktuell/bericht',
+  '#/spiel/aktuell/kalender',
   '#/spiel/aktuell/finanzen?reiter=kredite',
   '#/spiel/aktuell/finanzen?reiter=werkzeuge',
   // Objekt und Angebot, die es nicht gibt: Leerzustände der neuen Seiten.
@@ -38,6 +40,8 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand/O9/review',
   '#/spiel/aktuell/bestand/O9/vermieten/E9',
   '#/spiel/aktuell/bestand/O9/einheit/E9',
+  '#/spiel/aktuell/bestand/O9/weg',
+  '#/spiel/aktuell/bestand/O9/abrechnung/2027',
   '#/spiel/aktuell/bestand/einheiten',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
@@ -122,6 +126,27 @@ for (const thema of ['hell', 'dunkel'] as const) {
       // S-39 mit Tabelle und Schnellfiltern.
       await pruefe(page, '#/spiel/aktuell/bestand/einheiten');
       await pruefe(page, '#/spiel/aktuell/bestand/einheiten?filter=erhoehung');
+    });
+
+    test('Bewirtschaftung II: Abrechnung, Eigentümergemeinschaft, Kalender, Dialog zur Abrechnung', async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const { stand, envelope } = standVorJahreswechsel();
+      const jahr = jahrVon(stand.uhr.monat);
+      await legeStandAb(page, envelope);
+      await pruefe(page, '#/spiel/aktuell/kalender');
+      await pruefe(page, '#/spiel/aktuell/bestand/O1/weg');
+      await naechsterMonat(page);
+      // Das abgerissene Kalenderblatt blendet noch aus; axe soll die ruhige Seite prüfen.
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+      const abrechnung = `#/spiel/aktuell/bestand/O1/abrechnung/${jahr}`;
+      await pruefe(page, abrechnung);
+      await page.getByRole('button', { name: `Abrechnung ${jahr} erstellen` }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await axe(page, `${abrechnung} (Dialog)`);
+      await page.getByRole('button', { name: 'Abbrechen' }).click();
+      await pruefe(page, '#/spiel/aktuell/kalender');
     });
 
     test('Kauf: Anfrage in vier Schritten, Tracker, Bankentscheidung, Gebot und Merkliste', async ({

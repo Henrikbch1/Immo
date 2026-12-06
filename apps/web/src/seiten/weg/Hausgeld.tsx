@@ -1,3 +1,4 @@
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { euro } from '../../spiel/texte.ts';
 import type { WegAnsicht } from './ansicht.ts';
 
@@ -14,7 +15,7 @@ export function Hausgeld({ a }: { a: WegAnsicht }) {
         {euro(h.umlagefaehigCent, true)} auf den Mieter umlegen, {euro(h.nichtUmlagefaehigCent, true)} bleiben
         bei dir. Dein Anteil am Gemeinschaftseigentum beträgt {a.meaText}.
       </p>
-      <div className="overflow-x-auto">
+      <Scrollbereich name="Hausgeld je Position">
         <table className="w-full min-w-[40rem] border-collapse text-left">
           <caption className="sr-only">Hausgeld je Position mit Umlagefähigkeit und Begründung</caption>
           <thead>
@@ -52,7 +53,7 @@ export function Hausgeld({ a }: { a: WegAnsicht }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Scrollbereich>
     </section>
   );
 }

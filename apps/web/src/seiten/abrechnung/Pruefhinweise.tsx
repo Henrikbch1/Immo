@@ -1,5 +1,6 @@
 import { formatProzentAusBp } from '@immo/ui';
 import { TriangleAlert } from 'lucide-react';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import type { AbrechnungSicht, WegPostenZeile } from './ansicht.ts';
 
@@ -11,7 +12,7 @@ export function Positionen({ a }: { a: AbrechnungSicht }) {
       <h3 id={`pos-${a.id}`} className="mt-0 mb-2 text-lg">
         Positionen
       </h3>
-      <div className="overflow-x-auto">
+      <Scrollbereich name="Positionen der Abrechnung">
         <table className="w-full min-w-[40rem] border-collapse text-left">
           <caption className="sr-only">
             Positionen der Abrechnung mit Kosten, {vorlaeufig ? 'umlagefähigem Betrag' : 'geforderter Umlage'}{' '}
@@ -55,7 +56,7 @@ export function Positionen({ a }: { a: AbrechnungSicht }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Scrollbereich>
       {a.leerstandCent > 0 ? (
         <p className="mt-3 mb-0 max-w-prose">
           Für die Monate ohne Mieter zahlst du {euro(a.leerstandCent, true)} selbst. Leerstand kannst du nicht
@@ -107,7 +108,7 @@ export function WegAbrechnung({ jahr, zeilen }: { jahr: number; zeilen: readonly
         Die Verwaltung rechnet ihre Ist-Kosten gegen den Wirtschaftsplan ab. Weicht eine Position um mehr als
         zehn Prozent ab, schau sie dir an. Beschlüsse zur Abrechnung fasst die Versammlung.
       </p>
-      <div className="overflow-x-auto">
+      <Scrollbereich name="Plan und Ist der WEG-Abrechnung">
         <table className="w-full min-w-[36rem] border-collapse text-left">
           <caption className="sr-only">Plan und Ist je Position der WEG-Abrechnung</caption>
           <thead>
@@ -157,7 +158,7 @@ export function WegAbrechnung({ jahr, zeilen }: { jahr: number; zeilen: readonly
             ))}
           </tbody>
         </table>
-      </div>
+      </Scrollbereich>
     </section>
   );
 }

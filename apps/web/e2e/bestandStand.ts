@@ -8,10 +8,14 @@ import {
   type BefehlDaten,
   befehl,
   bucheSofort,
+  jahrVon,
   monatsSchritt,
+  monatVon,
   neuesSpiel,
+  plusMonate,
   pruefsumme,
   type Spielstand,
+  type Weg,
 } from '@immo/sim-core';
 import { weltDerApp } from '../src/spiel/welt.ts';
 
@@ -169,4 +173,34 @@ export function standMitKuendigung(): { stand: Spielstand; envelope: Record<stri
     einheiten: { ...stand.einheiten, E1: { ...e, status: 'KUENDIGUNG', seit: stand.uhr.monat } },
     mietvertraege: { ...stand.mietvertraege, MV1: { ...mv, kuendigung: { durch: 'MIETER', auszug } } },
   });
+}
+
+/**
+ * Vermietete Eigentumswohnung kurz vor dem Jahreswechsel (Dezember): Mit „Weiter“ kommt die Aufgabe zur
+ * Nebenkostenabrechnung des Vorjahres. Die WEG hat einen Antrag zur Sonderumlage, über den die Versammlung im
+ * Februar abstimmt; fällig wird sie drei Monate später.
+ */
+export function standVorJahreswechsel(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  let s = standMitMieter().stand;
+  for (let i = 0; i < 14 && monatVon(s.uhr.monat) !== 12; i++) s = monatsSchritt(s, welt);
+  s = entsperrePost(s);
+  const weg = Object.values(s.weg)[0] as Weg | undefined;
+  if (!weg) throw new Error('E2E-Stand: keine WEG am Objekt');
+  // Die Id `B-<Jahr>` verhindert einen zweiten, zufälligen Vorschlag der Gemeinschaft für dasselbe Jahr.
+  const versammlung = plusMonate(s.uhr.monat, 2);
+  const neu: Weg = {
+    ...weg,
+    beschluesse: [
+      ...weg.beschluesse,
+      {
+        id: `B-${jahrVon(versammlung)}`,
+        art: 'SONDERUMLAGE',
+        betragGesamtCent: weg.ruecklageSollCent,
+        versammlung,
+        faelligMonat: plusMonate(versammlung, 3),
+      },
+    ],
+  };
+  return verpacke({ ...s, weg: { ...s.weg, [weg.id]: neu } });
 }

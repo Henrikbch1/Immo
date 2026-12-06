@@ -1,4 +1,5 @@
 import { formatProzentAusBp } from '@immo/ui';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { euro } from '../../spiel/texte.ts';
 import type { WegAnsicht } from './ansicht.ts';
 
@@ -35,7 +36,7 @@ export function Ruecklage({ a }: { a: WegAnsicht }) {
       </p>
 
       <h3 className="mt-6 mb-2 text-lg">Wirtschaftsplan</h3>
-      <div className="overflow-x-auto">
+      <Scrollbereich name="Wirtschaftsplan der Gemeinschaft">
         <table className="w-full min-w-[28rem] max-w-xl border-collapse text-left">
           <caption className="sr-only">Wirtschaftsplan der Gemeinschaft je Position und dein Anteil</caption>
           <thead>
@@ -63,7 +64,7 @@ export function Ruecklage({ a }: { a: WegAnsicht }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Scrollbereich>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { euro } from '../../spiel/texte.ts';
 import type { AbrechnungSicht } from './ansicht.ts';
 import { STATUS_TEXT } from './texte.ts';
@@ -13,7 +14,7 @@ export function EinheitenTabelle({
   zeilen: readonly AbrechnungSicht[];
 }) {
   return (
-    <div className="overflow-x-auto">
+    <Scrollbereich name="Abrechnung je Einheit">
       <table className="w-full min-w-[34rem] border-collapse text-left">
         <caption className="sr-only">
           Abrechnung je Einheit mit Vorauszahlung, Kosten, Saldo und Frist
@@ -57,6 +58,6 @@ export function EinheitenTabelle({
           ))}
         </tbody>
       </table>
-    </div>
+    </Scrollbereich>
   );
 }

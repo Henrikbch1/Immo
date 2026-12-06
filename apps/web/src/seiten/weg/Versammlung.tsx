@@ -2,6 +2,7 @@ import { formatProzentAusBp } from '@immo/ui';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import type { AbstimmungSicht, WegAnsicht } from './ansicht.ts';
@@ -36,7 +37,7 @@ export function Versammlung({ a, onFertig }: { a: WegAnsicht; onFertig: (t: stri
           Es gibt noch keine Beschlüsse. Anträge zu Sonderumlagen kommen als Einladung in deinen Posteingang.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <Scrollbereich name="Beschlüsse der Eigentümerversammlungen">
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <caption className="sr-only">Beschlüsse der Eigentümerversammlungen</caption>
             <thead>
@@ -74,7 +75,7 @@ export function Versammlung({ a, onFertig }: { a: WegAnsicht; onFertig: (t: stri
               ))}
             </tbody>
           </table>
-        </div>
+        </Scrollbereich>
       )}
     </section>
   );
