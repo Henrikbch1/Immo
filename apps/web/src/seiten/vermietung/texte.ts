@@ -51,6 +51,8 @@ export function grenzeText(g: Mietgrenze, regionName: string): string {
     return `Für ${regionName} ist das Mietrecht noch nicht erfasst. Das Spiel setzt deshalb keine Grenze an (${g.stand}).`;
   }
   if (g.regel === 'KEINE') {
+    if (g.ausnahme === 'MODERNISIERUNG')
+      return `Die erste Vermietung nach einer umfassenden Modernisierung ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`;
     return g.ausnahme === 'NEUBAU'
       ? `Neubau ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`
       : `In ${regionName} gilt die Mietpreisbremse nicht (Stand ${standText(g.stand)}). Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
@@ -59,4 +61,10 @@ export function grenzeText(g: Mietgrenze, regionName: string): string {
   return g.ausnahme === 'VORMIETE'
     ? `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Weil die Vormiete höher war, darfst du im Spiel bis ${grenze} verlangen.`
     : `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Du darfst höchstens ${grenze} kalt verlangen, die Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
+}
+
+/** Herkunft der Regel für die Anzeige unter dem Mietband: Rechtsgrundlage und, falls vorhanden, das Konfliktfeld. */
+export function herkunftText(g: Mietgrenze): string | null {
+  if (!g.quelle) return null;
+  return `Quelle: ${g.quelle}, Stand ${standText(g.stand)}. Die Vergleichsmiete ist geschätzt aus der Marktmiete der Region.`;
 }

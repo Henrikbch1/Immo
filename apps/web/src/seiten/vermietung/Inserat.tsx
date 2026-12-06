@@ -1,6 +1,5 @@
 import { cents, maklerkosten, pruefeMiete, type Spielstand } from '@immo/sim-core';
 import { formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
-import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
@@ -9,7 +8,8 @@ import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { erwartung, type VermietungAnsicht } from './ansicht.ts';
-import { grenzeText } from './texte.ts';
+import { Mietband, MietWarnung } from './Mietband.tsx';
+import { grenzeText, herkunftText } from './texte.ts';
 
 const NBSP = ' ';
 
@@ -94,7 +94,14 @@ export function Inserat({
         {a.einheit.inserat ? 'Inserat ändern' : 'Inserat festlegen'}
       </h2>
       <p className="mt-0 mb-3 max-w-prose text-muted">{grenzeText(a.grenze, a.regionName)}</p>
-      <div className="max-w-sm">
+      {herkunftText(a.grenze) ? (
+        <p className="mt-0 mb-1 max-w-prose text-sm text-muted">{herkunftText(a.grenze)}</p>
+      ) : null}
+      {a.grenze.konflikt ? (
+        <p className="mt-0 mb-3 max-w-prose text-sm">Hinweis zur Regel: {a.grenze.konflikt}</p>
+      ) : null}
+      <Mietband g={a.grenze} wunschCent={kalt} />
+      <div className="mt-3 max-w-sm">
         <Zahlenfeld
           label="Kaltmiete im Monat"
           wert={wert}
@@ -105,23 +112,7 @@ export function Inserat({
           ganzzahl
         />
       </div>
-      {pruefung?.ueberGrenze ? (
-        <p
-          role="alert"
-          className="mt-3 flex max-w-prose items-start gap-2 border-l-3 border-critical bg-critical-tint p-3"
-        >
-          <TriangleAlert aria-hidden size={18} className="mt-0.5 shrink-0 text-critical" />
-          <span>
-            Diese Miete liegt über der Mietpreisbremse. Erlaubt sind höchstens{' '}
-            {euro(pruefung.grenze.grenzeCent ?? 0, true)}. Das Inserat lässt sich so nicht schalten.
-          </span>
-        </p>
-      ) : pruefung?.ueberWistrG ? (
-        <p className="mt-3 max-w-prose border-l-3 border-info bg-info-tint p-3 text-sm">
-          Diese Miete liegt deutlich über der ortsüblichen Vergleichsmiete. Wer so viel verlangt, riskiert
-          Ärger, und es melden sich weniger Bewerber.
-        </p>
-      ) : null}
+      {pruefung ? <MietWarnung p={pruefung} /> : null}
 
       <h3 className="mt-6 mb-2 text-lg">Erwartete Bewerber je Preis</h3>
       <table className="w-full max-w-xl border-collapse text-left">
@@ -161,9 +152,9 @@ export function Inserat({
         <button
           type="button"
           className={knopfPrimaer}
-          aria-disabled={kalt === null || pruefung?.ueberGrenze === true}
+          aria-disabled={kalt === null || pruefung?.wirkung === 'BLOCK'}
           onClick={() => {
-            if (kalt === null || pruefung?.ueberGrenze) return;
+            if (kalt === null || pruefung?.wirkung === 'BLOCK') return;
             setOffen(true);
           }}
         >
