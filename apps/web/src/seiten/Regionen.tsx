@@ -228,7 +228,7 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
                 type="button"
                 onClick={kartenAnsicht.zuruecksetzen}
                 disabled={!kartenAnsicht.veraendert}
-                className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
               >
                 <RotateCcw aria-hidden size={18} />
                 Zoom zurücksetzen

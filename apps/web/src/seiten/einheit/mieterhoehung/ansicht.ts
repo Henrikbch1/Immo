@@ -137,15 +137,15 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
     ? [
         idx.fruehesterVersand <= s.uhr.monat
           ? 'Die Miete ist bis zur Wirksamkeit mindestens ein Jahr unverändert: erfüllt.'
-          : `Im Spiel bleibt die Miete nach einer Anpassung ein Jahr gleich (geschätzt): erfüllt für einen Versand ab ${monatLang(idx.fruehesterVersand)}.`,
+          : `Die Miete bleibt nach einer Anpassung mindestens ein Jahr gleich: erfüllt für einen Versand ab ${monatLang(idx.fruehesterVersand)}.`,
       ]
     : [
         p.sperrfristen.unveraendert15ErfuelltAb <= s.uhr.monat
-          ? 'Die Miete ist bis zur Wirksamkeit seit mindestens 15 Monaten unverändert: erfüllt.'
-          : `Die Miete muss bis zur Wirksamkeit 15 Monate unverändert sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.unveraendert15ErfuelltAb)}.`,
+          ? 'Die Miete ist bis zur Wirksamkeit seit mindestens 15 Monaten unverändert: erfüllt.'
+          : `Die Miete muss bis zur Wirksamkeit 15 Monate unverändert sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.unveraendert15ErfuelltAb)}.`,
         p.sperrfristen.seitLetzter12ErfuelltAb <= s.uhr.monat
-          ? 'Seit der letzten Erhöhung sind mindestens 12 Monate vergangen: erfüllt.'
-          : `Seit der letzten Erhöhung müssen 12 Monate vergangen sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.seitLetzter12ErfuelltAb)}.`,
+          ? 'Seit der letzten Erhöhung sind mindestens 12 Monate vergangen: erfüllt.'
+          : `Seit der letzten Erhöhung müssen 12 Monate vergangen sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.seitLetzter12ErfuelltAb)}.`,
       ];
   const quote = (id: 'lease.zustimmung.quote' | 'lease.klage.quote') =>
     formatZahl(ALLE_PARAMETER[id].wert / 1_000, 0);

@@ -10,7 +10,10 @@ export function Fusszeile() {
       <span>Sprint {BUILD_INFO.sprint}</span>
       <span>
         Commit{' '}
-        <a className="tabular text-muted underline" href={`${repo}/commit/${BUILD_INFO.commit}`}>
+        <a
+          className="tabular inline-flex min-h-6 items-center text-muted underline"
+          href={`${repo}/commit/${BUILD_INFO.commit}`}
+        >
           {BUILD_INFO.commit}
         </a>
       </span>

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
@@ -18,7 +18,7 @@ export function Einheiten({ filter = 'alle' }: { filter?: EinheitenFilter }) {
   return (
     <div className="max-w-6xl">
       <p className="mt-0 mb-1 text-sm">
-        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
           Bestand
         </Link>
       </p>

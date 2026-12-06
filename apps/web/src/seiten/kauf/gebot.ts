@@ -42,7 +42,7 @@ export interface GebotAnsicht {
 
 function marktdauerSatz(monate: number): string {
   if (monate <= 0) return 'Das Angebot ist neu auf dem Markt.';
-  return `Das Angebot ist seit ${monate === 1 ? 'einem Monat' : `${monate} Monaten`} auf dem Markt.`;
+  return `Das Angebot ist seit ${monate === 1 ? 'einem Monat' : `${monate} Monaten`} auf dem Markt.`;
 }
 
 function gebotZeile(g: Gebot): string {

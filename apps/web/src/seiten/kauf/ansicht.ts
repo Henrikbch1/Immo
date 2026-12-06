@@ -343,7 +343,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     d.termine.terminBis !== undefined
       ? `spätestens ${monatLang(d.termine.terminBis)}`
       : einigung
-        ? `bis ${p.fristBeurkundung} Monate nach dem Entwurf`
+        ? `bis ${p.fristBeurkundung} Monate nach dem Entwurf`
         : 'nach der Einigung';
 
   const warte = (ok: boolean): SchrittStatus => (beendet ? 'ENTFAELLT' : ok ? 'AKTIV' : 'WARTET');
@@ -575,7 +575,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     );
   if (unterReserve && liquiditaetDanachCent !== null && !beendet)
     risiken.push(
-      `Nach allen Zahlungen bleiben ${euro(liquiditaetDanachCent, true)} auf dem Konto. Das ist weniger als ${RESERVE_MONATE} Monate Lebenshaltung (${euro(reserveCent, true)}).`,
+      `Nach allen Zahlungen bleiben ${euro(liquiditaetDanachCent, true)} auf dem Konto. Das ist weniger als ${RESERVE_MONATE} Monate Lebenshaltung (${euro(reserveCent, true)}).`,
     );
 
   const nlwText =

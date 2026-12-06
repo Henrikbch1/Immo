@@ -162,7 +162,7 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
 /** Text zum Alter, ohne Countdown: „neu in diesem Monat“, „seit 3 Monaten“. */
 export function alterText(monate: number): string {
   if (monate <= 0) return 'Neu in diesem Monat';
-  return monate === 1 ? 'Seit einem Monat' : `Seit ${monate} Monaten`;
+  return monate === 1 ? 'Seit einem Monat' : `Seit ${monate} Monaten`;
 }
 
 /** Hinweis zur Datengrundlage der Bierdeckel-Zahlen, je Hilfestufe (03 §0.5): Stufe 3 knapper. */

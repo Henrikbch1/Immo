@@ -28,7 +28,7 @@ export interface ZeitleisteProps {
 
 const knopf =
   'inline-flex min-h-11 items-center justify-center bg-primary font-medium text-on-primary no-underline ' +
-  'hover:bg-primary/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-busy:cursor-progress aria-busy:opacity-70';
+  'hover:bg-primary/90 aria-disabled:cursor-not-allowed aria-disabled:bg-surface aria-disabled:text-muted aria-busy:cursor-progress aria-busy:opacity-70';
 
 /** Ohne Spiel ruhiger: Umriss statt Fläche, damit der Startknopf der Seite die eine Hauptaktion bleibt. */
 const knopfNeben =

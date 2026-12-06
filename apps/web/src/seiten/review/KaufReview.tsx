@@ -3,7 +3,7 @@ import { formatZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
-import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -74,7 +74,7 @@ export function KaufReview() {
   return (
     <div className="max-w-4xl">
       <p className="mt-0 mb-1 text-sm">
-        <ObjektLink objektId={objektId} className={textLink}>
+        <ObjektLink objektId={objektId} className={textLinkZiel}>
           Objekt {objektId}
         </ObjektLink>
       </p>

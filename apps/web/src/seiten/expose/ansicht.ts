@@ -259,8 +259,8 @@ export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'>): { geprueft:
 
 /** Dauer als Text: „ca. 1 Monat“ oder „1 bis 2 Monate“. */
 export function dauerText(min: number, max: number): string {
-  if (min === max) return min === 1 ? 'ca. 1 Monat' : `ca. ${min} Monate`;
-  return `${min} bis ${max} Monate`;
+  if (min === max) return min === 1 ? 'ca. 1 Monat' : `ca. ${min} Monate`;
+  return `${min} bis ${max} Monate`;
 }
 
 /** Monat des Ergebnisses als Text: „Jan. 2027“ bzw. „zwischen Jan. 2027 und Feb. 2027“. */

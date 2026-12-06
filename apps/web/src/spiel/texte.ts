@@ -339,7 +339,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
     text: (n) => [
-      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
+      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
       'Du findest den Rückblick im Bestand beim Objekt, im Überblick.',
     ],
   },
@@ -354,7 +354,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Dein Mieter zahlt nicht',
     text: (n) => [
       `Die Miete ist ausgeblieben. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
-      'Du kannst mahnen, einen Ratenplan vereinbaren oder noch abwarten. Mahnkosten sind keine Betriebskosten und lassen sich nicht umlegen; im Spiel trägst du sie selbst (Vereinfachung). Im Spiel ist eine Kündigung ab zwei offenen Monatsmieten möglich (geschätzt). Eigenmächtig räumen darfst du nie.',
+      'Du kannst mahnen, einen Ratenplan vereinbaren oder noch abwarten. Mahnkosten sind keine Betriebskosten und lassen sich nicht umlegen; im Spiel trägst du sie selbst (Vereinfachung). Kündigen kannst du im Spiel, sobald der Rückstand zwei Monatsmieten erreicht (vereinfacht nach § 543 BGB). Eigenmächtig räumen darfst du nie.',
     ],
   },
   MIETER_AUSFALL: {

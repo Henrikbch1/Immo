@@ -1,5 +1,6 @@
 import { cents, maklerkosten, pruefeMiete, type Spielstand } from '@immo/sim-core';
 import { formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
@@ -98,7 +99,10 @@ export function Inserat({
         <p className="mt-0 mb-1 max-w-prose text-sm text-muted">{herkunftText(a.grenze)}</p>
       ) : null}
       {a.grenze.konflikt ? (
-        <p className="mt-0 mb-3 max-w-prose text-sm">Hinweis zur Regel: {a.grenze.konflikt}</p>
+        <p className="mt-0 mb-3 flex max-w-prose items-start gap-1.5 text-sm">
+          <TriangleAlert aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
+          <span>Hinweis zur Regel: {a.grenze.konflikt}</span>
+        </p>
       ) : null}
       <Mietband g={a.grenze} wunschCent={kalt} />
       <div className="mt-3 max-w-sm">

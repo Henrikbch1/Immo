@@ -62,7 +62,7 @@ export function ErgebnisKarte({
           <dt className="text-muted">Angefragtes Darlehen</dt>
           <dd className="m-0">{euro(karte.anfrage.darlehenCent, true)}</dd>
           <dt className="text-muted">Zinsbindung</dt>
-          <dd className="m-0">{karte.anfrage.zinsbindungJahre} Jahre</dd>
+          <dd className="m-0">{karte.anfrage.zinsbindungJahre} Jahre</dd>
           <dt className="text-muted">Anfängliche Tilgung</dt>
           <dd className="m-0">{formatProzentAusBp(karte.anfrage.anfTilgungBp, 2)}</dd>
         </dl>
@@ -86,7 +86,7 @@ export function ErgebnisKarte({
           <dd className="m-0">{euro(a.darlehenCent, true)}</dd>
           <dt className="text-muted">Zins</dt>
           <dd className="m-0">
-            {formatProzentAusBp(a.sollzinsBp, 2)} für {a.zinsbindungJahre} Jahre
+            {formatProzentAusBp(a.sollzinsBp, 2)} für {a.zinsbindungJahre} Jahre
           </dd>
           <dt className="text-muted">Rate</dt>
           <dd className="m-0">{euro(a.rateCent)} im Monat</dd>

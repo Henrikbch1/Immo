@@ -49,7 +49,7 @@ test('K2: Musterprüfung am ersten Angebot in fünf Schritten, Fading mit Rückm
   await expect(page.getByRole('heading', { level: 1, name: /Exposé/ })).toBeVisible();
   await page.getByRole('link', { name: 'Geführte Prüfung in fünf Schritten' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: /Musterprüfung: Angebot 1/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Musterprüfung: Übung 1 von 3/ })).toBeVisible();
   for (let nr = 1; nr <= 5; nr++) {
     await expect(page.getByText(`Schritt ${nr} von 5`)).toBeVisible();
     await expect(page.locator('p.border-l-3')).toContainText('€');
@@ -60,7 +60,7 @@ test('K2: Musterprüfung am ersten Angebot in fünf Schritten, Fading mit Rückm
   // Stufe 2: Schritt 3 selbst rechnen, falsche Antwort bekommt eine konkrete Rückmeldung.
   await page.getByRole('link', { name: 'Weiter mit Angebot 2' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: /Prüfung mit Rückmeldung: Angebot 2/ }),
+    page.getByRole('heading', { level: 1, name: /Prüfung mit Rückmeldung: Übung 2 von 3/ }),
   ).toBeVisible();
   await page.getByRole('button', { name: /^Weiter: / }).click();
   await page.getByRole('button', { name: /^Weiter: / }).click();

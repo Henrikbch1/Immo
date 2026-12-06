@@ -202,9 +202,10 @@ describe('Migration auf Schema 5', () => {
     expect(mv).toMatchObject({
       einheitId: 'E1',
       mieterId: 'M-O1',
-      beginn: s.objekte.O1?.nlw,
       unter: 'REGULAER',
     });
+    // Der Vertrag beginnt beim Verkäufer, vor der Übergabe (§ 566 BGB, LR-75).
+    expect(mv?.beginn).toBeLessThan(s.objekte.O1?.nlw as number);
     expect(s.konten.treuhand.MV1).toBe(mv?.kautionCent);
     expect(s.review.O1).toEqual({ faellig: (s.objekte.O1?.nlw as number) + 12, gesehen: false });
     expect(s.konten.giroCent).toBe(V3.konten.giroCent);

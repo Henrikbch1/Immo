@@ -38,7 +38,7 @@ test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einhe
   await page.getByRole('link', { name: 'Leere Einheit vermieten' }).click();
 
   // Inserat schalten über den Prüfschritt.
-  await expect(page.getByRole('heading', { level: 1, name: /Vermietung Einheit E1/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung mit .* vermieten$/ })).toBeVisible();
   await page.getByRole('button', { name: /^Inserat für .* kalt schalten \(ab / }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Selbst inserieren/ }).check();

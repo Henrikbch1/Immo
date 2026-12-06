@@ -66,7 +66,7 @@ describe('Vermietung (S-23)', () => {
   it('leere Einheit: Mietpreisbremse mit Grenze und Stand, Preisstufen als Tabelle', async () => {
     holder.store = await storeMit(mitLeererEinheit());
     render(<Vermietung />);
-    expect(screen.getByRole('heading', { level: 1, name: /Vermietung Einheit E1/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /^Wohnung mit .* vermieten$/ })).toBeTruthy();
     expect(screen.getByText(/gilt die Mietpreisbremse \(Stand Dezember 2026\)/)).toBeTruthy();
     const tabelle = screen.getByRole('table', { name: /Erwartete Bewerber/ });
     expect(within(tabelle).getAllByRole('row')).toHaveLength(4);

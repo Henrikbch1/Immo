@@ -63,12 +63,15 @@ export function einheitSicht(s: Spielstand, einheitId: string): EinheitSicht | n
 type Vertrag = Spielstand['mietvertraege'][string];
 
 /**
- * Soll gegen Ist je Monat aus dem Journal (Kaltmiete laut Historie, gemindert wie im Kern, und Vorauszahlung). Eine Nachzahlung erscheint im
+ * Soll gegen Ist je Monat aus dem Journal, ab Mietbeginn oder Übergabe (Kaltmiete laut Historie, gemindert wie im Kern, und Vorauszahlung). Eine Nachzahlung erscheint im
  * Monat, in dem sie einging; der Monat gilt dann als voll bezahlt. Der laufende Monat ist noch offen und fehlt.
  */
 export function zahlungsreihe(s: Spielstand, mv: Vertrag): ZahlungsMonat[] {
   const bis = s.uhr.monat;
-  const ab = Math.max(mv.beginn, plusMonate(bis, -HISTORIE_MONATE)) as MonthIndex;
+  // Übernommene Verträge beginnen beim Verkäufer; gezahlt wird an dich erst ab der Übergabe.
+  const objektId = s.einheiten[mv.einheitId]?.objektId;
+  const uebergabe = objektId ? (s.objekte[objektId]?.nlw ?? mv.beginn) : mv.beginn;
+  const ab = Math.max(mv.beginn, uebergabe, plusMonate(bis, -HISTORIE_MONATE)) as MonthIndex;
   const ende = mv.ende ?? bis;
   const ist = new Map<number, number>();
   for (const b of s.journal) {

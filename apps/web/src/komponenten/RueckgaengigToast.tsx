@@ -45,7 +45,7 @@ export function RueckgaengigToast({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onSchliessen();
       }}
-      className="fixed bottom-[calc(120px+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(92vw,28rem)] -translate-x-1/2 items-center gap-2 border-l-3 border-primary bg-raised py-2 pr-1 pl-3 text-sm text-fg shadow-schwebend mittel:bottom-6"
+      className="fixed top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] left-1/2 z-40 flex w-[min(92vw,28rem)] -translate-x-1/2 items-center gap-2 border-l-3 border-primary bg-raised py-2 pr-1 pl-3 text-sm text-fg shadow-schwebend mittel:top-auto mittel:bottom-6"
     >
       <p className="m-0 flex-1 py-0.5">{text}</p>
       <button

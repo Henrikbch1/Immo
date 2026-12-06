@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { knopfPrimaer } from '../../../komponenten/knopf.ts';
 import { Zahlenfeld } from '../../../komponenten/Zahlenfeld.tsx';
 import { euro, monatLang } from '../../../spiel/texte.ts';
@@ -26,8 +27,8 @@ export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
         <p className="mt-0 mb-1">Indexmiete: Die Miete folgt dem Verbraucherpreisindex.</p>
         <p className="m-0">{a.index.rechnung}</p>
         <p className="m-0 text-sm text-muted">
-          Rechtsgrundlage: § 557b BGB. Im Spiel bleibt die Miete nach jeder Anpassung ein Jahr gleich
-          (geschätzt). Den Index führt das Spiel aus seinem Inflationsmodell (geschätzt).
+          Rechtsgrundlage: § 557b BGB. Die Miete bleibt nach jeder Anpassung mindestens ein Jahr gleich. Den
+          Index führt das Spiel aus seinem Inflationsmodell (geschätzt).
         </p>
       </div>
     );
@@ -50,7 +51,12 @@ export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
       <p className="m-0 text-sm text-muted">
         Rechtsgrundlage: § 558 BGB. Quelle der Kappung: {g.quelleText}.
       </p>
-      {g.konflikt ? <p className="m-0 text-sm text-warning">Hinweis zur Regel: {g.konflikt}</p> : null}
+      {g.konflikt ? (
+        <p className="m-0 flex items-start gap-1.5 text-sm text-warning">
+          <TriangleAlert aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+          <span>Hinweis zur Regel: {g.konflikt}</span>
+        </p>
+      ) : null}
       <ul className="mt-3 mb-0 pl-5">
         {a.sperrfristen.map((t) => (
           <li key={t}>{t}</li>

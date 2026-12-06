@@ -156,7 +156,7 @@ describe('Kartenklassen und Texte', () => {
   it('Alterstext ohne Countdown', () => {
     expect(alterText(0)).toBe('Neu in diesem Monat');
     expect(alterText(1)).toBe('Seit einem Monat');
-    expect(alterText(3)).toBe('Seit 3 Monaten');
+    expect(alterText(3)).toBe('Seit 3 Monaten');
   });
   it('Hilfestufe: Stufe 3 knapper', () => {
     expect(bierdeckelHinweis(1)).toBe('nach Angaben im Exposé');

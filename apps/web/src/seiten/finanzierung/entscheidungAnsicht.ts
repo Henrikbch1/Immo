@@ -162,7 +162,7 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
     annehmen:
       gueltig && angebot && angenommen === null
         ? {
-            text: `Angebot der ${name} annehmen: ${knopfZins} für ${angebot.zinsbindungJahre} Jahre`,
+            text: `Angebot der ${name} annehmen: ${knopfZins} für ${angebot.zinsbindungJahre} Jahre`,
             daten: { typ: 'kreditangebotAnnehmen', antragId: k.id },
           }
         : null,
@@ -212,7 +212,7 @@ function vergleich(karten: ErgebnisKarte[]): EntscheidungAnsicht['vergleich'] {
         (x) => formatProzentAusBp(a(x).effektivzinsBp, 2),
         (x) => a(x).effektivzinsBp,
       ),
-      zeile('Zinsbindung', (x) => `${a(x).zinsbindungJahre} Jahre`),
+      zeile('Zinsbindung', (x) => `${a(x).zinsbindungJahre} Jahre`),
       zeile(
         'Rate im Monat',
         (x) => euro(a(x).rateCent),

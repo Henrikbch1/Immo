@@ -108,7 +108,7 @@ Rechtskosten nicht umlagefähig; Delmenhorst und Bremerhaven fallen richtig auf 
 | Rechtsaussagen ohne Beleg in Texten (Kündigung ab zwei Monatsmieten, Mahnkosten, Rückforderung über der Bremse, Selbstauszug, Kaution sofort) | als Spielregel formuliert („im Spiel“, „geschätzt“, „Vereinfachung“), Rückforderungssatz entfernt |
 | Text „Mieter zieht bei zu hoher Erhöhung eher aus“ ohne Mechanik | gestrichen |
 | Klage: Wirkung ab Urteil, Kosten auch bei Erfolg | als Spielregel im Parameter-Hinweis, Lücke LR-39 |
-| **offen (hoch):** übernommene Verträge beginnen mit der Übergabe; Vault: Sperrfristen laufen weiter, Erhöhung des Verkäufers zählt für die Kappung | DESIGN markiert, neue Lücke **LR-57**. Die Umsetzung braucht eine Erhöhungshistorie aus dem Angebot (Datenmodell, Hash) und gehört in einen eigenen Block |
+| **offen (hoch):** übernommene Verträge beginnen mit der Übergabe; Vault: Sperrfristen laufen weiter, Erhöhung des Verkäufers zählt für die Kappung | DESIGN markiert, neue Lücke **LR-75**. Die Umsetzung braucht eine Erhöhungshistorie aus dem Angebot (Datenmodell, Hash) und gehört in einen eigenen Block |
 
 Muss GESCHÄTZT bleiben (kein Vault-Beleg): `lease.mpb.zuschlag` 10 %, Kündigungsschwelle, Schonfrist, Räumungsdauer und -kosten,
 Eskalations- und Klagekosten, Zustimmungs- und Klagequote, Kündigungsfrist des Mieters, Fluktuation, `lease.vergleichsmiete.ansatz`.

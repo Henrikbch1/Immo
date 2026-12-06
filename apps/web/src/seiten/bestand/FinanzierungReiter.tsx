@@ -33,7 +33,7 @@ export function FinanzierungReiter({ d }: { d: ObjektDetail }) {
             </dd>
             <dt className="text-muted">Zinsbindung</dt>
             <dd className="m-0 text-right">
-              {k.zinsbindungJahre} Jahre, endet {monatLang(k.bindungEnde)}
+              {k.zinsbindungJahre} Jahre, endet {monatLang(k.bindungEnde)}
             </dd>
             <dt className="text-muted">Restschuld am Ende der Bindung</dt>
             <dd className="tabular m-0 text-right">{euro(k.restschuldEndeBindungCent, true)}</dd>

@@ -39,7 +39,7 @@ export function zahlungsSatz(reihe: readonly ZahlungsMonat[]): string {
   if (zaehle('TEIL') > 0) teile.push(`${zaehle('TEIL')} teilweise`);
   if (zaehle('AUSFALL') > 0) teile.push(`${zaehle('AUSFALL')} ohne Zahlung`);
   const erster = reihe[0] as ZahlungsMonat;
-  return `Von ${reihe.length} Monaten seit ${monatLang(erster.monat)}: ${teile.join(', ')}.`;
+  return `Von ${reihe.length} Monaten seit ${monatLang(erster.monat)}: ${teile.join(', ')}.`;
 }
 
 /** S-22 Zahlungshistorie: bis zu 24 Monate als Punktleiste, darunter der Satz und die Tabelle zum Aufklappen. */

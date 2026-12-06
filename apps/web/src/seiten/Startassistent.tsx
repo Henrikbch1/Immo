@@ -174,7 +174,7 @@ function LaufendesSpiel({ stand }: { stand: Spielstand }) {
   return (
     <p className="mt-4 mb-0 border-l-3 border-info bg-info-tint py-2 pr-3 pl-3 text-sm">
       Du hast ein laufendes Spiel: {PROFIL_TEXTE[stand.meta.profilId].name} im {monatLang(stand.uhr.monat)},
-      Kontostand {euro(stand.konten.giroCent)}. Ein neues Spiel ersetzt es, vorher fragen wir nach.
+      Kontostand {euro(stand.konten.giroCent, true)}. Ein neues Spiel ersetzt es, vorher fragen wir nach.
     </p>
   );
 }
@@ -199,8 +199,8 @@ function Ersetzen({
         Laufendes Spiel ersetzen?
       </h2>
       <p className="mt-2 mb-0 max-w-prose">
-        Dein Spiel im {monatLang(stand.uhr.monat)} mit Kontostand {euro(stand.konten.giroCent)} wird gelöscht.
-        Das lässt sich nicht rückgängig machen.
+        Dein Spiel im {monatLang(stand.uhr.monat)} mit Kontostand {euro(stand.konten.giroCent, true)} wird
+        gelöscht. Das lässt sich nicht rückgängig machen.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" className={knopfKritisch} onClick={onErsetzen}>

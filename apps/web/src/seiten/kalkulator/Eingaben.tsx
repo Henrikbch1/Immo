@@ -218,7 +218,7 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
               <StatusBadge status={P_ZINS.status} quelle={P_ZINS.quelle} stand={P_ZINS.stand} />
             </span>
           ) : (
-            'Eigene Eingabe, Zinsbindung 10 Jahre'
+            'Eigene Eingabe, Zinsbindung 10 Jahre'
           ),
           'Der Zins bestimmt die Rate stark. Vergleiche mehrere Banken.',
         )}

@@ -1,10 +1,10 @@
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
-import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
-import { euro, monatKurz } from '../../spiel/texte.ts';
+import { euro, flaeche, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { vermietungAnsicht } from './ansicht.ts';
 import { BewerberListe } from './BewerberListe.tsx';
@@ -42,11 +42,11 @@ export function Vermietung() {
   return (
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
-        <ObjektLink objektId={e.objektId} className={textLink}>
+        <ObjektLink objektId={e.objektId} className={textLinkZiel}>
           Objekt {e.objektId}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">Vermietung Einheit {e.id}</h1>
+      <h1 className="mt-0 mb-1 text-3xl">Wohnung mit {flaeche(e.flaecheM2x100)} vermieten</h1>
       <p className="mt-0 mb-2 text-lg">
         Status: {EINHEIT_STATUS_TEXT[e.status]}.
         {e.inserat

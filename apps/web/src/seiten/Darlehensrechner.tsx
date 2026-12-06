@@ -185,7 +185,7 @@ function Ergebnis({
       : [reihe('Restschuld', '--series-1', ohne, jahreOhne)];
 
   const laufzeitText = (r: Darlehensergebnis) =>
-    r.laufzeitMonate === null ? 'nicht absehbar (über 100 Jahre)' : formatJahreMonate(r.laufzeitMonate);
+    r.laufzeitMonate === null ? 'nicht absehbar (über 100 Jahre)' : formatJahreMonate(r.laufzeitMonate);
   const ersparnis =
     mit && ohne.laufzeitMonate !== null && mit.laufzeitMonate !== null
       ? ohne.laufzeitMonate - mit.laufzeitMonate
@@ -208,7 +208,7 @@ function Ergebnis({
           zusatz={<span>{formatEuro(haupt.jahresrate, { ganz: true })} im Jahr</span>}
         />
         <Kennzahl
-          titel={`Restschuld nach ${bindung} Jahren`}
+          titel={`Restschuld nach ${bindung} Jahren`}
           wert={formatEuro(haupt.restschuldEndeZinsbindung, { ganz: true })}
           status="ABGELEITET"
           quelle="Tilgungsplan, monatlich"
@@ -219,7 +219,7 @@ function Ergebnis({
           }
         />
         <Kennzahl
-          titel={`Zinsen in ${bindung} Jahren`}
+          titel={`Zinsen in ${bindung} Jahren`}
           wert={formatEuro(haupt.zinsenInZinsbindung, { ganz: true })}
           status="ABGELEITET"
           quelle="Summe der Monatszinsen"
@@ -258,7 +258,7 @@ function Ergebnis({
           Tilgungsplan nach Jahren{mit ? ' (mit Sondertilgung)' : ''}
         </h2>
         <p className="text-sm text-muted">
-          Anschluss nach {bindung} Jahren: Jeder Prozentpunkt mehr Zins kostet auf die Restschuld rund{' '}
+          Anschluss nach {bindung} Jahren: Jeder Prozentpunkt mehr Zins kostet auf die Restschuld rund{' '}
           {formatEuro(Math.round(haupt.restschuldEndeZinsbindung / 100), { ganz: true })} im Jahr mehr (
           {formatProzentAusBp(100, 0)} von {formatEuro(haupt.restschuldEndeZinsbindung, { ganz: true })}).
         </p>

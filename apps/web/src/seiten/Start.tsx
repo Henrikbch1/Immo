@@ -60,7 +60,7 @@ export function Start() {
                 </Link>
                 <p className="mt-2 mb-0 text-sm text-muted">
                   {PROFIL_TEXTE[stand.meta.profilId].name}, {monatLang(stand.uhr.monat)}, Kontostand{' '}
-                  <span className="tabular">{euro(stand.konten.giroCent)}</span>
+                  <span className="tabular">{euro(stand.konten.giroCent, true)}</span>
                 </p>
               </div>
               <Link to="/neu" className={`${knopfUmriss} self-start`}>

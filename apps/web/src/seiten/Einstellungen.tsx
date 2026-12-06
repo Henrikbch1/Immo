@@ -252,13 +252,14 @@ function Spielstand() {
           <>
             <p className="mt-2 mb-3">
               {PROFIL_TEXTE[stand.meta.profilId].name}, {monatLang(stand.uhr.monat)}, Kontostand{' '}
-              <span className="tabular">{euro(stand.konten.giroCent)}</span>. Gespeichert auf diesem Gerät.
+              <span className="tabular">{euro(stand.konten.giroCent, true)}</span>. Gespeichert auf diesem
+              Gerät.
             </p>
             {frage ? (
               <div className="border-l-3 border-critical bg-critical-tint p-3">
                 <p className="m-0">
-                  Dein Spiel im {monatLang(stand.uhr.monat)} mit Kontostand {euro(stand.konten.giroCent)} wird
-                  gelöscht. Das lässt sich nicht rückgängig machen.
+                  Dein Spiel im {monatLang(stand.uhr.monat)} mit Kontostand{' '}
+                  {euro(stand.konten.giroCent, true)} wird gelöscht. Das lässt sich nicht rückgängig machen.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   <button

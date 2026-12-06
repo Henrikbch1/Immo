@@ -106,7 +106,7 @@ describe('Zähler und Dauer', () => {
     expect(geprueftAnzahl({ wissen })).toEqual({ geprueft: 2, gesamt: 7 });
   });
   it('Dauer', () => {
-    expect(dauerText(1, 1)).toBe('ca. 1 Monat');
-    expect(dauerText(1, 2)).toBe('1 bis 2 Monate');
+    expect(dauerText(1, 1)).toBe('ca. 1 Monat');
+    expect(dauerText(1, 2)).toBe('1 bis 2 Monate');
   });
 });

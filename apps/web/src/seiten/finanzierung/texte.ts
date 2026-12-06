@@ -14,7 +14,7 @@ export const GRUND_SAETZE: Readonly<Record<Begruendungscode, SatzFn>> = {
   BESCHAEFTIGUNG_NICHT_GEFESTIGT: () =>
     'Dein Arbeitsverhältnis ist befristet oder noch in der Probezeit. Viele Banken finanzieren nur bei unbefristeter Beschäftigung; diese tut es nicht. Eine Übernahmezusage oder ein zweiter Kreditnehmer können helfen.',
   SELBSTSTAENDIG_ZU_KURZ: (g) =>
-    `Du bist erst ${z(g, 'jahre')} Jahre selbständig. Diese Bank verlangt mindestens ${z(g, 'minJahre')} Jahre.`,
+    `Du bist erst ${z(g, 'jahre')} Jahre selbständig. Diese Bank verlangt mindestens ${z(g, 'minJahre')} Jahre.`,
   SCHUFA: () =>
     'Die Schufa zeigt einen negativen Eintrag. In diesem Spiel finanziert diese Bank dann nicht (Annahme). Prüf deine Schufa vorab.',
   KAUFPREIS_UEBER_MARKTWERT: (g) =>

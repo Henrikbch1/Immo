@@ -78,7 +78,7 @@ export const formularSchema = z.object({
     .refine((v) => parseDeZahl(v) !== null, 'Bitte einen Betrag eingeben, z. B. 150.000.')
     .refine((v) => (parseDeZahl(v) ?? 0) >= 1, 'Das Darlehen muss größer als 0 € sein.')
     .refine((v) => (parseDeZahl(v) ?? 0) <= MAX_DARLEHEN_EURO, 'Dieser Betrag ist zu hoch für das Spiel.'),
-  zinsbindung: z.enum(['5', '10', '15', '20'], { error: 'Wähle 5, 10, 15 oder 20 Jahre.' }),
+  zinsbindung: z.enum(['5', '10', '15', '20'], { error: 'Wähle 5, 10, 15 oder 20 Jahre.' }),
   tilgung: z
     .string()
     .refine((v) => parseDeZahl(v) !== null, 'Bitte einen Prozentwert eingeben, z. B. 2.')

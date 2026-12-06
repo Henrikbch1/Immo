@@ -54,7 +54,7 @@ export function SchrittEckdaten({
               >
                 {BINDUNGEN.map((j) => (
                   <option key={j} value={j}>
-                    {j} Jahre
+                    {j} Jahre
                   </option>
                 ))}
               </select>

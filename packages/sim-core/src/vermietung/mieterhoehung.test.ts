@@ -31,7 +31,9 @@ const WELT = baueWelt([bremen(MPB_GILT)], {
 /** Stand mit zahlungstreuem Mieter und niedriger Miete (Spielraum bis zur Vergleichsmiete). */
 function stand(mieteCent = 20_000, aenderung: Partial<Mietvertrag> = {}): Spielstand {
   const s = startMitObjekt(WELT);
-  const mv = s.mietvertraege.MV1 as Mietvertrag;
+  // Ohne Vorgeschichte beim Verkäufer: der Vertrag beginnt mit der Übergabe (die Vorgeschichte prüft uebernahme.test.ts).
+  const { letzteErhoehung: _l, historie: _h, ...roh } = s.mietvertraege.MV1 as Mietvertrag;
+  const mv: Mietvertrag = { ...roh, beginn: (s.objekte.O1 as Spielstand['objekte'][string]).nlw };
   const m = s.mieter[mv.mieterId] as Spielstand['mieter'][string];
   return {
     ...s,

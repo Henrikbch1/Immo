@@ -44,7 +44,7 @@ export function WeiterMeldungLeiste() {
             {' '}
             <NachrichtLink
               nachrichtId={meldung.entscheidungId}
-              className="font-medium text-primary underline hover:no-underline"
+              className="inline-flex min-h-6 items-center font-medium text-primary underline hover:no-underline"
               onClick={() => spielStore.meldungSchliessen()}
             >
               Zur Entscheidung
@@ -58,7 +58,7 @@ export function WeiterMeldungLeiste() {
               to="/spiel/$spielId/bericht"
               params={{ spielId: SPIEL_ID }}
               search={{ monat: berichtMonat }}
-              className="font-medium text-primary underline hover:no-underline"
+              className="inline-flex min-h-6 items-center font-medium text-primary underline hover:no-underline"
               onClick={() => spielStore.meldungSchliessen()}
             >
               Bericht ansehen

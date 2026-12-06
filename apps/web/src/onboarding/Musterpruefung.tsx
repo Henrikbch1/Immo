@@ -108,7 +108,7 @@ function Pruefung({ stufe, angebotId }: { stufe: Stufe; angebotId: string }) {
         </Link>
       </p>
       <h1 className="mt-0 mb-1 text-3xl">
-        {STUFE_TITEL[stufe]}: Angebot {stufe}
+        {STUFE_TITEL[stufe]}: Übung {stufe} von 3
       </h1>
       <p className="mt-0 mb-4 max-w-prose text-muted">
         Du rechnest dieses Angebot mit denselben Zahlen durch wie im Kalkulator. Du kannst die Prüfung

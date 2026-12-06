@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, euroMitVorzeichen, flaeche, monatKurz } from '../../spiel/texte.ts';
@@ -8,6 +8,10 @@ import type { Zeile } from './ansicht.ts';
 
 const ART_TEXT = { STANDARD: 'Standard', INDEX: 'Index', STAFFEL: 'Staffel' } as const;
 const kopf = 'py-2 pr-4 font-medium';
+/** Unter 600 px wird jede Zeile zur Karte: Zellen untereinander, die Spaltenüberschrift steht als Beschriftung davor. */
+const zelle =
+  'block py-1 before:block before:text-sm before:text-muted before:content-[attr(data-label)] ' +
+  'mittel:table-cell mittel:py-3 mittel:pr-4 mittel:before:content-none';
 const STUFE_TEXT = {
   MAHNUNG: 'gemahnt',
   ABMAHNUNG: 'abgemahnt',
@@ -24,7 +28,7 @@ function ErhoehungZelle({ z }: { z: Zeile }) {
 function Aktion({ z }: { z: Zeile }) {
   if (z.status === 'LEER_HERRICHTUNG' || z.status === 'INSERIERT' || z.status === 'AUSWAHL')
     return (
-      <ObjektLink objektId={z.objektId} einheitId={z.id} className={textLink}>
+      <ObjektLink objektId={z.objektId} einheitId={z.id} className={textLinkZiel}>
         {z.status === 'LEER_HERRICHTUNG' ? 'Vermieten' : 'Bewerber ansehen'}
       </ObjektLink>
     );
@@ -33,7 +37,7 @@ function Aktion({ z }: { z: Zeile }) {
       <Link
         to="/spiel/$spielId/bestand/$objektId/einheit/$einheitId"
         params={{ spielId: SPIEL_ID, objektId: z.objektId, einheitId: z.id } as never}
-        className={textLink}
+        className={textLinkZiel}
       >
         Mieterhöhung prüfen
       </Link>
@@ -53,12 +57,12 @@ export function EinheitenTabelle({
   mitObjekt?: boolean;
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[48rem] border-collapse text-left">
+    <div className="mittel:overflow-x-auto">
+      <table className="block w-full border-collapse text-left mittel:table mittel:min-w-[48rem]">
         <caption className="sr-only">
           Einheiten mit Status, Mieter, Miete und nächster möglicher Erhöhung
         </caption>
-        <thead>
+        <thead className="hidden mittel:table-header-group">
           <tr className="border-b border-border-decor text-sm text-muted">
             {mitObjekt ? (
               <th scope="col" className={kopf}>
@@ -88,21 +92,27 @@ export function EinheitenTabelle({
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="block mittel:table-row-group">
           {zeilen.map((z) => (
-            <tr key={z.id} className="border-b border-border-decor align-top">
+            <tr
+              key={z.id}
+              className="block border-b border-border-decor pb-3 align-top mittel:table-row mittel:pb-0"
+            >
               {mitObjekt ? (
-                <td className="py-3 pr-4">
-                  <ObjektLink objektId={z.objektId} reiter="einheiten" className={textLink}>
+                <td data-label="Objekt" className={zelle}>
+                  <ObjektLink objektId={z.objektId} reiter="einheiten" className={textLinkZiel}>
                     {z.objektId}
                   </ObjektLink>
                 </td>
               ) : null}
-              <th scope="row" className="py-3 pr-4 font-[inherit]">
+              <th
+                scope="row"
+                className="block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
+              >
                 {z.id}
                 <span className="tabular block text-sm text-muted">{flaeche(z.flaecheM2x100)}</span>
               </th>
-              <td className="py-3 pr-4">
+              <td data-label="Status" className={zelle}>
                 {EINHEIT_STATUS_TEXT[z.status]}
                 {z.status === 'INSERIERT' || z.status === 'AUSWAHL' ? (
                   <span className="block text-sm text-muted">{z.bewerber} Bewerber</span>
@@ -116,7 +126,7 @@ export function EinheitenTabelle({
                   <span className="block text-sm text-muted">zahlt pünktlich</span>
                 ) : null}
               </td>
-              <td className="py-3 pr-4">
+              <td data-label="Mieter" className={zelle}>
                 {z.mieter
                   ? `${HAUSHALT_BEWERBER_TEXT[z.mieter.haushalt]}, ${BERUF_TEXT[z.mieter.beruf as keyof typeof BERUF_TEXT] ?? z.mieter.beruf}`
                   : 'keiner'}
@@ -126,13 +136,13 @@ export function EinheitenTabelle({
                   </span>
                 ) : null}
               </td>
-              <td className="tabular py-3 pr-4 text-right">
+              <td data-label="Kaltmiete" className={`tabular ${zelle} mittel:text-right`}>
                 {z.kaltmieteCent !== null ? euro(z.kaltmieteCent, true) : 'keine'}
                 {z.jeM2Cent !== null ? (
                   <span className="block text-sm text-muted">{euro(z.jeM2Cent)} je m²</span>
                 ) : null}
               </td>
-              <td className="tabular py-3 pr-4 text-right">
+              <td data-label="Vergleichsmiete" className={`tabular ${zelle} mittel:text-right`}>
                 {euro(z.grenze.vergleichsmieteCent, true)}
                 <span className="block text-sm text-muted">
                   geschätzt
@@ -141,10 +151,10 @@ export function EinheitenTabelle({
                     : ''}
                 </span>
               </td>
-              <td className="py-3 pr-4">
+              <td data-label="Erhöhung" className={zelle}>
                 <ErhoehungZelle z={z} />
               </td>
-              <td className="py-3">
+              <td className="block pt-2 mittel:table-cell mittel:py-3">
                 <Aktion z={z} />
               </td>
             </tr>

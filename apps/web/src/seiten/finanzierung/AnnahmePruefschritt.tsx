@@ -41,7 +41,7 @@ export function AnnahmePruefschritt({
       frage={`Angebot der ${karte.bankName} annehmen?`}
       zusammenfassung={[
         `Darlehen: ${euro(karte.angebot.darlehenCent, true)}`,
-        `Zins: ${formatProzentAusBp(karte.angebot.sollzinsBp, 2)} für ${karte.angebot.zinsbindungJahre} Jahre`,
+        `Zins: ${formatProzentAusBp(karte.angebot.sollzinsBp, 2)} für ${karte.angebot.zinsbindungJahre} Jahre`,
         `Rate: ${euro(karte.angebot.rateCent)} im Monat`,
         'Die Auszahlung kommt erst bei Fälligkeit des Kaufpreises.',
       ]}
