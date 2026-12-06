@@ -75,7 +75,7 @@ describe('Abrechnungs-Seite', () => {
     expect(within(je).getByText(/^bis /)).toBeTruthy();
     const pos = screen.getByRole('table', { name: /Positionen der Abrechnung/ });
     expect(within(pos).getAllByText(/Steht nicht im Katalog des § 2 BetrKV/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Regel: .*Quelle:/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Regel: /).length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: 'WEG-Abrechnung 2027' })).toBeTruthy();
     expect(screen.getByRole('table', { name: /Plan und Ist je Position/ })).toBeTruthy();
     // Textregeln: keine Gedankenstriche, keine Mittelpunkte als Trenner.

@@ -73,3 +73,26 @@ test('Abrechnungsjahr: erstellen, versenden, Mieter reagiert; Kalender; Versamml
   await expect(page.getByRole('heading', { level: 1, name: `Nebenkostenabrechnung ${jahr}` })).toBeVisible();
   await expect(page.getByText('Sonderumlage')).toHaveCount(0);
 });
+
+test('Schmales Handy (320 px): Abrechnung und Eigentümergemeinschaft scrollen nicht seitwärts', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const { stand, envelope } = standVorJahreswechsel();
+  const jahr = jahrVon(stand.uhr.monat);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await legeStandAb(page, envelope);
+  await naechsterMonat(page);
+  for (const [route, h1] of [
+    [`./#/spiel/aktuell/bestand/O1/abrechnung/${jahr}`, `Nebenkostenabrechnung ${jahr}`],
+    ['./#/spiel/aktuell/bestand/O1/weg', 'Eigentümergemeinschaft'],
+    ['./#/spiel/aktuell/kalender', 'Demnächst'],
+  ] as const) {
+    await page.goto(route);
+    await expect(page.getByRole('heading', { level: 1, name: h1 })).toBeVisible();
+    const breiter = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(breiter, route).toBe(false);
+  }
+});

@@ -54,7 +54,7 @@ const ZEILEN = [
     12,
     'monate',
     'BELEGT',
-    `${Q} §2.6: BGH VIII ZR 6/24 vom 20.05.2026`,
+    `${Q} §2.6: [[Nebenkostenabrechnung]] § 556 Abs. 3 S. 5 BGB (A); BGH VIII ZR 6/24 erweitert nur auf das Wirtschaftlichkeitsgebot, Volltext ungeprüft`,
   ],
   [
     'opex.fristen.pruefung',
@@ -107,15 +107,15 @@ const ZEILEN = [
     'bp',
     'BELEGT',
     `${Q} §2.4: [[Heizkostenabrechnung]] (A)`,
-    'Widerspruch L-39 beachten: 15 % laut Heizkostenverordnung.',
   ],
   [
     'opex.kuerzung.co2',
     'Kürzung, wenn der CO₂-Vermieteranteil nicht ausgewiesen ist (§ 7 Abs. 4 CO2KostAufG)',
     300,
     'bp',
-    'BELEGT',
+    'ABGELEITET',
     `${Q} §2.4: [[CO2-Kostenaufteilung]] (P)`,
+    'Widerspruch L-39 (a): Der Vault nennt 3 %, führt die Rechtsfolge aber als ungeklärt (LR-45).',
   ],
   [
     'opex.kuerzung.verbrauchsinfo',
@@ -186,9 +186,8 @@ const ZEILEN = [
     'Abzug vom Hauswart für Instandhaltung und Verwaltung',
     3_500,
     'bp',
-    'GESCHÄTZT',
-    `${Q} §2.1: Hauswart mit Abzug 20 bis 50 %, Mitte`,
-    'LR-36',
+    'ABGELEITET',
+    `${Q} §2.1: Hauswart mit Abzug 20 bis 50 % ([[Betriebskosten]] Nr. 14), Mitte der belegten Spanne`,
   ],
   [
     'opex.fehler.korrektur',

@@ -26,7 +26,7 @@ export function Abrechnung() {
   if (!stand || !a) {
     return (
       <div className="max-w-5xl">
-        <h1 className="mt-0 text-3xl">Nebenkostenabrechnung</h1>
+        <h1 className="mt-0 text-3xl wrap-anywhere">Nebenkostenabrechnung</h1>
         {ladezustand === 'laedt' ? (
           <p className="text-muted">Dein Spielstand wird geladen.</p>
         ) : (
@@ -52,7 +52,7 @@ export function Abrechnung() {
           Objekt {a.objektId}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">Nebenkostenabrechnung {a.jahr}</h1>
+      <h1 className="mt-0 mb-1 text-3xl wrap-anywhere">Nebenkostenabrechnung {a.jahr}</h1>
       <p className="mt-0 mb-2 max-w-prose text-lg">
         Du rechnest die Betriebskosten des Jahres mit deinem Mieter ab. Er hat dafür Vorauszahlungen
         geleistet. Spielvereinfachung: Die Kosten kommen aus dem Hausgeld deiner Wohnung, die Regeln stammen
@@ -134,7 +134,7 @@ function Erstellen({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) 
       id: 'PRUEFEN',
       titel: 'Posten prüfen und übersetzen',
       einmalkosten: 'keine',
-      risiko: `Nicht umlagefähige Posten bleiben bei dir. Ein Fehler kann dir trotzdem unterlaufen, mit jeder Abrechnung wirst du sicherer. Voraussichtlich: ${a.zeile.saldoText}.`,
+      risiko: `Nicht umlagefähige Posten bleiben bei dir. Posten ohne Grundlage im Mietvertrag kannst du nicht umlegen. Voraussichtlich: ${a.zeile.saldoText}.`,
       zeit: 'Nach dem Versand kommt sie im Folgemonat beim Mieter an.',
       knopf: 'Geprüfte Abrechnung erstellen',
     },

@@ -46,11 +46,7 @@ export function Positionen({ a }: { a: AbrechnungSicht }) {
                 <td className="py-2">
                   {p.schluessel}
                   {p.hinweis ? <span className="block">{p.hinweis}</span> : null}
-                  {p.regel ? (
-                    <span className="block text-sm text-muted">
-                      Regel: {p.regel.titel}. Quelle: {p.regel.quelle}
-                    </span>
-                  ) : null}
+                  {p.regel ? <span className="block text-sm text-muted">Regel: {p.regel.titel}</span> : null}
                 </td>
               </tr>
             ))}

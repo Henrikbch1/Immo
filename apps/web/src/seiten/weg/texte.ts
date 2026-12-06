@@ -33,7 +33,8 @@ const NICHT: Readonly<Record<string, string>> = {
   'nicht.versicherung': 'Diese Versicherung nennt § 2 BetrKV nicht. Sie bleibt bei dir.',
   'nicht.co2': 'Den Vermieteranteil der CO₂-Kosten trägst du nach dem Stufenmodell des CO2KostAufG.',
   'nicht.kabel': 'Die Grundgebühr des Kabelanschlusses ist seit dem 1. Juli 2024 nicht mehr umlagefähig.',
-  'nicht.rauchmelderMiete': 'Im Spiel nicht umlagefähig (Vereinfachung).',
+  'nicht.rauchmelderMiete':
+    'Nach der Rechtsprechung im Vault nicht umlagefähig (BGH VIII ZR 379/20). Die Primärquelle ist noch zu prüfen.',
   'nicht.leerstand': 'Kosten für Monate ohne Mieter bleiben bei dir.',
 };
 

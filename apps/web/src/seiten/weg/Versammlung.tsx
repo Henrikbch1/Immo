@@ -18,8 +18,8 @@ export function Versammlung({ a, onFertig }: { a: WegAnsicht; onFertig: (t: stri
         Eigentümerversammlung
       </h2>
       <p className="mt-0 mb-2 max-w-prose">
-        Die nächste Versammlung ist im {monatLang(v.monat)}. Du stimmst nach deinem Miteigentumsanteil ab. Das
-        Ergebnis erfährst du erst auf der Versammlung.
+        Die nächste Versammlung ist im {monatLang(v.monat)}. Du stimmst mit, die Gewichte stehen beim Antrag.
+        Das Ergebnis erfährst du erst auf der Versammlung.
       </p>
       <h3 className="mt-4 mb-1 text-lg">Tagesordnung</h3>
       <ul className="mt-0 mb-3 max-w-prose list-disc pl-5">

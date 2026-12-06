@@ -149,10 +149,10 @@ const ZEILEN = [
   [
     'weg.stimmrecht',
     'Stimmrecht in der Eigentümerversammlung (1 = nach Miteigentumsanteil, 0 = nach Köpfen)',
-    1,
+    0,
     'anteil',
     'DESIGN',
-    '02 §2.10: Standard MEA bis LR-42 geklärt, Alternative Kopfprinzip',
+    'Plan 10 D1: Kopfprinzip als Standard (§ 25 Abs. 2 WEG); research/23 §6 (Sicherheit B); MEA als Variante der Teilungserklärung. Kein Vault-Beleg',
     'LR-42',
   ],
   [

@@ -344,7 +344,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: (n) => `Nebenkostenabrechnung ${zahl(n.params, 'jahr')} erstellen`,
     text: (n) => [
       `Das Abrechnungsjahr ${zahl(n.params, 'jahr')} ist vorbei. Du musst deinem Mieter die Abrechnung der Nebenkosten schicken.`,
-      `Sie muss ihm spätestens im ${monatLang(zahl(n.params, 'frist') as MonthIndex)} zugehen. Danach kannst du keine Nachzahlung mehr verlangen. Ein Guthaben musst du auch dann auszahlen.`,
+      `Sie muss ihm spätestens im ${monatLang(zahl(n.params, 'frist') as MonthIndex)} zugehen. Danach kannst du in der Regel keine Nachzahlung mehr verlangen. Ein Guthaben musst du auch dann auszahlen.`,
     ],
   },
   NKA_FRIST_DROHT: {
@@ -378,7 +378,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Der Mieter widerspricht der Abrechnung',
     text: (n) => [
       `Dein Mieter hat in der Abrechnung ${zahl(n.params, 'jahr')} einen Fehler gefunden. Du hattest ${euro(zahl(n.params, 'zuVielCent'), true)} zu viel verlangt.`,
-      'Du erstattest den Betrag und trägst die Kosten für die Rechtsberatung des Mieters.',
+      'Du korrigierst die Abrechnung, erstattest den Betrag und hast Aufwand (Annahme im Spiel).',
     ],
   },
   NKA_FRIST_VERSTRICHEN: {
@@ -402,7 +402,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   WEG_EINLADUNG: {
     titel: () => 'Einladung zur Eigentümerversammlung',
     text: (n) => [
-      'Die Eigentümergemeinschaft lädt zur Versammlung ein. Du stimmst nach deinem Anteil am Gemeinschaftseigentum ab.',
+      'Die Eigentümergemeinschaft lädt zur Versammlung ein. Du stimmst mit; wie viel deine Stimme zählt, steht beim Antrag.',
       ...(typeof n.params.titel === 'string' ? [`Thema: ${n.params.titel}`] : []),
     ],
   },

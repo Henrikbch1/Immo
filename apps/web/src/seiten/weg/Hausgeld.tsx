@@ -45,9 +45,7 @@ export function Hausgeld({ a }: { a: WegAnsicht }) {
                 <td className="py-2 pr-4">{z.umlagefaehig ? 'ja' : 'nein'}</td>
                 <td className="py-2">
                   {z.grund}
-                  <span className="block text-sm text-muted">
-                    Regel: {z.regel.titel}. Quelle: {z.regel.quelle}
-                  </span>
+                  <span className="block text-sm text-muted">Regel: {z.regel.titel}</span>
                 </td>
               </tr>
             ))}

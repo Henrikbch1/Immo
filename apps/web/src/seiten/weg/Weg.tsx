@@ -85,7 +85,7 @@ export function Weg() {
           Objekt {objektId}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-3 text-3xl">Eigentümergemeinschaft</h1>
+      <h1 className="mt-0 mb-3 text-3xl wrap-anywhere">Eigentümergemeinschaft</h1>
       {stand ? (
         <WegBereich stand={stand} objektId={objektId} />
       ) : ladezustand === 'laedt' ? (

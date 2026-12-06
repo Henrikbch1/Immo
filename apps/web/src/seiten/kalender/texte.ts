@@ -21,7 +21,7 @@ export const FRIST_TEXT: Readonly<
   NKA_FRIST: {
     titel: (f) => `Abrechnung ${zahl(f, 'jahr')} muss beim Mieter sein`,
     text: () =>
-      'Bis Ende dieses Monats muss die Nebenkostenabrechnung beim Mieter ankommen. Danach kannst du keine Nachzahlung mehr verlangen. Schick sie spätestens im Vormonat ab.',
+      'Bis Ende dieses Monats muss die Nebenkostenabrechnung beim Mieter ankommen. Danach kannst du in der Regel keine Nachzahlung mehr verlangen. Schick sie spätestens im Vormonat ab.',
   },
   VORAUSZAHLUNG_WIRKT: {
     titel: () => 'Neue Betriebskostenvorauszahlung gilt',
@@ -29,7 +29,8 @@ export const FRIST_TEXT: Readonly<
   },
   WEG_VERSAMMLUNG: {
     titel: () => 'Eigentümerversammlung',
-    text: () => 'Die Gemeinschaft stimmt über Anträge ab. Du stimmst nach deinem Miteigentumsanteil.',
+    text: () =>
+      'Die Gemeinschaft stimmt über Anträge ab. Du stimmst mit. Wie viel deine Stimme zählt, steht beim Antrag.',
   },
   WEG_SONDERUMLAGE_FAELLIG: {
     titel: () => 'Sonderumlage wird fällig',
@@ -65,11 +66,11 @@ export const FRIST_TEXT: Readonly<
   REGEL_FERNABLESUNG: {
     titel: () => 'Fernablesbare Zähler werden Pflicht',
     text: () =>
-      'Ab diesem Monat kürzt sich der Heizkostenanteil in der Abrechnung, wenn die Geräte nicht fernablesbar sind.',
+      'Ab diesem Monat darf der Mieter den Heizkostenanteil kürzen, wenn die Geräte nicht fernablesbar sind.',
   },
   REGEL_CO2_5A: {
     titel: () => 'Neue CO₂-Kostenaufteilung nach § 5a CO2KostAufG',
     text: () =>
-      'Ab diesem Monat gilt die hälftige Teilung der CO₂-Kosten. Auf frühere Abrechnungen wirkt sie nicht.',
+      'Ab diesem Monat gilt für neu eingebaute Anlagen nach dem Gebäudemodernisierungsgesetz die hälftige Teilung der CO₂-Kosten. Auf frühere Abrechnungen wirkt sie nicht.',
   },
 };
