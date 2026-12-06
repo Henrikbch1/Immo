@@ -227,7 +227,11 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     weiter(modus) {
       const alt = zustand.stand;
       if (!alt) return null;
-      const ergebnis = weiterImKern(alt, modus, weltDerApp());
+      // Jeder Monatsschritt kann einen jährlichen Keyframe fällig machen, nicht nur der letzte (A15).
+      let keyframes = zustand.keyframes;
+      const ergebnis = weiterImKern(alt, modus, weltDerApp(), (s) => {
+        keyframes = mitKeyframe(keyframes, s);
+      });
       const offen = Object.values(ergebnis.stand.posteingang)
         .filter((n) => n.stoppt && n.status === 'OFFEN')
         .sort((a, b) => a.monat - b.monat || (a.id < b.id ? -1 : 1));
@@ -242,7 +246,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         ...(offen[0] ? { entscheidungId: offen[0].id } : {}),
       };
       if (ergebnis.stand === alt) setze({ meldung });
-      else neuerStand(ergebnis.stand, ergebnis.stand, { meldung });
+      else neuerStand(ergebnis.stand, ergebnis.stand, { meldung, keyframes });
       return ergebnis;
     },
     fuehreAus(daten) {

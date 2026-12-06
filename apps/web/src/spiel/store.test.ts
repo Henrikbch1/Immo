@@ -87,6 +87,19 @@ describe('Spiel-Store', () => {
     expect(b.get().keyframes.map((k) => k.monat)).toEqual([monthIndex(2026, 11), monthIndex(2027, 11)]);
   });
 
+  it('Keyframes: auch „bis Datum“ über mehrere Jahre legt jeden Jahres-Keyframe an', async () => {
+    const a = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await a.initialisiere();
+    a.starte('S1');
+    a.weiter({ typ: 'BIS_DATUM', ziel: monthIndex(2029, 2) });
+    expect(a.get().keyframes.map((k) => k.monat)).toEqual([
+      monthIndex(2026, 11),
+      monthIndex(2027, 11),
+      monthIndex(2028, 11),
+    ]);
+    await a.gespeichert();
+  });
+
   it('R-10: Speichern nach weiter spiegelt Monat t+1, ohne Laufzeit-Flag', async () => {
     const db = neueDb();
     const store = erzeugeSpielStore(speicherMit(db), () => SEED);

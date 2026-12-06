@@ -105,7 +105,13 @@ export function monatsSchritt(stand: Spielstand, welt: Welt | null = null): Spie
  * „Weiter“ (02 §1.5). Offene Entscheidungen (`stoppt`) halten in jedem Modus vor dem nächsten Schritt an.
  * `BIS_DATUM` ohne Stopp ist bitgleich zu n × `MONAT` (INV-22).
  */
-export function weiter(stand: Spielstand, modus: WeiterModus, welt: Welt | null = null): WeiterErgebnis {
+export function weiter(
+  stand: Spielstand,
+  modus: WeiterModus,
+  welt: Welt | null = null,
+  /** Sieht jeden Stand nach einem Monatsschritt (z. B. für jährliche Keyframes bei mehreren Monaten). */
+  nachMonat?: (s: Spielstand) => void,
+): WeiterErgebnis {
   let s = stand;
   let n = 0;
   const limit =
@@ -118,6 +124,7 @@ export function weiter(stand: Spielstand, modus: WeiterModus, welt: Welt | null 
     if (offeneEntscheidungen(s).length > 0)
       return { stand: s, simulierteMonate: n, stoppGrund: 'ENTSCHEIDUNG' };
     s = monatsSchritt(s, welt);
+    nachMonat?.(s);
     n++;
   }
   if (modus.typ === 'BIS_DATUM') return { stand: s, simulierteMonate: n, stoppGrund: 'ZIEL' };
