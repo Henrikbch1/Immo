@@ -39,6 +39,8 @@ export interface Einheit {
   /** Monat des letzten Statuswechsels. */
   seit: MonthIndex;
   inserat?: { kaltmieteCent: Cents; kanal: Vermarktungskanal; ab: MonthIndex };
+  /** Erste Vermietung nach umfassender Modernisierung (Ausnahme der Mietpreisbremse, gesetzt von Z11). */
+  ersteVermietungNachModernisierung?: boolean;
   /** Miete des Vormieters, falls höher als die Grenze (Ausnahme der Mietpreisbremse). Z9: beim Auszug gesetzt. */
   vormieteCent?: Cents;
   bewerberIds: string[];
@@ -152,5 +154,11 @@ export interface Mietgrenze {
   /** Stichtag der Regel (ISO-Datum) oder Hinweis, warum keine Grenze gilt. */
   stand: string;
   /** Grund, warum die Bremse für diese Einheit nicht greift. */
-  ausnahme?: 'NEUBAU' | 'VORMIETE';
+  ausnahme?: 'NEUBAU' | 'VORMIETE' | 'MODERNISIERUNG';
+  /** Rechtsgrundlage der Regel (Anzeige und Erklär-Karte), wenn die Regel aus dem Auflöser kommt. */
+  quelle?: string;
+  /** Konfliktfeld der Regel (02 §2.14), z. B. strittiges Datum der Verordnung. */
+  konflikt?: string;
+  /** Erster Monat ohne die Bremse, wenn die Regel befristet ist. */
+  gueltigBis?: MonthIndex;
 }

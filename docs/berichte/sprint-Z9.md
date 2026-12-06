@@ -12,6 +12,7 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 | T2 Zahlungswurf, Mahnwesen, Eskalation | Kern fertig (Befehle, A02, E-01/E-02, Tests); Nachrichten-Texte ja, Posteingang-Optionen als Knöpfe folgen mit T6 | siehe `git log` |
 | T3 Lebenszyklus: Kündigung, Auszug, Leerstand, Kaution | Kern fertig (Fluktuation, Räumung, Auszug, Kautionsabrechnung, Zustandstabelle) | selber Commit wie T2 |
 | T4 Mieterhöhung § 558, Index, Staffel | Kern fertig (Prüfung, Befehle, Zustimmungswurf, Klage, Staffel in B06, Tests). Index-Pfad nur als Formel und gesperrter Weg, siehe Rückfragen | siehe `git log` |
+| T5 Mietpreisbremse beim Inserat | Kern fertig: `mietgrenze` liest die Bremse aus dem Regel-Auflöser im Spielmonat (Zeitraum der Verordnung), Ausnahme Modernisierung, Staffelprüfung, Tests. Die Inserat-Seite (S-23) zeigt Quelle und Konfliktfeld noch nicht: Oberfläche folgt | siehe `git log` |
 
 ## Befunde T0
 - `vermietung/` aus Z8 hat `engine.ts` (A02 Mieteingang, A06 Bewerber, B06 Übergang), `zahlung.ts` (Wurf), `vertrag.ts`, `uebernahme.ts`.
@@ -34,6 +35,8 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 - **`AUSZUG`** ist ein Übergangszustand im selben A06-Schritt; danach ist die Einheit `LEER_HERRICHTUNG` mit `vormieteCent`.
 - Neue Buchungsart `RECHTSKOSTEN_MIETER` (nicht umlagefähig), erscheint im Giro-Herleitungsposten „Vermietungskosten“.
 - Monatsbericht-Test (Z8) angepasst: Mietrückgang kann jetzt auch ein Auszug sein.
+
+- **E2E-Stand nach T5:** `pnpm e2e:kurz` 116 bestanden; ein axe-Treffer (color-contrast im Abreißkalender, dunkel, Exposé-Route) trat einmal auf und war im Einzellauf nicht reproduzierbar (Animation). Beobachten.
 
 ## Rückfragen
 1. **VPI-Niveau fehlt im Makrozustand** (`makro/typen.ts` hat nur `vpiJahresrateBp`, keinen Indexstand). Die Indexformel ist umgesetzt und als Golden getestet (756,06 €), aber

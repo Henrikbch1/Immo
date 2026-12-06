@@ -5,6 +5,7 @@
  */
 import { anteil, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { pw } from '../parameter/parameter.ts';
+import { regelFuerRegion } from '../regeln/select.ts';
 import { regionSicht } from '../region/select.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -43,20 +44,39 @@ export function mietgrenze(s: Spielstand, welt: Welt, einheitId: string): Mietgr
   if (!region) throw new RangeError(`Region ohne Zustand: ${objekt.regionId}`);
   const jeM2 = roundHalfAwayFromZero((region.miete.centJeM2 * pw('lease.vergleichsmiete.ansatz')) / EINS);
   const vergleichsmieteCent = cents(roundHalfAwayFromZero((jeM2 * e.flaecheM2x100) / 100));
-  const regel = regionStatisch(welt, objekt.regionId).mietpreisbremse;
-  if (!regel || regel.abdeckung === 'ungeprueft') {
+  const statisch = regionStatisch(welt, objekt.regionId).mietpreisbremse;
+  if (statisch?.abdeckung === 'ungeprueft' || (!statisch && !welt.regeln)) {
     return {
       vergleichsmieteCent,
       grenzeCent: null,
       regel: 'UNGEPRUEFT',
-      stand: regel?.stand ?? 'kein Mietrecht erfasst',
+      stand: statisch?.stand ?? 'kein Mietrecht erfasst',
     };
   }
-  if (!regel.gilt) {
-    return { vergleichsmieteCent, grenzeCent: null, regel: 'KEINE', stand: regel.stand };
+  // Mit Regeln in der Welt gilt die Bremse im Spielmonat (Gültigkeitszeitraum der Verordnung); ohne Regeln der Stichtag der Welt.
+  const treffer = welt.regeln
+    ? regelFuerRegion(welt, objekt.regionId, 'mietpreisbremse', s.uhr.monat)
+    : undefined;
+  const gilt = treffer ? treffer.herkunft === 'REGION' && treffer.wert === 1 : statisch?.gilt === true;
+  const stand = treffer?.stand ?? statisch?.stand ?? 'kein Mietrecht erfasst';
+  const herkunft = treffer
+    ? { quelle: treffer.quelle, ...(treffer.konflikt !== undefined ? { konflikt: treffer.konflikt } : {}) }
+    : {};
+  if (!gilt) {
+    return { vergleichsmieteCent, grenzeCent: null, regel: 'KEINE', stand, ...herkunft };
   }
   if (e.baujahr >= pw('lease.mpb.neubauAb')) {
-    return { vergleichsmieteCent, grenzeCent: null, regel: 'KEINE', stand: regel.stand, ausnahme: 'NEUBAU' };
+    return { vergleichsmieteCent, grenzeCent: null, regel: 'KEINE', stand, ausnahme: 'NEUBAU', ...herkunft };
+  }
+  if (e.ersteVermietungNachModernisierung) {
+    return {
+      vergleichsmieteCent,
+      grenzeCent: null,
+      regel: 'KEINE',
+      stand,
+      ausnahme: 'MODERNISIERUNG',
+      ...herkunft,
+    };
   }
   const grenze = anteil(vergleichsmieteCent, bp(EINS + pw('lease.mpb.zuschlag')));
   if (e.vormieteCent !== undefined && e.vormieteCent > grenze) {
@@ -64,11 +84,12 @@ export function mietgrenze(s: Spielstand, welt: Welt, einheitId: string): Mietgr
       vergleichsmieteCent,
       grenzeCent: e.vormieteCent,
       regel: 'MIETPREISBREMSE',
-      stand: regel.stand,
+      stand,
       ausnahme: 'VORMIETE',
+      ...herkunft,
     };
   }
-  return { vergleichsmieteCent, grenzeCent: grenze, regel: 'MIETPREISBREMSE', stand: regel.stand };
+  return { vergleichsmieteCent, grenzeCent: grenze, regel: 'MIETPREISBREMSE', stand, ...herkunft };
 }
 
 export type MietHaerte = 'BLOCK' | 'WARNUNG';
