@@ -1,4 +1,4 @@
-import { monatsSchluessel, plusMonate } from '@immo/sim-core';
+import { monatsbericht, monatsSchluessel, plusMonate } from '@immo/sim-core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
 import { useEffect } from 'react';
@@ -15,11 +15,11 @@ const knopfUmriss =
  * Live-Region in `SpielHinweise`, deshalb ist diese Leiste selbst keine Live-Region.
  */
 export function WeiterMeldungLeiste() {
-  const { meldung, stand } = useSpiel();
+  const { meldung } = useSpiel();
   if (!meldung) return null;
   const { text, sichtbar } = weiterMeldungText(meldung);
-  // Ruhige Monate zeigen nur diese Meldung mit Link zum Bericht, außer der Bericht ist abgestellt (03 S-07).
-  const berichtLink = meldung.simulierteMonate > 0 && stand?.einstellungen.monatsbericht !== 'NIE';
+  // Ruhige Monate (und die Einstellung „nie“) zeigen nur diese Meldung mit Link zum Bericht (03 §1.6, S-07).
+  const berichtLink = meldung.simulierteMonate > 0;
   if (!sichtbar && !berichtLink) return null;
   const berichtMonat = monatsSchluessel(plusMonate(meldung.monat, -1));
   return (
@@ -72,14 +72,20 @@ export function SpielHinweise() {
     useSpiel();
   const navigate = useNavigate();
   const ansage = meldung ? weiterMeldungText(meldung).text : '';
-  const oeffneBericht = stand?.einstellungen.monatsbericht === 'IMMER';
+  const verhalten = stand?.einstellungen.monatsbericht;
 
-  // „Nach jedem Monat“: der Bericht öffnet sich nach jedem „Weiter“ von selbst (Standard: nur Meldung mit Link).
+  // „immer“: der Bericht öffnet sich nach jedem „Weiter“; „bei Auffälligkeiten“ (Standard) nur, wenn der letzte
+  // Monat Auffälliges oder offene Entscheidungen hat; sonst und bei „nie“ bleibt es bei der Meldung mit Link.
   const nr = meldung?.nr;
   const berichtMonat = meldung ? monatsSchluessel(plusMonate(meldung.monat, -1)) : null;
   const gestoppt = meldung?.simulierteMonate === 0;
   useEffect(() => {
-    if (nr === undefined || !oeffneBericht || gestoppt || !berichtMonat) return;
+    if (nr === undefined || gestoppt || !berichtMonat || !meldung || !stand) return;
+    if (verhalten === 'NIE') return;
+    if (verhalten !== 'IMMER') {
+      const b = monatsbericht(stand, plusMonate(meldung.monat, -1));
+      if (b.auffaellig.length === 0 && b.kopf.offeneEntscheidungen === 0) return;
+    }
     void navigate({
       to: '/spiel/$spielId/bericht',
       params: { spielId: SPIEL_ID },

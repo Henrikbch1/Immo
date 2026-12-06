@@ -165,7 +165,7 @@ function v3ZuV4(alt: SpielstandV3): Spielstand {
     const d = alt.deals[id] as Spielstand['deals'][string];
     const erw = d.erwartung;
     const angebot = alt.angebote[d.angebotId];
-    if (!erw || erw.hausgeldNichtUmlagefCent !== 0 || !angebot) {
+    if (erw?.hausgeldNichtUmlagefCent !== 0 || !angebot) {
       deals[id] = d;
       continue;
     }

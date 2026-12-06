@@ -9,7 +9,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { statusZeilen } from './ansicht.ts';
+import { objektTitel, statusZeilen } from './ansicht.ts';
 import { EinheitenTabelle } from './EinheitenTabelle.tsx';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -86,9 +86,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
           Bestand
         </Link>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">
-        Objekt {d.objektId}, {region?.name ?? d.regionId}
-      </h1>
+      <h1 className="mt-0 mb-1 text-3xl">{objektTitel(d, region?.name ?? d.regionId)}</h1>
       <p className="mt-0 mb-4 text-lg">{statusZeilen(d).join(', ') || 'Keine Einheiten'}</p>
 
       <dl className="m-0 mb-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 erweitert:grid-cols-3">

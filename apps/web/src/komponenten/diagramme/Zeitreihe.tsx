@@ -61,7 +61,7 @@ export function Zeitreihe({
   );
 
   return (
-    <div ref={huelle}>
+    <div ref={huelle} className="w-full min-w-0 overflow-hidden">
       <div
         role="slider"
         tabIndex={0}
@@ -86,7 +86,15 @@ export function Zeitreihe({
           e.preventDefault();
         }}
       >
-        <svg width={breite} height={HOEHE} role="img" aria-label={beschreibung} className="block">
+        <svg
+          width="100%"
+          height={HOEHE}
+          viewBox={`0 0 ${breite} ${HOEHE}`}
+          preserveAspectRatio="xMinYMin meet"
+          role="img"
+          aria-label={beschreibung}
+          className="block"
+        >
           <g transform={`translate(${RAND.links},${RAND.oben})`}>
             {y.ticks(4).map((t) => (
               <g key={t}>
@@ -130,7 +138,8 @@ export function Zeitreihe({
                 key={p.monat}
                 x={x(p.monat)}
                 y={innenH + 18}
-                textAnchor="middle"
+                // Randbeschriftungen nach innen ausrichten, damit sie nicht abgeschnitten werden.
+                textAnchor={x(p.monat) > innenB - 24 ? 'end' : x(p.monat) < 24 ? 'start' : 'middle'}
                 fontSize="12"
                 fill="var(--text-muted)"
               >

@@ -1,4 +1,4 @@
-import { spielstandHash } from '@immo/sim-core';
+import { pw, spielstandHash } from '@immo/sim-core';
 import type { Slot } from '@immo/storage';
 import { Link } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -23,6 +23,8 @@ import {
 } from '../../spiel/spielstaende.ts';
 import { euro, LADEFEHLER_TEXTE, monatLang, PROFIL_TEXTE } from '../../spiel/texte.ts';
 import { darfLoeschen, IMPORT_TEXT, nameBestaetigt, TYP_TEXT, tageText, teileZeilen } from './ansicht.ts';
+
+const PAPIERKORB_TAGE = pw('speicher.papierkorbTage');
 
 const feld = 'min-h-11 w-full rounded-bedien border border-border-control bg-surface px-3';
 
@@ -91,11 +93,16 @@ export function Spielstaende() {
   const laden = async (z: SlotZeile) => {
     const r = await ladeSlot(z.slot);
     if (!r.ok) return sage(LADEFEHLER_TEXTE[r.grund === 'KEIN_SPIEL' ? 'SCHEMA' : r.grund], true);
+    if (spielStore.get().ladezustand === 'laedt') {
+      return sage('Dein laufendes Spiel wird gerade noch geladen. Versuche es gleich noch einmal.', true);
+    }
     if (stand && z.stand?.hash !== spielstandHash(stand)) {
       await spielStore.gespeichert();
       await speichereAls(`Vor dem Laden: ${monatLang(stand.uhr.monat)}`, stand, monatsanfang, keyframes);
     }
-    spielStore.ersetzeSpiel(r.stand, r.monatsanfang ?? null, r.keyframes ?? []);
+    if (!spielStore.ersetzeSpiel(r.stand, r.monatsanfang ?? null, r.keyframes ?? [])) {
+      return sage('Der Stand ließ sich gerade nicht laden. Versuche es gleich noch einmal.', true);
+    }
     sage(`„${z.name}“ ist geladen. Dein bisheriges Spiel liegt als eigener Stand bereit.`);
     await neuLaden();
   };
@@ -337,7 +344,9 @@ export function Spielstaende() {
           Papierkorb
         </h2>
         {papierkorb.length === 0 ? (
-          <p className="m-0 text-muted">Gelöschte Spielstände bleiben hier 30 Tage wiederherstellbar.</p>
+          <p className="m-0 text-muted">
+            Gelöschte Spielstände bleiben hier {PAPIERKORB_TAGE} Tage wiederherstellbar.
+          </p>
         ) : (
           <ul className="m-0 list-none border-t border-border-decor p-0">
             {papierkorb.map((z) => (
@@ -442,7 +451,7 @@ export function Spielstaende() {
                 if (!z || !nameBestaetigt(bestaetigung, z.name)) return;
                 schliesseFrage();
                 await inDenPapierkorb(z.slot);
-                sage(`„${z.name}“ liegt im Papierkorb und ist 30 Tage wiederherstellbar.`);
+                sage(`„${z.name}“ liegt im Papierkorb und ist ${PAPIERKORB_TAGE} Tage wiederherstellbar.`);
                 await neuLaden();
               }}
             >
@@ -455,8 +464,8 @@ export function Spielstaende() {
         }
       >
         <p className="mt-0 max-w-prose">
-          Der Stand kommt in den Papierkorb und bleibt dort 30 Tage wiederherstellbar. Tippe zur Bestätigung
-          den Namen ein.
+          Der Stand kommt in den Papierkorb und bleibt dort {PAPIERKORB_TAGE} Tage wiederherstellbar. Tippe
+          zur Bestätigung den Namen ein.
         </p>
         <label htmlFor="loeschen-name" className="mb-1 block text-sm text-muted">
           Name des Spielstands

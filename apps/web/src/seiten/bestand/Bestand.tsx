@@ -6,7 +6,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { statusZeilen } from './ansicht.ts';
+import { objektTitel, statusZeilen } from './ansicht.ts';
 
 /** S-20 Bestand (Grundgerüst Z8): deine Objekte mit Marktwertband, Cashflow und Status der Einheiten. */
 export function Bestand() {
@@ -29,7 +29,7 @@ export function Bestand() {
               >
                 <div>
                   <ObjektLink objektId={id} className={`text-lg font-medium ${textLink}`}>
-                    Objekt {id}, {region?.name ?? d.regionId}
+                    {objektTitel(d, region?.name ?? d.regionId)}
                   </ObjektLink>
                   <p className="mt-1 mb-0 text-muted">{statusZeilen(d).join(', ') || 'Keine Einheiten'}</p>
                 </div>

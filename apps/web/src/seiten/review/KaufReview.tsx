@@ -12,7 +12,9 @@ import { euro, euroMitVorzeichen, FEHLER_TEXTE, monatLang } from '../../spiel/te
 import { LERNFRAGE_TEXT, NOTIZ_MAX, POSTEN_TEXT, sortiereZeilen, URSACHE_TEXT } from './ansicht.ts';
 
 function wertText(k: KennzahlT, leerstand: boolean): string {
-  return leerstand ? `${formatZahl(k.wert)} Monate` : euroMitVorzeichen(k.wert, true);
+  return leerstand
+    ? `${formatZahl(k.wert)} ${k.wert === 1 ? 'Monat' : 'Monate'}`
+    : euroMitVorzeichen(k.wert, true);
 }
 
 /** S-42 Kauf-Review: deine Erwartung beim Kauf gegen das Ist der ersten Monate, mit Ursache und Lernfrage. */
@@ -94,64 +96,66 @@ export function KaufReview() {
         </section>
       ) : null}
 
-      <table className="w-full border-collapse text-left">
-        <caption className="sr-only">Erwartet gegen tatsächlich, mit Ursache der Abweichung</caption>
-        <thead>
-          <tr className="border-b border-border-control text-sm text-muted">
-            <th scope="col" className="py-2 pr-3 font-medium">
-              Posten
-            </th>
-            <th scope="col" className="py-2 pr-3 text-right font-medium">
-              Erwartet
-            </th>
-            <th scope="col" className="py-2 pr-3 text-right font-medium">
-              Tatsächlich
-            </th>
-            <th scope="col" className="py-2 font-medium">
-              Ursache
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {zeilen.map((z) => {
-            const leer = z.posten === 'LEERSTAND';
-            return (
-              <tr key={z.posten} className="border-b border-border-decor align-top">
-                <th scope="row" className="py-2 pr-3 font-normal">
-                  {POSTEN_TEXT[z.posten]}
-                </th>
-                <td className="tabular py-2 pr-3 text-right">
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    className={textLink}
-                    onClick={() => setErklaerung(z.erwartet.schluessel)}
-                  >
-                    {wertText(z.erwartet, leer)}
-                  </button>
-                </td>
-                <td className="tabular py-2 pr-3 text-right">
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    className={textLink}
-                    onClick={() => setErklaerung(z.ist.schluessel)}
-                  >
-                    {wertText(z.ist, leer)}
-                  </button>
-                </td>
-                <td className="py-2 text-sm">
-                  {z.ursache ? (
-                    URSACHE_TEXT[z.ursache]
-                  ) : (
-                    <span className="text-muted">Keine nennenswerte Abweichung.</span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <caption className="sr-only">Erwartet gegen tatsächlich, mit Ursache der Abweichung</caption>
+          <thead>
+            <tr className="border-b border-border-control text-sm text-muted">
+              <th scope="col" className="py-2 pr-3 font-medium">
+                Posten
+              </th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">
+                Erwartet
+              </th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">
+                Tatsächlich
+              </th>
+              <th scope="col" className="py-2 font-medium">
+                Ursache
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {zeilen.map((z) => {
+              const leer = z.posten === 'LEERSTAND';
+              return (
+                <tr key={z.posten} className="border-b border-border-decor align-top">
+                  <th scope="row" className="py-2 pr-3 font-normal">
+                    {POSTEN_TEXT[z.posten]}
+                  </th>
+                  <td className="tabular py-2 pr-3 text-right">
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      className={textLink}
+                      onClick={() => setErklaerung(z.erwartet.schluessel)}
+                    >
+                      {wertText(z.erwartet, leer)}
+                    </button>
+                  </td>
+                  <td className="tabular py-2 pr-3 text-right">
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      className={textLink}
+                      onClick={() => setErklaerung(z.ist.schluessel)}
+                    >
+                      {wertText(z.ist, leer)}
+                    </button>
+                  </td>
+                  <td className="py-2 text-sm">
+                    {z.ursache ? (
+                      URSACHE_TEXT[z.ursache]
+                    ) : (
+                      <span className="text-muted">Keine nennenswerte Abweichung.</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <p className="mt-2 text-sm text-muted">
         Gekauft hast du mit einem Cashflow von{' '}
         {euro(zeilen.find((z) => z.posten === 'CF_VOR_STEUERN')?.erwartet.wert ?? 0, true)} im Monat vor

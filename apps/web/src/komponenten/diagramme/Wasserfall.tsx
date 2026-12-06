@@ -38,8 +38,16 @@ export function Wasserfall({
   const nullX = RAND.links + s.x(0);
 
   return (
-    <div ref={huelle}>
-      <svg width={breite} height={hoehe} role="img" aria-label={beschreibung} className="block">
+    <div ref={huelle} className="w-full min-w-0 overflow-hidden">
+      <svg
+        width="100%"
+        height={hoehe}
+        viewBox={`0 0 ${breite} ${hoehe}`}
+        preserveAspectRatio="xMinYMin meet"
+        role="img"
+        aria-label={beschreibung}
+        className="block"
+      >
         {s.ticks.map((t) => (
           <g key={t}>
             <line

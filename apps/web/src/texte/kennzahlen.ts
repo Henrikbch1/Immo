@@ -77,11 +77,13 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   },
   'review.cf_vor_steuern.erwartet': {
     titel: 'Cashflow vor Steuern, erwartet',
-    satz: (k) => `Beim Kauf hast du ${w(k)} Überschuss im Monat erwartet, nach Zinsen, vor Steuern.`,
+    satz: (k) =>
+      `Beim Kauf hast du ${w(k)} Überschuss im Monat erwartet, nach Hausgeld, Zins und Tilgung, vor Steuern.`,
   },
   'review.cf_vor_steuern.ist': {
     titel: 'Cashflow vor Steuern, tatsächlich',
-    satz: (k) => `Tatsächlich blieben im Schnitt ${w(k)} im Monat übrig, nach Zinsen, vor Steuern.`,
+    satz: (k) =>
+      `Tatsächlich blieben im Schnitt ${w(k)} im Monat übrig, nach Hausgeld, Zins und Tilgung, vor Steuern.`,
   },
   'review.leerstand.erwartet': {
     titel: 'Leerstand, erwartet',
@@ -89,7 +91,8 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   },
   'review.leerstand.ist': {
     titel: 'Leerstand, tatsächlich',
-    satz: (k) => `Die Wohnung stand ${formatZahl(k.wert)} Monate ohne Miete.`,
+    satz: (k) =>
+      `Die Wohnung stand ${formatZahl(k.wert)}\u00a0${k.wert === 1 ? 'Monat' : 'Monate'} ohne Mietvertrag.`,
   },
   'liquiditaet.kontostand': {
     titel: 'Kontostand',

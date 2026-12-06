@@ -290,42 +290,44 @@ function Wahl({
 function AuszugTabelle({ zeilen }: { zeilen: readonly Buchung[] }) {
   const zelle = 'border-b border-border-decor py-2 align-top';
   return (
-    <table aria-labelledby="auszug-titel" className="w-full border-collapse text-sm mittel:text-base">
-      <thead>
-        <tr className="text-left text-sm text-muted">
-          <th scope="col" className={`${zelle} pr-4 font-medium`}>
-            Monat
-          </th>
-          <th scope="col" className={`${zelle} pr-4 font-medium`}>
-            Buchung
-          </th>
-          <th scope="col" className={`${zelle} pr-4 text-right font-medium`}>
-            Betrag
-          </th>
-          <th scope="col" className={`${zelle} hidden text-right font-medium mittel:table-cell`}>
-            Saldo
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {zeilen.map((b, i) => (
-          <tr key={`${b.monat}-${b.art}-${i}`}>
-            <td className={`${zelle} pr-4 whitespace-nowrap text-muted`}>{monatKurz(b.monat)}</td>
-            <td className={`${zelle} pr-4`}>
-              {BUCHUNG_TEXT[b.art]}
-              {b.objektId ? <span className="block text-xs text-muted">Objekt {b.objektId}</span> : null}
-            </td>
-            <td
-              className={`${zelle} tabular pr-4 text-right whitespace-nowrap ${b.betragCent < 0 ? 'text-critical' : ''}`}
-            >
-              {euroMitVorzeichen(b.betragCent)}
-            </td>
-            <td className={`${zelle} tabular hidden text-right whitespace-nowrap mittel:table-cell`}>
-              {euro(b.saldoNachCent)}
-            </td>
+    <div className="overflow-x-auto">
+      <table aria-labelledby="auszug-titel" className="w-full border-collapse text-sm mittel:text-base">
+        <thead>
+          <tr className="text-left text-sm text-muted">
+            <th scope="col" className={`${zelle} pr-4 font-medium`}>
+              Monat
+            </th>
+            <th scope="col" className={`${zelle} pr-4 font-medium`}>
+              Buchung
+            </th>
+            <th scope="col" className={`${zelle} pr-4 text-right font-medium`}>
+              Betrag
+            </th>
+            <th scope="col" className={`${zelle} hidden text-right font-medium mittel:table-cell`}>
+              Saldo
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {zeilen.map((b, i) => (
+            <tr key={`${b.monat}-${b.art}-${i}`}>
+              <td className={`${zelle} pr-4 whitespace-nowrap text-muted`}>{monatKurz(b.monat)}</td>
+              <td className={`${zelle} pr-4`}>
+                {BUCHUNG_TEXT[b.art]}
+                {b.objektId ? <span className="block text-xs text-muted">Objekt {b.objektId}</span> : null}
+              </td>
+              <td
+                className={`${zelle} tabular pr-4 text-right whitespace-nowrap ${b.betragCent < 0 ? 'text-critical' : ''}`}
+              >
+                {euroMitVorzeichen(b.betragCent)}
+              </td>
+              <td className={`${zelle} tabular hidden text-right whitespace-nowrap mittel:table-cell`}>
+                {euro(b.saldoNachCent)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -32,8 +32,8 @@ test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einhe
 
   // Bestand: das Objekt mit leerer Einheit, Leerstandshinweis mit Kosten.
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Objekt O1/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Objekt O1/ })).toBeVisible();
+  await page.getByRole('link', { name: /^Eigentumswohnung mit/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Eigentumswohnung mit/ })).toBeVisible();
   await expect(page.getByText(/Eine Einheit steht leer\. Das kostet dich etwa/)).toBeVisible();
   await page.getByRole('link', { name: 'Leere Einheit vermieten' }).click();
 
@@ -111,6 +111,6 @@ test('Objekt-Detail: Reiter per Tastatur, letzter Reiter bleibt je Objekt erhalt
 
   // Weg und zurück: der Reiter bleibt.
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Objekt O1/ }).click();
+  await page.getByRole('link', { name: /^Eigentumswohnung mit/ }).click();
   await expect(page.getByRole('tab', { name: 'Chronik' })).toHaveAttribute('aria-selected', 'true');
 });

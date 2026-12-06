@@ -42,14 +42,14 @@ export interface KaufReview {
 const MIETE = new Set(['MIETE_KALT']);
 const HAUS = new Set(['HAUSGELD_NICHT_UMLAGEF', 'HAUSGELD_RUECKLAGE_ZUFUEHRUNG']);
 
-function kennzahl(schluessel: string, wertCent: number): Kennzahl {
+function kennzahl(schluessel: string, wertCent: number, einheit: 'EUR' | 'ANZAHL' = 'EUR'): Kennzahl {
   return abgeleitet({
     schluessel,
-    einheit: 'EUR',
+    einheit,
     zeitbezug: 'MONAT',
     rechenart: 'summe',
     rundung: 'keine',
-    herleitung: [eingabe('mittelProMonat', wertCent, 'EUR')],
+    herleitung: [eingabe(einheit === 'EUR' ? 'mittelProMonat' : 'monate', wertCent, einheit)],
   });
 }
 
@@ -99,10 +99,11 @@ export function kaufReview(s: Spielstand, objektId: string): KaufReview | null {
   ): ReviewZeile => {
     const a = abweichung(erwartetCent, istCent);
     const k = posten.toLowerCase();
+    const einheit = posten === 'LEERSTAND' ? 'ANZAHL' : 'EUR';
     return {
       posten,
-      erwartet: kennzahl(`review.${k}.erwartet`, erwartetCent),
-      ist: kennzahl(`review.${k}.ist`, istCent),
+      erwartet: kennzahl(`review.${k}.erwartet`, erwartetCent, einheit),
+      ist: kennzahl(`review.${k}.ist`, istCent, einheit),
       abweichungBp: a,
       ...(a > schwelle && ursache ? { ursache } : {}),
     };

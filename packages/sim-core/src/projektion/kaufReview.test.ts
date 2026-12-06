@@ -102,7 +102,7 @@ describe('kaufReview', () => {
       ...s0,
       mieter: {
         ...s0.mieter,
-        [mieter.id]: { ...mieter, latent: { ...mieter.latent, zahlungsneigungBp: 0 } },
+        [mieter.id]: { ...mieter, latent: { ...mieter.latent, zahlungsneigungBp: 0 as never } },
       },
     };
     const r = kaufReview(monate(zahltNie, WELT, 13), 'O1');

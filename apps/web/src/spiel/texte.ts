@@ -16,6 +16,7 @@ import {
   type NachrichtCode,
   type NachrichtStatus,
   plusMonate,
+  pw,
   type Spielstand,
   type StartprofilId,
 } from '@immo/sim-core';
@@ -337,7 +338,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
     text: (n) => [
-      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} ist ein Jahr vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
+      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
       'Du findest den Rückblick im Bestand beim Objekt, im Überblick.',
     ],
   },

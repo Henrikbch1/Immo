@@ -1,5 +1,13 @@
 import type { BewerberPruefung, EinheitStatus, Mietgrenze } from '@immo/sim-core';
+import { formatMonatLang } from '@immo/ui';
 import { euro } from '../../spiel/texte.ts';
+
+/** Stichtag der Regel als „Dezember 2026“; Hinweise ohne Datum bleiben, wie sie sind. */
+function standText(stand: string): string {
+  const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(stand);
+  return m ? formatMonatLang(Number(m[1]), Number(m[2])) : stand;
+}
+
 import type { RisikoStufe } from './ansicht.ts';
 
 export const BERUF_TEXT = {
@@ -41,11 +49,11 @@ export function grenzeText(g: Mietgrenze, regionName: string): string {
   }
   if (g.regel === 'KEINE') {
     return g.ausnahme === 'NEUBAU'
-      ? `Neubau ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${g.stand}).`
-      : `In ${regionName} gilt die Mietpreisbremse nicht (Stand ${g.stand}). Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
+      ? `Neubau ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`
+      : `In ${regionName} gilt die Mietpreisbremse nicht (Stand ${standText(g.stand)}). Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
   }
   const grenze = euro(g.grenzeCent ?? 0, true);
   return g.ausnahme === 'VORMIETE'
-    ? `In ${regionName} gilt die Mietpreisbremse (Stand ${g.stand}). Weil die Vormiete höher war, darfst du bis ${grenze} verlangen.`
-    : `In ${regionName} gilt die Mietpreisbremse (Stand ${g.stand}). Du darfst höchstens ${grenze} kalt verlangen, die Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
+    ? `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Weil die Vormiete höher war, darfst du im Spiel bis ${grenze} verlangen.`
+    : `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Du darfst höchstens ${grenze} kalt verlangen, die Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
 }
