@@ -53,3 +53,42 @@ stehen noch aus (eigene Sitzung, siehe „Offen“).
 - Mutation für `bank/`, `akquise/`, `vermietung/` laufen lassen, überlebende Mutanten beheben oder begründen; `konto.ts` mit 42 % ist der erste Kandidat.
 - Lücken-Register LR-36, LR-37, LR-39, LR-41, LR-42 nachführen (Parameter sind als GESCHÄTZT markiert, Einträge stehen in `docs/plan/02-…`).
 - Usability-Test 1 mit Testpersonen durchführen.
+
+## Opus-Abschlussreview (06.12.2026)
+
+Branch `ccr-dda6e59b-ywkrbx` (Stand von `claude/pensive-maxwell-eax4yn` gemergt). `code-review` (medium), `fach-pruefer` und
+`ux-reviewer` gelaufen. `pnpm verify:kurz` grün (850 Tests), `pnpm e2e:kurz` grün bis auf einen Timing-Flake im Markt-Test,
+der jetzt auf die Liste wartet.
+
+### Behobene Fehler
+| Befund | Ursache | Behebung |
+|---|---|---|
+| Kauf-Review meldet immer Abweichungen | Erwartung beim Beurkunden setzte das Hausgeld auf 0 und rechnete den Cashflow ohne Hausgeld, das Ist mit Hausgeld und ohne Tilgung | Erwartetes Hausgeld aus `offers.hausgeld.jeM2` × Fläche (Eigentümeranteil), ein Cashflow-Begriff auf beiden Seiten (Miete − Hausgeld − Zins − Tilgung); Migration v3→v4 rechnet alte Erwartungen nach |
+| Zahlungsausfall zählte als Leerstand | Leerstand = Monate ohne Mietbuchung | Leerstand = Monate ohne Vertrag; Kennzahl in Monaten statt Euro, „1 Monat“ |
+| Mietbeginn im laufenden Monat kostete die erste Miete | Einheit blieb `VERTRAG`, B06 aktivierte erst im Folgemonat | Vertrag mit Beginn ≤ Monat setzt die Einheit sofort auf `AKTIV` |
+| Jahres-Keyframes fehlten bei „bis Datum“ | Store prüfte nur den Endstand | `weiter` meldet jeden Monatsschritt (`nachMonat`), der Store sammelt Keyframes |
+| Krisen-Reichweite zu optimistisch | Umlagefähiges Hausgeld fehlte im Abfluss | Ganzes Hausgeld im Krisenabfluss, Fenster als Parameter `liquiditaet.krise.mittelMonate` |
+| Monatsbericht: Grund einer Kennzahl passte nicht | ein gemeinsamer Grund für alle Kennzahlen | Grund je Kennzahl aus ihren Posten; fehlende Miete verweist auf `MIETE_FEHLT` |
+| Einstellung „bei Auffälligkeiten“ wirkte wie „nie“, „nie“ versteckte den Link | nur `IMMER` öffnete den Bericht | Bericht öffnet bei unerwarteten Ereignissen (Miete fehlt, Konto im Minus, Kauf verloren, Zusage läuft ab); erwartete Antworten in Kauf und Bank bleiben bei der Meldung mit Link (Abweichung vom Wortlaut 03 §1.6, damit der Bericht nicht aus dem Ablauf reißt); „nie“ zeigt den Link |
+| Migration v3: Objekt ohne Angebot ergab Stand ohne Einheit; verpasstes Review | `continue` statt Fehler; `faellig` in der Vergangenheit | Fehler (Import meldet `MIGRATION`); Review mit dem nächsten Monatswechsel |
+| Spielstände: „geladen“ obwohl nichts geladen | Rückgabewert von `ersetzeSpiel` ignoriert | geprüft, Meldung bei laufendem Laden; Papierkorb-Tage aus `speicher.papierkorbTage` |
+
+### UX-Review
+Behoben: Seitenscroll auf dem Handy im Monatsbericht (Wasserfall 656 px) und bei 320 px in Liquidität und Kauf-Review
+(Diagramme skalieren per `viewBox`, Tabellen in scrollbarem Rahmen), abgeschnittene Achsenbeschriftung, ISO-Datum im
+Mietrecht-Text („Stand Dezember 2026“), „1 Monate“, Objekt-Titel „Eigentumswohnung mit 62 m², Bremen“ statt „Objekt O1“.
+Offen: Reiterleiste im Objekt-Detail schneidet den letzten Reiter ohne Hinweis ab; Cent im Kontostand uneinheitlich
+(Kopfzeile ohne, Onboarding mit); Bewerber- und Mietvertragsdialog nicht visuell geprüft; „Vermietung Einheit E1“ und
+„Musterprüfung: Angebot 1“ zeigen noch Kennungen.
+
+### Fachprüfung
+`lease.wistrg.grenze` BELEGT, `lease.mpb.neubauAb` und `lease.zahlung.anker` ABGELEITET (IC-Vault [[Mieterhoehung]],
+[[Mietausfallreserve]]), `lease.kaution.max` ABGELEITET bis eine Vault-Notiz zu § 551 BGB existiert. Lücken-Register
+LR-36, 37, 39, 41, 42 nachgeführt. Für den Vault fehlen Notizen zu § 551 BGB, MPB-Zuschlag +10 % und Maklerkosten der Vermietung.
+
+### Weiter offen
+- Monatsbericht zeigt Nachrichten aus dem Monatswechsel (B-Teil, z. B. `UEBERGABE`) erst im Bericht des Folgemonats, weil
+  sie mit dem neuen Monat datiert sind. Braucht eine Phase an der Nachricht (Schemaänderung), daher nicht in diesem Review.
+- Z8-Spielstände (Schema 4) aus der Vorschau behalten die Erwartung mit Hausgeld 0; nur v3-Stände werden nachgerechnet.
+- Mutation `bank/`, `akquise/`, `vermietung/` und `konto.ts` (42 %); K2-Fortschritt als Befehle (Schema 5); Z7-Reste
+  (Haushalt in der Anfrage, „Vergleichen“); Erklär-Karte als Popover (O-01); `.size-limit.json` (ZQ T9); Usability-Test 1.
