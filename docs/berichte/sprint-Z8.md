@@ -92,3 +92,23 @@ LR-36, 37, 39, 41, 42 nachgeführt. Für den Vault fehlen Notizen zu § 551 BGB,
 - Z8-Spielstände (Schema 4) aus der Vorschau behalten die Erwartung mit Hausgeld 0; nur v3-Stände werden nachgerechnet.
 - Mutation `bank/`, `akquise/`, `vermietung/` und `konto.ts` (42 %); K2-Fortschritt als Befehle (Schema 5); Z7-Reste
   (Haushalt in der Anfrage, „Vergleichen“); Erklär-Karte als Popover (O-01); `.size-limit.json` (ZQ T9); Usability-Test 1.
+
+## Nachträge aus Nutzer-Feedback (06.12.2026)
+
+Abgeglichen mit den kommenden Sprints. Was kein Sprint vorsieht, ist umgesetzt:
+
+- Formularfeld: Fokusring nur am äußeren Rahmen, das Eurozeichen liegt innen (`fokus-am-rahmen`).
+- Finanzierungsanfrage, Eckdaten: Sollzins ungefähr als Spanne über die Banken (`konditionen` je Bank), dazu die
+  ungefähre Rate. Den Zins legt weiter jede Bank in ihrer Antwort fest.
+- Kauf-Tracker: Solange kein Preis vereinbart ist, steht „Jetzt dran: Preis verhandeln“ mit Angebotspreis,
+  Höchstpreis, Gebotsverlauf, „Gebot abgeben“ und „Finanzierung anfragen“ (parallel). Kein Schritt im Stepper ist
+  dann als aktuell markiert, damit nicht „Kaufvertragsentwurf“ wie der laufende Schritt wirkt.
+- Exposé: Anbieter (Makler oder privat) und Käuferprovision in Prozent und Euro.
+- Posteingang und Objekt: Reiterleisten brechen um statt waagrecht zu scrollen („Chronik“ war abgeschnitten).
+- Einstellungen: „Monatsabschluss im Posteingang“ mit anzeigen, nie als neu, ausblenden (Vorliebe des Geräts im
+  lokalen Speicher, Spielstand unverändert).
+- Markt: Block „Laufende Käufe“ mit nächstem Schritt über der Angebotsliste, Link „Deine Käufe (n laufend)“.
+
+Nicht umgesetzt, weil größer und fachlich offen: eine **Finanzierungsbestätigung vor dem Kauf** (Vorabzusage bis
+zu einem Betrag). Der Plan hat nur den Kreditrahmen in Z15. Vorschlag: in Z15 als Vorabprüfung ohne Objekt mit
+aufnehmen (Bank prüft Haushalt und Eigenkapital, nennt einen Höchstbetrag mit Ablaufdatum).
