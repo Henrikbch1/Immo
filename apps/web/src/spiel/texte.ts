@@ -578,7 +578,10 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
     if (m.entscheidungId) {
       return { text: `${abgeschlossen} abgeschlossen. Eine Entscheidung wartet auf dich.`, sichtbar: true };
     }
-    return { text: `${abgeschlossen} abgeschlossen. Kontostand ${euro(m.kontostandCent)}.`, sichtbar: false };
+    return {
+      text: `${abgeschlossen} abgeschlossen. Kontostand ${euro(m.kontostandCent, true)}.`,
+      sichtbar: false,
+    };
   }
   const n = `${anzahlMonate(m.simulierteMonate)} simuliert.`;
   switch (m.stoppGrund) {

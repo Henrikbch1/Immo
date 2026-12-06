@@ -184,6 +184,21 @@ describe('Migration auf Schema 5', () => {
     expect(m.makro?.vpiIdx).toBeGreaterThan(makroParameter().start.vpiIdx);
   });
 
+  it('v4 → v5: Kauferwartung mit Hausgeld 0 (Vorschau Z8) wird nachgerechnet, sonst bleibt sie', () => {
+    const s = startMitObjekt(weltMit(MPB_GILT));
+    const [id, d] = Object.entries(s.deals)[0] as [string, NonNullable<(typeof s.deals)[string]>];
+    const erw = d.erwartung as NonNullable<typeof d.erwartung>;
+    expect(erw.hausgeldNichtUmlagefCent).toBeGreaterThan(0);
+    const alt = { ...erw, hausgeldNichtUmlagefCent: 0, cfVorSteuernCent: 0 };
+    const v4 = {
+      ...s,
+      meta: { ...s.meta, schemaVersion: 4 },
+      deals: { ...s.deals, [id]: { ...d, erwartung: alt } },
+    };
+    expect(migriere(v4).deals[id]?.erwartung).toEqual(erw);
+    expect(migriere({ ...s, meta: { ...s.meta, schemaVersion: 4 } }).deals).toEqual(s.deals);
+  });
+
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 6 } })).toThrow(SchemaFehler);

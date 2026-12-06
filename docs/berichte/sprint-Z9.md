@@ -127,3 +127,44 @@ Tastaturpfade und Fokus hat der UX-Agent nicht geprüft; die E2E-Tests `tastatur
 
 ### Prüfstand nach dem Review
 `pnpm verify:kurz` grün (944 Unit- und Komponententests), `pnpm e2e:kurz` grün (129 Tests mit axe).
+
+## Nachprüfung der offenen Punkte aus Z8 und Z9 (06.12.2026)
+
+Die offenen Fachpunkte wurden am Gesetzestext geprüft (gesetze-im-internet.de, abgerufen 06.12.2026) und in den IC-Vault
+übernommen (Repo `ic`, Branch `claude/epic-dijkstra-4yftbi`, Commit `cc8f4e6`, Lint 0 Fehler): neue Notizen
+[[Mietkaution]], [[Kuendigungsfristen-Wohnraum]], [[Kuendigung-wegen-Zahlungsverzug]], [[Bestellerprinzip]], Quelle
+`Q-Gesetzestexte-Mietrecht-2026-12`; [[Mieterhoehung]] ergänzt um § 557b Abs. 1 bis 4 (Indexmiete mindestens ein Jahr
+unverändert), § 566 (Eintritt des Erwerbers), § 556f und § 556g. Der Vault war nicht falsch, ihm fehlten diese Punkte.
+
+### Fach
+| Punkt | Ergebnis |
+|---|---|
+| `lease.kaution.max` (3 Nettokaltmieten) | BELEGT, § 551 Abs. 1 BGB |
+| `lease.mieterhoehung.indexSperre` (12 Monate) | BELEGT, § 557b Abs. 2 Satz 1 BGB; Texte ohne „geschätzt“ |
+| `lease.fluktuation.kuendigungsfrist` (3 Monate) | ABGELEITET aus § 573c Abs. 1 BGB (Monatstakt) |
+| `lease.eskalation.schwelle.kuendigung` (2 Monatsmieten) | ABGELEITET aus § 543 Abs. 2 Nr. 3b BGB; Variante 3a vereinfacht weggelassen; Nachrichtentext nennt die Norm |
+| Schonfrist, Bestellerprinzip, Teilstundung | Regel belegt bzw. Vault-Bezug im Hinweis; Wahrscheinlichkeiten und Beträge bleiben GESCHÄTZT |
+| `lease.mpb.zuschlag` (+10 %) | bleibt GESCHÄTZT: § 556d und § 556e waren beim Abruf nicht erreichbar (HTTP 503), Vault-Backlog „Mietpreisbremse im Wortlaut“ |
+| Übernahme beim Kauf | **umgesetzt**: Vertrag beginnt beim Verkäufer, letzte Erhöhung und Miete davor zählen für Sperrfristen und Kappung (`vorgeschichte`, Strom `TENANT`, Parameter `lease.uebernahme.*` GESCHÄTZT); Zahlungsleiste ab Übergabe. Lücke heißt jetzt **LR-75** (LR-57 war in `09` schon vergeben) |
+| Staffel im Vertragsdialog | weiter nur über Test-Spielstände (Rückfrage 3); die Jahresfrist je Staffel steht im Vault, Prüfung mit der Vertragswahl |
+
+### UX
+| Punkt | Ergebnis |
+|---|---|
+| Einheitentabelle auf dem Handy | unter 600 px Karten mit Beschriftung je Feld |
+| Toast überdeckt die untere Leiste | auf schmalen Bildschirmen oben unter der Kopfzeile |
+| Gesperrter Knopf im Dunkelmodus | grau mit gedämpftem Text statt Deckkraft 50 % (auch Zeitleiste und Regionen) |
+| Zielgrößen | Brotkrumen, Tabellenlinks, „Bericht ansehen“ und Commit-Link mindestens 24 px; Radios liegen in ganzen Karten |
+| Zahl und Monat/Jahr | geschütztes Leerzeichen in 27 Texten |
+| Regelhinweis nur farbig | Warnsymbol in Schritt 2 und im Inserat |
+| Kennungen in Überschriften (Z8) | „Wohnung mit 73,38 m² vermieten“, „Musterprüfung: Übung 1 von 3“ |
+| Cent im Kontostand (Z8) | überall ganze Euro (Start, Einstellungen, Startassistent, Monatsmeldung, Exposé-Prüfung) |
+| Kauferwartung mit Hausgeld 0 in Schema-4-Ständen (Z8) | v4→v5 rechnet nach wie v3→v4 |
+| Disclaimer doppelt in Schritt 2 | bleibt: `03` S-22 verlangt die Fußzeile im Assistenten |
+| Leerraum unter der Fußzeile | am Screenshot nicht nachvollziehbar, Platzhalter entspricht der Leiste |
+
+### Bewusst in späteren Sprints
+Mutationstest `bank/`, `akquise/`, `vermietung/` (Z13 T9), Usability-Test mit Personen (Z13 T10), `.size-limit.json`
+(ZQ T9), Erklär-Karte als Popover (O-01, Z10), K2-Fortschritt als Befehle und Phase an Nachrichten des Monatswechsels
+(nächste Schemaänderung), Z7-Reste „Haushalt in der Anfrage“ und „Vergleichen“ (ZQ-Rest), Teilzahlung plus Nachzahlung im
+selben Monat in der Zahlungsleiste (nur Anzeige).

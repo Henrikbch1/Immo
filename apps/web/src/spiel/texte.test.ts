@@ -193,7 +193,7 @@ describe('Texte zum Spielzustand', () => {
       kontostandCent: 4_575_000,
     });
     expect(einMonat.sichtbar).toBe(false);
-    expect(einMonat.text).toBe('Februar 2027 abgeschlossen. Kontostand 45.750,00 €.');
+    expect(einMonat.text).toBe('Februar 2027 abgeschlossen. Kontostand 45.750 €.');
     for (const grund of ['ENTSCHEIDUNG', 'ZIEL', 'LIMIT'] as const) {
       sauber(weiterMeldungText({ ...basis, stoppGrund: grund }).text);
     }

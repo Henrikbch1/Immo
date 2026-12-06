@@ -136,6 +136,27 @@ function v2ZuV3(alt: SpielstandV2): SpielstandV3 {
  * entsteht aus dem Strom `TENANT` mit der Objekt-Id als Schlüssel. Review 12 Monate nach der Übergabe; Monatsbericht
  * „auffällig“, Reserveschwelle aus dem Parameter.
  */
+/**
+ * Bis Z7 fehlte in der Kauferwartung das Hausgeld (stand auf 0): mit derselben Regel wie beim Beurkunden nachrechnen.
+ * Läuft in v3→v4 und noch einmal in v4→v5, weil Vorschau-Stände aus Z8 schon Schema 4 mit Hausgeld 0 tragen.
+ */
+function mitHausgeldErwartung(alt: SpielstandV3 | SpielstandV4): Spielstand['deals'] {
+  const deals: Spielstand['deals'] = {};
+  for (const id of Object.keys(alt.deals).sort()) {
+    const d = alt.deals[id] as Spielstand['deals'][string];
+    const erw = d.erwartung;
+    const angebot = alt.angebote[d.angebotId];
+    if (erw?.hausgeldNichtUmlagefCent !== 0 || !angebot) {
+      deals[id] = d;
+      continue;
+    }
+    const haus = erwartetesHausgeldEigentuemer(alt, d.angebotId, angebot);
+    const cf = cents(erw.kaltmieteCent - haus - erw.zinsCent - erw.tilgungCent);
+    deals[id] = { ...d, erwartung: { ...erw, hausgeldNichtUmlagefCent: haus, cfVorSteuernCent: cf } };
+  }
+  return deals;
+}
+
 function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
   const einheiten: Spielstand['einheiten'] = {};
   const mieter: Spielstand['mieter'] = {};
@@ -164,24 +185,10 @@ function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
       gesehen: false,
     };
   }
-  // Bis Z7 fehlte in der Kauferwartung das Hausgeld (stand auf 0): mit derselben Regel wie beim Beurkunden nachrechnen.
-  const deals: Spielstand['deals'] = {};
-  for (const id of Object.keys(alt.deals).sort()) {
-    const d = alt.deals[id] as Spielstand['deals'][string];
-    const erw = d.erwartung;
-    const angebot = alt.angebote[d.angebotId];
-    if (erw?.hausgeldNichtUmlagefCent !== 0 || !angebot) {
-      deals[id] = d;
-      continue;
-    }
-    const haus = erwartetesHausgeldEigentuemer(alt, d.angebotId, angebot);
-    const cf = cents(erw.kaltmieteCent - haus - erw.zinsCent - erw.tilgungCent);
-    deals[id] = { ...d, erwartung: { ...erw, hausgeldNichtUmlagefCent: haus, cfVorSteuernCent: cf } };
-  }
   return {
     ...alt,
     meta: { ...alt.meta, schemaVersion: 4 },
-    deals,
+    deals: mitHausgeldErwartung(alt),
     konten: { ...alt.konten, treuhand },
     einheiten,
     bewerber: {},
@@ -197,7 +204,7 @@ function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
 }
 
 /**
- * v4 → v5 (Z9): der Makrozustand bekommt das VPI-Niveau (Indexmieten, § 557b). Der Makropfad hängt nur vom Seed ab;
+ * v4 → v5 (Z9): der Makrozustand bekommt das VPI-Niveau (Indexmieten, § 557b), die Kauferwartung das Hausgeld. Der Makropfad hängt nur vom Seed ab;
  * das Niveau wird deshalb vom Start bis zum Monat des Stands nachgerechnet, wie in einem neu gespielten Spiel.
  */
 function v4ZuV5(alt: SpielstandV4): Spielstand {
@@ -210,7 +217,7 @@ function v4ZuV5(alt: SpielstandV4): Spielstand {
             makroParameter().start.vpiIdx,
         }
       : alt.makro;
-  return { ...alt, meta: { ...alt.meta, schemaVersion: 5 }, makro };
+  return { ...alt, meta: { ...alt.meta, schemaVersion: 5 }, makro, deals: mitHausgeldErwartung(alt) };
 }
 
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */

@@ -160,7 +160,7 @@ export function PruefSchritte({
             setFehler(null);
           }}
           titel="Wie willst du die Wohnung prüfen?"
-          kopf={`Kontostand ${euro(giro)}`}
+          kopf={`Kontostand ${euro(giro, true)}`}
           kontext={
             hilfestufe === 1
               ? 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Die Kosten werden sofort gebucht, das Ergebnis kommt in deinen Posteingang und in die Tabelle der Wohnung.'
