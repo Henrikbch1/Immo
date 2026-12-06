@@ -2,7 +2,10 @@
  * Migrationen des Spielstands (02 §1.10, ADR 0005): reine Vorwärtsfunktionen je `schemaVersion`, ohne Zufall.
  * Gleiche Eingabe ergibt immer denselben Stand; ein Stand der aktuellen Version bleibt unverändert.
  */
+
+import { erwartetesHausgeldEigentuemer } from '../akquise/kaufprozess.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
+import { cents } from '../kern/geld.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
@@ -138,7 +141,8 @@ function v3ZuV4(alt: SpielstandV3): Spielstand {
   for (const id of Object.keys(alt.objekte).sort()) {
     const objekt = alt.objekte[id] as Spielstand['objekte'][string];
     const angebot = alt.angebote[objekt.angebotId];
-    if (!angebot) continue;
+    // Das Angebot eines Kaufs wird nie entfernt (angebote/engine `behalten`); fehlt es, ist der Stand beschädigt.
+    if (!angebot) throw new Error(`Objekt ${id}: Angebot ${objekt.angebotId} fehlt, Einheit nicht ableitbar`);
     const u = uebernahmeAnlegen({ seed: alt.meta.seed, objekt, angebot, mvNr: mvNr + 1 });
     einheiten[u.einheit.id] = u.einheit;
     if (u.mieter && u.vertrag) {
@@ -147,11 +151,32 @@ function v3ZuV4(alt: SpielstandV3): Spielstand {
       mietvertraege[u.vertrag.id] = u.vertrag;
       treuhand[u.vertrag.id] = u.treuhandCent;
     }
-    review[id] = { faellig: plusMonate(objekt.nlw, pw('review.nachMonaten')), gesehen: false };
+    // Liegt der reguläre Termin schon zurück, kommt das Review mit dem nächsten Monatswechsel (B06 meldet nur im
+    // Fälligkeitsmonat).
+    const regulaer = plusMonate(objekt.nlw, pw('review.nachMonaten'));
+    review[id] = {
+      faellig: regulaer > alt.uhr.monat ? regulaer : plusMonate(alt.uhr.monat, 1),
+      gesehen: false,
+    };
+  }
+  // Bis Z7 fehlte in der Kauferwartung das Hausgeld (stand auf 0): mit derselben Regel wie beim Beurkunden nachrechnen.
+  const deals: Spielstand['deals'] = {};
+  for (const id of Object.keys(alt.deals).sort()) {
+    const d = alt.deals[id] as Spielstand['deals'][string];
+    const erw = d.erwartung;
+    const angebot = alt.angebote[d.angebotId];
+    if (!erw || erw.hausgeldNichtUmlagefCent !== 0 || !angebot) {
+      deals[id] = d;
+      continue;
+    }
+    const haus = erwartetesHausgeldEigentuemer(alt, d.angebotId, angebot);
+    const cf = cents(erw.kaltmieteCent - haus - erw.zinsCent - erw.tilgungCent);
+    deals[id] = { ...d, erwartung: { ...erw, hausgeldNichtUmlagefCent: haus, cfVorSteuernCent: cf } };
   }
   return {
     ...alt,
     meta: { ...alt.meta, schemaVersion: 4 },
+    deals,
     konten: { ...alt.konten, treuhand },
     einheiten,
     bewerber: {},

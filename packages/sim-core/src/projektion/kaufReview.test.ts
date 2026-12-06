@@ -77,4 +77,37 @@ describe('kaufReview', () => {
       .reduce((a, b) => a + b.betragCent, 0);
     expect(r?.zeilen.find((z) => z.posten === 'KALTMIETE')?.ist.wert).toBe(Math.round(summe / n));
   });
+
+  it('Erwartung und Ist rechnen den Cashflow gleich: Kaltmiete − Hausgeld − Zins − Tilgung', () => {
+    const erw = s0.deals[s0.objekte.O1?.dealId as string]?.erwartung;
+    expect(erw?.hausgeldNichtUmlagefCent).toBeGreaterThan(0);
+    expect(erw?.cfVorSteuernCent).toBe(
+      (erw?.kaltmieteCent ?? 0) -
+        (erw?.hausgeldNichtUmlagefCent ?? 0) -
+        (erw?.zinsCent ?? 0) -
+        (erw?.tilgungCent ?? 0),
+    );
+    const r = kaufReview(monate(s0, WELT, 13), 'O1');
+    const wert = (p: string) => r?.zeilen.find((z) => z.posten === p)?.ist.wert ?? Number.NaN;
+    expect(wert('CF_VOR_STEUERN')).toBe(
+      wert('KALTMIETE') - wert('HAUSGELD') - wert('ZINS') - wert('TILGUNG'),
+    );
+  });
+
+  it('Zahlungsausfall bei laufendem Vertrag ist kein Leerstand', () => {
+    const mv = s0.mietvertraege.MV1;
+    const mieter = s0.mieter[mv?.mieterId as string];
+    if (!mv || !mieter) throw new Error('Testvoraussetzung: Bestandsmieter');
+    const zahltNie: Spielstand = {
+      ...s0,
+      mieter: {
+        ...s0.mieter,
+        [mieter.id]: { ...mieter, latent: { ...mieter.latent, zahlungsneigungBp: 0 } },
+      },
+    };
+    const r = kaufReview(monate(zahltNie, WELT, 13), 'O1');
+    expect(r?.zeilen.find((z) => z.posten === 'LEERSTAND')?.ist.wert).toBe(0);
+    expect(r?.zeilen.find((z) => z.posten === 'KALTMIETE')?.ursache).toBe('ZAHLUNGSAUSFALL');
+    expect(r?.lernfrage).not.toBe('LEERSTAND');
+  });
 });

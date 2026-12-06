@@ -64,8 +64,9 @@ export function kaufReview(s: Spielstand, objektId: string): KaufReview | null {
   const deal = o ? s.deals[o.dealId] : undefined;
   const erw = deal?.erwartung;
   if (!o || !erw) return null;
+  // Fenster: die letzten `review.nachMonaten` abgeschlossenen Monate seit der Übergabe.
   const bis = (s.uhr.monat - 1) as MonthIndex;
-  const von = Math.max(o.nlw, bis - 11) as MonthIndex;
+  const von = Math.max(o.nlw, bis - pw('review.nachMonaten') + 1) as MonthIndex;
   const n = Math.max(1, bis - von + 1);
   const einheit = Object.values(s.einheiten).find((e) => e.objektId === objektId);
   const gehoert = (b: Spielstand['journal'][number]) =>
@@ -74,22 +75,20 @@ export function kaufReview(s: Spielstand, objektId: string): KaufReview | null {
   let haus = 0;
   let zins = 0;
   let tilgung = 0;
-  const mieteMonate = new Set<number>();
   for (const b of s.journal) {
     if (b.monat < von || b.monat > bis || !gehoert(b)) continue;
-    if (MIETE.has(b.art)) {
-      miete += b.betragCent;
-      mieteMonate.add(b.monat);
-    } else if (HAUS.has(b.art)) haus += b.betragCent;
+    if (MIETE.has(b.art)) miete += b.betragCent;
+    else if (HAUS.has(b.art)) haus += b.betragCent;
     else if (b.art === 'ZINS_DARLEHEN') zins += b.betragCent;
     else if (b.art === 'TILGUNG') tilgung += b.betragCent;
   }
   const m = (x: number) => roundHalfAwayFromZero(x / n);
   const ist = { miete: m(miete), haus: m(-haus), zins: m(-zins), tilgung: m(-tilgung) };
-  const leerMonate = n - mieteMonate.size;
-  const verzug = Object.values(s.mietvertraege).some(
-    (v) => einheit && v.einheitId === einheit.id && v.unter === 'VERZUG',
-  );
+  // Leerstand: Monate ohne laufenden Mietvertrag. Ein Monat ohne Zahlung bei laufendem Vertrag ist Zahlungsausfall.
+  const vertraege = Object.values(s.mietvertraege).filter((v) => einheit && v.einheitId === einheit.id);
+  const ersterBeginn = vertraege.reduce<number>((m, v) => Math.min(m, v.beginn), bis + 1);
+  const leerMonate = Math.max(0, Math.min(ersterBeginn, bis + 1) - von);
+  const verzug = vertraege.some((v) => v.unter === 'VERZUG' || v.rueckstandCent > 0);
   const schwelle = pw('review.abweichung.schwelle');
 
   const zeile = (
@@ -120,8 +119,8 @@ export function kaufReview(s: Spielstand, objektId: string): KaufReview | null {
   const hausgeld = zeile('HAUSGELD', erw.hausgeldNichtUmlagefCent, ist.haus, 'HAUSGELD_ABWEICHEND');
   const zinsZ = zeile('ZINS', erw.zinsCent, ist.zins, 'ZINS_ANDERS');
   const tilgungZ = zeile('TILGUNG', erw.tilgungCent, ist.tilgung, 'ZINS_ANDERS');
-  const cfIst = ist.miete - ist.haus - ist.zins;
-  const teile = [kaltmiete, hausgeld, zinsZ];
+  const cfIst = ist.miete - ist.haus - ist.zins - ist.tilgung;
+  const teile = [kaltmiete, hausgeld, zinsZ, tilgungZ];
   const groesste = [...teile].sort((x, y) => y.abweichungBp - x.abweichungBp)[0];
   const cf = zeile('CF_VOR_STEUERN', erw.cfVorSteuernCent, cfIst, groesste?.ursache ?? mieteUrsache);
   const leer = zeile('LEERSTAND', 0, leerMonate, 'LEERSTAND');
