@@ -1,7 +1,9 @@
 # Sprint Z9 Bewirtschaftung I: Mieter-Automat und Mieterhöhung
 
 Umsetzung in einer Sonnet-Sitzung (Branch `ccr-3258ec47-qm9tgb`), Plan `docs/plan/sprints/Z09.md`, je Block ein Commit `Z09: …`.
-Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfragen“ gesammelt.
+Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfragen“ gesammelt. Eine zweite Sitzung
+(06.12.2026, Branch `claude/epic-dijkstra-4yftbi`) hat die Rückfragen selbst entschieden und die offenen Blöcke umgesetzt,
+siehe „Abschluss der offenen Punkte“.
 
 ## Stand
 
@@ -11,13 +13,13 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 | T1 Regel-Auflöser, Mietrechtsregeln in der Welt | fertig | `ee4eaa5` |
 | T2 Zahlungswurf, Mahnwesen, Eskalation | Kern fertig (Befehle, A02, E-01/E-02, Tests); Nachrichten-Texte ja, Posteingang-Optionen als Knöpfe folgen mit T6 | siehe `git log` |
 | T3 Lebenszyklus: Kündigung, Auszug, Leerstand, Kaution | Kern fertig (Fluktuation, Räumung, Auszug, Kautionsabrechnung, Zustandstabelle) | selber Commit wie T2 |
-| T4 Mieterhöhung § 558, Index, Staffel | Kern fertig (Prüfung, Befehle, Zustimmungswurf, Klage, Staffel in B06, Tests). Index-Pfad nur als Formel und gesperrter Weg, siehe Rückfragen | siehe `git log` |
+| T4 Mieterhöhung § 558, Index, Staffel | fertig: Prüfung, Befehle, Zustimmungswurf, Klage, Staffel in B06; Indexanpassung mit VPI-Niveau (Schema 5, zweite Sitzung) | siehe `git log`, `ca5cc14` |
 | T6 Posteingang zerlegen, Mieter-Entscheidungen | fertig: `seiten/posteingang/` (Liste, Detail, Optionen, Ansicht), Rendertest vorher/nachher, jede Antwort der Mieter-Nachrichten zeigt Kosten und Rücknahme aus `vorschau` (INV-08) | `93c2a57` |
-| T7 Einheit und Mieterhöhungs-Assistent | fertig in schlanker Form: Route `…/einheit/$einheitId?schritt=1..4`, vier Schritte, Zahlenstrahl mit Textalternative, Vormerken über `useBefehl`, Rendertests (Bremen 15 %, ohne Regel 20 %). Zahlungshistorie und Miethistorie fehlen noch, siehe Rückfragen | `Z09: Einheit und Mieterhöhungs-Assistent` |
-| T8 Einheiten und Mieter portfolioweit (S-39) | **ausgelassen** (siehe Rückfragen). Nur der Link „Mieterhöhung prüfen“ in der Einheiten-Tabelle des Objekts ist da | – |
-| T9 RegionProfil zerlegen | **ausgelassen** (laut Plan als Ganzes verzichtbar) | – |
-| T10 E2E | teilweise: `e2e/mieter.spec.ts` (Assistent bis Vormerken und Monatswechsel), axe hell und dunkel für alle vier Schritte. Fehlt: Delmenhorst-Fixture, Störungsfluss (Zahlungsverzug erzwingen), Mieterwechsel mit Bremsen-Grenze | `Z09: E2E Mieterhöhung …` |
-| T5 Mietpreisbremse beim Inserat | Kern fertig: `mietgrenze` liest die Bremse aus dem Regel-Auflöser im Spielmonat (Zeitraum der Verordnung), Ausnahme Modernisierung, Staffelprüfung, Tests. Die Inserat-Seite (S-23) zeigt Quelle und Konfliktfeld noch nicht: Oberfläche folgt | siehe `git log` |
+| T7 Einheit und Mieterhöhungs-Assistent | fertig: Route `…/einheit/$einheitId?schritt=1..4`, vier Schritte, Zahlenstrahl mit Textalternative, Vormerken über `useBefehl`, Indexweg, Zustimmung als Spielregel; Zahlungseingang 24 Monate als Punktleiste und Miethistorie als Tabelle (Plan: Diagramm kann wegfallen) | `9612e5c`, `ca5cc14`, `a528369` |
+| T8 Einheiten und Mieter portfolioweit (S-39) | fertig ohne Sammel-Assistent (Plan: kann wegfallen, dann Z13): Route `…/bestand/einheiten?filter=…`, Schnellfilter „Erhöhung jetzt möglich“, „Rückstand“, „Leer“; Objekt-Reiter nutzt dieselbe Ansicht; AK-S39-1 als Property-Test | `709ac16` |
+| T9 RegionProfil zerlegen | **ausgelassen** (laut Plan als Ganzes verzichtbar; der nächste Sprint, der das Profil ändert, zerlegt es) | – |
+| T10 E2E | fertig: Mieterhöhung Bremen bis Versand, Kappung Bremen 15 % und Delmenhorst 20 % (`standMitMieter('R09')`), Störung (Test-Stand mit säumigem Mieter, Nachricht, Mahnung, Stufe in S-39), Mieterwechsel (Auszug, Leerstand, Inserat an der Bremsen-Grenze gesperrt); axe hell und dunkel für Assistent und S-39 | `b35ffff`, siehe `git log` |
+| T5 Mietpreisbremse beim Inserat | fertig: `mietgrenze` aus dem Regel-Auflöser im Spielmonat, Ausnahmen, Staffelprüfung; S-23 mit Mietband (Grenze, Vergleichsmiete, eigene Miete, Schraffur über der Grenze), Quelle, Stand, Konfliktfeld, Live-Warnung; Warnung statt Sperre bei milder Härte | `3431c2d`, `9e36e25` |
 
 ## Befunde T0
 - `vermietung/` aus Z8 hat `engine.ts` (A02 Mieteingang, A06 Bewerber, B06 Übergang), `zahlung.ts` (Wurf), `vertrag.ts`, `uebernahme.ts`.
@@ -33,7 +35,7 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
   ist er `pruefsumme({regionen, regeln, bundesregeln})`. Die Hash-Prüfung in `welt.test.ts` wurde angepasst. `meta.weltHash` wird nicht
   gegen gespeicherte Spielstände geprüft (Z6), alte Stände laden unverändert.
 
-- **Kein neues Schema:** Neue Felder an `Mietvertrag` (`stufe`, `stufeSeit`, `stundung`, `kuendigung`, `minderungBp`, `ende`) sind optional, bestehende Spielstände laden unverändert. Schemaversion bleibt 4.
+- **Schema 5 (zweite Sitzung):** Neue Felder an `Mietvertrag` (`stufe`, `stufeSeit`, `stundung`, `kuendigung`, `minderungBp`, `ende`, `indexBasis`) sind optional. Das VPI-Niveau `makro.vpiIdx` macht eine Migration v4 → v5 nötig: sie rechnet das Niveau aus dem Makropfad nach (hängt nur vom Seed ab), wie in einem neu gespielten Spiel. Golden-Hash der migrierten Fixtures mit Ursache in `pruefsumme.test.ts` geändert.
 - **Ursache `UNFAEHIG`/`UNWILLIG`** wird aus `zahlungsfaehigkeitBp` abgeleitet (Parameter `lease.eskalation.faehigkeitSchwelle`, DESIGN) statt als eigenes verdecktes Feld gespeichert.
 - **Kündigung wegen Verzug** verlangt den Mindestrückstand (zwei Monatsmieten, GESCHÄTZT), aber keine vorherige Abmahnung (Plan 12 §1.5 nennt „Mahnung, Abmahnung, Kündigung“ als Pfad; § 543 BGB braucht keine Abmahnung).
 - **Leerstandsdauer** entsteht aus dem Bewerberzustrom (Z8, Miete zu Markt und Leerstand der Region); es gibt deshalb keinen Parameter `lease.leerstand.dauer.*`.
@@ -43,7 +45,7 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 
 - **E2E-Stand nach T5:** `pnpm e2e:kurz` 116 bestanden; ein axe-Treffer (color-contrast im Abreißkalender, dunkel, Exposé-Route) trat einmal auf und war im Einzellauf nicht reproduzierbar (Animation). Beobachten.
 
-## Rückfragen
+## Rückfragen (erste Sitzung, Antworten unten)
 1. **VPI-Niveau fehlt im Makrozustand** (`makro/typen.ts` hat nur `vpiJahresrateBp`, keinen Indexstand). Die Indexformel ist umgesetzt und als Golden getestet (756,06 €), aber
    ein Indexvertrag lässt sich im Spiel noch nicht anpassen (`INDEX_557B` hat den Grund `VPI_FEHLT`). Soll das Makromodell ein VPI-Niveau mitführen? Das ändert den Makro-Zustand und damit Hashes.
 2. **Vergleichsmiete** ist weiter die Marktmiete der Region (Z8-Vereinfachung, GESCHÄTZT), kein Mietspiegel. Reicht das für die Anzeige „geschätzt“ im Zahlenstrahl?
@@ -54,7 +56,22 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 7. **S-23 Inserat-Seite:** Der Kern liefert Quelle, Stand und Konfliktfeld der Mietpreisbremse (`mietgrenze`), die Oberfläche zeigt das noch nicht. Offen ist nur die Gestaltung des Mietbandes mit Warnung bei Überschreitung (Live-Warnung oder erst im Prüfschritt?).
 8. **Delmenhorst-Fixture für E2E:** Der E2E-Stand nutzt immer Region R01 (Bremen). Für Niedersachsen braucht es einen Spielstand mit Kauf in einer anderen Region. Soll `standMitMieter(regionId)` den Kauf in der Region der Wahl erzwingen, oder reicht der Rendertest mit Welt ohne Regel (Rückfall 20 %)? Aktuell nur Letzteres.
 
-## Stand am Ende der Sitzung
-- `pnpm verify:kurz` grün (926 Tests), `pnpm e2e:kurz` grün (123 bestanden).
-- `apps/web/src/sprint.ts` bleibt `Z8`: der Sprint ist nicht vollständig (T8, T9, Rest von T10 und S-23-Oberfläche fehlen).
-- Review durch Opus steht aus (Code, Fach, UX), besonders: Fachprüfung der Parameter `lease.*` (alle GESCHÄTZT oder DESIGN) und der Kappungs- und Sperrfristlogik.
+## Antworten auf die Rückfragen (zweite Sitzung, selbst entschieden)
+1. **VPI-Niveau: ja.** `MakroZustand.vpiIdx` (Basis 1 000 000 zum Spielstart, Parameter `macro.start.vpiIdx`, DESIGN) wächst je Monat um ein Zwölftel der Jahresrate des Vormonats (Vereinfachung). Der Mietvertrag führt `indexBasis`; `pruefeErhoehung` liefert `index` (Basis, aktuelles Niveau, neue Miete, frühester Versand nach einem Jahr unveränderter Miete, § 557b Abs. 2). Die Indexanpassung braucht keine Zustimmung (§ 557b Abs. 3), wirkt nach zwei Monaten und setzt die neue Basis. Schema 5 mit Migration; Hash-Änderung mit Ursache dokumentiert.
+2. **Vergleichsmiete „geschätzt“: reicht.** Das deckt der Plan selbst (Risiken: „Flag geschätzt am Zahlenstrahl, Quelle in der Erklär-Karte“). Ein Mietspiegel bleibt Lücke LR-36 ff.
+3. **Staffel und Index im Vertragsdialog: Test-Spielstände reichen für Z9.** Die Demo des Plans nennt ausdrücklich Test-Spielstände. Die Wahl der Vertragsart im Dialog (mit Staffelstufen und Bremsenprüfung je Stufe, `pruefeStaffel` steht bereit) gehört in den Sprint, der den Vertragsabschluss erweitert.
+4. **Zahlungshistorie: aus dem Journal**, keine Zahlungsreihe am Vertrag. `zahlungsreihe` vergleicht je Monat Soll (Kaltmiete laut Historie plus Vorauszahlung) mit den Buchungen `MIETE_KALT` und `BK_VORAUSZAHLUNG` der Einheit; Nachzahlungen zählen im Eingangsmonat. Keine Migration nötig.
+5. **Zustimmung: Spielregel statt Näherung des Latents.** Der Assistent nennt die Parameter `lease.zustimmung.quote` und `lease.klage.quote` („etwa 7 von 10 Mietern“, „geschätzt, Vereinfachung“). Das sind öffentliche Spielregeln, kein verdeckter Wert des Mieters (INV-09 bleibt gewahrt).
+6. **S-39 ohne Sammel-Assistent: ja** (Plan: „Kann wegfallen: Schritt 4, dann in Z13“). Spalten nach 03 S-39 zusammengefasst (Objekt, Einheit mit Fläche, Status mit Zahlungsstand und Mahnstufe, Mieter mit Vertragsart und Beginn, Kaltmiete mit €/m², Vergleichsmiete geschätzt mit Potenzial, Erhöhung, Aktion); Filter als Suchparameter.
+7. **Inserat: Live-Warnung** (03 S-23: „Live-Warnung bei Überschreitung“), Sperre des Abschlusses bei Härte `BLOCK` (AK-S23-1), Warnung ohne Sperre bei milder Härte.
+8. **Delmenhorst: `standMitMieter(regionId)`** kauft in der gewählten Region; der E2E-Test prüft Bremen 15 % und Delmenhorst (R09) 20 %.
+
+## Abschluss der offenen Punkte (zweite Sitzung)
+- Commits: `ca5cc14` (VPI, Schema 5, Index, Zustimmung), `a528369` (Zahlungseingang, Miethistorie), `9e36e25` (S-23 Mietband), `709ac16` (S-39), danach E2E und Doku.
+- Neue Parameter: `macro.start.vpiIdx` (DESIGN). Kern-Helfer `einheitZeile`, `einheitenZeilen` (Projektion), `vpiNiveau` (Makro).
+- Weiter ausgelassen: T9 (RegionProfil, laut Plan verzichtbar), Sammel-Assistent S-39 (Z13), Vertragsart im Dialog (siehe Antwort 3).
+
+## Stand am Ende
+- `pnpm verify:kurz` grün (944 Tests), `pnpm e2e:kurz` grün (129 bestanden, mit axe hell und dunkel für die neuen Routen).
+- `apps/web/src/sprint.ts` steht auf `Z9`.
+- Review durch Opus steht aus (Code, Fach, UX), besonders: Fachprüfung der Parameter `lease.*` (alle GESCHÄTZT oder DESIGN), der Kappungs- und Sperrfristlogik und der Indexregel (§ 557b, ein Jahr unverändert, ohne Zustimmung).
