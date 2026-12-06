@@ -18,6 +18,7 @@ import {
   cents,
   eingabe,
   type Kennzahl,
+  konditionen,
   type MonthIndex,
   OBJEKT_UNTERLAGEN,
   PERSOENLICHE_UNTERLAGEN,
@@ -201,6 +202,11 @@ export interface AnfrageAnsicht {
     ek: Kennzahl | null;
     ekQuote: Kennzahl | null;
     beleihungsauslauf: Kennzahl | null;
+    /**
+     * Sollzins ungefähr: Spanne über die Banken nach ihrer eigenen Formel (Basiszins der Bindung plus Aufschläge für
+     * Beleihungsauslauf und Vollfinanzierung), Beleihungsauslauf wie oben geschätzt. Dazu die Monatsrate dazu.
+     */
+    zins: { vonBp: number; bisBp: number; rateVonCent: number; rateBisCent: number } | null;
   };
   /** „Deine Rechnung“ gegen „So rechnet eine typische Bank“, Zeile für Zeile. */
   haushalt: Zeile[];
@@ -243,6 +249,33 @@ export function deinAnsatz(sollzinsBp: number) {
     lebenshaltungPauschaleCent: cents(0),
     rahmenBelastungBp: bp(0),
   };
+}
+
+/** Ungefährer Sollzins und Rate je Bank (ohne Bewertung über Marktwert, die erst die Bank kennt). */
+function zinsSpanne(
+  s: Spielstand,
+  e: AntragEingabe,
+  wunsch: Wunsch,
+  beleihungsauslaufBp: number,
+): AnfrageAnsicht['eckdaten']['zins'] {
+  const banken = Object.values(s.bank.banken);
+  if (banken.length === 0) return null;
+  const basisBp = basiszins(aktuellerBauzins(s), wunsch.zinsbindungJahre);
+  const kp = e.objekt.kaufpreisCent;
+  const saetze = banken.map(
+    (b) =>
+      konditionen({
+        basisBp,
+        beleihungsauslaufBp,
+        ueberMarktwert: false,
+        vollfinanzierung: (kp - wunsch.darlehenCent) * 10_000 < b.werte.ekQuoteWunschBp * kp,
+      }).sollzinsBp,
+  );
+  const vonBp = Math.min(...saetze);
+  const bisBp = Math.max(...saetze);
+  const rate = (zinsBp: number) =>
+    Math.round((wunsch.darlehenCent * (zinsBp + wunsch.anfTilgungBp)) / 120_000);
+  return { vonBp, bisBp, rateVonCent: rate(vonBp), rateBisCent: rate(bisBp) };
 }
 
 /** Antrag aus deinem Wissen über das Objekt; null ohne Welt oder ohne Kauf. */
@@ -335,7 +368,7 @@ export function anfrageAnsicht(
 
   const leer: AnfrageAnsicht = {
     wunsch,
-    eckdaten: { darlehen: null, ek: null, ekQuote: null, beleihungsauslauf: null },
+    eckdaten: { darlehen: null, ek: null, ekQuote: null, beleihungsauslauf: null, zins: null },
     haushalt: [],
     erklaerung: { deine: {}, bank: {} },
     unterlagen,
@@ -357,6 +390,7 @@ export function anfrageAnsicht(
       ek: eingabeKennzahl('eingabe.ekEinsatz', 'ekEinsatz', e.ekEinsatzCent),
       ekQuote: bank.ekQuote,
       beleihungsauslauf: bank.beleihungsauslauf,
+      zins: zinsSpanne(s, e, wunsch, bank.beleihungsauslauf.wert),
     },
     haushalt: [
       { zeile: 'Einnahmen', deine: deine.einnahmen, bank: bank.einnahmen },

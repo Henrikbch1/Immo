@@ -1,5 +1,7 @@
+import { formatProzentAusBp } from '@immo/ui';
 import type { AnyFieldApi } from '@tanstack/react-form';
 import { Formularfeld } from '../../komponenten/Formularfeld.tsx';
+import { euro } from '../../spiel/texte.ts';
 import { formatWert } from '../../texte/kennzahlen.ts';
 import type { AnfrageAnsicht } from './ansicht.ts';
 
@@ -86,6 +88,7 @@ export function SchrittEckdaten({
           wert={e.beleihungsauslauf ? formatWert(e.beleihungsauslauf.wert, e.beleihungsauslauf.einheit) : '–'}
           zusatz="geschätzt: Als Marktwert nehmen wir deinen Kaufpreis an. Die Bank bewertet strenger."
         />
+        <Wert titel="Sollzins, ungefähr" wert={zinsText(e.zins)} zusatz={rateText(e.zins)} />
       </dl>
     </div>
   );
@@ -101,4 +104,23 @@ function Wert({ titel, wert, zusatz }: { titel: string; wert: string; zusatz?: s
       </dd>
     </div>
   );
+}
+
+type Zins = AnfrageAnsicht['eckdaten']['zins'];
+
+function zinsText(z: Zins): string {
+  if (!z) return '–';
+  return z.vonBp === z.bisBp
+    ? formatProzentAusBp(z.vonBp)
+    : `${formatProzentAusBp(z.vonBp).replace(/\s%$/u, '')} bis ${formatProzentAusBp(z.bisBp)}`;
+}
+
+function rateText(z: Zins): string {
+  if (!z)
+    return 'Sobald Darlehen und Tilgung stehen, siehst du hier den Zins, mit dem die Banken etwa rechnen.';
+  const rate =
+    z.rateVonCent === z.rateBisCent
+      ? euro(z.rateVonCent, true)
+      : `${euro(z.rateVonCent, true)} bis ${euro(z.rateBisCent, true)}`;
+  return `geschätzt: Rate etwa ${rate} im Monat. Den Zins legt jede Bank erst in ihrer Antwort fest.`;
 }
