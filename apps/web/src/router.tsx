@@ -122,14 +122,14 @@ const post = createRoute({
   path: '/spiel/$spielId/post',
   beforeLoad: nurAktuellesSpiel,
   validateSearch: validatePostSuche,
-  component: lazyRouteComponent(() => import('./seiten/Posteingang.tsx'), 'Posteingang'),
+  component: lazyRouteComponent(() => import('./seiten/posteingang/Posteingang.tsx'), 'Posteingang'),
 });
 const postDetail = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/post/$nachrichtId',
   beforeLoad: nurAktuellesSpiel,
   validateSearch: validatePostSuche,
-  component: lazyRouteComponent(() => import('./seiten/Posteingang.tsx'), 'Posteingang'),
+  component: lazyRouteComponent(() => import('./seiten/posteingang/Posteingang.tsx'), 'Posteingang'),
 });
 
 // Markt (S-11): Region, Sortierung, Höchstpreis und „nur neue“ stehen in der URL (Deep-Link, 03 §2).

@@ -1,0 +1,145 @@
+import type { Nachricht, Spielstand } from '@immo/sim-core';
+import { formatEuro } from '@immo/ui';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ChevronLeft } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { KontoZeile } from '../../komponenten/KontoZeile.tsx';
+import { textLink } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { spielStore } from '../../spiel/app.ts';
+import type { PostFilter } from '../../spiel/auswertung.ts';
+import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
+import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
+import { statusIcon } from './statusIcon.ts';
+
+export function NachrichtDetail({
+  stand,
+  id,
+  filter,
+}: {
+  stand: Spielstand;
+  id: string;
+  filter: PostFilter;
+}) {
+  const n = Object.hasOwn(stand.posteingang, id) ? stand.posteingang[id] : undefined;
+  const titelRef = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
+
+  // Öffnen = gelesen (Befehl `nachrichtLesen`). Frischer Stand aus dem Store, damit StrictMode nicht doppelt bucht.
+  useEffect(() => {
+    const aktuell = spielStore.get().stand?.posteingang[id];
+    if (aktuell && !aktuell.gelesen) spielStore.fuehreAus({ typ: 'nachrichtLesen', nachrichtId: id });
+    titelRef.current?.focus();
+  }, [id]);
+
+  const zurueck = (
+    <Link
+      to="/spiel/$spielId/post"
+      params={{ spielId: SPIEL_ID }}
+      search={{ filter }}
+      className={`${textLink} inline-flex min-h-11 items-center gap-1 erweitert:hidden`}
+    >
+      <ChevronLeft aria-hidden size={18} />
+      Posteingang
+    </Link>
+  );
+
+  if (!n) {
+    return (
+      <div>
+        {zurueck}
+        <p className="mt-2 font-medium">Diese Nachricht gibt es in deinem Spiel nicht.</p>
+      </div>
+    );
+  }
+
+  const text = NACHRICHT_TEXTE[n.code];
+  const { Icon, farbe } = statusIcon(n);
+
+  return (
+    <article
+      aria-labelledby="nachricht-titel"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape')
+          void navigate({ to: '/spiel/$spielId/post', params: { spielId: SPIEL_ID }, search: { filter } });
+      }}
+    >
+      {zurueck}
+      <h2 id="nachricht-titel" ref={titelRef} tabIndex={-1} className="mt-2 mb-1 text-2xl erweitert:mt-0">
+        {text.titel(n)}
+      </h2>
+      <p className="m-0 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+        <span>Eingang {monatLang(n.monat)}.</span>
+        <span className="inline-flex items-center gap-1">
+          <Icon aria-hidden size={16} strokeWidth={1.75} className={farbe} />
+          Status: {statusText(n)}
+        </span>
+        {n.frist !== undefined ? <span>Frist {monatLang(n.frist)}.</span> : null}
+      </p>
+      <div className="mt-4 max-w-prose border-t border-border-decor pt-4">
+        {text.text(n, stand).map((absatz) => (
+          <p key={absatz} className="mt-0 mb-3">
+            {absatz}
+          </p>
+        ))}
+      </div>
+      {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
+      <NachrichtZiel n={n} />
+      {n.optionen && n.optionen.length > 0 ? <EntscheidungsOptionen n={n} stand={stand} /> : null}
+    </article>
+  );
+}
+
+/** Link von einer Nachricht zum Kauf oder zur Bankentscheidung, wenn sie einen Kauf betrifft. */
+function NachrichtZiel({ n }: { n: Nachricht }) {
+  const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
+  if (!dealId) return null;
+  const params = { spielId: SPIEL_ID, dealId } as never;
+  if (n.code === 'BANK_ANTWORT' || n.code === 'BANK_RUECKFRAGE' || n.code === 'ZUSAGE_LAEUFT_AB') {
+    return (
+      <p className="mt-0 mb-4">
+        <Link to="/spiel/$spielId/finanzen/finanzierung/$dealId" params={params} className={textLink}>
+          Zur Entscheidung der Bank
+        </Link>
+      </p>
+    );
+  }
+  if (
+    n.code === 'VERKAEUFER_ANTWORT' ||
+    n.code === 'NOTARENTWURF' ||
+    n.code === 'KAUFPREIS_FAELLIG' ||
+    n.code === 'UEBERGABE' ||
+    n.code === 'DEAL_VERLOREN'
+  ) {
+    return (
+      <p className="mt-0 mb-4">
+        <Link to="/spiel/$spielId/markt/kaeufe/$dealId" params={params} className={textLink}>
+          Zum Kauf
+        </Link>
+      </p>
+    );
+  }
+  return null;
+}
+
+function Abschluss({ n }: { n: Nachricht }) {
+  const z = (k: string) => (typeof n.params[k] === 'number' ? (n.params[k] as number) : 0);
+  return (
+    <dl className="m-0 mt-2 max-w-prose border-t border-border-decor">
+      <KontoZeile titel="Gehalt" wert={formatEuro(z('einnahmenCent'))} />
+      <KontoZeile titel="Lebenshaltung" wert={euro(-z('ausgabenCent'))} kritisch />
+      <KontoZeile
+        titel="Monatsergebnis"
+        wert={euroMitVorzeichen(z('saldoCent'))}
+        kritisch={z('saldoCent') < 0}
+      />
+      <KontoZeile
+        titel="Kontostand am Monatsende"
+        wert={euro(z('kontostandCent'))}
+        kritisch={z('kontostandCent') < 0}
+      />
+    </dl>
+  );
+}
+
+/** Knopftext einer Nachricht mit nur einer Antwort („Absage zur Kenntnis nehmen“). */
