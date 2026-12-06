@@ -11,6 +11,7 @@ import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
+import { WegBereich } from '../weg/Weg.tsx';
 import { objektTitel, statusZeilen } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -159,6 +160,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         {reiter === 'ueberblick' ? <Ueberblick stand={stand} d={d} /> : null}
         {reiter === 'einheiten' ? <EinheitenTabelle zeilen={zeilen(stand, welt, d.objektId)} /> : null}
         {reiter === 'finanzierung' ? <FinanzierungReiter d={d} /> : null}
+        {reiter === 'kosten' ? <WegBereich stand={stand} objektId={objektId} /> : null}
         {aktiv && 'ab' in aktiv ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">
             <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>

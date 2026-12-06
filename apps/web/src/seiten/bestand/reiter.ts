@@ -3,7 +3,7 @@ export const REITER = [
   { id: 'ueberblick', titel: 'Überblick' },
   { id: 'einheiten', titel: 'Einheiten und Mieter' },
   { id: 'finanzierung', titel: 'Finanzierung' },
-  { id: 'kosten', titel: 'Kosten und Instandhaltung', ab: 'Z11' },
+  { id: 'kosten', titel: 'Kosten und Instandhaltung' },
   { id: 'steuern', titel: 'Steuern', ab: 'Z12' },
   { id: 'wert', titel: 'Wertentwicklung', ab: 'Z12' },
   { id: 'dokumente', titel: 'Dokumente', ab: 'Z13' },

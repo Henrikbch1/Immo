@@ -114,7 +114,7 @@ export interface AbrechnungsAnsicht {
   weg: WegPostenZeile[] | null;
 }
 
-function regelverweis(id: ParameterId): Regelverweis {
+export function regelverweis(id: ParameterId): Regelverweis {
   const p = ALLE_PARAMETER[id];
   return { titel: p.titel, quelle: p.quelle };
 }

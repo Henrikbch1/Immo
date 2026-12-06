@@ -1,0 +1,100 @@
+import type { Spielstand } from '@immo/sim-core';
+import { Link, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
+import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { useSpiel } from '../../spiel/app.ts';
+import { type WegAnsicht, wegAnsicht } from './ansicht.ts';
+import { Hausgeld } from './Hausgeld.tsx';
+import { Ruecklage } from './Ruecklage.tsx';
+import { Versammlung } from './Versammlung.tsx';
+
+/** Inhalt von S-25: Hausgeld mit Übersetzer, Rücklage, Wirtschaftsplan, Versammlung, Beschlüsse, Jahresabrechnungen. */
+export function WegBereich({ stand, objektId }: { stand: Spielstand; objektId: string }) {
+  const [meldung, setMeldung] = useState('');
+  const a = wegAnsicht(stand, objektId);
+  if (!a) return <WegLeer />;
+  return (
+    <div>
+      <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
+        {meldung}
+      </p>
+      <Hausgeld a={a} />
+      <Ruecklage a={a} />
+      <Versammlung a={a} onFertig={setMeldung} />
+      <Abrechnungen a={a} />
+      <p className="mt-10 mb-0 max-w-prose text-sm text-muted">
+        Kosten und Instandhaltung nach Bauteilen, mit Alter und erwarteter Erneuerung, kommen in Sprint Z11.
+      </p>
+    </div>
+  );
+}
+
+function Abrechnungen({ a }: { a: WegAnsicht }) {
+  return (
+    <section aria-labelledby="jahresabr-titel" className="mt-10">
+      <h2 id="jahresabr-titel" className="mt-0 mb-1 text-xl">
+        Jahresabrechnungen
+      </h2>
+      {a.abrechnungsJahre.length === 0 ? (
+        <p className="m-0 max-w-prose text-muted">
+          Die erste Jahresabrechnung der Gemeinschaft liegt im Dezember nach deinem Kauf vor.
+        </p>
+      ) : (
+        <ul className="m-0 list-none p-0">
+          {a.abrechnungsJahre.map((j) => (
+            <li key={j}>
+              <Link
+                to="/spiel/$spielId/bestand/$objektId/abrechnung/$jahr"
+                params={{ spielId: SPIEL_ID, objektId: a.objektId, jahr: String(j) } as never}
+                className={textLinkZiel}
+              >
+                Abrechnung {j}: Gemeinschaft und Mieter
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Leerzustand: ohne Eigentumswohnung gibt es keine Gemeinschaft. */
+export function WegLeer() {
+  return (
+    <div className="rounded-blatt border border-dashed border-border-control p-6">
+      <p className="m-0 text-lg font-medium">Noch keine Gemeinschaft</p>
+      <p className="mt-1 mb-0 max-w-prose text-muted">
+        Der WEG-Bereich wird wichtig, sobald du eine Eigentumswohnung besitzt. Dann siehst du hier dein
+        Hausgeld, die Rücklage und die Beschlüsse der Eigentümerversammlung. Die Gemeinschaft entsteht mit dem
+        Übergang von Nutzen und Lasten.
+      </p>
+    </div>
+  );
+}
+
+/** S-25 als eigene Seite, erreichbar aus dem Reiter „Kosten und Instandhaltung“. */
+export function Weg() {
+  const { objektId } = useParams({ strict: false }) as { objektId: string };
+  const { stand, ladezustand } = useSpiel();
+  return (
+    <div className="max-w-5xl">
+      <p className="mt-0 mb-1 text-sm">
+        <ObjektLink objektId={objektId} reiter="kosten" className={textLinkZiel}>
+          Objekt {objektId}
+        </ObjektLink>
+      </p>
+      <h1 className="mt-0 mb-3 text-3xl">Eigentümergemeinschaft</h1>
+      {stand ? (
+        <WegBereich stand={stand} objektId={objektId} />
+      ) : ladezustand === 'laedt' ? (
+        <p className="text-muted">Dein Spielstand wird geladen.</p>
+      ) : (
+        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={knopfPrimaer}>
+          Zum Bestand
+        </Link>
+      )}
+    </div>
+  );
+}
