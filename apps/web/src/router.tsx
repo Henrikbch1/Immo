@@ -255,6 +255,13 @@ const vermieten = createRoute({
   component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
 });
 
+const abrechnungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/abrechnung/$jahr',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/abrechnung/Abrechnung.tsx'), 'Abrechnung'),
+});
+
 const EinheitSeite = lazyRouteComponent(() => import('./seiten/einheit/Einheit.tsx'), 'Einheit');
 function EinheitRoute() {
   const { schritt } = einheitRoute.useSearch() as { schritt?: 1 | 2 | 3 | 4 };
@@ -325,6 +332,7 @@ const routeTree = wurzel.addChildren([
   vermieten,
   einheitRoute,
   reviewRoute,
+  abrechnungRoute,
   musterRoute,
   post,
   postDetail,

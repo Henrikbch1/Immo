@@ -92,6 +92,24 @@ export function NachrichtDetail({
 
 /** Link von einer Nachricht zum Kauf oder zur Bankentscheidung, wenn sie einen Kauf betrifft. */
 function NachrichtZiel({ n }: { n: Nachricht }) {
+  const abrechnungId = typeof n.params.abrechnungId === 'string' ? n.params.abrechnungId : null;
+  if (abrechnungId && n.code.startsWith('NKA_')) {
+    const jahr = Number(n.params.jahr);
+    const objektId = typeof n.params.objektId === 'string' ? n.params.objektId : null;
+    if (objektId && Number.isInteger(jahr)) {
+      return (
+        <p className="mt-0 mb-4">
+          <Link
+            to="/spiel/$spielId/bestand/$objektId/abrechnung/$jahr"
+            params={{ spielId: SPIEL_ID, objektId, jahr: String(jahr) } as never}
+            className={textLink}
+          >
+            Zur Abrechnung {jahr}
+          </Link>
+        </p>
+      );
+    }
+  }
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
   if (!dealId) return null;
   const params = { spielId: SPIEL_ID, dealId } as never;

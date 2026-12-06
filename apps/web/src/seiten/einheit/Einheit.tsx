@@ -1,6 +1,6 @@
 import { type MonthIndex, mietgrenze } from '@immo/sim-core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';

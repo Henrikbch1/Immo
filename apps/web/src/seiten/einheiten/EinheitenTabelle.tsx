@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, euroMitVorzeichen, flaeche, monatKurz } from '../../spiel/texte.ts';
