@@ -1,0 +1,117 @@
+import { knopfPrimaer } from '../../../komponenten/knopf.ts';
+import { Zahlenfeld } from '../../../komponenten/Zahlenfeld.tsx';
+import { euro, monatLang } from '../../../spiel/texte.ts';
+import type { ErhoehungsAnsicht } from './ansicht.ts';
+import { Zahlenstrahl } from './Zahlenstrahl.tsx';
+
+export function SchrittWege({ a }: { a: ErhoehungsAnsicht }) {
+  return (
+    <ul className="m-0 list-none p-0">
+      {a.wege.map((w) => (
+        <li key={w.weg} className="border-t border-border-decor py-3">
+          <p aria-disabled={!w.zulaessig} className={`m-0 font-medium ${w.zulaessig ? '' : 'text-muted'}`}>
+            {w.titel}
+          </p>
+          <p className="m-0 text-sm text-muted">{w.zulaessig ? 'Möglich.' : w.grund}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
+  const g = a.grenzen;
+  if (!g)
+    return (
+      <p className="m-0">
+        Für diese Einheit gibt es noch keine Grenzen, weil die Region keine Vergleichsmiete liefert.
+      </p>
+    );
+  return (
+    <div>
+      <Zahlenstrahl g={g} />
+      <p className="mt-3 mb-1">
+        Höchstens {euro(g.maximumCent, true)}:{' '}
+        {g.engsteGrenze === 'KAPPUNG'
+          ? `Die ${g.kappungText.toLowerCase()} greift vor der Vergleichsmiete.`
+          : 'Die ortsübliche Vergleichsmiete greift vor der Kappungsgrenze.'}
+      </p>
+      <p className="m-0 text-sm text-muted">
+        Rechtsgrundlage: § 558 BGB. Quelle der Kappung: {g.quelleText}.
+      </p>
+      {g.konflikt ? <p className="m-0 text-sm text-warning">Hinweis zur Regel: {g.konflikt}</p> : null}
+      <ul className="mt-3 mb-0 pl-5">
+        {a.sperrfristen.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function SchrittBetrag(p: {
+  a: ErhoehungsAnsicht;
+  eingabe: string;
+  setEingabe: (v: string) => void;
+  betrag: number;
+  geht: boolean;
+}) {
+  const g = p.a.grenzen;
+  if (!g || !p.geht)
+    return <p className="m-0">Eine Erhöhung ist im Moment nicht möglich. Gehe zurück zu den Grenzen.</p>;
+  const plus = p.betrag - p.a.aktuelleMieteCent;
+  return (
+    <div>
+      <Zahlenfeld
+        label="Neue Kaltmiete"
+        wert={p.eingabe}
+        onChange={p.setEingabe}
+        einheit="€ im Monat"
+        min={p.a.aktuelleMieteCent / 100}
+        max={g.maximumCent / 100}
+        hinweis={`Zwischen ${euro(p.a.aktuelleMieteCent, true)} und ${euro(g.maximumCent, true)}.`}
+      />
+      <ul className="mt-3 mb-0 pl-5">
+        <li>
+          Mehr Miete: {euro(plus, true)} im Monat ab {monatLang(p.a.wirksamAb)}, dem Beginn des dritten Monats
+          nach Zugang.
+        </li>
+        <li>
+          Der Mieter kann zustimmen oder ablehnen. Dann kannst du auf Zustimmung klagen (vereinfachte Regel).
+        </li>
+        <li>Ein Mieter, der die Erhöhung als zu hoch empfindet, zieht eher aus.</li>
+      </ul>
+    </div>
+  );
+}
+
+export function SchrittVersand(p: {
+  a: ErhoehungsAnsicht;
+  betrag: number;
+  geht: boolean;
+  vorgemerkt: boolean;
+  onVormerken: () => void;
+}) {
+  if (p.vorgemerkt)
+    return (
+      <p role="status" className="m-0 font-medium">
+        Vorgemerkt. Das Schreiben geht zum Monatswechsel raus. Bis dahin kannst du es zurücknehmen.
+      </p>
+    );
+  return (
+    <div>
+      <p className="mt-0">
+        Das Schreiben in Textform nennt die Rechtsgrundlage (§ 558 BGB), die neue Kaltmiete von{' '}
+        {euro(p.betrag, true)} und die Vergleichsmiete als Begründung.
+      </p>
+      <button
+        type="button"
+        className={knopfPrimaer}
+        aria-disabled={!p.geht}
+        onClick={() => p.geht && p.onVormerken()}
+      >
+        Mieterhöhung auf {euro(p.betrag, true)} vormerken (wirksam ab {monatLang(p.a.wirksamAb)})
+      </button>
+    </div>
+  );
+}

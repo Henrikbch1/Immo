@@ -1,6 +1,8 @@
 import type { ObjektDetail } from '@immo/sim-core';
+import { Link } from '@tanstack/react-router';
 import { textLink } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, flaeche } from '../../spiel/texte.ts';
 import { BERUF_TEXT, EINHEIT_STATUS_TEXT, HAUSHALT_BEWERBER_TEXT } from '../vermietung/texte.ts';
 
@@ -71,6 +73,14 @@ export function EinheitenTabelle({ d }: { d: ObjektDetail }) {
                   <ObjektLink objektId={d.objektId} einheitId={e.id} className={textLink}>
                     {e.status === 'LEER_HERRICHTUNG' ? 'Vermieten' : 'Bewerber ansehen'}
                   </ObjektLink>
+                ) : e.status === 'AKTIV' ? (
+                  <Link
+                    to="/spiel/$spielId/bestand/$objektId/einheit/$einheitId"
+                    params={{ spielId: SPIEL_ID, objektId: d.objektId, einheitId: e.id } as never}
+                    className={textLink}
+                  >
+                    Mieterhöhung prüfen
+                  </Link>
                 ) : (
                   <span className="text-muted">nichts zu tun</span>
                 )}

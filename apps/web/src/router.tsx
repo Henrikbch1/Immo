@@ -242,6 +242,22 @@ const vermieten = createRoute({
   component: lazyRouteComponent(() => import('./seiten/vermietung/Vermietung.tsx'), 'Vermietung'),
 });
 
+const EinheitSeite = lazyRouteComponent(() => import('./seiten/einheit/Einheit.tsx'), 'Einheit');
+function EinheitRoute() {
+  const { schritt } = einheitRoute.useSearch() as { schritt?: 1 | 2 | 3 | 4 };
+  return <EinheitSeite schritt={schritt} />;
+}
+const einheitRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/einheit/$einheitId',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: (s: Record<string, unknown>): { schritt?: 1 | 2 | 3 | 4 } => {
+    const n = Number(s.schritt);
+    return n >= 1 && n <= 4 && Number.isInteger(n) ? { schritt: n as 1 | 2 | 3 | 4 } : {};
+  },
+  component: EinheitRoute,
+});
+
 const MusterSeite = lazyRouteComponent(() => import('./onboarding/Musterpruefung.tsx'), 'Musterpruefung');
 function MusterRoute() {
   const { stufe } = musterRoute.useSearch() as { stufe: 1 | 2 | 3 };
@@ -293,6 +309,7 @@ const routeTree = wurzel.addChildren([
   bestand,
   objektRoute,
   vermieten,
+  einheitRoute,
   reviewRoute,
   musterRoute,
   post,
