@@ -379,10 +379,10 @@ export function optionText(id: string): string {
 }
 
 /** Status als Wort (das Icon steht daneben, nie Farbe allein). */
-export function statusText(n: Nachricht): string {
+export function statusText(n: Nachricht, neu = !n.gelesen): string {
   const t: Record<NachrichtStatus, string> = {
     OFFEN: 'offen',
-    INFO: n.gelesen ? 'gelesen' : 'neu',
+    INFO: neu ? 'neu' : 'gelesen',
     ENTSCHIEDEN: 'entschieden',
     VERFALLEN: 'verpasst',
   };

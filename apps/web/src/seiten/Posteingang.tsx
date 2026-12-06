@@ -25,6 +25,7 @@ import {
   type PostFilter,
   zeilenMitMonaten,
 } from '../spiel/auswertung.ts';
+import { type AbschlussAnzeige, alsNeu, useAbschlussAnzeige } from '../spiel/postAnzeige.ts';
 import {
   euro,
   euroMitVorzeichen,
@@ -52,7 +53,7 @@ const LEER: Record<PostFilter, string> = {
   verpasst: 'Noch nichts verpasst.',
 };
 
-function statusIcon(n: Nachricht): { Icon: LucideIcon; farbe: string } {
+function statusIcon(n: Nachricht, neu = !n.gelesen): { Icon: LucideIcon; farbe: string } {
   switch (n.status) {
     case 'OFFEN':
       return { Icon: CircleAlert, farbe: 'text-warning' };
@@ -61,7 +62,7 @@ function statusIcon(n: Nachricht): { Icon: LucideIcon; farbe: string } {
     case 'VERFALLEN':
       return { Icon: CircleX, farbe: 'text-critical' };
     case 'INFO':
-      return n.gelesen ? { Icon: MailOpen, farbe: 'text-subtle' } : { Icon: Mail, farbe: 'text-info' };
+      return neu ? { Icon: Mail, farbe: 'text-info' } : { Icon: MailOpen, farbe: 'text-subtle' };
   }
 }
 
@@ -75,7 +76,7 @@ export function Posteingang() {
 function PosteingangMitSpiel({ stand }: { stand: Spielstand }) {
   const { nachrichtId } = useParams({ strict: false }) as { nachrichtId?: string };
   const suche = useSearch({ strict: false }) as { filter?: PostFilter };
-  const anzahl = anzahlJeFilter(stand);
+  const anzahl = anzahlJeFilter(stand, useAbschlussAnzeige());
   const filter: PostFilter = suche.filter ?? (anzahl.offen > 0 ? 'offen' : 'info');
   const offen = nachrichtId !== undefined;
 
@@ -139,7 +140,8 @@ function Liste({
     waehle(ziel, true);
   };
 
-  const liste = nachrichten(stand, filter);
+  const anzeige = useAbschlussAnzeige();
+  const liste = nachrichten(stand, filter, anzeige);
 
   return (
     <section aria-label="Nachrichten">
@@ -188,7 +190,7 @@ function Liste({
             ) : null}
           </div>
         ) : (
-          <VirtuelleListe liste={liste} filter={filter} aktivId={aktivId} />
+          <VirtuelleListe liste={liste} filter={filter} aktivId={aktivId} anzeige={anzeige} />
         )}
       </div>
     </section>
@@ -200,10 +202,12 @@ function VirtuelleListe({
   liste,
   filter,
   aktivId,
+  anzeige,
 }: {
   liste: readonly Nachricht[];
   filter: PostFilter;
   aktivId: string | undefined;
+  anzeige: AbschlussAnzeige;
 }) {
   const zeilen = zeilenMitMonaten(liste);
   const ref = useRef<HTMLUListElement>(null);
@@ -235,7 +239,12 @@ function VirtuelleListe({
                 {monatLang(z.monat)}
               </h2>
             ) : (
-              <Eintrag n={z.nachricht} filter={filter} aktiv={z.nachricht.id === aktivId} />
+              <Eintrag
+                n={z.nachricht}
+                filter={filter}
+                aktiv={z.nachricht.id === aktivId}
+                neu={alsNeu(z.nachricht, anzeige)}
+              />
             )}
           </li>
         );
@@ -244,9 +253,19 @@ function VirtuelleListe({
   );
 }
 
-function Eintrag({ n, filter, aktiv }: { n: Nachricht; filter: PostFilter; aktiv: boolean }) {
-  const { Icon, farbe } = statusIcon(n);
-  const ungelesen = !n.gelesen;
+function Eintrag({
+  n,
+  filter,
+  aktiv,
+  neu,
+}: {
+  n: Nachricht;
+  filter: PostFilter;
+  aktiv: boolean;
+  neu: boolean;
+}) {
+  const { Icon, farbe } = statusIcon(n, neu);
+  const ungelesen = neu;
   return (
     <NachrichtLink
       nachrichtId={n.id}
@@ -263,7 +282,7 @@ function Eintrag({ n, filter, aktiv }: { n: Nachricht; filter: PostFilter; aktiv
         </span>
         <span className="block text-sm text-muted">
           <span className="sr-only">{monatLang(n.monat)}, </span>
-          {statusText(n)}
+          {statusText(n, neu)}
           {n.frist !== undefined && n.status === 'OFFEN' ? `, Frist ${monatKurz(n.frist)}` : ''}
         </span>
       </span>

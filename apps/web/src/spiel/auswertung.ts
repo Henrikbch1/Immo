@@ -11,6 +11,7 @@ import {
   plusMonate,
   type Spielstand,
 } from '@immo/sim-core';
+import { type AbschlussAnzeige, alsNeu, imPosteingang } from './postAnzeige.ts';
 
 /** Liquiditätsreserve: Kontostand geteilt durch Lebenshaltung im Monat. `null` ohne Lebenshaltung. */
 export function reserveMonate(stand: Spielstand): number | null {
@@ -72,15 +73,23 @@ export function passtZuFilter(n: Nachricht, f: PostFilter): boolean {
 }
 
 /** Nachrichten eines Reiters, neueste zuerst; im selben Monat in fester Reihenfolge nach ID. */
-export function nachrichten(stand: Spielstand, f: PostFilter): Nachricht[] {
+export function nachrichten(
+  stand: Spielstand,
+  f: PostFilter,
+  anzeige: AbschlussAnzeige = 'zeigen',
+): Nachricht[] {
   return Object.values(stand.posteingang)
-    .filter((n) => passtZuFilter(n, f))
+    .filter((n) => passtZuFilter(n, f) && imPosteingang(n, anzeige))
     .sort((a, b) => b.monat - a.monat || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-export function anzahlJeFilter(stand: Spielstand): Record<PostFilter, number> {
+export function anzahlJeFilter(
+  stand: Spielstand,
+  anzeige: AbschlussAnzeige = 'zeigen',
+): Record<PostFilter, number> {
   const z: Record<PostFilter, number> = { offen: 0, info: 0, erledigt: 0, verpasst: 0 };
   for (const n of Object.values(stand.posteingang)) {
+    if (!imPosteingang(n, anzeige)) continue;
     for (const f of POST_FILTER) if (passtZuFilter(n, f)) z[f] += 1;
   }
   return z;
@@ -102,8 +111,8 @@ export function zeilenMitMonaten(liste: readonly Nachricht[]): PostZeile[] {
   return zeilen;
 }
 
-export function ungeleseneInfos(stand: Spielstand): number {
-  return Object.values(stand.posteingang).filter((n) => n.status === 'INFO' && !n.gelesen).length;
+export function ungeleseneInfos(stand: Spielstand, anzeige: AbschlussAnzeige = 'zeigen'): number {
+  return Object.values(stand.posteingang).filter((n) => n.status === 'INFO' && alsNeu(n, anzeige)).length;
 }
 
 /** Suchparameter `filter` prüfen (unbekannte Werte fallen weg). */

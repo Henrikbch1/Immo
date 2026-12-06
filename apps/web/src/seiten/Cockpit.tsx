@@ -17,6 +17,7 @@ import {
   type Termin,
   ungeleseneInfos,
 } from '../spiel/auswertung.ts';
+import { useAbschlussAnzeige } from '../spiel/postAnzeige.ts';
 import {
   BESCHAEFTIGUNG_TEXT,
   euro,
@@ -229,7 +230,7 @@ function ZuEntscheiden({ stand }: { stand: Spielstand }) {
         (a.frist ?? Number.MAX_SAFE_INTEGER) - (b.frist ?? Number.MAX_SAFE_INTEGER) || a.monat - b.monat,
     );
   const blockiert = offeneEntscheidungen(stand).length;
-  const neu = ungeleseneInfos(stand);
+  const neu = ungeleseneInfos(stand, useAbschlussAnzeige());
 
   return (
     <section aria-labelledby="entscheiden-titel">

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useBefehl } from '../spiel/hooks.ts';
+import { type AbschlussAnzeige, setzeAbschlussAnzeige, useAbschlussAnzeige } from '../spiel/postAnzeige.ts';
 import { euro, FEHLER_TEXTE, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
 import { BERICHT_MODI } from './monatsbericht/texte.ts';
 
@@ -51,6 +52,7 @@ export function Einstellungen() {
       </fieldset>
       <Hilfe />
       <Bericht />
+      <PostAbschluss />
       <Spielstand />
     </div>
   );
@@ -171,6 +173,54 @@ function Bericht() {
           (folge
             ? `Folge: ${folge}`
             : 'Der Bericht gehört zu deinem Spiel. Starte ein Spiel, um ihn einzustellen.')}
+      </p>
+    </fieldset>
+  );
+}
+
+const ABSCHLUSS_MODI: { wert: AbschlussAnzeige; titel: string; text: string }[] = [
+  { wert: 'zeigen', titel: 'Anzeigen', text: 'Jeder Monatsabschluss kommt als neue Nachricht.' },
+  {
+    wert: 'ruhig',
+    titel: 'Anzeigen, aber nie als neu',
+    text: 'Der Abschluss steht im Posteingang, zählt aber nicht als ungelesen und ist nicht fett.',
+  },
+  {
+    wert: 'aus',
+    titel: 'Ausblenden',
+    text: 'Der Abschluss fehlt im Posteingang. Den Monatsbericht öffnest du weiter über den Hinweis nach jedem Monat.',
+  },
+];
+
+/** Monatsabschluss im Posteingang: Vorliebe dieses Geräts, unabhängig vom Spielstand. */
+function PostAbschluss() {
+  const aktuell = useAbschlussAnzeige();
+  return (
+    <fieldset className="mt-6 rounded-blatt border border-border-decor p-4">
+      <legend className="px-1 text-lg font-semibold">Monatsabschluss im Posteingang</legend>
+      <div className="grid gap-2">
+        {ABSCHLUSS_MODI.map((m) => (
+          <label
+            key={m.wert}
+            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface"
+          >
+            <input
+              type="radio"
+              name="monatsabschluss"
+              value={m.wert}
+              checked={aktuell === m.wert}
+              onChange={() => setzeAbschlussAnzeige(m.wert)}
+              className="mt-1 size-4 accent-[var(--action-primary)]"
+            />
+            <span>
+              <span className="block font-medium">{m.titel}</span>
+              <span className="block text-sm text-muted">{m.text}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 mb-0 px-1 text-sm">
+        Gilt für dieses Gerät und alle Spiele darauf. Am Spiel selbst ändert sich nichts.
       </p>
     </fieldset>
   );
