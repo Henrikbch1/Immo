@@ -188,6 +188,9 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
           : s;
       const { inserat: _inserat, ...einheitOhneInserat } = e;
       void _inserat;
+      // Beginnt der Vertrag im laufenden Monat, ist die Einheit sofort vermietet: A02 bucht dann schon die Miete
+      // dieses Monats (B06 würde sie erst im Folgemonat aktivieren, die erste Miete ginge verloren).
+      const status = b.beginn <= monat ? 'AKTIV' : 'VERTRAG';
       return {
         ...gebucht,
         bewerber,
@@ -195,7 +198,7 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
         mietvertraege: { ...s.mietvertraege, [mvId]: vertrag },
         einheiten: {
           ...s.einheiten,
-          [e.id]: { ...einheitOhneInserat, status: 'VERTRAG', seit: monat, bewerberIds: [], mvId },
+          [e.id]: { ...einheitOhneInserat, status, seit: monat, bewerberIds: [], mvId },
         },
         konten: { ...gebucht.konten, treuhand: { ...s.konten.treuhand, [mvId]: b.kautionCent } },
       };

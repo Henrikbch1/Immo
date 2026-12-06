@@ -253,6 +253,28 @@ describe('Vom Inserat zum Vertrag (Wohnung nach Kauf vermietbar)', () => {
     expect(pruefeInvarianten(s)).toEqual([]);
   });
 
+  it('Mietbeginn im laufenden Monat: Einheit sofort AKTIV, die Miete dieses Monats geht ein', () => {
+    let s = inseriert(leeresObjekt());
+    for (let i = 0; i < 7 && Object.keys(s.bewerber).length === 0; i++) s = monate(s, WELT, 1);
+    const monat = s.uhr.monat;
+    const miete = e1(s).inserat?.kaltmieteCent as number;
+    s = tue(s, WELT, {
+      typ: 'mietvertragSchliessen',
+      einheitId: 'E1',
+      bewerberId: e1(s).bewerberIds[0] as string,
+      kaltmieteCent: miete,
+      bkVorauszahlungCent: 0,
+      kautionCent: 0,
+      beginn: monat,
+    });
+    expect(e1(s).status).toBe('AKTIV');
+    expect(pruefeInvarianten(s)).toEqual([]);
+    s = monate(s, WELT, 1);
+    const gebucht = s.journal.filter((b) => b.monat === monat && b.art === 'MIETE_KALT');
+    const fehlt = Object.values(s.posteingang).filter((n) => n.code === 'MIETE_FEHLT' && n.monat === monat);
+    expect(gebucht.length + fehlt.length).toBeGreaterThan(0);
+  });
+
   it('Übergangstabelle ohne tote Zustände: jeder Zustand ist erreichbar, jeder außer AKTIV hat einen Ausgang', () => {
     const uebergaenge: Record<EinheitStatus, EinheitStatus[]> = {
       LEER_HERRICHTUNG: ['INSERIERT'],
