@@ -276,22 +276,34 @@ export function monatsbericht(s: Spielstand, monat: MonthIndex): Monatsbericht {
 
   // Kennzahlen mit Änderung gegen den Vormonat.
   const vor = postenImMonat(s, vorMonat);
+  const nachrichten = nachrichtenDes(s, monat);
+  const CF_POSTEN: readonly BewegungsPosten[] = ['MIETEN', 'HAUSGELD', 'ZINSEN', 'TILGUNG'];
   const kandidaten = [
-    { wert: cashflowKennzahl(erg), alt: cashflowKennzahl(vor) },
-    { wert: postenKennzahl('MIETEN', erg.MIETEN.summe), alt: postenKennzahl('MIETEN', vor.MIETEN.summe) },
+    { wert: cashflowKennzahl(erg), alt: cashflowKennzahl(vor), posten: CF_POSTEN },
+    {
+      wert: postenKennzahl('MIETEN', erg.MIETEN.summe),
+      alt: postenKennzahl('MIETEN', vor.MIETEN.summe),
+      posten: ['MIETEN'] as const,
+    },
   ];
+  /** Grund einer Änderung: der Posten der Kennzahl mit der größten Veränderung; fehlende Miete als Nachricht. */
+  const grundFuer = (posten: readonly BewegungsPosten[]): UrsacheRef => {
+    const p = [...posten].sort(
+      (a, b) => Math.abs(erg[b].summe - vor[b].summe) - Math.abs(erg[a].summe - vor[a].summe),
+    )[0] as BewegungsPosten;
+    const fehlt = nachrichten.find((n) => n.code === 'MIETE_FEHLT');
+    if (p === 'MIETEN' && fehlt && erg.MIETEN.summe < vor.MIETEN.summe)
+      return { typ: 'NACHRICHT', id: fehlt.id };
+    return (
+      erg[p].ursachen[0] ??
+      vor[p].ursachen[0] ?? { typ: 'BUCHUNG', art: 'MIETE_KALT', anzahl: 0, betragCent: 0 }
+    );
+  };
   const kennzahlen: KennzahlAenderung[] = [];
-  for (const { wert, alt: altRoh } of kandidaten) {
+  for (const { wert, alt: altRoh, posten } of kandidaten) {
     // Eigener Schlüssel, damit der Vormonatswert in der Erklär-Karte nicht den aktuellen Wert überdeckt.
     const alt = { ...altRoh, schluessel: `${altRoh.schluessel}.vormonat` };
-    const d = wert.wert - alt.wert;
-    if (d === 0) continue;
-    const grundPosten = BEWEGUNGS_POSTEN.filter((p) =>
-      ['MIETEN', 'HAUSGELD', 'ZINSEN', 'TILGUNG'].includes(p),
-    )
-      .map((p) => ({ p, d: Math.abs(erg[p].summe - vor[p].summe) }))
-      .sort((a, b) => b.d - a.d)[0];
-    const ursache = grundPosten ? erg[grundPosten.p].ursachen[0] : undefined;
+    if (wert.wert - alt.wert === 0) continue;
     kennzahlen.push({
       wert,
       delta: abgeleitet({
@@ -301,11 +313,10 @@ export function monatsbericht(s: Spielstand, monat: MonthIndex): Monatsbericht {
         rechenart: 'summe',
         herleitung: [aus(wert), aus(alt, '−')],
       }),
-      grund: ursache ?? { typ: 'BUCHUNG', art: 'MIETE_KALT', anzahl: 0, betragCent: 0 },
+      grund: grundFuer(posten),
     });
   }
 
-  const nachrichten = nachrichtenDes(s, monat);
   const auffaellig: NachrichtRef[] = [];
   const routineZaehler = new Map<NachrichtCode, number>();
   for (const n of nachrichten) {

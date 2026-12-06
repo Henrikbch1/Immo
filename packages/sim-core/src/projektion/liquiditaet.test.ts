@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
 import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
 import { liquiditaet, VERLAUF_MONATE, zeitraumAbgleich } from './liquiditaet.ts';
 
@@ -22,6 +23,21 @@ describe('liquiditaet', () => {
       'eingabe.liquide',
       'eingabe.abflussMonat',
     ]);
+  });
+
+  it('Krisenabfluss: Kapitaldienst plus Ø Lebenshaltung und das ganze Hausgeld der letzten Monate', () => {
+    const n = pw('liquiditaet.krise.mittelMonate');
+    const arten = new Set([
+      'LEBENSHALTUNG',
+      'HAUSGELD_UMLAGEF',
+      'HAUSGELD_NICHT_UMLAGEF',
+      'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+    ]);
+    const summe = s.journal
+      .filter((b) => b.monat >= s.uhr.monat - n && b.monat < s.uhr.monat && arten.has(b.art))
+      .reduce((a, b) => a - b.betragCent, 0);
+    const kapitaldienst = Object.values(s.darlehen).reduce((a, d) => a + d.rateCent, 0);
+    expect(l.abflussCent).toBe(Math.round(summe / n) + kapitaldienst);
   });
 
   it('Verlauf: höchstens 24 Monate, aufsteigend, letzter Wert = aktuelles Konto', () => {

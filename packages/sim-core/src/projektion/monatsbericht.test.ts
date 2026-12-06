@@ -109,6 +109,22 @@ describe('monatsbericht (AK-S07-1, INV-04, INV-35)', () => {
     expect(mitFehlt?.routine.some((r) => r.code === 'MIETE_FEHLT')).toBe(false);
   });
 
+  it('Fehlt Miete gegenüber dem Vormonat, nennt die Mieten-Kennzahl die Nachricht MIETE_FEHLT als Grund', () => {
+    let x = startMitObjekt(WELT);
+    const m = x.mieter['M-O1'] as Spielstand['mieter'][string];
+    x = {
+      ...x,
+      mieter: { ...x.mieter, 'M-O1': { ...m, latent: { ...m.latent, zahlungsneigungBp: 0 as never } } },
+    };
+    x = monate(x, WELT, 36);
+    const berichte = [...Array(35).keys()].map((i) => monatsbericht(x, (x.uhr.monat - 1 - i) as MonthIndex));
+    const mitRueckgang = berichte
+      .map((b) => b.kennzahlen.find((k) => k.wert.schluessel === 'monatsbericht.mieten'))
+      .filter((k) => k !== undefined && k.delta.wert < 0);
+    expect(mitRueckgang.length).toBeGreaterThan(0);
+    for (const k of mitRueckgang) expect(k?.grund).toMatchObject({ typ: 'NACHRICHT' });
+  });
+
   it('Demnächst enthält den Review erst im Fenster; Vorgänge nennen offene Käufe und Inserate', () => {
     const fruehe = monatsbericht(s, s.objekte.O1?.nlw as number as MonthIndex);
     expect(fruehe.demnaechst.some((t) => t.code === 'REVIEW')).toBe(false);

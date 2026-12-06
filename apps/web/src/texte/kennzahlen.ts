@@ -99,7 +99,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'liquiditaet.reichweite': {
     titel: 'Reichweite',
     satz: (k) =>
-      `Dein Geld reicht ${formatZahl(k.wert, 1)} Monate, wenn keine Miete eingeht und alle Kosten weiterlaufen: Lebenshaltung, Zins und Tilgung, nicht umlagefähiges Hausgeld und Rücklage.`,
+      `Dein Geld reicht ${formatZahl(k.wert, 1)} Monate, wenn keine Miete eingeht und alle Kosten weiterlaufen: Lebenshaltung, Zins und Tilgung und das ganze Hausgeld samt Rücklage, denn ohne Miete fehlt auch die Vorauszahlung der Betriebskosten.`,
   },
   'liquiditaet.reserveSchwelle': {
     titel: 'Reserve-Schwelle',

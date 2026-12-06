@@ -5,11 +5,10 @@
  */
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
 
 export const VERLAUF_MONATE = 24;
-/** Monate, über die der durchschnittliche Abfluss im Krisenfall gemittelt wird. */
-const MITTEL_MONATE = 3;
 
 export interface Liquiditaet {
   kontostand: Kennzahl;
@@ -25,11 +24,13 @@ export interface Liquiditaet {
 
 const ABFLUSS_ARTEN: ReadonlySet<Buchung['art']> = new Set([
   'LEBENSHALTUNG',
+  // Ohne Mieteingang fehlt auch die Vorauszahlung: der Eigentümer trägt das ganze Hausgeld (INV-36).
+  'HAUSGELD_UMLAGEF',
   'HAUSGELD_NICHT_UMLAGEF',
   'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
 ]);
 
-/** Krisenabfluss je Monat: Lebenshaltung, Kapitaldienst laut Darlehen, nicht umlagefähiges Hausgeld und Rücklage. */
+/** Krisenabfluss je Monat ohne Kapitaldienst: Lebenshaltung und das ganze Hausgeld samt Rücklage. */
 function abflussImMonat(s: Spielstand, monat: MonthIndex): number {
   let x = 0;
   for (const b of s.journal) {
@@ -45,7 +46,7 @@ export function liquiditaet(s: Spielstand): Liquiditaet {
     .reduce((a, d) => a + d.rateCent, 0);
   let summe = 0;
   let n = 0;
-  for (let i = 1; i <= MITTEL_MONATE; i++) {
+  for (let i = 1; i <= pw('liquiditaet.krise.mittelMonate'); i++) {
     const m = (monat - i) as MonthIndex;
     if (s.historie.some((h) => h.monat === m)) {
       summe += abflussImMonat(s, m);
