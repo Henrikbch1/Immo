@@ -8,6 +8,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
+import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { AngebotsListe } from './AngebotsListe.tsx';
 import {
   leerZustand,
@@ -56,6 +57,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
     [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu],
   );
   const leer = leerZustand(alle, suche);
+  const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);
 
   const setze = (neu: MarktSuche) => {
     void navigate({ to: '.', search: neu as never, replace: true });
@@ -90,10 +92,32 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             params={{ spielId: SPIEL_ID }}
             className="text-primary underline hover:no-underline"
           >
-            Deine Käufe
+            Deine Käufe{laufend.length > 0 ? ` (${laufend.length} laufend)` : ''}
           </Link>
         </p>
       </header>
+
+      {laufend.length > 0 ? (
+        <section aria-labelledby="laufend-titel" className="mb-6 border-l-3 border-primary bg-surface p-4">
+          <h2 id="laufend-titel" className="mt-0 mb-2 text-xl">
+            Laufende Käufe
+          </h2>
+          <ul className="m-0 list-none space-y-2 p-0">
+            {laufend.map((z) => (
+              <li key={z.dealId}>
+                <Link
+                  to="/spiel/$spielId/markt/kaeufe/$dealId"
+                  params={{ spielId: SPIEL_ID, dealId: z.dealId } as never}
+                  className="font-medium text-primary underline hover:no-underline"
+                >
+                  {z.titel}
+                </Link>
+                <span className="block text-sm text-muted">Nächster Schritt: {z.naechster}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-x-10 gap-y-6 erweitert:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="min-w-0">
