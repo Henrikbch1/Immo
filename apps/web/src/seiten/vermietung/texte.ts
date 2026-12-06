@@ -40,6 +40,9 @@ export const EINHEIT_STATUS_TEXT: Readonly<Record<EinheitStatus, string>> = {
   AUSWAHL: 'Bewerber ausgewählt',
   VERTRAG: 'vermietet, Mietbeginn steht aus',
   AKTIV: 'vermietet',
+  KUENDIGUNG: 'vermietet, Kündigung läuft',
+  RAEUMUNG: 'Räumungsverfahren läuft',
+  AUSZUG: 'Mieter zieht aus',
 };
 
 /** Satz zur Mietpreisbremse der Einheit (Grenze, Ausnahme, Stand). */

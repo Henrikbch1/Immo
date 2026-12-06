@@ -111,6 +111,12 @@ describe('Texte zum Spielzustand', () => {
       'MIETVERTRAG_BEGINNT',
       'MIETE_FEHLT',
       'KAUF_REVIEW',
+      // Z9: Mieter-Lebenszyklus, Texte prüft „Vermietungstexte“ (Z9) unten.
+      'MIETER_VERZUG',
+      'MIETER_AUSFALL',
+      'MIETER_ZAHLT_NACH',
+      'MIETER_KUENDIGT',
+      'MIETER_AUSZUG',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -192,7 +198,7 @@ describe('Texte zum Spielzustand', () => {
   });
 });
 
-describe('Vermietungstexte (Z8)', () => {
+describe('Vermietungstexte (Z8 und Z9)', () => {
   const s = neuesSpiel({ profilId: 'S1', seed: SEED });
   const basis = { monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
   const faelle: [NachrichtCode, Record<string, number | string>][] = [
@@ -207,6 +213,19 @@ describe('Vermietungstexte (Z8)', () => {
     ['MIETVERTRAG_BEGINNT', { einheitId: 'E1', kaltmieteCent: 62_000 }],
     ['MIETE_FEHLT', { rueckstandCent: 31_000 }],
     ['KAUF_REVIEW', { objektId: 'O1' }],
+    ['MIETER_VERZUG', { mvId: 'MV1', rueckstandCent: 62_000 }],
+    ['MIETER_AUSFALL', { mvId: 'MV1', rueckstandCent: 186_000 }],
+    ['MIETER_ZAHLT_NACH', { mvId: 'MV1', betragCent: 62_000 }],
+    ['MIETER_KUENDIGT', { einheitId: 'E1', auszug: 311 }],
+    ['MIETER_AUSZUG', { grund: 'MIETER', kautionCent: 186_000, verrechnetCent: 0, auszahlungCent: 186_000 }],
+    [
+      'MIETER_AUSZUG',
+      { grund: 'VERZUG', kautionCent: 186_000, verrechnetCent: 100_000, auszahlungCent: 86_000 },
+    ],
+    [
+      'MIETER_AUSZUG',
+      { grund: 'RAEUMUNG', kautionCent: 186_000, verrechnetCent: 186_000, auszahlungCent: 0 },
+    ],
   ];
 
   it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {

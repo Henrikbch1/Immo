@@ -26,6 +26,7 @@ export const BUCHUNGS_ARTEN = [
   'HAUSGELD_NICHT_UMLAGEF',
   'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
   'VERMARKTUNG',
+  'RECHTSKOSTEN_MIETER',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -61,6 +62,8 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   HAUSGELD_NICHT_UMLAGEF: { stufe: 'OPERATIV', externeQuelle: false },
   HAUSGELD_RUECKLAGE_ZUFUEHRUNG: { stufe: 'OPERATIV', externeQuelle: false },
   VERMARKTUNG: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Mahn-, Anwalts- und Gerichtskosten gegen Mieter: Verwaltungskosten, nicht umlagefähig (Z9). */
+  RECHTSKOSTEN_MIETER: { stufe: 'OPERATIV', externeQuelle: false },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */

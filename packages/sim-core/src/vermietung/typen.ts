@@ -7,7 +7,22 @@ import type { Wissensstand } from '../akquise/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
-export type EinheitStatus = 'LEER_HERRICHTUNG' | 'INSERIERT' | 'AUSWAHL' | 'VERTRAG' | 'AKTIV';
+export type EinheitStatus =
+  | 'LEER_HERRICHTUNG'
+  | 'INSERIERT'
+  | 'AUSWAHL'
+  | 'VERTRAG'
+  | 'AKTIV'
+  | 'KUENDIGUNG'
+  | 'RAEUMUNG'
+  /** Übergang im selben Monatsschritt: die Einheit ist danach `LEER_HERRICHTUNG` (Kaution abgerechnet). */
+  | 'AUSZUG';
+
+/** Eskalation bei Zahlungsverzug (02 §2.8): erst Mahnung, dann Abmahnung, Kündigung, Räumung. Keine Eigenmacht. */
+export type EskalationsStufe = 'KEINE' | 'MAHNUNG' | 'ABMAHNUNG' | 'KUENDIGUNG' | 'RAEUMUNG';
+
+/** Ursache eines Ausfalls; verdeckt (INV-09), beeinflusst Stundung und Ausgang der Kündigung. */
+export type AusfallUrsache = 'UNFAEHIG' | 'UNWILLIG';
 
 export const BEWERBER_PRUEFUNGEN = ['GEHALT', 'SCHUFA', 'VORVERMIETER'] as const;
 export type BewerberPruefung = (typeof BEWERBER_PRUEFUNGEN)[number];
@@ -24,7 +39,7 @@ export interface Einheit {
   /** Monat des letzten Statuswechsels. */
   seit: MonthIndex;
   inserat?: { kaltmieteCent: Cents; kanal: Vermarktungskanal; ab: MonthIndex };
-  /** Miete des Vormieters, falls höher als die Grenze (Ausnahme der Mietpreisbremse). Ab Z9 gesetzt. */
+  /** Miete des Vormieters, falls höher als die Grenze (Ausnahme der Mietpreisbremse). Z9: beim Auszug gesetzt. */
   vormieteCent?: Cents;
   bewerberIds: string[];
   mvId?: string;
@@ -77,8 +92,20 @@ export interface Mietvertrag {
   bkVorauszahlungCent: Cents;
   kautionCent: Cents;
   beginn: MonthIndex;
-  unter: 'REGULAER' | 'VERZUG';
+  unter: 'REGULAER' | 'VERZUG' | 'STUNDUNG' | 'MINDERUNG';
   rueckstandCent: Cents;
+  /** Eskalationsstufe (Z9); ohne Angabe `KEINE`. */
+  stufe?: EskalationsStufe;
+  /** Monat, in dem die aktuelle Stufe begann. */
+  stufeSeit?: MonthIndex;
+  /** Stundung als Ratenplan: Zusatzrate je Monat bis `bis` (exklusiv). */
+  stundung?: { zusatzrateCent: Cents; bis: MonthIndex };
+  /** Wer gekündigt hat und wann die Einheit geräumt oder zurückgegeben wird (Monat des Auszugs). */
+  kuendigung?: { durch: 'MIETER' | 'EIGENTUEMER'; auszug: MonthIndex };
+  /** Minderung der Miete in Basispunkten der Kaltmiete (Mangel, ab Z11 durch Ereignisse). */
+  minderungBp?: Bp;
+  /** Monat des Auszugs; gesetzt, wenn der Vertrag beendet ist (Miethistorie). */
+  ende?: MonthIndex;
 }
 
 /** Sicht auf einen Bewerber ohne `latent` (INV-09). */

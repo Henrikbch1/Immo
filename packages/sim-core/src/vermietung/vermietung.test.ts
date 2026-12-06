@@ -18,6 +18,7 @@ import {
 import { baueWelt } from '../welt/typen.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { bewerberAnzahl, erwarteteBewerberBp } from './bewerber.ts';
+import { ERLAUBTE_UEBERGAENGE } from './lebenszyklus.ts';
 import { bewerberDerEinheit, bewerberSicht, mietgrenze, pruefeMiete } from './select.ts';
 import type { Bewerber, Einheit, EinheitStatus } from './typen.ts';
 import { BEWERBER_PRUEFUNGEN } from './typen.ts';
@@ -275,19 +276,11 @@ describe('Vom Inserat zum Vertrag (Wohnung nach Kauf vermietbar)', () => {
     expect(gebucht.length + fehlt.length).toBeGreaterThan(0);
   });
 
-  it('Übergangstabelle ohne tote Zustände: jeder Zustand ist erreichbar, jeder außer AKTIV hat einen Ausgang', () => {
-    const uebergaenge: Record<EinheitStatus, EinheitStatus[]> = {
-      LEER_HERRICHTUNG: ['INSERIERT'],
-      INSERIERT: ['AUSWAHL'],
-      AUSWAHL: ['INSERIERT', 'VERTRAG'],
-      VERTRAG: ['AKTIV'],
-      AKTIV: [], // ab Z9: Kündigung, Räumung, Auszug
-    };
+  it('Übergangstabelle ohne tote Zustände: jeder Zustand ist erreichbar und hat einen Ausgang', () => {
     const erreicht = new Set<EinheitStatus>(['LEER_HERRICHTUNG']);
-    for (const von of erreicht) for (const nach of uebergaenge[von]) erreicht.add(nach);
-    expect([...erreicht].sort()).toEqual(Object.keys(uebergaenge).sort());
-    for (const [z, aus] of Object.entries(uebergaenge))
-      if (z !== 'AKTIV') expect(aus.length).toBeGreaterThan(0);
+    for (const von of erreicht) for (const nach of ERLAUBTE_UEBERGAENGE[von]) erreicht.add(nach);
+    expect([...erreicht].sort()).toEqual(Object.keys(ERLAUBTE_UEBERGAENGE).sort());
+    for (const aus of Object.values(ERLAUBTE_UEBERGAENGE)) expect(aus.length).toBeGreaterThan(0);
   });
 
   it('inserieren ist doppelt möglich (Preis ändern), nicht bei laufendem Vertrag', () => {

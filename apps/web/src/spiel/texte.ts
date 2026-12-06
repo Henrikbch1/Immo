@@ -102,6 +102,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   HAUSGELD_NICHT_UMLAGEF: 'Hausgeld, nicht umlagefähig',
   HAUSGELD_RUECKLAGE_ZUFUEHRUNG: 'Hausgeld, Zuführung zur Rücklage',
   VERMARKTUNG: 'Vermarktung der Wohnung',
+  RECHTSKOSTEN_MIETER: 'Mahn-, Anwalts- und Gerichtskosten',
 };
 
 type Param = Nachricht['params'];
@@ -346,8 +347,52 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Miete fehlt',
     text: (n) => [
       `Im Monat ist weniger Miete eingegangen als vereinbart. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
-      'Ein Mahnwesen gibt es in dieser Version noch nicht. Die Miete zählt als Rückstand und wird im Monatsbericht gezeigt.',
+      'Fehlende Miete zählt als Rückstand. Wie du darauf reagierst, steht in der Nachricht zum Zahlungsverzug.',
     ],
+  },
+  MIETER_VERZUG: {
+    titel: () => 'Dein Mieter zahlt nicht',
+    text: (n) => [
+      `Die Miete ist ausgeblieben. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
+      'Du kannst mahnen, einen Ratenplan vereinbaren oder noch abwarten. Mahnkosten trägst du selbst, sie sind nicht auf den Mieter umlegbar. Eine Kündigung ist erst möglich, wenn zwei Monatsmieten offen sind. Eigenmächtig räumen darfst du nie.',
+    ],
+  },
+  MIETER_AUSFALL: {
+    titel: () => 'Der gekündigte Mieter bleibt in der Wohnung',
+    text: (n) => [
+      `Die Kündigung ist ausgesprochen, der Mieter zahlt nicht und zieht nicht aus. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
+      'Jetzt hilft nur die Räumungsklage. Sie dauert Monate und kostet Anwalt und Gericht. Wartest du ab, zieht der Mieter irgendwann von selbst aus, die Miete bleibt bis dahin aus.',
+    ],
+  },
+  MIETER_ZAHLT_NACH: {
+    titel: () => 'Der Mieter hat nachgezahlt',
+    text: (n) => [
+      `Der Mieter hat ${euro(zahl(n.params, 'betragCent'), true)} nachgezahlt. Das Mietverhältnis läuft normal weiter.`,
+    ],
+  },
+  MIETER_KUENDIGT: {
+    titel: () => 'Dein Mieter kündigt',
+    text: (n) => [
+      `Der Mieter zieht zum ${typeof n.params.auszug === 'number' ? monatLang(n.params.auszug as MonthIndex) : 'Ende der Frist'} aus. Bis dahin zahlt er weiter Miete.`,
+      'Nach dem Auszug rechnest du die Kaution ab und kannst die Wohnung neu inserieren. Im Leerstand trägst du das Hausgeld allein.',
+    ],
+  },
+  MIETER_AUSZUG: {
+    titel: () => 'Der Mieter ist ausgezogen',
+    text: (n) => {
+      const grund =
+        n.params.grund === 'MIETER'
+          ? 'Der Mieter hat gekündigt und ist ausgezogen.'
+          : n.params.grund === 'RAEUMUNG'
+            ? 'Die Räumung ist abgeschlossen.'
+            : 'Der Mieter ist nach der Kündigung wegen Zahlungsverzug ausgezogen.';
+      const verrechnet = zahl(n.params, 'verrechnetCent');
+      return [
+        grund,
+        `Die Kaution von ${euro(zahl(n.params, 'kautionCent'), true)} ist abgerechnet.${verrechnet > 0 ? ` Davon hast du ${euro(verrechnet, true)} mit dem Rückstand verrechnet.` : ''} ${euro(zahl(n.params, 'auszahlungCent'), true)} gehen an den Mieter zurück.`,
+        'Die Wohnung ist leer. Richte sie her und inseriere sie neu.',
+      ];
+    },
   },
   ANGEBOT_NICHT_VERFUEGBAR: {
     titel: () => 'Angebot nicht mehr verfügbar',
@@ -369,6 +414,12 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
 /** Beschriftung der Antwortmöglichkeiten (Options-IDs des Kerns). */
 export const OPTION_TEXTE: Readonly<Record<string, string>> = {
   verstanden: 'Verstanden, ich spiele weiter',
+  mahnen: 'Mahnen',
+  abmahnen: 'Abmahnen',
+  stunden: 'Ratenplan vereinbaren',
+  abwarten: 'Abwarten',
+  kuendigen: 'Kündigen',
+  raeumungsklage: 'Räumungsklage einreichen',
   ok: 'Zur Kenntnis genommen',
   annehmen: 'Annehmen',
   ablehnen: 'Ablehnen',
@@ -437,6 +488,12 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PRUEFUNG_UNGUELTIG: 'Wähle mindestens eine Prüfung, jede nur einmal.',
   KAUTION_ZU_HOCH: 'Die Kaution ist höher als drei Nettokaltmieten. Das ist nicht zulässig.',
   BEGINN_UNGUELTIG: 'Der Mietbeginn darf nicht in der Vergangenheit liegen.',
+  MIETVERTRAG_UNBEKANNT: 'Diesen Mietvertrag gibt es nicht mehr.',
+  ESKALATION_STUFE: 'Dieser Schritt ist im aktuellen Stand des Verfahrens nicht möglich.',
+  KEIN_RUECKSTAND: 'Es ist kein Rückstand offen.',
+  FRIST_NICHT_ERREICHT: 'Warte noch, bis die Frist nach der Mahnung abgelaufen ist.',
+  RUECKSTAND_ZU_GERING: 'Für eine Kündigung wegen Verzug muss mehr Miete offen sein.',
+  MONATE_UNGUELTIG: 'Wähle eine Dauer des Ratenplans innerhalb der erlaubten Monate.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -465,6 +522,11 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   inserieren: { tat: 'Wohnung inseriert', knopf: 'Inserat schalten' },
   bewerberPruefen: { tat: 'Bewerber wird geprüft', knopf: 'Bewerber prüfen' },
   mietvertragSchliessen: { tat: 'Mietvertrag geschlossen', knopf: 'Mietvertrag schließen' },
+  mahnen: { tat: 'Mieter gemahnt', knopf: 'Mahnung schicken' },
+  abmahnen: { tat: 'Mieter abgemahnt', knopf: 'Abmahnung schicken' },
+  stunden: { tat: 'Ratenplan vereinbart', knopf: 'Ratenplan vereinbaren' },
+  kuendigenWegenVerzug: { tat: 'Wegen Zahlungsverzug gekündigt', knopf: 'Kündigung aussprechen' },
+  raeumungsklage: { tat: 'Räumungsklage eingereicht', knopf: 'Räumungsklage einreichen' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

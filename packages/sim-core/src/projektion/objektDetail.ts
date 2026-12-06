@@ -10,8 +10,9 @@ import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/g
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { stufeVon } from '../vermietung/eskalation.ts';
 import { einheitIds, mietgrenze } from '../vermietung/select.ts';
-import type { EinheitStatus, Mietgrenze } from '../vermietung/typen.ts';
+import type { EinheitStatus, EskalationsStufe, Mietgrenze, Mietvertrag } from '../vermietung/typen.ts';
 import { regionStatisch, type Welt } from '../welt/typen.ts';
 
 const EINS = 10_000;
@@ -36,9 +37,13 @@ export interface EinheitZeile {
   /** Kaltmiete je m² in Cent, auf Cent gerundet (Anzeigegröße). */
   jeM2Cent: Cents | null;
   grenze: Mietgrenze;
-  zahlung: 'REGULAER' | 'VERZUG' | null;
+  zahlung: Mietvertrag['unter'] | null;
+  /** Eskalationsstufe bei Zahlungsverzug (Z9). */
+  stufe: EskalationsStufe | null;
   rueckstandCent: Cents;
   beginn?: MonthIndex;
+  /** Kündigung läuft: wer und bis wann (Auszug oder Entscheidung). */
+  kuendigung?: { durch: 'MIETER' | 'EIGENTUEMER'; auszug: MonthIndex };
 }
 
 export interface ObjektDetail {
@@ -142,6 +147,8 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
       jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100 * 100) / e.flaecheM2x100)) : null,
       grenze: mietgrenze(s, welt, e.id),
       zahlung: mv ? mv.unter : null,
+      stufe: mv ? stufeVon(mv) : null,
+      ...(mv?.kuendigung ? { kuendigung: mv.kuendigung } : {}),
       rueckstandCent: mv?.rueckstandCent ?? cents(0),
       ...(mv ? { beginn: mv.beginn } : {}),
     };
@@ -153,6 +160,9 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     AUSWAHL: 0,
     VERTRAG: 0,
     AKTIV: 0,
+    KUENDIGUNG: 0,
+    RAEUMUNG: 0,
+    AUSZUG: 0,
   };
   for (const e of einheiten) status[e.status] += 1;
 

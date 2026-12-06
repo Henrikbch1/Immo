@@ -12,6 +12,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
 import type { BewerberPruefung, Vermarktungskanal } from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -69,6 +70,15 @@ export type Befehl =
    */
   | (BefehlBasis & { typ: 'inserieren'; einheitId: string; kaltmieteCent: number; kanal: Vermarktungskanal })
   | (BefehlBasis & { typ: 'bewerberPruefen'; bewerberId: string; pruefungen: BewerberPruefung[] })
+  /**
+   * Mahnwesen (02 §2.8, Z9): Mahnung, Abmahnung, Stundung als Ratenplan, Kündigung wegen Verzug, Räumungsklage. Eine
+   * eigenmächtige Räumung gibt es nicht.
+   */
+  | (BefehlBasis & { typ: 'mahnen'; mvId: string })
+  | (BefehlBasis & { typ: 'abmahnen'; mvId: string })
+  | (BefehlBasis & { typ: 'stunden'; mvId: string; monate: number })
+  | (BefehlBasis & { typ: 'kuendigenWegenVerzug'; mvId: string })
+  | (BefehlBasis & { typ: 'raeumungsklage'; mvId: string })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
       einheitId: string;
@@ -135,7 +145,13 @@ export type FehlerCode =
   | 'BEWERBER_UNBEKANNT'
   | 'PRUEFUNG_UNGUELTIG'
   | 'KAUTION_ZU_HOCH'
-  | 'BEGINN_UNGUELTIG';
+  | 'BEGINN_UNGUELTIG'
+  | 'MIETVERTRAG_UNBEKANNT'
+  | 'ESKALATION_STUFE'
+  | 'KEIN_RUECKSTAND'
+  | 'FRIST_NICHT_ERREICHT'
+  | 'RUECKSTAND_ZU_GERING'
+  | 'MONATE_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -177,6 +193,19 @@ export function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Bef
   if (n.code === 'BANK_ANTWORT' && typeof n.params.antragId === 'string') {
     if (optionId === 'annehmen') return { ...b, typ: 'kreditangebotAnnehmen', antragId: n.params.antragId };
     if (optionId === 'ablehnen') return { ...b, typ: 'kreditangebotAblehnen', antragId: n.params.antragId };
+  }
+  if ((n.code === 'MIETER_VERZUG' || n.code === 'MIETER_AUSFALL') && typeof n.params.mvId === 'string') {
+    const mvId = n.params.mvId;
+    if (optionId === 'mahnen') return { ...b, typ: 'mahnen', mvId };
+    if (optionId === 'stunden')
+      return {
+        ...b,
+        typ: 'stunden',
+        mvId,
+        monate: Number(n.params.stundungMonate ?? pw('lease.stundung.monateStandard')),
+      };
+    if (optionId === 'kuendigen') return { ...b, typ: 'kuendigenWegenVerzug', mvId };
+    if (optionId === 'raeumungsklage') return { ...b, typ: 'raeumungsklage', mvId };
   }
   return null;
 }
@@ -256,6 +285,12 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'bewerberPruefen':
     case 'mietvertragSchliessen':
       return vermietungFehler(stand, b, welt);
+    case 'mahnen':
+    case 'abmahnen':
+    case 'stunden':
+    case 'kuendigenWegenVerzug':
+    case 'raeumungsklage':
+      return eskalationFehler(stand, b);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -381,6 +416,14 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'bewerberPruefen':
     case 'mietvertragSchliessen': {
       neu = wendeVermietungBefehlAn(stand, b);
+      break;
+    }
+    case 'mahnen':
+    case 'abmahnen':
+    case 'stunden':
+    case 'kuendigenWegenVerzug':
+    case 'raeumungsklage': {
+      neu = wendeEskalationBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

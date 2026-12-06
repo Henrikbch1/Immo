@@ -118,7 +118,9 @@ describe('monatsbericht (AK-S07-1, INV-04, INV-35)', () => {
     };
     x = monate(x, WELT, 36);
     const berichte = [...Array(35).keys()].map((i) => monatsbericht(x, (x.uhr.monat - 1 - i) as MonthIndex));
+    // Ab Z9 kann die Miete auch durch Auszug sinken (Mieter kündigt); gemeint sind die Monate mit ausbleibender Zahlung.
     const mitRueckgang = berichte
+      .filter((b) => b.auffaellig.some((a) => a.code === 'MIETE_FEHLT'))
       .map((b) => b.kennzahlen.find((k) => k.wert.schluessel === 'monatsbericht.mieten'))
       .filter((k) => k !== undefined && k.delta.wert < 0);
     expect(mitRueckgang.length).toBeGreaterThan(0);

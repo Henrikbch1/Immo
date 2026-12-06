@@ -65,7 +65,7 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
   const hausgeld =
     summen.HAUSGELD_UMLAGEF + summen.HAUSGELD_NICHT_UMLAGEF + summen.HAUSGELD_RUECKLAGE_ZUFUEHRUNG;
   if (hausgeld !== 0) herleitung.push(eingabe('hausgeldSumme', -hausgeld, 'EUR', '−'));
-  const vermietung = summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG;
+  const vermietung = summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG + summen.RECHTSKOSTEN_MIETER;
   if (vermietung !== 0) herleitung.push(eingabe('vermietungskostenSumme', -vermietung, 'EUR', '−'));
   if (summen.KORREKTUR !== 0) {
     herleitung.push(

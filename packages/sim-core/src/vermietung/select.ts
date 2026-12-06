@@ -9,7 +9,7 @@ import { regionSicht } from '../region/select.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { regionStatisch } from '../welt/typen.ts';
-import type { BewerberSicht, Einheit, Mietgrenze } from './typen.ts';
+import type { BewerberSicht, Einheit, EskalationsStufe, Mieter, Mietgrenze, Mietvertrag } from './typen.ts';
 
 const EINS = 10_000;
 
@@ -121,4 +121,44 @@ export function bewerberDerEinheit(s: Spielstand, einheitId: string): BewerberSi
   const e = einheitOrNull(s, einheitId);
   if (!e) return [];
   return [...e.bewerberIds].sort().map((id) => bewerberSicht(s, id));
+}
+
+/** Sicht auf einen Mieter und seinen Vertrag ohne verdeckte Merkmale (INV-09). */
+export interface MieterSicht {
+  mvId: string;
+  einheitId: string;
+  mieterId: string;
+  sichtbar: Mieter['sichtbar'];
+  kaltmieteCent: Cents;
+  bkVorauszahlungCent: Cents;
+  beginn: Mietvertrag['beginn'];
+  zahlung: Mietvertrag['unter'];
+  stufe: EskalationsStufe;
+  rueckstandCent: Cents;
+  stundung?: Mietvertrag['stundung'];
+  kuendigung?: Mietvertrag['kuendigung'];
+  ende?: Mietvertrag['ende'];
+}
+
+/** Mieterstatus eines Vertrags (auch beendeter). Wirft bei unbekannter Id. */
+export function mieterSicht(s: Pick<Spielstand, 'mietvertraege' | 'mieter'>, mvId: string): MieterSicht {
+  const mv = Object.hasOwn(s.mietvertraege, mvId) ? s.mietvertraege[mvId] : undefined;
+  if (!mv) throw new RangeError(`Mietvertrag unbekannt: ${mvId}`);
+  const mieter = s.mieter[mv.mieterId];
+  if (!mieter) throw new RangeError(`Mieter unbekannt: ${mv.mieterId}`);
+  return {
+    mvId: mv.id,
+    einheitId: mv.einheitId,
+    mieterId: mieter.id,
+    sichtbar: mieter.sichtbar,
+    kaltmieteCent: mv.kaltmieteCent,
+    bkVorauszahlungCent: mv.bkVorauszahlungCent,
+    beginn: mv.beginn,
+    zahlung: mv.unter,
+    stufe: mv.stufe ?? 'KEINE',
+    rueckstandCent: mv.rueckstandCent,
+    ...(mv.stundung ? { stundung: mv.stundung } : {}),
+    ...(mv.kuendigung ? { kuendigung: mv.kuendigung } : {}),
+    ...(mv.ende !== undefined ? { ende: mv.ende } : {}),
+  };
 }

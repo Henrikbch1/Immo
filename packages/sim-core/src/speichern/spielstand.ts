@@ -78,6 +78,12 @@ export type NachrichtCode =
   | 'BEWERBER_PRUEFUNG_ERGEBNIS'
   | 'MIETVERTRAG_BEGINNT'
   | 'MIETE_FEHLT'
+  /** Z9: Störungen und Lebenszyklus des Mieters (Entscheidungen E-01, E-02; Info E-07). */
+  | 'MIETER_VERZUG'
+  | 'MIETER_AUSFALL'
+  | 'MIETER_ZAHLT_NACH'
+  | 'MIETER_KUENDIGT'
+  | 'MIETER_AUSZUG'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

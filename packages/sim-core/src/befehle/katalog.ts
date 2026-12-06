@@ -45,6 +45,12 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   inserieren: { irreversibel: false },
   bewerberPruefen: { irreversibel: true },
   mietvertragSchliessen: { irreversibel: false },
+  /** Die Reaktion des Mieters fällt erst im Monatswechsel (Würfe je Monat): bis „Weiter“ kein Informationsgewinn. */
+  mahnen: { irreversibel: false },
+  abmahnen: { irreversibel: false },
+  stunden: { irreversibel: false },
+  kuendigenWegenVerzug: { irreversibel: false },
+  raeumungsklage: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */

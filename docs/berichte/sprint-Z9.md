@@ -8,7 +8,9 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 | Block | Stand | Commit |
 |---|---|---|
 | T0 Plan verfeinern | Stand erfasst (siehe „Befunde T0“), keine Planänderung nötig | – |
-| T1 Regel-Auflöser, Mietrechtsregeln in der Welt | fertig | siehe `git log` |
+| T1 Regel-Auflöser, Mietrechtsregeln in der Welt | fertig | `ee4eaa5` |
+| T2 Zahlungswurf, Mahnwesen, Eskalation | Kern fertig (Befehle, A02, E-01/E-02, Tests); Nachrichten-Texte ja, Posteingang-Optionen als Knöpfe folgen mit T6 | siehe `git log` |
+| T3 Lebenszyklus: Kündigung, Auszug, Leerstand, Kaution | Kern fertig (Fluktuation, Räumung, Auszug, Kautionsabrechnung, Zustandstabelle) | selber Commit wie T2 |
 
 ## Befunde T0
 - `vermietung/` aus Z8 hat `engine.ts` (A02 Mieteingang, A06 Bewerber, B06 Übergang), `zahlung.ts` (Wurf), `vertrag.ts`, `uebernahme.ts`.
@@ -23,6 +25,14 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 - `Welt` bekommt optional `regeln` und `bundesregeln`. Der Hash ist weiter `pruefsumme(regionen)`, solange keine Regeln da sind; mit Regeln
   ist er `pruefsumme({regionen, regeln, bundesregeln})`. Die Hash-Prüfung in `welt.test.ts` wurde angepasst. `meta.weltHash` wird nicht
   gegen gespeicherte Spielstände geprüft (Z6), alte Stände laden unverändert.
+
+- **Kein neues Schema:** Neue Felder an `Mietvertrag` (`stufe`, `stufeSeit`, `stundung`, `kuendigung`, `minderungBp`, `ende`) sind optional, bestehende Spielstände laden unverändert. Schemaversion bleibt 4.
+- **Ursache `UNFAEHIG`/`UNWILLIG`** wird aus `zahlungsfaehigkeitBp` abgeleitet (Parameter `lease.eskalation.faehigkeitSchwelle`, DESIGN) statt als eigenes verdecktes Feld gespeichert.
+- **Kündigung wegen Verzug** verlangt den Mindestrückstand (zwei Monatsmieten, GESCHÄTZT), aber keine vorherige Abmahnung (Plan 12 §1.5 nennt „Mahnung, Abmahnung, Kündigung“ als Pfad; § 543 BGB braucht keine Abmahnung).
+- **Leerstandsdauer** entsteht aus dem Bewerberzustrom (Z8, Miete zu Markt und Leerstand der Region); es gibt deshalb keinen Parameter `lease.leerstand.dauer.*`.
+- **`AUSZUG`** ist ein Übergangszustand im selben A06-Schritt; danach ist die Einheit `LEER_HERRICHTUNG` mit `vormieteCent`.
+- Neue Buchungsart `RECHTSKOSTEN_MIETER` (nicht umlagefähig), erscheint im Giro-Herleitungsposten „Vermietungskosten“.
+- Monatsbericht-Test (Z8) angepasst: Mietrückgang kann jetzt auch ein Auszug sein.
 
 ## Rückfragen
 (werden fortlaufend ergänzt)

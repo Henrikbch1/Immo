@@ -6,6 +6,9 @@ const NBSP = ' ';
 
 const REIHENFOLGE: readonly EinheitStatus[] = [
   'AKTIV',
+  'KUENDIGUNG',
+  'RAEUMUNG',
+  'AUSZUG',
   'VERTRAG',
   'AUSWAHL',
   'INSERIERT',

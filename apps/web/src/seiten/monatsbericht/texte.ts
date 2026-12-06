@@ -81,5 +81,10 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   BEWERBER_PRUEFUNG_ERGEBNIS: 'Prüfergebnis zu Bewerbern',
   MIETVERTRAG_BEGINNT: 'Mietvertrag begonnen',
   MIETE_FEHLT: 'Miete fehlt',
+  MIETER_VERZUG: 'Mieter zahlt nicht',
+  MIETER_AUSFALL: 'Gekündigter Mieter bleibt',
+  MIETER_ZAHLT_NACH: 'Mieter hat nachgezahlt',
+  MIETER_KUENDIGT: 'Mieter kündigt',
+  MIETER_AUSZUG: 'Mieter ausgezogen',
   KAUF_REVIEW: 'Rückblick auf einen Kauf',
 };
