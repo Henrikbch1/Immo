@@ -13,7 +13,8 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
-import type { BewerberPruefung, Vermarktungskanal } from '../vermietung/typen.ts';
+import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
+import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import type { Welt } from '../welt/typen.ts';
 
@@ -79,6 +80,17 @@ export type Befehl =
   | (BefehlBasis & { typ: 'stunden'; mvId: string; monate: number })
   | (BefehlBasis & { typ: 'kuendigenWegenVerzug'; mvId: string })
   | (BefehlBasis & { typ: 'raeumungsklage'; mvId: string })
+  /**
+   * Mieterhöhung (02 §2.8, Z9): vormerken (Versand mit dem Monatswechsel, über dem Maximum verweigert, nie gekappt)
+   * und Klage auf Zustimmung nach einer Ablehnung.
+   */
+  | (BefehlBasis & {
+      typ: 'mieterhoehungVormerken';
+      mvId: string;
+      betragCent: number;
+      grundlage: ErhoehungsGrundlage;
+    })
+  | (BefehlBasis & { typ: 'mieterhoehungKlage'; mvId: string })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
       einheitId: string;
@@ -151,7 +163,9 @@ export type FehlerCode =
   | 'KEIN_RUECKSTAND'
   | 'FRIST_NICHT_ERREICHT'
   | 'RUECKSTAND_ZU_GERING'
-  | 'MONATE_UNGUELTIG';
+  | 'MONATE_UNGUELTIG'
+  | 'ERHOEHUNG_UNZULAESSIG'
+  | 'BETRAG_UEBER_MAXIMUM';
 
 export interface Fehler {
   code: FehlerCode;
@@ -194,6 +208,8 @@ export function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Bef
     if (optionId === 'annehmen') return { ...b, typ: 'kreditangebotAnnehmen', antragId: n.params.antragId };
     if (optionId === 'ablehnen') return { ...b, typ: 'kreditangebotAblehnen', antragId: n.params.antragId };
   }
+  if (n.code === 'MIETERHOEHUNG_ABGELEHNT' && typeof n.params.mvId === 'string' && optionId === 'klage')
+    return { ...b, typ: 'mieterhoehungKlage', mvId: n.params.mvId };
   if ((n.code === 'MIETER_VERZUG' || n.code === 'MIETER_AUSFALL') && typeof n.params.mvId === 'string') {
     const mvId = n.params.mvId;
     if (optionId === 'mahnen') return { ...b, typ: 'mahnen', mvId };
@@ -291,6 +307,9 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'kuendigenWegenVerzug':
     case 'raeumungsklage':
       return eskalationFehler(stand, b);
+    case 'mieterhoehungVormerken':
+    case 'mieterhoehungKlage':
+      return erhoehungFehler(stand, b, welt);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -424,6 +443,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kuendigenWegenVerzug':
     case 'raeumungsklage': {
       neu = wendeEskalationBefehlAn(stand, b);
+      break;
+    }
+    case 'mieterhoehungVormerken':
+    case 'mieterhoehungKlage': {
+      neu = wendeErhoehungBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

@@ -1,0 +1,398 @@
+/**
+ * Mieterhöhung (02 §2.8, 12 §1.4, Z9). Erst die Rechtsgrundlage, keine „Minimum-Formel“ über alle Arten: Vergleichsmiete
+ * (§ 558), Index (§ 557b), Staffel (§ 557a); Modernisierung (§ 559) und Betriebskosten (§ 560) kommen später. Die Prüfung
+ * ist reine Logik; der Assistent nutzt sie über `pruefeErhoehung`. Vereinfachte Spielregel, keine Rechtsberatung.
+ * Zugang im Monat t: Wirksamkeit t+3 (§ 558) bzw. t+2 (Index). Der Versand ist vorgemerkt und geht mit dem Monatswechsel
+ * raus (B06); die Zustimmung ist ein Wurf je (Vertrag, Monat), ohne Zustimmung entscheidet der Spieler über die Klage.
+ */
+
+import type { Draft } from 'immer';
+import type { Befehl, Fehler } from '../befehle/befehle.ts';
+import { bucheSofort } from '../buch/konto.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import { type RegelTreffer, regelFuerRegion } from '../regeln/index.ts';
+import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import { regionStatisch, type Welt } from '../welt/typen.ts';
+import type { SchrittKontext } from '../zeit/engine.ts';
+import { mietvertragOrNull } from './eskalation.ts';
+import { entscheidung, info } from './meldung.ts';
+import { einheitOrNull, mietgrenze } from './select.ts';
+import type { Einheit, ErhoehungsGrundlage, Mieterhoehung, Mietvertrag } from './typen.ts';
+
+const EINS = 10_000;
+const MONATE_JAHR = 12;
+
+export type Rechtsgrundlage =
+  | 'VERGLEICHSMIETE_558'
+  | 'INDEX_557B'
+  | 'STAFFEL_557A'
+  | 'MODERNISIERUNG_559'
+  | 'BETRIEBSKOSTEN_560';
+
+export type GrundCode =
+  | 'EINHEIT_NICHT_AKTIV'
+  | 'KUENDIGUNG_LAEUFT'
+  | 'STAFFEL_VEREINBART'
+  | 'INDEX_VEREINBART'
+  | 'KEIN_INDEXVERTRAG'
+  | 'KEINE_STAFFEL'
+  | 'STAFFEL_AUTOMATISCH'
+  | 'SPERRFRIST'
+  | 'KEIN_SPIELRAUM'
+  | 'VPI_FEHLT'
+  | 'NUR_NACH_MODERNISIERUNG'
+  | 'BETRIEBSKOSTEN_SPAETER'
+  | 'BEREITS_VERSANDT';
+
+export interface ErhoehungsWeg {
+  weg: Rechtsgrundlage;
+  zulaessig: boolean;
+  grund?: GrundCode;
+}
+
+export interface ErhoehungsGrenzen {
+  /** Miete vor drei Jahren mal (1 plus Kappung). */
+  kappungCent: Cents;
+  vergleichsmieteCent: Cents;
+  /** Kleinere der beiden Grenzen. */
+  maximumCent: Cents;
+  /** Miete drei Jahre vor der Wirksamkeit (Basis der Kappung). */
+  basisMieteCent: Cents;
+  /** Regel der Kappung mit Quelle, Stand und Konfliktfeld (02 §2.14). */
+  kappung: RegelTreffer;
+}
+
+export interface ErhoehungsPruefung {
+  mvId: string;
+  stichtag: MonthIndex;
+  aktuelleMieteCent: Cents;
+  wege: ErhoehungsWeg[];
+  grenzen?: ErhoehungsGrenzen;
+  sperrfristen: {
+    /** Frühester Versandmonat, ab dem die Miete bis zur Wirksamkeit 15 Monate unverändert ist. */
+    unveraendert15ErfuelltAb: MonthIndex;
+    /** Frühester Versandmonat, ab dem seit der letzten Erhöhung 12 Monate vergangen sind. */
+    seitLetzter12ErfuelltAb: MonthIndex;
+  };
+  fruehesterVersand: MonthIndex;
+  wirksamAb: MonthIndex;
+}
+
+/** Index: `Miete_neu = Miete_alt × Index_neu / Index_alt` (Indizes mal 10, z. B. 125,8 = 1258), auf Cent gerundet. */
+export function indexMieteCent(alt: Cents, indexNeu: number, indexAlt: number): Cents {
+  if (!(indexAlt > 0)) throw new RangeError('Basisindex muss positiv sein');
+  return cents(roundHalfAwayFromZero((alt * indexNeu) / indexAlt));
+}
+
+/** Kappung: Miete vor drei Jahren mal (1 plus Kappung in bp), gedeckelt durch die Vergleichsmiete. */
+export function erhoehungsMaximum(
+  basisMieteCent: Cents,
+  kappungBp: number,
+  vergleichsmieteCent: Cents,
+): { kappungCent: Cents; maximumCent: Cents } {
+  const kappungCent = cents(roundHalfAwayFromZero((basisMieteCent * (EINS + kappungBp)) / EINS));
+  return { kappungCent, maximumCent: cents(Math.min(kappungCent, vergleichsmieteCent)) };
+}
+
+/** Kaltmiete des Vertrags im Monat (Staffeln und Erhöhungen berücksichtigt, Historie ab der ersten Erhöhung). */
+export function mieteAm(mv: Mietvertrag, monat: MonthIndex): Cents {
+  const h = mv.historie;
+  if (!h || h.length === 0) return mv.kaltmieteCent;
+  let miete = h[0]?.kaltmieteCent ?? mv.kaltmieteCent;
+  for (const eintrag of h) if (eintrag.ab <= monat) miete = eintrag.kaltmieteCent;
+  return miete;
+}
+
+/** Monat, seit dem die Miete unverändert ist. */
+export function unveraendertSeit(mv: Mietvertrag): MonthIndex {
+  return mv.letzteErhoehung ?? mv.beginn;
+}
+
+/** Wirksamkeit einer Erhöhung bei Zugang im Monat `versand`. */
+export function wirksamAb(
+  versand: MonthIndex,
+  grundlage: ErhoehungsGrundlage = 'VERGLEICHSMIETE_558',
+): MonthIndex {
+  return plusMonate(
+    versand,
+    pw(grundlage === 'INDEX_557B' ? 'lease.mieterhoehung.wirksamIndex' : 'lease.mieterhoehung.wirksam558'),
+  );
+}
+
+function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
+  const wirk = pw('lease.mieterhoehung.wirksam558');
+  return {
+    // Unverändert seit u; Wirksamkeit = Versand + 3; 15 Monate ⇒ Versand ≥ u + 12.
+    unveraendert15ErfuelltAb: plusMonate(unveraendertSeit(mv), pw('lease.mieterhoehung.unveraendert') - wirk),
+    // Verlangen frühestens ein Jahr nach der letzten Erhöhung; ohne Erhöhung gibt es keine Sperre.
+    seitLetzter12ErfuelltAb:
+      mv.letzteErhoehung === undefined
+        ? mv.beginn
+        : plusMonate(mv.letzteErhoehung, pw('lease.mieterhoehung.seitLetzter')),
+  };
+}
+
+function grenzenFuer(
+  s: Spielstand,
+  welt: Welt,
+  e: Einheit,
+  mv: Mietvertrag,
+  stichtag: MonthIndex,
+  wirk: MonthIndex,
+): ErhoehungsGrenzen | undefined {
+  const objekt = s.objekte[e.objektId];
+  if (!objekt) return undefined;
+  const region = regionStatisch(welt, objekt.regionId);
+  const kappung = regelFuerRegion(welt, region.id, 'kappungsgrenze', stichtag);
+  const basis = mieteAm(mv, plusMonate(wirk, -MONATE_JAHR * pw('lease.mieterhoehung.kappungJahre')));
+  const vergleich = mietgrenze(s, welt, e.id).vergleichsmieteCent;
+  const { kappungCent, maximumCent } = erhoehungsMaximum(basis, kappung.wert, vergleich);
+  return { kappungCent, vergleichsmieteCent: vergleich, maximumCent, basisMieteCent: basis, kappung };
+}
+
+/** Prüft alle Wege der Mieterhöhung zum Stichtag (ein Monat). Wirft bei unbekanntem Vertrag. */
+export function pruefeErhoehung(
+  s: Spielstand,
+  welt: Welt,
+  mvId: string,
+  stichtag: MonthIndex,
+): ErhoehungsPruefung {
+  const mv = mietvertragOrNull(s, mvId);
+  if (!mv) throw new RangeError(`Mietvertrag unbekannt: ${mvId}`);
+  const e = einheitOrNull(s, mv.einheitId);
+  if (!e) throw new RangeError(`Einheit unbekannt: ${mv.einheitId}`);
+  const sperren = sperrfristen(mv);
+  const frueh = Math.max(
+    stichtag,
+    sperren.unveraendert15ErfuelltAb,
+    sperren.seitLetzter12ErfuelltAb,
+  ) as MonthIndex;
+  const wirk = wirksamAb(frueh);
+  const grenzen = grenzenFuer(s, welt, e, mv, stichtag, wirksamAb(stichtag));
+
+  const gesperrt: GrundCode | undefined =
+    e.status === 'KUENDIGUNG' || e.status === 'RAEUMUNG'
+      ? 'KUENDIGUNG_LAEUFT'
+      : e.status !== 'AKTIV' || e.mvId !== mv.id
+        ? 'EINHEIT_NICHT_AKTIV'
+        : mv.vormerkung && mv.vormerkung.stand !== 'VORGEMERKT' && mv.vormerkung.stand !== 'ABGELEHNT'
+          ? 'BEREITS_VERSANDT'
+          : undefined;
+  const weg = (w: Rechtsgrundlage, grund: GrundCode | undefined): ErhoehungsWeg => ({
+    weg: w,
+    zulaessig: grund === undefined,
+    ...(grund ? { grund } : {}),
+  });
+
+  let vergleich: GrundCode | undefined = gesperrt;
+  if (!vergleich && mv.art === 'STAFFEL') vergleich = 'STAFFEL_VEREINBART';
+  else if (!vergleich && mv.art === 'INDEX') vergleich = 'INDEX_VEREINBART';
+  else if (
+    !vergleich &&
+    stichtag < Math.max(sperren.unveraendert15ErfuelltAb, sperren.seitLetzter12ErfuelltAb)
+  )
+    vergleich = 'SPERRFRIST';
+  else if (!vergleich && grenzen && grenzen.maximumCent <= mv.kaltmieteCent) vergleich = 'KEIN_SPIELRAUM';
+
+  const index: GrundCode | undefined = gesperrt ?? (mv.art === 'INDEX' ? 'VPI_FEHLT' : 'KEIN_INDEXVERTRAG');
+  const staffel: GrundCode | undefined =
+    gesperrt ?? (mv.art === 'STAFFEL' ? 'STAFFEL_AUTOMATISCH' : 'KEINE_STAFFEL');
+
+  return {
+    mvId,
+    stichtag,
+    aktuelleMieteCent: mv.kaltmieteCent,
+    wege: [
+      weg('VERGLEICHSMIETE_558', vergleich),
+      weg('INDEX_557B', index),
+      weg('STAFFEL_557A', staffel),
+      weg('MODERNISIERUNG_559', 'NUR_NACH_MODERNISIERUNG'),
+      weg('BETRIEBSKOSTEN_560', 'BETRIEBSKOSTEN_SPAETER'),
+    ],
+    ...(grenzen ? { grenzen } : {}),
+    sperrfristen: sperren,
+    fruehesterVersand: frueh,
+    wirksamAb: wirk,
+  };
+}
+
+export type ErhoehungsBefehl = Extract<Befehl, { typ: 'mieterhoehungVormerken' | 'mieterhoehungKlage' }>;
+
+export function erhoehungFehler(s: Spielstand, b: ErhoehungsBefehl, welt: Welt | null): Fehler | null {
+  const mv = mietvertragOrNull(s, b.mvId);
+  const e = mv ? einheitOrNull(s, mv.einheitId) : undefined;
+  if (!mv || !e) return { code: 'MIETVERTRAG_UNBEKANNT', params: { mvId: b.mvId } };
+  if (b.typ === 'mieterhoehungKlage') {
+    if (mv.vormerkung?.stand !== 'ABGELEHNT')
+      return { code: 'ESKALATION_STUFE', params: { mvId: mv.id, erwartet: 'abgelehnte Erhöhung' } };
+    if (s.konten.giroCent < pw('lease.klage.kosten'))
+      return {
+        code: 'GELD_FEHLT',
+        params: { kostenCent: pw('lease.klage.kosten'), kontoCent: s.konten.giroCent },
+      };
+    return null;
+  }
+  if (!welt) return { code: 'WELT_FEHLT', params: {} };
+  if (!Number.isSafeInteger(b.betragCent) || b.betragCent <= 0)
+    return { code: 'BETRAG_UNGUELTIG', params: { betragCent: b.betragCent } };
+  const p = pruefeErhoehung(s, welt, mv.id, s.uhr.monat);
+  const weg = p.wege.find((w) => w.weg === b.grundlage);
+  if (!weg?.zulaessig)
+    return {
+      code: 'ERHOEHUNG_UNZULAESSIG',
+      params: {
+        mvId: mv.id,
+        weg: b.grundlage,
+        grund: weg?.grund ?? 'KEIN_WEG',
+        fruehestens: p.fruehesterVersand,
+      },
+    };
+  if (b.betragCent <= mv.kaltmieteCent)
+    return { code: 'BETRAG_UNGUELTIG', params: { betragCent: b.betragCent, aktuellCent: mv.kaltmieteCent } };
+  const max = p.grenzen?.maximumCent;
+  if (b.grundlage === 'VERGLEICHSMIETE_558' && max !== undefined && b.betragCent > max)
+    return { code: 'BETRAG_UEBER_MAXIMUM', params: { betragCent: b.betragCent, maximumCent: max } };
+  return null;
+}
+
+export function wendeErhoehungBefehlAn(s: Spielstand, b: ErhoehungsBefehl): Spielstand {
+  const mv = s.mietvertraege[b.mvId] as Mietvertrag;
+  const monat = s.uhr.monat;
+  if (b.typ === 'mieterhoehungVormerken') {
+    const vormerkung: Mieterhoehung = {
+      betragCent: cents(b.betragCent),
+      grundlage: b.grundlage,
+      stand: 'VORGEMERKT',
+      versandMonat: monat,
+      wirksamAb: wirksamAb(monat, b.grundlage),
+    };
+    return { ...s, mietvertraege: { ...s.mietvertraege, [mv.id]: { ...mv, vormerkung } } };
+  }
+  const e = s.einheiten[mv.einheitId] as Einheit;
+  const gebucht = bucheSofort(s, {
+    art: 'RECHTSKOSTEN_MIETER',
+    betragCent: -pw('lease.klage.kosten'),
+    objektId: e.objektId,
+    einheitId: e.id,
+  });
+  const alt = mv.vormerkung as Mieterhoehung;
+  const posteingang: Record<string, Nachricht> = { ...gebucht.posteingang };
+  for (const [id, n] of Object.entries(gebucht.posteingang)) {
+    if (n.status === 'OFFEN' && n.code === 'MIETERHOEHUNG_ABGELEHNT' && n.params.mvId === mv.id)
+      posteingang[id] = { ...n, gelesen: true, gewaehlt: 'klage', status: 'ENTSCHIEDEN', stoppt: false };
+  }
+  return {
+    ...gebucht,
+    posteingang,
+    mietvertraege: {
+      ...gebucht.mietvertraege,
+      [mv.id]: {
+        ...mv,
+        vormerkung: { ...alt, stand: 'KLAGE', klageEnde: plusMonate(monat, pw('lease.klage.dauer')) },
+      },
+    },
+  };
+}
+
+/** Setzt die Miete ab `monat` auf `betragCent` und führt die Historie. */
+function mitErhoehung(mv: Mietvertrag, betragCent: Cents, monat: MonthIndex): Mietvertrag {
+  const historie = mv.historie ?? [{ ab: mv.beginn, kaltmieteCent: mv.kaltmieteCent }];
+  const { vormerkung: _v, ...rest } = mv;
+  void _v;
+  return {
+    ...rest,
+    kaltmieteCent: betragCent,
+    letzteErhoehung: monat,
+    historie: [...historie, { ab: monat, kaltmieteCent: betragCent }],
+  };
+}
+
+/**
+ * B06 (Monat t+1): vorgemerkte Erhöhungen gehen raus (Wurf der Zustimmung, Strom `TENANT`), Erhöhungen mit Zustimmung
+ * wirken zum Wirksamkeitsmonat, Klagen werden entschieden, Staffelstufen greifen.
+ */
+export function mieterhoehungB06(ctx: SchrittKontext): void {
+  const { s, monat } = ctx;
+  const neu: Mietvertrag[] = [];
+  for (const id of Object.keys(s.mietvertraege).sort()) {
+    const mv = s.mietvertraege[id] as Mietvertrag;
+    const e = mv.ende === undefined ? einheitOrNull(s, mv.einheitId) : undefined;
+    if (!e || e.mvId !== mv.id) continue;
+    // Staffelstufen (§ 557a): die jüngste fällige Stufe wird zur Miete.
+    if (mv.art === 'STAFFEL' && mv.staffel) {
+      const stufe = [...mv.staffel]
+        .filter(
+          (x) =>
+            x.ab <= monat && x.ab > (mv.letzteErhoehung ?? mv.beginn) && x.kaltmieteCent !== mv.kaltmieteCent,
+        )
+        .pop();
+      if (stufe) {
+        neu.push(mitErhoehung(mv, stufe.kaltmieteCent, stufe.ab));
+        ctx.melde(
+          info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
+            mvId: mv.id,
+            einheitId: e.id,
+            kaltmieteCent: stufe.kaltmieteCent,
+            grundlage: 'STAFFEL_557A',
+          }),
+        );
+        continue;
+      }
+    }
+    const v = mv.vormerkung;
+    if (!v) continue;
+    if (v.stand === 'VORGEMERKT' && monat > v.versandMonat) {
+      const zugestimmt =
+        ctx.rng('TENANT', mv.id, monat, 'erhoehung').zahl(0) * EINS < pw('lease.zustimmung.quote');
+      neu.push({ ...mv, vormerkung: { ...v, stand: zugestimmt ? 'ZUGESTIMMT' : 'ABGELEHNT' } });
+      if (!zugestimmt) {
+        ctx.melde(
+          entscheidung(
+            'MIETERHOEHUNG_ABGELEHNT',
+            monat,
+            mv.id,
+            { mvId: mv.id, einheitId: e.id, betragCent: v.betragCent, kostenCent: pw('lease.klage.kosten') },
+            ['klage', 'verzichten'],
+          ),
+        );
+      }
+      continue;
+    }
+    const wirkt =
+      (v.stand === 'ZUGESTIMMT' && monat >= v.wirksamAb) ||
+      (v.stand === 'KLAGE' && v.klageEnde !== undefined && monat >= v.klageEnde);
+    if (!wirkt) continue;
+    if (
+      v.stand === 'KLAGE' &&
+      ctx.rng('TENANT', mv.id, monat, 'klage').zahl(0) * EINS >= pw('lease.klage.quote')
+    ) {
+      const { vormerkung: _x, ...ohne } = mv;
+      void _x;
+      neu.push(ohne);
+      ctx.melde(
+        info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
+          mvId: mv.id,
+          einheitId: e.id,
+          kaltmieteCent: mv.kaltmieteCent,
+          grundlage: 'KLAGE_ABGEWIESEN',
+        }),
+      );
+      continue;
+    }
+    neu.push(mitErhoehung(mv, v.betragCent, monat));
+    ctx.melde(
+      info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
+        mvId: mv.id,
+        einheitId: e.id,
+        kaltmieteCent: v.betragCent,
+        grundlage: v.grundlage,
+      }),
+    );
+  }
+  if (neu.length === 0) return;
+  ctx.aendere((d) => {
+    for (const mv of neu) d.mietvertraege[mv.id] = mv as Draft<Mietvertrag>;
+  });
+}

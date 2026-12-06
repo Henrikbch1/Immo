@@ -117,6 +117,8 @@ describe('Texte zum Spielzustand', () => {
       'MIETER_ZAHLT_NACH',
       'MIETER_KUENDIGT',
       'MIETER_AUSZUG',
+      'MIETERHOEHUNG_ABGELEHNT',
+      'MIETERHOEHUNG_WIRKT',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -214,6 +216,9 @@ describe('Vermietungstexte (Z8 und Z9)', () => {
     ['MIETE_FEHLT', { rueckstandCent: 31_000 }],
     ['KAUF_REVIEW', { objektId: 'O1' }],
     ['MIETER_VERZUG', { mvId: 'MV1', rueckstandCent: 62_000 }],
+    ['MIETERHOEHUNG_ABGELEHNT', { mvId: 'MV1', betragCent: 62_100, kostenCent: 80_000 }],
+    ['MIETERHOEHUNG_WIRKT', { mvId: 'MV1', kaltmieteCent: 62_100, grundlage: 'VERGLEICHSMIETE_558' }],
+    ['MIETERHOEHUNG_WIRKT', { mvId: 'MV1', kaltmieteCent: 54_000, grundlage: 'KLAGE_ABGEWIESEN' }],
     ['MIETER_AUSFALL', { mvId: 'MV1', rueckstandCent: 186_000 }],
     ['MIETER_ZAHLT_NACH', { mvId: 'MV1', betragCent: 62_000 }],
     ['MIETER_KUENDIGT', { einheitId: 'E1', auszug: 311 }],

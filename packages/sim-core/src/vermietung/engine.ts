@@ -13,6 +13,7 @@ import { bewerberAnzahl, bewerberErzeugen, erwarteteBewerberBp, pruefErgebnis } 
 import { lebenszyklusA06 } from './lebenszyklus.ts';
 import { info } from './meldung.ts';
 import { mieteingangA02 } from './mieteingang.ts';
+import { mieterhoehungB06 } from './mieterhoehung.ts';
 import { mietgrenze } from './select.ts';
 import type { Bewerber, Einheit } from './typen.ts';
 
@@ -166,7 +167,13 @@ export const vermietungEngine: Engine = {
         bewerberA06(ctx);
       },
     },
-    { id: 'B06', lauf: uebergangB06 },
+    {
+      id: 'B06',
+      lauf: (ctx) => {
+        uebergangB06(ctx);
+        mieterhoehungB06(ctx);
+      },
+    },
   ],
   invarianten: [
     {

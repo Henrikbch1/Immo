@@ -364,6 +364,24 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Jetzt hilft nur die Räumungsklage. Sie dauert Monate und kostet Anwalt und Gericht. Wartest du ab, zieht der Mieter irgendwann von selbst aus, die Miete bleibt bis dahin aus.',
     ],
   },
+  MIETERHOEHUNG_ABGELEHNT: {
+    titel: () => 'Der Mieter stimmt der Mieterhöhung nicht zu',
+    text: (n) => [
+      `Der Mieter hat der Erhöhung auf ${euro(zahl(n.params, 'betragCent'), true)} nicht zugestimmt.`,
+      `Du kannst auf Zustimmung klagen oder verzichten. Die Klage kostet etwa ${euro(zahl(n.params, 'kostenCent'), true)} Vorschuss und dauert Monate. Vereinfachte Spielregel, keine Rechtsberatung.`,
+    ],
+  },
+  MIETERHOEHUNG_WIRKT: {
+    titel: (n) =>
+      n.params.grundlage === 'KLAGE_ABGEWIESEN'
+        ? 'Die Klage auf Zustimmung ist gescheitert'
+        : 'Die Mieterhöhung wirkt',
+    text: (n) => [
+      n.params.grundlage === 'KLAGE_ABGEWIESEN'
+        ? `Das Gericht hat die Klage abgewiesen. Die Kaltmiete bleibt bei ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`
+        : `Ab diesem Monat beträgt die Kaltmiete ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`,
+    ],
+  },
   MIETER_ZAHLT_NACH: {
     titel: () => 'Der Mieter hat nachgezahlt',
     text: (n) => [
@@ -420,6 +438,8 @@ export const OPTION_TEXTE: Readonly<Record<string, string>> = {
   abwarten: 'Abwarten',
   kuendigen: 'Kündigen',
   raeumungsklage: 'Räumungsklage einreichen',
+  klage: 'Auf Zustimmung klagen',
+  verzichten: 'Auf die Erhöhung verzichten',
   ok: 'Zur Kenntnis genommen',
   annehmen: 'Annehmen',
   ablehnen: 'Ablehnen',
@@ -494,6 +514,9 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   FRIST_NICHT_ERREICHT: 'Warte noch, bis die Frist nach der Mahnung abgelaufen ist.',
   RUECKSTAND_ZU_GERING: 'Für eine Kündigung wegen Verzug muss mehr Miete offen sein.',
   MONATE_UNGUELTIG: 'Wähle eine Dauer des Ratenplans innerhalb der erlaubten Monate.',
+  ERHOEHUNG_UNZULAESSIG: 'Diese Mieterhöhung ist im Moment nicht zulässig. Der Assistent nennt den Grund.',
+  BETRAG_UEBER_MAXIMUM:
+    'Die Miete liegt über dem zulässigen Maximum. Senke den Betrag auf höchstens das Maximum.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -527,6 +550,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   stunden: { tat: 'Ratenplan vereinbart', knopf: 'Ratenplan vereinbaren' },
   kuendigenWegenVerzug: { tat: 'Wegen Zahlungsverzug gekündigt', knopf: 'Kündigung aussprechen' },
   raeumungsklage: { tat: 'Räumungsklage eingereicht', knopf: 'Räumungsklage einreichen' },
+  mieterhoehungVormerken: { tat: 'Mieterhöhung vorgemerkt', knopf: 'Mieterhöhung vormerken' },
+  mieterhoehungKlage: { tat: 'Klage auf Zustimmung eingereicht', knopf: 'Klage auf Zustimmung' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

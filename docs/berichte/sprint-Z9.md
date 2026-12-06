@@ -11,6 +11,7 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 | T1 Regel-Auflöser, Mietrechtsregeln in der Welt | fertig | `ee4eaa5` |
 | T2 Zahlungswurf, Mahnwesen, Eskalation | Kern fertig (Befehle, A02, E-01/E-02, Tests); Nachrichten-Texte ja, Posteingang-Optionen als Knöpfe folgen mit T6 | siehe `git log` |
 | T3 Lebenszyklus: Kündigung, Auszug, Leerstand, Kaution | Kern fertig (Fluktuation, Räumung, Auszug, Kautionsabrechnung, Zustandstabelle) | selber Commit wie T2 |
+| T4 Mieterhöhung § 558, Index, Staffel | Kern fertig (Prüfung, Befehle, Zustimmungswurf, Klage, Staffel in B06, Tests). Index-Pfad nur als Formel und gesperrter Weg, siehe Rückfragen | siehe `git log` |
 
 ## Befunde T0
 - `vermietung/` aus Z8 hat `engine.ts` (A02 Mieteingang, A06 Bewerber, B06 Übergang), `zahlung.ts` (Wurf), `vertrag.ts`, `uebernahme.ts`.
@@ -35,4 +36,7 @@ Nach Anweisung: Blöcke mit Unklarheiten werden ausgelassen und unter „Rückfr
 - Monatsbericht-Test (Z8) angepasst: Mietrückgang kann jetzt auch ein Auszug sein.
 
 ## Rückfragen
-(werden fortlaufend ergänzt)
+1. **VPI-Niveau fehlt im Makrozustand** (`makro/typen.ts` hat nur `vpiJahresrateBp`, keinen Indexstand). Die Indexformel ist umgesetzt und als Golden getestet (756,06 €), aber
+   ein Indexvertrag lässt sich im Spiel noch nicht anpassen (`INDEX_557B` hat den Grund `VPI_FEHLT`). Soll das Makromodell ein VPI-Niveau mitführen? Das ändert den Makro-Zustand und damit Hashes.
+2. **Vergleichsmiete** ist weiter die Marktmiete der Region (Z8-Vereinfachung, GESCHÄTZT), kein Mietspiegel. Reicht das für die Anzeige „geschätzt“ im Zahlenstrahl?
+3. **Mietvertragsarten Staffel und Index** lassen sich im Vertragsdialog noch nicht wählen (Z8-Dialog kennt nur Standard). Soll der Dialog das in Z9 bekommen, oder reichen Test-Spielstände?

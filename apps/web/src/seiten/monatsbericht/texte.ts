@@ -86,5 +86,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   MIETER_ZAHLT_NACH: 'Mieter hat nachgezahlt',
   MIETER_KUENDIGT: 'Mieter kündigt',
   MIETER_AUSZUG: 'Mieter ausgezogen',
+  MIETERHOEHUNG_ABGELEHNT: 'Mieter lehnt Erhöhung ab',
+  MIETERHOEHUNG_WIRKT: 'Mieterhöhung wirkt',
   KAUF_REVIEW: 'Rückblick auf einen Kauf',
 };

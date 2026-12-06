@@ -84,6 +84,9 @@ export type NachrichtCode =
   | 'MIETER_ZAHLT_NACH'
   | 'MIETER_KUENDIGT'
   | 'MIETER_AUSZUG'
+  /** Z9: Mieterhöhung wirkt (Zustimmung, Staffel, Urteil) oder wurde abgelehnt (Entscheidung Klage oder Verzicht). */
+  | 'MIETERHOEHUNG_ABGELEHNT'
+  | 'MIETERHOEHUNG_WIRKT'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

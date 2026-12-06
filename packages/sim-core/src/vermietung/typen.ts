@@ -87,7 +87,7 @@ export interface Mietvertrag {
   id: string;
   einheitId: string;
   mieterId: string;
-  art: 'STANDARD';
+  art: 'STANDARD' | 'STAFFEL' | 'INDEX';
   kaltmieteCent: Cents;
   bkVorauszahlungCent: Cents;
   kautionCent: Cents;
@@ -106,6 +106,28 @@ export interface Mietvertrag {
   minderungBp?: Bp;
   /** Monat des Auszugs; gesetzt, wenn der Vertrag beendet ist (Miethistorie). */
   ende?: MonthIndex;
+  /** Monat, ab dem die letzte Mieterhöhung wirkte (Sperrfristen, 02 §2.8). Ohne Angabe: noch nie erhöht. */
+  letzteErhoehung?: MonthIndex;
+  /** Kaltmiete je Zeitraum, nur nach der ersten Erhöhung geführt (für „Miete vor drei Jahren“). */
+  historie?: Array<{ ab: MonthIndex; kaltmieteCent: Cents }>;
+  /** Vereinbarte Staffeln (Art `STAFFEL`): Kaltmiete ab Monat; B06 setzt die Stufe. */
+  staffel?: Array<{ ab: MonthIndex; kaltmieteCent: Cents }>;
+  /** Laufende Mieterhöhung (Z9). */
+  vormerkung?: Mieterhoehung;
+}
+
+export type ErhoehungsGrundlage = 'VERGLEICHSMIETE_558' | 'INDEX_557B';
+export type ErhoehungsStand = 'VORGEMERKT' | 'ZUGESTIMMT' | 'ABGELEHNT' | 'KLAGE';
+
+/** Mieterhöhung im Ablauf: vorgemerkt, nach dem Monatswechsel versandt, dann zugestimmt, abgelehnt oder in der Klage. */
+export interface Mieterhoehung {
+  betragCent: Cents;
+  grundlage: ErhoehungsGrundlage;
+  stand: ErhoehungsStand;
+  versandMonat: MonthIndex;
+  wirksamAb: MonthIndex;
+  /** Ende der Klage auf Zustimmung (Monat der Entscheidung). */
+  klageEnde?: MonthIndex;
 }
 
 /** Sicht auf einen Bewerber ohne `latent` (INV-09). */

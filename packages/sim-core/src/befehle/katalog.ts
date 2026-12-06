@@ -51,6 +51,8 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   stunden: { irreversibel: false },
   kuendigenWegenVerzug: { irreversibel: false },
   raeumungsklage: { irreversibel: false },
+  mieterhoehungVormerken: { irreversibel: false },
+  mieterhoehungKlage: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */
