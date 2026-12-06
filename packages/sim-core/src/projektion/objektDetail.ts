@@ -12,7 +12,13 @@ import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { stufeVon } from '../vermietung/eskalation.ts';
 import { einheitIds, mietgrenze } from '../vermietung/select.ts';
-import type { EinheitStatus, EskalationsStufe, Mietgrenze, Mietvertrag } from '../vermietung/typen.ts';
+import type {
+  Einheit,
+  EinheitStatus,
+  EskalationsStufe,
+  Mietgrenze,
+  Mietvertrag,
+} from '../vermietung/typen.ts';
 import { regionStatisch, type Welt } from '../welt/typen.ts';
 
 const EINS = 10_000;
@@ -28,6 +34,10 @@ export interface MarktwertBand {
 
 export interface EinheitZeile {
   id: string;
+  objektId: string;
+  /** Vertragsart des laufenden Mietvertrags. */
+  art: Mietvertrag['art'] | null;
+  mvId: string | null;
   flaecheM2x100: number;
   status: EinheitStatus;
   /** Bewerber auf das Inserat (nur sinnvoll bei INSERIERT oder AUSWAHL). */
@@ -118,6 +128,39 @@ function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBa
   };
 }
 
+/** Zeile der Einheitentabelle (S-21, S-39): Status, Mieter, Miete, Grenze und Zahlung, ohne verdeckte Merkmale. */
+export function einheitZeile(s: Spielstand, welt: Welt, e: Einheit): EinheitZeile {
+  const mv = e.mvId ? s.mietvertraege[e.mvId] : undefined;
+  const mieter = mv ? s.mieter[mv.mieterId] : undefined;
+  const kalt = mv?.kaltmieteCent ?? null;
+  return {
+    id: e.id,
+    objektId: e.objektId,
+    art: mv?.art ?? null,
+    mvId: mv?.id ?? null,
+    flaecheM2x100: e.flaecheM2x100,
+    status: e.status,
+    bewerber: e.bewerberIds.length,
+    ...(mieter ? { mieter: { haushalt: mieter.sichtbar.haushalt, beruf: mieter.sichtbar.beruf } } : {}),
+    kaltmieteCent: kalt,
+    jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100 * 100) / e.flaecheM2x100)) : null,
+    grenze: mietgrenze(s, welt, e.id),
+    zahlung: mv ? mv.unter : null,
+    stufe: mv ? stufeVon(mv) : null,
+    ...(mv?.kuendigung ? { kuendigung: mv.kuendigung } : {}),
+    rueckstandCent: mv?.rueckstandCent ?? cents(0),
+    ...(mv ? { beginn: mv.beginn } : {}),
+  };
+}
+
+/** Alle Einheiten des Bestands als Zeilen, nach Objekt und Einheit sortiert (S-39). */
+export function einheitenZeilen(s: Spielstand, welt: Welt): EinheitZeile[] {
+  return einheitIds(s)
+    .map((id) => s.einheiten[id] as Einheit)
+    .sort((a, b) => (a.objektId < b.objektId ? -1 : a.objektId > b.objektId ? 1 : 0))
+    .map((e) => einheitZeile(s, welt, e));
+}
+
 /** Sicht auf ein Objekt des Bestands. Wirft bei unbekannter Id. */
 export function objektDetail(s: Spielstand, welt: Welt, objektId: string): ObjektDetail {
   const o = s.objekte[objektId];
@@ -132,27 +175,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     const e = s.einheiten[id];
     return e && e.objektId === objektId ? [e] : [];
   });
-
-  const zeilen: EinheitZeile[] = einheiten.map((e) => {
-    const mv = e.mvId ? s.mietvertraege[e.mvId] : undefined;
-    const mieter = mv ? s.mieter[mv.mieterId] : undefined;
-    const kalt = mv?.kaltmieteCent ?? null;
-    return {
-      id: e.id,
-      flaecheM2x100: e.flaecheM2x100,
-      status: e.status,
-      bewerber: e.bewerberIds.length,
-      ...(mieter ? { mieter: { haushalt: mieter.sichtbar.haushalt, beruf: mieter.sichtbar.beruf } } : {}),
-      kaltmieteCent: kalt,
-      jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100 * 100) / e.flaecheM2x100)) : null,
-      grenze: mietgrenze(s, welt, e.id),
-      zahlung: mv ? mv.unter : null,
-      stufe: mv ? stufeVon(mv) : null,
-      ...(mv?.kuendigung ? { kuendigung: mv.kuendigung } : {}),
-      rueckstandCent: mv?.rueckstandCent ?? cents(0),
-      ...(mv ? { beginn: mv.beginn } : {}),
-    };
-  });
+  const zeilen = einheiten.map((e) => einheitZeile(s, welt, e));
 
   const status: Record<EinheitStatus, number> = {
     LEER_HERRICHTUNG: 0,

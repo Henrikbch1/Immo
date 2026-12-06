@@ -18,6 +18,13 @@ export function Bestand() {
     <div className="max-w-5xl">
       <h1 className="mt-0 text-3xl">Bestand</h1>
       {stand && ids.length > 0 ? (
+        <p className="mt-0 mb-3">
+          <Link to="/spiel/$spielId/bestand/einheiten" params={{ spielId: SPIEL_ID }} className={textLink}>
+            Alle Einheiten und Mieter
+          </Link>
+        </p>
+      ) : null}
+      {stand && ids.length > 0 ? (
         <ul className="m-0 list-none border-t border-border-decor p-0">
           {ids.map((id) => {
             const d = objektDetail(stand, welt, id);

@@ -9,8 +9,9 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { zeilen } from '../einheiten/ansicht.ts';
+import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { objektTitel, statusZeilen } from './ansicht.ts';
-import { EinheitenTabelle } from './EinheitenTabelle.tsx';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
 import { Ueberblick } from './Ueberblick.tsx';
@@ -156,7 +157,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
       </div>
       <div role="tabpanel" id="reiter-panel" aria-labelledby={`reiter-${reiter}`} className="pt-6">
         {reiter === 'ueberblick' ? <Ueberblick stand={stand} d={d} /> : null}
-        {reiter === 'einheiten' ? <EinheitenTabelle d={d} /> : null}
+        {reiter === 'einheiten' ? <EinheitenTabelle zeilen={zeilen(stand, welt, d.objektId)} /> : null}
         {reiter === 'finanzierung' ? <FinanzierungReiter d={d} /> : null}
         {aktiv && 'ab' in aktiv ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">

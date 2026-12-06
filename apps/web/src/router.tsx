@@ -9,6 +9,7 @@ import {
 import { arsAusSuche } from './regionen/ars.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
+import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
@@ -224,6 +225,18 @@ const bestand = createRoute({
   beforeLoad: nurAktuellesSpiel,
   component: BestandSeite,
 });
+const EinheitenSeite = lazyRouteComponent(() => import('./seiten/einheiten/Einheiten.tsx'), 'Einheiten');
+function EinheitenRoute() {
+  const { filter } = einheitenRoute.useSearch() as { filter?: EinheitenFilter };
+  return <EinheitenSeite {...(filter ? { filter } : {})} />;
+}
+const einheitenRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/einheiten',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: filterAus,
+  component: EinheitenRoute,
+});
 const ObjektSeite = lazyRouteComponent(() => import('./seiten/bestand/ObjektDetail.tsx'), 'ObjektDetail');
 function ObjektRoute() {
   return <ObjektSeite suche={objektRoute.useSearch() as BestandSuche} />;
@@ -307,6 +320,7 @@ const routeTree = wurzel.addChildren([
   bericht,
   finanzen,
   bestand,
+  einheitenRoute,
   objektRoute,
   vermieten,
   einheitRoute,
