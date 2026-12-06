@@ -1,5 +1,24 @@
 /** Einheit-Seite (S-22): Vertrag, Mieter und Zustand einer vermieteten Einheit, rein aus dem Spielstand. */
-import type { MonthIndex, Spielstand } from '@immo/sim-core';
+import { type MonthIndex, mieteAm, plusMonate, type Spielstand } from '@immo/sim-core';
+
+/** Zahlungseingang eines Monats gegen das Soll (Kaltmiete und Vorauszahlung), aus dem Journal. */
+export type ZahlungsStand = 'VOLL' | 'TEIL' | 'AUSFALL';
+
+export interface ZahlungsMonat {
+  monat: MonthIndex;
+  sollCent: number;
+  istCent: number;
+  stand: ZahlungsStand;
+}
+
+export interface MietPeriode {
+  ab: MonthIndex;
+  kaltmieteCent: number;
+  /** Änderung gegenüber der Periode davor; bei der ersten `null`. */
+  aenderungCent: number | null;
+}
+
+const HISTORIE_MONATE = 24;
 
 export interface EinheitSicht {
   einheitId: string;
@@ -11,6 +30,9 @@ export interface EinheitSicht {
   letzteErhoehung: MonthIndex | null;
   rueckstandCent: number;
   vormerkung: 'VORGEMERKT' | 'ZUGESTIMMT' | 'ABGELEHNT' | 'KLAGE' | null;
+  /** Die letzten bis zu 24 abgeschlossenen Monate seit Mietbeginn, älteste zuerst. */
+  zahlungen: ZahlungsMonat[];
+  miethistorie: MietPeriode[];
 }
 
 const ART_TEXT: Readonly<Record<string, string>> = {
@@ -33,5 +55,43 @@ export function einheitSicht(s: Spielstand, einheitId: string): EinheitSicht | n
     letzteErhoehung: mv?.letzteErhoehung ?? null,
     rueckstandCent: mv?.rueckstandCent ?? 0,
     vormerkung: mv?.vormerkung?.stand ?? null,
+    zahlungen: mv ? zahlungsreihe(s, mv) : [],
+    miethistorie: mv ? miethistorie(mv) : [],
   };
+}
+
+type Vertrag = Spielstand['mietvertraege'][string];
+
+/**
+ * Soll gegen Ist je Monat aus dem Journal (Kaltmiete und Vorauszahlung der Einheit). Eine Nachzahlung erscheint im
+ * Monat, in dem sie einging; der Monat gilt dann als voll bezahlt. Der laufende Monat ist noch offen und fehlt.
+ */
+export function zahlungsreihe(s: Spielstand, mv: Vertrag): ZahlungsMonat[] {
+  const bis = s.uhr.monat;
+  const ab = Math.max(mv.beginn, plusMonate(bis, -HISTORIE_MONATE)) as MonthIndex;
+  const ende = mv.ende ?? bis;
+  const ist = new Map<number, number>();
+  for (const b of s.journal) {
+    if (b.einheitId !== mv.einheitId || b.monat < ab || b.monat >= bis) continue;
+    if (b.art !== 'MIETE_KALT' && b.art !== 'BK_VORAUSZAHLUNG') continue;
+    ist.set(b.monat, (ist.get(b.monat) ?? 0) + b.betragCent);
+  }
+  const reihe: ZahlungsMonat[] = [];
+  for (let m = ab; m < bis && m < ende; m = plusMonate(m, 1)) {
+    const sollCent = mieteAm(mv, m) + mv.bkVorauszahlungCent;
+    const istCent = ist.get(m) ?? 0;
+    const stand: ZahlungsStand = istCent >= sollCent ? 'VOLL' : istCent > 0 ? 'TEIL' : 'AUSFALL';
+    reihe.push({ monat: m, sollCent, istCent, stand });
+  }
+  return reihe;
+}
+
+/** Kaltmiete je Zeitraum seit Mietbeginn (Erhöhungen und Staffelstufen). */
+export function miethistorie(mv: Vertrag): MietPeriode[] {
+  const h = mv.historie ?? [{ ab: mv.beginn, kaltmieteCent: mv.kaltmieteCent }];
+  return h.map((x, i) => ({
+    ab: x.ab,
+    kaltmieteCent: x.kaltmieteCent,
+    aenderungCent: i === 0 ? null : x.kaltmieteCent - (h[i - 1]?.kaltmieteCent ?? x.kaltmieteCent),
+  }));
 }

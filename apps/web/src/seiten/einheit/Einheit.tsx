@@ -1,4 +1,4 @@
-import type { MonthIndex } from '@immo/sim-core';
+import { type MonthIndex, mietgrenze } from '@immo/sim-core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
@@ -7,7 +7,9 @@ import { useSpiel } from '../../spiel/app.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { einheitSicht } from './ansicht.ts';
+import { Miethistorie } from './Miethistorie.tsx';
 import { Assistent } from './mieterhoehung/Assistent.tsx';
+import { Zahlungsleiste } from './Zahlungsleiste.tsx';
 
 export type AssistentSchritt = 1 | 2 | 3 | 4;
 
@@ -79,9 +81,16 @@ export function Einheit({ schritt }: { schritt: AssistentSchritt | undefined }) 
           </dl>
           {sicht.vormerkung ? <p className="mt-0 mb-4">{VORMERKUNG_TEXT[sicht.vormerkung]}</p> : null}
           {schritt === undefined ? (
-            <button type="button" className={knopfPrimaer} onClick={() => zuSchritt(1)}>
-              Mieterhöhung prüfen
-            </button>
+            <>
+              <button type="button" className={knopfPrimaer} onClick={() => zuSchritt(1)}>
+                Mieterhöhung prüfen
+              </button>
+              <Zahlungsleiste reihe={sicht.zahlungen} />
+              <Miethistorie
+                perioden={sicht.miethistorie}
+                vergleichsmieteCent={mietgrenze(stand, welt, sicht.einheitId).vergleichsmieteCent}
+              />
+            </>
           ) : (
             <Assistent
               stand={stand}
