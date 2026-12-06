@@ -18,6 +18,7 @@ import {
   type TrackerSchritt,
   trackerAnsicht,
 } from './ansicht.ts';
+import { Verhandlung } from './Verhandlung.tsx';
 import { Zahlungsplan } from './Zahlungsplan.tsx';
 
 const ICON: Readonly<Record<SchrittStatus, typeof Check>> = {
@@ -133,7 +134,9 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
         {t.miete && !beendet ? <p className="mt-2 mb-0 max-w-prose text-muted">{t.miete}</p> : null}
       </header>
 
-      {jetzt && !beendet ? (
+      {t.phase === 'VERHANDLUNG' && stand ? (
+        <Verhandlung stand={stand} t={t} />
+      ) : jetzt && !beendet ? (
         <section
           aria-labelledby="jetzt-titel"
           className="mb-6 rounded-blatt border-2 border-primary bg-surface p-4"
@@ -160,7 +163,7 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
                 key={x.id}
                 nr={i + 1}
                 x={x}
-                aktiv={t.aktiv === x.id}
+                aktiv={t.phase !== 'VERHANDLUNG' && t.aktiv === x.id}
                 lernmodus={lernmodus}
                 aktion={x.id === 'ZUSAGE' ? zusageAktion : null}
               />

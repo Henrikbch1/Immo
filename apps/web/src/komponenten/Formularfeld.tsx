@@ -51,7 +51,7 @@ export function Formularfeld({
           {...(onBlur ? { onBlur } : {})}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={beschreibt || undefined}
-          className="tabular min-h-11 w-full min-w-0 bg-transparent px-3 text-right outline-none"
+          className="tabular fokus-am-rahmen min-h-11 w-full min-w-0 bg-transparent px-3 text-right outline-none"
         />
         {einheit ? <span className="whitespace-nowrap pr-3 text-muted">{einheit}</span> : null}
       </div>

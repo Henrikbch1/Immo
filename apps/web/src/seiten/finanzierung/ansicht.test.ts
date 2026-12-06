@@ -74,6 +74,23 @@ describe('anfrageAnsicht', () => {
     expect(f.zinsbindung).toBe('10');
   });
 
+  it('Sollzins ungefähr: Spanne über die Banken, längere Bindung kostet mehr, Rate aus Zins und Tilgung', () => {
+    const s = mitKauf();
+    const f = standardFormular(s, 'D1');
+    const z10 = anfrageAnsicht(s, 'D1', f, ALLE_PERSOENLICH, ['B1'], WELT).eckdaten.zins;
+    const z20 = anfrageAnsicht(s, 'D1', { ...f, zinsbindung: '20' }, ALLE_PERSOENLICH, ['B1'], WELT).eckdaten
+      .zins;
+    expect(z10).not.toBeNull();
+    expect(z10?.vonBp).toBeGreaterThan(0);
+    expect(z10?.bisBp).toBeGreaterThanOrEqual(z10?.vonBp ?? 0);
+    expect(z20?.vonBp).toBeGreaterThan(z10?.vonBp ?? 0);
+    const w = wunschAusFormular(f);
+    const rate = Math.round(
+      ((w?.darlehenCent ?? 0) * ((z10?.vonBp ?? 0) + (w?.anfTilgungBp ?? 0))) / 120_000,
+    );
+    expect(z10?.rateVonCent).toBe(rate);
+  });
+
   it('Haushaltsrechnung zweispaltig: vier Zeilen, die Bank rechnet strenger (Überschuss nie höher)', () => {
     const s = mitKauf();
     const a = anfrageAnsicht(s, 'D1', standardFormular(s, 'D1'), ALLE_PERSOENLICH, ['B1'], WELT);

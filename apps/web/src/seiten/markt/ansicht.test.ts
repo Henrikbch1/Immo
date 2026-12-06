@@ -1,7 +1,9 @@
-import { type AngebotSicht, cents, monthIndex } from '@immo/sim-core';
+import { type AngebotSicht, cents, monthIndex, pw } from '@immo/sim-core';
+import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { describe, expect, it } from 'vitest';
 import {
   alterText,
+  anbieterText,
   anzahlKlasse,
   bierdeckelHinweis,
   filtere,
@@ -160,5 +162,16 @@ describe('Kartenklassen und Texte', () => {
     expect(bierdeckelHinweis(1)).toBe('nach Angaben im Exposé');
     expect(bierdeckelHinweis(2)).toBe('nach Angaben im Exposé');
     expect(bierdeckelHinweis(3)).toBe('laut Exposé');
+  });
+});
+
+describe('anbieterText', () => {
+  it('Makler nennt Satz und Betrag der Käuferprovision, privat und ohne Inserat keine Provision', () => {
+    const satz = pw('knk.makler.kaeuferSatz');
+    const makler = anbieterText('MAKLER', 20_000_000);
+    expect(makler).toContain(formatProzentAusBp(satz));
+    expect(makler).toContain(formatEuro(Math.round((20_000_000 * satz) / 10_000), { ganz: true }));
+    expect(anbieterText('PORTAL', 20_000_000)).toContain('keine Maklerprovision');
+    expect(anbieterText('OFFMARKET', 20_000_000)).toContain('keine Maklerprovision');
   });
 });

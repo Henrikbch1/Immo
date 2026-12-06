@@ -132,7 +132,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
       <div
         role="tablist"
         aria-label="Bereiche des Objekts"
-        className="flex gap-1 overflow-x-auto border-b border-border-decor"
+        className="flex flex-wrap gap-x-1 border-b border-border-decor"
       >
         {REITER.map((r, i) => (
           <button

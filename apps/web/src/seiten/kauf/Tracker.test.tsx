@@ -161,6 +161,27 @@ describe('Gebot im Exposé (S-18)', () => {
     expect(aktuell().deals.D1?.gebote).toHaveLength(1);
   });
 
+  it('Tracker vor der Einigung: „Jetzt dran: Preis verhandeln“ mit Gebot, Angebotspreis und Höchstpreis', async () => {
+    holder.store = await storeMit(ohneGebot());
+    render(<Tracker />);
+    const jetzt = screen.getByRole('region', { name: 'Jetzt dran: Preis verhandeln' });
+    expect(jetzt.textContent).toContain('Angebotspreis');
+    expect(jetzt.textContent).toContain('Dein Höchstpreis');
+    const liste = screen.getByRole('list', { name: 'Schritte' });
+    expect(
+      within(liste)
+        .getAllByRole('listitem')
+        .filter((p) => p.getAttribute('aria-current')),
+    ).toHaveLength(0);
+    fireEvent.click(within(jetzt).getByRole('button', { name: 'Gebot abgeben' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: /^Gebot über .+ abgeben \(bindet dich nicht, erst der Notarvertrag\)$/,
+      }),
+    );
+    expect(aktuell().deals.D1?.gebote).toHaveLength(1);
+  });
+
   it('Ohne Kauf: „Kauf starten“ legt den Kauf an', async () => {
     const s0 = mitAntworten();
     const s: Spielstand = { ...s0, deals: {}, bank: { ...s0.bank, antraege: {} } };
