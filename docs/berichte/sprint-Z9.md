@@ -75,3 +75,55 @@ siehe „Abschluss der offenen Punkte“.
 - `pnpm verify:kurz` grün (944 Tests), `pnpm e2e:kurz` grün (129 bestanden, mit axe hell und dunkel für die neuen Routen).
 - `apps/web/src/sprint.ts` steht auf `Z9`.
 - Review durch Opus steht aus (Code, Fach, UX), besonders: Fachprüfung der Parameter `lease.*` (alle GESCHÄTZT oder DESIGN), der Kappungs- und Sperrfristlogik und der Indexregel (§ 557b, ein Jahr unverändert, ohne Zustimmung).
+
+## Opus-Abschlussreview (06.12.2026)
+
+Branch `claude/epic-dijkstra-4yftbi`. `code-review` (medium) über `ba6a61a..HEAD`, `fach-pruefer` (gegen IC-Vault) und
+`ux-reviewer` (1280, 900, 390 und 320 px, hell und dunkel) gelaufen. Fixes in `57b47c3`.
+
+### Code-Review
+| Befund | Ursache | Behebung |
+|---|---|---|
+| Assistent zeigte bei Indexmiete die Fristen des § 558 und ein falsches „Frühestens möglich“ | Termine kamen immer aus der § 558-Prüfung | Bei Indexvertrag Fristen und Termine aus `pruefeErhoehung().index` |
+| Nachzahlung, Kautionsverrechnung und Schonfrist buchten den ganzen Rückstand als Kaltmiete | Rückstand enthält Vorauszahlungen, gebucht wurde nur `MIETE_KALT` | `nachzahlungsBuchungen` teilt im Verhältnis des Solls auf (wichtig für die Betriebskostenabrechnung in Z10) |
+| Zahlungsleiste: Monate mit Minderung als „teilweise“ | Soll ohne `minderungBp` | Soll über `sollCent` mit der Miete laut Historie |
+| S-39: O10 vor O2 | Sortierung als Text | numerisch nach Objektnummer |
+| offen (niedrig): Teilzahlung plus Nachzahlung im selben Monat erscheint als „voll bezahlt“ | Ist je Buchungsmonat | bewusst gelassen, die Tabelle zeigt Soll und Eingang |
+
+### Fachprüfung (IC-Vault)
+Bestätigt als BELEGT ([[Mieterhoehung]], Stand 2026-09-30, Entwurf): Sperrfristen 15 und 12 Monate, Wirksamkeit t+3 und Index t+2,
+Kappung über drei Jahre, Maximum = min(Kappung, Vergleichsmiete), Indexformel, Index ohne Zustimmung, § 558 ausgeschlossen bei
+Index und Staffel, WiStrG 20 %, Ausnahmen Neubau, Modernisierung, Vormiete, Ablauf Mahnung, Abmahnung, Kündigung ohne Eigenmacht,
+Rechtskosten nicht umlagefähig; Delmenhorst und Bremerhaven fallen richtig auf 20 % und keine Bremse zurück.
+
+| Befund | Behebung |
+|---|---|
+| Bundes-Kappung 20 % war GESCHÄTZT, ist im Vault belegt | `rules.default.kappungsgrenze` BELEGT |
+| `lease.kaution.max` ABGELEITET ohne Vault-Notiz | GESCHÄTZT (LR-39), Vault-Backlog „Mietkaution § 551“ vorgeschlagen |
+| `lease.zahlung.anker`: Vault-Wert umfasst Leerstand und Ausfall | GESCHÄTZT mit Hinweis „Obergrenze“ (LR-37) |
+| Index-Jahresfrist hing an einem § 558-Parameter, im Vault nur für Staffeln belegt | eigener Parameter `lease.mieterhoehung.indexSperre` GESCHÄTZT, Text „im Spiel“ |
+| NDS-Kündigungssperrfrist bis 2031 (Sekundärquelle), Vault: bis 31.12.2029 | auf 2029-12-31 gesetzt |
+| HB-Kappung: falsches Konfliktpaar („6. oder 16. August“) | Konflikt laut Vault (06.08. oder 01.09.2024), ABGELEITET/B; beide Daten wirken im Spiel ab September 2024 |
+| HB-Mietpreisbremse: Fundstelle wich ab | VO vom 18.11.2025, Brem.GBl. 2025 S. 1254 |
+| Rechtsaussagen ohne Beleg in Texten (Kündigung ab zwei Monatsmieten, Mahnkosten, Rückforderung über der Bremse, Selbstauszug, Kaution sofort) | als Spielregel formuliert („im Spiel“, „geschätzt“, „Vereinfachung“), Rückforderungssatz entfernt |
+| Text „Mieter zieht bei zu hoher Erhöhung eher aus“ ohne Mechanik | gestrichen |
+| Klage: Wirkung ab Urteil, Kosten auch bei Erfolg | als Spielregel im Parameter-Hinweis, Lücke LR-39 |
+| **offen (hoch):** übernommene Verträge beginnen mit der Übergabe; Vault: Sperrfristen laufen weiter, Erhöhung des Verkäufers zählt für die Kappung | DESIGN markiert, neue Lücke **LR-57**. Die Umsetzung braucht eine Erhöhungshistorie aus dem Angebot (Datenmodell, Hash) und gehört in einen eigenen Block |
+
+Muss GESCHÄTZT bleiben (kein Vault-Beleg): `lease.mpb.zuschlag` 10 %, Kündigungsschwelle, Schonfrist, Räumungsdauer und -kosten,
+Eskalations- und Klagekosten, Zustimmungs- und Klagequote, Kündigungsfrist des Mieters, Fluktuation, `lease.vergleichsmiete.ansatz`.
+Vault-Backlog vorgeschlagen: Mietkaution § 551, Mietpreisbremse +10 % und Rückforderung, Kündigungsfrist des Mieters, Index-Jahresfrist § 557b.
+
+### UX
+| Befund | Behebung |
+|---|---|
+| Schritt 2: „Die kappungsgrenze 15 % in drei jahren …“ (Kleinschreibung) | `toLowerCase` entfernt, Text „Kappungsgrenze von 15 % in drei Jahren“ |
+| Zahlenstrahl und Mietband: SVG-Beschriftung auf 390 px etwa 6 px, abgeschnitten, überlagert | Beschriftung als HTML-Zeilen (`komponenten/StrahlZeile.tsx`, 14 px, am Rand bündig), Mietband begrenzt extreme Eingaben auf den rechten Rand |
+| Listen in Schritt 2 eingerückt ohne Aufzählungszeichen | bündig |
+| offen (mittel): Zielgrößen unter 24 px bei Textlinks und Radios, Einheitentabelle auf 390 px nur durch Wischen scrollbar, Toast überdeckt die untere Leiste, deaktivierter Primärknopf im Dunkelmodus kontrastarm | betrifft Komponenten aus früheren Sprints (Shell, Knopf, Toast); für den Design-Durchgang nach ZQ vorgemerkt |
+| offen (niedrig): „5 Monate“ ohne geschütztes Leerzeichen, Disclaimer doppelt in Schritt 2, Leerraum unter der Fußzeile mobil | vorgemerkt |
+
+Tastaturpfade und Fokus hat der UX-Agent nicht geprüft; die E2E-Tests `tastatur.spec.ts` laufen grün.
+
+### Prüfstand nach dem Review
+`pnpm verify:kurz` grün (944 Unit- und Komponententests), `pnpm e2e:kurz` grün (129 Tests mit axe).
