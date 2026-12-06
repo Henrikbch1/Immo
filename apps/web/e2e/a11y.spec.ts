@@ -38,6 +38,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand/O9/review',
   '#/spiel/aktuell/bestand/O9/vermieten/E9',
   '#/spiel/aktuell/bestand/O9/einheit/E9',
+  '#/spiel/aktuell/bestand/einheiten',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 
@@ -118,6 +119,9 @@ for (const thema of ['hell', 'dunkel'] as const) {
       for (const schritt of [1, 2, 3, 4]) {
         await pruefe(page, `#/spiel/aktuell/bestand/O1/einheit/E1?schritt=${schritt}`);
       }
+      // S-39 mit Tabelle und Schnellfiltern.
+      await pruefe(page, '#/spiel/aktuell/bestand/einheiten');
+      await pruefe(page, '#/spiel/aktuell/bestand/einheiten?filter=erhoehung');
     });
 
     test('Kauf: Anfrage in vier Schritten, Tracker, Bankentscheidung, Gebot und Merkliste', async ({

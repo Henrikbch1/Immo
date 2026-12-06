@@ -8,6 +8,12 @@ import type { Zeile } from './ansicht.ts';
 
 const ART_TEXT = { STANDARD: 'Standard', INDEX: 'Index', STAFFEL: 'Staffel' } as const;
 const kopf = 'py-2 pr-4 font-medium';
+const STUFE_TEXT = {
+  MAHNUNG: 'gemahnt',
+  ABMAHNUNG: 'abgemahnt',
+  KUENDIGUNG: 'wegen Verzug gekündigt',
+  RAEUMUNG: 'Räumungsklage läuft',
+} as const;
 
 function ErhoehungZelle({ z }: { z: Zeile }) {
   if (z.erhoehung.jetzt) return <>jetzt möglich</>;
@@ -102,7 +108,10 @@ export function EinheitenTabelle({
                   <span className="block text-sm text-muted">{z.bewerber} Bewerber</span>
                 ) : null}
                 {z.rueckstandCent > 0 ? (
-                  <span className="block text-sm">Zahlt im Rückstand: {euro(z.rueckstandCent, true)}</span>
+                  <span className="block text-sm">
+                    Zahlt im Rückstand: {euro(z.rueckstandCent, true)}
+                    {z.stufe && z.stufe !== 'KEINE' ? `, ${STUFE_TEXT[z.stufe]}` : ''}
+                  </span>
                 ) : z.zahlung ? (
                   <span className="block text-sm text-muted">zahlt pünktlich</span>
                 ) : null}

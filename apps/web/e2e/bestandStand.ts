@@ -73,7 +73,7 @@ export function standMitLeererEinheit(): { stand: Spielstand; envelope: Record<s
  * Spielstand mit vermieteter Einheit E1 (Bestandsmieter), ein Jahr nach dem Kauf: Sperrfristen der Mieterhöhung sind
  * erfüllt. Die Miete wird niedrig gesetzt, damit Spielraum bis zur Vergleichsmiete bleibt; der Mieter zahlt zuverlässig.
  */
-export function standMitMieter(): { stand: Spielstand; envelope: Record<string, unknown> } {
+export function standMitMieter(regionId?: string): { stand: Spielstand; envelope: Record<string, unknown> } {
   const welt = weltDerApp();
   const basis = (() => {
     // Wie `standMitLeererEinheit` bis zur Übergabe, aber der Bestandsmieter bleibt.
@@ -81,8 +81,10 @@ export function standMitMieter(): { stand: Spielstand; envelope: Record<string, 
       art: 'START',
       betragCent: 2_000_000_00,
     });
-    const region = Object.keys(s.regionen)[0] as string;
-    const angebotId = aktiveAngebotIds(s, region)[0] as string;
+    // Ohne Angabe die erste Region (Bremen, R01); `R09` ist Delmenhorst (Niedersachsen, ohne Landesregel zur Kappung).
+    const region = regionId ?? (Object.keys(s.regionen)[0] as string);
+    const angebotId = aktiveAngebotIds(s, region)[0];
+    if (!angebotId) throw new Error(`E2E-Stand: kein Angebot in ${region}`);
     const preis = s.angebote[angebotId]?.preisCent as number;
     const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
     s = tue(s, { typ: 'dealStarten', angebotId });
@@ -104,13 +106,21 @@ export function standMitMieter(): { stand: Spielstand; envelope: Record<string, 
     mietvertraege: { ...basis.mietvertraege, MV1: { ...mv, kaltmieteCent: 20_000 as never } },
   };
   for (let i = 0; i < 12; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
+}
+
+/** Offene Nachrichten würden „Weiter“ anhalten: für E2E als verfallen markieren. */
+function entsperrePost(s: Spielstand): Spielstand {
   const post = Object.fromEntries(
     Object.entries(s.posteingang).map(([id, n]) => [
       id,
       n.status === 'OFFEN' ? { ...n, status: 'VERFALLEN' as const, stoppt: false } : n,
     ]),
   );
-  const stand: Spielstand = { ...s, posteingang: post };
+  return { ...s, posteingang: post };
+}
+
+function verpacke(stand: Spielstand): { stand: Spielstand; envelope: Record<string, unknown> } {
   return {
     stand,
     envelope: {
@@ -124,4 +134,39 @@ export function standMitMieter(): { stand: Spielstand; envelope: Record<string, 
       pruefsumme: pruefsumme(stand),
     },
   };
+}
+
+/**
+ * Mieter im Zahlungsverzug (Test-Hook für die Störung): Zahlungsneigung und -fähigkeit null, damit der nächste
+ * Monatswechsel sicher ohne Zahlung endet und die Entscheidungsnachricht kommt.
+ */
+export function standMitSaeumigemMieter(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const { stand } = standMitMieter();
+  const mv = stand.mietvertraege.MV1;
+  const m = mv ? stand.mieter[mv.mieterId] : undefined;
+  if (!mv || !m) throw new Error('E2E-Stand: kein Mieter');
+  return verpacke({
+    ...stand,
+    mieter: {
+      ...stand.mieter,
+      [m.id]: {
+        ...m,
+        latent: { ...m.latent, zahlungsneigungBp: 0 as never, zahlungsfaehigkeitBp: 0 as never },
+      },
+    },
+  });
+}
+
+/** Mieter hat gekündigt, der Auszug ist fällig und geschieht mit dem nächsten Monatswechsel (Mieterwechsel). */
+export function standMitKuendigung(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const { stand } = standMitMieter();
+  const mv = stand.mietvertraege.MV1;
+  const e = stand.einheiten.E1;
+  if (!mv || !e) throw new Error('E2E-Stand: kein Mieter');
+  const auszug = stand.uhr.monat as never;
+  return verpacke({
+    ...stand,
+    einheiten: { ...stand.einheiten, E1: { ...e, status: 'KUENDIGUNG', seit: stand.uhr.monat } },
+    mietvertraege: { ...stand.mietvertraege, MV1: { ...mv, kuendigung: { durch: 'MIETER', auszug } } },
+  });
 }
