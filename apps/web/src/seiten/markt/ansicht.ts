@@ -2,7 +2,8 @@
  * Marktliste (S-11, rein): Zeilen aus der Spielersicht, Filter, Sortierung, Leerzustand. Alle Kennzahlen hier
  * rechnen mit den Angaben im Exposé (Bierdeckel), nicht mit der Wahrheit; geprüfte Werte kommen im Exposé (T7).
  */
-import type { AngebotSicht, Hilfestufe } from '@immo/sim-core';
+import { type AngebotSicht, type Hilfestufe, pw, roundHalfAwayFromZero } from '@immo/sim-core';
+import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
 export const SORTIERUNGEN = ['neu', 'preis', 'preisM2', 'rendite'] as const;
 export type MarktSortierung = (typeof SORTIERUNGEN)[number];
@@ -45,6 +46,19 @@ export const KANAL_TEXT = {
   MAKLER: 'Makler',
   OFFMARKET: 'Ohne öffentliches Inserat',
 } as const;
+
+/** Wer anbietet und ob für dich Maklerprovision anfällt (Kaufnebenkosten, `knk.makler.kaeuferSatz`). */
+export function anbieterText(kanal: AngebotSicht['kanal'], preisCent: number): string {
+  if (kanal === 'MAKLER') {
+    const satz = pw('knk.makler.kaeuferSatz');
+    const betrag = formatEuro(roundHalfAwayFromZero((preisCent * satz) / 10_000), { ganz: true });
+    return `Ein Makler bietet die Wohnung an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.`;
+  }
+  if (kanal === 'OFFMARKET') {
+    return 'Die Wohnung ist nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.';
+  }
+  return 'Der Eigentümer bietet die Wohnung selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.';
+}
 
 export interface MarktZeile {
   id: string;

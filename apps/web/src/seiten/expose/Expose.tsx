@@ -15,7 +15,7 @@ import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang }
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../Cockpit.tsx';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
-import { alterText, KANAL_TEXT } from '../markt/ansicht.ts';
+import { alterText, anbieterText, KANAL_TEXT } from '../markt/ansicht.ts';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
 import { PruefSchritte } from './PruefSchritte.tsx';
@@ -107,6 +107,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             laut Exposé
           </span>
         </p>
+        <p className="mt-2 mb-0 max-w-prose">{anbieterText(sicht.kanal, sicht.preisCent)}</p>
       </header>
 
       {sicht.status !== 'AKTIV' ? (
