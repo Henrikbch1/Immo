@@ -20,7 +20,7 @@ import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;

@@ -13,6 +13,7 @@ import type { MakroZustand } from './typen.ts';
 
 const BP = 10_000;
 const ZIEHUNGEN = 12;
+const MONATE = 12;
 
 /** Näherung von N(0,1): Summe von 12 Gleichverteilten minus 6; Ziehungen `ab` bis `ab + 11` des Stroms. */
 function normal(wurf: Zufall, ab: number): number {
@@ -27,6 +28,7 @@ export function makroStart(p: MakroParameter): MakroZustand {
     vpiJahresrateBp: bp(p.start.vpiJahresrateBp),
     preisIdxNat: p.start.preisIdxNat,
     mietIdxNat: p.start.mietIdxNat,
+    vpiIdx: p.start.vpiIdx,
   };
 }
 
@@ -34,7 +36,10 @@ function ar1(x: Bp, kappaBp: number, muBp: number, sigmaBp: number, eps: number)
   return bp(roundHalfAwayFromZero(x + ((muBp - x) * kappaBp) / BP + sigmaBp * eps));
 }
 
-/** Ein Monat: Zins und Inflation als AR(1), Preis- und Mietindex wachsen mit log-normaler Rate. */
+/**
+ * Ein Monat: Zins und Inflation als AR(1), Preis- und Mietindex wachsen mit log-normaler Rate. Das VPI-Niveau wächst
+ * mit einem Zwölftel der Jahresrate des Vormonats (Vereinfachung ohne Zinseszins im Jahr).
+ */
 export function makroSchritt(z: MakroZustand, p: MakroParameter, wurf: Zufall): MakroZustand {
   const e1 = normal(wurf, 0);
   const e2 = normal(wurf, ZIEHUNGEN);
@@ -46,6 +51,9 @@ export function makroSchritt(z: MakroZustand, p: MakroParameter, wurf: Zufall): 
     vpiJahresrateBp: ar1(z.vpiJahresrateBp, p.vpi.kappaBp, p.vpi.muBp, p.vpi.sigmaBp, e2),
     preisIdxNat: roundHalfAwayFromZero(z.preisIdxNat * wachstum(p.preis.muBp, p.preis.sigmaBp, e3)),
     mietIdxNat: roundHalfAwayFromZero(z.mietIdxNat * wachstum(p.miete.muBp, p.miete.sigmaBp, e4)),
+    vpiIdx: roundHalfAwayFromZero(
+      ((z.vpiIdx ?? p.start.vpiIdx) * (BP * MONATE + z.vpiJahresrateBp)) / (BP * MONATE),
+    ),
   };
 }
 

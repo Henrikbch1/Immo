@@ -11,6 +11,7 @@ import type { Befehl, Fehler } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { vpiNiveau } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { type RegelTreffer, regelFuerRegion } from '../regeln/index.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
@@ -78,6 +79,16 @@ export interface ErhoehungsPruefung {
   };
   fruehesterVersand: MonthIndex;
   wirksamAb: MonthIndex;
+  /** Nur bei Indexmiete mit bekannter Basis: Niveaus, neue Miete und frühester Versand (§ 557b, ein Jahr unverändert). */
+  index?: IndexAnpassung;
+}
+
+export interface IndexAnpassung {
+  basis: number;
+  aktuell: number;
+  mieteCent: Cents;
+  fruehesterVersand: MonthIndex;
+  wirksamAb: MonthIndex;
 }
 
 /** Index: `Miete_neu = Miete_alt × Index_neu / Index_alt` (Indizes mal 10, z. B. 125,8 = 1258), auf Cent gerundet. */
@@ -131,6 +142,24 @@ function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
       mv.letzteErhoehung === undefined
         ? mv.beginn
         : plusMonate(mv.letzteErhoehung, pw('lease.mieterhoehung.seitLetzter')),
+  };
+}
+
+/** Indexanpassung (§ 557b): neue Miete aus dem VPI-Verhältnis; die Miete bleibt bis zur Wirksamkeit ein Jahr unverändert. */
+function indexFuer(s: Spielstand, mv: Mietvertrag, stichtag: MonthIndex): IndexAnpassung | undefined {
+  if (mv.art !== 'INDEX' || mv.indexBasis === undefined || !(mv.indexBasis > 0)) return undefined;
+  const aktuell = vpiNiveau(s);
+  const erfuellt = plusMonate(
+    unveraendertSeit(mv),
+    pw('lease.mieterhoehung.seitLetzter') - pw('lease.mieterhoehung.wirksamIndex'),
+  );
+  const frueh = Math.max(stichtag, erfuellt) as MonthIndex;
+  return {
+    basis: mv.indexBasis,
+    aktuell,
+    mieteCent: indexMieteCent(mv.kaltmieteCent, aktuell, mv.indexBasis),
+    fruehesterVersand: frueh,
+    wirksamAb: wirksamAb(frueh, 'INDEX_557B'),
   };
 }
 
@@ -196,7 +225,18 @@ export function pruefeErhoehung(
     vergleich = 'SPERRFRIST';
   else if (!vergleich && grenzen && grenzen.maximumCent <= mv.kaltmieteCent) vergleich = 'KEIN_SPIELRAUM';
 
-  const index: GrundCode | undefined = gesperrt ?? (mv.art === 'INDEX' ? 'VPI_FEHLT' : 'KEIN_INDEXVERTRAG');
+  const idx = indexFuer(s, mv, stichtag);
+  const index: GrundCode | undefined =
+    gesperrt ??
+    (mv.art !== 'INDEX'
+      ? 'KEIN_INDEXVERTRAG'
+      : !idx
+        ? 'VPI_FEHLT'
+        : stichtag < idx.fruehesterVersand
+          ? 'SPERRFRIST'
+          : idx.mieteCent <= mv.kaltmieteCent
+            ? 'KEIN_SPIELRAUM'
+            : undefined);
   const staffel: GrundCode | undefined =
     gesperrt ?? (mv.art === 'STAFFEL' ? 'STAFFEL_AUTOMATISCH' : 'KEINE_STAFFEL');
 
@@ -215,6 +255,7 @@ export function pruefeErhoehung(
     sperrfristen: sperren,
     fruehesterVersand: frueh,
     wirksamAb: wirk,
+    ...(idx ? { index: idx } : {}),
   };
 }
 
@@ -254,6 +295,9 @@ export function erhoehungFehler(s: Spielstand, b: ErhoehungsBefehl, welt: Welt |
   const max = p.grenzen?.maximumCent;
   if (b.grundlage === 'VERGLEICHSMIETE_558' && max !== undefined && b.betragCent > max)
     return { code: 'BETRAG_UEBER_MAXIMUM', params: { betragCent: b.betragCent, maximumCent: max } };
+  const indexMax = p.index?.mieteCent;
+  if (b.grundlage === 'INDEX_557B' && indexMax !== undefined && b.betragCent > indexMax)
+    return { code: 'BETRAG_UEBER_MAXIMUM', params: { betragCent: b.betragCent, maximumCent: indexMax } };
   return null;
 }
 
@@ -267,6 +311,7 @@ export function wendeErhoehungBefehlAn(s: Spielstand, b: ErhoehungsBefehl): Spie
       stand: 'VORGEMERKT',
       versandMonat: monat,
       wirksamAb: wirksamAb(monat, b.grundlage),
+      ...(b.grundlage === 'INDEX_557B' ? { vpiIdx: vpiNiveau(s) } : {}),
     };
     return { ...s, mietvertraege: { ...s.mietvertraege, [mv.id]: { ...mv, vormerkung } } };
   }
@@ -296,8 +341,8 @@ export function wendeErhoehungBefehlAn(s: Spielstand, b: ErhoehungsBefehl): Spie
   };
 }
 
-/** Setzt die Miete ab `monat` auf `betragCent` und führt die Historie. */
-function mitErhoehung(mv: Mietvertrag, betragCent: Cents, monat: MonthIndex): Mietvertrag {
+/** Setzt die Miete ab `monat` auf `betragCent` und führt die Historie; eine Indexanpassung setzt die neue Basis. */
+function mitErhoehung(mv: Mietvertrag, betragCent: Cents, monat: MonthIndex, vpiIdx?: number): Mietvertrag {
   const historie = mv.historie ?? [{ ab: mv.beginn, kaltmieteCent: mv.kaltmieteCent }];
   const { vormerkung: _v, ...rest } = mv;
   void _v;
@@ -306,6 +351,7 @@ function mitErhoehung(mv: Mietvertrag, betragCent: Cents, monat: MonthIndex): Mi
     kaltmieteCent: betragCent,
     letzteErhoehung: monat,
     historie: [...historie, { ab: monat, kaltmieteCent: betragCent }],
+    ...(vpiIdx !== undefined ? { indexBasis: vpiIdx } : {}),
   };
 }
 
@@ -344,7 +390,9 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
     const v = mv.vormerkung;
     if (!v) continue;
     if (v.stand === 'VORGEMERKT' && monat > v.versandMonat) {
+      // Die Indexanpassung ist eine einseitige Erklärung (§ 557b Abs. 3), es gibt keine Zustimmung.
       const zugestimmt =
+        v.grundlage === 'INDEX_557B' ||
         ctx.rng('TENANT', mv.id, monat, 'erhoehung').zahl(0) * EINS < pw('lease.zustimmung.quote');
       neu.push({ ...mv, vormerkung: { ...v, stand: zugestimmt ? 'ZUGESTIMMT' : 'ABGELEHNT' } });
       if (!zugestimmt) {
@@ -381,7 +429,7 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
       );
       continue;
     }
-    neu.push(mitErhoehung(mv, v.betragCent, monat));
+    neu.push(mitErhoehung(mv, v.betragCent, monat, v.vpiIdx));
     ctx.melde(
       info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
         mvId: mv.id,

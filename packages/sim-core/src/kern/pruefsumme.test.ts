@@ -65,12 +65,14 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // Schema 4 (Z8): neu durch die Migration v3 → v4 (vorher 044f6133…). Ursache: neue Felder `einheiten`, `bewerber`, `mieter`,
     // `mietvertraege`, `review`, `konten.treuhand`, `einstellungen.monatsbericht` und `einstellungen.reserveSchwelleCent`,
     // `meta.schemaVersion` 4. Ohne Objekte im Fixture sind die neuen Sammlungen leer; sonst unverändert.
+    // Schema 5 (Z9): neu durch die Migration v4 → v5 (vorher fad8972d…). Ursache: `makro.vpiIdx` (VPI-Niveau für Indexmieten,
+    // vom Start nachgerechnet wie in einem neu gespielten Spiel) und `meta.schemaVersion` 5; sonst unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      'fad8972debefa5250b2d1c26c74c788415816fbb92c258226ae9a0a71326ebf6',
+      '0c5bac00b8ed7664909021e1a3ed51686af4829eda936dfa652ffc2b23742f21',
     );
     // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → v4 denselben Stand.
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      'fad8972debefa5250b2d1c26c74c788415816fbb92c258226ae9a0a71326ebf6',
+      '0c5bac00b8ed7664909021e1a3ed51686af4829eda936dfa652ffc2b23742f21',
     );
   });
 

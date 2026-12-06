@@ -5,7 +5,7 @@ import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { pw } from '../parameter/parameter.ts';
-import { MPB_GILT, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
 import { weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import V1_FIXTURE from './fixtures/spielstand-v1.json' with { type: 'json' };
@@ -51,7 +51,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 4', () => {
+describe('Migration auf Schema 5', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -172,9 +172,21 @@ describe('Migration auf Schema 4', () => {
     expect(spielstandHash(migriere(V1))).toBe(spielstandHash(migriere(V2)));
   });
 
+  it('v4 → v5: VPI-Niveau wird nachgerechnet und gleicht dem neu gespielten Spiel', () => {
+    let s = startMitObjekt(weltMit(MPB_GILT));
+    s = monate(s, weltMit(MPB_GILT), 5);
+    const { vpiIdx: _v, ...ohne } = s.makro as NonNullable<typeof s.makro>;
+    void _v;
+    const v4 = { ...s, meta: { ...s.meta, schemaVersion: 4 }, makro: ohne };
+    const m = migriere(v4);
+    expect(m.meta.schemaVersion).toBe(5);
+    expect(m.makro?.vpiIdx).toBe(s.makro?.vpiIdx);
+    expect(m.makro?.vpiIdx).toBeGreaterThan(makroParameter().start.vpiIdx);
+  });
+
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 5 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 6 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);

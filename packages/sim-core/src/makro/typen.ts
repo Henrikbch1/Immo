@@ -10,4 +10,9 @@ export interface MakroZustand {
   preisIdxNat: number;
   /** Nationaler Mietindex, Basis = Startwert. */
   mietIdxNat: number;
+  /**
+   * Verbraucherpreisindex als Niveau, Basis 1 000 000 = Spielstart (Z9, für Indexmieten § 557b). Fehlt in Spielständen vor
+   * Z9; dann beginnt das Niveau beim nächsten Monatswechsel bei der Basis.
+   */
+  vpiIdx?: number;
 }

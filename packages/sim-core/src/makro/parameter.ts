@@ -77,6 +77,16 @@ export const MAKRO_PARAMETER = {
     quelle: '02 §2.1 (Indizes mit Basis 100,00 = 10 000, Ganzzahl)',
     stand: STAND,
   },
+  'macro.start.vpiIdx': {
+    id: 'macro.start.vpiIdx',
+    titel: 'Verbraucherpreisindex als Niveau, Basis',
+    wert: 1_000_000,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle:
+      'Z9: Niveau des VPI für Indexmieten (§ 557b BGB); Basis 100,0000 = 1 000 000 zum Spielstart, nur Verhältnisse zählen',
+    stand: STAND,
+  },
   'macro.bauzins.kappaBp': platzhalter(
     'macro.bauzins.kappaBp',
     'Bauzins: Rückkehr zum Mittel je Monat',
@@ -103,7 +113,13 @@ export type MakroParameterId = keyof typeof MAKRO_PARAMETER;
 
 /** Zahlen des Makromodells, entkoppelt von der Registry (Tests können sie überschreiben). */
 export interface MakroParameter {
-  start: { bauzins10Bp: number; vpiJahresrateBp: number; preisIdxNat: number; mietIdxNat: number };
+  start: {
+    bauzins10Bp: number;
+    vpiJahresrateBp: number;
+    preisIdxNat: number;
+    mietIdxNat: number;
+    vpiIdx: number;
+  };
   bauzins: { kappaBp: number; muBp: number; sigmaBp: number };
   vpi: { kappaBp: number; muBp: number; sigmaBp: number };
   preis: { muBp: number; sigmaBp: number };
@@ -119,6 +135,7 @@ export function makroParameter(): MakroParameter {
       vpiJahresrateBp: w('macro.start.vpiJahresrateBp'),
       preisIdxNat: w('macro.start.preisIdxNat'),
       mietIdxNat: w('macro.start.mietIdxNat'),
+      vpiIdx: w('macro.start.vpiIdx'),
     },
     bauzins: {
       kappaBp: w('macro.bauzins.kappaBp'),

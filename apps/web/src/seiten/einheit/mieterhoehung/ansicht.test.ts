@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { vermieteteWohnung, WELT_BREMEN, WELT_OHNE_REGEL } from '../testHilfe.ts';
-import { begrenzterBetrag, erhoehungsAnsicht, GRUND_TEXT, zahlenstrahlText } from './ansicht.ts';
+import {
+  begrenzterBetrag,
+  erhoehungMoeglich,
+  erhoehungsAnsicht,
+  GRUND_TEXT,
+  zahlenstrahlText,
+} from './ansicht.ts';
 
 describe('erhoehungsAnsicht', () => {
   it('Bremen: Kappung 15 % mit Quelle, Vergleichsmiete geschätzt, Maximum ist die engere Grenze', () => {
@@ -26,6 +32,30 @@ describe('erhoehungsAnsicht', () => {
     expect(a.wege.map((w) => w.weg)).toHaveLength(5);
     for (const w of a.wege.filter((x) => !x.zulaessig)) expect(w.grund).toBeTruthy();
     expect(a.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe(GRUND_TEXT.KEIN_INDEXVERTRAG);
+  });
+
+  it('Indexmiete: der Assistent führt § 557b, Betrag aus dem VPI-Verhältnis, ohne Zustimmung', () => {
+    const s = vermieteteWohnung(WELT_BREMEN, 72_000);
+    const mv = s.mietvertraege.MV1;
+    if (!mv || !s.makro) throw new Error('MV1');
+    const index = {
+      ...s,
+      makro: { ...s.makro, vpiIdx: 1_050_000 },
+      mietvertraege: { ...s.mietvertraege, MV1: { ...mv, art: 'INDEX' as const, indexBasis: 1_000_000 } },
+    };
+    const a = erhoehungsAnsicht(index, WELT_BREMEN, 'MV1');
+    expect(a.weg).toBe('INDEX_557B');
+    expect(a.maximumCent).toBe(75_600);
+    expect(a.index?.rechnung).toContain('105,0');
+    expect(a.zustimmungText).toContain('keine Zustimmung');
+    expect(erhoehungMoeglich(a)).toBe(true);
+    expect(begrenzterBetrag('900', a)).toBe(75_600);
+  });
+
+  it('Zustimmung als Spielregel aus dem Parameter, kein verdeckter Wert', () => {
+    const a = erhoehungsAnsicht(vermieteteWohnung(WELT_BREMEN), WELT_BREMEN, 'MV1');
+    expect(a.zustimmungText).toContain('etwa 7 von 10');
+    expect(a.zustimmungText).toContain('geschätzt');
   });
 
   it('Staffelmiete sperrt die Vergleichsmiete mit Grund', () => {

@@ -3,6 +3,7 @@
  * Wege, Gründe, Grenzen und Sperrfristen in Text. Der Assistent bietet nie einen Betrag über dem Maximum an (AK-S22-1).
  */
 import {
+  ALLE_PARAMETER,
   type ErhoehungsPruefung,
   type GrundCode,
   type MonthIndex,
@@ -11,7 +12,7 @@ import {
   type Spielstand,
   type Welt,
 } from '@immo/sim-core';
-import { formatProzentAusBp, parseDeZahl } from '@immo/ui';
+import { formatProzentAusBp, formatZahl, parseDeZahl } from '@immo/ui';
 import { euro, monatLang } from '../../../spiel/texte.ts';
 
 export const WEG_TITEL: Readonly<Record<Rechtsgrundlage, string>> = {
@@ -32,7 +33,7 @@ export const GRUND_TEXT: Readonly<Record<GrundCode, string>> = {
   STAFFEL_AUTOMATISCH: 'Die Staffel greift zu den vereinbarten Terminen von selbst.',
   SPERRFRIST: 'Die Sperrfristen sind noch nicht erfüllt.',
   KEIN_SPIELRAUM: 'Die Miete liegt schon an der zulässigen Grenze.',
-  VPI_FEHLT: 'Der Verbraucherpreisindex ist in diesem Spiel noch nicht hinterlegt.',
+  VPI_FEHLT: 'Für diesen Vertrag ist kein Basisindex hinterlegt.',
   NUR_NACH_MODERNISIERUNG: 'Geht nur nach einer Modernisierung. Die gibt es in diesem Spielstand noch nicht.',
   BETRIEBSKOSTEN_SPAETER: 'Die Betriebskostenanpassung kommt in einer späteren Ausbaustufe.',
   BEREITS_VERSANDT: 'Es läuft schon eine Mieterhöhung für diese Einheit.',
@@ -57,11 +58,30 @@ export interface GrenzenAnsicht {
   engsteGrenze: 'KAPPUNG' | 'VERGLEICHSMIETE';
 }
 
+/** Weg, den der Assistent führt: § 558 bei Standardverträgen, § 557b bei Indexmiete. */
+export type AktiverWeg = 'VERGLEICHSMIETE_558' | 'INDEX_557B';
+
+export interface IndexAnsicht {
+  mieteCent: number;
+  wirksamAb: MonthIndex;
+  /** Rechenweg als Satz: Miete mal neuer Index durch Basisindex. */
+  rechnung: string;
+}
+
 export interface ErhoehungsAnsicht {
   mvId: string;
   aktuelleMieteCent: number;
   wege: WegZeile[];
   vergleichsmieteZulaessig: boolean;
+  /** Geführter Weg; `null`, wenn gerade keiner zulässig ist. */
+  weg: AktiverWeg | null;
+  /** Höchstbetrag des geführten Wegs (Kappung und Vergleichsmiete oder Indexmiete). */
+  maximumCent: number | null;
+  /** Wirksamkeit bei Versand in diesem Monat für den geführten Weg. */
+  wirksamJetzt: MonthIndex;
+  index: IndexAnsicht | null;
+  /** Spielregel zur Zustimmung (Parameter, kein verdeckter Wert des Mieters, INV-09). */
+  zustimmungText: string;
   grenzen: GrenzenAnsicht | null;
   sperrfristen: string[];
   /** Erster Versandmonat, in dem alle Sperrfristen erfüllt sind. */
@@ -104,11 +124,35 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
       ? 'Seit der letzten Erhöhung sind mindestens 12 Monate vergangen: erfüllt.'
       : `Seit der letzten Erhöhung müssen 12 Monate vergangen sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.seitLetzter12ErfuelltAb)}.`,
   ];
+  const zulaessig = (w: Rechtsgrundlage) => wege.find((x) => x.weg === w)?.zulaessig ?? false;
+  const weg: AktiverWeg | null = zulaessig('VERGLEICHSMIETE_558')
+    ? 'VERGLEICHSMIETE_558'
+    : zulaessig('INDEX_557B')
+      ? 'INDEX_557B'
+      : null;
+  const idx = p.index;
+  const index: IndexAnsicht | null = idx
+    ? {
+        mieteCent: idx.mieteCent,
+        wirksamAb: idx.wirksamAb,
+        rechnung: `${euro(p.aktuelleMieteCent, true)} mal ${indexText(idx.aktuell)} durch ${indexText(idx.basis)} ergibt ${euro(idx.mieteCent, true)}.`,
+      }
+    : null;
+  const quote = (id: 'lease.zustimmung.quote' | 'lease.klage.quote') =>
+    formatZahl(ALLE_PARAMETER[id].wert / 1_000, 0);
   return {
     mvId,
     aktuelleMieteCent: p.aktuelleMieteCent,
     wege,
-    vergleichsmieteZulaessig: wege.find((w) => w.weg === 'VERGLEICHSMIETE_558')?.zulaessig ?? false,
+    vergleichsmieteZulaessig: zulaessig('VERGLEICHSMIETE_558'),
+    weg,
+    maximumCent: weg === 'INDEX_557B' ? (index?.mieteCent ?? null) : (p.grenzen?.maximumCent ?? null),
+    wirksamJetzt: weg === 'INDEX_557B' && index ? index.wirksamAb : p.wirksamAb,
+    index,
+    zustimmungText:
+      weg === 'INDEX_557B'
+        ? 'Eine Indexanpassung braucht keine Zustimmung. Die Erklärung in Textform genügt.'
+        : `Im Spiel stimmen etwa ${quote('lease.zustimmung.quote')} von 10 Mietern einer zulässigen Erhöhung zu (geschätzt, Vereinfachung). Lehnt der Mieter ab, kannst du auf Zustimmung klagen; etwa ${quote('lease.klage.quote')} von 10 Klagen haben Erfolg.`,
     grenzen: grenzenAus(p),
     sperrfristen: sperren,
     fruehesterVersand: p.fruehesterVersand,
@@ -121,11 +165,21 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
 
 /** Betrag in Cent, auf Maximum und Aktuell begrenzt; `null` bei leerer oder ungültiger Eingabe. */
 export function begrenzterBetrag(eingabe: string, a: ErhoehungsAnsicht): number | null {
-  if (!a.grenzen) return null;
+  if (a.maximumCent === null) return null;
   const zahl = parseDeZahl(eingabe);
   if (zahl === null || zahl <= 0) return null;
   const cent = Math.round(zahl * 100);
-  return Math.min(Math.max(cent, a.aktuelleMieteCent), a.grenzen.maximumCent);
+  return Math.min(Math.max(cent, a.aktuelleMieteCent), a.maximumCent);
+}
+
+/** Erhöhung möglich: ein Weg ist zulässig und das Maximum liegt über der aktuellen Miete. */
+export function erhoehungMoeglich(a: ErhoehungsAnsicht): boolean {
+  return a.weg !== null && a.maximumCent !== null && a.maximumCent > a.aktuelleMieteCent;
+}
+
+/** VPI-Niveau (Basis 1 000 000 = 100,0) als „104,2“. */
+function indexText(niveau: number): string {
+  return formatZahl(niveau / 10_000, 1);
 }
 
 /** Gesetzte Textalternative des Zahlenstrahls (A11y): dieselben Zahlen als Satz. */

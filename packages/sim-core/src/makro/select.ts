@@ -22,3 +22,8 @@ export function preisIndex(s: Pick<Spielstand, 'makro'>): number {
 export function mietIndex(s: Pick<Spielstand, 'makro'>): number {
   return zustand(s).mietIdxNat;
 }
+
+/** Verbraucherpreisindex als Niveau (Basis 1 000 000 zum Spielstart); vor Z9 gespeicherte Stände: die Basis. */
+export function vpiNiveau(s: Pick<Spielstand, 'makro'>): number {
+  return zustand(s).vpiIdx ?? makroParameter().start.vpiIdx;
+}

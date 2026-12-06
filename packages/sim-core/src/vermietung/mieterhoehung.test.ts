@@ -259,4 +259,51 @@ describe('Befehl und Ablauf', () => {
     expect(SEED.length).toBeGreaterThan(0);
     expect(monthIndex(2026, 1) as MonthIndex).toBeLessThan(t);
   });
+
+  it('Index (§ 557b): Anpassung aus dem VPI-Verhältnis, ohne Zustimmung, wirksam nach zwei Monaten, neue Basis', () => {
+    const basis = 1_000_000;
+    let s = frei(stand(72_000, { art: 'INDEX', indexBasis: basis }));
+    s = { ...s, makro: { ...(s.makro as NonNullable<Spielstand['makro']>), vpiIdx: 1_050_000 } };
+    const t = s.uhr.monat;
+    const p = pruefeErhoehung(s, WELT, 'MV1', t);
+    expect(p.wege.find((w) => w.weg === 'INDEX_557B')).toEqual({ weg: 'INDEX_557B', zulaessig: true });
+    expect(p.index).toMatchObject({
+      basis,
+      aktuell: 1_050_000,
+      mieteCent: 75_600,
+      wirksamAb: plusMonate(t, 2),
+    });
+    const zuViel = befehlFuer(s, {
+      typ: 'mieterhoehungVormerken',
+      mvId: 'MV1',
+      betragCent: 75_601,
+      grundlage: 'INDEX_557B',
+    });
+    expect(validieren(s, zuViel, WELT)?.code).toBe('BETRAG_UEBER_MAXIMUM');
+    s = tue(s, WELT, {
+      typ: 'mieterhoehungVormerken',
+      mvId: 'MV1',
+      betragCent: 75_600,
+      grundlage: 'INDEX_557B',
+    });
+    expect(mv1(s).vormerkung).toMatchObject({ vpiIdx: 1_050_000, wirksamAb: plusMonate(t, 2) });
+    s = monate(s, WELT, 1);
+    expect(mv1(s).vormerkung?.stand).toBe('ZUGESTIMMT');
+    s = monate(s, WELT, 1);
+    expect(mv1(s).kaltmieteCent).toBe(75_600);
+    expect(mv1(s).indexBasis).toBe(1_050_000);
+    expect(mv1(s).letzteErhoehung).toBe(plusMonate(t, 2));
+    // Danach bleibt die Miete ein Jahr unverändert (§ 557b Abs. 2).
+    const danach = pruefeErhoehung(s, WELT, 'MV1', s.uhr.monat);
+    expect(danach.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('SPERRFRIST');
+    expect(danach.index?.fruehesterVersand).toBe(plusMonate(t, 12));
+  });
+
+  it('Index ohne Basis bleibt gesperrt (VPI_FEHLT); ohne Anstieg kein Spielraum', () => {
+    const ohne = pruefeErhoehung(frei(stand(72_000, { art: 'INDEX' })), WELT, 'MV1', monthIndex(2030, 1));
+    expect(ohne.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('VPI_FEHLT');
+    const s = frei(stand(72_000, { art: 'INDEX', indexBasis: 2_000_000 }));
+    const flach = pruefeErhoehung(s, WELT, 'MV1', s.uhr.monat);
+    expect(flach.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('KEIN_SPIELRAUM');
+  });
 });

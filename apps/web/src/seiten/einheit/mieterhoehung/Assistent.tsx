@@ -5,7 +5,7 @@ import { knopfPrimaer, knopfUmriss } from '../../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../../shell/navigation.ts';
 import { useBefehl } from '../../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../../spiel/texte.ts';
-import { begrenzterBetrag, erhoehungsAnsicht } from './ansicht.ts';
+import { begrenzterBetrag, erhoehungMoeglich, erhoehungsAnsicht } from './ansicht.ts';
 import { SchrittBetrag, SchrittGrenzen, SchrittVersand, SchrittWege } from './Schritte.tsx';
 
 const SCHRITTE = ['Rechtsgrundlage', 'Grenzen', 'Betrag und Folgen', 'Versand'] as const;
@@ -31,16 +31,15 @@ export function Assistent({
   const [fehler, setFehler] = useState('');
   const [vorgemerkt, setVorgemerkt] = useState(false);
   const befehl = useBefehl();
-  const betrag = begrenzterBetrag(eingabe, a) ?? a.grenzen?.maximumCent ?? a.aktuelleMieteCent;
-  const geht =
-    a.vergleichsmieteZulaessig && a.grenzen !== null && a.grenzen.maximumCent > a.aktuelleMieteCent;
+  const betrag = begrenzterBetrag(eingabe, a) ?? a.maximumCent ?? a.aktuelleMieteCent;
+  const geht = erhoehungMoeglich(a);
 
   const vormerken = () => {
     const r = befehl({
       typ: 'mieterhoehungVormerken',
       mvId,
       betragCent: betrag,
-      grundlage: 'VERGLEICHSMIETE_558',
+      grundlage: a.weg ?? 'VERGLEICHSMIETE_558',
     });
     if (r.ok) setVorgemerkt(true);
     else setFehler(FEHLER_TEXTE[r.fehler.code]);

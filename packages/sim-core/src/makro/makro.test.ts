@@ -29,6 +29,7 @@ describe('Makro (02 §2.1)', () => {
       vpiJahresrateBp: 280,
       preisIdxNat: 10_000,
       mietIdxNat: 10_000,
+      vpiIdx: 1_000_000,
     });
   });
 

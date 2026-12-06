@@ -61,7 +61,12 @@ export type SpielstandV2 = Omit<
 };
 
 /** Alle Versionen, die `migriere` lesen kann (aufsteigend). */
-export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, SCHEMA_VERSION];
+/** Schema 4 (Z8): ohne VPI-Niveau im Makrozustand. */
+export type SpielstandV4 = Omit<Spielstand, 'meta'> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 4 };
+};
+
+export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, SCHEMA_VERSION];
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -131,7 +136,7 @@ function v2ZuV3(alt: SpielstandV2): SpielstandV3 {
  * entsteht aus dem Strom `TENANT` mit der Objekt-Id als Schlüssel. Review 12 Monate nach der Übergabe; Monatsbericht
  * „auffällig“, Reserveschwelle aus dem Parameter.
  */
-function v3ZuV4(alt: SpielstandV3): Spielstand {
+function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
   const einheiten: Spielstand['einheiten'] = {};
   const mieter: Spielstand['mieter'] = {};
   const mietvertraege: Spielstand['mietvertraege'] = {};
@@ -191,12 +196,30 @@ function v3ZuV4(alt: SpielstandV3): Spielstand {
   };
 }
 
+/**
+ * v4 → v5 (Z9): der Makrozustand bekommt das VPI-Niveau (Indexmieten, § 557b). Der Makropfad hängt nur vom Seed ab;
+ * das Niveau wird deshalb vom Start bis zum Monat des Stands nachgerechnet, wie in einem neu gespielten Spiel.
+ */
+function v4ZuV5(alt: SpielstandV4): Spielstand {
+  const makro =
+    alt.makro && alt.makro.vpiIdx === undefined
+      ? {
+          ...alt.makro,
+          vpiIdx:
+            makroBis(alt.meta.seed, alt.meta.startMonat, alt.uhr.monat, makroParameter()).vpiIdx ??
+            makroParameter().start.vpiIdx,
+        }
+      : alt.makro;
+  return { ...alt, meta: { ...alt.meta, schemaVersion: 5 }, makro };
+}
+
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 3) return v3ZuV4(roh as SpielstandV3);
-  if (version === 2) return v3ZuV4(v2ZuV3(roh as SpielstandV2));
-  if (version === 1) return v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1)));
+  if (version === 4) return v4ZuV5(roh as SpielstandV4);
+  if (version === 3) return v4ZuV5(v3ZuV4(roh as SpielstandV3));
+  if (version === 2) return v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2)));
+  if (version === 1) return v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1))));
   throw new SchemaFehler(version);
 }

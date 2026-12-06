@@ -20,6 +20,17 @@ export function SchrittWege({ a }: { a: ErhoehungsAnsicht }) {
 }
 
 export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
+  if (a.weg === 'INDEX_557B' && a.index)
+    return (
+      <div>
+        <p className="mt-0 mb-1">Indexmiete: Die Miete folgt dem Verbraucherpreisindex.</p>
+        <p className="m-0">{a.index.rechnung}</p>
+        <p className="m-0 text-sm text-muted">
+          Rechtsgrundlage: § 557b BGB. Die Miete bleibt nach jeder Anpassung mindestens ein Jahr gleich. Den
+          Index führt das Spiel aus seinem Inflationsmodell (geschätzt).
+        </p>
+      </div>
+    );
   const g = a.grenzen;
   if (!g)
     return (
@@ -56,10 +67,11 @@ export function SchrittBetrag(p: {
   betrag: number;
   geht: boolean;
 }) {
-  const g = p.a.grenzen;
-  if (!g || !p.geht)
+  const max = p.a.maximumCent;
+  if (max === null || !p.geht)
     return <p className="m-0">Eine Erhöhung ist im Moment nicht möglich. Gehe zurück zu den Grenzen.</p>;
   const plus = p.betrag - p.a.aktuelleMieteCent;
+  const index = p.a.weg === 'INDEX_557B';
   return (
     <div>
       <Zahlenfeld
@@ -68,17 +80,16 @@ export function SchrittBetrag(p: {
         onChange={p.setEingabe}
         einheit="€ im Monat"
         min={p.a.aktuelleMieteCent / 100}
-        max={g.maximumCent / 100}
-        hinweis={`Zwischen ${euro(p.a.aktuelleMieteCent, true)} und ${euro(g.maximumCent, true)}.`}
+        max={max / 100}
+        hinweis={`Zwischen ${euro(p.a.aktuelleMieteCent, true)} und ${euro(max, true)}.`}
       />
       <ul className="mt-3 mb-0 pl-5">
         <li>
-          Mehr Miete: {euro(plus, true)} im Monat ab {monatLang(p.a.wirksamAb)}, dem Beginn des dritten Monats
-          nach Zugang.
+          Mehr Miete: {euro(plus, true)} im Monat ab {monatLang(p.a.wirksamJetzt)}, dem Beginn des{' '}
+          {index ? 'übernächsten' : 'dritten'} Monats nach Zugang.
         </li>
-        <li>
-          Der Mieter kann zustimmen oder ablehnen. Dann kannst du auf Zustimmung klagen (vereinfachte Regel).
-        </li>
+        <li>{p.a.zustimmungText}</li>
+        {index ? null : <li>Die neue Miete zählt drei Jahre lang bei der Kappungsgrenze mit.</li>}
         <li>Ein Mieter, der die Erhöhung als zu hoch empfindet, zieht eher aus.</li>
       </ul>
     </div>
@@ -101,8 +112,9 @@ export function SchrittVersand(p: {
   return (
     <div>
       <p className="mt-0">
-        Das Schreiben in Textform nennt die Rechtsgrundlage (§ 558 BGB), die neue Kaltmiete von{' '}
-        {euro(p.betrag, true)} und die Vergleichsmiete als Begründung.
+        {p.a.weg === 'INDEX_557B'
+          ? `Das Schreiben in Textform nennt die Rechtsgrundlage (§ 557b BGB), die Indexstände und die neue Kaltmiete von ${euro(p.betrag, true)}.`
+          : `Das Schreiben in Textform nennt die Rechtsgrundlage (§ 558 BGB), die neue Kaltmiete von ${euro(p.betrag, true)} und die Vergleichsmiete als Begründung.`}
       </p>
       <button
         type="button"
@@ -110,7 +122,7 @@ export function SchrittVersand(p: {
         aria-disabled={!p.geht}
         onClick={() => p.geht && p.onVormerken()}
       >
-        Mieterhöhung auf {euro(p.betrag, true)} vormerken (wirksam ab {monatLang(p.a.wirksamAb)})
+        Mieterhöhung auf {euro(p.betrag, true)} vormerken (wirksam ab {monatLang(p.a.wirksamJetzt)})
       </button>
     </div>
   );

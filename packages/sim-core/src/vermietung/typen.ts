@@ -116,6 +116,8 @@ export interface Mietvertrag {
   staffel?: Array<{ ab: MonthIndex; kaltmieteCent: Cents }>;
   /** Laufende Mieterhöhung (Z9). */
   vormerkung?: Mieterhoehung;
+  /** Indexmiete (§ 557b): VPI-Niveau bei Vertragsbeginn oder bei der letzten Indexanpassung (Basis wie `makro.vpiIdx`). */
+  indexBasis?: number;
 }
 
 export type ErhoehungsGrundlage = 'VERGLEICHSMIETE_558' | 'INDEX_557B';
@@ -130,6 +132,8 @@ export interface Mieterhoehung {
   wirksamAb: MonthIndex;
   /** Ende der Klage auf Zustimmung (Monat der Entscheidung). */
   klageEnde?: MonthIndex;
+  /** Indexanpassung: VPI-Niveau, auf dem die Erklärung beruht (neue `indexBasis` ab Wirksamkeit). */
+  vpiIdx?: number;
 }
 
 /** Sicht auf einen Bewerber ohne `latent` (INV-09). */
