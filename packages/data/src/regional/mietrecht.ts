@@ -150,13 +150,13 @@ export const regionaleRegeln: readonly RegionalRegel[] = [
     einheit: 'jahre',
     gebiete: NDS_GEBIETE,
     gueltigAb: '2025-01-01',
-    gueltigBis: '2031-12-31',
+    gueltigBis: '2029-12-31',
     rechtsgrundlage: 'Niedersächsische Mieterschutzverordnung, § 577a Abs. 2 BGB',
     quelleId: 'haufe-nds-gemeindeliste',
     sicherheit: 'B',
     status: 'ABGELEITET',
     stand: STAND,
-    hinweis: `Beginn aus dem Inkrafttreten der Verordnung abgeleitet. Die zehn Jahre aus dem Gesetz sind nur die Höchstdauer. ${SG_HINWEIS}`,
+    hinweis: `Beginn aus dem Inkrafttreten der Verordnung abgeleitet. Ende nach IC-Vault [[Mieterhoehung]] und [[Regionale-Rechtsmatrix]]: NMiSchuV befristet bis 31.12.2029 (vorher 2031 aus Sekundärquelle, Fachprüfung Z9). Die zehn Jahre aus dem Gesetz sind nur die Höchstdauer. ${SG_HINWEIS}`,
   },
   {
     id: 'nds-umwandlung250',
@@ -233,7 +233,8 @@ export const regionaleRegeln: readonly RegionalRegel[] = [
     gebiete: HB_GEBIETE,
     gueltigAb: '2025-12-01',
     gueltigBis: '2029-12-31',
-    rechtsgrundlage: 'Mietenbegrenzungsverordnung, Brem.GBl. 2025 Nr. 127, nach § 556d Abs. 2 BGB',
+    rechtsgrundlage:
+      'Mietenbegrenzungsverordnung vom 18.11.2025, Brem.GBl. 2025 S. 1254, nach § 556d Abs. 2 BGB',
     quelleId: 'hb-mietenbegrenzungsvo',
     sicherheit: 'B',
     status: 'ABGELEITET',
@@ -251,11 +252,11 @@ export const regionaleRegeln: readonly RegionalRegel[] = [
     gueltigBis: '2029-08-31',
     rechtsgrundlage: 'Kappungsgrenzen-Verordnung, Brem.GBl. 2024 S. 598, nach § 558 Abs. 3 BGB',
     quelleId: 'hb-kappungsgrenzenvo',
-    sicherheit: 'C',
-    status: 'GESCHAETZT',
+    sicherheit: 'B',
+    status: 'ABGELEITET',
     stand: STAND,
     hinweis:
-      'Laufzeit aus Sekundärquelle, Ausfertigungsdatum offen (6. oder 16. August 2024). Nur die Stadtgemeinde Bremen.',
+      'Wert und Laufzeit laut IC-Vault [[Mieterhoehung]] (Stand 2026-09-30, Entwurf). Beginn offen: Verordnung vom 06.08.2024 oder Inkrafttreten am 01.09.2024; im Spiel wirken beide ab September 2024. Nur die Stadtgemeinde Bremen.',
   },
   // Zweckentfremdung (docs/plan/09 §2)
   {

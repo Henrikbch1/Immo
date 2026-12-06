@@ -44,7 +44,7 @@ test('Kappung je Gemeinde: Bremen 15 %, Delmenhorst 20 % (Rückfall Bundesrecht)
     await legeStandAb(page, standMitMieter(region).envelope);
     await page.goto('./#/spiel/aktuell/bestand/O1/einheit/E1?schritt=2');
     await expect(page.getByRole('heading', { level: 2, name: /Schritt 2 von 4/ })).toBeVisible();
-    await expect(page.getByText(new RegExp(`Kappungsgrenze ${prozent}\\s?%`)).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(`Kappungsgrenze von ${prozent}\\s?%`)).first()).toBeVisible();
     await expect(page.getByText(/Quelle der Kappung/)).toBeVisible();
   }
 });

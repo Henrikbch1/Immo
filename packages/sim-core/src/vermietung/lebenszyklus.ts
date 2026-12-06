@@ -11,7 +11,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { SchrittKontext } from '../zeit/engine.ts';
 import { entscheidung, info } from './meldung.ts';
 import type { Einheit, EinheitStatus, Mietvertrag } from './typen.ts';
-import { ursacheAusfall } from './zahlung.ts';
+import { nachzahlungsBuchungen, ursacheAusfall } from './zahlung.ts';
 
 const EINS = 10_000;
 
@@ -59,13 +59,8 @@ export function lebenszyklusA06(ctx: SchrittKontext): void {
     );
     const verrechnet = cents(Math.min(kaution, mv.rueckstandCent));
     if (verrechnet > 0) {
-      ctx.buche({
-        art: 'MIETE_KALT',
-        betragCent: verrechnet,
-        objektId: e.objektId,
-        einheitId: e.id,
-        ursache: { typ: 'SCHRITT', id: 'A06' },
-      });
+      for (const b of nachzahlungsBuchungen(mv, verrechnet))
+        ctx.buche({ ...b, objektId: e.objektId, einheitId: e.id, ursache: { typ: 'SCHRITT', id: 'A06' } });
     }
     vertraege.push({ ...mv, ende: monat, rueckstandCent: cents(mv.rueckstandCent - verrechnet) });
     const { mvId: _mv, ...ohneVertrag } = e;
@@ -128,13 +123,13 @@ export function lebenszyklusA06(ctx: SchrittKontext): void {
         ) {
           // Schonfrist: der Mieter zahlt den Rückstand, die Kündigung ist erledigt.
           if (mv.rueckstandCent > 0) {
-            ctx.buche({
-              art: 'MIETE_KALT',
-              betragCent: mv.rueckstandCent,
-              objektId: e.objektId,
-              einheitId: e.id,
-              ursache: { typ: 'SCHRITT', id: 'A06' },
-            });
+            for (const b of nachzahlungsBuchungen(mv, mv.rueckstandCent))
+              ctx.buche({
+                ...b,
+                objektId: e.objektId,
+                einheitId: e.id,
+                ursache: { typ: 'SCHRITT', id: 'A06' },
+              });
           }
           const { kuendigung: _k, ...ohneKuendigung } = mv;
           void _k;

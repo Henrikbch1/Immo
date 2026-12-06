@@ -52,15 +52,15 @@ export function grenzeText(g: Mietgrenze, regionName: string): string {
   }
   if (g.regel === 'KEINE') {
     if (g.ausnahme === 'MODERNISIERUNG')
-      return `Die erste Vermietung nach einer umfassenden Modernisierung ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`;
+      return `Die erste Vermietung nach einer umfassenden Modernisierung ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt geschätzt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`;
     return g.ausnahme === 'NEUBAU'
-      ? `Neubau ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`
-      : `In ${regionName} gilt die Mietpreisbremse nicht (Stand ${standText(g.stand)}). Die ortsübliche Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
+      ? `Neubau ist von der Mietpreisbremse ausgenommen. Die ortsübliche Vergleichsmiete liegt geschätzt bei ${euro(g.vergleichsmieteCent, true)} (Stand ${standText(g.stand)}).`
+      : `In ${regionName} gilt die Mietpreisbremse nicht (Stand ${standText(g.stand)}). Die ortsübliche Vergleichsmiete liegt geschätzt bei ${euro(g.vergleichsmieteCent, true)}.`;
   }
   const grenze = euro(g.grenzeCent ?? 0, true);
   return g.ausnahme === 'VORMIETE'
     ? `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Weil die Vormiete höher war, darfst du im Spiel bis ${grenze} verlangen.`
-    : `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Du darfst höchstens ${grenze} kalt verlangen, die Vergleichsmiete liegt bei ${euro(g.vergleichsmieteCent, true)}.`;
+    : `In ${regionName} gilt die Mietpreisbremse (Stand ${standText(g.stand)}). Im Spiel darfst du höchstens ${grenze} kalt verlangen, die Vergleichsmiete liegt geschätzt bei ${euro(g.vergleichsmieteCent, true)}.`;
 }
 
 /** Herkunft der Regel für die Anzeige unter dem Mietband: Rechtsgrundlage und, falls vorhanden, das Konfliktfeld. */

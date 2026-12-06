@@ -100,7 +100,7 @@ function grenzenAus(p: ErhoehungsPruefung): GrenzenAnsicht | null {
     kappungCent: g.kappungCent,
     vergleichsmieteCent: g.vergleichsmieteCent,
     maximumCent: g.maximumCent,
-    kappungText: `Kappungsgrenze ${formatProzentAusBp(k.wert, 0)} in drei Jahren`,
+    kappungText: `Kappungsgrenze von ${formatProzentAusBp(k.wert, 0)} in drei Jahren`,
     quelleText: `${k.quelle}, Stand ${k.stand}`,
     konflikt: k.konflikt ?? null,
     engsteGrenze: g.kappungCent <= g.vergleichsmieteCent ? 'KAPPUNG' : 'VERGLEICHSMIETE',
@@ -115,21 +115,13 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
     zulaessig: w.zulaessig,
     grund: w.grund ? GRUND_TEXT[w.grund] : null,
   }));
-  const spaeter = p.fruehesterVersand > s.uhr.monat;
-  const sperren = [
-    p.sperrfristen.unveraendert15ErfuelltAb <= s.uhr.monat
-      ? 'Die Miete ist bis zur Wirksamkeit seit mindestens 15 Monaten unverändert: erfüllt.'
-      : `Die Miete muss bis zur Wirksamkeit 15 Monate unverändert sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.unveraendert15ErfuelltAb)}.`,
-    p.sperrfristen.seitLetzter12ErfuelltAb <= s.uhr.monat
-      ? 'Seit der letzten Erhöhung sind mindestens 12 Monate vergangen: erfüllt.'
-      : `Seit der letzten Erhöhung müssen 12 Monate vergangen sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.seitLetzter12ErfuelltAb)}.`,
-  ];
   const zulaessig = (w: Rechtsgrundlage) => wege.find((x) => x.weg === w)?.zulaessig ?? false;
   const weg: AktiverWeg | null = zulaessig('VERGLEICHSMIETE_558')
     ? 'VERGLEICHSMIETE_558'
     : zulaessig('INDEX_557B')
       ? 'INDEX_557B'
       : null;
+  // Indexvertrag mit Basis: es gelten die Fristen des § 557b, nicht die des § 558.
   const idx = p.index;
   const index: IndexAnsicht | null = idx
     ? {
@@ -138,6 +130,23 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
         rechnung: `${euro(p.aktuelleMieteCent, true)} mal ${indexText(idx.aktuell)} durch ${indexText(idx.basis)} ergibt ${euro(idx.mieteCent, true)}.`,
       }
     : null;
+  const versand = idx ? idx.fruehesterVersand : p.fruehesterVersand;
+  const wirksam = idx ? idx.wirksamAb : p.wirksamAb;
+  const spaeter = versand > s.uhr.monat;
+  const sperren = idx
+    ? [
+        idx.fruehesterVersand <= s.uhr.monat
+          ? 'Die Miete ist bis zur Wirksamkeit mindestens ein Jahr unverändert: erfüllt.'
+          : `Im Spiel bleibt die Miete nach einer Anpassung ein Jahr gleich (geschätzt): erfüllt für einen Versand ab ${monatLang(idx.fruehesterVersand)}.`,
+      ]
+    : [
+        p.sperrfristen.unveraendert15ErfuelltAb <= s.uhr.monat
+          ? 'Die Miete ist bis zur Wirksamkeit seit mindestens 15 Monaten unverändert: erfüllt.'
+          : `Die Miete muss bis zur Wirksamkeit 15 Monate unverändert sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.unveraendert15ErfuelltAb)}.`,
+        p.sperrfristen.seitLetzter12ErfuelltAb <= s.uhr.monat
+          ? 'Seit der letzten Erhöhung sind mindestens 12 Monate vergangen: erfüllt.'
+          : `Seit der letzten Erhöhung müssen 12 Monate vergangen sein: erfüllt für einen Versand ab ${monatLang(p.sperrfristen.seitLetzter12ErfuelltAb)}.`,
+      ];
   const quote = (id: 'lease.zustimmung.quote' | 'lease.klage.quote') =>
     formatZahl(ALLE_PARAMETER[id].wert / 1_000, 0);
   return {
@@ -155,10 +164,10 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
         : `Im Spiel stimmen etwa ${quote('lease.zustimmung.quote')} von 10 Mietern einer zulässigen Erhöhung zu (geschätzt, Vereinfachung). Lehnt der Mieter ab, kannst du auf Zustimmung klagen; etwa ${quote('lease.klage.quote')} von 10 Klagen haben Erfolg.`,
     grenzen: grenzenAus(p),
     sperrfristen: sperren,
-    fruehesterVersand: p.fruehesterVersand,
-    wirksamAb: p.wirksamAb,
+    fruehesterVersand: versand,
+    wirksamAb: wirksam,
     fruehestensText: spaeter
-      ? `Frühestens möglich: Versand ${monatLang(p.fruehesterVersand)}, wirksam ab ${monatLang(p.wirksamAb)}.`
+      ? `Frühestens möglich: Versand ${monatLang(versand)}, wirksam ab ${monatLang(wirksam)}.`
       : null,
   };
 }

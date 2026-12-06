@@ -354,14 +354,14 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Dein Mieter zahlt nicht',
     text: (n) => [
       `Die Miete ist ausgeblieben. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
-      'Du kannst mahnen, einen Ratenplan vereinbaren oder noch abwarten. Mahnkosten trägst du selbst, sie sind nicht auf den Mieter umlegbar. Eine Kündigung ist erst möglich, wenn zwei Monatsmieten offen sind. Eigenmächtig räumen darfst du nie.',
+      'Du kannst mahnen, einen Ratenplan vereinbaren oder noch abwarten. Mahnkosten sind keine Betriebskosten und lassen sich nicht umlegen; im Spiel trägst du sie selbst (Vereinfachung). Im Spiel ist eine Kündigung ab zwei offenen Monatsmieten möglich (geschätzt). Eigenmächtig räumen darfst du nie.',
     ],
   },
   MIETER_AUSFALL: {
     titel: () => 'Der gekündigte Mieter bleibt in der Wohnung',
     text: (n) => [
       `Die Kündigung ist ausgesprochen, der Mieter zahlt nicht und zieht nicht aus. Der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}.`,
-      'Jetzt hilft nur die Räumungsklage. Sie dauert Monate und kostet Anwalt und Gericht. Wartest du ab, zieht der Mieter irgendwann von selbst aus, die Miete bleibt bis dahin aus.',
+      'Jetzt hilft nur die Räumungsklage. Sie dauert Monate und kostet Anwalt und Gericht. Wartest du ab, zieht der Mieter im Spiel irgendwann von selbst aus, die Miete bleibt bis dahin aus.',
     ],
   },
   MIETERHOEHUNG_ABGELEHNT: {
@@ -408,7 +408,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       return [
         grund,
         `Die Kaution von ${euro(zahl(n.params, 'kautionCent'), true)} ist abgerechnet.${verrechnet > 0 ? ` Davon hast du ${euro(verrechnet, true)} mit dem Rückstand verrechnet.` : ''} ${euro(zahl(n.params, 'auszahlungCent'), true)} gehen an den Mieter zurück.`,
-        'Die Wohnung ist leer. Richte sie her und inseriere sie neu.',
+        'Im Spiel wird die Kaution beim Auszug sofort abgerechnet (Vereinfachung). Die Wohnung ist leer. Richte sie her und inseriere sie neu.',
       ];
     },
   },

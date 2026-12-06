@@ -26,8 +26,8 @@ export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
         <p className="mt-0 mb-1">Indexmiete: Die Miete folgt dem Verbraucherpreisindex.</p>
         <p className="m-0">{a.index.rechnung}</p>
         <p className="m-0 text-sm text-muted">
-          Rechtsgrundlage: § 557b BGB. Die Miete bleibt nach jeder Anpassung mindestens ein Jahr gleich. Den
-          Index führt das Spiel aus seinem Inflationsmodell (geschätzt).
+          Rechtsgrundlage: § 557b BGB. Im Spiel bleibt die Miete nach jeder Anpassung ein Jahr gleich
+          (geschätzt). Den Index führt das Spiel aus seinem Inflationsmodell (geschätzt).
         </p>
       </div>
     );
@@ -44,7 +44,7 @@ export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
       <p className="mt-3 mb-1">
         Höchstens {euro(g.maximumCent, true)}:{' '}
         {g.engsteGrenze === 'KAPPUNG'
-          ? `Die ${g.kappungText.toLowerCase()} greift vor der Vergleichsmiete.`
+          ? `Die ${g.kappungText} greift vor der Vergleichsmiete.`
           : 'Die ortsübliche Vergleichsmiete greift vor der Kappungsgrenze.'}
       </p>
       <p className="m-0 text-sm text-muted">
@@ -90,7 +90,6 @@ export function SchrittBetrag(p: {
         </li>
         <li>{p.a.zustimmungText}</li>
         {index ? null : <li>Die neue Miete zählt drei Jahre lang bei der Kappungsgrenze mit.</li>}
-        <li>Ein Mieter, der die Erhöhung als zu hoch empfindet, zieht eher aus.</li>
       </ul>
     </div>
   );

@@ -91,7 +91,7 @@ export interface IndexAnpassung {
   wirksamAb: MonthIndex;
 }
 
-/** Index: `Miete_neu = Miete_alt × Index_neu / Index_alt` (Indizes mal 10, z. B. 125,8 = 1258), auf Cent gerundet. */
+/** Index: `Miete_neu = Miete_alt × Index_neu / Index_alt`, auf Cent gerundet. Nur das Verhältnis zählt (Spiel: Basis 1 000 000). */
 export function indexMieteCent(alt: Cents, indexNeu: number, indexAlt: number): Cents {
   if (!(indexAlt > 0)) throw new RangeError('Basisindex muss positiv sein');
   return cents(roundHalfAwayFromZero((alt * indexNeu) / indexAlt));
@@ -151,7 +151,7 @@ function indexFuer(s: Spielstand, mv: Mietvertrag, stichtag: MonthIndex): IndexA
   const aktuell = vpiNiveau(s);
   const erfuellt = plusMonate(
     unveraendertSeit(mv),
-    pw('lease.mieterhoehung.seitLetzter') - pw('lease.mieterhoehung.wirksamIndex'),
+    pw('lease.mieterhoehung.indexSperre') - pw('lease.mieterhoehung.wirksamIndex'),
   );
   const frueh = Math.max(stichtag, erfuellt) as MonthIndex;
   return {

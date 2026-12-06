@@ -1,6 +1,6 @@
 /**
  * Rückfallwerte der Regelauflösung (02 §2.14 Schritt 4): gelten, wenn weder Landes-, Gemeinde- noch Bundesregel
- * trifft. Status GESCHÄTZT; die gesetzlichen Werte kommen als Regeln aus den Daten (`@immo/data`), nicht von hier.
+ * trifft. Status GESCHÄTZT, außer der Kappung nach Bundesrecht (BELEGT); die gesetzlichen Werte kommen als Regeln aus den Daten (`@immo/data`), nicht von hier.
  */
 import type { Parameter } from '../parameter/parameter.ts';
 
@@ -57,11 +57,15 @@ export const REGEL_PARAMETER = Object.fromEntries(
       titel,
       wert,
       einheit,
-      status: 'GESCHÄTZT',
-      quelle: QUELLE,
+      ...(id === 'rules.default.kappungsgrenze'
+        ? // Bundesregel § 558 Abs. 3 BGB, belegt im IC-Vault (Fachprüfung Z9).
+          {
+            status: 'BELEGT' as const,
+            quelle: 'IC-Vault [[Mieterhoehung]] (Stand 2026-09-30): 20 % in drei Jahren',
+          }
+        : { status: 'GESCHÄTZT' as const, quelle: QUELLE, luecke: 'LR-41' }),
       stand: STAND,
       hinweis,
-      luecke: 'LR-41',
     } satisfies Parameter,
   ]),
 ) as Record<RegelParameterId, Parameter>;

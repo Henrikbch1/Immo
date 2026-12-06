@@ -69,9 +69,9 @@ const ZEILEN = [
     'Höchstkaution in Nettokaltmieten',
     300,
     'faktor_x100',
-    'ABGELEITET',
+    'GESCHÄTZT',
     'LR-39',
-    'Gesetzliche Obergrenze (§ 551 BGB); im Vault noch ohne eigene Notiz.',
+    'Obergrenze nach § 551 BGB laut Plan; im IC-Vault fehlt eine Notiz zur Mietkaution (Fachprüfung Z9), deshalb GESCHÄTZT bis zum Vault-Eintrag.',
     '02 §2.8 `[BEL·C]`: höchstens drei Nettokaltmieten',
   ],
   [
@@ -285,9 +285,9 @@ const ZEILEN = [
     'Langzeit-Ausfallanteil der Miete (Anker, entspricht der Mietausfallreserve)',
     300,
     'bp',
-    'ABGELEITET',
+    'GESCHÄTZT',
     'LR-37',
-    'Rund 3 % der Kaltmiete laut Vault, Bezug (Monat oder Jahr) dort offen; die Verteilung bleibt LR-37.',
+    'Der Vault nennt rund 3 % für Leerstand und Nichtzahlung zusammen, Bezug offen; als reiner Zahlungsausfall ist das eine Obergrenze (Fachprüfung Z9). Die Verteilung bleibt LR-37.',
     'IC-Vault [[Mietausfallreserve]] (Stand 2020-12), research/10 T13',
   ],
   [
@@ -508,6 +508,15 @@ const ZEILEN = [
     'IC-Vault [[Mieterhoehung]] (Stand 2026-09-30)',
   ],
   [
+    'lease.mieterhoehung.indexSperre',
+    'Monate, die eine Indexmiete nach einer Anpassung unverändert bleibt (§ 557b Abs. 2)',
+    12,
+    'monate',
+    'GESCHÄTZT',
+    'LR-39',
+    'Der Vault nennt die Jahresfrist nur für Staffeln; bei Indexmiete fehlt der Beleg (Fachprüfung Z9). Vault-Nachtrag vorgeschlagen.',
+  ],
+  [
     'lease.mieterhoehung.kappungJahre',
     'Jahre, über die die Kappungsgrenze gerechnet wird',
     3,
@@ -542,6 +551,7 @@ const ZEILEN = [
     'monate',
     'GESCHÄTZT',
     'LR-39',
+    'Spielregel (DESIGN-Anteil): Bei Erfolg wirkt die Erhöhung ab dem Urteilsmonat, ohne Rückwirkung; Klagefrist und Rückwirkung fehlen im Vault.',
   ],
   [
     'lease.klage.kosten',
@@ -550,7 +560,7 @@ const ZEILEN = [
     'cent',
     'GESCHÄTZT',
     'LR-39',
-    'Nicht umlagefähig.',
+    'Nicht umlagefähig; im Spiel auch bei Erfolg selbst getragen (Vereinfachung, Kostenfolge fehlt im Vault).',
   ],
   // Vergleichsmiete und Spieler
   [

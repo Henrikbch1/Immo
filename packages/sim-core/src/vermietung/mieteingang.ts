@@ -11,7 +11,13 @@ import type { SchrittKontext } from '../zeit/engine.ts';
 import { kuendigungsSchwelleCent, stufeVon } from './eskalation.ts';
 import { entscheidung, info } from './meldung.ts';
 import type { Einheit, Mietvertrag } from './typen.ts';
-import { sollCent, ursacheAusfall, zahlungAufteilen, zahlungswurf } from './zahlung.ts';
+import {
+  nachzahlungsBuchungen,
+  sollCent,
+  ursacheAusfall,
+  zahlungAufteilen,
+  zahlungswurf,
+} from './zahlung.ts';
 
 const EINS = 10_000;
 
@@ -73,7 +79,7 @@ export function mieteingangA02(ctx: SchrittKontext): void {
       }
     }
     if (nachzahlung > 0) {
-      ctx.buche({ art: 'MIETE_KALT', betragCent: cents(nachzahlung), ...bezug });
+      for (const b of nachzahlungsBuchungen(mv, cents(nachzahlung))) ctx.buche({ ...b, ...bezug });
       if (rueckstandCent === 0) {
         ctx.melde(
           info('MIETER_ZAHLT_NACH', monat, mv.id, { einheitId: e.id, mvId: mv.id, betragCent: nachzahlung }),

@@ -77,6 +77,7 @@ export function uebernahmeAnlegen(args: {
       roundHalfAwayFromZero((angebot.wahr.hausgeldCent * pw('weg.umlagequote')) / EINS),
     ),
     kautionCent: kaution,
+    // DESIGN (LR-57): der Vertrag beginnt im Spiel mit der Übergabe; Erhöhungen des Verkäufers fehlen.
     beginn: objekt.nlw,
     unter: 'REGULAER',
     rueckstandCent: cents(0),

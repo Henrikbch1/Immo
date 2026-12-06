@@ -80,3 +80,18 @@ export function zahlungAufteilen(
   const kalt = cents(Math.round((betragCent * kaltSollCent(mv)) / soll));
   return { kaltCent: kalt, bkCent: cents(betragCent - kalt) };
 }
+
+/**
+ * Nachzahlung eines Rückstands (auch Verrechnung mit der Kaution): Der Rückstand enthält Kaltmiete und Vorauszahlung im
+ * Verhältnis des Solls; die Buchung teilt ihn ebenso auf, damit die Vorauszahlungen für die Abrechnung vollständig sind.
+ */
+export function nachzahlungsBuchungen(
+  mv: Pick<Mietvertrag, 'kaltmieteCent' | 'bkVorauszahlungCent' | 'minderungBp'>,
+  betragCent: Cents,
+): Array<{ art: 'MIETE_KALT' | 'BK_VORAUSZAHLUNG'; betragCent: Cents }> {
+  const { kaltCent, bkCent } = zahlungAufteilen(mv, betragCent);
+  const liste: Array<{ art: 'MIETE_KALT' | 'BK_VORAUSZAHLUNG'; betragCent: Cents }> = [];
+  if (kaltCent !== 0) liste.push({ art: 'MIETE_KALT', betragCent: kaltCent });
+  if (bkCent !== 0) liste.push({ art: 'BK_VORAUSZAHLUNG', betragCent: bkCent });
+  return liste;
+}

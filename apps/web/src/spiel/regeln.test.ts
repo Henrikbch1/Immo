@@ -21,7 +21,7 @@ describe('Mietrechtsregeln in der Welt', () => {
     expect(hb).toMatchObject({ wert: 1_500, herkunft: 'REGION', regelId: 'hb-kappungsgrenze' });
     expect(hb.quelle).toContain('Kappungsgrenzen-Verordnung');
     expect(hb.stand).toMatch(/^2026-/);
-    expect(hb.konflikt).toContain('6. oder 16. August 2024');
+    expect(hb.konflikt).toContain('06.08.2024 oder Inkrafttreten am 01.09.2024');
     const dm = regelFuerRegion(welt, 'R09', 'kappungsgrenze', t);
     expect(dm).toMatchObject({ wert: 2_000, herkunft: 'BUND', regelId: 'bund-kappungsgrenze' });
   });

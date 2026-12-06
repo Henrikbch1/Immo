@@ -1,5 +1,5 @@
 /** Einheit-Seite (S-22): Vertrag, Mieter und Zustand einer vermieteten Einheit, rein aus dem Spielstand. */
-import { type MonthIndex, mieteAm, plusMonate, type Spielstand } from '@immo/sim-core';
+import { cents, type MonthIndex, mieteAm, plusMonate, type Spielstand, sollCent } from '@immo/sim-core';
 
 /** Zahlungseingang eines Monats gegen das Soll (Kaltmiete und Vorauszahlung), aus dem Journal. */
 export type ZahlungsStand = 'VOLL' | 'TEIL' | 'AUSFALL';
@@ -63,7 +63,7 @@ export function einheitSicht(s: Spielstand, einheitId: string): EinheitSicht | n
 type Vertrag = Spielstand['mietvertraege'][string];
 
 /**
- * Soll gegen Ist je Monat aus dem Journal (Kaltmiete und Vorauszahlung der Einheit). Eine Nachzahlung erscheint im
+ * Soll gegen Ist je Monat aus dem Journal (Kaltmiete laut Historie, gemindert wie im Kern, und Vorauszahlung). Eine Nachzahlung erscheint im
  * Monat, in dem sie einging; der Monat gilt dann als voll bezahlt. Der laufende Monat ist noch offen und fehlt.
  */
 export function zahlungsreihe(s: Spielstand, mv: Vertrag): ZahlungsMonat[] {
@@ -78,10 +78,10 @@ export function zahlungsreihe(s: Spielstand, mv: Vertrag): ZahlungsMonat[] {
   }
   const reihe: ZahlungsMonat[] = [];
   for (let m = ab; m < bis && m < ende; m = plusMonate(m, 1)) {
-    const sollCent = mieteAm(mv, m) + mv.bkVorauszahlungCent;
+    const soll = sollCent({ ...mv, kaltmieteCent: cents(mieteAm(mv, m)) });
     const istCent = ist.get(m) ?? 0;
-    const stand: ZahlungsStand = istCent >= sollCent ? 'VOLL' : istCent > 0 ? 'TEIL' : 'AUSFALL';
-    reihe.push({ monat: m, sollCent, istCent, stand });
+    const stand: ZahlungsStand = istCent >= soll ? 'VOLL' : istCent > 0 ? 'TEIL' : 'AUSFALL';
+    reihe.push({ monat: m, sollCent: soll, istCent, stand });
   }
   return reihe;
 }

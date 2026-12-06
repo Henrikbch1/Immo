@@ -153,11 +153,21 @@ export function einheitZeile(s: Spielstand, welt: Welt, e: Einheit): EinheitZeil
   };
 }
 
+/** Laufende Nummer der Objekt-Id (`O12` → 12); ohne Nummer ans Ende. */
+function objektNr(id: string): number {
+  const n = Number(id.replace(/^\D+/, ''));
+  return Number.isSafeInteger(n) ? n : Number.MAX_SAFE_INTEGER;
+}
+
 /** Alle Einheiten des Bestands als Zeilen, nach Objekt und Einheit sortiert (S-39). */
 export function einheitenZeilen(s: Spielstand, welt: Welt): EinheitZeile[] {
   return einheitIds(s)
     .map((id) => s.einheiten[id] as Einheit)
-    .sort((a, b) => (a.objektId < b.objektId ? -1 : a.objektId > b.objektId ? 1 : 0))
+    .sort(
+      (a, b) =>
+        objektNr(a.objektId) - objektNr(b.objektId) ||
+        (a.objektId < b.objektId ? -1 : a.objektId > b.objektId ? 1 : 0),
+    )
     .map((e) => einheitZeile(s, welt, e));
 }
 

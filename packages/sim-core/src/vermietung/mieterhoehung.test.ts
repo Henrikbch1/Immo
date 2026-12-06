@@ -122,7 +122,7 @@ describe('Prüfung der Erhöhung (pruefeErhoehung)', () => {
     expect(p.grenzen?.kappungCent).toBe(62_100);
     const ohne = baueWelt([bremen(MPB_GILT)]);
     const q = pruefeErhoehung(s, ohne, 'MV1', plusMonate(mv1(s).beginn, 12));
-    expect(q.grenzen?.kappung).toMatchObject({ wert: 2_000, herkunft: 'DEFAULT', status: 'GESCHÄTZT' });
+    expect(q.grenzen?.kappung).toMatchObject({ wert: 2_000, herkunft: 'DEFAULT', status: 'BELEGT' });
   });
 
   it('Miete vor drei Jahren kommt aus der Historie', () => {

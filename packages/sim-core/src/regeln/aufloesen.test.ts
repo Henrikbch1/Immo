@@ -48,17 +48,21 @@ describe('Regelauflöser (INV-28)', () => {
     expect(lauf(M(2027, 3))).toBe('BUND');
   });
 
-  it('ohne Treffer: Bundesregel, sonst Parameter-Default mit Status GESCHÄTZT', () => {
+  it('ohne Treffer: Bundesregel, sonst Parameter-Default (Kappung BELEGT, sonst GESCHÄTZT)', () => {
     const b = regelAufloesen([], [BUND], 'kappungsgrenze', '03401', t);
     expect(b).toMatchObject({ herkunft: 'BUND', wert: 2_000, regelId: 'bund' });
     const d = regelAufloesen([], [], 'kappungsgrenze', '03401', t);
     expect(d).toMatchObject({
       herkunft: 'DEFAULT',
       wert: 2_000,
-      status: 'GESCHÄTZT',
+      status: 'BELEGT',
       paramRef: 'rules.default.kappungsgrenze',
     });
-    expect(regelAufloesen([], [], 'mietpreisbremse', '03401', t)).toMatchObject({ wert: 0, einheit: 'flag' });
+    expect(regelAufloesen([], [], 'mietpreisbremse', '03401', t)).toMatchObject({
+      wert: 0,
+      einheit: 'flag',
+      status: 'GESCHÄTZT',
+    });
   });
 
   it('anderes Thema und fremdes Präfix treffen nicht; Konflikt steht in der Erklärung', () => {

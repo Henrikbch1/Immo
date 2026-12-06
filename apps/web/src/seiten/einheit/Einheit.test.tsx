@@ -86,12 +86,12 @@ describe('Einheit und Mieterhöhungs-Assistent (S-22)', () => {
     await start(WELT_BREMEN);
     const { unmount } = render(<Einheit schritt={2} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('Schritt 2 von 4');
-    expect(screen.getAllByText(/Kappungsgrenze 15/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Kappungsgrenze von 15/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Testquelle § 558/)).toBeTruthy();
     unmount();
     await start(WELT_OHNE_REGEL);
     render(<Einheit schritt={2} />);
-    expect(screen.getAllByText(/Kappungsgrenze 20/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Kappungsgrenze von 20/).length).toBeGreaterThan(0);
   });
 
   it('Schritt 4: vormerken legt die Erhöhung im Spielstand an', async () => {
