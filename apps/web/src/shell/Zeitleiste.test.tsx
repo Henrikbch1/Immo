@@ -84,3 +84,18 @@ describe('Zeitleiste', () => {
     expect(jahresendeZiel(monthIndex(2026, 11))).toBe(monthIndex(2027, 1));
   });
 });
+
+describe('Zeitleiste: Aktionspunkte (Z13)', () => {
+  it('zeigt freie AP als Zahl mit Text, bei 0 mit Engpass-Hinweis; ohne Angabe nichts', () => {
+    const { rerender } = render(
+      <Zeitleiste monat={monthIndex(2026, 11)} kontostandCent={0} offeneEntscheidungen={0} apFrei={7} />,
+    );
+    expect(screen.getByText('7 frei')).toBeTruthy();
+    rerender(
+      <Zeitleiste monat={monthIndex(2026, 11)} kontostandCent={0} offeneEntscheidungen={0} apFrei={0} />,
+    );
+    expect(screen.getByText('0 frei, Engpass')).toBeTruthy();
+    rerender(<Zeitleiste monat={monthIndex(2026, 11)} kontostandCent={0} offeneEntscheidungen={0} />);
+    expect(screen.queryByText('Aktionspunkte')).toBeNull();
+  });
+});

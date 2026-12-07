@@ -101,6 +101,7 @@ export function AppShell() {
     ? {
         monat: stand.uhr.monat,
         kontostandCent: stand.konten.giroCent,
+        apFrei: stand.zeit.apFrei,
         offeneEntscheidungen: offen,
         abschluss: abschlussHinweis(stand),
         onWeiter: weiterEinMonat,

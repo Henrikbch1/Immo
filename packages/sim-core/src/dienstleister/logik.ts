@@ -12,6 +12,7 @@ import {
   delegationOrNull,
   istUebernommen,
   type Rolle,
+  uebernommeneAufgaben,
   WAEHLBARE_ROLLEN,
 } from '../spieler/delegation.ts';
 import { apErsparnis } from '../spieler/zeitbudget.ts';
@@ -39,6 +40,15 @@ export function neueDelegation(rolle: WaehlbareRolle, monat: number): Delegation
     beginn: monat as Delegation['beginn'],
     vertragBis: (monat + pw('dienstleister.laufzeit.min') - 1) as Delegation['beginn'],
   };
+}
+
+/** Fehlerrate je Abrechnungsposition (bp), wenn du selbst (`null`) oder die Rolle rechnet; Erfahrung zählt in beiden Fällen. */
+export function fehlerRateFuer(s: Spielstand, rolle: Rolle | null): number {
+  const q =
+    rolle !== null && istWaehlbar(rolle) && uebernommeneAufgaben(rolle).includes('NKA')
+      ? pw(`dienstleister.qualitaet.${rolle}`)
+      : undefined;
+  return fehlerRateBp('SONSTIGE', erfahrung(s), q);
 }
 
 export interface Vergleich {

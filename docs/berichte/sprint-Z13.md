@@ -8,6 +8,7 @@
 | T1 Zeitbudget | siehe `git log` „Z13: Zeitbudget“ | Schema 9 mit `zeit`; Golden-Hash neu wegen Schema 9 und Feld `zeit` (Ursache im Test vermerkt) |
 | T2 Delegation Kern | siehe `git log` „Z13: Delegation“ | `dienstleister/*`, Honorar `VERWALTER_HONORAR` (A03, nie umlagefähig), Fehlerminderung der NKA, Mahn-Automat (`VERWALTER_MAHNUNG`), Vergleich mit `explain`. WEG-Verwalter bleibt im Hausgeld (kein Eingriff in `weg/`). E2E `markt.spec`: 6 statt 10 Angebote wegen 12 AP je Monat (INV-31)
 | T7 Regression Kern | siehe `git log` „Z13: 40-Jahre-Property-Lauf“ | `regression/langlauf.test.ts`: 480 Monate, zufällige zulässige Befehle, Invarianten und Konto je Monat, Hash gleich. Laufzeit etwa 4 s je Lauf; im Tor 2 Seeds, `pnpm langlauf` (25 Seeds) als CI-Schritt. P4-Abnahme: INV-20/25/26/27/35/36 haben Tests aus Z9 bis Z12; R-09 ist ein Lücken-Register-Eintrag (Grunderwerbsteuer-Rundung), kein Test. Standardfolgen (A11) prüfen ohne AP (`validiereFachlich`) |
+| T3 Oberfläche Delegation | siehe `git log` „Z13: Abwägung“ | Abschnitt „Verwaltung: selbst oder abgeben“ im Reiter Kosten und Instandhaltung (`seiten/delegation/*`), Vergleich als Tabelle (Diagramm laut „Sprint zu groß“ gestrichen), Entscheidungsdialog mit Folgen, AP in der Zeitleiste mit Engpass-Text. Vorbestehender Flake `afa.test.ts` (Kaufpreis 1 Cent) mit Untergrenze 1.000 € behoben |
 
 ## T0 Entscheidungen
 

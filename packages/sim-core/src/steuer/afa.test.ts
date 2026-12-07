@@ -123,7 +123,8 @@ describe('Kaufpreisaufteilung', () => {
   it('Property: Gebäude plus Boden ergeben immer die Anschaffungskosten, der Boden fließt nie in die AfA', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 1, max: 5_000_000_00 }),
+        // Untergrenze 1.000 €: bei 1 Cent rundet der Bodenanteil auf 0 und das Gebäude wäre nicht kleiner (Flake, Z13).
+        fc.integer({ min: 1_000_00, max: 5_000_000_00 }),
         fc.integer({ min: 0, max: 400_000_00 }),
         fc.integer({ min: 500, max: 8_000 }),
         (kp, knk, boden) => {

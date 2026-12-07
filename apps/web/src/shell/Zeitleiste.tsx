@@ -12,6 +12,8 @@ export interface ZeitleisteProps {
   monat: MonthIndex | null;
   /** Kontostand in Cent; `null` blendet den Kontostand aus. */
   kontostandCent: number | null;
+  /** Freie Aktionspunkte im Monat (Spielmechanik, 02 §2.7); `null` blendet sie aus. */
+  apFrei?: number | null;
   /** Anzahl offener Entscheidungen im Posteingang. */
   offeneEntscheidungen: number;
   /** Jahresabschluss, der auf dich wartet: Jahr und Kurztext („3 Pflichten offen“). Hält „Weiter“ nicht an. */
@@ -45,6 +47,7 @@ export function jahresendeZiel(monat: MonthIndex): MonthIndex {
 export function Zeitleiste({
   monat,
   kontostandCent,
+  apFrei = null,
   offeneEntscheidungen,
   abschluss = null,
   onWeiter,
@@ -78,6 +81,16 @@ export function Zeitleiste({
             className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
           >
             {euro(kontostandCent, true)}
+          </span>
+        </p>
+      )}
+      {apFrei === null ? null : (
+        <p className="m-0 flex flex-col leading-tight">
+          <span className="text-xs text-muted">Aktionspunkte</span>
+          <span
+            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'}`}
+          >
+            {apFrei === 0 ? '0 frei, Engpass' : `${apFrei} frei`}
           </span>
         </p>
       )}
