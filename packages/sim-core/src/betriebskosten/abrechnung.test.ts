@@ -8,6 +8,7 @@ import { MPB_GILT, monate, SEED, startMitObjekt, tue, weltMit } from '../testhel
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { type AbrechnungsEingabe, berechneAbrechnung, fehlerRateBp } from './abrechnung.ts';
 import { erstattbarCent } from './engine.ts';
+import { BETRKV_KATALOG } from './katalog.ts';
 import { STANDARD_VEREINBARUNG } from './pruefkette.ts';
 import { abrechnungsFrist, abrechnungVorschau, jahresKosten, mietZeitraum } from './select.ts';
 import { KOSTENARTEN, type KostenArt } from './typen.ts';
@@ -308,6 +309,28 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
         guthabenCent: cents(0),
       }),
     ).toBe(0);
+  });
+
+  it('Hausgeld aus Spielständen vor Schema 6 ohne `betrkvNr` bleibt umlagefähig (Migration v5 zu v6)', () => {
+    const s = bisJahreswechsel(startMitObjekt(WELT));
+    const mv = s.mietvertraege.MV1 as NonNullable<(typeof s.mietvertraege)[string]>;
+    const umlagef = (x: ReturnType<typeof jahresKosten>) =>
+      (x?.kosten ?? [])
+        .filter((k) => BETRKV_KATALOG[k.art].umlagefaehig)
+        .reduce((a, k) => a + k.kostenCent, 0);
+    const neu = jahresKosten(s, mv, 2027);
+    // Wie ein alter Spielstand: die Nummer der Position fehlt, die Buchung ist nur „umlagefähiges Hausgeld“.
+    const alt: Spielstand = {
+      ...s,
+      journal: s.journal.map((b) => {
+        if (b.art !== 'HAUSGELD_UMLAGEF') return b;
+        const { betrkvNr: _, ...rest } = b;
+        return rest;
+      }),
+    };
+    const ohneNr = jahresKosten(alt, mv, 2027);
+    expect(umlagef(neu)).toBeGreaterThan(0);
+    expect(Math.abs(umlagef(ohneNr) - umlagef(neu))).toBeLessThanOrEqual(12);
   });
 
   it('Leerstand trägt der Eigentümer (INV-36): Monate ohne Vertrag zählen nicht zur Umlage', () => {

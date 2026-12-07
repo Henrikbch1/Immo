@@ -8,7 +8,7 @@ import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Einheit, Mietvertrag } from '../vermietung/typen.ts';
-import { teileAuf, wegVonObjekt } from '../weg/hausgeld.ts';
+import { teileAuf, umlagefGewichte, wegVonObjekt } from '../weg/hausgeld.ts';
 import type { KostenZeile } from './abrechnung.ts';
 import { type AbrechnungsEingabe, berechneAbrechnung } from './abrechnung.ts';
 import { BETRKV_KATALOG } from './katalog.ts';
@@ -91,6 +91,8 @@ export function jahresKosten(
   const summe = new Map<KostenArt, number>();
   const plus = (art: KostenArt, x: number) => summe.set(art, (summe.get(art) ?? 0) + x);
   let nichtMiet = 0;
+  // Umlagefähiges Hausgeld aus Spielständen vor Schema 6 trägt keine `betrkvNr`: nach Plananteilen verteilen.
+  let umlagefOhneNr = 0;
   let leer = 0;
   let vorauszahlung = 0;
   for (const b of s.journal) {
@@ -124,6 +126,7 @@ export function jahresKosten(
         const art = nrZuArt(b.betrkvNr);
         if (art) plus(art, betrag);
       } else if (b.art === 'HAUSGELD_RUECKLAGE_ZUFUEHRUNG') plus('RUECKLAGE', betrag);
+      else if (b.art === 'HAUSGELD_UMLAGEF') umlagefOhneNr += betrag;
       else nichtMiet += betrag;
     }
     if (b.art === 'HAUSGELD_SPITZE' || !belegt.has(b.monat)) leer += xLeer;
@@ -132,6 +135,16 @@ export function jahresKosten(
     const teile = teileAuf(Math.max(0, nichtMiet), nichtGewichte);
     NICHT_ARTEN.forEach((a, i) => {
       plus(a, teile[i] as number);
+    });
+  }
+  if (umlagefOhneNr > 0) {
+    const gewichte = umlagefGewichte();
+    const teile = teileAuf(
+      umlagefOhneNr,
+      gewichte.map(([, g]) => g),
+    );
+    gewichte.forEach(([art], i) => {
+      plus(art, teile[i] as number);
     });
   }
   const kosten: KostenZeile[] = KOSTENARTEN.flatMap((art) => {

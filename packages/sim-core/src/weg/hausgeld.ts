@@ -44,7 +44,7 @@ export function teileAuf(summe: number, gewichte: readonly number[]): number[] {
 }
 
 /** Umlagefähige Positionen des Wirtschaftsplans mit ihrem Gewicht am umlagefähigen Teil (bp). */
-function umlagefGewichte(): Array<[KostenArt, number]> {
+export function umlagefGewichte(): Array<[KostenArt, number]> {
   const heiz = pw('opex.heizkosten.anteil');
   const warm = roundHalfAwayFromZero((heiz * pw('weg.plan.warmwasser')) / EINS);
   const p = (art: string) => pw(`weg.plan.umlagef.${art}` as ParameterId);
