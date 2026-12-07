@@ -26,7 +26,7 @@ export type PflichtZiel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
   | { typ: 'steuer'; jahr: number };
 
-export type PflichtZustand = 'erledigt' | 'dringend' | 'offen';
+export type PflichtZustand = 'erledigt' | 'versaeumt' | 'dringend' | 'offen';
 
 export interface PflichtZeile {
   id: string;
@@ -71,7 +71,14 @@ const FOLGE_TEXT: Record<Pflicht['folge'], string> = {
   STEUER_SCHAETZUNG: 'Nach der Frist schätzt das Finanzamt. Ein Verlust wird dann nicht anerkannt.',
 };
 
+/** Was nach einer versäumten Frist gilt. */
+const VERSAEUMT_TEXT: Record<Pflicht['folge'], string> = {
+  NKA_FRIST_VERSTRICHEN: 'Eine Nachzahlung kannst du für dieses Jahr nicht mehr verlangen.',
+  STEUER_SCHAETZUNG: 'Das Finanzamt hat geschätzt. Ein Verlust wurde nicht anerkannt.',
+};
+
 function zustandVon(p: Pflicht): { z: PflichtZustand; text: string } {
+  if (p.versaeumt) return { z: 'versaeumt', text: 'Frist verstrichen' };
   if (p.erledigt) return { z: 'erledigt', text: 'Erledigt' };
   if (p.dringend) return { z: 'dringend', text: 'Frist läuft nächsten Monat ab' };
   return { z: 'offen', text: 'Offen' };
@@ -86,7 +93,7 @@ export function pflichtZeile(p: Pflicht): PflichtZeile {
     fristText: monatLang(p.frist),
     zustand: z,
     zustandText: text,
-    folgeText: p.erledigt ? null : FOLGE_TEXT[p.folge],
+    folgeText: p.versaeumt ? VERSAEUMT_TEXT[p.folge] : p.erledigt ? null : FOLGE_TEXT[p.folge],
   };
   if (p.art === 'NKA' && p.objektId) {
     return {
@@ -147,7 +154,7 @@ export function abschlussAnsicht(s: Spielstand, jahr: number): AbschlussAnsicht 
     schnappschuss: z.schnappschuss,
     vermoegenText: euro(z.schnappschuss.vermoegenCent, true),
     pflichten: zeilen,
-    offen: zeilen.filter((p) => p.zustand !== 'erledigt').length,
+    offen: zeilen.filter((p) => p.zustand === 'offen' || p.zustand === 'dringend').length,
     steuer: steuerVorschau(s, jahr),
     debrief: z.debrief,
     jahre: bereiteAbschluesse(s).map((j) => j.jahr),

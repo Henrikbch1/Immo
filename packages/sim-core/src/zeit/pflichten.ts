@@ -24,7 +24,10 @@ export interface Pflicht {
   abrechnungId?: string;
   /** Letzter Monat, in dem du die Pflicht noch erfüllen kannst. */
   frist: MonthIndex;
+  /** Nichts mehr zu tun (auch nach versäumter Frist). */
   erledigt: boolean;
+  /** Die Frist ist verstrichen und die Standardfolge ist eingetreten (Abrechnung verfristet, Steuer geschätzt). */
+  versaeumt: boolean;
   /** Die Frist läuft im nächsten Monat ab: „Weiter“ hält dafür an. */
   dringend: boolean;
   folge: PflichtFolge;
@@ -46,6 +49,7 @@ export function pflichten(s: Spielstand, jahr: number): Pflicht[] {
       abrechnungId: a.id,
       frist: a.frist,
       erledigt: !offen,
+      versaeumt: a.status === 'FRIST_VERSTRICHEN',
       dringend: offen && a.frist <= imFolgemonat,
       folge: 'NKA_FRIST_VERSTRICHEN',
     });
@@ -59,6 +63,7 @@ export function pflichten(s: Spielstand, jahr: number): Pflicht[] {
       jahr,
       frist: j.frist,
       erledigt: !offen,
+      versaeumt: j.status === 'GESCHAETZT',
       dringend: offen && j.frist <= imFolgemonat,
       folge: 'STEUER_SCHAETZUNG',
     });

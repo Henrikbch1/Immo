@@ -51,7 +51,8 @@ export function Pflichten({ pflichten }: { pflichten: PflichtZeile[] }) {
               {p.zustandText}
             </p>
             <p className="m-0 text-sm text-muted">
-              {p.zustand === 'erledigt' ? 'Frist war' : 'Frist Ende'} {p.fristText}
+              {p.zustand === 'erledigt' || p.zustand === 'versaeumt' ? 'Frist war' : 'Frist Ende'}{' '}
+              {p.fristText}
             </p>
             <p className="mt-1 mb-0">
               <ZielLink p={p} />

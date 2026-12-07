@@ -45,6 +45,24 @@ describe('Jahresabschluss: Ansicht', () => {
     expect(steuerjahrOrNull(abgegeben, jahr)?.summeVvCent).toBe(vorschau?.summeVvCent);
   });
 
+  it('eine versäumte Frist steht nicht als erledigt da und nennt die eingetretene Folge', () => {
+    const j = steuerjahrOrNull(januar, jahr);
+    if (!j) throw new Error('Steuerjahr fehlt');
+    const s: Spielstand = {
+      ...januar,
+      steuer: {
+        ...januar.steuer,
+        jahre: { ...januar.steuer.jahre, [String(jahr)]: { ...j, status: 'GESCHAETZT' } },
+      },
+    };
+    const a = abschlussAnsicht(s, jahr);
+    const p = a?.pflichten.find((x) => x.ziel.typ === 'steuer');
+    expect(p?.zustand).toBe('versaeumt');
+    expect(p?.zustandText).toBe('Frist verstrichen');
+    expect(p?.folgeText).toMatch(/geschätzt/);
+    expect(a?.offen).toBe((a?.pflichten.length ?? 0) - 1);
+  });
+
   it('Zeitleiste: im Bereitschaftsmonat „Jahresabschluss bereit“, später die Zahl offener Pflichten', () => {
     expect(abschlussHinweis(januar)?.text).toBe('Jahresabschluss bereit');
     const spaeter: Spielstand = { ...januar, uhr: { ...januar.uhr, monat: (januar.uhr.monat + 1) as never } };
