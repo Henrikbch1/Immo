@@ -1,6 +1,7 @@
-import { jahrVon, type Spielstand } from '@immo/sim-core';
+import { anwenden, befehl, jahrVon, type Spielstand, steuerjahrOrNull } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
+import { steuernAnsicht } from '../steuern/ansicht.ts';
 import { abschlussAnsicht, abschlussHinweis, jahresabschlussSucheAus, standardJahr } from './ansicht.ts';
 
 const januar: Spielstand = imJanuar();
@@ -23,6 +24,25 @@ describe('Jahresabschluss: Ansicht', () => {
     expect(s?.offen).toBe(true);
     expect(s?.wirkungText).toMatch(/Nachzahlung|Erstattung|Keine Steuer/);
     expect(s?.statusText).toMatch(/^Abgabe bis Ende /);
+  });
+
+  it('die Vorschau rechnet wie die Abgabe: ein später geänderter Grenzsteuersatz wirkt auf beide Seiten gleich', () => {
+    const satz = januar.spieler.steuer.grenzsteuersatzBp === 3_000 ? 4_500 : 3_000;
+    const s = anwenden(
+      januar,
+      befehl(januar, {
+        typ: 'grenzsteuersatzSetzen',
+        variante: 'A_GRENZSTEUERSATZ',
+        grenzsteuersatzBp: satz,
+      }),
+      null,
+    );
+    const vorschau = abschlussAnsicht(s, jahr)?.steuer;
+    expect(vorschau?.wirkungCent).not.toBe(steuerjahrOrNull(s, jahr)?.wirkungCent);
+    expect(vorschau?.wirkungCent).toBe(steuernAnsicht(s, { jahr })?.wirkungCent);
+    const abgegeben = anwenden(s, befehl(s, { typ: 'steuererklaerungAbgeben', jahr }), null);
+    expect(steuerjahrOrNull(abgegeben, jahr)?.wirkungCent).toBe(vorschau?.wirkungCent);
+    expect(steuerjahrOrNull(abgegeben, jahr)?.summeVvCent).toBe(vorschau?.summeVvCent);
   });
 
   it('Zeitleiste: im Bereitschaftsmonat „Jahresabschluss bereit“, später die Zahl offener Pflichten', () => {

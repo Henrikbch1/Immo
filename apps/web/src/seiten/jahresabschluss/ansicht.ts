@@ -6,6 +6,7 @@
 import {
   bereiteAbschluesse,
   type DebriefStatus,
+  eingabeVon,
   jahresabschlussOrNull,
   jahrVon,
   type MonthIndex,
@@ -15,6 +16,7 @@ import {
   type Schnappschuss,
   type Spielstand,
   steuerjahrOrNull,
+  veranlagung,
 } from '@immo/sim-core';
 import { jahrAusSuche } from '../../spiel/suche.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
@@ -115,12 +117,16 @@ export function steuerVorschau(s: Spielstand, jahr: number): SteuerVorschau | nu
         : j.status === 'BESCHEID'
           ? 'Bescheid liegt vor'
           : 'Abgegeben, Bescheid steht aus';
+  // Offen: dieselbe Rechnung wie die Abgabe jetzt (Annahmen, Aufteilung und 15-%-Grenze nach heutigem Stand), nicht der Stand
+  // vom Januar. Danach gilt die abgegebene oder festgesetzte Zahl.
+  const offen = j.status === 'ERKLAERUNG_OFFEN';
+  const v = offen ? veranlagung(s, jahr, eingabeVon(s), s.uhr.monat) : j;
   return {
     jahr,
-    offen: j.status === 'ERKLAERUNG_OFFEN',
-    summeVvCent: j.summeVvCent,
-    wirkungCent: j.wirkungCent,
-    wirkungText: wirkungSatz(j.wirkungCent, false),
+    offen,
+    summeVvCent: v.summeVvCent,
+    wirkungCent: v.wirkungCent,
+    wirkungText: wirkungSatz(v.wirkungCent, false),
     statusText: status,
   };
 }

@@ -78,12 +78,14 @@ function steuerB05(ctx: SchrittKontext): void {
     // 2. Letzter Abgabemonat und Fristablauf.
     if (j.status === 'ERKLAERUNG_OFFEN') {
       if (monat === j.frist) {
+        // Die Erinnerung nennt die Wirkung, die eine Abgabe jetzt ergäbe (Annahmen und Aufteilung können sich seit Januar geändert haben).
+        const jetzt = veranlagung(stand, j.jahr, eingabeVon(s), monat);
         meldungen.push({
           ...entscheidung(
             'STEUERERKLAERUNG_FAELLIG',
             monthIndex(j.jahr + 1, 1),
             String(j.jahr),
-            { jahr: j.jahr, frist: j.frist, wirkungCent: j.wirkungCent },
+            { jahr: j.jahr, frist: j.frist, wirkungCent: jetzt.wirkungCent },
             ['abgeben'],
           ),
           stoppt: true,
