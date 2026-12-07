@@ -28,6 +28,7 @@ import type { PoliceArt } from '../versicherung/typen.ts';
 import { wegFehler, wendeWegBefehlAn } from '../weg/beschluss.ts';
 import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
+import { debriefFehler, wendeDebriefBefehlAn } from '../zeit/debrief.ts';
 import { katalogBefehl } from './ereignisBefehl.ts';
 
 export interface BefehlBasis {
@@ -136,6 +137,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'steuererklaerungAbgeben'; jahr: number })
   | (BefehlBasis & { typ: 'kaufpreisaufteilungSetzen'; objektId: string; bodenanteilBp: number })
   | (BefehlBasis & { typ: 'grenzsteuersatzSetzen'; variante: Variante; grenzsteuersatzBp: number })
+  /** Debrief (03 S-36, Z12): später fortsetzen, überspringen, Vorsatz speichern (schließt den Debrief ab). */
+  | (BefehlBasis & { typ: 'debriefPausieren'; jahr: number; karte: number })
+  | (BefehlBasis & { typ: 'debriefUeberspringen'; jahr: number })
+  | (BefehlBasis & { typ: 'vorsatzSpeichern'; jahr: number; vorsatz: string })
   /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
@@ -186,6 +191,9 @@ export type FehlerCode =
   | 'KEINE_EINIGUNG'
   | 'KEIN_GEGENANGEBOT'
   | 'FRIST_ABGELAUFEN'
+  | 'JAHRESABSCHLUSS_UNBEKANNT'
+  | 'KARTE_UNGUELTIG'
+  | 'VORSATZ_UNGUELTIG'
   | 'ENTWURF_FEHLT'
   | 'BEREITS_BEURKUNDET'
   | 'WELT_FEHLT'
@@ -414,6 +422,10 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'kaufpreisaufteilungSetzen':
     case 'grenzsteuersatzSetzen':
       return steuerFehler(stand, b);
+    case 'debriefPausieren':
+    case 'debriefUeberspringen':
+    case 'vorsatzSpeichern':
+      return debriefFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
     case 'policeAbschliessen':
@@ -602,6 +614,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kaufpreisaufteilungSetzen':
     case 'grenzsteuersatzSetzen': {
       neu = wendeSteuerBefehlAn(stand, b);
+      break;
+    }
+    case 'debriefPausieren':
+    case 'debriefUeberspringen':
+    case 'vorsatzSpeichern': {
+      neu = wendeDebriefBefehlAn(stand, b);
       break;
     }
     case 'wegAbstimmen': {

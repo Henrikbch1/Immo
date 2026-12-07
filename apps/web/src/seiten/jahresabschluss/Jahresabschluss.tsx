@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
-import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro } from '../../spiel/texte.ts';
@@ -98,6 +98,40 @@ export function Jahresabschluss({ suche }: { suche: JahresabschlussSuche }) {
             <Pflichten pflichten={a.pflichten} />
           </section>
           {a.steuer ? <SteuerKarte s={a.steuer} onFertig={setMeldung} /> : null}
+          <section aria-labelledby="rueckblick-titel" className="mt-8">
+            <h2 id="rueckblick-titel" className="mt-0 mb-1 text-xl">
+              Bericht und Rückblick
+            </h2>
+            <p className="mt-0 mb-3 max-w-prose text-muted">
+              {a.debrief === 'ABGESCHLOSSEN'
+                ? 'Du hast den Rückblick abgeschlossen. Du kannst ihn jederzeit noch einmal ansehen.'
+                : a.debrief === 'UEBERSPRUNGEN'
+                  ? 'Du hast den Rückblick übersprungen. Du kannst ihn jederzeit nachholen.'
+                  : 'Der Rückblick dauert drei bis fünf Minuten und lässt sich jederzeit unterbrechen. Die Pflichten musst du dafür nicht erledigt haben.'}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/spiel/$spielId/debrief"
+                params={{ spielId: SPIEL_ID }}
+                search={{ jahr: a.jahr } as never}
+                className={a.debrief === 'ABGESCHLOSSEN' ? knopfUmriss : knopfPrimaer}
+              >
+                {a.debrief === 'ABGESCHLOSSEN'
+                  ? 'Rückblick noch einmal ansehen'
+                  : a.debrief === 'UEBERSPRUNGEN'
+                    ? 'Rückblick nachholen'
+                    : 'Rückblick starten'}
+              </Link>
+              <Link
+                to="/spiel/$spielId/jahresbericht"
+                params={{ spielId: SPIEL_ID }}
+                search={{ jahr: a.jahr } as never}
+                className={knopfUmriss}
+              >
+                Jahresbericht lesen
+              </Link>
+            </div>
+          </section>
         </>
       )}
     </div>

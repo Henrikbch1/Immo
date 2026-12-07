@@ -737,6 +737,9 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Die Aufteilung lässt sich nicht mehr ändern, weil eine abgegebene Erklärung dieses Objekt schon enthält.',
   GRENZSTEUERSATZ_UNGUELTIG:
     'Dieser Grenzsteuersatz ist nicht möglich. Wähle einen Wert im angezeigten Bereich.',
+  JAHRESABSCHLUSS_UNBEKANNT: 'Für dieses Jahr gibt es noch keinen Jahresabschluss.',
+  KARTE_UNGUELTIG: 'Diese Karte gibt es im Rückblick nicht.',
+  VORSATZ_UNGUELTIG: 'Schreibe einen kurzen Vorsatz. Er darf bis zu 200 Zeichen lang sein.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -777,6 +780,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   steuererklaerungAbgeben: { tat: 'Steuererklärung abgegeben', knopf: 'Erklärung abgeben' },
   kaufpreisaufteilungSetzen: { tat: 'Kaufpreisaufteilung gesetzt', knopf: 'Aufteilung speichern' },
   grenzsteuersatzSetzen: { tat: 'Steuerannahme geändert', knopf: 'Übernehmen' },
+  debriefPausieren: { tat: 'Rückblick unterbrochen', knopf: 'Später fortsetzen' },
+  debriefUeberspringen: { tat: 'Rückblick übersprungen', knopf: 'Rückblick überspringen' },
+  vorsatzSpeichern: { tat: 'Vorsatz gespeichert', knopf: 'Vorsatz speichern' },
   vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

@@ -32,7 +32,8 @@ export interface Parameter<T = number> {
     | 'jahr'
     | 'einwohner'
     | 'faktor_x100'
-    | 'text';
+    | 'text'
+    | 'zeichen';
   status: ParameterStatus;
   /** Vault-Notiz oder Recherche-Dokument, z. B. „[[Zins]]“. */
   quelle: string;
@@ -557,6 +558,33 @@ export const SPIELER_PARAMETER = {
     status: 'DESIGN',
     quelle: 'Z7 T9 (03 S-19 AK-S19-4); keine Banknorm, die Bank prüft ihren eigenen Puffer',
     stand: '2026-12-04',
+  },
+  'debrief.beleihung.gut': {
+    id: 'debrief.beleihung.gut',
+    titel: 'Raster Finanzierungsstruktur: Beleihung bis hierher gilt als solide (Restschuld zu Marktwert)',
+    wert: 6_000,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle: 'Z12 T9 (03 S-36 Karte 4); Orientierung am üblichen Beleihungsauslauf, keine Banknorm',
+    stand: '2026-12-07',
+  },
+  'debrief.beleihung.mittel': {
+    id: 'debrief.beleihung.mittel',
+    titel: 'Raster Finanzierungsstruktur: Beleihung bis hierher gilt als vertretbar',
+    wert: 8_500,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle: 'Z12 T9 (03 S-36 Karte 4); Orientierung am üblichen Beleihungsauslauf, keine Banknorm',
+    stand: '2026-12-07',
+  },
+  'debrief.vorsatz.zeichen': {
+    id: 'debrief.vorsatz.zeichen',
+    titel: 'Höchstlänge des Vorsatzes im Debrief',
+    wert: 200,
+    einheit: 'zeichen',
+    status: 'DESIGN',
+    quelle: 'Z12 T9 (03 S-36 Karte 5: ein Vorsatz, kurz)',
+    stand: '2026-12-07',
   },
 } satisfies Record<string, Parameter>;
 

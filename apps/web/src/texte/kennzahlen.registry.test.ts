@@ -1,6 +1,8 @@
 import {
+  jahrVon,
   type Kennzahl,
   kaufReview,
+  kernkennzahlen,
   liquiditaet,
   monatsbericht,
   nkaErklaerung,
@@ -10,6 +12,7 @@ import {
 } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { monate } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { imJanuar } from '../seiten/abrechnung/testHilfe.ts';
 import { mitBestandsmieter, TEST_WELT } from '../seiten/vermietung/testHilfe.ts';
 import { EINGABE_TEXTE, kennzahlText, titelVon } from './kennzahlen.ts';
 
@@ -40,6 +43,10 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
       vorauszahlungCent: 20_000,
       fristVerpasst: true,
     }),
+    jahresbericht: (() => {
+      const j = imJanuar();
+      return kernkennzahlen(j, jahrVon(j.uhr.monat) - 1) ?? {};
+    })(),
     weg: (() => {
       const weg = wegVonObjekt(s, 'O1');
       return weg ? wegErklaerung(weg) : {};

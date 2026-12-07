@@ -59,6 +59,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   vorauszahlungAnpassen: { irreversibel: false },
   /** Steuer (Z12): Die Veranlagung ist deterministisch und die Vorschau zeigt sie vorab; der Bescheidwurf hängt am Jahr, nicht an der Reihenfolge. */
   steuererklaerungAbgeben: { irreversibel: false },
+  debriefPausieren: { irreversibel: false },
+  debriefUeberspringen: { irreversibel: false },
+  vorsatzSpeichern: { irreversibel: false },
   kaufpreisaufteilungSetzen: { irreversibel: false },
   grenzsteuersatzSetzen: { irreversibel: false },
   /** Die Stimme wirkt erst mit der Versammlung; das Ergebnis bleibt bis dahin verdeckt (kein Informationsgewinn). */

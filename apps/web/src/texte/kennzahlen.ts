@@ -233,6 +233,23 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'AfA für ein volles Jahr',
     satz: (k) => `Gebäudeanteil der Anschaffungskosten mal AfA-Satz ergibt ${w(k)} im Jahr.`,
   },
+  'jahr.vermoegen': {
+    titel: 'Dein Vermögen am Jahresende',
+    satz: (k) => `Konto plus Marktwert deiner Objekte minus Restschulden ergibt ${w(k)}.`,
+  },
+  'jahr.cashflowMonat': {
+    titel: 'Cashflow der Bewirtschaftung im Monat',
+    satz: (k) =>
+      `Im Schnitt ${k.wert < 0 ? 'fehlen' : 'bleiben'} dir ${formatEuro(Math.abs(k.wert))} im Monat aus deinen Objekten, vor Steuern und nach Zins, Tilgung und Rücklage.`,
+  },
+  'jahr.restschuld': {
+    titel: 'Restschuld deiner Darlehen',
+    satz: (k) => `Am Jahresende schuldest du den Banken noch ${w(k)}.`,
+  },
+  'jahr.marktwert': {
+    titel: 'Marktwert deiner Objekte',
+    satz: (k) => `Die Mitte der Marktwertspanne deiner Objekte liegt am Jahresende bei ${w(k)}.`,
+  },
   'knk.grestBasis': {
     titel: 'Bemessungsgrundlage Grunderwerbsteuer',
     satz: (k) =>
@@ -460,6 +477,10 @@ export const EINGABE_TEXTE: Record<string, string> = {
   afaSatz: 'AfA-Satz',
   afaMonate: 'Monate im Besitz',
   monateImJahr: 'Monate im Jahr',
+  giroKonto: 'Guthaben auf deinem Girokonto',
+  marktwertObjekte: 'Marktwert deiner Objekte (Mitte der Spanne)',
+  restschuld: 'Restschuld deiner Darlehen',
+  cashflowJahr: 'Einnahmen minus Kosten, Zins, Tilgung und Rücklage im Jahr',
   afaWeitere: 'AfA auf nachträgliche Herstellungskosten',
   einnahmenVv: 'Einnahmen aus Vermietung',
   werbungskostenVv: 'Werbungskosten',

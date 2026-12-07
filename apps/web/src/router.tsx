@@ -7,6 +7,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
+import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/ansicht.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
@@ -297,6 +298,33 @@ const steuernRoute = createRoute({
   component: SteuernRoute,
 });
 
+const JahresberichtSeite = lazyRouteComponent(
+  () => import('./seiten/berichte/Jahresbericht.tsx'),
+  'Jahresbericht',
+);
+function JahresberichtRoute() {
+  return <JahresberichtSeite suche={jahresberichtRoute.useSearch() as JahresberichtSuche} />;
+}
+const jahresberichtRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/jahresbericht',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: jahresberichtSucheAus,
+  component: JahresberichtRoute,
+});
+
+const DebriefSeite = lazyRouteComponent(() => import('./seiten/debrief/Debrief.tsx'), 'Debrief');
+function DebriefRoute() {
+  return <DebriefSeite suche={debriefRoute.useSearch() as JahresberichtSuche} />;
+}
+const debriefRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/debrief',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: jahresberichtSucheAus,
+  component: DebriefRoute,
+});
+
 const wegRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/weg',
@@ -394,6 +422,8 @@ const routeTree = wurzel.addChildren([
   kalenderRoute,
   jahresabschlussRoute,
   steuernRoute,
+  jahresberichtRoute,
+  debriefRoute,
   musterRoute,
   post,
   postDetail,
