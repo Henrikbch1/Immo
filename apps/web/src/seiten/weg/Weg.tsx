@@ -1,6 +1,7 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -13,6 +14,7 @@ import { Versammlung } from './Versammlung.tsx';
 /** Inhalt von S-25: Hausgeld mit Übersetzer, Rücklage, Wirtschaftsplan, Versammlung, Beschlüsse, Jahresabrechnungen. */
 export function WegBereich({ stand, objektId }: { stand: Spielstand; objektId: string }) {
   const [meldung, setMeldung] = useState('');
+  const [erklaerung, setErklaerung] = useState<string | null>(null);
   const a = wegAnsicht(stand, objektId);
   if (!a) return <WegLeer />;
   return (
@@ -20,13 +22,14 @@ export function WegBereich({ stand, objektId }: { stand: Spielstand; objektId: s
       <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
         {meldung}
       </p>
-      <Hausgeld a={a} />
-      <Ruecklage a={a} />
+      <Hausgeld a={a} onErklaeren={setErklaerung} />
+      <Ruecklage a={a} onErklaeren={setErklaerung} />
       <Versammlung a={a} onFertig={setMeldung} />
       <Abrechnungen a={a} />
       <p className="mt-10 mb-0 max-w-prose text-sm text-muted">
         Kosten und Instandhaltung nach Bauteilen, mit Alter und erwarteter Erneuerung, kommen in Sprint Z11.
       </p>
+      <ErklaerKarte kennzahlen={a.kennzahlen} start={erklaerung} onClose={() => setErklaerung(null)} />
     </div>
   );
 }

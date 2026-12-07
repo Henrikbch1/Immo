@@ -64,6 +64,19 @@ async function storeMit(stand: Spielstand): Promise<SpielStore> {
 }
 
 describe('WEG-Bereich (S-25)', () => {
+  it('O-01: Hausgeld und Rücklagen-Anteil öffnen die Erklär-Karte mit Rechenweg', () => {
+    render(<WegBereich stand={imJanuar()} objektId="O1" />);
+    fireEvent.click(screen.getByRole('button', { name: /berechnet\? Hausgeld im Monat/ }));
+    const karte = screen.getByRole('dialog', { name: 'Hausgeld im Monat' });
+    expect(within(karte).getByText(/Miteigentumsanteil/)).toBeTruthy();
+    // jede Position ist antippbar und zeigt Plan mal Anteil
+    fireEvent.click(within(karte).getByRole('button', { name: /Hauswart/ }));
+    expect(within(karte).getByText('Wirtschaftsplan der Gemeinschaft im Monat')).toBeTruthy();
+    fireEvent.click(within(karte).getByRole('button', { name: 'Erklärung schließen' }));
+    fireEvent.click(screen.getByRole('button', { name: /berechnet\? Dein Anteil an der Rücklage/ }));
+    expect(screen.getByRole('dialog', { name: 'Dein Anteil an der Rücklage' })).toBeTruthy();
+  });
+
   it('AK-S25-1: jede Hausgeldposition zeigt umlagefähig ja oder nein und eine Begründung', async () => {
     const s = imJanuar();
     const { container } = render(<WegBereich stand={s} objektId="O1" />);

@@ -39,6 +39,9 @@ describe('Abrechnungs-Ansicht', () => {
     const [vz, kosten, saldo] = x?.wasserfall ?? [];
     expect((vz?.wertCent ?? 0) + (kosten?.wertCent ?? 0)).toBe(saldo?.wertCent);
     expect(x?.zeile.saldoCent).toBe(-(saldo?.wertCent ?? 0));
+    // Erklär-Karte: der Rechenweg ergibt denselben Saldo wie Tabelle und Wasserfall.
+    expect(x?.kennzahlen['nka.umlage']?.wert).toBe(-(kosten?.wertCent ?? 0));
+    expect(x?.kennzahlen['nka.saldo']?.wert).toBe(x?.zeile.saldoCent);
   });
 
   it('gekürzte Positionen nennen ihren Grund mit Prozentsatz (Hauswart, Heizung)', () => {

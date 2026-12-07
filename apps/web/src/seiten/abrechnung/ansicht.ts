@@ -9,12 +9,14 @@ import {
   ALLE_PARAMETER,
   abrechnungenSortiert,
   abrechnungVorschau,
+  type Kennzahl,
   type KostenArt,
   KUERZUNG_REGEL,
   type MonthIndex,
   type NkaModus,
   type NkaPosition,
   type NkaStatus,
+  nkaErklaerung,
   type ParameterId,
   pw,
   type Spielstand,
@@ -104,6 +106,8 @@ export interface AbrechnungSicht {
   /** Vorauszahlung kann angepasst werden; Vorschlag in Cent je Monat. */
   vorauszahlungVorschlagCent: number | null;
   vorauszahlungCent: number;
+  /** Rechenwege für die Erklär-Karte: `nka.umlage`, `nka.saldo`. */
+  kennzahlen: Record<string, Kennzahl>;
 }
 
 export interface WegPostenZeile {
@@ -242,6 +246,11 @@ export function abrechnungsAnsicht(s: Spielstand, objektId: string, jahr: number
       positionZeile(p, offen ? 'umlage' : 'gefordert', offen, co2Abgezogen),
     );
     const umgelegt = offen ? q.umlageCent : q.gefordertCent;
+    const kennzahlen = nkaErklaerung({
+      positionen: positionen.map((p) => ({ art: p.art, betragCent: p.betragCent })),
+      vorauszahlungCent: q.vorauszahlungCent,
+      fristVerpasst,
+    });
     const saldoCent = umgelegt - q.vorauszahlungCent;
     const wf = wasserfall(q.vorauszahlungCent, umgelegt);
     const anpassbar = a.status === 'ZUGEGANGEN' && !a.vorauszahlungAngepasst;
@@ -286,6 +295,7 @@ export function abrechnungsAnsicht(s: Spielstand, objektId: string, jahr: number
       fehlerEntdeckt: entdeckt(a.fehler),
       vorauszahlungVorschlagCent: anpassbar ? proMonat : null,
       vorauszahlungCent: a.vorauszahlungCent,
+      kennzahlen,
     };
   });
   const weg = Object.values(s.weg).find((w) => w.objektId === objektId);

@@ -10,6 +10,7 @@ import {
   type Zeitbezug,
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { KOSTENART_TEXT } from '../seiten/abrechnung/texte.ts';
 
 const NBSP = ' ';
 
@@ -43,6 +44,34 @@ type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
+  'nka.umlage': {
+    titel: 'Umgelegte Kosten',
+    satz: (k) => `Auf deinen Mieter entfallen ${w(k)} Betriebskosten für die Mietmonate des Jahres.`,
+  },
+  'nka.saldo': {
+    titel: 'Saldo der Abrechnung',
+    satz: (k) =>
+      k.wert > 0
+        ? `Dein Mieter zahlt ${w(k)} nach, weil die Kosten höher sind als seine Vorauszahlungen.`
+        : k.wert < 0
+          ? `Dein Mieter bekommt ${formatEuro(-k.wert)} zurück, weil er mehr vorausgezahlt hat, als die Kosten betragen.`
+          : 'Kosten und Vorauszahlungen gleichen sich aus.',
+  },
+  'weg.hausgeld': {
+    titel: 'Hausgeld im Monat',
+    satz: (k) =>
+      `Du zahlst ${w(k)} im Monat an die Gemeinschaft: jede Position des Wirtschaftsplans mal deinem Miteigentumsanteil.`,
+  },
+  'weg.hausgeld.umlagefaehig': {
+    titel: 'Davon umlegbar',
+    satz: (k) =>
+      `${w(k)} im Monat sind Betriebskosten nach § 2 BetrKV. Diese darfst du mit der Abrechnung auf deinen Mieter umlegen.`,
+  },
+  'weg.ruecklage.anteil': {
+    titel: 'Dein Anteil an der Rücklage',
+    satz: (k) =>
+      `Von der Rücklage der Gemeinschaft entfallen ${w(k)} rechnerisch auf deine Wohnung. Das Geld gehört der Gemeinschaft, nicht dir.`,
+  },
   'review.kaltmiete.erwartet': {
     titel: 'Kaltmiete, erwartet',
     satz: (k) => `Beim Kauf hast du ${w(k)} Kaltmiete im Monat erwartet.`,
@@ -346,6 +375,10 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  vorauszahlungen: 'Vorauszahlungen deines Mieters',
+  mea: 'Dein Miteigentumsanteil',
+  planGesamtMonat: 'Wirtschaftsplan der Gemeinschaft im Monat',
+  ruecklageGesamt: 'Rücklage der Gemeinschaft',
   mittelProMonat: 'Mittelwert je Monat aus dem Hauptbuch',
   abflussMonat: 'Durchschnittlicher Abfluss im Krisenfall pro Monat',
   reserveSchwelle: 'Reserve-Schwelle (deine Einstellung)',
@@ -416,7 +449,37 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
   'konto.ohneZinsen': 'Vereinfachung im Spiel: Das Girokonto bringt keine Zinsen und kostet keine Gebühren.',
 };
 
+/** Namen fester Posten (`konst.*`) in Herleitungen. */
+export const KONST_TEXTE: Record<string, string> = {
+  nachforderungEntfaellt: 'Nachzahlung entfällt, Frist verpasst',
+};
+
+const HAUSGELD_POSITION = 'weg.hausgeld.pos.';
+
+/** Text zu einer Kennzahl; Hausgeld-Positionen tragen den Namen ihrer Kostenart. */
+export function kennzahlText(schluessel: string): { titel: string; satz: Satz } | undefined {
+  const fest = KENNZAHL_TEXTE[schluessel];
+  if (fest) return fest;
+  if (schluessel.startsWith(HAUSGELD_POSITION)) {
+    const name = KOSTENART_TEXT[schluessel.slice(HAUSGELD_POSITION.length) as keyof typeof KOSTENART_TEXT];
+    if (!name) return undefined;
+    return {
+      titel: name,
+      satz: (k) => `Für ${name} zahlst du ${w(k)} im Monat: der Plan der Gemeinschaft mal deinem Anteil.`,
+    };
+  }
+  return undefined;
+}
+
 export function titelVon(schluessel: string): string {
+  if (schluessel.startsWith('kostenart.')) {
+    const art = schluessel.slice('kostenart.'.length) as keyof typeof KOSTENART_TEXT;
+    return KOSTENART_TEXT[art] ?? art;
+  }
+  if (schluessel.startsWith('konst.')) {
+    const name = schluessel.slice('konst.'.length);
+    return KONST_TEXTE[name] ?? name;
+  }
   if (schluessel.startsWith('eingabe.')) {
     const name = schluessel.slice('eingabe.'.length);
     return EINGABE_TEXTE[name] ?? name;
@@ -425,5 +488,5 @@ export function titelVon(schluessel: string): string {
     const id = schluessel.slice('param.'.length) as ParameterId;
     return ALLE_PARAMETER[id]?.titel ?? id;
   }
-  return KENNZAHL_TEXTE[schluessel]?.titel ?? schluessel;
+  return kennzahlText(schluessel)?.titel ?? schluessel;
 }

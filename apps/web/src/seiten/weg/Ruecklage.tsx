@@ -1,10 +1,11 @@
 import { formatProzentAusBp } from '@immo/ui';
+import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { euro } from '../../spiel/texte.ts';
 import type { WegAnsicht } from './ansicht.ts';
 
 /** Rücklage der Gemeinschaft gesamt und anteilig, dazu der Wirtschaftsplan. Getrennt von deiner Instandhaltungsreserve. */
-export function Ruecklage({ a }: { a: WegAnsicht }) {
+export function Ruecklage({ a, onErklaeren }: { a: WegAnsicht; onErklaeren: (schluessel: string) => void }) {
   const r = a.ruecklage;
   const breite = Math.min(100, Math.max(0, r.fuellstandBp / 100));
   return (
@@ -24,7 +25,13 @@ export function Ruecklage({ a }: { a: WegAnsicht }) {
         <dt className="text-muted">Stand gesamt</dt>
         <dd className="tabular m-0">{euro(r.gesamtCent, true)}</dd>
         <dt className="text-muted">Dein Anteil</dt>
-        <dd className="tabular m-0">{euro(r.anteilCent, true)}</dd>
+        <dd className="m-0">
+          <span className="tabular">{euro(r.anteilCent, true)}</span>{' '}
+          <ErklaerLink
+            was="Dein Anteil an der Rücklage"
+            onClick={() => onErklaeren('weg.ruecklage.anteil')}
+          />
+        </dd>
         <dt className="text-muted">Soll</dt>
         <dd className="tabular m-0">{euro(r.sollCent, true)}</dd>
         <dt className="text-muted">Zuführung im Monat</dt>

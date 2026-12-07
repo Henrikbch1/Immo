@@ -1,8 +1,17 @@
-import { type Kennzahl, kaufReview, liquiditaet, monatsbericht, objektDetail } from '@immo/sim-core';
+import {
+  type Kennzahl,
+  kaufReview,
+  liquiditaet,
+  monatsbericht,
+  nkaErklaerung,
+  objektDetail,
+  wegErklaerung,
+  wegVonObjekt,
+} from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { monate } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { mitBestandsmieter, TEST_WELT } from '../seiten/vermietung/testHilfe.ts';
-import { EINGABE_TEXTE, KENNZAHL_TEXTE, titelVon } from './kennzahlen.ts';
+import { EINGABE_TEXTE, kennzahlText, titelVon } from './kennzahlen.ts';
 
 /** Sammelt rekursiv alles, was wie eine Kennzahl (Schlüssel, Wert, Herleitung) aussieht. */
 function kennzahlenIn(x: unknown, aus = new Map<string, Kennzahl>()): Map<string, Kennzahl> {
@@ -23,6 +32,18 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
     liquiditaet: liquiditaet(s),
     objektDetail: objektDetail(s, TEST_WELT, 'O1'),
     kaufReview: kaufReview(s, 'O1'),
+    abrechnung: nkaErklaerung({
+      positionen: [
+        { art: 'WASSER', betragCent: 30_000 },
+        { art: 'HAUSWART', betragCent: 10_000 },
+      ],
+      vorauszahlungCent: 20_000,
+      fristVerpasst: true,
+    }),
+    weg: (() => {
+      const weg = wegVonObjekt(s, 'O1');
+      return weg ? wegErklaerung(weg) : {};
+    })(),
   };
 
   for (const [name, wert] of Object.entries(quellen)) {
@@ -32,7 +53,7 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
       if (name !== 'objektDetail') expect(alle.size).toBeGreaterThan(0);
       const fehlend: string[] = [];
       for (const k of alle.values()) {
-        if (!KENNZAHL_TEXTE[k.schluessel]) fehlend.push(k.schluessel);
+        if (!kennzahlText(k.schluessel)) fehlend.push(k.schluessel);
         for (const p of k.herleitung) {
           if (p.schluessel.startsWith('eingabe.')) {
             if (!EINGABE_TEXTE[p.schluessel.slice('eingabe.'.length)]) fehlend.push(p.schluessel);

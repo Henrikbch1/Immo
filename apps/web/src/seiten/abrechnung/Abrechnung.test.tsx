@@ -91,6 +91,16 @@ describe('Abrechnungs-Seite', () => {
     expect(within(t).getAllByRole('row')).toHaveLength(4);
   });
 
+  it('O-01: der Saldo öffnet die Erklär-Karte mit Kosten und Vorauszahlungen', async () => {
+    holder.store = await storeMit(imJanuar());
+    render(<Abrechnung />);
+    fireEvent.click(screen.getByRole('button', { name: /berechnet\? Saldo der Abrechnung/ }));
+    const karte = screen.getByRole('dialog', { name: 'Saldo der Abrechnung' });
+    expect(within(karte).getByText('Vorauszahlungen deines Mieters')).toBeTruthy();
+    fireEvent.click(within(karte).getByRole('button', { name: /Umgelegte Kosten/ }));
+    expect(within(karte).getByText('Wasserversorgung')).toBeTruthy();
+  });
+
   it('erstellen über den Entscheidungsdialog, danach versenden und vormerken', async () => {
     holder.store = await storeMit(imJanuar());
     render(<Abrechnung />);

@@ -9,6 +9,7 @@ import {
   hausgeld,
   hausgeldSumme,
   jahrVon,
+  type Kennzahl,
   type KostenArt,
   type MonthIndex,
   naechsterVersammlungsMonat,
@@ -20,6 +21,7 @@ import {
   sonderumlageVorschau,
   stimmGewichtBp,
   uebersetze,
+  wegErklaerung,
   wegVonObjekt,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
@@ -96,6 +98,8 @@ export interface WegAnsicht {
   versammlung: { monat: MonthIndex; tagesordnung: string[]; offen: AbstimmungSicht[] };
   beschluesse: BeschlussZeile[];
   abrechnungsJahre: number[];
+  /** Rechenwege für die Erklär-Karte: Hausgeld, umlegbarer Teil, je Position, Anteil an der Rücklage. */
+  kennzahlen: Record<string, Kennzahl>;
 }
 
 export function beschlussTitel(b: Pick<Beschluss, 'art' | 'betragGesamtCent'>): string {
@@ -207,5 +211,6 @@ export function wegAnsicht(s: Spielstand, objektId: string): WegAnsicht | null {
     abrechnungsJahre: Object.keys(weg.abrechnungen)
       .map(Number)
       .sort((a, b) => b - a),
+    kennzahlen: wegErklaerung(weg),
   };
 }

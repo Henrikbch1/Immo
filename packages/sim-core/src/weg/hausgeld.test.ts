@@ -7,6 +7,7 @@ import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
+import { wegErklaerung } from './erklaerung.ts';
 import {
   hausgeld,
   hausgeldAufteilung,
@@ -100,6 +101,29 @@ describe('WEG und Wirtschaftsplan (T4)', () => {
     expect(w.ruecklageSollCent).toBeGreaterThan(w.ruecklageCent);
     const summe = w.einheiten.reduce((a, e) => a + ruecklageAnteilCent(w, e.eigentuemer), 0);
     expect(Math.abs(summe - w.ruecklageCent)).toBeLessThanOrEqual(w.einheiten.length);
+  });
+});
+
+describe('Erklärung Hausgeld und Rücklage (O-01)', () => {
+  it('Rechenweg ergibt dieselben Werte wie Hausgeld und Rücklage-Anteil', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 5_000, max: 200_000 }),
+        fc.string({ minLength: 1, maxLength: 6 }),
+        (haus, seed) => {
+          const w = wegErzeugen('O1', cents(haus), rngFuer(seed));
+          const k = wegErklaerung(w);
+          expect(k['weg.hausgeld']?.wert).toBe(hausgeldSumme(w));
+          expect(k['weg.ruecklage.anteil']?.wert).toBe(ruecklageAnteilCent(w));
+          const umlagef = hausgeld(w)
+            .filter((h) => BETRKV_KATALOG[h.position.art].umlagefaehig)
+            .reduce((a, h) => a + h.anteilCent, 0);
+          expect(k['weg.hausgeld.umlagefaehig']?.wert).toBe(umlagef);
+          for (const h of hausgeld(w))
+            expect(k[`weg.hausgeld.pos.${h.position.art}`]?.wert).toBe(h.anteilCent);
+        },
+      ),
+    );
   });
 });
 

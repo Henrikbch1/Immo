@@ -3,6 +3,8 @@ import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
+import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
+import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
@@ -83,6 +85,7 @@ export function Abrechnung() {
 }
 
 function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => void }) {
+  const [erklaerung, setErklaerung] = useState<string | null>(null);
   return (
     <section aria-labelledby={`abr-${a.id}`} className="mt-10">
       <h2 id={`abr-${a.id}`} className="mt-0 mb-1 text-xl">
@@ -93,7 +96,11 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
         {a.status === 'OFFEN'
           ? `Die Abrechnung muss deinem Mieter spätestens im ${monatLang(a.zeile.frist)} zugehen. Danach kannst du keine Nachzahlung mehr verlangen.`
           : ''}
-        {a.zugangText ? ` ${a.zugangText}` : ''}
+        {a.zugangText ? ` ${a.zugangText}` : ''}{' '}
+        <ErklaerLink
+          was={`Saldo der Abrechnung, Einheit ${a.einheitId}`}
+          onClick={() => setErklaerung('nka.saldo')}
+        />
       </p>
       {a.status === 'FRIST_VERSTRICHEN' ? (
         <p className="mt-0 mb-3 max-w-prose">
@@ -108,6 +115,7 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
       <Positionen a={a} />
       <EntdeckteFehler a={a} />
       {a.vorauszahlungVorschlagCent !== null ? <Vorauszahlung a={a} onFertig={onFertig} /> : null}
+      <ErklaerKarte kennzahlen={a.kennzahlen} start={erklaerung} onClose={() => setErklaerung(null)} />
     </section>
   );
 }

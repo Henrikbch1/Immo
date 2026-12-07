@@ -1,7 +1,7 @@
 import { ALLE_PARAMETER, type Kennzahl, type ParameterId } from '@immo/sim-core';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { formatWert, KENNZAHL_TEXTE, titelVon, VEREINFACHUNG_TEXTE, ZEITBEZUG } from '../texte/kennzahlen.ts';
+import { formatWert, kennzahlText, titelVon, VEREINFACHUNG_TEXTE, ZEITBEZUG } from '../texte/kennzahlen.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 
 const MAX_PFAD = 5;
@@ -76,7 +76,7 @@ function Inhalt({
   setPfad: (p: string[]) => void;
   schliessen: () => void;
 }) {
-  const text = KENNZAHL_TEXTE[k.schluessel];
+  const text = kennzahlText(k.schluessel);
   const opZeichen = (i: number, op: string) => (i === 0 && (op === '+' || op === '×') ? '' : op);
   const parameter = [...new Set(k.parameter)];
 
