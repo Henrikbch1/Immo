@@ -57,6 +57,7 @@ export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: s
       ) : null}
       <Vergleich zeilen={a.zeilen} onWaehlen={(id) => setRolle(id as Rolle)} />
       <Entscheidungsdialog
+        key={rolle ?? 'zu'}
         offen={rolle !== null}
         onSchliessen={() => setRolle(null)}
         titel={rolle ? `${ROLLE_NAME[rolle]} beauftragen` : 'Verwaltung beauftragen'}

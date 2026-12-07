@@ -141,6 +141,24 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await pruefe(page, '#/spiel/aktuell/kalender');
     });
 
+    test('Bewirtschaftung V: Chronik, Reiter Kosten mit Verwaltungsvergleich, Steuern, Dialog', async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await legeStandAb(page, standMitMieter().envelope);
+      await pruefe(page, '#/spiel/aktuell/chronik');
+      await pruefe(page, '#/spiel/aktuell/bestand/O1?reiter=kosten');
+      await pruefe(page, '#/spiel/aktuell/bestand/O1?reiter=chronik');
+      await pruefe(page, '#/spiel/aktuell/bestand/O1?reiter=steuern');
+      await page.goto('./#/spiel/aktuell/bestand/O1?reiter=kosten');
+      await page
+        .getByRole('button', { name: /^Hausverwaltung beauftragen/ })
+        .first()
+        .click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await axePruefen(page, 'Dialog Verwaltung');
+    });
+
     test('Kauf: Anfrage in vier Schritten, Tracker, Bankentscheidung, Gebot und Merkliste', async ({
       page,
     }) => {

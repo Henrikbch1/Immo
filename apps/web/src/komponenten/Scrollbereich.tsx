@@ -78,7 +78,7 @@ function Bereich({
     // biome-ignore lint/a11y/useSemanticElements: `section` mit Name wäre ein Abschnitt, hier geht es um den Scrollbereich.
     <div
       ref={bereichRef}
-      className="overflow-x-auto"
+      className="relative overflow-x-auto"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: Der Bereich scrollt und muss den Fokus bekommen können.
       tabIndex={0}
       role="region"

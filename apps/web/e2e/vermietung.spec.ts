@@ -107,7 +107,7 @@ test('Objekt-Detail: Reiter per Tastatur, letzter Reiter bleibt je Objekt erhalt
   await expect(page.getByRole('tab', { name: /^Einheiten/ })).toBeFocused();
   await page.keyboard.press('End');
   await expect(page.getByRole('tab', { name: 'Chronik' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel')).toContainText('Dieser Reiter bekommt Inhalte ab Sprint');
+  await expect(page.getByRole('tabpanel')).toContainText('Ganze Chronik öffnen');
 
   // Weg und zurück: der Reiter bleibt.
   await page.goto('./#/spiel/aktuell/bestand');

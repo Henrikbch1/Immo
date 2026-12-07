@@ -20,3 +20,10 @@
   Fachprüfung (fachliche Fehler haben Vorrang), eine Ereignis-Entscheidung kostet den Folgebefehl.
 - Delegation: Rollen Hausverwaltung, Mietverwaltung, SEV (WEG-Verwalter nur als Matrixzeile, im Hausgeld). Die Matrix trennt
   Hausverwaltung und Mietverwaltung nicht, die Abstufung der Aufgaben ist DESIGN.
+
+| T10 Usability-Check M-C (`docs/qa/usability-check-M-C.md`) | fertig |
+| T8 E2E-Langlauf (`e2e/langlauf.spec.ts`), axe für P4-Routen und Verwaltungsdialog | fertig |
+
+Funde aus T8: (1) Der Verwaltungsdialog übernahm die gewählte Rolle nicht (Dialog mit `key` neu gemountet).
+(2) Breite Tabellen im Scrollbereich weiteten auf dem Handy die Seite, weil `sr-only`-Texte ohne Bezugsfeld
+absolut positioniert waren (`relative` am Scrollbereich).
