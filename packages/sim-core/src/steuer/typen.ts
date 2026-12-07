@@ -29,3 +29,100 @@ export type SteuerHinweis =
 export type SteuerKlasse = 'EINNAHME' | 'WK_SOFORT' | 'ERHALTUNG' | 'ANSCHAFFUNG' | 'NICHT_SOFORT' | 'NIE';
 
 export type { BuchungsArt, Cents, MonthIndex };
+
+/** Steuerliche Eingaben des Spielers (Spielerprofil, `spieler.steuer`). */
+export interface SpielerSteuer {
+  variante: Variante;
+  /** Grenzsteuersatz der Variante A in Basispunkten (Korridor `tax.est.grenzsteuersatz.min` bis `.max`). */
+  grenzsteuersatzBp: number;
+  /** Übriges zu versteuerndes Einkommen je Jahr, ohne Vermietung. Im Spiel: dein Jahresnetto (Vereinfachung). */
+  zveUebrigJahrCent: number;
+}
+
+/** Vertragliche Kaufpreisaufteilung je Objekt (`kaufpreisaufteilungSetzen`); fehlt der Eintrag, gilt die Referenz. */
+export interface ObjektSteuer {
+  bodenanteilBp: number;
+  gesetztMonat: MonthIndex;
+}
+
+/** Ergebnis aus Vermietung und Verpachtung eines Objekts in einem Jahr (Anlage V, vereinfacht). */
+export interface ObjektErgebnis {
+  objektId: string;
+  einnahmenCent: Cents;
+  /** Sofort abziehbare Werbungskosten (ohne die zu Herstellungskosten umgebuchte Erhaltung), positiv. */
+  werbungskostenCent: Cents;
+  /** Davon Erhaltungsaufwand (Instandhaltung, Modernisierung, Sonderumlage, abzüglich Förderung). */
+  erhaltungCent: Cents;
+  afaCent: Cents;
+  /** Einnahmen − Werbungskosten − AfA. */
+  ergebnisCent: Cents;
+  /** Summe je Buchungsart, Werbungskosten und Erhaltung als positive Kosten, Einnahmen mit Vorzeichen. */
+  posten: Partial<Record<BuchungsArt, number>>;
+  /** Nur für die Brücke zum Cashflow: Tilgung und Rücklagenzuführung des Jahres (positiv), kein Aufwand. */
+  tilgungCent: Cents;
+  ruecklageCent: Cents;
+  /** Erhaltung des Fensters, die in diesem Jahr zu Herstellungskosten wurde (mindert die Werbungskosten nicht). */
+  herstellungCent: Cents;
+  /** Bemessungsgrundlage und Satz der AfA, für die Erklär-Karte. */
+  afaBasisCent: Cents;
+  afaSatzBp: number;
+  afaMonate: number;
+  quelleAufteilung: 'REFERENZ' | 'VERTRAG';
+}
+
+export type SteuerjahrStatus = 'ERKLAERUNG_OFFEN' | 'ERKLAERT' | 'GESCHAETZT' | 'BESCHEID';
+
+/** Eingefrorene Eingaben eines Steuerjahres: Spätere Änderungen am Profil berühren abgeschlossene Jahre nicht. */
+export interface SteuerEingabe {
+  variante: Variante;
+  grenzsteuersatzBp: number;
+  zveUebrigCent: number;
+}
+
+/** Steuerjahr nach dem Jahresende: Stand zur Erklärung, danach mit Bescheid. */
+export interface Steuerjahr {
+  jahr: number;
+  status: SteuerjahrStatus;
+  eingabe: SteuerEingabe;
+  /** Frist der Abgabe (Monat des Folgejahres). */
+  frist: MonthIndex;
+  /** Ergebnis je Objekt zum Zeitpunkt der Erklärung. */
+  objekte: ObjektErgebnis[];
+  summeVvCent: Cents;
+  /** Steuerwirkung des Ergebnisses laut letztem Bescheid (positiv Nachzahlung); vor dem Bescheid die Vorschau. */
+  wirkungCent: Cents;
+  abgegebenMonat?: MonthIndex;
+  /** Anzahl der bisher festgesetzten Bescheide (Folgenummer für die Id). */
+  bescheidNr: number;
+}
+
+export type BescheidArt = 'ERST' | 'SCHAETZUNG' | 'AENDERUNG';
+
+/** Ein Bescheid, auch ein geplanter: Er wirkt im Monat `monat`, vorher steht er als Termin im Kalender. */
+export interface Bescheid {
+  id: string;
+  jahr: number;
+  art: BescheidArt;
+  /** Monat, in dem der Bescheid ankommt und die Zahlung gebucht wird. */
+  monat: MonthIndex;
+  /** Steuerwirkung des Jahres nach diesem Bescheid. */
+  festgesetztCent: Cents;
+  /** Zuvor festgesetzte Wirkung (0 beim Erstbescheid). */
+  vorherCent: Cents;
+  /** Positiv: Nachzahlung. Negativ: Erstattung. Entspricht `festgesetzt − vorher`. */
+  saldoCent: Cents;
+  gebucht: boolean;
+  /** Bei der Änderung: Objekt, dessen 15-%-Grenze überschritten wurde. */
+  objektId?: string;
+}
+
+export interface SteuerZustand {
+  objekte: Record<string, ObjektSteuer>;
+  /** Nach Jahr (als Text). */
+  jahre: Record<string, Steuerjahr>;
+  bescheide: Record<string, Bescheid>;
+}
+
+export function leereSteuer(): SteuerZustand {
+  return { objekte: {}, jahre: {}, bescheide: {} };
+}

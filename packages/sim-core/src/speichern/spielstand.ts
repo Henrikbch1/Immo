@@ -4,7 +4,7 @@
  * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen. Schema 3 (Z7): Käufe (`deals`), Bank
  * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers. Schema 4 (Z8): Einheiten, Bewerber,
  * Mieter und Mietverträge, Treuhandkonto für Kautionen, Einstellungen zu Monatsbericht und Reserve, Einstiegsszenario
- * und Kauf-Review; ältere Stände über `migriere`. Schema 6 (Z10): `weg` und `abrechnungen`. Schema 7 (Z11): `gebaeude`, `projekte`, `versicherung`, `ereignisse`.
+ * und Kauf-Review; ältere Stände über `migriere`. Schema 6 (Z10): `weg` und `abrechnungen`. Schema 7 (Z11): `gebaeude`, `projekte`, `versicherung`, `ereignisse`. Schema 8 (Z12): `steuer`, `jahresabschluss`, `spieler.steuer`.
  */
 import type { AngebotsWissen, Deal, MerkEintrag } from '../akquise/typen.ts';
 import type { Angebot } from '../angebote/typen.ts';
@@ -21,11 +21,13 @@ import { hashString } from '../kern/zufall.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
+import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
+import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -161,6 +163,8 @@ export interface Spieler {
   alter: number;
   /** Finanzdaten für die Bankprüfung (Z7, Startwerte aus `spieler.<S>.*`, LR-51). */
   finanzen: Finanzen;
+  /** Steuerliche Annahmen (Z12): Variante, Grenzsteuersatz und übriges Einkommen. */
+  steuer: SpielerSteuer;
 }
 
 export interface Finanzen {
@@ -228,6 +232,9 @@ export interface Spielstand {
   projekte: Record<string, Bauprojekt>;
   versicherung: VersicherungsZustand;
   ereignisse: EreignisZustand;
+  /** Z12: Steuerjahre, Bescheide und vertragliche Kaufpreisaufteilung je Objekt; Jahresabschluss und Debrief je Jahr (Schlüssel: Jahr als Text). */
+  steuer: SteuerZustand;
+  jahresabschluss: Record<string, JahresabschlussZustand>;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
   einstellungen: {

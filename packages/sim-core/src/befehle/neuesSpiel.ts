@@ -32,6 +32,8 @@ import {
   type StartprofilId,
   startwerte,
 } from '../spieler/startprofile.ts';
+import { standardSpielerSteuer } from '../steuer/profil.ts';
+import { leereSteuer } from '../steuer/typen.ts';
 import { leereVersicherung } from '../versicherung/zustand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { nachrichtenId } from '../zeit/monat.ts';
@@ -151,6 +153,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
       regionArs: eigeneAngaben?.regionArs ?? w.regionArs,
       regionName: eigeneAngaben?.regionName ?? w.regionName,
       alter: w.alter,
+      steuer: standardSpielerSteuer(eigeneAngaben?.nettoMonatCent ?? w.nettoMonatCent),
       finanzen: {
         wohnkostenMonatCent: w.wohnkostenMonatCent,
         dispoRahmenCent: w.dispoRahmenCent,
@@ -183,6 +186,8 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     projekte: {},
     versicherung: leereVersicherung(),
     ereignisse: leereEreignisse(),
+    steuer: leereSteuer(),
+    jahresabschluss: {},
     merkliste: {},
     einstellungen: {
       hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,

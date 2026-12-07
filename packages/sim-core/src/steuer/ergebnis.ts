@@ -1,0 +1,137 @@
+/**
+ * Ergebnis aus Vermietung und Verpachtung je Objekt und Jahr, gerechnet allein aus dem Hauptbuch (INV-04, 02 §2.13, Z12):
+ * `Ergebnis = Einnahmen − Werbungskosten − AfA`. Zufluss und Abfluss zählen nach dem Buchungsmonat (Ledger-Monat gleich
+ * Steuerjahr). Tilgung und Rücklagenzuführung stehen nur in der Brücke zum Cashflow, nie im Ergebnis. Eine Erhaltung im
+ * Fenster der 15-%-Grenze wird bei Überschreitung zu Herstellungskosten (Tranchen der AfA) und fehlt dann in den Werbungskosten.
+ */
+import { abgeleitet, aus, eingabe, type Kennzahl, type Posten } from '../kalkulation/kennzahl.ts';
+import { type Cents, cents } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { type AfaBasis, afa, afaErklaerung, afaMonate, afaSatzBp, type HerstellungsTranche } from './afa.ts';
+import { type Fenster15Stand, fenster15Stand } from './fenster15.ts';
+import { STEUER_KLASSE } from './klassen.ts';
+import { aufteilungVon, objektBaujahr, objekteImJahr, objektOrNull } from './select.ts';
+import type { ObjektErgebnis } from './typen.ts';
+
+type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+
+/** AfA-Basis des Objekts mit den bis `bisMonat` bekannten Herstellungskosten aus der 15-%-Grenze. */
+export function afaBasisVon(s: Quelle, objektId: string, bisMonat: MonthIndex): AfaBasis | undefined {
+  const o = objektOrNull(s, objektId);
+  const auf = aufteilungVon(s, objektId);
+  if (!o || !auf) return undefined;
+  const f = fenster15Stand(s, objektId, bisMonat);
+  const tranchen: HerstellungsTranche[] = f?.ueberschritten
+    ? f.buchungen.map((b) => ({ monat: b.monat, betragCent: b.kostenCent }))
+    : [];
+  return {
+    gebaeudeAkCent: auf.gebaeudeAkCent,
+    bodenAkCent: auf.bodenAkCent,
+    satzBp: afaSatzBp(objektBaujahr(s, o)),
+    methode: 'LINEAR',
+    start: o.nlw,
+    quelleAufteilung: auf.quelle,
+    tranchen,
+  };
+}
+
+/**
+ * Ergebnis eines Objekts im Jahr nach dem Wissen bis `bisMonat` (Standard: Ende des Jahres). Ein späteres Wissen (die Grenze
+ * wird im Folgejahr überschritten) rechnet das Jahr rückwirkend neu: genau das ist der Anlass für den Änderungsbescheid.
+ */
+export function ergebnisObjektJahr(
+  s: Quelle,
+  objektId: string,
+  jahr: number,
+  bisMonat: MonthIndex = monthIndex(jahr, 12),
+): ObjektErgebnis | undefined {
+  const basis = afaBasisVon(s, objektId, bisMonat);
+  if (!basis) return undefined;
+  const fenster: Fenster15Stand | undefined = fenster15Stand(s, objektId, bisMonat);
+  const herstellung = fenster?.ueberschritten === true;
+  let einnahmen = 0;
+  let wk = 0;
+  let erhaltung = 0;
+  let hk = 0;
+  let tilgung = 0;
+  let ruecklage = 0;
+  const posten: ObjektErgebnis['posten'] = {};
+  for (const b of s.journal) {
+    if (b.objektId !== objektId || jahrVon(b.monat) !== jahr) continue;
+    const klasse = STEUER_KLASSE[b.art];
+    if (b.art === 'TILGUNG') tilgung -= b.betragCent;
+    if (klasse === 'EINNAHME') {
+      einnahmen += b.betragCent;
+      posten[b.art] = (posten[b.art] ?? 0) + b.betragCent;
+    } else if (klasse === 'WK_SOFORT') {
+      wk -= b.betragCent;
+      posten[b.art] = (posten[b.art] ?? 0) - b.betragCent;
+    } else if (klasse === 'ERHALTUNG') {
+      const imFenster = fenster !== undefined && b.monat >= fenster.start && b.monat <= fenster.ende;
+      if (herstellung && imFenster) {
+        hk -= b.betragCent;
+      } else {
+        wk -= b.betragCent;
+        erhaltung -= b.betragCent;
+        posten[b.art] = (posten[b.art] ?? 0) - b.betragCent;
+      }
+    } else if (klasse === 'NICHT_SOFORT') {
+      ruecklage -= b.betragCent;
+    }
+  }
+  const afaCent = afa(basis, jahr);
+  return {
+    objektId,
+    einnahmenCent: cents(einnahmen),
+    werbungskostenCent: cents(wk),
+    erhaltungCent: cents(erhaltung),
+    afaCent,
+    ergebnisCent: cents(einnahmen - wk - afaCent),
+    posten,
+    tilgungCent: cents(tilgung),
+    ruecklageCent: cents(ruecklage),
+    herstellungCent: cents(hk),
+    afaBasisCent: cents(basis.gebaeudeAkCent + basis.tranchen.reduce((x, t) => x + t.betragCent, 0)),
+    afaSatzBp: basis.satzBp,
+    afaMonate: afaMonate(basis.start, jahr),
+    quelleAufteilung: basis.quelleAufteilung,
+  };
+}
+
+/** Ergebnis aller Objekte, die im Jahr schon dir gehörten. */
+export function ergebnisJahr(
+  s: Quelle,
+  jahr: number,
+  bisMonat: MonthIndex = monthIndex(jahr, 12),
+): ObjektErgebnis[] {
+  return objekteImJahr(s, jahr).flatMap((o) => {
+    const e = ergebnisObjektJahr(s, o.id, jahr, bisMonat);
+    return e ? [e] : [];
+  });
+}
+
+export function summeVv(ergebnisse: readonly ObjektErgebnis[]): Cents {
+  return cents(ergebnisse.reduce((x, e) => x + e.ergebnisCent, 0));
+}
+
+/** Erklärung des Ergebnisses eines Objekts: Einnahmen − Werbungskosten − AfA (jede Zahl über die Erklär-Karte antippbar). */
+export function ergebnisErklaerung(s: Quelle, e: ObjektErgebnis, jahr: number): Kennzahl {
+  const basis = afaBasisVon(s, e.objektId, monthIndex(jahr, 12));
+  const afaK = basis ? afaErklaerung(basis, jahr).kennzahl : undefined;
+  const herleitung: Posten[] = [
+    eingabe('einnahmenVv', e.einnahmenCent, 'EUR'),
+    eingabe('werbungskostenVv', e.werbungskostenCent, 'EUR', '−'),
+    afaK ? aus(afaK, '−') : eingabe('afaVv', e.afaCent, 'EUR', '−'),
+  ];
+  const vereinfachungen = ['VEREINFACHUNG_OHNE_UST', 'VEREINFACHUNG_RUECKLAGE'];
+  return abgeleitet({
+    schluessel: 'steuer.ergebnisVv',
+    einheit: 'EUR',
+    zeitbezug: 'JAHR',
+    rechenart: 'summe',
+    herleitung,
+    ...(afaK ? { aus: [afaK] } : {}),
+    vereinfachungen: [...vereinfachungen, ...(afaK?.vereinfachungen ?? [])],
+  });
+}

@@ -15,6 +15,8 @@ describe('Buchungsarten (02 §1.3)', () => {
     expect(extern.sort()).toEqual([
       'BK_VORAUSZAHLUNG',
       'DARLEHEN_AUSZAHLUNG',
+      // Z12: Erstattung des Finanzamts (Nachzahlungen sind Abflüsse).
+      'EST_BESCHEID',
       // Z11: Zuschuss zu einer Maßnahme (BEG).
       'FOERDERZUSCHUSS',
       'GEHALT',

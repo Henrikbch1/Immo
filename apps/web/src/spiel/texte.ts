@@ -118,6 +118,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   INSTANDHALTUNG: 'Instandhaltung und Reparatur',
   MODERNISIERUNG: 'Modernisierung',
   FOERDERZUSCHUSS: 'Fördermittel',
+  EST_BESCHEID: 'Einkommensteuerbescheid',
 };
 
 type Param = Nachricht['params'];

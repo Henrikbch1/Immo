@@ -36,6 +36,7 @@ export const BUCHUNGS_ARTEN = [
   'INSTANDHALTUNG',
   'MODERNISIERUNG',
   'FOERDERZUSCHUSS',
+  'EST_BESCHEID',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -92,6 +93,8 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   MODERNISIERUNG: { stufe: 'INVESTITION', externeQuelle: false },
   /** Z11: Zuschuss zu einer Maßnahme (BEG), mindert die Basis der Umlage nach § 559 (externe Quelle). */
   FOERDERZUSCHUSS: { stufe: 'INVESTITION', externeQuelle: true },
+  /** Z12: Erstattung (Zufluss, externe Quelle) oder Nachzahlung (Abfluss) aus dem Einkommensteuerbescheid, gebucht im Bescheidmonat. */
+  EST_BESCHEID: { stufe: 'PRIVAT', externeQuelle: true },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */

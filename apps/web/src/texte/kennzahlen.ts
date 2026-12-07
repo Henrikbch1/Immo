@@ -417,6 +417,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   kapitaldienstSumme: 'Zinsen und Tilgung',
   mieteneingangSumme: 'Eingegangene Mieten und Vorauszahlungen',
   hausgeldSumme: 'Hausgeld',
+  steuerSumme: 'Einkommensteuer (Erstattung oder Nachzahlung)',
   vermietungskostenSumme: 'Vermarktung und Bewerberprüfung',
   bestehendeRaten: 'Bestehende Raten',
   bwFaktor: 'Beleihungswertfaktor der Bank',

@@ -53,7 +53,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 7', () => {
+describe('Migration auf Schema 8', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -98,8 +98,14 @@ describe('Migration auf Schema 7', () => {
       projekte,
       versicherung,
       ereignisse,
+      steuer,
+      jahresabschluss,
       ...rest
     } = s;
+    expect({ steuer, jahresabschluss }).toEqual({
+      steuer: { objekte: {}, jahre: {}, bescheide: {} },
+      jahresabschluss: {},
+    });
     expect({ weg, abrechnungen, gebaeude, projekte }).toEqual({
       weg: {},
       abrechnungen: {},
@@ -120,8 +126,9 @@ describe('Migration auf Schema 7', () => {
     });
     expect(konten.giroCent).toBe(V1.konten.giroCent);
     const { meta: altMeta, spieler: altSpieler, ...altRest } = V1;
-    const { finanzen, ...spielerRest } = s.spieler;
+    const { finanzen, steuer: spielerSteuer, ...spielerRest } = s.spieler;
     expect(spielerRest).toEqual(altSpieler);
+    expect(spielerSteuer.variante).toBe('A_GRENZSTEUERSATZ');
     expect(finanzen.wohnkostenMonatCent).toBeGreaterThan(0);
     const { spieler: _s, ...restOhneSpieler } = rest;
     const { konten: _k, ...altOhneKonten } = altRest;
@@ -245,7 +252,14 @@ describe('Migration auf Schema 7', () => {
     const s = startMitObjekt(weltMit(MPB_GILT));
     const { gebaeude: _g, projekte: _p, versicherung: _v, ereignisse: _e, ...alt } = s;
     void [_g, _p, _v, _e];
-    const m = migriere({ ...alt, meta: { ...s.meta, schemaVersion: 6 } });
+    const {
+      steuer: _st,
+      jahresabschluss: _j,
+      spieler: { steuer: _ss, ...spielerAlt },
+      ...alt6
+    } = alt;
+    void [_st, _j, _ss];
+    const m = migriere({ ...alt6, spieler: spielerAlt, meta: { ...s.meta, schemaVersion: 6 } });
     expect(m).toEqual({
       ...s,
       gebaeude: {},
@@ -253,12 +267,33 @@ describe('Migration auf Schema 7', () => {
       versicherung: leereVersicherung(),
       ereignisse: leereEreignisse(),
     });
-    expect(m.meta.schemaVersion).toBe(7);
+    expect(m.meta.schemaVersion).toBe(8);
+  });
+
+  it('v7 → v8: leere Steuer und Jahresabschlüsse, Variante A mit Jahresnetto als übrigem Einkommen, Rest unverändert', () => {
+    const s = startMitObjekt(weltMit(MPB_GILT));
+    const {
+      steuer: _st,
+      jahresabschluss: _j,
+      spieler: { steuer: _ss, ...spielerAlt },
+      ...alt
+    } = s;
+    void [_st, _j, _ss];
+    const m = migriere({ ...alt, spieler: spielerAlt, meta: { ...s.meta, schemaVersion: 7 } });
+    expect(m).toEqual(s);
+    expect(m.steuer).toEqual({ objekte: {}, jahre: {}, bescheide: {} });
+    expect(m.jahresabschluss).toEqual({});
+    expect(m.spieler.steuer).toEqual({
+      variante: 'A_GRENZSTEUERSATZ',
+      grenzsteuersatzBp: 4_200,
+      zveUebrigJahrCent: s.spieler.nettoMonatCent * 12,
+    });
+    expect(m.meta.schemaVersion).toBe(8);
   });
 
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 8 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 9 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);

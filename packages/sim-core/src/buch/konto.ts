@@ -82,6 +82,10 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     herleitung.push(
       eingabe('instandhaltungSumme', Math.abs(instandhaltung), 'EUR', instandhaltung < 0 ? '−' : '+'),
     );
+  if (summen.EST_BESCHEID !== 0)
+    herleitung.push(
+      eingabe('steuerSumme', Math.abs(summen.EST_BESCHEID), 'EUR', summen.EST_BESCHEID < 0 ? '−' : '+'),
+    );
   if (summen.KORREKTUR !== 0) {
     herleitung.push(
       eingabe('korrekturSumme', Math.abs(summen.KORREKTUR), 'EUR', summen.KORREKTUR < 0 ? '−' : '+'),
