@@ -8,6 +8,7 @@ import type { Draft } from 'immer';
 import { mangelMinderungBp } from '../gebaeude/select.ts';
 import { type Bp, type Cents, cents } from '../kern/geld.ts';
 import { pw } from '../parameter/parameter.ts';
+import { delegationOrNull, istUebernommen } from '../spieler/delegation.ts';
 import type { SchrittKontext } from '../zeit/engine.ts';
 import { kuendigungsSchwelleCent, stufeVon } from './eskalation.ts';
 import { entscheidung, info } from './meldung.ts';
@@ -101,7 +102,7 @@ export function mieteingangA02(ctx: SchrittKontext): void {
       stundungAktiv && mv.stundung !== undefined && monat + 1 < mv.stundung.bis && rueckstandCent > 0;
     const { stundung: _s, ...ohneStundung } = mv;
     void _s;
-    const neu: Mietvertrag = {
+    let neu: Mietvertrag = {
       ...(bleibtStundung ? mv : ohneStundung),
       rueckstandCent,
       unter: bleibtStundung
@@ -120,7 +121,13 @@ export function mieteingangA02(ctx: SchrittKontext): void {
         info('MIETE_FEHLT', monat, mv.id, { einheitId: e.id, mvId: mv.id, fehltCent: fehlt, rueckstandCent }),
       );
       // Erstes Ausbleiben: Entscheidung E-01 (nur im Normalbetrieb, nicht während Kündigung oder Stundung).
-      if (mv.unter !== 'VERZUG' && mv.unter !== 'STUNDUNG' && e.status === 'AKTIV' && !neu.stundung) {
+      const ersterVerzug =
+        mv.unter !== 'VERZUG' && mv.unter !== 'STUNDUNG' && e.status === 'AKTIV' && !neu.stundung;
+      if (ersterVerzug && istUebernommen(delegationOrNull(ctx.s, e.objektId), 'MAHNWESEN')) {
+        // Dein Verwalter mahnt ohne Rückfrage (Z13, Matrix 12 §8.3) und berichtet; die Kosten stecken im Honorar.
+        neu = { ...neu, stufe: 'MAHNUNG', stufeSeit: monat };
+        ctx.melde(info('VERWALTER_MAHNUNG', monat, mv.id, { einheitId: e.id, mvId: mv.id, rueckstandCent }));
+      } else if (ersterVerzug) {
         ctx.melde(
           entscheidung(
             'MIETER_VERZUG',

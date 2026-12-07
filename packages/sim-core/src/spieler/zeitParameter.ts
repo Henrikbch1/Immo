@@ -42,6 +42,8 @@ export const AP_KOSTEN = {
   steuererklaerungAbgeben: 2,
   schadenMelden: 1,
   policeAbschliessen: 1,
+  delegieren: 1,
+  delegationKuendigen: 1,
 } as const;
 
 export const ZEIT_PARAMETER = Object.fromEntries([

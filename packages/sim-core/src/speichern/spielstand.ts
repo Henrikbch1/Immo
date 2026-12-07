@@ -92,6 +92,8 @@ export type NachrichtCode =
   | 'MIETER_VERZUG'
   | 'MIETER_AUSFALL'
   | 'MIETER_ZAHLT_NACH'
+  /** Z13: Dein Verwalter hat nach dem ersten Zahlungsverzug ohne Rückfrage gemahnt. */
+  | 'VERWALTER_MAHNUNG'
   | 'MIETER_KUENDIGT'
   | 'MIETER_AUSZUG'
   /** Z9: Mieterhöhung wirkt (Zustimmung, Staffel, Urteil) oder wurde abgelehnt (Entscheidung Klage oder Verzicht). */

@@ -3,6 +3,8 @@
  * (INV-04), Prüfkette je Position, CO₂-Anteil des Vermieters, Fehlerwurf und Saldo. Reine Funktion ohne Zustand; der
  * Zufall kommt als Funktion herein (Strom `OPEX`), ohne Zufall gibt es die Vorschau ohne Fehlerwurf.
  */
+
+import { qualitaetsMinderungBp } from '../dienstleister/qualitaet.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Zufall } from '../kern/zufall.ts';
@@ -46,6 +48,8 @@ export interface AbrechnungsEingabe {
   modus: NkaModus;
   /** Zahl der bereits zugegangenen Abrechnungen des Spielers (Erfahrung senkt die Fehlerrate). */
   erfahrung: number;
+  /** Qualität des Dienstleisters, der die Abrechnung übernimmt (Z13); ohne Angabe rechnest du selbst. */
+  qualitaetBp?: number | undefined;
   /** Strom `OPEX` (Schlüssel werden angehängt); `null` für die Vorschau ohne Fehlerwurf. */
   zufall: ((...schluessel: (string | number)[]) => Zufall) | null;
 }
@@ -68,17 +72,19 @@ export type AbrechnungsErgebnis = Pick<
 >;
 
 /** Fehlerrate je Position in bp: Basis mal Komplexität, gemindert durch Erfahrung (höchstens `opex.fehler.erfahrung.max`). */
-export function fehlerRateBp(art: KostenArt, erfahrung: number): number {
+export function fehlerRateBp(art: KostenArt, erfahrung: number, qualitaetBp?: number): number {
   let faktor = pw('opex.fehler.komplexitaet.weg'); // alle Positionen einer ETW kommen aus der WEG-Abrechnung (x100)
   if (art === 'HAUSWART' || art === 'SONSTIGE')
     faktor = Math.round((faktor * pw('opex.fehler.komplexitaet.nr17')) / 100);
   const roh = (pw('opex.fehler.basisrate') * faktor) / 100;
-  return roundHalfAwayFromZero((roh * (EINS - erfahrungsMinderungBp(erfahrung))) / EINS);
+  return roundHalfAwayFromZero((roh * (EINS - erfahrungsMinderungBp(erfahrung, qualitaetBp))) / EINS);
 }
 
 /** Minderung einer Fehlerrate durch Erfahrung in bp: je Abrechnung `opex.fehler.erfahrung.je`, gedeckelt. */
-export function erfahrungsMinderungBp(erfahrung: number): number {
-  return Math.min(erfahrung * pw('opex.fehler.erfahrung.je'), pw('opex.fehler.erfahrung.max'));
+export function erfahrungsMinderungBp(erfahrung: number, qualitaetBp?: number): number {
+  const eigene = Math.min(erfahrung * pw('opex.fehler.erfahrung.je'), pw('opex.fehler.erfahrung.max'));
+  // Übernimmt ein Dienstleister die Abrechnung (Z13), gilt die bessere von Erfahrung und Qualität.
+  return qualitaetBp === undefined ? eigene : Math.max(eigene, qualitaetsMinderungBp(qualitaetBp));
 }
 
 export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
@@ -125,7 +131,8 @@ export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
   // Formelle Prüfung: Zeitraum, Frist (frühester Zugang), Mindestangaben (Wurf, nur beim Selbsterstellen).
   const formellWurf = e.zufall ? e.zufall('formell', e.id).zahl(0) * EINS : EINS;
   const mindestangaben =
-    formellWurf >= (pw('opex.fehler.formell') * (EINS - erfahrungsMinderungBp(e.erfahrung))) / EINS;
+    formellWurf >=
+    (pw('opex.fehler.formell') * (EINS - erfahrungsMinderungBp(e.erfahrung, e.qualitaetBp))) / EINS;
   const formell = {
     zeitraumMonate: mietmonate,
     fristVerpasst: e.fruehesterZugang > e.frist,
@@ -153,7 +160,7 @@ export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
     let fehlerhaft = false;
     if (e.modus === 'PRUEFEN' && umlage > 0 && e.zufall) {
       const wurf = e.zufall('fehler', e.id, k.art).zahl(0) * EINS;
-      if (wurf < fehlerRateBp(k.art, e.erfahrung)) {
+      if (wurf < fehlerRateBp(k.art, e.erfahrung, e.qualitaetBp)) {
         fehlerhaft = true;
         gefordert = umlage + roundHalfAwayFromZero((umlage * pw('opex.fehler.anteil')) / EINS);
       }

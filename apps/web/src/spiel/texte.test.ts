@@ -136,6 +136,8 @@ describe('Texte zum Spielzustand', () => {
       'STEUERSCHAETZUNG',
       'STEUERBESCHEID',
       'STEUERAENDERUNG',
+      // Z13: Verwalter mahnt (Text im Test „Vermietungstexte“ ergänzt).
+      'VERWALTER_MAHNUNG',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -238,6 +240,7 @@ describe('Vermietungstexte (Z8 und Z9)', () => {
     ['MIETERHOEHUNG_WIRKT', { mvId: 'MV1', kaltmieteCent: 54_000, grundlage: 'KLAGE_ABGEWIESEN' }],
     ['MIETER_AUSFALL', { mvId: 'MV1', rueckstandCent: 186_000 }],
     ['MIETER_ZAHLT_NACH', { mvId: 'MV1', betragCent: 62_000 }],
+    ['VERWALTER_MAHNUNG', { mvId: 'MV1', rueckstandCent: 62_000 }],
     ['MIETER_KUENDIGT', { einheitId: 'E1', auszug: 311 }],
     ['MIETER_AUSZUG', { grund: 'MIETER', kautionCent: 186_000, verrechnetCent: 0, auszahlungCent: 186_000 }],
     [

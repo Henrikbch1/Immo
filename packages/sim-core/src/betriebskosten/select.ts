@@ -2,6 +2,7 @@
  * Lesesichten und Eingaben der Nebenkostenabrechnung (Z10). Die Kosten stammen allein aus dem Hauptbuch (INV-04):
  * Hausgeld je Position mit `betrkvNr`, Grundsteuer, Abrechnungsspitze; Vorauszahlungen aus `BK_VORAUSZAHLUNG`.
  */
+import { nkaQualitaetBp } from '../dienstleister/qualitaet.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, monthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
@@ -208,6 +209,7 @@ export function abrechnungsEingabe(
     einheit: { flaecheM2x100: einheit.flaecheM2x100, baujahr: einheit.baujahr },
     modus,
     erfahrung: erfahrung(s),
+    qualitaetBp: nkaQualitaetBp(s, einheit.objektId),
     zufall: mitWurf ? (...k) => strom(s.meta.seed, 'OPEX', ...k) : null,
   };
 }

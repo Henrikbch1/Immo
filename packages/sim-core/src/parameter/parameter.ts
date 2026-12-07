@@ -4,6 +4,7 @@ import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/paramete
 import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
+import { DIENSTLEISTER_PARAMETER, type DienstleisterParameterId } from '../dienstleister/parameter.ts';
 import { KATALOG_PARAMETER, type KatalogParameterId } from '../ereignisse/katalogParameter.ts';
 import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/parameter.ts';
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
@@ -726,6 +727,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...VERSICHERUNG_PARAMETER,
   ...STEUER_PARAMETER,
   ...ZEIT_PARAMETER,
+  ...DIENSTLEISTER_PARAMETER,
 };
 
 export type ParameterId =
@@ -750,7 +752,8 @@ export type ParameterId =
   | KatalogParameterId
   | VersicherungParameterId
   | SteuerParameterId
-  | ZeitParameterId;
+  | ZeitParameterId
+  | DienstleisterParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

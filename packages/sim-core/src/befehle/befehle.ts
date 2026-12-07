@@ -10,6 +10,7 @@ import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
 import type { NkaModus } from '../betriebskosten/typen.ts';
+import { delegationsFehler, wendeDelegationsBefehlAn } from '../dienstleister/befehle.ts';
 import { gebaeudeFehler, wendeGebaeudeBefehlAn } from '../gebaeude/befehle.ts';
 import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
 import type { UmlageVerfahren } from '../gebaeude/umlage559.ts';
@@ -17,6 +18,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type { Rolle } from '../spieler/delegation.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
@@ -143,6 +145,9 @@ export type Befehl =
   | (BefehlBasis & { typ: 'debriefUeberspringen'; jahr: number })
   | (BefehlBasis & { typ: 'vorsatzSpeichern'; jahr: number; vorsatz: string })
   /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
+  /** Delegation (02 §2.7, Z13): Verwalter für ein Objekt beauftragen oder nach der Mindestlaufzeit kündigen. */
+  | (BefehlBasis & { typ: 'delegieren'; objektId: string; rolle: Rolle })
+  | (BefehlBasis & { typ: 'delegationKuendigen'; objektId: string })
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
@@ -249,7 +254,11 @@ export type FehlerCode =
   | 'BODENANTEIL_UNGUELTIG'
   | 'AUFTEILUNG_GESPERRT'
   | 'GRENZSTEUERSATZ_UNGUELTIG'
-  | 'AP_REICHT_NICHT';
+  | 'AP_REICHT_NICHT'
+  | 'ROLLE_UNGUELTIG'
+  | 'DELEGATION_EXISTIERT'
+  | 'DELEGATION_UNBEKANNT'
+  | 'VERTRAG_LAEUFT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -442,6 +451,9 @@ function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | null): Feh
       return debriefFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
+    case 'delegieren':
+    case 'delegationKuendigen':
+      return delegationsFehler(stand, b);
     case 'policeAbschliessen':
     case 'policeKuendigen':
     case 'leerstandMelden':
@@ -640,6 +652,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'wegAbstimmen': {
       neu = wendeWegBefehlAn(stand, b);
+      break;
+    }
+    case 'delegieren':
+    case 'delegationKuendigen': {
+      neu = wendeDelegationsBefehlAn(stand, b);
       break;
     }
     case 'besichtigungBuchen':

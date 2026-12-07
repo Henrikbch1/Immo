@@ -8,6 +8,7 @@ import { angebotEngine } from '../angebote/engine.ts';
 import { bankEngine } from '../bank/engine.ts';
 import { standardfolgeEngine } from '../befehle/standardfolge.ts';
 import { betriebskostenEngine } from '../betriebskosten/engine.ts';
+import { dienstleisterEngine } from '../dienstleister/engine.ts';
 import { ereignisEngine } from '../ereignisse/engine.ts';
 import { gebaeudeEngine } from '../gebaeude/engine.ts';
 import { makroEngine } from '../makro/engine.ts';
@@ -30,6 +31,7 @@ export const ENGINES: readonly Engine[] = [
   akquiseEngine,
   vermietungEngine,
   wegEngine,
+  dienstleisterEngine,
   betriebskostenEngine,
   gebaeudeEngine,
   versicherungEngine,

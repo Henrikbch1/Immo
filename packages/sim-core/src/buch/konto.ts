@@ -70,7 +70,8 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     summen.GRUNDSTEUER +
     summen.SONDERUMLAGE;
   if (hausgeld !== 0) herleitung.push(eingabe('hausgeldSumme', -hausgeld, 'EUR', '−'));
-  const vermietung = summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG + summen.RECHTSKOSTEN_MIETER;
+  const vermietung =
+    summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG + summen.RECHTSKOSTEN_MIETER + summen.VERWALTER_HONORAR;
   if (vermietung !== 0) herleitung.push(eingabe('vermietungskostenSumme', -vermietung, 'EUR', '−'));
   const versicherung = summen.VERSICHERUNG_PRAEMIE + summen.VERSICHERUNG_LEISTUNG;
   if (versicherung !== 0)

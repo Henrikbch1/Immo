@@ -31,6 +31,7 @@ export const BUCHUNGS_ARTEN = [
   'NKA_SALDO',
   'VERMARKTUNG',
   'RECHTSKOSTEN_MIETER',
+  'VERWALTER_HONORAR',
   'VERSICHERUNG_PRAEMIE',
   'VERSICHERUNG_LEISTUNG',
   'INSTANDHALTUNG',
@@ -85,6 +86,8 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   VERMARKTUNG: { stufe: 'OPERATIV', externeQuelle: false },
   /** Mahn-, Anwalts- und Gerichtskosten gegen Mieter: Verwaltungskosten, nicht umlagefähig (Z9). */
   RECHTSKOSTEN_MIETER: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Z13: Honorar deiner Verwaltung (Hausverwaltung, Mietverwaltung, SEV); nie umlagefähig (Recherche 12 §8.3). */
+  VERWALTER_HONORAR: { stufe: 'OPERATIV', externeQuelle: false },
   /** Z11: Prämie deiner Policen (mit `betrkvNr` 13 nur bei umlagefähigen Policen), Leistung des Versicherers (externe Quelle). */
   VERSICHERUNG_PRAEMIE: { stufe: 'OPERATIV', externeQuelle: false },
   VERSICHERUNG_LEISTUNG: { stufe: 'OPERATIV', externeQuelle: true },

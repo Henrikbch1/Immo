@@ -113,6 +113,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   NKA_SALDO: 'Nachzahlung oder Guthaben der Nebenkostenabrechnung',
   VERMARKTUNG: 'Vermarktung der Wohnung',
   RECHTSKOSTEN_MIETER: 'Mahn-, Anwalts- und Gerichtskosten',
+  VERWALTER_HONORAR: 'Honorar deiner Verwaltung',
   VERSICHERUNG_PRAEMIE: 'Versicherungsprämie',
   VERSICHERUNG_LEISTUNG: 'Leistung der Versicherung',
   INSTANDHALTUNG: 'Instandhaltung und Reparatur',
@@ -574,6 +575,13 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Der Mieter hat ${euro(zahl(n.params, 'betragCent'), true)} nachgezahlt. Das Mietverhältnis läuft normal weiter.`,
     ],
   },
+  VERWALTER_MAHNUNG: {
+    titel: () => 'Dein Verwalter hat gemahnt',
+    text: (n) => [
+      `Die Miete blieb aus, der Rückstand beträgt ${euro(zahl(n.params, 'rueckstandCent'), true)}. Dein Verwalter hat ohne Rückfrage gemahnt. Die Kosten stecken in seinem Honorar.`,
+      'Zahlt der Mieter weiter nicht, entscheidest du über die nächsten Schritte wieder selbst.',
+    ],
+  },
   MIETER_KUENDIGT: {
     titel: () => 'Dein Mieter kündigt',
     text: (n) => [
@@ -740,6 +748,10 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   JAHRESABSCHLUSS_UNBEKANNT: 'Für dieses Jahr gibt es noch keinen Jahresabschluss.',
   KARTE_UNGUELTIG: 'Diese Karte gibt es im Rückblick nicht.',
   VORSATZ_UNGUELTIG: 'Schreibe einen kurzen Vorsatz. Er darf bis zu 200 Zeichen lang sein.',
+  ROLLE_UNGUELTIG: 'Diese Verwaltung kannst du nicht beauftragen.',
+  DELEGATION_EXISTIERT: 'Für dieses Objekt gibt es schon eine Verwaltung. Kündige sie zuerst.',
+  DELEGATION_UNBEKANNT: 'Für dieses Objekt hast du keine Verwaltung beauftragt.',
+  VERTRAG_LAEUFT: 'Der Vertrag läuft noch. Du kannst ihn nach der Mindestlaufzeit kündigen.',
   AP_REICHT_NICHT:
     'Dafür reichen deine freien Aktionspunkte in diesem Monat nicht. Aktionspunkte sind Spielmechanik: Sie werden im nächsten Monat aufgefrischt, oder du gibst Verwaltung an einen Dienstleister ab.',
 };
@@ -787,6 +799,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   vorsatzSpeichern: { tat: 'Vorsatz gespeichert', knopf: 'Vorsatz speichern' },
   vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
+  delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
+  delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
   policeKuendigen: { tat: 'Versicherung gekündigt', knopf: 'Versicherung kündigen' },
   leerstandMelden: { tat: 'Leerstand gemeldet', knopf: 'Leerstand melden' },

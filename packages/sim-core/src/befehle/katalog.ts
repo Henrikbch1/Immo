@@ -27,6 +27,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   monatsberichtSetzen: { irreversibel: false },
   reserveSchwelleSetzen: { irreversibel: false },
   kaufReviewAbschliessen: { irreversibel: false },
+  /** Z13: Verträge mit Verwaltern verraten nichts, Rückgängig stellt den alten Vertrag und die AP wieder her. */
+  delegieren: { irreversibel: false },
+  delegationKuendigen: { irreversibel: false },
   merken: { irreversibel: false },
   entmerken: { irreversibel: false },
   merkNotiz: { irreversibel: false },

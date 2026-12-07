@@ -84,6 +84,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   MIETER_VERZUG: 'Mieter zahlt nicht',
   MIETER_AUSFALL: 'Gekündigter Mieter bleibt',
   MIETER_ZAHLT_NACH: 'Mieter hat nachgezahlt',
+  VERWALTER_MAHNUNG: 'Dein Verwalter hat gemahnt',
   MIETER_KUENDIGT: 'Mieter kündigt',
   MIETER_AUSZUG: 'Mieter ausgezogen',
   MIETERHOEHUNG_ABGELEHNT: 'Mieter lehnt Erhöhung ab',

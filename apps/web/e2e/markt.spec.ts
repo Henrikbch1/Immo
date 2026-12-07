@@ -127,11 +127,12 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   // Erst lesen, wenn die Liste gerendert ist (auf dem CI-Runner dauert das länger).
   const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
   await expect(karten.first()).toBeVisible();
+  // Zeitbudget (Z13, INV-31): 12 Aktionspunkte je Monat reichen für 6 Angebote mit je 2 Prüfungen.
   const ids = (await karten.evaluateAll((a) => a.map((e) => e.getAttribute('data-angebot-id') ?? ''))).slice(
     0,
-    10,
+    6,
   );
-  expect(ids.length).toBe(10);
+  expect(ids.length).toBe(6);
   for (const id of ids) {
     await page.goto(`./#/spiel/aktuell/markt/${id}`);
     await bucheSchritt(page, 'Besichtigung buchen');
@@ -164,7 +165,7 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   const links = page.getByRole('link', { name: /Die Unterlagen sind da/ });
   await expect(links.first()).toBeVisible();
   const adressen = await links.evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).href));
-  expect(adressen.length).toBeGreaterThan(5);
+  expect(adressen.length).toBeGreaterThan(2);
   let erklaert = false;
   for (const adresse of adressen) {
     await page.goto(adresse);
