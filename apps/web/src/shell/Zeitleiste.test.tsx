@@ -34,6 +34,22 @@ describe('Zeitleiste', () => {
     expect(onWeiter).toHaveBeenCalledOnce();
   });
 
+  it('Jahresabschluss: der Hinweis ist ein Link und blockiert Weiter nicht', () => {
+    render(
+      <Zeitleiste
+        monat={monthIndex(2028, 1)}
+        kontostandCent={100_000}
+        offeneEntscheidungen={0}
+        abschluss={{ jahr: 2027, text: '2 Pflichten offen' }}
+        onWeiter={() => {}}
+      />,
+    );
+    expect(screen.getByRole('link', { name: '2 Pflichten offen' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^Weiter\s*zum nächsten Monat/ }).getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
+
   it('Rückgängig-Knopf nennt die Aktion', () => {
     const onClick = vi.fn();
     render(

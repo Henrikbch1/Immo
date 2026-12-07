@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
 import { Coachmark } from '../onboarding/Coachmark.tsx';
+import { abschlussHinweis } from '../seiten/jahresabschluss/ansicht.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useRueckgaengig } from '../spiel/hooks.ts';
 import { BEFEHL_AKTION } from '../spiel/texte.ts';
@@ -101,6 +102,7 @@ export function AppShell() {
         monat: stand.uhr.monat,
         kontostandCent: stand.konten.giroCent,
         offeneEntscheidungen: offen,
+        abschluss: abschlussHinweis(stand),
         onWeiter: weiterEinMonat,
         onWeiterBis: weiterBis,
         ...(rueck.moeglich && rueck.letzter

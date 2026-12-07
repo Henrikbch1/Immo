@@ -125,6 +125,29 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
       );
     }
   }
+  if (
+    n.code === 'JAHRESABSCHLUSS_BEREIT' ||
+    n.code === 'JAHRESABSCHLUSS_VORAUS' ||
+    n.code === 'STEUERERKLAERUNG_FAELLIG' ||
+    n.code === 'STEUERSCHAETZUNG' ||
+    n.code === 'STEUERBESCHEID' ||
+    n.code === 'STEUERAENDERUNG'
+  ) {
+    const jahr = Number(n.params.jahr);
+    if (!Number.isInteger(jahr)) return null;
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/jahresabschluss"
+          params={{ spielId: SPIEL_ID }}
+          search={{ jahr: n.code === 'JAHRESABSCHLUSS_VORAUS' ? undefined : jahr } as never}
+          className={textLink}
+        >
+          {n.code === 'JAHRESABSCHLUSS_VORAUS' ? 'Zum Kalender' : `Zum Jahresabschluss ${jahr}`}
+        </Link>
+      </p>
+    );
+  }
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
   if (!dealId) return null;
   const params = { spielId: SPIEL_ID, dealId } as never;

@@ -23,6 +23,7 @@ export function kalenderSucheAus(s: Record<string, unknown>): KalenderSuche {
 export type Ziel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
   | { typ: 'einheit'; objektId: string; einheitId: string }
+  | { typ: 'jahresabschluss'; jahr: number }
   | { typ: 'objekt'; objektId: string; reiter: string };
 
 export interface FristZeile {
@@ -55,6 +56,9 @@ export interface KalenderAnsicht {
 }
 
 function zielVon(f: Frist): { ziel: Ziel | null; text: string } {
+  if (f.code === 'STEUER_ERKLAERUNG') {
+    return { ziel: { typ: 'jahresabschluss', jahr: Number(f.params.jahr) }, text: 'Zum Jahresabschluss' };
+  }
   const objektId = f.objektId;
   if (!objektId) return { ziel: null, text: '' };
   switch (f.code) {

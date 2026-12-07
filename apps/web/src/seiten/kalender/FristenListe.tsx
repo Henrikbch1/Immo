@@ -16,6 +16,18 @@ function ZielLink({ ziel, text }: { ziel: Ziel; text: string }) {
       </Link>
     );
   }
+  if (ziel.typ === 'jahresabschluss') {
+    return (
+      <Link
+        to="/spiel/$spielId/jahresabschluss"
+        params={{ spielId: SPIEL_ID }}
+        search={{ jahr: ziel.jahr } as never}
+        className={textLinkZiel}
+      >
+        {text}
+      </Link>
+    );
+  }
   if (ziel.typ === 'einheit') {
     return (
       <Link

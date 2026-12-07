@@ -14,6 +14,8 @@ export interface ZeitleisteProps {
   kontostandCent: number | null;
   /** Anzahl offener Entscheidungen im Posteingang. */
   offeneEntscheidungen: number;
+  /** Jahresabschluss, der auf dich wartet: Jahr und Kurztext („3 Pflichten offen“). Hält „Weiter“ nicht an. */
+  abschluss?: { jahr: number; text: string } | null;
   /** Schaltet einen Monat weiter. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
   onWeiter?: () => void;
   /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
@@ -44,6 +46,7 @@ export function Zeitleiste({
   monat,
   kontostandCent,
   offeneEntscheidungen,
+  abschluss = null,
   onWeiter,
   onWeiterBis,
   rueckgaengig,
@@ -86,6 +89,16 @@ export function Zeitleiste({
           className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
         >
           {offenText(offeneEntscheidungen)}
+        </Link>
+      ) : null}
+      {abschluss ? (
+        <Link
+          to="/spiel/$spielId/jahresabschluss"
+          params={{ spielId: SPIEL_ID }}
+          search={{ jahr: abschluss.jahr } as never}
+          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
+        >
+          {abschluss.text}
         </Link>
       ) : null}
       {rueckgaengig ? (
