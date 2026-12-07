@@ -18,6 +18,7 @@ import {
   type Spielstand,
   type Weg,
 } from '@immo/sim-core';
+import { portfolioFixture } from '../../../packages/sim-core/src/testhelfer/portfolio.ts';
 import { weltDerApp } from '../src/spiel/welt.ts';
 
 const SEED = '5eed0000000000000000000000000c03';
@@ -234,4 +235,33 @@ export function standMitSchaeden(): { stand: Spielstand; envelope: Record<string
     },
   };
   return verpacke(stand);
+}
+
+/**
+ * Spielstand mit einem gekauften Mehrfamilienhaus O1 (Kauf ohne Darlehen, Bestandsmieter je vermieteter Einheit), im
+ * Dezember kurz vor dem Jahreswechsel. Das Haus kommt aus dem Angebot der Welt der App.
+ */
+export function standMitMfh(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+  let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+    art: 'START',
+    betragCent: 2_000_000_00,
+  });
+  const region = Object.keys(s.regionen)[0] as string;
+  const angebotId = aktiveAngebotIds(s, region).find((id) => s.angebote[id]?.objektart === 'MFH');
+  if (!angebotId) throw new Error(`E2E-Stand: kein Mehrfamilienhaus-Angebot in ${region}`);
+  s = tue(s, { typ: 'dealStarten', angebotId });
+  s = tue(s, { typ: 'kaufangebot', dealId: 'D1', preisCent: s.angebote[angebotId]?.preisCent as number });
+  for (let i = 0; i < 10 && s.deals.D1?.unter !== 'TERMIN'; i++) s = monatsSchritt(s, welt);
+  s = tue(s, { typ: 'beurkunden', dealId: 'D1' });
+  for (let i = 0; i < 10 && !s.objekte.O1; i++) s = monatsSchritt(s, welt);
+  if (!s.objekte.O1) throw new Error('E2E-Stand: Objekt wurde nicht übergeben');
+  for (let i = 0; i < 14 && monatVon(s.uhr.monat) !== 12; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
+}
+
+/** Spielstand mit `n` Mehrfamilienhäusern (Kopien eines echten Kaufs, rund fünf Einheiten je Haus) für die Portfolio-Übersicht. */
+export function standPortfolio(n: number): { stand: Spielstand; envelope: Record<string, unknown> } {
+  return verpacke(entsperrePost(portfolioFixture(n, undefined, weltDerApp()).s));
 }

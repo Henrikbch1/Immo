@@ -21,7 +21,8 @@ export function EinheitenListe({ einheiten }: { einheiten: NonNullable<AngebotSi
           : `bisher ${geprueft} von ${einheiten.length} Einheiten`}
         .
       </p>
-      <div className="overflow-x-auto">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Die schmale Tabelle scrollt waagerecht und ist so per Tastatur erreichbar. */}
+      <section aria-label="Einheiten, waagerecht scrollbar" tabIndex={0} className="overflow-x-auto">
         <table className="w-full min-w-[34rem] border-collapse text-left">
           <caption className="sr-only">
             Einheiten mit Fläche, Miete laut Exposé und geprüftem Stand der Mieterliste
@@ -74,7 +75,7 @@ export function EinheitenListe({ einheiten }: { einheiten: NonNullable<AngebotSi
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
   );
 }

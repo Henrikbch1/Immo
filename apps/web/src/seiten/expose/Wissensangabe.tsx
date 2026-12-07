@@ -7,12 +7,14 @@ import type { Anzeige } from './ansicht.ts';
  */
 export function Wissensangabe({
   zeilen,
+  haus = false,
 }: {
+  haus?: boolean;
   zeilen: readonly { merkmal: Merkmal; name: string; anzeige: Anzeige }[];
 }) {
   return (
     <table className="w-full border-collapse text-left">
-      <caption className="sr-only">Was du über die Wohnung weißt</caption>
+      <caption className="sr-only">Was du über {haus ? 'das Haus' : 'die Wohnung'} weißt</caption>
       <thead>
         <tr className="border-b border-border-control text-sm text-muted">
           <th scope="col" className="w-2/5 py-2 pr-4 font-medium">

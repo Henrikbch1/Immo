@@ -17,8 +17,12 @@ export interface PortfolioFixture {
 }
 
 /** Bestand mit `n` Mehrfamilienhäusern (je Haus die Einheiten des echten Kaufs). */
-export function portfolioFixture(n: number, mpb?: Parameters<typeof weltMit>[0]): PortfolioFixture {
-  const welt = weltMit(mpb);
+export function portfolioFixture(
+  n: number,
+  mpb?: Parameters<typeof weltMit>[0],
+  eigeneWelt?: Welt,
+): PortfolioFixture {
+  const welt = eigeneWelt ?? weltMit(mpb);
   const basis = startMitObjekt(welt, undefined, 'MFH');
   const o1 = basis.objekte.O1 as Objekt;
   const einheiten = Object.values(basis.einheiten).filter((e) => e.objektId === 'O1');

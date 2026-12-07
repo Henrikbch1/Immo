@@ -48,6 +48,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/jahresbericht',
   '#/spiel/aktuell/debrief',
   '#/spiel/aktuell/bestand/einheiten',
+  '#/spiel/aktuell/portfolio',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 

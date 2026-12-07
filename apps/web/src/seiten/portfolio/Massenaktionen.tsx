@@ -121,7 +121,7 @@ export function Massenaktionen({
           <p className="mt-0 mb-2 max-w-prose">
             {verwaltung.objekte.length === 0
               ? 'Alle ausgewählten Objekte haben diese Verwaltung schon.'
-              : `${formatZahl(verwaltung.objekte.length)} ${verwaltung.objekte.length === 1 ? 'Objekt' : 'Objekte'} wechseln zur ${ROLLE_NAME[rolle]}. Du zahlst ${euro(verwaltung.honorarCent, true)} im Monat Honorar und ${verwaltung.apFreiDelta >= 0 ? 'gewinnst' : 'verlierst'} ${formatZahl(Math.abs(verwaltung.apFreiDelta))} AP im Monat.${verwaltung.schonBeauftragt > 0 ? ` ${formatZahl(verwaltung.schonBeauftragt)} bleiben unverändert.` : ''}`}
+              : `${formatZahl(verwaltung.objekte.length)} ${verwaltung.objekte.length === 1 ? 'Objekt' : 'Objekte'} ${verwaltung.objekte.length === 1 ? 'wechselt' : 'wechseln'} zur ${ROLLE_NAME[rolle]}. Du zahlst ${euro(verwaltung.honorarCent, true)} im Monat Honorar und ${verwaltung.apFreiDelta >= 0 ? 'gewinnst' : 'verlierst'} ${formatZahl(Math.abs(verwaltung.apFreiDelta))} AP im Monat.${verwaltung.schonBeauftragt > 0 ? ` ${formatZahl(verwaltung.schonBeauftragt)} bleiben unverändert.` : ''}`}
           </p>
           <button
             type="button"

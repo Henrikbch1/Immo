@@ -117,7 +117,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
               {geprueft} von {gesamt} Merkmalen geprüft.
               {hilfestufe === 1 ? ' Alles andere sind Angaben des Verkäufers oder unbekannt.' : ''}
             </p>
-            <Wissensangabe zeilen={zeilen} />
+            <Wissensangabe zeilen={zeilen} haus={haus} />
           </section>
 
           {sicht.einheiten ? <EinheitenListe einheiten={sicht.einheiten} /> : null}
