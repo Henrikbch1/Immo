@@ -11,7 +11,12 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
   const c = d.cashflowIst;
   const zeilen = [
     { schluessel: 'mieten', label: 'Mieten', art: 'delta' as const, wertCent: c.mietenCent },
-    { schluessel: 'hausgeld', label: 'Hausgeld', art: 'delta' as const, wertCent: c.hausgeldCent },
+    {
+      schluessel: 'hausgeld',
+      label: d.art === 'MFH' ? 'Betriebskosten des Hauses' : 'Hausgeld',
+      art: 'delta' as const,
+      wertCent: c.hausgeldCent,
+    },
     { schluessel: 'zinsen', label: 'Zinsen', art: 'delta' as const, wertCent: c.zinsenCent },
     { schluessel: 'tilgung', label: 'Tilgung', art: 'delta' as const, wertCent: c.tilgungCent },
     { schluessel: 'ergebnis', label: 'Cashflow', art: 'summe' as const, wertCent: c.nachFinanzierungCent },
@@ -30,7 +35,8 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
           Cashflow im {monatLang(c.monat)}
         </h3>
         <p className="mt-0 mb-3 max-w-prose text-muted">
-          Ist aus deinen Buchungen: Mieten, Hausgeld, Zinsen und Tilgung dieses Objekts. {beschreibung}
+          Ist aus deinen Buchungen: Mieten, {d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und
+          Tilgung dieses Objekts. {beschreibung}
         </p>
         {zeilen.length > 1 ? (
           <Wasserfall zeilen={zeilen} beschreibung={beschreibung} />

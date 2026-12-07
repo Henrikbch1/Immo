@@ -159,12 +159,17 @@ export function PruefSchritte({
             setOffen(null);
             setFehler(null);
           }}
-          titel="Wie willst du die Wohnung prüfen?"
+          titel={
+            sicht.objektart === 'MFH' ? 'Wie willst du das Haus prüfen?' : 'Wie willst du die Wohnung prüfen?'
+          }
           kopf={`Kontostand ${euro(giro, true)}`}
           kontext={
-            hilfestufe === 1
-              ? 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Die Kosten werden sofort gebucht, das Ergebnis kommt in deinen Posteingang und in die Tabelle der Wohnung.'
-              : 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf.'
+            (hilfestufe === 1
+              ? `Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Die Kosten werden sofort gebucht, das Ergebnis kommt in deinen Posteingang und in die Tabelle ${sicht.objektart === 'MFH' ? 'des Hauses' : 'der Wohnung'}.`
+              : 'Jeder Schritt kostet Geld und Zeit und deckt anderes auf.') +
+            (sicht.objektart === 'MFH'
+              ? ' Bei einem Mehrfamilienhaus prüfen die Unterlagen jede Einheit mit: Das kostet je weiterer Einheit mehr und dauert länger.'
+              : '')
           }
           optionen={optionen}
           vorauswahl={offen}

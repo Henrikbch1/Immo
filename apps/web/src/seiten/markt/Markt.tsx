@@ -54,7 +54,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
 
   const liste = useMemo(
     () => marktListe(alle, suche),
-    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu],
+    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art],
   );
   const leer = leerZustand(alle, suche);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);

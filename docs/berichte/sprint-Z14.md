@@ -4,6 +4,7 @@
 - T1 bis T4 (Commit `Z14: Objektart MFH im Kern, Angebote, Prüfung, Betrieb, Wert`): `Objekt.art` (optional, Fehlen = ETW), `bestand/select.ts`, MFH-Angebot (3 bis 8 Einheiten), Prüfung je Einheit, Übernahme, Betriebskosten je Einheit nach Fläche, Hauspolice, ω je Objektart. 19 Regressionstests.
 - T5 (Commit `Z14: Portfolio-Projektion mit Linsen`): `projektion/portfolio.ts`, fünf Linsen mit Einstufung und Code, Summenleiste als Σ der Zeilen, Klumpen mit Rechenweg, Fixture `testhelfer/portfolio.ts` (200 Objekte, rund 1.000 Einheiten), Messtest.
 - T6 (Commit `Z14: Portfolio-Übersicht mit Linsen`): Route `/spiel/$spielId/portfolio` (Suchparameter `linse`, `gruppe`, `sort`, `ansicht` mit zod), Summenleiste mit Erklär-Karten, Klumpen, virtualisierte Tabelle (echtes `<table>` mit Platzhalterzeilen), Karten, Massenaktionen mit Folgenvorschau.
+- T7 (Commit `Z14: MFH in Markt, Exposé und Objekt-Detail`): Markt-Filter Objektart (URL `art`), Exposé mit Einheitenliste und Prüfstand je Einheit, ohne Merkmal Sonderumlage, Käufer-Makler ohne Halbteilung im Text; Objekt-Detail mit Art, „x von n Einheiten vermietet“, Kostenreiter ohne WEG (`HausKosten`), `ObjektDetail.art` im Kern. `Expose.tsx` zerlegt (Kopf, Text). S-39 war schon portfolioweit und zeigt alle Einheiten des Hauses.
 
 ## Abweichungen vom Plan
 - `Objekt.art` ist optional, damit alte Spielstände ohne Migration lesbar bleiben.

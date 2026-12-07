@@ -124,6 +124,26 @@ export function Filter({
             ) : null}
           </div>
           <div>
+            <label htmlFor={`${id}-art`} className="block text-sm font-medium">
+              Objektart
+            </label>
+            <select
+              id={`${id}-art`}
+              className={FELD}
+              value={suche.art ?? ''}
+              onChange={(e) =>
+                onAendere({
+                  ...suche,
+                  art: e.target.value === 'ETW' || e.target.value === 'MFH' ? e.target.value : undefined,
+                })
+              }
+            >
+              <option value="">Wohnungen und Häuser</option>
+              <option value="ETW">Eigentumswohnungen</option>
+              <option value="MFH">Mehrfamilienhäuser</option>
+            </select>
+          </div>
+          <div>
             <label htmlFor={`${id}-sort`} className="block text-sm font-medium">
               Sortierung
             </label>
@@ -171,6 +191,7 @@ export function Filter({
                 suche.preisMax !== undefined
                   ? `bis ${formatEuro(suche.preisMax * 100, { ganz: true })}`
                   : null,
+                suche.art ? (suche.art === 'MFH' ? 'Mehrfamilienhäuser' : 'Eigentumswohnungen') : null,
                 suche.nurNeu ? 'nur neue' : null,
               ]
                 .filter(Boolean)

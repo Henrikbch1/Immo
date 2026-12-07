@@ -14,8 +14,9 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
-import { objektTitel, statusZeilen } from './ansicht.ts';
+import { objektTitel, statusZeilen, vermietetZeile } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
+import { HausKosten } from './HausKosten.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
 import { SteuernReiter } from './SteuernReiter.tsx';
 import { Ueberblick } from './Ueberblick.tsx';
@@ -92,7 +93,10 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         </Link>
       </p>
       <h1 className="mt-0 mb-1 text-3xl">{objektTitel(d, region?.name ?? d.regionId)}</h1>
-      <p className="mt-0 mb-4 text-lg">{statusZeilen(d).join(', ') || 'Keine Einheiten'}</p>
+      <p className="mt-0 mb-4 text-lg">
+        {vermietetZeile(d) ? `${vermietetZeile(d)}: ` : ''}
+        {statusZeilen(d).join(', ') || 'Keine Einheiten'}
+      </p>
 
       <dl className="m-0 mb-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 erweitert:grid-cols-3">
         <Kpi titel="Marktwert">
@@ -124,8 +128,10 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         <p className="mb-4 flex max-w-prose items-start gap-2 border-l-3 border-info bg-info-tint p-3">
           <TriangleAlert aria-hidden size={18} className="mt-0.5 shrink-0 text-info" />
           <span>
-            Eine Einheit steht leer. Das kostet dich etwa {euro(d.leerstand.kostenJeMonatCent, true)} im Monat
-            (Hausgeld {euro(d.leerstand.laufendeKostenCent, true)}, entgangene Miete{' '}
+            {d.leerstand.einheiten === 1 ? 'Eine Einheit steht' : `${d.leerstand.einheiten} Einheiten stehen`}{' '}
+            leer. Das kostet dich etwa {euro(d.leerstand.kostenJeMonatCent, true)} im Monat (
+            {d.art === 'MFH' ? 'Betriebskosten des Hauses' : 'Hausgeld'}{' '}
+            {euro(d.leerstand.laufendeKostenCent, true)}, entgangene Miete{' '}
             {euro(d.leerstand.entgangeneMieteCent, true)}).{' '}
             <ObjektLink objektId={objektId} einheitId={leerEinheit.id} className={textLink}>
               Leere Einheit vermieten
@@ -161,12 +167,26 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
       </div>
       <div role="tabpanel" id="reiter-panel" aria-labelledby={`reiter-${reiter}`} className="pt-6">
         {reiter === 'ueberblick' ? <Ueberblick stand={stand} d={d} /> : null}
-        {reiter === 'einheiten' ? <EinheitenTabelle zeilen={zeilen(stand, welt, d.objektId)} /> : null}
+        {reiter === 'einheiten' ? (
+          <>
+            {d.art === 'MFH' ? (
+              <p className="mt-0 mb-3 max-w-prose text-muted">
+                Das Haus gehört dir allein. Jede Einheit hat ihren Mieter, ihre Miete und ihren Zahlungsstand;
+                die Betriebskosten des Hauses verteilen sich nach Wohnfläche.
+              </p>
+            ) : null}
+            <EinheitenTabelle zeilen={zeilen(stand, welt, d.objektId)} />
+          </>
+        ) : null}
         {reiter === 'finanzierung' ? <FinanzierungReiter d={d} /> : null}
         {reiter === 'kosten' ? (
           <>
             <Delegation stand={stand} objektId={objektId} />
-            <WegBereich stand={stand} objektId={objektId} />
+            {d.art === 'MFH' ? (
+              <HausKosten stand={stand} objektId={objektId} />
+            ) : (
+              <WegBereich stand={stand} objektId={objektId} />
+            )}
           </>
         ) : null}
         {reiter === 'steuern' ? <SteuernReiter stand={stand} objektId={objektId} /> : null}

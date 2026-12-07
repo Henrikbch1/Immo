@@ -2,7 +2,13 @@
  * Marktliste (S-11, rein): Zeilen aus der Spielersicht, Filter, Sortierung, Leerzustand. Alle Kennzahlen hier
  * rechnen mit den Angaben im Exposé (Bierdeckel), nicht mit der Wahrheit; geprüfte Werte kommen im Exposé (T7).
  */
-import { type AngebotSicht, type Hilfestufe, pw, roundHalfAwayFromZero } from '@immo/sim-core';
+import {
+  type AngebotSicht,
+  type Hilfestufe,
+  type Objektart,
+  pw,
+  roundHalfAwayFromZero,
+} from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
 export const SORTIERUNGEN = ['neu', 'preis', 'preisM2', 'rendite'] as const;
@@ -23,6 +29,8 @@ export interface MarktSuche {
   /** Höchstpreis in ganzen Euro. */
   preisMax?: number | undefined;
   nurNeu?: true | undefined;
+  /** Objektart: Wohnungen oder Mehrfamilienhäuser; ohne Angabe beide. */
+  art?: Objektart | undefined;
 }
 
 export const PREIS_MAX_GRENZE = 100_000_000;
@@ -38,6 +46,7 @@ export function marktSucheAus(roh: Record<string, unknown>): MarktSuche {
     suche.preisMax = preis;
   }
   if (roh.nurNeu === true || roh.nurNeu === 'true') suche.nurNeu = true;
+  if (roh.art === 'ETW' || roh.art === 'MFH') suche.art = roh.art;
   return suche;
 }
 
@@ -48,16 +57,25 @@ export const KANAL_TEXT = {
 } as const;
 
 /** Wer anbietet und ob für dich Maklerprovision anfällt (Kaufnebenkosten, `knk.makler.kaeuferSatz`). */
-export function anbieterText(kanal: AngebotSicht['kanal'], preisCent: number): string {
+export function anbieterText(
+  kanal: AngebotSicht['kanal'],
+  preisCent: number,
+  art: Objektart = 'ETW',
+): string {
+  const objekt = art === 'MFH' ? 'das Haus' : 'die Wohnung';
   if (kanal === 'MAKLER') {
-    const satz = pw('knk.makler.kaeuferSatz');
+    const satz = pw(art === 'MFH' ? 'knk.makler.kaeuferSatzMfh' : 'knk.makler.kaeuferSatz');
     const betrag = formatEuro(roundHalfAwayFromZero((preisCent * satz) / 10_000), { ganz: true });
-    return `Ein Makler bietet die Wohnung an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.`;
+    const halbteilung =
+      art === 'MFH'
+        ? ' Die Halbteilung für Wohnungen gilt bei einem Mehrfamilienhaus nicht, du trägst den Satz allein.'
+        : '';
+    return `Ein Makler bietet ${objekt} an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
   }
   if (kanal === 'OFFMARKET') {
-    return 'Die Wohnung ist nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.';
+    return `${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
   }
-  return 'Der Eigentümer bietet die Wohnung selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.';
+  return `Der Eigentümer bietet ${objekt} selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.`;
 }
 
 export interface MarktZeile {
@@ -66,6 +84,9 @@ export interface MarktZeile {
   regionName: string;
   kanal: AngebotSicht['kanal'];
   titel: string;
+  art: Objektart;
+  /** Einheiten des Hauses (bei einer Wohnung 1). */
+  einheiten: number;
   baujahr: number;
   flaecheM2: number;
   preisCent: number;
@@ -90,7 +111,9 @@ export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
     regionId: a.regionId,
     regionName,
     kanal: a.kanal,
-    titel: `Eigentumswohnung, ${formatFlaeche(flaecheX100)}`,
+    titel: titelAus(a, flaecheX100),
+    art: a.objektart,
+    einheiten: a.einheiten?.length ?? 1,
     baujahr: a.expose.baujahr,
     flaecheM2: flaecheX100 / 100,
     preisCent: a.preisCent,
@@ -103,6 +126,12 @@ export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
   };
 }
 
+function titelAus(a: AngebotSicht, flaecheX100: number): string {
+  if (a.objektart !== 'MFH') return `Eigentumswohnung, ${formatFlaeche(flaecheX100)}`;
+  const n = a.einheiten?.length ?? 0;
+  return `Mehrfamilienhaus, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${formatFlaeche(flaecheX100)}`;
+}
+
 function formatFlaeche(x100: number): string {
   const m2 = x100 / 100;
   const text = Number.isInteger(m2) ? String(m2) : m2.toFixed(1).replace('.', ',');
@@ -113,6 +142,7 @@ export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): Markt
   return zeilen.filter(
     (z) =>
       (suche.region === undefined || z.regionId === suche.region) &&
+      (suche.art === undefined || z.art === suche.art) &&
       (suche.preisMax === undefined || z.preisCent <= suche.preisMax * 100) &&
       (!suche.nurNeu || z.alterMonate === 0),
   );
@@ -136,7 +166,12 @@ export function marktListe(alle: readonly MarktZeile[], suche: MarktSuche): Mark
 }
 
 export function hatFilter(suche: MarktSuche): boolean {
-  return suche.region !== undefined || suche.preisMax !== undefined || suche.nurNeu === true;
+  return (
+    suche.region !== undefined ||
+    suche.preisMax !== undefined ||
+    suche.nurNeu === true ||
+    suche.art !== undefined
+  );
 }
 
 export type MarktLeer = { art: 'keinMarkt' } | { art: 'gefiltert'; hinweis: string } | { art: 'liste' };
@@ -150,6 +185,7 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
     ohne.push({ text: 'die gewählte Region', suche: { ...suche, region: undefined } });
   if (suche.preisMax !== undefined)
     ohne.push({ text: 'der Höchstpreis', suche: { ...suche, preisMax: undefined } });
+  if (suche.art !== undefined) ohne.push({ text: 'die Objektart', suche: { ...suche, art: undefined } });
   if (suche.nurNeu) ohne.push({ text: 'die Auswahl „nur neue“', suche: { ...suche, nurNeu: undefined } });
   const beste = ohne.map((o) => ({ ...o, n: filtere(alle, o.suche).length })).sort((a, b) => b.n - a.n)[0];
   const hinweis =

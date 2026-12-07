@@ -9,6 +9,7 @@ import {
   type MangelCode,
   type Merkmal,
   type MonthIndex,
+  type Objektart,
   type PruefArt,
   plusMonate,
   type Wissensstand,
@@ -27,6 +28,13 @@ export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
   BELEIHUNGSWERT: 'Beleihungswert deiner Bank',
 };
 
+/** Beim Mehrfamilienhaus beziehen sich Fläche und Miete auf das ganze Haus. */
+export function merkmalName(m: Merkmal, art?: Objektart): string {
+  if (art === 'MFH' && m === 'WOHNFLAECHE') return 'Wohnfläche des ganzen Hauses';
+  if (art === 'MFH' && m === 'IST_MIETE') return 'Ist-Miete aller Einheiten im Monat';
+  return MERKMAL_NAME[m];
+}
+
 /** Reihenfolge der Zeilen: erst das, was das Exposé nennt. */
 export const MERKMAL_REIHENFOLGE: readonly Merkmal[] = [
   'WOHNFLAECHE',
@@ -37,6 +45,11 @@ export const MERKMAL_REIHENFOLGE: readonly Merkmal[] = [
   'FEUCHTE',
   'GRUNDBUCH',
 ];
+
+/** Ein Mehrfamilienhaus gehört dir allein: Es gibt keine Eigentümergemeinschaft und keine Sonderumlage. */
+export function merkmaleFuer(art?: Objektart): readonly Merkmal[] {
+  return art === 'MFH' ? MERKMAL_REIHENFOLGE.filter((m) => m !== 'WEG') : MERKMAL_REIHENFOLGE;
+}
 
 export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string; erledigt: string }>> = {
   BESICHTIGUNG: { name: 'Besichtigung', knopf: 'Besichtigung buchen', erledigt: 'Besichtigt' },
@@ -237,24 +250,28 @@ export function anzeigeFuer(
 
 /** Zeilen der Wissenstabelle in fester Reihenfolge. */
 export function wissensZeilen(
-  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'>,
+  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> & { objektart?: Objektart },
   hilfestufe: Hilfestufe,
 ): { merkmal: Merkmal; name: string; anzeige: Anzeige }[] {
-  return MERKMAL_REIHENFOLGE.map((m) => ({
+  return merkmaleFuer(sicht.objektart).map((m) => ({
     merkmal: m,
-    name: MERKMAL_NAME[m],
+    name: merkmalName(m, sicht.objektart),
     anzeige: anzeigeFuer(m, sicht.wissen[m], sicht.expose, hilfestufe, sicht.erledigt),
   }));
 }
 
 /** Geprüft: so viele Merkmale haben mindestens eine Prüfstufe erreicht (Zähler „2 von 7 geprüft“). */
-export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'>): { geprueft: number; gesamt: number } {
+export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'> & { objektart?: Objektart }): {
+  geprueft: number;
+  gesamt: number;
+} {
   // Der Beleihungswert gehört der Bank und steht nicht in der Merkmalstabelle des Exposés.
-  const geprueft = MERKMAL_REIHENFOLGE.filter((m) => {
+  const merkmale = merkmaleFuer(sicht.objektart);
+  const geprueft = merkmale.filter((m) => {
     const s = sicht.wissen[m].stufe;
     return s === 'GEPRUEFT' || s === 'AMTLICH';
   }).length;
-  return { geprueft, gesamt: MERKMAL_REIHENFOLGE.length };
+  return { geprueft, gesamt: merkmale.length };
 }
 
 /** Dauer als Text: „ca. 1 Monat“ oder „1 bis 2 Monate“. */

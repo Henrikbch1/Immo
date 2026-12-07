@@ -5,19 +5,19 @@ import {
   type Spielstand,
   spielerSicht,
 } from '@immo/sim-core';
-import { formatEuro } from '@immo/ui';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
-import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
-import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
-import { alterText, anbieterText, KANAL_TEXT } from '../markt/ansicht.ts';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
+import { EinheitenListe } from './EinheitenListe.tsx';
+import { ExposeKopf } from './ExposeKopf.tsx';
+import { ExposeText } from './ExposeText.tsx';
 import { PruefSchritte } from './PruefSchritte.tsx';
 import { Wissensangabe } from './Wissensangabe.tsx';
 
@@ -84,31 +84,17 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   ) as [keyof typeof MANGEL_NAME, number][];
   const unterlagenDa = sicht.erledigt.some((e) => e.art === 'UNTERLAGEN' && e.ergebnis === 'FERTIG');
   const summe = befunde.reduce((n, [, k]) => n + k, 0);
-  const bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
+  const _bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
   const kalkulatorSuche = { spiel: SPIEL_ID, angebot: sicht.id };
+  const haus = sicht.objektart === 'MFH';
+  const objektName = haus
+    ? `Mehrfamilienhaus mit ${sicht.einheiten?.length ?? 0} Einheiten und ${flaeche(sicht.expose.flaecheM2x100)}`
+    : `Eigentumswohnung mit ${flaeche(sicht.expose.flaecheM2x100)}`;
 
   return (
     <div className="max-w-4xl">
       <ZurueckLink />
-      <header className="mb-5">
-        <h1 className="mt-0 mb-1 text-3xl">
-          Exposé, Eigentumswohnung mit {flaeche(sicht.expose.flaecheM2x100)}
-        </h1>
-        <p className="m-0 text-muted">
-          {region}, Baujahr {sicht.expose.baujahr}. {alterText(sicht.alterMonate)}, {KANAL_TEXT[sicht.kanal]}.
-        </p>
-        <div className="mt-2 -ml-2">
-          <MerkStern angebotId={sicht.id} titel={`Eigentumswohnung in ${region}`} />
-        </div>
-        <p className="tabular mt-1 mb-0 font-display text-3xl font-semibold">
-          {formatEuro(sicht.preisCent, { ganz: true })}
-          <span className="ml-3 text-lg font-normal text-muted">
-            {formatEuro(Math.round(sicht.preisCent / (sicht.expose.flaecheM2x100 / 100)), { ganz: true })}/m²
-            laut Exposé
-          </span>
-        </p>
-        <p className="mt-2 mb-0 max-w-prose">{anbieterText(sicht.kanal, sicht.preisCent)}</p>
-      </header>
+      <ExposeKopf sicht={sicht} region={region} haus={haus} objektName={objektName} />
 
       {sicht.status !== 'AKTIV' ? (
         <p
@@ -133,6 +119,8 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             </p>
             <Wissensangabe zeilen={zeilen} />
           </section>
+
+          {sicht.einheiten ? <EinheitenListe einheiten={sicht.einheiten} /> : null}
 
           {befunde.length > 0 || unterlagenDa ? (
             <section aria-labelledby="befunde-titel">
@@ -170,37 +158,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
         </div>
 
         <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">
-          <section aria-labelledby="text-titel">
-            <h2 id="text-titel" className="mt-0 mb-2 text-xl">
-              Aus dem Exposé
-            </h2>
-            <dl className="m-0 mb-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
-              <dt className="text-muted">Wohnfläche</dt>
-              <dd className="tabular m-0">{flaeche(sicht.expose.flaecheM2x100)}</dd>
-              <dt className="text-muted">Miete im Monat</dt>
-              <dd className="tabular m-0">{euro(sicht.expose.istMieteCent)}</dd>
-              <dt className="text-muted">Baujahr</dt>
-              <dd className="tabular m-0">{sicht.expose.baujahr}</dd>
-            </dl>
-            {bausteine.length === 0 ? (
-              <p className="m-0 text-muted">Das Exposé nennt keine weiteren Eigenschaften.</p>
-            ) : (
-              <ul className="m-0 list-none space-y-3 p-0">
-                {bausteine.map((b) => (
-                  <li key={b}>
-                    <q lang="de" className="italic">
-                      {EXPOSE_BAUSTEIN_TEXTE[b]}
-                    </q>
-                    {hilfestufe === 1 ? (
-                      <span className="mt-1 block border-l-3 border-l-border-control pl-3 text-sm text-muted">
-                        {EXPOSE_DECODER_TEXTE[b]}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <ExposeText sicht={sicht} haus={haus} hilfestufe={hilfestufe} />
 
           <section aria-labelledby="rechnen-titel">
             <h2 id="rechnen-titel" className="mt-0 mb-2 text-xl">

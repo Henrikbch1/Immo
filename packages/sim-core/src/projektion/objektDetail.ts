@@ -4,6 +4,8 @@
  * wahre Wert des Angebots bleibt verdeckt (INV-09): ausgegeben wird nur ein Band um den Modellwert (`bewertung.modellband`).
  */
 import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
+import { objektArt } from '../bestand/select.ts';
+import type { Objektart } from '../bestand/typen.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
@@ -59,6 +61,8 @@ export interface EinheitZeile {
 export interface ObjektDetail {
   objektId: string;
   regionId: string;
+  /** Wohnung (`ETW`, mit WEG) oder Mehrfamilienhaus (`MFH`, Alleineigentum). */
+  art: Objektart;
   kaufpreisCent: Cents;
   marktwert: MarktwertBand;
   restschuldCent: Cents;
@@ -254,6 +258,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
   return {
     objektId,
     regionId: o.regionId,
+    art: objektArt(o),
     kaufpreisCent: o.kaufpreisCent,
     marktwert,
     restschuldCent: cents(restschuldCent),
