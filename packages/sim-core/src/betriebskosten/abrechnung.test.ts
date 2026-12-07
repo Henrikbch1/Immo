@@ -236,6 +236,11 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
     const gebucht = s.journal.filter((b) => b.art === 'NKA_SALDO').reduce((x, b) => x + b.betragCent, 0);
     expect(gebucht).toBe(0 - (a?.guthabenCent ?? 0));
     expect(gebucht).toBeLessThanOrEqual(0);
+    // Die Abrechnung behält ihre Zahlen: Saldo passt zum gebuchten Guthaben, nichts über das Umlagefähige hinaus.
+    expect(a?.vorauszahlungCent).toBeGreaterThan(0);
+    expect(a?.positionen.length).toBeGreaterThan(0);
+    expect(a?.saldoCent).toBe(0 - (a?.guthabenCent ?? 0));
+    expect(a?.positionen.every((p) => p.gefordertCent === p.umlageCent)).toBe(true);
     expect(pruefeInvarianten(s)).toEqual([]);
   });
 

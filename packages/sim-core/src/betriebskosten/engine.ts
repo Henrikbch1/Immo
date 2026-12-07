@@ -239,6 +239,21 @@ function abrechnungB15(ctx: SchrittKontext): void {
         if (e) {
           const r = berechneAbrechnung({ ...e, fruehesterZugang: monat });
           guthaben = cents(Math.max(0, r.vorauszahlungCent - r.umlageCent));
+          // Die richtigen Zahlen bleiben stehen, damit die Seite den erstatteten Saldo zeigt; gefordert wird nichts
+          // über das Umlagefähige hinaus, versteckte Fehler gibt es ohne erstellte Abrechnung nicht.
+          a = {
+            ...a,
+            positionen: r.positionen.map((p) => ({ ...p, gefordertCent: p.umlageCent })),
+            vorauszahlungCent: r.vorauszahlungCent,
+            kostenCent: r.kostenCent,
+            umlageCent: r.umlageCent,
+            gefordertCent: r.umlageCent,
+            saldoCent: Math.min(r.umlageCent - r.vorauszahlungCent, 0),
+            eigentuemerCent: r.eigentuemerCent,
+            leerstandCent: r.leerstandCent,
+            mietmonate: r.mietmonate,
+            ...(r.co2 ? { co2: r.co2 } : {}),
+          };
         }
       }
       a = {
