@@ -1,0 +1,144 @@
+[
+  {
+    "id": "E-M1-bankangebot",
+    "kategorie": "MARKT",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["BANK_ANTWORT"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["antrag"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EM1.titel",
+      "koerper": "ev.EM1.text",
+      "lerntext": "lern.kreditangebot",
+      "wikilinks": ["Baufinanzierung"]
+    },
+    "optionen": [
+      {
+        "id": "annehmen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "kreditangebotAnnehmen",
+          "args": ["$antrag"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Kreditvertrag kommt zu den genannten Konditionen zustande.",
+            "Die Auszahlung folgt mit der Beurkundung."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ablehnen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "kreditangebotAblehnen",
+          "args": ["$antrag"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du lehnst das Angebot ab.", "Du brauchst eine andere Finanzierung."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ok",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du hast die Antwort gelesen."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "ok"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "02 §2.5 Finanzierung"
+  },
+  {
+    "id": "E-M2-verkaeufer-gegenangebot",
+    "kategorie": "MARKT",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["VERKAEUFER_ANTWORT"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["deal"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EM2.titel",
+      "koerper": "ev.EM2.text",
+      "wikilinks": ["Prozess-Immobilie-kaufen"]
+    },
+    "optionen": [
+      {
+        "id": "annehmen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "gegenangebotAnnehmen",
+          "args": ["$deal"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Der Kaufpreis ist vereinbart.", "Als Nächstes folgt der Notartermin."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ablehnen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Das Gegenangebot verfällt.", "Du kannst ein neues Kaufangebot abgeben."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ok",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du hast die Antwort gelesen."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "ok"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "02 §2.4 Kaufprozess"
+  }
+]

@@ -1,0 +1,234 @@
+[
+  {
+    "id": "E-26-heizungsausfall",
+    "kategorie": "GEBAEUDE",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "gleich",
+        "feld": "gebaeude.heizungAusgefallen",
+        "wert": true
+      },
+      "cooldownMonate": 6,
+      "einmalig": false
+    },
+    "kontext": ["objekt", "einheit"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E26.titel",
+      "koerper": "ev.E26.text",
+      "lerntext": "lern.heizung",
+      "wikilinks": ["Foerderung-Heizungsumstieg"]
+    },
+    "optionen": [
+      {
+        "id": "notreparatur",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "bauteilNotreparatur",
+          "args": ["$objekt", "HEIZUNG"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Heizung läuft schnell wieder.",
+            "Die Reparatur kostet einen Teil des Austauschpreises und verkürzt die Restlebensdauer."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "tausch",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "massnahmePlanen",
+          "args": ["$objekt", "HEIZUNG", "MODERNISIERUNG"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du planst den Tausch als Modernisierung. Die Minderung läuft bis zur Abnahme weiter.",
+            "Förderung und Umlage sind möglich."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "abwarten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Heizung bleibt aus.", "Die Minderung läuft weiter."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "notreparatur"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-26",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-G1-mehrkosten-im-bau",
+    "kategorie": "GEBAEUDE",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "projekt.status",
+            "wert": "BAU"
+          },
+          {
+            "op": "mindestens",
+            "feld": "projekt.mehrkostenCent",
+            "wert": 1
+          }
+        ]
+      },
+      "cooldownMonate": 6,
+      "einmalig": false
+    },
+    "kontext": ["projekt", "objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EG1.titel",
+      "koerper": "ev.EG1.text",
+      "lerntext": "lern.mehrkosten"
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Mehrkosten kommen zur Schlussrechnung."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "verstanden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.11 Maßnahmen",
+    "luecke": "LR-43"
+  },
+  {
+    "id": "E-G3-modernisierung-abgenommen",
+    "kategorie": "GEBAEUDE",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "projekt.status",
+            "wert": "ABGENOMMEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "projekt.umfang",
+            "wert": "MODERNISIERUNG"
+          },
+          {
+            "op": "gleich",
+            "feld": "projekt.umlageErklaert",
+            "wert": false
+          }
+        ]
+      },
+      "cooldownMonate": 12,
+      "einmalig": false
+    },
+    "kontext": ["projekt", "objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EG3.titel",
+      "koerper": "ev.EG3.text",
+      "lerntext": "lern.umlage559",
+      "wikilinks": ["Mieterhoehung"]
+    },
+    "optionen": [
+      {
+        "id": "regulaer",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "umlageErklaeren",
+          "args": ["$projekt", "REGULAER"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Miete steigt ab dem übernächsten Monat um die Umlage, höchstens bis zur Kappung.",
+            "Der Erhaltungsanteil und die Förderung werden abgezogen."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "einfach",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "umlageErklaeren",
+          "args": ["$projekt", "VEREINFACHT"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Pauschaler Abzug statt Einzelrechnung, nur bis zur Kostengrenze.",
+            "Danach sind weitere Umlagen fünf Jahre gesperrt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "verzichten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Miete bleibt unverändert.", "Die Kosten trägst du allein."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "verzichten"
+    },
+    "status": "BELEGT",
+    "phase": "P4",
+    "quelle": "02 §2.11 Modernisierungsumlage; 12 §4.4"
+  }
+]

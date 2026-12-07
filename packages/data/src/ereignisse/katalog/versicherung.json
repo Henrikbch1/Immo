@@ -1,0 +1,584 @@
+[
+  {
+    "id": "E-27-leitungswasser",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "LEITUNGSWASSER"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E27.titel",
+      "koerper": "ev.E27.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-27",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-28-sturm-hagel",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "STURM_HAGEL"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E28.titel",
+      "koerper": "ev.E28.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-28",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-29-starkregen",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "STARKREGEN"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E29.titel",
+      "koerper": "ev.E29.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-29",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-V1-brand",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "BRAND"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EV1.titel",
+      "koerper": "ev.EV1.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.12 Versicherungen",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-35-haftpflicht",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "HAFTPFLICHT"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E35.titel",
+      "koerper": "ev.E35.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-35",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-36-gewaesserschaden",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "schaden.status",
+            "wert": "ENTSTANDEN"
+          },
+          {
+            "op": "gleich",
+            "feld": "schaden.gefahr",
+            "wert": "GEWAESSER"
+          }
+        ]
+      },
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["schaden", "objekt"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E36.titel",
+      "koerper": "ev.E36.text",
+      "lerntext": "lern.schadenmeldung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "schadenMelden",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Versicherer prüft die Deckung.",
+            "Er zahlt nach Abzug von Selbstbehalt, wenn die Police den Schaden deckt."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "selbstTragen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "schadenSelbstTragen",
+          "args": ["$schaden"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du trägst den Schaden allein.", "Deine Prämie steigt dadurch nicht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "melden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-36",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-38-versicherer-kuendigt",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "police.vomVersichererGekuendigt",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "police.art",
+            "wert": "GEBAEUDE"
+          }
+        ]
+      },
+      "cooldownMonate": 12,
+      "einmalig": false
+    },
+    "kontext": ["police", "objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E38.titel",
+      "koerper": "ev.E38.text",
+      "lerntext": "lern.kuendigung",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "neuAbschliessen",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "policeAbschliessen",
+          "args": ["$objekt", "GEBAEUDE", "10000"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du schließt eine neue Gebäudeversicherung ab.",
+            "Das geht erst, wenn die alte endet."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "abwarten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du bist ab dem Ende des Vertrags ohne Gebäudeschutz."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "abwarten"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-38",
+    "luecke": "LR-44"
+  },
+  {
+    "id": "E-V2-leerstand",
+    "kategorie": "VERSICHERUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "mindestens",
+        "feld": "einheit.leerMonate",
+        "wert": 2
+      },
+      "cooldownMonate": 12,
+      "einmalig": false
+    },
+    "kontext": ["einheit", "objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EV2.titel",
+      "koerper": "ev.EV2.text",
+      "lerntext": "lern.leerstand",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "melden",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "leerstandMelden",
+          "args": ["$objekt"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Leerstand ist beim Versicherer angezeigt.",
+            "Die Meldung bleibt, bis du wieder vermietest."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "nichtMelden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Der Versicherer erfährt nichts.", "Ein Schaden bei Leerstand kann gekürzt werden."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "nichtMelden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.12 Obliegenheit Leerstand",
+    "luecke": "LR-44"
+  }
+]

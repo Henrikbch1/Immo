@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-  KATALOG_DATEIEN,
-  KatalogFehler,
-  type LintKontext,
-  ladeKatalog,
-  sortiereKatalog,
-} from '../src/index.ts';
+import vermietung from '../src/ereignisse/katalog/vermietung.json' with { type: 'json' };
+import weg from '../src/ereignisse/katalog/weg.json' with { type: 'json' };
+import { KatalogFehler, type LintKontext, ladeKatalog, sortiereKatalog } from '../src/index.ts';
+
+/** Zwei Einträge des echten Katalogs als Muster; der ganze Katalog wird in `apps/web` mit den echten Schlüsseln geprüft. */
+const KATALOG_DATEIEN: unknown[] = [[(vermietung as unknown[])[0]], [(weg as unknown[])[0]]];
 
 const KONTEXT: LintKontext = {
   befehle: {
@@ -68,7 +67,14 @@ describe('Ereigniskatalog: Schema und Linter (02 §2.15)', () => {
   });
 
   it('weder quelle noch luecke', () => {
-    expect(meldungen(eintrag((e) => delete e.quelle))).toContain('weder quelle noch luecke');
+    expect(
+      meldungen(
+        eintrag((e) => {
+          delete e.quelle;
+          delete e.luecke;
+        }),
+      ),
+    ).toContain('weder quelle noch luecke');
   });
 
   it('standardOption steht nicht unter den Optionen', () => {

@@ -9,9 +9,10 @@ import { gebaeudeOrNull } from '../gebaeude/select.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { kuendigungsSchwelleCent } from '../vermietung/eskalation.ts';
+import { unveraendertSeit } from '../vermietung/mieterhoehung.ts';
 import type { Mietvertrag } from '../vermietung/typen.ts';
 import { einheitIdFuer } from '../vermietung/uebernahme.ts';
-import { leerstandMonate } from '../versicherung/select.ts';
+import { leerstandMonate, policeAktiv, policenVonObjekt } from '../versicherung/select.ts';
 import { wegVonObjekt } from '../weg/hausgeld.ts';
 import type { Feldwert } from './typen.ts';
 
@@ -43,12 +44,30 @@ export const EREIGNIS_FELDER: Readonly<Record<string, Leser>> = {
     const mv = mvVon(s, r);
     return mv ? mv.rueckstandCent >= kuendigungsSchwelleCent(mv) : undefined;
   },
+  'mv.art': (s, r) => mvVon(s, r)?.art,
+  'mv.monateUnveraendert': (s, r, m) => {
+    const mv = mvVon(s, r);
+    return mv ? m - unveraendertSeit(mv) : undefined;
+  },
   'mv.minderungBp': (s, r) => mvVon(s, r)?.minderungBp ?? 0,
   'gebaeude.baujahr': (s, r) => (r.objektId ? gebaeudeOrNull(s, r.objektId)?.baujahr : undefined),
   'gebaeude.heizungAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'HEIZUNG'),
   'gebaeude.dachAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'DACH'),
   'gebaeude.leitungenAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'LEITUNGEN'),
   'schaden.status': (s, r) => (r.schadenId ? s.versicherung.schaeden[r.schadenId]?.status : undefined),
+  'schaden.gefahr': (s, r) => (r.schadenId ? s.versicherung.schaeden[r.schadenId]?.gefahr : undefined),
+  'police.art': (s, r) => (r.policeId ? s.versicherung.policen[r.policeId]?.art : undefined),
+  'police.vomVersichererGekuendigt': (s, r) =>
+    r.policeId ? s.versicherung.policen[r.policeId]?.vomVersichererGekuendigt === true : undefined,
+  'projekt.status': (s, r) => (r.projektId ? s.projekte[r.projektId]?.status : undefined),
+  'projekt.umfang': (s, r) => (r.projektId ? s.projekte[r.projektId]?.umfang : undefined),
+  'projekt.mehrkostenCent': (s, r) => (r.projektId ? s.projekte[r.projektId]?.mehrkostenCent : undefined),
+  'projekt.umlageErklaert': (s, r) =>
+    r.projektId ? s.projekte[r.projektId]?.umlage !== undefined : undefined,
+  'objekt.elementarAktiv': (s, r, m) =>
+    r.objektId
+      ? policenVonObjekt(s, r.objektId).some((p) => p.art === 'ELEMENTAR' && policeAktiv(p, m))
+      : undefined,
   'schaden.betragCent': (s, r) =>
     r.schadenId ? s.versicherung.schaeden[r.schadenId]?.betragCent : undefined,
   'weg.ruecklageAnteilBp': (s, r) => {

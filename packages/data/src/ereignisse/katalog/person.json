@@ -1,0 +1,51 @@
+[
+  {
+    "id": "E-P1-lebensereignis",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "rate": {
+        "param": "events.rate.EP1",
+        "spanne": {
+          "von": 5,
+          "bis": 50
+        }
+      },
+      "cooldownMonate": 24,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.EP1.titel",
+      "koerper": "ev.EP1.text",
+      "lerntext": "lern.puffer",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Der Hinweis erinnert dich an deinen Puffer."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "verstanden"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-37"
+  }
+]

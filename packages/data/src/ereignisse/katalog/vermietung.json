@@ -10,7 +10,6 @@
       "einmalig": false
     },
     "kontext": ["mv", "einheit"],
-    "params": ["stundungMonate"],
     "stoppt": false,
     "text": {
       "titel": "ev.E01.titel",
@@ -21,8 +20,13 @@
     "optionen": [
       {
         "id": "mahnen",
-        "kosten": { "ap": 0.5 },
-        "befehl": { "typ": "mahnen", "args": ["$mv"] },
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "mahnen",
+          "args": ["$mv"]
+        },
         "folgenvorschau": {
           "erwartung": ["Der Mieter bekommt eine Zahlungserinnerung.", "Die Eskalationsstufe steigt."],
           "spanne": true
@@ -30,8 +34,13 @@
       },
       {
         "id": "stunden",
-        "kosten": { "ap": 0.5 },
-        "befehl": { "typ": "stunden", "args": ["$mv", "$stundungMonate"] },
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "stunden",
+          "args": ["$mv", "$stundungMonate"]
+        },
         "folgenvorschau": {
           "erwartung": ["Der Rückstand wird in Raten nachgezahlt.", "Das Ausfallrisiko bleibt."],
           "spanne": true
@@ -39,27 +48,444 @@
       },
       {
         "id": "kuendigen",
-        "bedingung": { "op": "gleich", "feld": "mv.kuendigungsreif", "wert": true },
-        "kosten": { "ap": 1 },
-        "befehl": { "typ": "kuendigenWegenVerzug", "args": ["$mv"] },
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "kuendigenWegenVerzug",
+          "args": ["$mv"]
+        },
         "folgenvorschau": {
           "erwartung": ["Der Mietvertrag endet nach der Kündigungsfrist.", "Die Wohnung ist danach leer."],
           "spanne": false
+        },
+        "bedingung": {
+          "op": "gleich",
+          "feld": "mv.kuendigungsreif",
+          "wert": true
         }
       },
       {
         "id": "abwarten",
-        "kosten": { "ap": 0 },
-        "befehl": { "typ": "keine", "args": [] },
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
         "folgenvorschau": {
           "erwartung": ["Nichts passiert. Der Rückstand wächst, wenn der Mieter nicht zahlt."],
           "spanne": true
         }
       }
     ],
-    "frist": { "monate": 1, "standardOption": "abwarten" },
+    "frist": {
+      "monate": 1,
+      "standardOption": "abwarten"
+    },
     "status": "DESIGN",
-    "quelle": "02 §2.8 Eskalation, IC-Vault [[Prozess-Mietausfall-bearbeiten]]",
-    "phase": "P4"
+    "phase": "P4",
+    "params": ["stundungMonate"],
+    "quelle": "12 §6 E-01; 02 §2.8 Eskalation",
+    "luecke": "LR-37"
+  },
+  {
+    "id": "E-02-zahlungsausfall",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["MIETER_AUSFALL"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E02.titel",
+      "koerper": "ev.E02.text",
+      "lerntext": "lern.raeumung",
+      "wikilinks": ["Prozess-Mietausfall-bearbeiten"]
+    },
+    "optionen": [
+      {
+        "id": "raeumungsklage",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "raeumungsklage",
+          "args": ["$mv"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Räumungsklage kostet Gerichts- und Anwaltsgebühren.",
+            "Das Verfahren dauert Monate."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "abwarten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Wohnung bleibt ohne Einnahmen.", "Der Rückstand wächst weiter."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "abwarten"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "12 §6 E-02",
+    "luecke": "LR-37"
+  },
+  {
+    "id": "E-04-stundungsanfrage",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "rate": {
+        "param": "events.rate.E04",
+        "spanne": {
+          "von": 10,
+          "bis": 80
+        }
+      },
+      "cooldownMonate": 12,
+      "einmalig": false,
+      "bedingung": {
+        "op": "gleich",
+        "feld": "mv.unter",
+        "wert": "REGULAER"
+      }
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E04.titel",
+      "koerper": "ev.E04.text",
+      "lerntext": "lern.stundung",
+      "wikilinks": ["Teilstundung"]
+    },
+    "optionen": [
+      {
+        "id": "annehmen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "stunden",
+          "args": ["$mv", "6"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Der Mieter zahlt in Raten nach.", "Danach gilt wieder der normale Vertrag."],
+          "spanne": true
+        }
+      },
+      {
+        "id": "ablehnen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Miete bleibt voll fällig.",
+            "Zahlt der Mieter nicht, folgt der Weg wie bei einem Zahlungsverzug."
+          ],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "ablehnen"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-04",
+    "luecke": "LR-37"
+  },
+  {
+    "id": "E-11-erhoehungsfenster",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "mv.art",
+            "wert": "STANDARD"
+          },
+          {
+            "op": "gleich",
+            "feld": "mv.unter",
+            "wert": "REGULAER"
+          },
+          {
+            "op": "mindestens",
+            "feld": "mv.monateUnveraendert",
+            "wert": 15
+          }
+        ]
+      },
+      "cooldownMonate": 12,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E11.titel",
+      "koerper": "ev.E11.text",
+      "lerntext": "lern.mieterhoehung",
+      "wikilinks": ["Mieterhoehung"]
+    },
+    "optionen": [
+      {
+        "id": "pruefen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du öffnest in der Einheit den Mieterhöhungsassistenten.",
+            "Die Erhöhung wirkt frühestens im dritten Monat nach dem Zugang."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "spaeter",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du erhöhst jetzt nicht. Das Fenster bleibt offen, du bekommst später wieder einen Hinweis."
+          ],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "spaeter"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "12 §6 E-11; 02 §2.8 Mieterhöhung"
+  },
+  {
+    "id": "E-12-indexanpassung",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "mv.art",
+            "wert": "INDEX"
+          },
+          {
+            "op": "gleich",
+            "feld": "mv.unter",
+            "wert": "REGULAER"
+          },
+          {
+            "op": "mindestens",
+            "feld": "mv.monateUnveraendert",
+            "wert": 12
+          }
+        ]
+      },
+      "cooldownMonate": 12,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E12.titel",
+      "koerper": "ev.E12.text",
+      "wikilinks": ["Mieterhoehung"]
+    },
+    "optionen": [
+      {
+        "id": "pruefen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du öffnest in der Einheit den Mieterhöhungsassistenten.",
+            "Die neue Miete gilt ab dem übernächsten Monat."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "spaeter",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Miete bleibt vorerst unverändert."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "spaeter"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "12 §6 E-12"
+  },
+  {
+    "id": "E-13-erhoehung-abgelehnt",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["MIETERHOEHUNG_ABGELEHNT"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E13.titel",
+      "koerper": "ev.E13.text",
+      "wikilinks": ["Mieterhoehung"]
+    },
+    "optionen": [
+      {
+        "id": "klage",
+        "kosten": {
+          "ap": 1
+        },
+        "befehl": {
+          "typ": "mieterhoehungKlage",
+          "args": ["$mv"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Klage kostet Gerichts- und Anwaltsgebühren.",
+            "Das Gericht entscheidet nach Monaten, ob die Erhöhung berechtigt ist."
+          ],
+          "spanne": true
+        }
+      },
+      {
+        "id": "verzichten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Miete bleibt unverändert.", "Die Sperrfrist beginnt nicht neu."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "verzichten"
+    },
+    "status": "DESIGN",
+    "phase": "P4",
+    "quelle": "12 §6 E-11; 02 §2.8"
+  },
+  {
+    "id": "E-09-mangelanzeige",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "ZUSTAND",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "mindestens",
+            "feld": "mv.minderungBp",
+            "wert": 1
+          }
+        ]
+      },
+      "cooldownMonate": 3,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E09.titel",
+      "koerper": "ev.E09.text",
+      "lerntext": "lern.minderung",
+      "wikilinks": ["Nicht-umlagefaehige-Kosten"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Miete ist gemindert, solange der Mangel besteht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 2,
+      "standardOption": "verstanden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-09",
+    "luecke": "LR-06"
   }
 ]

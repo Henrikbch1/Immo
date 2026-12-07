@@ -31,7 +31,9 @@ export function kontextSchluessel(refs: KontextRefs): string {
 /** Mögliche Kontexte eines Eintrags, nach Schlüssel sortiert (feste Reihenfolge für den Zufall). */
 export function kontextKandidaten(s: Spielstand, kontext: readonly string[]): KontextRefs[] {
   const liste: KontextRefs[] = [];
-  if (kontext.includes('schaden')) {
+  if (kontext.includes('spieler')) {
+    liste.push({ spielerId: 'S1' });
+  } else if (kontext.includes('schaden')) {
     for (const id of Object.keys(s.versicherung.schaeden).sort()) {
       const x = s.versicherung.schaeden[id];
       if (x) liste.push({ objektId: x.objektId, schadenId: x.id });

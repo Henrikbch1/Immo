@@ -22,6 +22,7 @@ import {
   type WeltWert,
 } from '@immo/sim-core';
 import { statusAusDaten } from '../regionen/land.ts';
+import { ladeEreigniskatalog } from './ereigniskatalog.ts';
 import { bundesregelnAusDaten, gemeindeArsFuerRegel, regionaleRegelnAusDaten } from './regeln.ts';
 
 type Kennzahl = Marktwert['kennzahl'];
@@ -148,7 +149,11 @@ export function baueWeltAusDaten(
 ): Welt {
   return baueWelt(
     regionen.map((r) => regionStatischAus(r, werte)),
-    { regeln: regionaleRegelnAusDaten(), bundesregeln: bundesregelnAusDaten() },
+    {
+      regeln: regionaleRegelnAusDaten(),
+      bundesregeln: bundesregelnAusDaten(),
+      ereignisse: ladeEreigniskatalog(),
+    },
   );
 }
 

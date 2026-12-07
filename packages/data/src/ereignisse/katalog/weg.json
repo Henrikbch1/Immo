@@ -20,17 +20,30 @@
     "optionen": [
       {
         "id": "zustimmen",
-        "kosten": { "ap": 0.5 },
-        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ZUSTIMMEN"] },
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "wegAbstimmen",
+          "args": ["$weg", "$beschluss", "ZUSTIMMEN"]
+        },
         "folgenvorschau": {
-          "erwartung": ["Du stimmst für die Maßnahme.", "Dein Anteil wird zum Fälligkeitsmonat fällig."],
+          "erwartung": [
+            "Du stimmst für die Maßnahme.",
+            "Dein Anteil wird zum Fälligkeitsmonat fällig, wenn sie angenommen wird."
+          ],
           "spanne": true
         }
       },
       {
         "id": "ablehnen",
-        "kosten": { "ap": 0.5 },
-        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ABLEHNEN"] },
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "wegAbstimmen",
+          "args": ["$weg", "$beschluss", "ABLEHNEN"]
+        },
         "folgenvorschau": {
           "erwartung": ["Du stimmst dagegen.", "Die Mehrheit kann dich überstimmen."],
           "spanne": true
@@ -38,21 +51,105 @@
       },
       {
         "id": "enthalten",
-        "kosten": { "ap": 0 },
-        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ENTHALTEN"] },
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "wegAbstimmen",
+          "args": ["$weg", "$beschluss", "ENTHALTEN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Deine Stimme zählt nicht für die Mehrheit."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "enthalten"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.10 Beschlüsse; 12 §6 E-22",
+    "luecke": "LR-43"
+  },
+  {
+    "id": "E-24-elementarschutz",
+    "kategorie": "WEG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "rate": {
+        "param": "events.rate.E24",
+        "spanne": {
+          "von": 5,
+          "bis": 60
+        }
+      },
+      "cooldownMonate": 24,
+      "einmalig": false,
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "objekt.elementarAktiv",
+            "wert": false
+          }
+        ]
+      }
+    },
+    "kontext": ["objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E24.titel",
+      "koerper": "ev.E24.text",
+      "lerntext": "lern.elementar",
+      "wikilinks": ["Versicherungen-fuer-Vermieter"]
+    },
+    "optionen": [
+      {
+        "id": "abschliessen",
+        "kosten": {
+          "ap": 0.5
+        },
+        "befehl": {
+          "typ": "policeAbschliessen",
+          "args": ["$objekt", "ELEMENTAR", "10000"]
+        },
         "folgenvorschau": {
           "erwartung": [
-            "Deine Stimme zählt nicht für die Mehrheit.",
-            "Die Gemeinschaft entscheidet ohne dich."
+            "Du schließt die Elementarversicherung für deine Wohnung ab.",
+            "Die Prämie ist umlagefähig, wenn der Mietvertrag Nr. 13 vorsieht."
+          ],
+          "spanne": false
+        }
+      },
+      {
+        "id": "verzichten",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Du bleibst ohne Elementarschutz.",
+            "Starkregen und Überschwemmung zahlst du selbst."
           ],
           "spanne": true
         }
       }
     ],
-    "frist": { "monate": 1, "standardOption": "enthalten" },
-    "status": "DESIGN",
-    "quelle": "02 §2.10 Beschlüsse und Sonderumlage, WEG § 25",
-    "luecke": "LR-43",
-    "phase": "P4"
+    "frist": {
+      "monate": 3,
+      "standardOption": "verzichten"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-24",
+    "luecke": "LR-37"
   }
 ]

@@ -1,0 +1,189 @@
+/**
+ * Texte der Katalog-Ereignisse (02 §2.15, Z11 T6). Schlüssel stehen im Katalog (`@immo/data`, `ereignisse/katalog/*.json`):
+ * `ev.<Kürzel>.titel`, `ev.<Kürzel>.text` und `lern.<Name>`; Antwortbeschriftungen je Ereignis unter `<Ereignis-ID>/<Options-ID>`.
+ * du-Anrede, keine Gedankenstriche, keine Rechts- oder Steuerberatung.
+ */
+
+export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
+  'ev.E01.titel': 'Die Miete ist ausgeblieben',
+  'ev.E01.text':
+    'Dein Mieter hat die Miete nicht oder nicht vollständig gezahlt. Je früher du reagierst, desto eher bleibt der Rückstand klein. Wartest du, wächst er mit jedem Monat.',
+  'ev.E02.titel': 'Der Mieter zahlt gar nicht mehr',
+  'ev.E02.text':
+    'Seit mehreren Monaten kommt keine Miete mehr an. Die Wohnung ist vermietet, aber ohne Einnahmen. Jetzt entscheidet sich, ob du die Räumung einleitest.',
+  'ev.E04.titel': 'Dein Mieter bittet um Stundung',
+  'ev.E04.text':
+    'Dein Mieter schildert eine knappe Lage und bittet, einen Teil der Miete später zu zahlen. Eine schriftliche Stundung mit Ratenplan hält den Mieter in der Wohnung, kostet dich aber Liquidität.',
+  'ev.E11.titel': 'Du kannst die Miete erhöhen',
+  'ev.E11.text':
+    'Die Miete ist seit mehr als 15 Monaten unverändert. Du darfst bis zur ortsüblichen Vergleichsmiete und innerhalb der Kappung erhöhen. Der Assistent in der Einheit rechnet dir den Spielraum vor.',
+  'ev.E12.titel': 'Die Indexmiete kann steigen',
+  'ev.E12.text':
+    'Seit der letzten Anpassung ist ein Jahr vergangen. Bei einer Indexmiete folgt die Miete dem Verbraucherpreisindex, wenn du es in Textform erklärst. Ohne Erklärung bleibt sie, wie sie ist.',
+  'ev.E13.titel': 'Der Mieter stimmt nicht zu',
+  'ev.E13.text':
+    'Dein Mieter hat der Erhöhung nicht zugestimmt. Du kannst auf Zustimmung klagen oder auf die Erhöhung verzichten. Die Klage kostet Gebühren und Zeit.',
+  'ev.E09.titel': 'Dein Mieter mindert die Miete',
+  'ev.E09.text':
+    'Wegen eines Mangels oder laufender Bauarbeiten zahlt dein Mieter weniger Miete. Die Minderung endet, sobald der Mangel behoben ist. Sie ist kein Rückstand.',
+  'ev.E26.titel': 'Die Heizung ist ausgefallen',
+  'ev.E26.text':
+    'Die Heizung in deiner Wohnung läuft nicht mehr. Der Mieter mindert die Miete, bis sie wieder läuft. Du kannst sie notdürftig reparieren lassen, was die Restlebensdauer verkürzt, oder den Tausch planen.',
+  'ev.EG1.titel': 'Der Handwerker meldet Mehrkosten',
+  'ev.EG1.text':
+    'Beim Umbau sind Arbeiten aufgetaucht, die im Angebot nicht standen. Die Mehrkosten zahlst du mit der Abnahme. Günstige Angebote bergen dieses Risiko häufiger.',
+  'ev.EG3.titel': 'Die Modernisierung ist abgenommen',
+  'ev.EG3.text':
+    'Die Arbeiten sind fertig. Du kannst die Kosten anteilig auf die Miete umlegen: acht Prozent der anrechenbaren Kosten im Jahr, begrenzt durch die Kappung. Das vereinfachte Verfahren spart Aufwand, sperrt aber weitere Umlagen für fünf Jahre.',
+  'ev.E22.titel': 'Die Eigentümerversammlung stimmt ab',
+  'ev.E22.text':
+    'Die Gemeinschaft stimmt über eine Maßnahme ab. Reicht die Rücklage nicht, zahlen alle Eigentümer eine Sonderumlage nach ihrem Anteil. Mit deiner Stimme beeinflusst du das Ergebnis, die Mehrheit entscheidet.',
+  'ev.E24.titel': 'Die Gemeinschaft erwägt Elementarschutz',
+  'ev.E24.text':
+    'Auf der Versammlung steht eine Elementarversicherung zur Wahl. Sie deckt Starkregen und Überschwemmung, die die normale Gebäudeversicherung nicht trägt. Ohne sie zahlst du solche Schäden selbst.',
+  'ev.E27.titel': 'Ein Rohr ist gebrochen',
+  'ev.E27.text':
+    'Wasser läuft aus einer Leitung. Die Reparatur ist erledigt, jetzt zählt, ob die Versicherung zahlt. Häufen sich Leitungswasserschäden, kündigt der Versicherer.',
+  'ev.E28.titel': 'Sturm oder Hagel hat das Dach beschädigt',
+  'ev.E28.text':
+    'Ein Unwetter hat Ziegel beschädigt. Die Gemeinschaft lässt reparieren. Deine Gebäudeversicherung kann den Anteil tragen, wenn sie besteht.',
+  'ev.E29.titel': 'Starkregen hat dein Haus überflutet',
+  'ev.E29.text':
+    'Starkregen oder Rückstau hat Wasser ins Gebäude gedrückt. Die normale Gebäudeversicherung zahlt das nur mit Elementarbaustein. Ohne ihn trägst du den Schaden.',
+  'ev.EV1.titel': 'Es hat gebrannt',
+  'ev.EV1.text':
+    'Ein Brand hat Schäden an der Wohnung oder am Gemeinschaftseigentum verursacht. Die Gebäudeversicherung deckt Brandschäden, wenn sie besteht und die Summe ausreicht.',
+  'ev.E35.titel': 'Ein Dritter fordert Schadenersatz',
+  'ev.E35.text':
+    'Ein Passant ist auf dem Gehweg gestürzt und fordert Schadenersatz. Als Eigentümer haftest du für die Verkehrssicherung. Eine Haus- und Grundbesitzerhaftpflicht deckt das.',
+  'ev.E36.titel': 'Öl ist ausgelaufen',
+  'ev.E36.text':
+    'Aus dem Öltank ist Öl ausgetreten. Die Sanierung des Bodens ist teuer. Eine Gewässerschadenhaftpflicht deckt das, die normale Haftpflicht nicht.',
+  'ev.E38.titel': 'Der Versicherer hat dir gekündigt',
+  'ev.E38.text':
+    'Nach mehreren Leitungswasserschäden hat der Versicherer deine Gebäudeversicherung gekündigt. Du brauchst einen neuen Vertrag, sonst bist du ungedeckt. Die Prämie fällt nach den Schäden höher aus.',
+  'ev.EV2.titel': 'Die Wohnung steht leer',
+  'ev.EV2.text':
+    'Seit zwei Monaten ist die Wohnung nicht vermietet. Viele Gebäudeversicherungen verlangen die Meldung längerer Leerstände. Meldest du nicht und es kommt ein Schaden, kürzt der Versicherer die Leistung.',
+  'ev.E14.titel': 'Die Frist der Abrechnung läuft ab',
+  'ev.E14.text':
+    'Du musst die Nebenkostenabrechnung innerhalb von zwölf Monaten nach Ende des Abrechnungsjahres zustellen. Nach Fristablauf verlierst du Nachforderungen, ein Guthaben bleibt.',
+  'ev.E19.titel': 'Grundsteuer und Gebühren steigen',
+  'ev.E19.text':
+    'Die Gemeinde erhöht Grundsteuer und Gebühren. Umlagefähig ist das nur, wenn es im Mietvertrag steht. Wer die Erhöhung nicht in der nächsten Abrechnung weitergibt, trägt sie allein.',
+  'ev.E33.titel': 'Fernablesbare Zähler werden Pflicht',
+  'ev.E33.text':
+    'Ende des Jahres müssen Heizungs- und Warmwasserzähler fernablesbar sein. Sonst darf der Mieter ab dem Folgejahr drei Prozent der Heizkosten kürzen. Die Erstinstallation trägst du, sie ist nicht umlagefähig.',
+  'ev.EM1.titel': 'Die Bank hat geantwortet',
+  'ev.EM1.text':
+    'Die Bank meldet sich zu deinem Kreditantrag. Mit einem Angebot kannst du annehmen oder ablehnen. Rückfragen und Absagen stehen ebenfalls hier.',
+  'ev.EM2.titel': 'Der Verkäufer hat geantwortet',
+  'ev.EM2.text':
+    'Der Verkäufer antwortet auf dein Kaufangebot. Bei einem Gegenangebot entscheidest du, ob du darauf eingehst. Sagst du nichts, verfällt es.',
+  'ev.EP1.titel': 'Im Alltag ändert sich etwas',
+  'ev.EP1.text':
+    'Ein Ereignis in deinem Leben, ein Umzug, ein Jobwechsel oder eine größere Anschaffung, kostet Zeit und Geld. Ein Liquiditätspuffer fängt solche Monate auf. Das Ereignis hat im Spiel noch keine Geldwirkung.',
+  'lern.mietausfall':
+    'Ein Mieter, der zahlt, ist wichtiger als jeder Hebel. Schriftlich zu reagieren schützt dich, wenn es später vor Gericht geht.',
+  'lern.raeumung':
+    'Eine Räumung ist ein gerichtliches Verfahren. Eigenmächtiges Räumen ist verboten und macht dich schadenersatzpflichtig.',
+  'lern.stundung':
+    'Eine Stundung schriftlich zu vereinbaren schützt beide Seiten. Mündliche Zusagen lassen sich später kaum beweisen.',
+  'lern.mieterhoehung':
+    'Eine Erhöhung nach § 558 BGB braucht Text, Begründung und Zeit. Zustimmung ist nicht selbstverständlich, bei Ablehnung bleibt nur die Klage.',
+  'lern.minderung':
+    'Eine Minderung kürzt die Miete kraft Gesetz, du musst sie nicht vereinbaren. Ihre Höhe ist im Spiel vereinfacht.',
+  'lern.heizung':
+    'Fällt die Heizung aus, entscheidest du zwischen Notreparatur und Tausch. Bei einem Tausch lohnt sich der Blick auf Förderung und Umlage nach § 559e BGB.',
+  'lern.mehrkosten':
+    'Ein Festpreisangebot gilt nur für den beschriebenen Umfang. Unvorhergesehenes kostet extra, bei Altbauten häufiger.',
+  'lern.umlage559':
+    'Nur Modernisierung ist umlagefähig, Instandhaltung nie. Die Umlage ist begrenzt: drei Euro je Quadratmeter in sechs Jahren, bei niedriger Miete zwei Euro.',
+  'lern.sonderumlage':
+    'Eine Sonderumlage trifft alle Eigentümer nach Miteigentumsanteil. Sie ist nicht umlagefähig auf den Mieter, solange es Instandhaltung ist.',
+  'lern.elementar':
+    'Elementarschäden sind in der Gebäudeversicherung nicht enthalten. Wer nicht versichert, trägt das Risiko, auch fern von Gewässern.',
+  'lern.schadenmeldung':
+    'Schäden meldest du fristgerecht. Eine Meldung kann die Prämie erhöhen, ein kleiner Schaden unter dem Selbstbehalt lohnt die Meldung nicht.',
+  'lern.kuendigung':
+    'Wer oft Schäden meldet, wird teurer oder gekündigt. Leitungen zu sanieren ist oft günstiger als ein neuer Vertrag.',
+  'lern.leerstand':
+    'Leerstand ist eine Obliegenheit: Melden schützt deinen Anspruch. Bei Verstoß darf der Versicherer kürzen.',
+  'lern.nkafrist':
+    'Die Abrechnungsfrist ist eine Ausschlussfrist. Eine WEG-Abrechnung abzuwarten entschuldigt nicht.',
+  'lern.grundsteuer':
+    'Betriebskosten nur zu zahlen, die im Vertrag stehen, ist die Regel. Eine nicht umgelegte Erhöhung ist ein typischer Fehler.',
+  'lern.zaehler':
+    'Fehlt die Fernablesung, darf der Mieter kürzen. Die Kürzung trifft nur den Heizkostenanteil.',
+  'lern.kreditangebot':
+    'Ein Kreditangebot gilt befristet. Vergleiche Zins, Bindung und Tilgung, bevor du annimmst.',
+  'lern.puffer': 'Rücklagen für das eigene Leben gehören neben die Rücklage für die Immobilie.',
+};
+
+/** Beschriftung der Antworten je Ereignis, Schlüssel `<Ereignis-ID>/<Options-ID>`. */
+export const EREIGNIS_OPTION_TEXTE: Readonly<Record<string, string>> = {
+  'E-01-zahlungsverzug/mahnen': 'Mahnen',
+  'E-01-zahlungsverzug/stunden': 'Stunden',
+  'E-01-zahlungsverzug/kuendigen': 'Kündigen',
+  'E-01-zahlungsverzug/abwarten': 'Abwarten',
+  'E-02-zahlungsausfall/raeumungsklage': 'Räumungsklage einreichen',
+  'E-02-zahlungsausfall/abwarten': 'Abwarten',
+  'E-04-stundungsanfrage/annehmen': 'Stundung annehmen',
+  'E-04-stundungsanfrage/ablehnen': 'Ablehnen',
+  'E-11-erhoehungsfenster/pruefen': 'Spielraum prüfen',
+  'E-11-erhoehungsfenster/spaeter': 'Später',
+  'E-12-indexanpassung/pruefen': 'Anpassung prüfen',
+  'E-12-indexanpassung/spaeter': 'Später',
+  'E-13-erhoehung-abgelehnt/klage': 'Auf Zustimmung klagen',
+  'E-13-erhoehung-abgelehnt/verzichten': 'Verzichten',
+  'E-09-mangelanzeige/verstanden': 'Verstanden',
+  'E-26-heizungsausfall/notreparatur': 'Notreparatur beauftragen',
+  'E-26-heizungsausfall/tausch': 'Heizungstausch planen',
+  'E-26-heizungsausfall/abwarten': 'Abwarten',
+  'E-G1-mehrkosten-im-bau/verstanden': 'Verstanden',
+  'E-G3-modernisierung-abgenommen/regulaer': 'Umlage regulär erklären',
+  'E-G3-modernisierung-abgenommen/einfach': 'Vereinfachtes Verfahren',
+  'E-G3-modernisierung-abgenommen/verzichten': 'Nicht umlegen',
+  'E-22-sonderumlage/zustimmen': 'Zustimmen',
+  'E-22-sonderumlage/ablehnen': 'Ablehnen',
+  'E-22-sonderumlage/enthalten': 'Enthalten',
+  'E-24-elementarschutz/abschliessen': 'Elementar abschließen',
+  'E-24-elementarschutz/verzichten': 'Verzichten',
+  'E-27-leitungswasser/melden': 'Beim Versicherer melden',
+  'E-27-leitungswasser/selbstTragen': 'Selbst tragen',
+  'E-28-sturm-hagel/melden': 'Beim Versicherer melden',
+  'E-28-sturm-hagel/selbstTragen': 'Selbst tragen',
+  'E-29-starkregen/melden': 'Beim Versicherer melden',
+  'E-29-starkregen/selbstTragen': 'Selbst tragen',
+  'E-V1-brand/melden': 'Beim Versicherer melden',
+  'E-V1-brand/selbstTragen': 'Selbst tragen',
+  'E-35-haftpflicht/melden': 'Beim Versicherer melden',
+  'E-35-haftpflicht/selbstTragen': 'Selbst tragen',
+  'E-36-gewaesserschaden/melden': 'Beim Versicherer melden',
+  'E-36-gewaesserschaden/selbstTragen': 'Selbst tragen',
+  'E-38-versicherer-kuendigt/neuAbschliessen': 'Neue Versicherung abschließen',
+  'E-38-versicherer-kuendigt/abwarten': 'Abwarten',
+  'E-V2-leerstand/melden': 'Leerstand melden',
+  'E-V2-leerstand/nichtMelden': 'Nicht melden',
+  'E-14-nka-frist/verstanden': 'Verstanden',
+  'E-19-grundsteuer/verstanden': 'Verstanden',
+  'E-33-zaehler/verstanden': 'Verstanden',
+  'E-M1-bankangebot/annehmen': 'Annehmen',
+  'E-M1-bankangebot/ablehnen': 'Ablehnen',
+  'E-M1-bankangebot/ok': 'Verstanden',
+  'E-M2-verkaeufer-gegenangebot/annehmen': 'Annehmen',
+  'E-M2-verkaeufer-gegenangebot/ablehnen': 'Ablehnen',
+  'E-M2-verkaeufer-gegenangebot/ok': 'Verstanden',
+  'E-P1-lebensereignis/verstanden': 'Verstanden',
+};
+
+export const EREIGNIS_TEXT_SCHLUESSEL: ReadonlySet<string> = new Set(Object.keys(EREIGNIS_TEXTE));
+
+/** Beschriftung einer Antwort; ohne Katalogtext die allgemeine Beschriftung `fallback`. */
+export function ereignisOptionText(
+  ereignisId: string,
+  optionId: string,
+  fallback: (id: string) => string,
+): string {
+  return EREIGNIS_OPTION_TEXTE[`${ereignisId}/${optionId}`] ?? fallback(optionId);
+}

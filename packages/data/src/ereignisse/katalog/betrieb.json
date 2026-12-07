@@ -1,0 +1,148 @@
+[
+  {
+    "id": "E-14-nka-frist",
+    "kategorie": "BETRIEB",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["NKA_FRIST_DROHT"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["abrechnung", "mv"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E14.titel",
+      "koerper": "ev.E14.text",
+      "lerntext": "lern.nkafrist",
+      "wikilinks": ["Nebenkostenabrechnung"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du erstellst und versendest die Abrechnung unter Abrechnungen."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "verstanden"
+    },
+    "status": "BELEGT",
+    "phase": "P4",
+    "quelle": "12 §6 E-14; BGH VIII ZR 249/15"
+  },
+  {
+    "id": "E-19-grundsteuer",
+    "kategorie": "BETRIEB",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "rate": {
+        "param": "events.rate.E19",
+        "spanne": {
+          "von": 10,
+          "bis": 100
+        }
+      },
+      "cooldownMonate": 12,
+      "einmalig": false,
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "einheit.status",
+            "wert": "AKTIV"
+          }
+        ]
+      }
+    },
+    "kontext": ["objekt", "einheit"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E19.titel",
+      "koerper": "ev.E19.text",
+      "lerntext": "lern.grundsteuer",
+      "wikilinks": ["Betriebskosten"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die höheren Kosten stehen in der nächsten Abrechnung.",
+            "Prüfe, ob du die Vorauszahlung anpassen willst."
+          ],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "verstanden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "12 §6 E-19",
+    "luecke": "LR-25"
+  },
+  {
+    "id": "E-33-zaehler",
+    "kategorie": "BETRIEB",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "TIMER",
+      "monatImJahr": 11,
+      "cooldownMonate": 0,
+      "einmalig": true
+    },
+    "kontext": ["objekt"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E33.titel",
+      "koerper": "ev.E33.text",
+      "lerntext": "lern.zaehler",
+      "wikilinks": ["Heizkostenabrechnung"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Prüfe, ob die Zähler in deiner Wohnung fernablesbar sind."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 3,
+      "standardOption": "verstanden"
+    },
+    "status": "BELEGT",
+    "phase": "P4",
+    "quelle": "12 §4.6 Heizkostenabrechnung; 12 §6 E-33"
+  }
+]

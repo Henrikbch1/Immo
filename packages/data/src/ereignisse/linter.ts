@@ -17,6 +17,8 @@ export interface LintKontext {
   parameter: ReadonlySet<string>;
   /** Kontextnamen, die jeder Eintrag zusätzlich nutzen darf (`spieler`, `markt`). */
   globaleKontexte?: readonly string[];
+  /** Feldgruppen, die zu einem Kontext gehören (`gebaeude` → `objekt`: das Gebäude eines Objekts). */
+  feldGruppen?: Readonly<Record<string, string>>;
 }
 
 /** Sammelt alle Feldpfade einer Bedingung. */
@@ -59,7 +61,8 @@ export function lintEreignis(e: Ereignis, ctx: LintKontext, alleIds: ReadonlySet
   const pruefeBedingung = (b: Bedingung | undefined, wo: string) => {
     if (!b) return;
     for (const pfad of felderDerBedingung(b)) {
-      const wurzel = pfad.split('.')[0] as string;
+      const gruppe = pfad.split('.')[0] as string;
+      const wurzel = ctx.feldGruppen?.[gruppe] ?? gruppe;
       if (!kontexte.has(wurzel))
         f(`${wo}: Feld "${pfad}" liegt außerhalb des Kontexts (${[...kontexte].join(', ')})`);
       else if (!ctx.felder.has(pfad)) f(`${wo}: Feldpfad nicht erlaubt: ${pfad}`);

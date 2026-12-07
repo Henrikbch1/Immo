@@ -13,6 +13,7 @@ Ende der Aufgaben), je Block ein Commit `Z11: …`.
 | T2 Maßnahmen, Projekte, Umlage § 559 | fertig: `gebaeude/{massnahmen,projekte,umlage559,umlageProjekt,befehle,parameterProjekt}.ts`; Befehle `massnahmePlanen`, `angeboteEinholen`, `beauftragen`, `umlageErklaeren`, `bauteilNotreparatur`; Projektzustände `GEPLANT` bis `ABGENOMMEN` mit Abschlägen, verdeckten Mehrkosten (Wurf beim Baubeginn), Mietminderung im Bau, Förderzuschuss Heizung, Ankündigung (§ 555c). § 559 (8 %, Kappung 3 und 2 EUR je m²), § 559e, § 559c (Sperre fünf Jahre), § 559d als reine Rechnung mit Goldens; Weg `MODERNISIERUNG_559` in `pruefeErhoehung` freigeschaltet, Wirkung als einseitige Erklärung (B06) ohne Sperre nach § 558; INV-20 als Property (`wertzuwachsCent`) | siehe `git log` |
 | T4 Ereigniskatalog: Schema, Linter, Lader | fertig: `packages/data/src/ereignisse/{schema,linter,lader}.ts`, Katalogdateien `katalog/<kategorie>.json` (Beispiele E-01 und E-22), Tests je Linterregel in `test/ereignisse.test.ts`. Bedingungen als strukturierte Ausdrücke (`gleich`, `mindestens`, `hoechstens`, `und`, `oder`, `nicht`), Befehle, Felder, Textschlüssel und Parameter kommen als `LintKontext` herein. Katalog-Hash: fließt über die Welt in `welt.hash` (T5), nicht in `paket.ts` (der Katalog liegt nicht im Vault-Export) | siehe `git log` |
 | T5 Ereignis-Engine | fertig: `ereignisse/{typen,parameter,felder,bedingung,ausloeser,select,engine}.ts` (A10), `befehle/{argumente,ereignisBefehl,standardfolge}.ts` (`BEFEHL_ARGUMENTE`, Katalogbefehl, A11 führt die Standardfolge aus), `Welt.ereignisse` im Welt-Hash (nur mit Katalog), Nachrichtencode `EREIGNIS`, Strom `EVENTS`. Properties: Fristablauf ergibt die Standardfolge samt Wirkung, Dichte skaliert nur Raten, Vorschau ohne Zufall, Determinismus und Katalogreihenfolge, Kette, `stoppt`/Frist; Schichtregel `ereignisse/` ohne `befehle/` als Prüfung in `tools/check-sim-core.mjs` (kein dependency-cruiser im Repo) | siehe `git log` |
+| T6 Ereigniskatalog 26 Typen | fertig: sieben Katalogdateien in `packages/data/src/ereignisse/katalog/`, Texte in `apps/web/src/texte/ereignisse.ts` (Titel, Text, Lerntext, Antwortbeschriftung je Ereignis), Raten `events.rate.*` in `sim-core/ereignisse/katalogParameter.ts` (GESCHÄTZT, LR-25, LR-37), Welt der App lädt und lintet den Katalog beim Bau (`spiel/ereigniskatalog.ts`), Test über den ganzen Katalog (≥25, alle Kategorien außer Politik und Steuer, jede Option beschriftet). Neue Felder für Bedingungen: `mv.art`, `mv.monateUnveraendert`, `schaden.gefahr`, `police.*`, `projekt.*`, `objekt.elementarAktiv`. Auslöser EXTERN binden die Nachrichten aus Z7 bis Z10 (Text und Optionen aus dem Katalog) | siehe `git log` |
 
 ## Abweichungen
 
@@ -26,3 +27,37 @@ Ende der Aufgaben), je Block ein Commit `Z11: …`.
 - Ereignis-Engine und Standardfolge sind zwei Schritte (A10 in `ereignisse/`, A11 in `befehle/`), weil die Schichtregel `ereignisse/` den Import von `befehle/` verbietet; A10 markiert, A11 führt aus.
 - Die Frist eines Katalog-Ereignisses zählt ab dem Monat, in dem du es siehst (Frist 1 heißt: ein Monat zum Entscheiden). Externe Ereignisse (`EXTERN`) behalten die Frist und Standardfolge der Automaten aus Z7 bis Z10; der Katalog liefert dort Text, Optionen und Befehle.
 - `events.dichte.<Schwierigkeit>` ist als Parameter da, die Schwierigkeit selbst gibt es im Spielstand noch nicht (kommt mit den Einstellungen in Z13); die Engine rechnet mit `NORMAL`.
+- Legacy-Zweige in `folgebefehl` (Z7 bis Z10) bleiben als Rückfall für Welten ohne Katalog; mit Katalog gilt der Katalogbefehl zuerst. Das ist eine Abweichung von „Sonderpfade entfernen“, weil Tests und alte Stände ohne Katalog weiterlaufen müssen.
+- E-40 (§ 559d) und das Thema Solarpflicht sind nicht im Katalog (kein Spielzustand, der sie auslöst); beide stehen als Lücke LR-43 und LR-45 und kommen mit dem Bericht.
+- E-P1 (Lebensereignis) hat noch keine Geldwirkung; der Text sagt das offen.
+
+## Ereigniskatalog (Stand T6)
+
+| ID | Kategorie | Status | Quelle oder Lücke |
+|---|---|---|---|
+| E-01-zahlungsverzug | VERMIETUNG | DESIGN | 12 §6 E-01; 02 §2.8 Eskalation; LR-37 |
+| E-02-zahlungsausfall | VERMIETUNG | DESIGN | 12 §6 E-02; LR-37 |
+| E-04-stundungsanfrage | VERMIETUNG | GESCHAETZT | 12 §6 E-04; LR-37 |
+| E-09-mangelanzeige | VERMIETUNG | GESCHAETZT | 12 §6 E-09; LR-06 |
+| E-11-erhoehungsfenster | VERMIETUNG | DESIGN | 12 §6 E-11; 02 §2.8 Mieterhöhung |
+| E-12-indexanpassung | VERMIETUNG | DESIGN | 12 §6 E-12 |
+| E-13-erhoehung-abgelehnt | VERMIETUNG | DESIGN | 12 §6 E-11; 02 §2.8 |
+| E-14-nka-frist | BETRIEB | BELEGT | 12 §6 E-14; BGH VIII ZR 249/15 |
+| E-19-grundsteuer | BETRIEB | GESCHAETZT | 12 §6 E-19; LR-25 |
+| E-22-sonderumlage | WEG | GESCHAETZT | 02 §2.10 Beschlüsse; 12 §6 E-22; LR-43 |
+| E-24-elementarschutz | WEG | GESCHAETZT | 12 §6 E-24; LR-37 |
+| E-26-heizungsausfall | GEBAEUDE | GESCHAETZT | 12 §6 E-26; LR-44 |
+| E-27-leitungswasser | VERSICHERUNG | GESCHAETZT | 12 §6 E-27; LR-44 |
+| E-28-sturm-hagel | VERSICHERUNG | GESCHAETZT | 12 §6 E-28; LR-44 |
+| E-29-starkregen | VERSICHERUNG | GESCHAETZT | 12 §6 E-29; LR-44 |
+| E-33-zaehler | BETRIEB | BELEGT | 12 §4.6 Heizkostenabrechnung; 12 §6 E-33 |
+| E-35-haftpflicht | VERSICHERUNG | GESCHAETZT | 12 §6 E-35; LR-44 |
+| E-36-gewaesserschaden | VERSICHERUNG | GESCHAETZT | 12 §6 E-36; LR-44 |
+| E-38-versicherer-kuendigt | VERSICHERUNG | GESCHAETZT | 12 §6 E-38; LR-44 |
+| E-G1-mehrkosten-im-bau | GEBAEUDE | GESCHAETZT | 02 §2.11 Maßnahmen; LR-43 |
+| E-G3-modernisierung-abgenommen | GEBAEUDE | BELEGT | 02 §2.11 Modernisierungsumlage; 12 §4.4 |
+| E-M1-bankangebot | MARKT | DESIGN | 02 §2.5 Finanzierung |
+| E-M2-verkaeufer-gegenangebot | MARKT | DESIGN | 02 §2.4 Kaufprozess |
+| E-P1-lebensereignis | PERSON | DESIGN | 02 §2.7 Spieler, Lebensereignisse; LR-37 |
+| E-V1-brand | VERSICHERUNG | GESCHAETZT | 02 §2.12 Versicherungen; LR-44 |
+| E-V2-leerstand | VERSICHERUNG | GESCHAETZT | 02 §2.12 Obliegenheit Leerstand; LR-44 |

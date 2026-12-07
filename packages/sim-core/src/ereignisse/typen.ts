@@ -29,13 +29,13 @@ export type AusloeserTyp = 'HAZARD' | 'ZUSTAND' | 'TIMER' | 'KETTE' | 'EXTERN' |
 
 export interface EreignisKatalogOption {
   id: string;
-  bedingung?: Bedingung;
-  kosten: { ap: number; geldParam?: string };
+  bedingung?: Bedingung | undefined;
+  kosten: { ap: number; geldParam?: string | undefined };
   /** `typ: "keine"` entscheidet die Nachricht ohne weitere Wirkung. Argumente: `$name` aus Kontext und Parametern oder Literale. */
   befehl: { typ: string; args: string[] };
   folgenvorschau: { erwartung: string[]; spanne: boolean };
   /** Katalog-ID eines Folgeereignisses, das diese Option auslöst (Kette). */
-  kette?: string;
+  kette?: string | undefined;
 }
 
 /** Spiegel von `@immo/data` `Ereignis` (der Kern importiert `data` nicht, 04 §3). */
@@ -45,30 +45,32 @@ export interface EreignisKatalogEintrag {
   schema: 1;
   ausloeser: {
     typ: AusloeserTyp;
-    bedingung?: Bedingung;
+    bedingung?: Bedingung | undefined;
     /** Rate je Monat in Basispunkten aus einem Parameter (`HAZARD`); `faktoren` skalieren sie (bp, 10.000 = neutral). */
-    rate?: { param: string; spanne?: { von: number; bis: number }; faktoren?: string[] };
-    cooldownMonate?: number;
-    einmalig?: boolean;
+    rate?:
+      | { param: string; spanne?: { von: number; bis: number } | undefined; faktoren?: string[] | undefined }
+      | undefined;
+    cooldownMonate?: number | undefined;
+    einmalig?: boolean | undefined;
     /** `KETTE`: Id des Ereignisses, dessen Option dieses auslöst. */
-    nach?: string;
+    nach?: string | undefined;
     /** `EXTERN`: Codes der Nachrichten, die ein anderer Automat meldet. */
-    codes?: string[];
+    codes?: string[] | undefined;
     /** `TIMER`: Monat im Jahr (1 bis 12). */
-    monatImJahr?: number;
+    monatImJahr?: number | undefined;
   };
   /** Kontext des Eintrags: `objekt`, `einheit`, `mv`, `weg`, `police`, `schaden`, `projekt`, `markt`. */
   kontext: string[];
   /** Zusätzliche Parameter, die der Auslöser mitgibt (`stundungMonate`). */
-  params?: string[];
+  params?: string[] | undefined;
   stoppt: boolean;
-  text: { titel: string; koerper: string; lerntext?: string; wikilinks?: string[] };
+  text: { titel: string; koerper: string; lerntext?: string | undefined; wikilinks?: string[] | undefined };
   optionen: EreignisKatalogOption[];
   frist: { monate: number; standardOption: string };
   status: 'BELEGT' | 'ABGELEITET' | 'GESCHAETZT' | 'DESIGN';
-  quelle?: string;
-  luecke?: string;
-  maxOffen?: number;
+  quelle?: string | undefined;
+  luecke?: string | undefined;
+  maxOffen?: number | undefined;
   phase: string;
 }
 
