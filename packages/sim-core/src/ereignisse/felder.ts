@@ -1,0 +1,74 @@
+/**
+ * Felder für Bedingungen des Ereigniskatalogs (02 §2.15). Jedes Feld ist eine reine Lesefunktion auf den Spielstand und die
+ * Kontext-Verweise der Instanz; der Linter in `@immo/data` prüft jeden Feldpfad gegen `EREIGNIS_FELDER`. Felder der
+ * verdeckten Wahrheit (INV-09) dürfen Auslöser und Raten steuern, erscheinen aber nie in einer Optionsbedingung.
+ */
+
+import { bauteilVon } from '../gebaeude/bauteile.ts';
+import { gebaeudeOrNull } from '../gebaeude/select.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import { kuendigungsSchwelleCent } from '../vermietung/eskalation.ts';
+import type { Mietvertrag } from '../vermietung/typen.ts';
+import { einheitIdFuer } from '../vermietung/uebernahme.ts';
+import { leerstandMonate } from '../versicherung/select.ts';
+import { wegVonObjekt } from '../weg/hausgeld.ts';
+import type { Feldwert } from './typen.ts';
+
+/** Verweise der Instanz auf den Kontext (`objektId`, `mvId`, `schadenId`, …). */
+export type KontextRefs = Readonly<Record<string, string>>;
+
+type Leser = (s: Spielstand, refs: KontextRefs, monat: MonthIndex) => Feldwert | undefined;
+
+function mvVon(s: Spielstand, refs: KontextRefs): Mietvertrag | undefined {
+  const id = refs.mvId;
+  return id !== undefined && Object.hasOwn(s.mietvertraege, id) ? s.mietvertraege[id] : undefined;
+}
+
+function bauteilAusgefallen(
+  s: Spielstand,
+  refs: KontextRefs,
+  typ: 'HEIZUNG' | 'DACH' | 'LEITUNGEN',
+): boolean | undefined {
+  const g = refs.objektId === undefined ? undefined : gebaeudeOrNull(s, refs.objektId);
+  return g ? bauteilVon(g, typ).ausgefallenSeit !== undefined : undefined;
+}
+
+export const EREIGNIS_FELDER: Readonly<Record<string, Leser>> = {
+  'einheit.status': (s, r) => (r.objektId ? s.einheiten[einheitIdFuer(r.objektId)]?.status : undefined),
+  'einheit.leerMonate': (s, r, m) => (r.objektId ? leerstandMonate(s, r.objektId, m) : undefined),
+  'mv.unter': (s, r) => mvVon(s, r)?.unter,
+  'mv.rueckstandCent': (s, r) => mvVon(s, r)?.rueckstandCent,
+  'mv.kuendigungsreif': (s, r) => {
+    const mv = mvVon(s, r);
+    return mv ? mv.rueckstandCent >= kuendigungsSchwelleCent(mv) : undefined;
+  },
+  'mv.minderungBp': (s, r) => mvVon(s, r)?.minderungBp ?? 0,
+  'gebaeude.baujahr': (s, r) => (r.objektId ? gebaeudeOrNull(s, r.objektId)?.baujahr : undefined),
+  'gebaeude.heizungAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'HEIZUNG'),
+  'gebaeude.dachAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'DACH'),
+  'gebaeude.leitungenAusgefallen': (s, r) => bauteilAusgefallen(s, r, 'LEITUNGEN'),
+  'schaden.status': (s, r) => (r.schadenId ? s.versicherung.schaeden[r.schadenId]?.status : undefined),
+  'schaden.betragCent': (s, r) =>
+    r.schadenId ? s.versicherung.schaeden[r.schadenId]?.betragCent : undefined,
+  'weg.ruecklageAnteilBp': (s, r) => {
+    const w = r.objektId ? wegVonObjekt(s, r.objektId) : undefined;
+    return w && w.ruecklageSollCent > 0
+      ? Math.floor((w.ruecklageCent * 10_000) / w.ruecklageSollCent)
+      : undefined;
+  },
+};
+
+/** Feldpfade für den Linter. */
+export const EREIGNIS_FELDPFADE: ReadonlySet<string> = new Set(Object.keys(EREIGNIS_FELDER));
+
+/** Wert eines Feldes; `undefined`, wenn der Kontext fehlt (eine Bedingung auf ein fehlendes Feld ist falsch). */
+export function feldWert(
+  s: Spielstand,
+  refs: KontextRefs,
+  monat: MonthIndex,
+  pfad: string,
+): Feldwert | undefined {
+  const leser = Object.hasOwn(EREIGNIS_FELDER, pfad) ? EREIGNIS_FELDER[pfad] : undefined;
+  return leser ? leser(s, refs, monat) : undefined;
+}

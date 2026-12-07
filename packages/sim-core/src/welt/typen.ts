@@ -2,6 +2,7 @@
  * Welt (Z6): statische Regionaldaten, die von außen kommen (Web baut sie aus `@immo/data`). Der Kern speichert nur
  * Ids und den Hash (`meta.weltHash`), nie die Welt selbst (02 §1.2, Z06 Architektur).
  */
+import type { EreignisKatalogEintrag } from '../ereignisse/typen.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import type { ParameterStatus } from '../parameter/parameter.ts';
 import type { RegelStatisch } from '../regeln/typen.ts';
@@ -55,6 +56,8 @@ export interface Welt {
   regeln?: readonly RegelStatisch[];
   /** Bundesrechtlicher Rückfall je Thema. */
   bundesregeln?: readonly RegelStatisch[];
+  /** Ereigniskatalog (Z11, 02 §2.15), nach Id sortiert; sein Inhalt steckt im Hash. */
+  ereignisse?: readonly EreignisKatalogEintrag[];
   /** `pruefsumme(regionen)` (mit Regeln: `pruefsumme({regionen, regeln, bundesregeln})`); landet in `meta.weltHash`. */
   hash: string;
 }
@@ -68,7 +71,11 @@ function pruefeWert(id: string, feld: string, w: WeltWert): void {
 /** Baut die Welt: prüft Ids und Werte, sortiert nach `id` und berechnet den Hash. Reihenfolge der Eingabe egal. */
 export function baueWelt(
   regionen: readonly RegionStatisch[],
-  rechtsregeln: { regeln?: readonly RegelStatisch[]; bundesregeln?: readonly RegelStatisch[] } = {},
+  rechtsregeln: {
+    regeln?: readonly RegelStatisch[];
+    bundesregeln?: readonly RegelStatisch[];
+    ereignisse?: readonly EreignisKatalogEintrag[];
+  } = {},
 ): Welt {
   const sortiert = [...regionen].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const ids = new Set<string>();
@@ -84,13 +91,22 @@ export function baueWelt(
     [...liste].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const regeln = nachId(rechtsregeln.regeln);
   const bundesregeln = nachId(rechtsregeln.bundesregeln);
-  if (regeln.length === 0 && bundesregeln.length === 0)
+  const ereignisse = [...(rechtsregeln.ereignisse ?? [])].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
+  if (regeln.length === 0 && bundesregeln.length === 0 && ereignisse.length === 0)
     return { regionen: sortiert, hash: pruefsumme(sortiert) };
+  // Der Katalog fließt nur ein, wenn es einen gibt: Welten ohne Katalog behalten ihren Hash (INV-22, Replay alter Stände).
+  const roh =
+    ereignisse.length === 0
+      ? { regionen: sortiert, regeln, bundesregeln }
+      : { regionen: sortiert, regeln, bundesregeln, ereignisse };
   return {
     regionen: sortiert,
     regeln,
     bundesregeln,
-    hash: pruefsumme({ regionen: sortiert, regeln, bundesregeln }),
+    ...(ereignisse.length > 0 ? { ereignisse } : {}),
+    hash: pruefsumme(roh),
   };
 }
 

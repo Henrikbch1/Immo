@@ -26,6 +26,7 @@ import type { PoliceArt } from '../versicherung/typen.ts';
 import { wegFehler, wendeWegBefehlAn } from '../weg/beschluss.ts';
 import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
+import { katalogBefehl } from './ereignisBefehl.ts';
 
 export interface BefehlBasis {
   /** Deterministisch aus Monat und Befehlsnummer: `${monat}-${befehlNr}`. */
@@ -260,7 +261,15 @@ export function lebenshaltungObergrenzeCent(stand: Spielstand): number {
  * Entscheidungsdialog: Annehmen eines Gegenangebots des Verkäufers sowie Annehmen oder Ablehnen eines Kreditangebots
  * sind dieselben Schritte wie die Befehle (die markieren die Nachricht selbst). Sonst null (nur Nachricht entscheiden).
  */
-export function folgebefehl(n: Nachricht, optionId: string, b: BefehlBasis): Befehl | null {
+export function folgebefehl(
+  n: Nachricht,
+  optionId: string,
+  b: BefehlBasis,
+  welt: Welt | null = null,
+): Befehl | null {
+  // Der Katalog hat Vorrang (02 §2.15, Z11); ohne Katalog oder ohne Eintrag gelten die Zuordnungen von Z7 bis Z10.
+  const katalog = katalogBefehl(welt, n, optionId, b);
+  if (katalog !== undefined) return katalog;
   if (n.code === 'VERKAEUFER_ANTWORT' && optionId === 'annehmen' && typeof n.params.dealId === 'string')
     return { ...b, typ: 'gegenangebotAnnehmen', dealId: n.params.dealId };
   if (n.code === 'BANK_ANTWORT' && typeof n.params.antragId === 'string') {
@@ -325,7 +334,7 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       if (!(n.optionen ?? []).includes(b.optionId)) {
         return { code: 'OPTION_UNBEKANNT', params: { nachrichtId: n.id, optionId: b.optionId } };
       }
-      const folge = folgebefehl(n, b.optionId, b);
+      const folge = folgebefehl(n, b.optionId, b, welt);
       return folge === null ? null : validieren(stand, folge, welt);
     }
     case 'lebenshaltungAnpassen': {
@@ -438,6 +447,10 @@ export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null)
 }
 
 /** Wirkung eines (validierten) Befehls ohne Befehlsnummer und Log. */
+export function wendeBefehl(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
+  return wende(stand, b, welt);
+}
+
 function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
   let neu: Spielstand;
   switch (b.typ) {
@@ -448,17 +461,21 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'ereignisEntscheiden': {
       const n = stand.posteingang[b.nachrichtId] as Nachricht;
-      const folge = folgebefehl(n, b.optionId, b);
-      neu =
-        folge === null
-          ? mitNachricht(stand, {
-              ...n,
+      const folge = folgebefehl(n, b.optionId, b, welt);
+      const entschieden = (x: Spielstand): Spielstand => {
+        const aktuell = x.posteingang[n.id] as Nachricht;
+        return aktuell.status === 'OFFEN'
+          ? mitNachricht(x, {
+              ...aktuell,
               gelesen: true,
               gewaehlt: b.optionId,
               status: 'ENTSCHIEDEN',
               stoppt: false,
             })
-          : wende(stand, folge, welt);
+          : x;
+      };
+      // Die Wirkung eines Katalogbefehls kennt die Nachricht nicht; die Entscheidung gilt danach in jedem Fall als getroffen.
+      neu = folge === null ? entschieden(stand) : entschieden(wende(stand, folge, welt));
       break;
     }
     case 'lebenshaltungAnpassen': {

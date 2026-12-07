@@ -129,6 +129,8 @@ describe('Texte zum Spielzustand', () => {
       'WEG_EINLADUNG',
       'WEG_BESCHLUSS',
       'SONDERUMLAGE_FAELLIG',
+      // Z11: Katalog-Ereignis, Texte kommen aus `texte/ereignisse.ts` (T7).
+      'EREIGNIS',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });

@@ -95,6 +95,8 @@ export type NachrichtCode =
   | 'MIETERHOEHUNG_ABGELEHNT'
   | 'MIETERHOEHUNG_WIRKT'
   /** Z10: Nebenkostenabrechnung (Aufgabe, Frist, Zugang, Widerspruch, Fristablauf) und Anpassung der Vorauszahlung. */
+  /** Z11: Ereignis aus dem Katalog (Text, Optionen und Befehle stehen im Katalog, `params.katalogId`). */
+  | 'EREIGNIS'
   | 'NKA_ERSTELLEN'
   | 'NKA_FRIST_DROHT'
   | 'NKA_ZUGEGANGEN'

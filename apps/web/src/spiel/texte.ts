@@ -345,6 +345,11 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Die Wohnung ist vermietet. Die Kaltmiete beträgt ${euro(zahl(n.params, 'kaltmieteCent'), true)} im Monat.`,
     ],
   },
+  /** Texte der Katalog-Ereignisse kommen mit T7 aus `texte/ereignisse.ts` (Schlüssel im Katalog). */
+  EREIGNIS: {
+    titel: () => 'Ereignis',
+    text: () => [],
+  },
   NKA_ERSTELLEN: {
     titel: (n) => `Nebenkostenabrechnung ${zahl(n.params, 'jahr')} erstellen`,
     text: (n) => [
