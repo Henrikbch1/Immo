@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { befehl, validieren } from '../befehle/befehle.ts';
 import { bp, cents } from '../kern/geld.ts';
+import { jahrVon } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, SEED, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
@@ -236,7 +237,13 @@ describe('Versammlung im Spiel (E-22)', () => {
     expect(buchungen[0]?.monat).toBe(beschluss.faelligMonat);
     const nach = x.weg[weg.id] as Weg;
     expect(nach.beschluesse.find((y) => y.id === beschluss.id)?.gebucht).toBe(true);
-    expect(nach.ruecklageCent).toBeGreaterThanOrEqual(ruecklage0 + beschluss.betragGesamtCent);
+    // Mit Bauteilplan (Z11) bezahlt die Rücklage danach das Bauteil, die Gemeinschaft erneuert es.
+    const frei = ruecklage0 + beschluss.betragGesamtCent - (beschluss.massnahmeKostenGesamtCent ?? 0);
+    expect(nach.ruecklageCent).toBeGreaterThanOrEqual(Math.max(0, frei));
+    if (beschluss.bauteil) {
+      const b = x.gebaeude[weg.objektId]?.bauteile.find((y) => y.typ === beschluss.bauteil);
+      expect(b?.einbauJahr).toBe(jahrVon(beschluss.faelligMonat));
+    }
     expect(Object.values(x.posteingang).some((n) => n.code === 'SONDERUMLAGE_FAELLIG')).toBe(true);
     // Gebucht wird genau einmal.
     x = monate(x, WELT, 3);

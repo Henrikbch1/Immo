@@ -105,7 +105,13 @@ export type StromName =
   /** WEG (Z10): Erzeugung der Gemeinschaft, Abrechnungsabweichungen, Beschlüsse und Stimmen der Miteigentümer. */
   | 'WEG'
   /** Betriebskostenabrechnung (Z10): Fehlerwurf je Position und Entdeckung durch den Mieter. */
-  | 'OPEX';
+  | 'OPEX'
+  /** Gebäude (Z11): Startzustand der Bauteile, Ausfallwurf je Monat, Objekt und Bauteil, Angebote und Mehrkosten der Projekte. */
+  | 'BUILDING'
+  /** Versicherungen (Z11): Schadenwürfe je Monat, Objekt und Gefahr, Bearbeitungsdauer der Regulierung. */
+  | 'INSURANCE'
+  /** Ereignisse (Z11): Auslöser-Würfe des Katalogs je Monat, Eintrag und Kontext. */
+  | 'EVENTS';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

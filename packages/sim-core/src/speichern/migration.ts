@@ -5,6 +5,7 @@
 
 import { erwartetesHausgeldEigentuemer } from '../akquise/kaufprozess.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
+import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { cents } from '../kern/geld.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import { makroBis } from '../makro/logik.ts';
@@ -12,6 +13,7 @@ import { makroParameter } from '../makro/parameter.ts';
 import { pw } from '../parameter/parameter.ts';
 import { startwerte } from '../spieler/startprofile.ts';
 import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
+import { leereVersicherung } from '../versicherung/zustand.ts';
 import {
   BANK_PROFIL_VORGABE,
   HILFESTUFE_VORGABE,
@@ -24,7 +26,18 @@ import {
 /** Schema 1 (Z5): Spielstand ohne Markt, ohne Einstellungen und ohne `meta.weltHash`. */
 export type SpielstandV1 = Omit<
   Spielstand,
-  'meta' | 'makro' | 'regionen' | 'angebote' | 'wissen' | 'einstellungen' | 'weg' | 'abrechnungen'
+  | 'meta'
+  | 'makro'
+  | 'regionen'
+  | 'angebote'
+  | 'wissen'
+  | 'einstellungen'
+  | 'weg'
+  | 'abrechnungen'
+  | 'gebaeude'
+  | 'projekte'
+  | 'versicherung'
+  | 'ereignisse'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion' | 'weltHash'> & { schemaVersion: 1 };
 };
@@ -43,6 +56,10 @@ export type SpielstandV3 = Omit<
   | 'review'
   | 'weg'
   | 'abrechnungen'
+  | 'gebaeude'
+  | 'projekte'
+  | 'versicherung'
+  | 'ereignisse'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 3 };
   konten: { giroCent: number };
@@ -64,16 +81,30 @@ export type SpielstandV2 = Omit<
 
 /** Alle Versionen, die `migriere` lesen kann (aufsteigend). */
 /** Schema 4 (Z8): ohne VPI-Niveau im Makrozustand. */
-export type SpielstandV4 = Omit<Spielstand, 'meta' | 'weg' | 'abrechnungen'> & {
+export type SpielstandV4 = Omit<
+  Spielstand,
+  'meta' | 'weg' | 'abrechnungen' | 'gebaeude' | 'projekte' | 'versicherung' | 'ereignisse'
+> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 4 };
 };
 
 /** Schema 5 (Z9): ohne WEG und Nebenkostenabrechnungen. */
-export type SpielstandV5 = Omit<Spielstand, 'meta' | 'weg' | 'abrechnungen'> & {
+export type SpielstandV5 = Omit<
+  Spielstand,
+  'meta' | 'weg' | 'abrechnungen' | 'gebaeude' | 'projekte' | 'versicherung' | 'ereignisse'
+> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 5 };
 };
 
-export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, 5, SCHEMA_VERSION];
+/** Schema 6 (Z10): ohne Gebäudemodell, Versicherungen und Ereignisse. */
+export type SpielstandV6 = Omit<
+  Spielstand,
+  'meta' | 'gebaeude' | 'projekte' | 'versicherung' | 'ereignisse'
+> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 6 };
+};
+
+export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, 5, 6, SCHEMA_VERSION];
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -228,18 +259,31 @@ function v4ZuV5(alt: SpielstandV4): SpielstandV5 {
 }
 
 /** v5 → v6 (Z10): leere WEG und Abrechnungen; die WEG eines Objekts entsteht beim ersten Hausgeld deterministisch aus dem Seed. */
-function v5ZuV6(alt: SpielstandV5): Spielstand {
+function v5ZuV6(alt: SpielstandV5): SpielstandV6 {
   return { ...alt, meta: { ...alt.meta, schemaVersion: 6 }, weg: {}, abrechnungen: {} };
+}
+
+/** v6 → v7 (Z11): leeres Gebäudemodell, Versicherungen und Ereignisse; Gebäude entstehen beim nächsten Monatsübergang aus dem Seed. */
+function v6ZuV7(alt: SpielstandV6): Spielstand {
+  return {
+    ...alt,
+    meta: { ...alt.meta, schemaVersion: 7 },
+    gebaeude: {},
+    projekte: {},
+    versicherung: leereVersicherung(),
+    ereignisse: leereEreignisse(),
+  };
 }
 
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 5) return v5ZuV6(roh as SpielstandV5);
-  if (version === 4) return v5ZuV6(v4ZuV5(roh as SpielstandV4));
-  if (version === 3) return v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3)));
-  if (version === 2) return v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2))));
-  if (version === 1) return v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1)))));
+  if (version === 6) return v6ZuV7(roh as SpielstandV6);
+  if (version === 5) return v6ZuV7(v5ZuV6(roh as SpielstandV5));
+  if (version === 4) return v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4)));
+  if (version === 3) return v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3))));
+  if (version === 2) return v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2)))));
+  if (version === 1) return v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1))))));
   throw new SchemaFehler(version);
 }

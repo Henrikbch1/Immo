@@ -1,0 +1,246 @@
+/**
+ * Bauteile und Bauteilplan (02 §2.11, 12 §4.1, §4.2). Alter, Zustand und Restnutzung folgen deterministisch aus dem
+ * Einbaujahr; der Startzustand eines Gebäudes entsteht beim ersten Monat nach dem Nutzen-Lasten-Wechsel aus Baujahr und
+ * Zustandsstufe des Angebots (Strom `BUILDING`, Schlüssel Objekt und Bauteil). Unterlagen ändern nur das Spielerwissen (INV-32).
+ */
+import { archetypKgx10 } from '../betriebskosten/co2.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
+import type { Zufall } from '../kern/zufall.ts';
+import { type ParameterId, pw } from '../parameter/parameter.ts';
+import {
+  BAUTEIL_TYPEN,
+  type Bauteil,
+  type BauteilTyp,
+  type BauteilWissen,
+  type Gebaeude,
+  type Heizungstraeger,
+} from './typen.ts';
+
+const EINS = 10_000;
+
+/** Eigentumsart je Bauteil bei einer ETW (12 §4.1; Therme in der Wohnung ist ein Sonderfall, hier zentral). */
+export const EIGENTUM: Readonly<Record<BauteilTyp, 'SE' | 'GE'>> = {
+  DACH: 'GE',
+  FASSADE: 'GE',
+  FENSTER: 'GE',
+  HEIZUNG: 'GE',
+  LEITUNGEN: 'GE',
+  ELEKTRIK: 'SE',
+  BAD: 'SE',
+  BODEN: 'SE',
+};
+
+type Rng = (strom: 'BUILDING', ...schluessel: (string | number)[]) => Zufall;
+
+/** Einbaumitte des Jahres (Juli) als Monat. */
+function einbauMonat(einbauJahr: number): MonthIndex {
+  return monthIndex(einbauJahr, 7);
+}
+
+/** Effektive Lebensdauer in Monaten: Notreparaturen verkürzen sie (`building.hazard.notreparatur.verkuerzung`). */
+export function lebensdauerMonate(b: Pick<Bauteil, 'lebensdauerJ' | 'notreparaturen'>): number {
+  const abzug = (b.notreparaturen ?? 0) * pw('building.hazard.notreparatur.verkuerzung');
+  const rest = Math.max(3_000, EINS - abzug);
+  return roundHalfAwayFromZero((b.lebensdauerJ * 12 * rest) / EINS);
+}
+
+export function alterMonate(b: Pick<Bauteil, 'einbauJahr'>, monat: MonthIndex): number {
+  return Math.max(0, monat - einbauMonat(b.einbauJahr));
+}
+
+/** Zustand 0 bis 100 aus Alter und Lebensdauer. */
+export function zustandAus(alterM: number, lebensdauerM: number): number {
+  return Math.max(0, Math.min(100, 100 - roundHalfAwayFromZero((100 * alterM) / lebensdauerM)));
+}
+
+/** Aktualisiert die abgeleiteten Wahrheitswerte eines Bauteils für den Monat. */
+export function altere(b: Bauteil, monat: MonthIndex): Bauteil {
+  const leb = lebensdauerMonate(b);
+  const a = alterMonate(b, monat);
+  return { ...b, zustandWahr: zustandAus(a, leb), restnutzungWahrMonate: Math.max(0, leb - a) };
+}
+
+/** Bauteil neu eingebaut (Austausch): Alter 0, Notreparaturen und Ausfall zurückgesetzt. */
+export function ersetze(b: Bauteil, monat: MonthIndex): Bauteil {
+  const { ausgefallenSeit: _a, notreparaturen: _n, ...rest } = b;
+  void _a;
+  void _n;
+  return altere({ ...rest, einbauJahr: jahrVon(monat) }, monat);
+}
+
+/** Notreparatur: der Ausfall ist behoben, die Restlebensdauer sinkt. */
+export function notreparatur(b: Bauteil, monat: MonthIndex): Bauteil {
+  const { ausgefallenSeit: _a, ...rest } = b;
+  void _a;
+  return altere({ ...rest, notreparaturen: (b.notreparaturen ?? 0) + 1 }, monat);
+}
+
+function bauteilStart(
+  typ: BauteilTyp,
+  baujahr: number,
+  startJahr: number,
+  zustand: 'GUT' | 'MITTEL' | 'SCHLECHT',
+  z: Zufall,
+  monat: MonthIndex,
+): Bauteil {
+  const leb = pw(`building.lebensdauer.${typ}`);
+  const alter = Math.max(0, startJahr - baujahr);
+  let einbau = baujahr;
+  if (alter >= leb) {
+    const zyklen = Math.floor(alter / leb);
+    const erneuert = z.ganz(0, EINS - 1, 1) < pw(`building.start.ersatz.${zustand}`);
+    if (erneuert) {
+      const streu = pw('building.start.streuung');
+      einbau = baujahr + zyklen * leb + z.ganz(-streu, streu, 2);
+    } else if (zyklen >= 2) einbau = baujahr + (zyklen - 1) * leb;
+    einbau = Math.max(baujahr, Math.min(startJahr, einbau));
+  }
+  return altere(
+    {
+      typ,
+      eigentum: EIGENTUM[typ],
+      einbauJahr: einbau,
+      lebensdauerJ: leb,
+      zustandWahr: 100,
+      restnutzungWahrMonate: 0,
+      kostenAustauschCentProQm: cents(pw(`building.kosten.${typ}`)),
+    },
+    monat,
+  );
+}
+
+/** Heizungsträger nach Baujahr (Rechenannahme); Fernwärme mit fester Chance. */
+function traegerFuer(baujahr: number, z: Zufall): Heizungstraeger {
+  if (z.ganz(0, EINS - 1, 50) < pw('building.heizung.fernwaermeAnteil')) return 'FERNWAERME';
+  if (baujahr <= pw('building.heizung.oelBisBaujahr')) return 'OEL';
+  if (baujahr <= pw('building.heizung.gasBisBaujahr')) return 'GAS';
+  return 'WP';
+}
+
+/** Startzustand des Gebäudes (deterministisch aus Seed, Objekt und Angebotswahrheit). */
+export function gebaeudeErzeugen(a: {
+  objektId: string;
+  baujahr: number;
+  zustand: 'GUT' | 'MITTEL' | 'SCHLECHT';
+  flaecheM2x100: number;
+  monat: MonthIndex;
+  rng: Rng;
+}): Gebaeude {
+  const startJahr = jahrVon(a.monat);
+  const bauteile = BAUTEIL_TYPEN.map((t) =>
+    bauteilStart(t, a.baujahr, startJahr, a.zustand, a.rng('BUILDING', 'erzeugen', a.objektId, t), a.monat),
+  );
+  const heizung = bauteile.find((b) => b.typ === 'HEIZUNG') as Bauteil;
+  return {
+    objektId: a.objektId,
+    baujahr: a.baujahr,
+    flaecheM2x100: a.flaecheM2x100,
+    bauteile,
+    heizung: {
+      traeger: traegerFuer(a.baujahr, a.rng('BUILDING', 'erzeugen', a.objektId, 'traeger')),
+      einbauJahr: heizung.einbauJahr,
+    },
+    co2Kgx10: archetypKgx10(a.baujahr).kgx10,
+    wissen: {},
+  };
+}
+
+export function bauteilVon(g: Gebaeude, typ: BauteilTyp): Bauteil {
+  const b = g.bauteile.find((x) => x.typ === typ);
+  if (!b) throw new RangeError(`Bauteil ${typ} fehlt im Gebäude ${g.objektId}`);
+  return b;
+}
+
+/** Kosten des Austauschs für die Wohnung in Cent. */
+export function austauschKostenCent(g: Pick<Gebaeude, 'flaecheM2x100'>, b: Bauteil): Cents {
+  return cents(roundHalfAwayFromZero((b.kostenAustauschCentProQm * g.flaecheM2x100) / 100));
+}
+
+/**
+ * Spielerwissen setzen (Unterlagen, Besichtigung, Nachweis). Die Wahrheit bleibt unberührt (INV-32): ein Nachweis macht
+ * die Schätzung genauer, nicht das Bauteil besser. Die Unsicherheit richtet sich nach der Quelle.
+ */
+export function setzeWissen(
+  g: Gebaeude,
+  typ: BauteilTyp,
+  quelle: BauteilWissen['quelle'],
+  rng: Zufall,
+): Gebaeude {
+  const wahr = bauteilVon(g, typ).zustandWahr;
+  const spanne =
+    quelle === 'NACHWEIS' ? 5 : quelle === 'BESICHTIGUNG' ? 15 : quelle === 'UNTERLAGEN' ? 20 : 40;
+  const abw = rng.ganz(-spanne, spanne, 0);
+  const geschaetzt = Math.max(0, Math.min(100, wahr + Math.floor(abw / 2)));
+  return { ...g, wissen: { ...g.wissen, [typ]: { quelle, zustandGeschaetzt: geschaetzt, spanne } } };
+}
+
+export interface PlanZeile {
+  typ: BauteilTyp;
+  eigentum: 'SE' | 'GE';
+  kostenCent: Cents;
+  /** Restnutzung in Jahren (mindestens `building.plan.restnutzungMin`). */
+  restnutzungJahreGerechnet: number;
+  jahresCent: Cents;
+}
+
+export interface Bauteilplan {
+  zeilen: PlanZeile[];
+  /** Hauptrechnung: Σ Erneuerungskosten durch Restnutzungsdauer. */
+  jahresbedarfCent: Cents;
+  jahresbedarfGeCent: Cents;
+  /** Plausibilitätsgrenze: II.-BV-Satz mal Wohnfläche (nur Orientierung). */
+  iibvCent: Cents;
+  /** Petersche Formel (Faustregel). */
+  peterscheCent: Cents;
+  /** Gebäudealter in Jahren für den II.-BV-Satz. */
+  gebaeudeAlterJ: number;
+  plausibilitaet: ParameterId[];
+}
+
+/** Satz nach Gebäudealter (12 §4.2). */
+export function iibvSatzCent(alterJ: number): { satzCent: number; parameter: ParameterId } {
+  const parameter: ParameterId =
+    alterJ >= pw('building.iibv.grenze2')
+      ? 'building.iibv.ab32'
+      : alterJ >= pw('building.iibv.grenze1')
+        ? 'building.iibv.ab22'
+        : 'building.iibv.unter22';
+  return { satzCent: pw(parameter), parameter };
+}
+
+export function bauteilplan(g: Gebaeude, monat: MonthIndex): Bauteilplan {
+  const min = pw('building.plan.restnutzungMin') * 12;
+  const zeilen: PlanZeile[] = g.bauteile.map((b0) => {
+    const b = altere(b0, monat);
+    const kosten = austauschKostenCent(g, b);
+    const restM = Math.max(min, b.restnutzungWahrMonate);
+    return {
+      typ: b.typ,
+      eigentum: b.eigentum,
+      kostenCent: kosten,
+      restnutzungJahreGerechnet: restM / 12,
+      jahresCent: cents(roundHalfAwayFromZero((kosten * 12) / restM)),
+    };
+  });
+  const summe = (z: PlanZeile[]) => cents(z.reduce((a, x) => a + x.jahresCent, 0));
+  const alterJ = Math.max(0, jahrVon(monat) - g.baujahr);
+  const satz = iibvSatzCent(alterJ);
+  const flaeche = g.flaecheM2x100;
+  const iibv = cents(roundHalfAwayFromZero((satz.satzCent * flaeche) / 100));
+  const petersche = cents(
+    roundHalfAwayFromZero(
+      (pw('building.petersche.herstellung') * pw('building.petersche.faktor') * flaeche) /
+        (100 * 100 * pw('building.petersche.jahre')),
+    ),
+  );
+  return {
+    zeilen,
+    jahresbedarfCent: summe(zeilen),
+    jahresbedarfGeCent: summe(zeilen.filter((z) => z.eigentum === 'GE')),
+    iibvCent: iibv,
+    peterscheCent: petersche,
+    gebaeudeAlterJ: alterJ,
+    plausibilitaet: [satz.parameter, 'building.petersche.herstellung', 'building.petersche.faktor'],
+  };
+}

@@ -6,6 +6,7 @@
 import { angeboteVorlauf } from '../angebote/logik.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
 import type { BankProfilId } from '../bank/typen.ts';
+import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { cents } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
@@ -31,6 +32,7 @@ import {
   type StartprofilId,
   startwerte,
 } from '../spieler/startprofile.ts';
+import { leereVersicherung } from '../versicherung/zustand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { nachrichtenId } from '../zeit/monat.ts';
 import { lebenshaltungObergrenzeFuerNetto } from './befehle.ts';
@@ -177,6 +179,10 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     mietvertraege: {},
     weg: {},
     abrechnungen: {},
+    gebaeude: {},
+    projekte: {},
+    versicherung: leereVersicherung(),
+    ereignisse: leereEreignisse(),
     merkliste: {},
     einstellungen: {
       hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,

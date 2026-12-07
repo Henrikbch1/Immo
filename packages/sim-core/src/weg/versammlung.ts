@@ -7,7 +7,10 @@
  * Monate später gebucht (`SONDERUMLAGE`, nie umlagefähig, INV-36 gilt nicht: der Eigentümer trägt sie).
  */
 import type { Draft } from 'immer';
-import { type Bp, bp, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { ersetze } from '../gebaeude/bauteile.ts';
+import { faelligeGeKostenGesamtCent, gebaeudeOrNull } from '../gebaeude/select.ts';
+import type { BauteilTyp, Gebaeude } from '../gebaeude/typen.ts';
+import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { entscheidung, info } from '../vermietung/meldung.ts';
@@ -97,10 +100,18 @@ function bezug(objektId: string) {
 export function versammlungA09(ctx: SchrittKontext): void {
   const { s, monat } = ctx;
   const geaendert: Weg[] = [];
+  const erneuert: Array<{ objektId: string; bauteil: BauteilTyp }> = [];
   for (const id of Object.keys(s.weg).sort()) {
     const weg = s.weg[id] as Weg;
     let w = weg;
     let veraendert = false;
+    // 0. Fälliges Gemeinschaftseigentum bezahlt die Rücklage, wenn sie reicht (kein Beschluss über eine Sonderumlage nötig).
+    const aus = ausRuecklageErneuern(s.gebaeude, w);
+    if (aus) {
+      w = { ...w, ruecklageCent: cents(w.ruecklageCent - aus.gesamtCent) };
+      erneuert.push({ objektId: w.objektId, bauteil: aus.bauteil });
+      veraendert = true;
+    }
     // 1. Einladung mit Sonderumlage-Vorschlag, einen Monat vor der Versammlung.
     const vorlauf = pw('weg.beschluss.ankuendigung');
     const ziel = plusMonate(monat, vorlauf);
@@ -108,15 +119,21 @@ export function versammlungA09(ctx: SchrittKontext): void {
       ziel === versammlungsMonat(w, jahrVon(ziel)) &&
       !w.beschluesse.some((b) => b.id === beschlussId(jahrVon(ziel)))
     ) {
-      const rate = pw('weg.sonderumlage.rate');
-      if (ctx.rng('WEG', w.id, monat, 'vorschlag').ganz(0, EINS - 1, 0) < rate) {
-        const betrag = cents(ruecklageZufuehrungMonat(w) * 12 * pw('weg.sonderumlage.hoehe'));
+      const vorschlag = sonderumlageVorschlag(
+        s.gebaeude,
+        w,
+        ctx.rng('WEG', w.id, monat, 'vorschlag').ganz(0, EINS - 1, 0),
+      );
+      if (vorschlag) {
         const b: Beschluss = {
           id: beschlussId(jahrVon(ziel)),
           art: 'SONDERUMLAGE',
-          betragGesamtCent: betrag,
+          betragGesamtCent: vorschlag.betragCent,
           versammlung: ziel,
           faelligMonat: plusMonate(ziel, pw('weg.sonderumlage.faelligkeit')),
+          ...(vorschlag.bauteil
+            ? { bauteil: vorschlag.bauteil, massnahmeKostenGesamtCent: vorschlag.kostenGesamtCent }
+            : {}),
         };
         w = { ...w, beschluesse: [...w.beschluesse, b] };
         veraendert = true;
@@ -130,6 +147,7 @@ export function versammlungA09(ctx: SchrittKontext): void {
               wegId: w.id,
               beschlussId: b.id,
               objektId: w.objektId,
+              ...(b.bauteil ? { bauteil: b.bauteil } : {}),
               betragGesamtCent: b.betragGesamtCent,
               anteilCent: v.anteilCent,
               gewichtBp: v.gewichtBp,
@@ -177,6 +195,11 @@ export function versammlungA09(ctx: SchrittKontext): void {
           info('SONDERUMLAGE_FAELLIG', monat, x.id, { wegId: w.id, beschlussId: x.id, betragCent: anteil }),
         );
         ruecklage = cents(ruecklage + x.betragGesamtCent);
+        if (x.bauteil) {
+          // Die Gemeinschaft erneuert das Bauteil und zahlt es aus der Rücklage (Bauteilplan, 02 §2.11).
+          ruecklage = cents(Math.max(0, ruecklage - (x.massnahmeKostenGesamtCent ?? 0)));
+          erneuert.push({ objektId: w.objektId, bauteil: x.bauteil });
+        }
         x = { ...x, gebucht: true };
         veraendert = true;
       }
@@ -188,5 +211,52 @@ export function versammlungA09(ctx: SchrittKontext): void {
   if (geaendert.length === 0) return;
   ctx.aendere((d) => {
     for (const w of geaendert) d.weg[w.id] = w as Draft<Weg>;
+    for (const e of erneuert) {
+      const g = d.gebaeude[e.objektId] as Gebaeude | undefined;
+      if (g)
+        d.gebaeude[e.objektId] = {
+          ...g,
+          bauteile: g.bauteile.map((b) => (b.typ === e.bauteil ? ersetze(b, monat) : b)),
+        } as Draft<Gebaeude>;
+    }
   });
+}
+
+function spielerMea(weg: Weg): number {
+  return weg.einheiten.find((x) => x.eigentuemer === 'SPIELER')?.meaBp ?? 0;
+}
+
+/** Fälliges Gemeinschaftseigentum, das die Rücklage allein bezahlen kann (Kosten für die ganze WEG). */
+function ausRuecklageErneuern(
+  gebaeude: Record<string, Gebaeude>,
+  weg: Weg,
+): { bauteil: BauteilTyp; gesamtCent: number } | null {
+  const g = gebaeudeOrNull({ gebaeude }, weg.objektId);
+  if (!g) return null;
+  const f = faelligeGeKostenGesamtCent(g, spielerMea(weg), 0);
+  return f && f.gesamtCent <= weg.ruecklageCent ? f : null;
+}
+
+/**
+ * Sonderumlage-Vorschlag der Gemeinschaft für die Versammlung. Mit Gebäude: fälliges Gemeinschaftseigentum im
+ * Planungszeitraum, das die Rücklage nicht trägt (Fehlbetrag). Ohne Gebäude (reine WEG-Tests, Spielstände vor dem ersten
+ * Monatsübergang): Platzhalter nach `weg.sonderumlage.rate` und `weg.sonderumlage.hoehe`.
+ */
+function sonderumlageVorschlag(
+  gebaeude: Record<string, Gebaeude>,
+  w: Weg,
+  wurf: number,
+): { betragCent: Cents; bauteil?: BauteilTyp; kostenGesamtCent?: Cents } | null {
+  const g = gebaeudeOrNull({ gebaeude }, w.objektId);
+  if (!g) {
+    if (wurf >= pw('weg.sonderumlage.rate')) return null;
+    return { betragCent: cents(ruecklageZufuehrungMonat(w) * 12 * pw('weg.sonderumlage.hoehe')) };
+  }
+  const f = faelligeGeKostenGesamtCent(g, spielerMea(w), pw('weg.sonderumlage.horizont'));
+  if (!f || f.gesamtCent <= w.ruecklageCent) return null;
+  return {
+    betragCent: cents(f.gesamtCent - w.ruecklageCent),
+    bauteil: f.bauteil,
+    kostenGesamtCent: f.gesamtCent,
+  };
 }

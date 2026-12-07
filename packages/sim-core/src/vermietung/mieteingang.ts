@@ -5,7 +5,8 @@
  * Im Räumungsverfahren zahlt der Mieter nicht, die Forderung wächst (Nutzungsentschädigung, nie eingetrieben).
  */
 import type { Draft } from 'immer';
-import { type Cents, cents } from '../kern/geld.ts';
+import { mangelMinderungBp } from '../gebaeude/select.ts';
+import { type Bp, type Cents, cents } from '../kern/geld.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { SchrittKontext } from '../zeit/engine.ts';
 import { kuendigungsSchwelleCent, stufeVon } from './eskalation.ts';
@@ -28,14 +29,24 @@ export function verzugOptionen(mv: Mietvertrag): string[] {
   return optionen;
 }
 
+/** Vertrag mit der Minderung aus dem Mangel; ohne Mangel entfällt die Minderung. */
+function mitMangelMinderung(mv: Mietvertrag, minderung: Bp): Mietvertrag {
+  if ((mv.minderungBp ?? 0) === minderung) return mv;
+  const { minderungBp: _m, ...ohne } = mv;
+  void _m;
+  return minderung > 0 ? { ...ohne, minderungBp: minderung } : ohne;
+}
+
 export function mieteingangA02(ctx: SchrittKontext): void {
   const { s, monat } = ctx;
   const geaendert: Mietvertrag[] = [];
   for (const id of Object.keys(s.einheiten).sort()) {
     const e = s.einheiten[id] as Einheit;
-    const mv = e.mvId ? s.mietvertraege[e.mvId] : undefined;
-    const mieter = mv ? s.mieter[mv.mieterId] : undefined;
-    if (!mv || !mieter || mv.beginn > monat) continue;
+    const mvGespeichert = e.mvId ? s.mietvertraege[e.mvId] : undefined;
+    const mieter = mvGespeichert ? s.mieter[mvGespeichert.mieterId] : undefined;
+    if (!mvGespeichert || !mieter || mvGespeichert.beginn > monat) continue;
+    // Mangel (Z11): Der Heizungsausfall mindert die Kaltmiete, bis die Heizung wieder läuft (kein Rückstand).
+    const mv = mitMangelMinderung(mvGespeichert, mangelMinderungBp(s, e.objektId));
     if (e.status !== 'AKTIV' && e.status !== 'KUENDIGUNG' && e.status !== 'RAEUMUNG') continue;
     const soll = sollCent(mv);
     if (e.status === 'RAEUMUNG') {
@@ -128,7 +139,8 @@ export function mieteingangA02(ctx: SchrittKontext): void {
     }
     if (
       neu.rueckstandCent !== mv.rueckstandCent ||
-      neu.unter !== mv.unter ||
+      neu.minderungBp !== mvGespeichert.minderungBp ||
+      neu.unter !== mvGespeichert.unter ||
       neu.stundung !== mv.stundung ||
       neu.stufe !== mv.stufe
     ) {

@@ -40,6 +40,7 @@ describe('Pipeline-Registrierung', () => {
       'A02',
       'A03',
       'A03',
+      'A04',
       'A05',
       'A06',
       'A07',

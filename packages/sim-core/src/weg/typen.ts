@@ -4,6 +4,7 @@
  */
 
 import type { KostenArt } from '../betriebskosten/typen.ts';
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -46,6 +47,9 @@ export interface Beschluss {
   zustimmungBp?: Bp;
   /** Die Sonderumlage ist im Fälligkeitsmonat gebucht. */
   gebucht?: boolean;
+  /** Z11: Gemeinschaftseigentum, das die Sonderumlage ersetzt (Bauteilplan), und dessen Kosten für die ganze WEG. */
+  bauteil?: BauteilTyp;
+  massnahmeKostenGesamtCent?: Cents;
 }
 
 /** Positionen der WEG-Jahresabrechnung: Plan gegen Ist je Position für die Wohnung des Spielers (12 Monate). */

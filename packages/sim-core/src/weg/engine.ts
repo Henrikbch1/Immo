@@ -8,8 +8,11 @@ import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { BETRKV_KATALOG } from '../betriebskosten/katalog.ts';
+import { bauteilplan } from '../gebaeude/bauteile.ts';
+import { gebaeudeOrNull } from '../gebaeude/select.ts';
+import type { Gebaeude } from '../gebaeude/typen.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
-import { jahrVon, monatVon } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
@@ -95,6 +98,8 @@ function jahresabrechnungA15(ctx: SchrittKontext): void {
     if (nicht !== 0) ctx.buche({ art: 'HAUSGELD_SPITZE', betragCent: -nicht, ...b });
     geaendert.push({
       ...weg,
+      // Z11: Das Rücklagen-Soll folgt dem Bauteilplan (Gemeinschaftseigentum der ganzen WEG mal Planungszeitraum).
+      ruecklageSollCent: ruecklageSoll(s.gebaeude, weg, monat),
       abrechnungen: { ...weg.abrechnungen, [String(jahr)]: { jahr, posten } },
     });
   }
@@ -102,6 +107,15 @@ function jahresabrechnungA15(ctx: SchrittKontext): void {
   ctx.aendere((d) => {
     for (const w of geaendert) d.weg[w.id] = w as Draft<Weg>;
   });
+}
+
+/** Soll der Instandhaltungsrücklage aus dem Bauteilplan (A15); ohne Gebäude bleibt das bisherige Soll. */
+function ruecklageSoll(gebaeude: Record<string, Gebaeude>, weg: Weg, monat: MonthIndex): Cents {
+  const g = gebaeudeOrNull({ gebaeude }, weg.objektId);
+  const mea = weg.einheiten.find((e) => e.eigentuemer === 'SPIELER')?.meaBp ?? 0;
+  if (!g || mea <= 0) return weg.ruecklageSollCent;
+  const jahr = bauteilplan(g, monat).jahresbedarfGeCent;
+  return cents(roundHalfAwayFromZero((jahr * EINS * pw('weg.ruecklage.sollJahre')) / mea));
 }
 
 export const wegEngine: Engine = {

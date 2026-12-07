@@ -69,12 +69,14 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // vom Start nachgerechnet wie in einem neu gespielten Spiel) und `meta.schemaVersion` 5; sonst unverändert.
     // Schema 6 (Z10): neu durch die Migration v5 → v6 (vorher 0c5bac00…). Ursache: die neuen Felder `weg` und `abrechnungen`
     // (beide leer) und `meta.schemaVersion` 6; sonst unverändert.
+    // Schema 7 (Z11): neu durch die Migration v6 → v7 (vorher 404d1d83…). Ursache: die neuen Felder `gebaeude`, `projekte`,
+    // `versicherung` und `ereignisse` (alle leer) und `meta.schemaVersion` 7; sonst unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '404d1d830a6e4aa4457db5f458c84ab1b66488a76a4237c1f5517ae8888435d8',
+      'c8d5e7f525d531b6124528bd0913a631df8c3df6cf54e5fcae41e92fced4de46',
     );
-    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → v4 → v5 → v6 denselben Stand.
+    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → v4 → v5 → v6 → v7 denselben Stand.
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      '404d1d830a6e4aa4457db5f458c84ab1b66488a76a4237c1f5517ae8888435d8',
+      'c8d5e7f525d531b6124528bd0913a631df8c3df6cf54e5fcae41e92fced4de46',
     );
   });
 

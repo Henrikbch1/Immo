@@ -134,7 +134,7 @@ const ZEILEN = [
     'GESCHÄTZT',
     QUELLE,
     'LR-42',
-    'Bis zum Bauteilmodell (Z11) ein Vielfaches der jährlichen Zuführung.',
+    'Planungszeitraum des Rücklagen-Solls: Bauteilplan der Gemeinschaft mal diese Jahre (A15); beim Start ein Vielfaches der jährlichen Zuführung.',
   ],
   [
     'weg.ruecklage.start',
@@ -200,7 +200,7 @@ const ZEILEN = [
     'GESCHÄTZT',
     '02 §2.10, Bauteilmodell erst in Z11; Zahlenwert Annahme Z10',
     'LR-43',
-    'Bis zum Bauteilmodell in Z11 ein Platzhalter.',
+    'Rückfall ohne Gebäude (reine WEG-Tests, Stände vor dem ersten Monatsübergang); mit Gebäude zählt der Bauteilplan.',
   ],
   [
     'weg.sonderumlage.hoehe',
@@ -210,7 +210,15 @@ const ZEILEN = [
     'GESCHÄTZT',
     '02 §2.10, Bauteilmodell erst in Z11; Zahlenwert Annahme Z10',
     'LR-43',
-    'Bis zum Bauteilmodell in Z11 ein Platzhalter.',
+    'Rückfall ohne Gebäude (reine WEG-Tests, Stände vor dem ersten Monatsübergang); mit Gebäude zählt der Bauteilplan.',
+  ],
+  [
+    'weg.sonderumlage.horizont',
+    'Fälliges Gemeinschaftseigentum: Restnutzung in Monaten, ab der die Gemeinschaft eine Sonderumlage vorschlägt',
+    12,
+    'monate',
+    'DESIGN',
+    '02 §2.10, §2.11 Bauteilplan; Spielmechanik Z11',
   ],
   [
     'weg.sonderumlage.faelligkeit',

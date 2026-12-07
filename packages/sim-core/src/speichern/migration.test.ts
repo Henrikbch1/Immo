@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { bankenErzeugen } from '../bank/profile.ts';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
+import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { pw } from '../parameter/parameter.ts';
 import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { leereVersicherung } from '../versicherung/zustand.ts';
 import { weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import V1_FIXTURE from './fixtures/spielstand-v1.json' with { type: 'json' };
@@ -51,7 +53,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 6', () => {
+describe('Migration auf Schema 7', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -92,9 +94,22 @@ describe('Migration auf Schema 6', () => {
       konten,
       weg,
       abrechnungen,
+      gebaeude,
+      projekte,
+      versicherung,
+      ereignisse,
       ...rest
     } = s;
-    expect({ weg, abrechnungen }).toEqual({ weg: {}, abrechnungen: {} });
+    expect({ weg, abrechnungen, gebaeude, projekte }).toEqual({
+      weg: {},
+      abrechnungen: {},
+      gebaeude: {},
+      projekte: {},
+    });
+    expect({ versicherung, ereignisse }).toEqual({
+      versicherung: { policen: {}, schaeden: {}, leerstandGemeldet: {} },
+      ereignisse: { instanzen: {}, cooldowns: {}, chronik: [] },
+    });
     expect({ einheiten, bewerber, mieter, mietvertraege, review, treuhand: konten.treuhand }).toEqual({
       einheiten: {},
       bewerber: {},
@@ -204,18 +219,46 @@ describe('Migration auf Schema 6', () => {
 
   it('v5 → v6: leere WEG und Abrechnungen, Rest unverändert', () => {
     const s = startMitObjekt(weltMit(MPB_GILT));
-    const { weg: _w, abrechnungen: _a, ...alt } = s;
-    void _w;
-    void _a;
+    const {
+      weg: _w,
+      abrechnungen: _a,
+      gebaeude: _g,
+      projekte: _p,
+      versicherung: _v,
+      ereignisse: _e,
+      ...alt
+    } = s;
+    void [_w, _a, _g, _p, _v, _e];
     const m = migriere({ ...alt, meta: { ...s.meta, schemaVersion: 5 } });
-    expect(m).toEqual(s);
+    expect(m).toEqual({
+      ...s,
+      gebaeude: {},
+      projekte: {},
+      versicherung: leereVersicherung(),
+      ereignisse: leereEreignisse(),
+    });
     expect(m.weg).toEqual({});
     expect(m.abrechnungen).toEqual({});
   });
 
+  it('v6 → v7: leeres Gebäudemodell, Versicherungen und Ereignisse, Rest unverändert', () => {
+    const s = startMitObjekt(weltMit(MPB_GILT));
+    const { gebaeude: _g, projekte: _p, versicherung: _v, ereignisse: _e, ...alt } = s;
+    void [_g, _p, _v, _e];
+    const m = migriere({ ...alt, meta: { ...s.meta, schemaVersion: 6 } });
+    expect(m).toEqual({
+      ...s,
+      gebaeude: {},
+      projekte: {},
+      versicherung: leereVersicherung(),
+      ereignisse: leereEreignisse(),
+    });
+    expect(m.meta.schemaVersion).toBe(7);
+  });
+
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 7 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 8 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);

@@ -7,6 +7,7 @@ import { akquiseEngine } from '../akquise/engine.ts';
 import { angebotEngine } from '../angebote/engine.ts';
 import { bankEngine } from '../bank/engine.ts';
 import { betriebskostenEngine } from '../betriebskosten/engine.ts';
+import { gebaeudeEngine } from '../gebaeude/engine.ts';
 import { makroEngine } from '../makro/engine.ts';
 import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
@@ -25,6 +26,7 @@ export const ENGINES: readonly Engine[] = [
   vermietungEngine,
   wegEngine,
   betriebskostenEngine,
+  gebaeudeEngine,
 ];
 
 export interface PipelineSchritt {
