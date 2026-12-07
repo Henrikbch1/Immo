@@ -1,0 +1,22 @@
+# Sprint Z12 Bewirtschaftung IV: Steuern und Jahresabschluss
+
+Umsetzung in einer Sonnet-Sitzung (Branch `ccr-eecaf1fb-uxl0u8`), Plan `docs/plan/sprints/Z12.md` (Ergebnis von T0 dort am
+Ende der Aufgaben), je Block ein Commit `Z12: …`. Das Limit des Einstiegsbundles (180 KB gzip, ZQ T9) wird nach allen
+Sprints besprochen und ist hier kein Prüfpunkt (Auftrag des Nutzers).
+
+## Stand
+
+| Block | Stand | Commit |
+|---|---|---|
+| T0 Plan verfeinern | fertig (Abschnitt „T0-Ergebnis“ in `Z12.md`, Golden T11 statt T10) | siehe `git log` |
+| T1 Steuerparameter und Tarif | fertig: `steuer/{parameter,typen,tarif}.ts` (§ 32a 2026 in ganzzahliger Rechnung, Variante A und `TARIF`, Steuerwirkung mit Begrenzung der Erstattung), Golden T11, Properties gegen eine Gleitkomma-Referenz und Monotonie | siehe `git log` |
+| T2 AfA und Kaufpreisaufteilung | fertig: `steuer/{afa,aufteilung}.ts` (linear nach Baujahr, monatsgenau ab Nutzen-Lasten-Wechsel, Tranchen, Referenz-Bodenanteil), INV-25 als Property | siehe `git log` |
+| T3 Ergebnis aus dem Hauptbuch | fertig: `steuer/{klassen,select,ergebnis,profil}.ts`, `Spielstand.steuer`, Schema 8 mit Migration, Buchungsart `EST_BESCHEID`; INV-04 als Property (Ergebnis nur aus dem Journal), echtes Spiel liefert nur Buchungen mit Objekt | siehe `git log` |
+| T4 15-%-Grenze | fertig: `steuer/fenster15.ts` (Fenster 36 Monate, Golden 30.000 / 30.001, Anti-Aufteilen als Property, rückwirkende Neurechnung) | siehe `git log` |
+| T5 Steuerjahr, Erklärung, Bescheid | fertig: `steuer/{jahr,engine,befehle}.ts` (B05), Strom `TAX`, Befehle `steuererklaerungAbgeben`, `kaufpreisaufteilungSetzen`, `grenzsteuersatzSetzen`, Nachrichten `STEUERERKLAERUNG_FAELLIG`, `STEUERSCHAETZUNG`, `STEUERBESCHEID`, `STEUERAENDERUNG`, Katalog `steuer.json` (drei EXTERN-Einträge), Beiträge zum Kalender (`STEUER_ERKLAERUNG`, `STEUER_BESCHEID`). Zwei-Jahres-Test im Kern: Kauf in Jahr 1, Erklärung im Januar, Bescheid 2 bis 6 Monate nach der Abgabe mit Buchung im Bescheidmonat, nie im Steuerjahr; Nachzahlung hält „Weiter“ an; Fristablauf ergibt die Schätzung; Überschreitung der 15-%-Grenze erzeugt einen Änderungsbescheid | siehe `git log` |
+
+## Abweichungen
+
+- Die Nachricht „Steuererklärung fällig“ verfällt im Monat nach dem letzten Abgabemonat (die Frist einer Nachricht ist der Monat des Verfalls, `spieler` B08); `Steuerjahr.frist` ist der letzte Abgabemonat.
+- Der Chronik-Eintrag der Akzeptanz ist der Bescheid selbst (`steuer.bescheide`) plus die Nachricht im Posteingang; die Ereignis-Chronik führt nur Katalog-Instanzen und bindet die Steuernachrichten erst, wenn eine Welt mit Katalog läuft.
+- Der Bescheidmonat steht im Kalender als „noch nicht sicher“, weil er aus einem Wurf kommt (`tax.bescheid.dauer`, GESCHÄTZT).

@@ -6,6 +6,7 @@ export const ART_TEXT: Readonly<Record<FristArt, string>> = {
   WEG: 'Eigentümergemeinschaft',
   MIETE: 'Miete und Mieter',
   DARLEHEN: 'Darlehen',
+  STEUER: 'Steuern',
   REGEL: 'Regeländerungen',
 };
 
@@ -62,6 +63,21 @@ export const FRIST_TEXT: Readonly<
     titel: () => 'Zinsbindung endet',
     text: (f) =>
       `Die Zinsbindung läuft aus. Die Restschuld beträgt heute ${euro(zahl(f, 'restschuldCent'), true)}. Plane eine Anschlussfinanzierung oder verhandle früh.`,
+  },
+  STEUER_ERKLAERUNG: {
+    titel: (f) => `Steuererklärung ${zahl(f, 'jahr')} abgeben`,
+    text: () =>
+      'Das ist der letzte Monat für die Anlage V dieses Jahres. Gibst du nicht ab, schätzt das Finanzamt: ein Verlust wird dann nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
+  },
+  STEUER_BESCHEID: {
+    titel: (f) =>
+      f.params.art === 'AENDERUNG'
+        ? `Änderungsbescheid ${zahl(f, 'jahr')}`
+        : f.params.art === 'SCHAETZUNG'
+          ? `Schätzbescheid ${zahl(f, 'jahr')}`
+          : `Einkommensteuerbescheid ${zahl(f, 'jahr')}`,
+    text: () =>
+      'Das Finanzamt braucht für den Bescheid mehrere Monate. Nachzahlung oder Erstattung wird erst in diesem Monat gebucht, nicht im Steuerjahr.',
   },
   REGEL_FERNABLESUNG: {
     titel: () => 'Fernablesbare Zähler werden Pflicht',

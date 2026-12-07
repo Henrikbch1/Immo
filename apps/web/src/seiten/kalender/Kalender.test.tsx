@@ -73,7 +73,14 @@ describe('Kalender (S-40)', () => {
 
   it('Leerzustand erklärt, wann Einträge erscheinen', async () => {
     const s = imJanuar();
-    holder.store = await storeMit({ ...s, mietvertraege: {}, abrechnungen: {}, weg: {}, darlehen: {} });
+    holder.store = await storeMit({
+      ...s,
+      mietvertraege: {},
+      abrechnungen: {},
+      weg: {},
+      darlehen: {},
+      steuer: { objekte: {}, jahre: {}, bescheide: {} },
+    });
     render(<Kalender suche={{}} />);
     expect(screen.getByText('Noch keine Fristen')).toBeTruthy();
   });

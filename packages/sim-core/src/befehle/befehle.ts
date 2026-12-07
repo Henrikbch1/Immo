@@ -17,6 +17,8 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
+import type { Variante } from '../steuer/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
 import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
@@ -127,6 +129,13 @@ export type Befehl =
   | (BefehlBasis & { typ: 'beauftragen'; projektId: string; angebotNr: number })
   | (BefehlBasis & { typ: 'umlageErklaeren'; projektId: string; verfahren: UmlageVerfahren })
   | (BefehlBasis & { typ: 'bauteilNotreparatur'; objektId: string; bauteil: BauteilTyp })
+  /**
+   * Steuer (02 §2.13, Z12): Erklärung eines Jahres abgeben (der Bescheid folgt nach der Bearbeitungsdauer), die Kaufpreisaufteilung
+   * des Objekts setzen (vor der ersten Erklärung, die das Objekt enthält) und Variante und Grenzsteuersatz der Rechnung wählen.
+   */
+  | (BefehlBasis & { typ: 'steuererklaerungAbgeben'; jahr: number })
+  | (BefehlBasis & { typ: 'kaufpreisaufteilungSetzen'; objektId: string; bodenanteilBp: number })
+  | (BefehlBasis & { typ: 'grenzsteuersatzSetzen'; variante: Variante; grenzsteuersatzBp: number })
   /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
@@ -225,7 +234,12 @@ export type FehlerCode =
   | 'PROJEKT_UNBEKANNT'
   | 'PROJEKT_STATUS'
   | 'PROJEKT_ANGEBOT_UNBEKANNT'
-  | 'UMLAGE_UNZULAESSIG';
+  | 'UMLAGE_UNZULAESSIG'
+  | 'STEUERJAHR_UNBEKANNT'
+  | 'STEUERJAHR_STATUS'
+  | 'BODENANTEIL_UNGUELTIG'
+  | 'AUFTEILUNG_GESPERRT'
+  | 'GRENZSTEUERSATZ_UNGUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -396,6 +410,10 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'nkaVersenden':
     case 'vorauszahlungAnpassen':
       return abrechnungsFehler(stand, b);
+    case 'steuererklaerungAbgeben':
+    case 'kaufpreisaufteilungSetzen':
+    case 'grenzsteuersatzSetzen':
+      return steuerFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
     case 'policeAbschliessen':
@@ -578,6 +596,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'umlageErklaeren':
     case 'bauteilNotreparatur': {
       neu = wendeGebaeudeBefehlAn(stand, b);
+      break;
+    }
+    case 'steuererklaerungAbgeben':
+    case 'kaufpreisaufteilungSetzen':
+    case 'grenzsteuersatzSetzen': {
+      neu = wendeSteuerBefehlAn(stand, b);
       break;
     }
     case 'wegAbstimmen': {

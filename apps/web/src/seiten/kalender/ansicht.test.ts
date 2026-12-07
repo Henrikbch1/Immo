@@ -68,7 +68,14 @@ describe('Kalender-Ansicht', () => {
 
   it('ohne Spielzustand mit Fristen ist der Kalender leer', () => {
     const s = imJanuar();
-    const leer = kalenderAnsicht({ ...s, mietvertraege: {}, abrechnungen: {}, weg: {}, darlehen: {} });
+    const leer = kalenderAnsicht({
+      ...s,
+      mietvertraege: {},
+      abrechnungen: {},
+      weg: {},
+      darlehen: {},
+      steuer: { objekte: {}, jahre: {}, bescheide: {} },
+    });
     expect(leer.leer).toBe(true);
     expect(leer.gruppen).toEqual([]);
   });

@@ -114,6 +114,9 @@ export interface Bescheid {
   gebucht: boolean;
   /** Bei der Änderung: Objekt, dessen 15-%-Grenze überschritten wurde. */
   objektId?: string;
+  /** Das Ergebnis, das dieser Bescheid festsetzt (der Stand zum Zeitpunkt der Festsetzung). */
+  objekte: ObjektErgebnis[];
+  summeVvCent: Cents;
 }
 
 export interface SteuerZustand {

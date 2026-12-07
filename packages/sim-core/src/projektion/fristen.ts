@@ -9,12 +9,14 @@ import { stichtagMonat } from '../betriebskosten/katalog.ts';
 import { abrechnungenSortiert } from '../betriebskosten/select.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { bescheideSortiert } from '../steuer/jahr.ts';
+import type { Steuerjahr } from '../steuer/typen.ts';
 import { sperrfristen } from '../vermietung/mieterhoehung.ts';
 import type { Mietvertrag } from '../vermietung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
 import { naechsterVersammlungsMonat } from '../weg/versammlung.ts';
 
-export type FristArt = 'ABRECHNUNG' | 'WEG' | 'MIETE' | 'DARLEHEN' | 'REGEL';
+export type FristArt = 'ABRECHNUNG' | 'WEG' | 'MIETE' | 'DARLEHEN' | 'STEUER' | 'REGEL';
 
 export type FristCode =
   | 'NKA_FRIST'
@@ -26,6 +28,8 @@ export type FristCode =
   | 'MIETE_STAFFEL'
   | 'MIETE_AUSZUG'
   | 'DARLEHEN_ZINSBINDUNG_ENDE'
+  | 'STEUER_ERKLAERUNG'
+  | 'STEUER_BESCHEID'
   | 'REGEL_FERNABLESUNG'
   | 'REGEL_CO2_5A';
 
@@ -39,6 +43,8 @@ export const FRIST_ART: Readonly<Record<FristCode, FristArt>> = {
   MIETE_STAFFEL: 'MIETE',
   MIETE_AUSZUG: 'MIETE',
   DARLEHEN_ZINSBINDUNG_ENDE: 'DARLEHEN',
+  STEUER_ERKLAERUNG: 'STEUER',
+  STEUER_BESCHEID: 'STEUER',
   REGEL_FERNABLESUNG: 'REGEL',
   REGEL_CO2_5A: 'REGEL',
 };
@@ -184,6 +190,30 @@ function darlehensFristen(s: Spielstand): Frist[] {
     );
 }
 
+/**
+ * Steuer (Z12): letzter Abgabemonat jeder offenen Erklärung (fester Termin) und der Monat, in dem ein terminierter Bescheid
+ * ankommt. Den Bescheidmonat kennt nur das Finanzamt: Der Termin gilt als noch nicht sicher (Wurf je Jahr, `tax.bescheid.dauer`).
+ */
+function steuerFristen(s: Spielstand): Frist[] {
+  const aus: Frist[] = [];
+  for (const k of Object.keys(s.steuer.jahre).sort()) {
+    const j = s.steuer.jahre[k] as Steuerjahr;
+    if (j.status === 'ERKLAERUNG_OFFEN' && j.frist >= s.uhr.monat) {
+      aus.push(frist('STEUER_ERKLAERUNG', String(j.jahr), j.frist, true, { params: { jahr: j.jahr } }));
+    }
+  }
+  for (const b of bescheideSortiert(s)) {
+    if (!b.gebucht && b.monat >= s.uhr.monat) {
+      aus.push(
+        frist('STEUER_BESCHEID', b.id, b.monat, false, {
+          params: { jahr: b.jahr, art: b.art, bescheidId: b.id },
+        }),
+      );
+    }
+  }
+  return aus;
+}
+
 /** Regulatorische Stichtage, die noch kommen (Parameter `opex.stichtag.*`), und zwar nur, wenn der Spieler vermietet. */
 function regelFristen(s: Spielstand): Frist[] {
   if (Object.keys(s.mietvertraege).length === 0) return [];
@@ -202,6 +232,7 @@ export function fristen(s: Spielstand): Frist[] {
     ...wegFristen(s),
     ...vermietungsFristen(s),
     ...darlehensFristen(s),
+    ...steuerFristen(s),
     ...regelFristen(s),
   ].sort((a, b) => a.monat - b.monat || a.art.localeCompare(b.art) || a.id.localeCompare(b.id));
 }

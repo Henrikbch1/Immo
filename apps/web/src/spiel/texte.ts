@@ -413,6 +413,68 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       ];
     },
   },
+  STEUERERKLAERUNG_FAELLIG: {
+    titel: (n) => `Steuererklärung ${zahl(n.params, 'jahr')} abgeben`,
+    text: (n) => {
+      const w = zahl(n.params, 'wirkungCent');
+      const stand =
+        w > 0
+          ? `Nach heutigem Stand zahlst du etwa ${euro(w, true)} nach.`
+          : w < 0
+            ? `Nach heutigem Stand bekommst du etwa ${euro(-w, true)} zurück.`
+            : 'Nach heutigem Stand ergibt sich keine Steuer aus der Vermietung.';
+      return [
+        `Das Jahr ${zahl(n.params, 'jahr')} ist vorbei. Für deine Vermietung gibst du die Anlage V ab. Einnahmen, Werbungskosten und Abschreibung stehen im Hauptbuch.`,
+        `Abgeben kannst du bis Ende ${monatLang(zahl(n.params, 'frist') as MonthIndex)}. ${stand} Die Rechnung ist vereinfacht und ohne Solidaritätszuschlag und Kirchensteuer. Sie ersetzt keine Steuerberatung.`,
+        'Gibst du nicht ab, schätzt das Finanzamt: Ein Verlust wird nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
+      ];
+    },
+  },
+  STEUERSCHAETZUNG: {
+    titel: (n) => `Das Finanzamt schätzt dein Jahr ${zahl(n.params, 'jahr')}`,
+    text: (n) => [
+      `Du hast die Erklärung nicht rechtzeitig abgegeben. Das Finanzamt setzt die Steuer nach Schätzung fest und rechnet mit einem Ergebnis von ${euro(zahl(n.params, 'summeVvCent'), true)}.`,
+      'Ein Verlust wird dabei nicht anerkannt, auf einen Gewinn kommt ein Zuschlag. Der Bescheid folgt in den nächsten Monaten. Einspruch gibt es im Spiel nicht.',
+    ],
+  },
+  STEUERBESCHEID: {
+    titel: (n) =>
+      n.params.art === 'AENDERUNG'
+        ? `Änderungsbescheid ${zahl(n.params, 'jahr')}`
+        : n.params.art === 'SCHAETZUNG'
+          ? `Schätzbescheid ${zahl(n.params, 'jahr')}`
+          : `Einkommensteuerbescheid ${zahl(n.params, 'jahr')}`,
+    text: (n) => {
+      const saldo = zahl(n.params, 'saldoCent');
+      const betrag =
+        saldo > 0
+          ? `Du zahlst ${euro(saldo, true)} nach. Der Betrag ist von deinem Konto abgebucht.`
+          : saldo < 0
+            ? `Du bekommst ${euro(-saldo, true)} erstattet. Der Betrag ist auf deinem Konto eingegangen.`
+            : 'Es ergibt sich weder eine Nachzahlung noch eine Erstattung.';
+      const zusatz =
+        n.params.art === 'AENDERUNG'
+          ? `Festgesetzt waren ${euro(zahl(n.params, 'vorherCent'), true)}, jetzt sind es ${euro(zahl(n.params, 'festgesetztCent'), true)}. Gebucht wird nur der Unterschied.`
+          : `Festgesetzt ist eine Steuerwirkung von ${euro(zahl(n.params, 'festgesetztCent'), true)} für das Jahr ${zahl(n.params, 'jahr')}.`;
+      return [betrag, zusatz];
+    },
+  },
+  STEUERAENDERUNG: {
+    titel: (n) => `Das Finanzamt rechnet ${zahl(n.params, 'jahr')} neu`,
+    text: (n) => {
+      const saldo = zahl(n.params, 'saldoCent');
+      const folge =
+        saldo > 0
+          ? `Voraussichtlich zahlst du ${euro(saldo, true)} nach.`
+          : saldo < 0
+            ? `Voraussichtlich bekommst du ${euro(-saldo, true)} erstattet.`
+            : 'Voraussichtlich ändert sich dein Betrag nicht.';
+      return [
+        'Deine Arbeiten am Objekt haben die 15-Prozent-Grenze für anschaffungsnahe Herstellungskosten überschritten. Rückwirkend zählen sie nicht mehr als sofort abziehbarer Erhaltungsaufwand, sondern erhöhen die Abschreibung.',
+        `Das ändert dein Ergebnis für ${zahl(n.params, 'jahr')}. Ein Änderungsbescheid folgt. ${folge}`,
+      ];
+    },
+  },
   VORAUSZAHLUNG_ANGEPASST: {
     titel: () => 'Die Vorauszahlung wurde angepasst',
     text: (n) => [
@@ -648,6 +710,13 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PROJEKT_STATUS: 'Dieser Schritt ist beim aktuellen Stand der Maßnahme nicht möglich.',
   PROJEKT_ANGEBOT_UNBEKANNT: 'Dieses Angebot gibt es nicht.',
   UMLAGE_UNZULAESSIG: 'Die Modernisierungsumlage ist so nicht möglich. Die Prüfung nennt den Grund.',
+  STEUERJAHR_UNBEKANNT: 'Dieses Steuerjahr gibt es in deinem Spiel nicht.',
+  STEUERJAHR_STATUS: 'Diese Erklärung ist schon abgegeben oder die Frist ist vorbei.',
+  BODENANTEIL_UNGUELTIG: 'Dieser Bodenanteil ist nicht möglich. Wähle einen Wert im angezeigten Bereich.',
+  AUFTEILUNG_GESPERRT:
+    'Die Aufteilung lässt sich nicht mehr ändern, weil eine abgegebene Erklärung dieses Objekt schon enthält.',
+  GRENZSTEUERSATZ_UNGUELTIG:
+    'Dieser Grenzsteuersatz ist nicht möglich. Wähle einen Wert im angezeigten Bereich.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -685,6 +754,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   mieterhoehungKlage: { tat: 'Klage auf Zustimmung eingereicht', knopf: 'Klage auf Zustimmung' },
   nkaErstellen: { tat: 'Nebenkostenabrechnung erstellt', knopf: 'Abrechnung erstellen' },
   nkaVersenden: { tat: 'Nebenkostenabrechnung verschickt', knopf: 'Abrechnung verschicken' },
+  steuererklaerungAbgeben: { tat: 'Steuererklärung abgegeben', knopf: 'Erklärung abgeben' },
+  kaufpreisaufteilungSetzen: { tat: 'Kaufpreisaufteilung gesetzt', knopf: 'Aufteilung speichern' },
+  grenzsteuersatzSetzen: { tat: 'Steuerannahme geändert', knopf: 'Übernehmen' },
   vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

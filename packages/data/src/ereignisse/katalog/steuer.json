@@ -1,0 +1,137 @@
+[
+  {
+    "id": "E-S1-steuererklaerung",
+    "kategorie": "STEUER",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["STEUERERKLAERUNG_FAELLIG"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["steuerjahr"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.ES1.titel",
+      "koerper": "ev.ES1.text",
+      "lerntext": "lern.steuererklaerung",
+      "wikilinks": ["Anlage-V", "Steuerliches-Ergebnis"]
+    },
+    "optionen": [
+      {
+        "id": "abgeben",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "steuererklaerungAbgeben",
+          "args": ["$jahr"]
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Die Erklärung wird mit dem heutigen Hauptbuch erstellt.",
+            "Der Bescheid kommt nach einigen Monaten, die Zahlung oder Erstattung wird erst dann gebucht."
+          ],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "abgeben"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.13 Ablauf; 12 §6 E-S1",
+    "luecke": "LR-23",
+    "params": ["jahr"]
+  },
+  {
+    "id": "E-S2-bescheid",
+    "kategorie": "STEUER",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["STEUERBESCHEID"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["steuerjahr"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.ES2.titel",
+      "koerper": "ev.ES2.text",
+      "lerntext": "lern.bescheid",
+      "wikilinks": ["Steuerliches-Ergebnis", "Cashflow-vor-und-nach-Steuern"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Die Nachzahlung ist schon von deinem Konto abgebucht."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "verstanden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.13 Ablauf; 12 §6 E-S2",
+    "luecke": "LR-23"
+  },
+  {
+    "id": "E-S3-aenderung",
+    "kategorie": "STEUER",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["STEUERAENDERUNG"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["steuerjahr"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.ES3.titel",
+      "koerper": "ev.ES3.text",
+      "lerntext": "lern.anschaffungsnah",
+      "wikilinks": ["Anschaffungsnahe-Herstellungskosten-15-Prozent", "AfA"]
+    },
+    "optionen": [
+      {
+        "id": "verstanden",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": [
+            "Der Änderungsbescheid folgt nach einigen Monaten, der Unterschied wird dann gebucht."
+          ],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "verstanden"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.13 15-%-Grenze; 12 §6 E-S3",
+    "luecke": "LR-23"
+  }
+]

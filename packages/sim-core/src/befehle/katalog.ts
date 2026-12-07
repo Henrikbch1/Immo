@@ -57,6 +57,10 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   nkaErstellen: { irreversibel: false },
   nkaVersenden: { irreversibel: false },
   vorauszahlungAnpassen: { irreversibel: false },
+  /** Steuer (Z12): Die Veranlagung ist deterministisch und die Vorschau zeigt sie vorab; der Bescheidwurf hängt am Jahr, nicht an der Reihenfolge. */
+  steuererklaerungAbgeben: { irreversibel: false },
+  kaufpreisaufteilungSetzen: { irreversibel: false },
+  grenzsteuersatzSetzen: { irreversibel: false },
   /** Die Stimme wirkt erst mit der Versammlung; das Ergebnis bleibt bis dahin verdeckt (kein Informationsgewinn). */
   wegAbstimmen: { irreversibel: false },
   /** Versicherungen (Z11): Die Deckung zeigt die Vorschau schon vor der Meldung (INV-08), die Meldung gibt keine Information preis. */

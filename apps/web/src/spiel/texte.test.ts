@@ -131,6 +131,11 @@ describe('Texte zum Spielzustand', () => {
       'SONDERUMLAGE_FAELLIG',
       // Z11: Katalog-Ereignis, Texte kommen aus `texte/ereignisse.ts` (T7).
       'EREIGNIS',
+      // Z12: Steuer, Texte prüft „Steuertexte“ unten.
+      'STEUERERKLAERUNG_FAELLIG',
+      'STEUERSCHAETZUNG',
+      'STEUERBESCHEID',
+      'STEUERAENDERUNG',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -270,6 +275,43 @@ describe('Betriebskosten- und WEG-Texte (Z10)', () => {
     ['WEG_EINLADUNG', { wegId: 'WEG-O1' }],
     ['WEG_BESCHLUSS', { wegId: 'WEG-O1' }],
     ['SONDERUMLAGE_FAELLIG', { wegId: 'WEG-O1', betragCent: 90_000 }],
+  ];
+
+  it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {
+    const n = { ...basis, id: `${code}-test`, code, params };
+    const t = NACHRICHT_TEXTE[code];
+    sauber(t.titel(n));
+    for (const absatz of t.text(n, s)) sauber(absatz);
+  });
+});
+
+describe('Steuertexte (Z12)', () => {
+  const s = neuesSpiel({ profilId: 'S1', seed: SEED });
+  const basis = { monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+  const faelle: [NachrichtCode, Record<string, number | string>][] = [
+    ['STEUERERKLAERUNG_FAELLIG', { jahr: 2027, frist: 343, wirkungCent: 120_000 }],
+    ['STEUERERKLAERUNG_FAELLIG', { jahr: 2027, frist: 343, wirkungCent: -90_000 }],
+    ['STEUERERKLAERUNG_FAELLIG', { jahr: 2027, frist: 343, wirkungCent: 0 }],
+    ['STEUERSCHAETZUNG', { jahr: 2027, bescheidMonat: 346, wirkungCent: 50_000, summeVvCent: 120_000 }],
+    [
+      'STEUERBESCHEID',
+      { jahr: 2027, art: 'ERST', saldoCent: 210_000, festgesetztCent: 210_000, vorherCent: 0 },
+    ],
+    [
+      'STEUERBESCHEID',
+      { jahr: 2027, art: 'ERST', saldoCent: -90_000, festgesetztCent: -90_000, vorherCent: 0 },
+    ],
+    ['STEUERBESCHEID', { jahr: 2027, art: 'ERST', saldoCent: 0, festgesetztCent: 0, vorherCent: 0 }],
+    [
+      'STEUERBESCHEID',
+      { jahr: 2027, art: 'SCHAETZUNG', saldoCent: 40_000, festgesetztCent: 40_000, vorherCent: 0 },
+    ],
+    [
+      'STEUERBESCHEID',
+      { jahr: 2027, art: 'AENDERUNG', saldoCent: 70_000, festgesetztCent: 90_000, vorherCent: 20_000 },
+    ],
+    ['STEUERAENDERUNG', { jahr: 2027, bescheidId: 'EST-2027-2', bescheidMonat: 350, saldoCent: 70_000 }],
+    ['STEUERAENDERUNG', { jahr: 2027, bescheidId: 'EST-2027-2', bescheidMonat: 350, saldoCent: -5_000 }],
   ];
 
   it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {

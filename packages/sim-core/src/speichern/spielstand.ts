@@ -109,6 +109,11 @@ export type NachrichtCode =
   | 'WEG_EINLADUNG'
   | 'WEG_BESCHLUSS'
   | 'SONDERUMLAGE_FAELLIG'
+  /** Z12: Steuererklärung fällig, Schätzung bei Fristablauf, Bescheid (Erst-, Schätz-, Änderung) und angekündigte Neuberechnung. */
+  | 'STEUERERKLAERUNG_FAELLIG'
+  | 'STEUERSCHAETZUNG'
+  | 'STEUERBESCHEID'
+  | 'STEUERAENDERUNG'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

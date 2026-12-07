@@ -14,6 +14,7 @@ import { makroEngine } from '../makro/engine.ts';
 import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
+import { steuerEngine } from '../steuer/engine.ts';
 import { vermietungEngine } from '../vermietung/engine.ts';
 import { versicherungEngine } from '../versicherung/engine.ts';
 import { wegEngine } from '../weg/engine.ts';
@@ -31,6 +32,7 @@ export const ENGINES: readonly Engine[] = [
   betriebskostenEngine,
   gebaeudeEngine,
   versicherungEngine,
+  steuerEngine,
   ereignisEngine,
   standardfolgeEngine,
 ];

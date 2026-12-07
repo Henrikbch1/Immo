@@ -10,9 +10,9 @@ describe('Ereigniskatalog der App', () => {
     expect(katalog.length).toBeGreaterThanOrEqual(25);
   });
 
-  it('deckt alle Kategorien außer Politik und Steuer ab', () => {
+  it('deckt alle Kategorien außer Politik ab', () => {
     const kategorien = new Set(katalog.map((e) => e.kategorie));
-    for (const k of ['VERMIETUNG', 'GEBAEUDE', 'WEG', 'VERSICHERUNG', 'BETRIEB', 'MARKT', 'PERSON'])
+    for (const k of ['VERMIETUNG', 'GEBAEUDE', 'WEG', 'VERSICHERUNG', 'BETRIEB', 'MARKT', 'PERSON', 'STEUER'])
       expect(kategorien.has(k as never)).toBe(true);
   });
 

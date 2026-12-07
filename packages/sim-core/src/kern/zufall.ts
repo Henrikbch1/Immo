@@ -111,7 +111,9 @@ export type StromName =
   /** Versicherungen (Z11): Schadenwürfe je Monat, Objekt und Gefahr, Bearbeitungsdauer der Regulierung. */
   | 'INSURANCE'
   /** Ereignisse (Z11): Auslöser-Würfe des Katalogs je Monat, Eintrag und Kontext. */
-  | 'EVENTS';
+  | 'EVENTS'
+  /** Steuer (Z12): Bearbeitungsdauer der Bescheide je Jahr und Bescheidnummer (nie das Ergebnis der Steuer). */
+  | 'TAX';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

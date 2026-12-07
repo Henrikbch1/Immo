@@ -19,6 +19,7 @@ export const BEFEHL_ARGUMENTE = {
   vorauszahlungAnpassen: ['mvId', 'betragCent'],
   nkaErstellen: ['abrechnungId', 'modus'],
   nkaVersenden: ['abrechnungId'],
+  steuererklaerungAbgeben: ['jahr'],
   gegenangebotAnnehmen: ['dealId'],
   dealAbbrechen: ['dealId'],
   kreditangebotAnnehmen: ['antragId'],
