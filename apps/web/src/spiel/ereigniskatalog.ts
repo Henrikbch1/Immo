@@ -1,8 +1,10 @@
 /**
- * Ereigniskatalog der App (02 §2.15, Z11 T6): lädt die JSON-Dateien aus `@immo/data` und prüft sie mit dem Linter gegen
- * Befehle, Feldpfade, Texte und Parameter des Kerns. Ein Fehler im Katalog bricht beim Start ab (nie ein stilles Weglassen).
+ * Ereigniskatalog der App (02 §2.15, Z11 T6): lädt die JSON-Dateien aus `@immo/data` und prüft sie mit Schema und Linter
+ * gegen Befehle, Feldpfade, Texte und Parameter des Kerns. Ein Fehler im Katalog bricht ab (nie ein stilles Weglassen).
+ * Geprüft wird in Entwicklung und Tests (`pnpm verify` läuft vor jedem Deploy); der Produktionsbuild sortiert nur und
+ * spart sich Schema und Linter beim Start.
  */
-import { KATALOG_DATEIEN, ladeKatalog } from '@immo/data';
+import { type Ereignis, KATALOG_DATEIEN, ladeKatalog, sortiereKatalog } from '@immo/data';
 import {
   ALLE_PARAMETER,
   BEFEHL_ARGUMENT_LISTE,
@@ -26,6 +28,11 @@ let katalog: EreignisKatalogEintrag[] | null = null;
 
 /** Der Katalog der App, einmal geladen und geprüft (gleiche Liste wie `weltDerApp().ereignisse`). */
 export function katalogDerApp(): readonly EreignisKatalogEintrag[] {
-  katalog ??= ladeEreigniskatalog();
+  // Ohne Vite (Node: E2E-Hilfen, Messwerkzeug) fehlt `import.meta.env`; dann wird ebenfalls geprüft.
+  const env = import.meta.env as ImportMetaEnv | undefined;
+  katalog ??=
+    !env || env.DEV || env.MODE === 'test'
+      ? ladeEreigniskatalog()
+      : sortiereKatalog((KATALOG_DATEIEN as readonly Ereignis[][]).flat());
   return katalog;
 }

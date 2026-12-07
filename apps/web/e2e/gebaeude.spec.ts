@@ -107,7 +107,10 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
     test.setTimeout(90_000);
     await legeStandAb(page, standMitMieter().envelope);
     await page.goto(INSTANDHALTUNG);
-    await expect(page.getByRole('table', { name: /Bauteile mit Alter/ })).toBeVisible();
+    // Ab 600 px eine Tabelle, darunter ein Registereintrag je Bauteil (kein seitliches Scrollen).
+    if ((page.viewportSize()?.width ?? 0) >= 600)
+      await expect(page.getByRole('table', { name: /Bauteile mit Alter/ })).toBeVisible();
+    else await expect(page.getByRole('heading', { level: 3, name: 'Heizung' })).toBeVisible();
     await page.getByLabel('Bauteil', { exact: true }).selectOption('HEIZUNG');
     await page.getByRole('radio', { name: /Modernisierung/ }).check();
     await page.getByRole('button', { name: /Heizung: Modernisierung planen/ }).click();

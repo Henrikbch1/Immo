@@ -12,7 +12,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import type { PostFilter } from '../../spiel/auswertung.ts';
-import { euro, FEHLER_TEXTE, optionText } from '../../spiel/texte.ts';
+import { FEHLER_TEXTE, optionText } from '../../spiel/texte.ts';
 import { EREIGNIS_TEXTE, ereignisOptionText } from '../../texte/ereignisse.ts';
 import { DECKUNG_TEXT } from '../instandhaltung/texte.ts';
 
@@ -123,44 +123,4 @@ export function folgeAnsicht(
     rueckgaengig: true,
     deckung: d ? { text: DECKUNG_TEXT[d.grund], leistungCent: d.leistungCent } : null,
   };
-}
-
-const FOLGE_CODES: readonly Nachricht['code'][] = [
-  'MIETER_VERZUG',
-  'MIETER_AUSFALL',
-  'MIETERHOEHUNG_ABGELEHNT',
-];
-
-/**
- * Folge einer Antwort in einem Satz (K-17, O-04): Kosten aus der Folgenvorschau des Kerns, Hinweis zur Rücknahme oder der
- * Grund, warum die Antwort jetzt nicht geht. Für Antworten ohne Befehl („abwarten“, „verzichten“) die Standardfolge.
- * Die Vorschau ändert den Spielstand nicht (INV-08).
- */
-export function optionFolge(
-  stand: Spielstand,
-  welt: Welt | null,
-  n: Nachricht,
-  option: string,
-): string | null {
-  if (!FOLGE_CODES.includes(n.code)) return null;
-  const folge = folgebefehl(n, option, { id: befehlsId(stand), monat: stand.uhr.monat });
-  if (!folge) {
-    if (option === 'abwarten')
-      return n.code === 'MIETER_AUSFALL'
-        ? 'Nichts kostet etwas. Nach einigen Monaten zieht der Mieter von selbst aus.'
-        : 'Nichts kostet etwas. Der Rückstand wächst weiter, wenn der Mieter nicht zahlt.';
-    if (option === 'verzichten') return 'Die Miete bleibt, wie sie ist. Du kannst später neu erhöhen.';
-    return null;
-  }
-  const { id: _id, monat: _monat, ...daten } = folge;
-  void _id;
-  void _monat;
-  const v = vorschau(stand, daten as BefehlDaten, welt);
-  if (!v.ok) return `Geht im Moment nicht. ${v.fehler[0] ? FEHLER_TEXTE[v.fehler[0].code] : ''}`.trim();
-  const kosten = v.vorher.liquiditaetCent - v.nachher.liquiditaetCent;
-  const teile = [
-    kosten > 0 ? `Kostet ${euro(kosten, true)}, nicht auf den Mieter umlegbar.` : 'Kostet nichts.',
-  ];
-  teile.push('Bis „Weiter“ kannst du es zurücknehmen.');
-  return teile.join(' ');
 }

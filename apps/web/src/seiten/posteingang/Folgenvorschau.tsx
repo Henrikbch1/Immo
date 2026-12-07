@@ -2,11 +2,11 @@ import type { Nachricht, Spielstand } from '@immo/sim-core';
 import { memo } from 'react';
 import { euro } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { folgeAnsicht, optionFolge } from './ansicht.ts';
+import { folgeAnsicht } from './ansicht.ts';
 
 /**
  * Folge einer Antwort vor der Wahl (K-17, O-04): was passiert, was es kostet, ob das Ergebnis unsicher ist und ob du es bis
- * „Weiter“ zurücknehmen kannst. Katalog-Ereignisse nennen die Erwartung als Liste; ältere Nachrichten haben einen Satz.
+ * „Weiter“ zurücknehmen kannst. Die Erwartung steht als Liste im Katalog.
  * Nichts davon steht nur in einer Farbe: Unsicheres und Unmögliches sind Sätze.
  */
 export const Folgenvorschau = memo(function Folgenvorschau({
@@ -20,10 +20,8 @@ export const Folgenvorschau = memo(function Folgenvorschau({
 }) {
   const welt = weltDerApp();
   const f = folgeAnsicht(stand, welt, n, option);
-  if (!f) {
-    const text = optionFolge(stand, welt, n, option);
-    return text ? <span className="mb-2 block text-sm text-muted">{text}</span> : null;
-  }
+  // Ohne Katalogeintrag gibt es keine Folgen zu nennen (die App lädt den Katalog immer, 02 §2.15).
+  if (!f) return null;
   return (
     <span className="mb-2 block text-sm text-muted">
       {f.gehtNicht ? <span className="block text-critical">Geht im Moment nicht. {f.gehtNicht}</span> : null}

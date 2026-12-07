@@ -1,3 +1,4 @@
+import { type Ereignis, KATALOG_DATEIEN, sortiereKatalog } from '@immo/data';
 import { describe, expect, it } from 'vitest';
 import { EREIGNIS_OPTION_TEXTE, EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
 import { ladeEreigniskatalog } from './ereigniskatalog.ts';
@@ -26,5 +27,9 @@ describe('Ereigniskatalog der App', () => {
 
   it('nennt zu jedem Eintrag Quelle oder Lücke', () => {
     for (const e of katalog) expect(e.quelle ?? e.luecke, e.id).toBeTruthy();
+  });
+
+  it('der Produktionsbuild ohne Schema und Linter ergibt dieselbe Liste wie der geprüfte Pfad', () => {
+    expect(sortiereKatalog((KATALOG_DATEIEN as readonly Ereignis[][]).flat())).toEqual(katalog);
   });
 });
