@@ -111,6 +111,13 @@ const HAUSGELD_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'SONDERUMLAGE',
 ]);
 
+/** Monatlich wiederkehrendes Hausgeld; Spitze, Grundsteuer (vierteljährlich) und Sonderumlage sind einmalig im Monat. */
+const LAUFEND_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
+  'HAUSGELD_UMLAGEF',
+  'HAUSGELD_NICHT_UMLAGEF',
+  'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
+]);
+
 function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBand {
   const o = s.objekte[objektId];
   if (!o) throw new RangeError(`Objekt unbekannt: ${objektId}`);
@@ -217,7 +224,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     if (!gehoert) continue;
     nachFinanzierung += b.betragCent;
     if (HAUSGELD_ARTEN.has(b.art)) {
-      laufend += -b.betragCent;
+      if (LAUFEND_ARTEN.has(b.art)) laufend += -b.betragCent;
       teile.hausgeld += b.betragCent;
     } else if (b.art === 'ZINS_DARLEHEN') teile.zinsen += b.betragCent;
     else if (b.art === 'TILGUNG') teile.tilgung += b.betragCent;
