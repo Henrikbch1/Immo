@@ -161,7 +161,7 @@ export function einheitZeile(s: Spielstand, welt: Welt, e: Einheit): EinheitZeil
     bewerber: e.bewerberIds.length,
     ...(mieter ? { mieter: { haushalt: mieter.sichtbar.haushalt, beruf: mieter.sichtbar.beruf } } : {}),
     kaltmieteCent: kalt,
-    jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100 * 100) / e.flaecheM2x100)) : null,
+    jeM2Cent: kalt !== null ? cents(roundHalfAwayFromZero((kalt * 100) / e.flaecheM2x100)) : null,
     grenze: mietgrenze(s, welt, e.id),
     zahlung: mv ? mv.unter : null,
     stufe: mv ? stufeVon(mv) : null,

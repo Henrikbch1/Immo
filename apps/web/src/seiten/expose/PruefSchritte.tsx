@@ -21,10 +21,13 @@ function deckAuf(art: PruefArt): string {
   return namen.join(', ');
 }
 
-const KURZ_AUFDECKT: Readonly<Record<PruefArt, string>> = {
-  BESICHTIGUNG: 'Mikrolage, Wohnfläche und Sanierungsbedarf als Spanne, Verdacht auf Feuchte.',
-  UNTERLAGEN: 'Wohnfläche, Ist-Miete, Sanierungsbedarf, Sonderumlage und Baulast mit Beleg.',
-};
+function kurzAufdeckt(art: PruefArt, haus: boolean): string {
+  if (art === 'BESICHTIGUNG')
+    return 'Mikrolage, Wohnfläche und Sanierungsbedarf als Spanne, Verdacht auf Feuchte.';
+  return haus
+    ? 'Wohnfläche, Ist-Miete, Sanierungsbedarf und Baulast mit Beleg, für jede Einheit.'
+    : 'Wohnfläche, Ist-Miete, Sanierungsbedarf, Sonderumlage und Baulast mit Beleg.';
+}
 
 /**
  * Prüfschritte (S-13): je Schritt Kosten und Dauer im Knopf. Gebucht wird über den Entscheidungsdialog (O-04) mit
@@ -110,7 +113,7 @@ export function PruefSchritte({
           return (
             <li key={v.art} className="rounded-blatt border border-border-decor bg-surface p-4">
               <h3 className="m-0 text-lg font-semibold">{PRUEF_NAME[v.art].name}</h3>
-              <p className="mt-1 mb-3 text-muted">{KURZ_AUFDECKT[v.art]}</p>
+              <p className="mt-1 mb-3 text-muted">{kurzAufdeckt(v.art, sicht.objektart === 'MFH')}</p>
               {laufend ? (
                 <p id={grundId} className="m-0 font-medium">
                   Angefordert, das Ergebnis kommt im {monatLang(laufend.fertig)}.

@@ -14,7 +14,7 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
-import { objektTitel, statusZeilen, vermietetZeile } from './ansicht.ts';
+import { kopfZeile, objektTitel } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -93,10 +93,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         </Link>
       </p>
       <h1 className="mt-0 mb-1 text-3xl">{objektTitel(d, region?.name ?? d.regionId)}</h1>
-      <p className="mt-0 mb-4 text-lg">
-        {vermietetZeile(d) ? `${vermietetZeile(d)}: ` : ''}
-        {statusZeilen(d).join(', ') || 'Keine Einheiten'}
-      </p>
+      <p className="mt-0 mb-4 text-lg">{kopfZeile(d)}</p>
 
       <dl className="m-0 mb-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 erweitert:grid-cols-3">
         <Kpi titel="Marktwert">

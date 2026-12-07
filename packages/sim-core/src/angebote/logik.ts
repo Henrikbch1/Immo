@@ -276,7 +276,10 @@ export function ziehExpose(
         : 'ZUSTAND_RENOVIERUNG',
   );
   if (geschoent || wahr.mikrolageBp >= EINS) texte.push('LAGE_BELIEBT');
-  if (geschoent || !wahr.maengel.some((m) => m.code === 'SONDERUMLAGE')) texte.push('RUECKLAGE_SOLIDE');
+  // Ein Mehrfamilienhaus ist keine Eigentümergemeinschaft: ohne Rücklage und Sonderumlage im Exposé.
+  if (wahr.einheiten === undefined && (geschoent || !wahr.maengel.some((m) => m.code === 'SONDERUMLAGE'))) {
+    texte.push('RUECKLAGE_SOLIDE');
+  }
   if (geschoent || wahr.istMieteCent < wahr.marktmieteCent) texte.push('MIETE_STEIGERBAR');
   if (wahr.einheiten === undefined) {
     return { flaecheM2x100, istMieteCent, baujahr: wahr.baujahr, textBausteine: texte };

@@ -42,3 +42,12 @@ export function vermietetZeile(d: Pick<ObjektDetail, 'einheiten'>): string | nul
   const v = d.einheiten.filter((e) => VERMIETET.has(e.status)).length;
   return `${v}${NBSP}von${NBSP}${n} Einheiten vermietet`;
 }
+
+/** Kopfzeile des Objekt-Details: bei einem Haus „3 von 6 Einheiten vermietet“, dazu nur die übrigen Zustände. */
+export function kopfZeile(d: Pick<ObjektDetail, 'einheiten' | 'status'>): string {
+  const vermietet = vermietetZeile(d);
+  const rest = statusZeilen(d);
+  if (!vermietet) return rest.join(', ') || 'Keine Einheiten';
+  const ohneAktiv = statusZeilen({ status: { ...d.status, AKTIV: 0 } });
+  return [vermietet, ...ohneAktiv].join(', ');
+}

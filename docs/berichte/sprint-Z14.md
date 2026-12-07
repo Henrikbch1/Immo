@@ -18,3 +18,27 @@
 - Kartenansicht mit Kreisen (T6 Schritt 2, dritte Ansicht) entfällt laut Risikotabelle; Tabelle und Karten bleiben.
 - Die Massenaktion „Mieterhöhung prüfen“ ist eine Auskunft mit Link in S-39; „Bewertung anfordern“ und „Stresstest“ stehen als Hinweis auf Z16 und Z17.
 - Größenprüfung statt `size-limit`: Das Paket ist im Repo nicht eingerichtet; der E2E-Test prüft den gzip-Chunk der Portfolio-Seite (unter 40 kB, gemessen 6,7 kB).
+
+## Kennzahlen
+- Tests: 1466 (Vitest, 165 Dateien), E2E 172 grün (Desktop und Handy), `pnpm verify:kurz` und `pnpm e2e:kurz` grün.
+- Portfolio-Chunk 6,7 kB gzip (Grenze 40 kB). `portfolio()` für 200 Objekte mit rund 1.000 Einheiten: Testdatei insgesamt unter 1 s (Grenze im Test 5 s). Im Browser bei 200 Objekten 14 gerenderte Zeilen (virtualisiert), rund 400 ms bis zur Anzeige.
+
+## Fachprüfung (`fach-pruefer`)
+- Hinweise der Angebots- und Bewertungsparameter auf Vault-Sprache gebracht (Fallstudien nennen 3 bis 7 Einheiten, Annahme statt Beleg), Text zur Käufer-Makler-Provision ohne Halbteilung für MFH, neues Lücken-Register LR-85 in `docs/plan/02-simulationsmodell.md`.
+- Offen: Heizung und Wasser nach Fläche statt nach Verbrauchsanteil (Vereinfachung, Zielsprint Z15).
+
+## UX-Prüfung (`ux-reviewer`)
+Behoben:
+- Miete je m² in der Einheitentabelle war um den Faktor 100 zu groß (`objektDetail.ts`, Test ergänzt).
+- Einheitenliste im Exposé war auf Handy und Desktop abgeschnitten (kein Mindestbreite mehr, Text bricht um).
+- Portfolio-Tabelle mit sichtbarem Hinweis, dass sie scrollt.
+- MFH-Exposé ohne „Eigentümergemeinschaft“ und ohne „Sonderumlage“ (Baustein `RUECKLAGE_SOLIDE` nur für Wohnungen, Prüfkarte angepasst).
+- Objekt-Detail ohne doppelte Aussage „6 von 6 Einheiten vermietet: 6 Einheiten vermietet“; Exposé-Untertitel ohne Großschreibung nach dem Komma.
+
+Offen (Zielsprint Z15 oder ZQ):
+- S-39 ohne Massenaktionen, Gruppierung und Virtualisierung; auf dem Handy sehr lange Karten.
+- Zeitleiste auf 320 px: Pfeil des Split-Buttons „Weiter“ außerhalb des Fensters (Shell).
+- Kleine Klickziele (Textlinks „O1“, „Wie wurde das berechnet?“, Zeilen-Checkboxen unter 24 px).
+- Linsen-Reiter wirken wie Textlinks, brechen auf dem Handy um; Klumpen ohne Kostenträger.
+- Portfolio-Karten zeigen auf dem Handy 1 bis 3 Linsenwerte und Auswahlfelder statt Sortier-Chips.
+- Hinweis zur Kartenansicht nennt keine Sprintnummer.

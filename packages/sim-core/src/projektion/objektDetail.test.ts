@@ -17,6 +17,14 @@ describe('objektDetail', () => {
     expect(d.marktwert.stand).toBe(s.uhr.monat);
   });
 
+  it('Miete je m² einer Einheit ist Kaltmiete durch Fläche in Cent (Z14-Review: nicht um 100 zu groß)', () => {
+    for (const e of d.einheiten) {
+      if (e.kaltmieteCent === null) continue;
+      expect(e.jeM2Cent).toBe(Math.round((e.kaltmieteCent * 100) / e.flaecheM2x100));
+      expect(e.jeM2Cent).toBeLessThan(10_000);
+    }
+  });
+
   it('Restschuld ist die Summe der Darlehen, Beleihung bezieht sich auf die Bandmitte', () => {
     expect(d.restschuldCent).toBe(d.darlehen.reduce((a, x) => a + x.restschuldCent, 0));
     if (d.restschuldCent > 0) expect(d.beleihungBp).not.toBeNull();
