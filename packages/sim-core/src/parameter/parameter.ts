@@ -10,6 +10,7 @@ import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/para
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
+import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/portfolioParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
@@ -740,6 +741,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...STEUER_PARAMETER,
   ...ZEIT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
+  ...PORTFOLIO_PARAMETER,
 };
 
 export type ParameterId =
@@ -765,7 +767,8 @@ export type ParameterId =
   | VersicherungParameterId
   | SteuerParameterId
   | ZeitParameterId
-  | DienstleisterParameterId;
+  | DienstleisterParameterId
+  | PortfolioParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

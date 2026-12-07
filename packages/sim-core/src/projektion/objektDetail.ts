@@ -118,7 +118,7 @@ const LAUFEND_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
 ]);
 
-function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBand {
+export function marktwertBand(s: Spielstand, welt: Welt, objektId: string): MarktwertBand {
   const o = s.objekte[objektId];
   if (!o) throw new RangeError(`Objekt unbekannt: ${objektId}`);
   const a = s.angebote[o.angebotId];

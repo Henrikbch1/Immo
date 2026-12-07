@@ -98,6 +98,8 @@ export * from './projektion/liquiditaet.ts';
 export * from './projektion/monatsbericht.ts';
 export * from './projektion/nettovermoegen.ts';
 export * from './projektion/objektDetail.ts';
+export * from './projektion/portfolio.ts';
+export * from './projektion/portfolioParameter.ts';
 export * from './projektion/spielerSicht.ts';
 export * from './regeln/index.ts';
 export * from './region/logik.ts';
