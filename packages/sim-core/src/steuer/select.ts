@@ -5,6 +5,7 @@ import { monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import { type Aufteilung, aufteilen, referenzBodenanteilBp } from './aufteilung.ts';
+import type { Steuerjahr } from './typen.ts';
 
 type Quelle = Pick<Spielstand, 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
 
@@ -45,4 +46,12 @@ export function aufteilungVon(s: Quelle, objektId: string): Aufteilung | undefin
 
 export function steuerjahrOrNull(s: Pick<Spielstand, 'steuer'>, jahr: number) {
   return Object.hasOwn(s.steuer.jahre, String(jahr)) ? s.steuer.jahre[String(jahr)] : undefined;
+}
+
+/** Hat eine erklärte oder festgesetzte Veranlagung das Objekt schon erfasst? Dann bleibt die Aufteilung unverändert. */
+export function aufteilungGesperrt(s: Pick<Spielstand, 'steuer'>, objektId: string): boolean {
+  return Object.keys(s.steuer.jahre).some((k) => {
+    const j = s.steuer.jahre[k] as Steuerjahr;
+    return j.status !== 'ERKLAERUNG_OFFEN' && j.objekte.some((o) => o.objektId === objektId);
+  });
 }

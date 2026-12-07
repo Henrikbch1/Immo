@@ -11,6 +11,7 @@ import {
   deckungsVorschau,
   einheitIdFuer,
   erhaltungsanteilBp,
+  fenster15Stand,
   foerderungCent,
   gebaeudeOrNull,
   leerstandMonate,
@@ -36,6 +37,7 @@ import {
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, monatLang } from '../../spiel/texte.ts';
+import { type FensterZeile, fensterZeile } from '../steuern/ansicht.ts';
 import {
   BAUTEIL_NAME,
   DECKUNG_TEXT,
@@ -163,6 +165,8 @@ export interface InstandhaltungAnsicht {
   schaeden: SchadenZeile[];
   leerstandMelden: { monate: number } | null;
   leerstandGemeldet: boolean;
+  /** Stand der 15-%-Grenze aus S-30 (AK-S30-3: dieselbe Quelle wie die Steuern-Seite). */
+  grenze: FensterZeile | null;
 }
 
 function jahre(n: number): string {
@@ -437,6 +441,11 @@ function schadenZeile(s: Spielstand, x: Schadenfall): SchadenZeile {
 }
 
 /** Sicht auf die ganze Seite; `null`, wenn es zum Objekt noch kein Gebäude gibt (kein Nutzen-Lasten-Wechsel). */
+function grenzeVon(s: Spielstand, objektId: string): FensterZeile | null {
+  const f = fenster15Stand(s, objektId, s.uhr.monat);
+  return f ? fensterZeile(f) : null;
+}
+
 export function instandhaltungAnsicht(s: Spielstand, objektId: string): InstandhaltungAnsicht | null {
   if (!gebaeudeOrNull(s, objektId)) return null;
   const leer = leerstandMonate(s, objektId, s.uhr.monat);
@@ -450,5 +459,6 @@ export function instandhaltungAnsicht(s: Spielstand, objektId: string): Instandh
     schaeden: schaedenVonObjekt(s, objektId).map((x) => schadenZeile(s, x)),
     leerstandMelden: leer > 0 && !gemeldet ? { monate: leer } : null,
     leerstandGemeldet: gemeldet,
+    grenze: grenzeVon(s, objektId),
   };
 }

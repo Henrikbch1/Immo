@@ -20,6 +20,7 @@ import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { Start } from './seiten/Start.tsx';
+import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/ansicht.ts';
 import { AppShell } from './shell/AppShell.tsx';
 import { BEREICHE, SPIEL_ID } from './shell/navigation.ts';
 import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
@@ -284,6 +285,18 @@ const jahresabschlussRoute = createRoute({
   component: JahresabschlussRoute,
 });
 
+const SteuernSeite = lazyRouteComponent(() => import('./seiten/steuern/Steuern.tsx'), 'Steuern');
+function SteuernRoute() {
+  return <SteuernSeite suche={steuernRoute.useSearch() as SteuernSuche} />;
+}
+const steuernRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/steuern',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: steuernSucheAus,
+  component: SteuernRoute,
+});
+
 const wegRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/weg',
@@ -380,6 +393,7 @@ const routeTree = wurzel.addChildren([
   wegRoute,
   kalenderRoute,
   jahresabschlussRoute,
+  steuernRoute,
   musterRoute,
   post,
   postDetail,

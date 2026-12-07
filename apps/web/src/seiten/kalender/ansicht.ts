@@ -24,6 +24,7 @@ export type Ziel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
   | { typ: 'einheit'; objektId: string; einheitId: string }
   | { typ: 'jahresabschluss'; jahr: number }
+  | { typ: 'steuern'; jahr: number }
   | { typ: 'objekt'; objektId: string; reiter: string };
 
 export interface FristZeile {
@@ -58,6 +59,9 @@ export interface KalenderAnsicht {
 function zielVon(f: Frist): { ziel: Ziel | null; text: string } {
   if (f.code === 'STEUER_ERKLAERUNG') {
     return { ziel: { typ: 'jahresabschluss', jahr: Number(f.params.jahr) }, text: 'Zum Jahresabschluss' };
+  }
+  if (f.code === 'STEUER_BESCHEID') {
+    return { ziel: { typ: 'steuern', jahr: Number(f.params.jahr) }, text: 'Zu den Steuern' };
   }
   const objektId = f.objektId;
   if (!objektId) return { ziel: null, text: '' };

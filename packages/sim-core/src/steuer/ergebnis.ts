@@ -135,3 +135,10 @@ export function ergebnisErklaerung(s: Quelle, e: ObjektErgebnis, jahr: number): 
     vereinfachungen: [...vereinfachungen, ...(afaK?.vereinfachungen ?? [])],
   });
 }
+
+/** Ergebnis, AfA und deren Teile als Nachschlagewerk für die Erklär-Karte (jede Zahl der Herleitung ist antippbar). */
+export function ergebnisKennzahlen(s: Quelle, e: ObjektErgebnis, jahr: number): Record<string, Kennzahl> {
+  const basis = afaBasisVon(s, e.objektId, monthIndex(jahr, 12));
+  const k = ergebnisErklaerung(s, e, jahr);
+  return { [k.schluessel]: k, ...(basis ? afaErklaerung(basis, jahr).teile : {}) };
+}

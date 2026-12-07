@@ -8,7 +8,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import { bodenanteilGueltig } from './aufteilung.ts';
 import { eingabeVon, veranlagung } from './jahr.ts';
-import { objektOrNull, steuerjahrOrNull } from './select.ts';
+import { aufteilungGesperrt, objektOrNull, steuerjahrOrNull } from './select.ts';
 import type { Steuerjahr } from './typen.ts';
 
 export type SteuerBefehl = Extract<
@@ -19,14 +19,6 @@ export type SteuerBefehl = Extract<
 /** Nachricht „Steuererklärung fällig“ eines Jahres: Id aus Code, Januar des Folgejahres (Monat der Anlage) und Jahr. */
 export function faelligId(jahr: number): string {
   return `STEUERERKLAERUNG_FAELLIG-${monthIndex(jahr + 1, 1)}-${jahr}`;
-}
-
-/** Hat eine erklärte oder festgesetzte Veranlagung das Objekt schon erfasst? Dann bleibt die Aufteilung unverändert. */
-function aufteilungGesperrt(s: Spielstand, objektId: string): boolean {
-  return Object.keys(s.steuer.jahre).some((k) => {
-    const j = s.steuer.jahre[k] as Steuerjahr;
-    return j.status !== 'ERKLAERUNG_OFFEN' && j.objekte.some((o) => o.objektId === objektId);
-  });
 }
 
 export function steuerFehler(s: Spielstand, b: SteuerBefehl): Fehler | null {

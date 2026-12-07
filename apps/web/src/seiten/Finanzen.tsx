@@ -43,6 +43,16 @@ export function Finanzen({ suche }: { suche: FinanzenSuche }) {
               <span className="font-medium">Deine Käufe</span>
               <span className="text-muted">Wo jeder Kauf steht und was du wann zahlst</span>
             </Link>
+            <Link to="/spiel/$spielId/steuern" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+              <span className="font-medium">Steuern</span>
+              <span className="text-muted">
+                Ergebnis aus Vermietung, Steuerwirkung, Abschreibung und Bescheide
+              </span>
+            </Link>
+            <Link to="/spiel/$spielId/jahresabschluss" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+              <span className="font-medium">Jahresabschluss</span>
+              <span className="text-muted">Pflichten des Jahres, Steuererklärung und Rückblick</span>
+            </Link>
             <Link to="/rechner/darlehen" className={werkzeug}>
               <span className="font-medium">Darlehensrechner</span>
               <span className="text-muted">Rate, Tilgungsplan, Restschuld und Sondertilgung</span>

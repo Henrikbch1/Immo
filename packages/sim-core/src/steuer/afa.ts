@@ -89,7 +89,7 @@ export function afa(b: AfaBasis, jahr: number): Cents {
 export function afaErklaerung(
   b: AfaBasis,
   jahr: number,
-): { kennzahl: Kennzahl; monate: number; basisCent: Cents } {
+): { kennzahl: Kennzahl; monate: number; basisCent: Cents; teile: Record<string, Kennzahl> } {
   const monate = afaMonate(b.start, jahr);
   const jahresbetrag = abgeleitet({
     schluessel: 'steuer.afa.jahresbetrag',
@@ -130,17 +130,20 @@ export function afaErklaerung(
   const tranchenAfa = gesamt - basis.wert;
   const posten = [aus(basis)];
   if (tranchenAfa !== 0) posten.push(eingabe('afaWeitere', tranchenAfa, 'EUR'));
+  const kennzahl = abgeleitet({
+    schluessel: 'steuer.afa',
+    einheit: 'EUR',
+    zeitbezug: 'JAHR',
+    rechenart: 'summe',
+    herleitung: posten,
+    aus: [basis],
+    vereinfachungen: basis.vereinfachungen,
+  });
   return {
-    kennzahl: abgeleitet({
-      schluessel: 'steuer.afa',
-      einheit: 'EUR',
-      zeitbezug: 'JAHR',
-      rechenart: 'summe',
-      herleitung: posten,
-      aus: [basis],
-      vereinfachungen: basis.vereinfachungen,
-    }),
+    kennzahl,
     monate,
     basisCent: cents(afaBasisBisJahr(b, jahr)),
+    // Alle Teile der Herleitung, damit die Erklär-Karte jeden Posten antippbar machen kann.
+    teile: Object.fromEntries([kennzahl, basis, anteilig, jahresbetrag].map((k) => [k.schluessel, k])),
   };
 }

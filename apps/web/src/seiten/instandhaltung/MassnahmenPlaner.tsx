@@ -1,9 +1,12 @@
 import type { BauteilTyp, BefehlDaten, MassnahmeUmfang } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
+import { Link } from '@tanstack/react-router';
 import { Check, Circle, CircleDot } from 'lucide-react';
 import { useId, useState } from 'react';
-import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { anzahlMonate, euro } from '../../spiel/texte.ts';
+import { Fristen } from '../steuern/Fristen.tsx';
 import type { InstandhaltungAnsicht, ProjektAnsicht } from './ansicht.ts';
 import { FehlerZeile, useBefehlMitFehler } from './befehlMitFehler.tsx';
 import { BAUTEIL_NAME, UMFANG_ERKLAERUNG, UMFANG_NAME } from './texte.ts';
@@ -65,13 +68,26 @@ export function MassnahmenPlaner({
         <Projekt key={p.id} p={p} los={los} />
       ))}
 
-      <div className="mt-8 max-w-prose rounded-blatt border border-dashed border-border-control p-4">
-        <p className="m-0 font-medium">Steuerliche Einordnung</p>
-        <p className="mt-1 mb-0 text-muted">
-          Ob eine Maßnahme Erhaltungsaufwand oder Herstellungskosten ist und wie sich die 15-Prozent-Grenze
-          auswirkt, kommt mit Sprint&nbsp;Z12.
-        </p>
-      </div>
+      {a.grenze ? (
+        <div className="mt-8 max-w-prose">
+          <p className="m-0 font-medium">Steuerliche Einordnung</p>
+          <p className="mt-1 mb-1 text-muted">
+            Arbeiten in den ersten drei Jahren nach dem Kauf zählen zusammen. Übersteigen sie 15 Prozent der
+            Gebäudekosten, sind sie Herstellungskosten und wirken über die Abschreibung statt sofort.
+          </p>
+          <Fristen fenster={[a.grenze]} />
+          <p className="mt-2 mb-0">
+            <Link
+              to="/spiel/$spielId/steuern"
+              params={{ spielId: SPIEL_ID }}
+              search={{ objekt: a.objektId } as never}
+              className={textLinkZiel}
+            >
+              Alle Steuern dieses Objekts
+            </Link>
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }
