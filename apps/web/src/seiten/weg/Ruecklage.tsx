@@ -43,35 +43,52 @@ export function Ruecklage({ a, onErklaeren }: { a: WegAnsicht; onErklaeren: (sch
       </p>
 
       <h3 className="mt-6 mb-2 text-lg">Wirtschaftsplan</h3>
-      <Scrollbereich name="Wirtschaftsplan der Gemeinschaft">
-        <table className="w-full min-w-[28rem] max-w-xl border-collapse text-left">
-          <caption className="sr-only">Wirtschaftsplan der Gemeinschaft je Position und dein Anteil</caption>
-          <thead>
-            <tr className="border-b border-border-decor text-sm text-muted">
-              <th scope="col" className="py-2 pr-4 font-medium">
-                Position
-              </th>
-              <th scope="col" className="py-2 pr-4 text-right font-medium">
-                Gemeinschaft im Monat
-              </th>
-              <th scope="col" className="py-2 text-right font-medium">
-                Dein Anteil
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {a.plan.map((p) => (
-              <tr key={p.id} className="border-b border-border-decor">
-                <th scope="row" className="py-2 pr-4 font-[inherit]">
-                  {p.name}
+      <ul className="m-0 max-w-xl list-none border-t border-border-decor p-0 mittel:hidden">
+        {a.plan.map((p) => (
+          <li key={p.id} className="border-b border-border-decor py-3">
+            <h4 className="m-0 text-base">{p.name}</h4>
+            <dl className="mt-1 mb-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+              <dt className="text-muted">Gemeinschaft im Monat</dt>
+              <dd className="tabular m-0">{euro(p.gesamtMonatCent, true)}</dd>
+              <dt className="text-muted">Dein Anteil</dt>
+              <dd className="tabular m-0">{euro(p.anteilCent, true)}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden mittel:block">
+        <Scrollbereich name="Wirtschaftsplan der Gemeinschaft">
+          <table className="w-full min-w-[28rem] max-w-xl border-collapse text-left">
+            <caption className="sr-only">
+              Wirtschaftsplan der Gemeinschaft je Position und dein Anteil
+            </caption>
+            <thead>
+              <tr className="border-b border-border-decor text-sm text-muted">
+                <th scope="col" className="py-2 pr-4 font-medium">
+                  Position
                 </th>
-                <td className="tabular py-2 pr-4 text-right">{euro(p.gesamtMonatCent, true)}</td>
-                <td className="tabular py-2 text-right">{euro(p.anteilCent, true)}</td>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">
+                  Gemeinschaft im Monat
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  Dein Anteil
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </Scrollbereich>
+            </thead>
+            <tbody>
+              {a.plan.map((p) => (
+                <tr key={p.id} className="border-b border-border-decor">
+                  <th scope="row" className="py-2 pr-4 font-[inherit]">
+                    {p.name}
+                  </th>
+                  <td className="tabular py-2 pr-4 text-right">{euro(p.gesamtMonatCent, true)}</td>
+                  <td className="tabular py-2 text-right">{euro(p.anteilCent, true)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scrollbereich>
+      </div>
     </section>
   );
 }

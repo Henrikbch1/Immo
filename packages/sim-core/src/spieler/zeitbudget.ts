@@ -70,9 +70,13 @@ export function verwaltungsBedarf(s: Spielstand): number {
   return summe;
 }
 
-/** Budget für den nächsten Monat: Grundlage minus Verwaltungsbedarf (nie unter 0) plus Übertrag (höchstens `uebertrag.max`). */
+/**
+ * Budget für den nächsten Monat: Grundlage minus Verwaltungsbedarf plus Übertrag (höchstens `uebertrag.max`). Das Netto
+ * fällt nie unter `player.ap.mindest`: sonst könnte ein großer Bestand das Budget dauerhaft auf 0 drücken, und du
+ * könntest weder delegieren noch Pflichten wie die Steuererklärung erledigen (Review Z13).
+ */
 export function naechstesBudget(s: Spielstand): number {
-  const netto = Math.max(0, apBudgetGrundlage(s) - verwaltungsBedarf(s));
+  const netto = Math.max(pw('player.ap.mindest'), apBudgetGrundlage(s) - verwaltungsBedarf(s));
   return netto + Math.min(Math.max(s.zeit.apFrei, 0), pw('player.ap.uebertrag.max'));
 }
 

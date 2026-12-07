@@ -8,6 +8,19 @@ import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { ROLLE_NAME, verwaltungAnsicht } from './ansicht.ts';
 import { Vergleich } from './Vergleich.tsx';
 
+/** Folgen in einem Satz; was sich nicht ändert, heißt „bleibt gleich“ statt „+0“. */
+export function folgenText(apFreiDelta: number, kostenCent: number, fehlerDeltaBp: number): string {
+  const zeit =
+    apFreiDelta === 0
+      ? 'Deine freien AP bleiben gleich'
+      : `Du ${apFreiDelta > 0 ? 'gewinnst' : 'verlierst'} ${Math.abs(apFreiDelta)} AP im Monat`;
+  const fehler =
+    fehlerDeltaBp === 0
+      ? 'die Fehlerrate je Abrechnungsposition bleibt gleich'
+      : `die Fehlerrate je Abrechnungsposition ${fehlerDeltaBp < 0 ? 'sinkt' : 'steigt'} um ${formatZahl(Math.abs(fehlerDeltaBp) / 100, 1)} Prozentpunkte`;
+  return `${zeit}, du zahlst ${euro(kostenCent, true)} im Monat, und ${fehler}.`;
+}
+
 /** Verwaltung selbst oder abgeben (O-04, K-17): Vergleich der Rollen, Beauftragen mit Folgenvorschau, Kündigen nach der Laufzeit. */
 export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: string }) {
   const befehl = useBefehl();
@@ -56,18 +69,18 @@ export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: s
           Fehler: {fehler}
         </p>
       ) : null}
-      <Vergleich zeilen={a.zeilen} onWaehlen={(id) => setRolle(id as Rolle)} />
+      <Vergleich
+        zeilen={a.zeilen}
+        vertragLaeuft={a.vertrag !== null}
+        onWaehlen={(id) => setRolle(id as Rolle)}
+      />
       <Entscheidungsdialog
         key={rolle ?? 'zu'}
         offen={rolle !== null}
         onSchliessen={() => setRolle(null)}
         titel={rolle ? `${ROLLE_NAME[rolle]} beauftragen` : 'Verwaltung beauftragen'}
         kopf={`Objekt ${objektId}, Vertrag mit Mindestlaufzeit`}
-        kontext={
-          v
-            ? `Du gewinnst ${v.apFreiDelta} AP im Monat, zahlst ${euro(v.kostenMonatCent, true)} im Monat und änderst die Fehlerrate je Abrechnungsposition um ${v.fehlerrisikoDelta < 0 ? '−' : '+'}${formatZahl(Math.abs(v.fehlerrisikoDelta) / 100, 1)} Prozentpunkte.`
-            : ''
-        }
+        kontext={v ? folgenText(v.apFreiDelta, v.kostenMonatCent, v.fehlerrisikoDelta) : ''}
         optionen={
           rolle && v
             ? [

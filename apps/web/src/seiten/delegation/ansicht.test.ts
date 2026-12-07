@@ -60,3 +60,15 @@ describe('Verwaltung selbst oder abgeben', () => {
     expect(alle).not.toMatch(/[–—·]/);
   });
 });
+
+describe('Folgentext im Beauftragen-Dialog', () => {
+  it('sagt „bleibt gleich“ statt „+0“', async () => {
+    const { folgenText } = await import('./Delegation.tsx');
+    expect(folgenText(0, 5_000, 0)).toBe(
+      'Deine freien AP bleiben gleich, du zahlst 50 € im Monat, und die Fehlerrate je Abrechnungsposition bleibt gleich.',
+    );
+    expect(folgenText(2, 5_000, -150)).toMatch(
+      /^Du gewinnst 2 AP im Monat, .* sinkt um 1,5 Prozentpunkte\.$/,
+    );
+  });
+});

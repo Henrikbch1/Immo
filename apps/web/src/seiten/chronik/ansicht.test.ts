@@ -82,6 +82,10 @@ describe('Chronik (S-10)', () => {
     expect(filtereChronik(alle, f)).toEqual([]);
     expect(lockerung(alle, f)).toBe('Ohne den Suchbegriff gibt es 5 Einträge.');
     expect(lockerung([], f)).toBeNull();
+    // Nur „bis“ gesetzt: der Zeitraum wird trotzdem gelockert.
+    const frueh = { bis: 1990 };
+    expect(filtereChronik(alle, frueh)).toEqual([]);
+    expect(lockerung(alle, frueh)).toBe(`Ohne den Zeitraum gibt es ${alle.length} Einträge.`);
   });
 
   it('Suchparameter werden geprüft', () => {

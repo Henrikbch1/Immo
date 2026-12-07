@@ -84,6 +84,20 @@ describe('Zeitbudget (INV-31)', () => {
     expect(s3.zeit.apFrei).toBe(apBudgetGrundlage(s0) + max);
   });
 
+  it('ein großer Bestand drückt das Budget nie unter das Mindestbudget (kein Festsitzen bei 0 AP)', () => {
+    const s0 = start();
+    const objekte = Object.fromEntries(
+      Array.from({ length: 10 }, (_, i) => [`O${i}`, { id: `O${i}` }]),
+    ) as unknown as Spielstand['objekte'];
+    const einheiten = Object.fromEntries(
+      Array.from({ length: 10 }, (_, i) => [`E${i}`, { id: `E${i}`, objektId: `O${i}` }]),
+    ) as unknown as Spielstand['einheiten'];
+    const s = { ...s0, objekte, einheiten, zeit: { ...s0.zeit, apFrei: 0 } };
+    expect(naechstesBudget(s)).toBe(pw('player.ap.mindest'));
+    expect(pw('player.ap.mindest')).toBeGreaterThanOrEqual(pw('player.ap.kosten.delegieren'));
+    expect(pw('player.ap.mindest')).toBeGreaterThanOrEqual(pw('player.ap.kosten.steuererklaerungAbgeben'));
+  });
+
   it('Property: nach jeder zufälligen Befehls- und Monatsfolge sind die AP nie negativ, Verweigerung ändert nichts', () => {
     const s0 = start();
     fc.assert(

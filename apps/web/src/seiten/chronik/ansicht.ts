@@ -221,7 +221,8 @@ export function lockerung(alle: readonly ChronikEintrag[], f: ChronikSuche): str
     ['von', 'den Zeitraum'],
   ];
   for (const [feld, text] of schritte) {
-    if (f[feld] === undefined) continue;
+    // Der Zeitraum zählt als gesetzt, wenn eine der beiden Grenzen gesetzt ist.
+    if (f[feld] === undefined && !(feld === 'von' && f.bis !== undefined)) continue;
     // Zeitraum lockern heißt beide Grenzen entfernen.
     const lockerer: ChronikSuche = { ...f };
     delete lockerer[feld];

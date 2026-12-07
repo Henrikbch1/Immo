@@ -50,6 +50,7 @@ export const ZEIT_PARAMETER = Object.fromEntries([
   ap('player.ap.budget.ANGESTELLT', 'Aktionspunkte je Monat (angestellt, Vollzeit)', 12),
   ap('player.ap.budget.SELBSTAENDIG', 'Aktionspunkte je Monat (selbständig)', 14),
   ap('player.ap.uebertrag.max', 'Höchster Übertrag nicht verbrauchter Aktionspunkte', 1),
+  ap('player.ap.mindest', 'Mindestbudget je Monat, auch bei hohem Verwaltungsbedarf', 2),
   ap('player.ap.objekt.basis', 'Zeitbedarf je Objekt (Sockel, Aktionspunkte je Monat)', 2),
   ap('player.ap.objekt.jeEinheit', 'Zeitbedarf je Einheit (Aktionspunkte je Monat)', 1),
   ap('player.ap.aufgabe.MIETBUCHUNG', 'Anteil Mietbuchung am Zeitbedarf', 1_500, 'bp'),
@@ -66,6 +67,7 @@ export type ZeitParameterId =
   | 'player.ap.budget.ANGESTELLT'
   | 'player.ap.budget.SELBSTAENDIG'
   | 'player.ap.uebertrag.max'
+  | 'player.ap.mindest'
   | 'player.ap.objekt.basis'
   | 'player.ap.objekt.jeEinheit'
   | `player.ap.aufgabe.${'MIETBUCHUNG' | 'NKA' | 'HAUSORDNUNG' | 'RUECKLAGE' | 'MAHNWESEN'}`
