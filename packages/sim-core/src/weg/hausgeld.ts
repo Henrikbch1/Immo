@@ -97,7 +97,10 @@ type Rng = (strom: StromName, ...schluessel: (string | number)[]) => Zufall;
 export function wegErzeugen(objektId: string, hausgeldCent: Cents, rng: Rng): Weg {
   const z = rng('WEG', 'erzeugen', objektId);
   const nNpc = z.ganz(pw('weg.miteigentuemer.min'), pw('weg.miteigentuemer.max'), 0);
-  const gewichte = Array.from({ length: nNpc + 1 }, (_, i) => 60 + z.ganz(0, 80, 10 + i));
+  const gewichte = Array.from(
+    { length: nNpc + 1 },
+    (_, i) => pw('weg.mea.gewicht.min') + z.ganz(0, pw('weg.mea.gewicht.spanne'), 10 + i),
+  );
   const mea = teileAuf(EINS, gewichte);
   const einheiten = mea.map((m, i) => ({
     eigentuemer: i === 0 ? 'SPIELER' : `N${i}`,
@@ -115,7 +118,7 @@ export function wegErzeugen(objektId: string, hausgeldCent: Cents, rng: Rng): We
   }));
   const ruecklageMonat = wirtschaftsplan.find((p) => p.art === 'RUECKLAGE')?.gesamtMonatCent ?? 0;
   const soll = ruecklageMonat * 12 * pw('weg.ruecklage.sollJahre');
-  const streuung = z.ganz(-3_000, 3_000, 200);
+  const streuung = z.ganz(-pw('weg.ruecklage.streuung'), pw('weg.ruecklage.streuung'), 200);
   const start = roundHalfAwayFromZero((soll * pw('weg.ruecklage.start') * (EINS + streuung)) / (EINS * EINS));
   return {
     id: wegIdFuer(objektId),
