@@ -43,3 +43,31 @@ absolut positioniert waren (`relative` am Scrollbereich).
 - Nicht gelaufen: `code-review` und `/simplify` (für die Opus-Abschlusssitzung vorgesehen, `sprints/README.md` §3); Tagebuch-Notiz, Diagramm im Vergleich, Verkauf in der Chronik (Spiel hat noch keinen Verkauf).
 - Nicht umgesetzt für Z14: Objekt-Detail KPI „Cashflow nach Steuern“, Chip „Mieterhöhung möglich“, Reiter Wertentwicklung und Dokumente (Leerzustand mit Sprint-Hinweis).
 - Usability-Test M-C: Leitfaden bereit (`docs/qa/usability-check-M-C.md`), Durchführung durch Henrik steht aus.
+
+## Opus-Abschlussreview (07.12.2026)
+
+`code-review` (medium) über `main..ccr-cc00f181-xfull2` (48 Commits). `pnpm verify:kurz` grün (158 Dateien, 1.423 Tests),
+`pnpm e2e:kurz` grün (161). `/simplify` nicht gelaufen: das Review hat keine Doppelungen gemeldet.
+
+Behoben (Commit „Z13 Review: Mindestbudget gegen Festsitzen bei 0 AP“):
+
+1. **Festsitzen bei 0 AP:** Ein Bestand mit Zeitbedarf über dem Budget (etwa vier ETW bei 12 AP) drückte das Budget
+   jeden Monat auf 0. Ohne Übertrag gingen dann weder `delegieren` (1 AP) noch Steuererklärung (2 AP). Neuer Parameter
+   `player.ap.mindest` = 2 (DESIGN, L-32): Das Netto fällt nie darunter. Test in `zeitbudget.test.ts`.
+2. **Beauftragen trotz laufendem Vertrag:** Der Vergleich bot für andere Rollen „beauftragen“ an, der Befehl scheiterte
+   immer mit `DELEGATION_EXISTIERT`. Jetzt steht dort, dass ein Wechsel erst nach der Kündigung geht.
+3. **Handy (ux-reviewer-Rest):** Vergleich, Hausgeld und Wirtschaftsplan stehen unter der Breite `mittel` als Karten
+   (Muster Bauteilplan), Knopf, „Umlegbar“ und „Begründung“ ohne seitliches Scrollen.
+4. Folgenvorschau im Dialog sagt „bleibt gleich“ statt „+0,0 Prozentpunkte“; Chronik schlägt auch bei reinem
+   „bis“-Filter vor, den Zeitraum zu lockern.
+
+Offen mit Zielsprint:
+
+| Punkt | Ziel |
+|---|---|
+| Vault-Beleg „Verwalterhonorar = Werbungskosten sofort“ (heute ABGELEITET) | Recherche-Backlog, vor P5-Steuerpolitur |
+| Objekt-Detail: Kennzahl „Cashflow nach Steuern“, Hinweis „Mieterhöhung möglich“, Reiter Wertentwicklung und Dokumente | Z14 |
+| Diagramm im Vergleich, Folgenvorschau in Euro je Jahr und Laufzeit, Hinweis „niedriger ist besser“ an der Fehlerrate, Fokusreihenfolge | ZQ |
+| Verkauf in der Chronik | P5 (Spiel kennt noch keinen Verkauf) |
+| Tagebuch-Notiz | P6 |
+| Usability-Test M-C durch Henrik | offen |
