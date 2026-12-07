@@ -312,6 +312,19 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
     ).toBe(0);
   });
 
+  it('Leerstand zwischen zwei Mietern zählt nur in einer Abrechnung', () => {
+    const s = bisJahreswechsel(startMitObjekt(WELT));
+    const mv = s.mietvertraege.MV1 as NonNullable<(typeof s.mietvertraege)[string]>;
+    const a = { ...mv, ende: monthIndex(2027, 5) };
+    const { ende: _ende, ...ohneEnde } = mv;
+    const b = { ...ohneEnde, id: 'MV2', beginn: monthIndex(2027, 7) };
+    const zwei: Spielstand = { ...s, mietvertraege: { ...s.mietvertraege, MV1: a, MV2: b } };
+    const ka = jahresKosten(zwei, a, 2027);
+    const kb = jahresKosten(zwei, b, 2027);
+    expect(ka?.leerstandCent).toBe(0);
+    expect(kb?.leerstandCent).toBeGreaterThan(0);
+  });
+
   it('Erstellen ohne Mietzeitraum wird abgelehnt statt still nichts zu tun', () => {
     const s = bisJahreswechsel(startMitObjekt(WELT));
     const b = {

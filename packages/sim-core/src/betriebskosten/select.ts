@@ -69,12 +69,16 @@ export function jahresKosten(
   const dez = monthIndex(jahr, 12);
   // Monate, in denen irgendein Vertrag dieser Einheit lief; der Rest ist Leerstand (INV-36).
   const belegt = new Set<number>();
+  // Der Leerstand eines Jahres zählt nur einmal je Einheit: in der Abrechnung des zuletzt beginnenden Vertrags.
+  let traeger: { id: string; von: number } | null = null;
   for (const id of Object.keys(s.mietvertraege).sort()) {
     const v = s.mietvertraege[id] as Mietvertrag;
     if (v.einheitId !== mv.einheitId) continue;
     const zv = mietZeitraum(v, jahr, ab);
     if (zv) for (let m = zv.von; m <= zv.bis; m++) belegt.add(m);
+    if (zv && (!traeger || zv.von >= traeger.von)) traeger = { id: v.id, von: zv.von };
   }
+  const traegtLeerstand = traeger?.id === mv.id;
   const mietmonate = z.bis - z.von + 1;
   const hausgeldMonate = new Set<number>();
   for (const b of s.journal) {
@@ -151,7 +155,11 @@ export function jahresKosten(
     const c = Math.max(0, summe.get(art) ?? 0);
     return c > 0 ? [{ art, kostenCent: cents(c) }] : [];
   });
-  return { kosten, vorauszahlungCent: cents(vorauszahlung), leerstandCent: cents(Math.max(0, leer)) };
+  return {
+    kosten,
+    vorauszahlungCent: cents(vorauszahlung),
+    leerstandCent: cents(traegtLeerstand ? Math.max(0, leer) : 0),
+  };
 }
 
 /** Zahl der bereits zugegangenen Abrechnungen: Erfahrung senkt die Fehlerrate. */
