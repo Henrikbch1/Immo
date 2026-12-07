@@ -7,7 +7,7 @@
 
 import type { Befehl, BefehlTyp } from '../befehle/befehle.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
-import { type Cents, cents } from '../kern/geld.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Buchung, BuchungsArt, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
@@ -157,7 +157,7 @@ export function kernkennzahlen(s: Spielstand, jahr: number): Kernkennzahl[] | nu
   const vor = jahresabschlussOrNull(s, jahr - 1)?.schnappschuss;
   const cf = bewirtschaftungsCashflow(s, jahr);
   const cfVor = jahresabschlussOrNull(s, jahr - 1) ? bewirtschaftungsCashflow(s, jahr - 1) : null;
-  const proMonat = (c: number) => Math.round(c / MONATE);
+  const proMonat = (c: number) => roundHalfAwayFromZero(c / MONATE);
   const cashflow = abgeleitet({
     schluessel: 'jahr.cashflowMonat',
     einheit: 'EUR',
@@ -344,7 +344,8 @@ export function raster(s: Spielstand, jahr: number): RasterZeile[] | null {
           ? 'SCHWACH'
           : 'MITTEL';
 
-  const beleihung = e.marktwertCent > 0 ? Math.round((e.restschuldCent * 10_000) / e.marktwertCent) : 0;
+  const beleihung =
+    e.marktwertCent > 0 ? roundHalfAwayFromZero((e.restschuldCent * 10_000) / e.marktwertCent) : 0;
   const finanzierung: RasterStufe =
     e.objekte === 0
       ? 'OFFEN'

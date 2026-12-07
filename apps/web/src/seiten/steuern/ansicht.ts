@@ -5,6 +5,7 @@
  */
 import {
   afaBasisVon,
+  afaBasisZu,
   afaErklaerung,
   aufteilungGesperrt,
   aufteilungVon,
@@ -450,9 +451,10 @@ export function steuernErklaerung(
   }
   const o = objekte.find((x) => x.objektId === objektId) ?? objekte[0];
   if (!o) return null;
-  const kennzahlen = ergebnisKennzahlen(s, o, jahr);
+  const wissen = [s.uhr.monat];
+  const kennzahlen = ergebnisKennzahlen(s, o, jahr, wissen);
   if (was === 'ergebnis') return { kennzahlen, start: 'steuer.ergebnisVv' };
-  const basis = afaBasisVon(s, o.objektId, monthIndex(jahr, 12));
+  const basis = afaBasisZu(s, o, jahr, wissen);
   if (!basis) return null;
   return { kennzahlen: afaErklaerung(basis, jahr).teile, start: 'steuer.afa' };
 }

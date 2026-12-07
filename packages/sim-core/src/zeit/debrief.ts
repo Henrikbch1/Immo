@@ -24,7 +24,7 @@ export function debriefFehler(s: Spielstand, b: DebriefBefehl): Fehler | null {
   if (b.typ === 'debriefPausieren' && (!Number.isInteger(b.karte) || b.karte < 0 || b.karte > LETZTE_KARTE))
     return { code: 'KARTE_UNGUELTIG', params: { karte: String(b.karte) } };
   if (b.typ === 'vorsatzSpeichern') {
-    const t = b.vorsatz.trim();
+    const t = typeof b.vorsatz === 'string' ? b.vorsatz.trim() : '';
     if (t.length === 0 || t.length > pw('debrief.vorsatz.zeichen'))
       return { code: 'VORSATZ_UNGUELTIG', params: { max: pw('debrief.vorsatz.zeichen') } };
   }
@@ -35,9 +35,13 @@ export function wendeDebriefBefehlAn(s: Spielstand, b: DebriefBefehl): Spielstan
   const z = jahresabschlussOrNull(s, b.jahr) as JahresabschlussZustand;
   const neu: JahresabschlussZustand =
     b.typ === 'debriefPausieren'
-      ? { ...z, debrief: 'OFFEN', karte: b.karte }
+      ? z.debrief === 'ABGESCHLOSSEN'
+        ? z
+        : { ...z, debrief: 'OFFEN', karte: b.karte }
       : b.typ === 'debriefUeberspringen'
-        ? { ...z, debrief: 'UEBERSPRUNGEN' }
+        ? z.debrief === 'ABGESCHLOSSEN'
+          ? z
+          : { ...z, debrief: 'UEBERSPRUNGEN' }
         : {
             ...z,
             debrief: 'ABGESCHLOSSEN',

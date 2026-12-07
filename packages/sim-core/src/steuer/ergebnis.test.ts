@@ -2,7 +2,15 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { eur } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
-import { afaBasisVon, ergebnisErklaerung, ergebnisJahr, ergebnisObjektJahr, summeVv } from './ergebnis.ts';
+import {
+  afaBasisVon,
+  afaBasisZu,
+  ergebnisErklaerung,
+  ergebnisJahr,
+  ergebnisKennzahlen,
+  ergebnisObjektJahr,
+  summeVv,
+} from './ergebnis.ts';
 import { steuerwirkung } from './tarif.ts';
 import { buchung as b, muss, quelle } from './testhelfer.ts';
 
@@ -169,5 +177,24 @@ describe('Ergebnis aus Vermietung aus dem Hauptbuch', () => {
     s.steuer.objekte.O1 = { bodenanteilBp: 1_000, gesetztMonat: JAN };
     expect(afaBasisVon(s, 'O1', JAN)?.quelleAufteilung).toBe('VERTRAG');
     expect(afaBasisVon(s, 'O1', JAN)?.gebaeudeAkCent).toBe(eur(112_500));
+  });
+
+  it('die Erklärung nimmt den Wissensstand des Ergebnisses: spätere Überschreitung der 15-%-Grenze, gleiche AfA', () => {
+    // Gebäude 200.000, Schwelle 30.000: 40.000 Erhaltung im Mai 2028 überschreiten im Folgejahr rückwirkend das Jahr 2027.
+    const bau = { kaufpreisEuro: 250_000, nlw: monthIndex(2027, 1), baujahr: 1_990 };
+    const s = quelle(
+      [b('INSTANDHALTUNG', -20_000, monthIndex(2027, 5)), b('INSTANDHALTUNG', -20_000, monthIndex(2028, 2))],
+      [bau],
+    );
+    const spaeter = monthIndex(2028, 2);
+    const e = muss(ergebnisObjektJahr(s, 'O1', 2027, spaeter));
+    const alt = muss(ergebnisObjektJahr(s, 'O1', 2027));
+    expect(e.afaCent).toBeGreaterThan(alt.afaCent);
+    const k = ergebnisKennzahlen(s, e, 2027, [spaeter]);
+    expect(muss(k['steuer.ergebnisVv']).wert).toBe(e.ergebnisCent);
+    expect(muss(k['steuer.afa']).wert).toBe(e.afaCent);
+    // Ohne Hinweis auf das spätere Wissen bleibt die Erklärung beim Jahresende (Rückfall).
+    expect(afaBasisZu(s, e, 2027)?.tranchen).toEqual([]);
+    expect(afaBasisZu(s, e, 2027, [spaeter])?.tranchen.length).toBeGreaterThan(0);
   });
 });

@@ -133,6 +133,21 @@ describe('Debrief-Befehle', () => {
     expect(z.vorsatzMonat).toBe(folgejahr.uhr.monat);
   });
 
+  it('ein abgeschlossener Rückblick bleibt es: erneutes Pausieren oder Überspringen ändert nichts', () => {
+    const fertig = tue(folgejahr, welt, { typ: 'vorsatzSpeichern', jahr, vorsatz: 'Reserve aufbauen' });
+    const pause = tue(fertig, welt, { typ: 'debriefPausieren', jahr, karte: 1 });
+    const skip = tue(fertig, welt, { typ: 'debriefUeberspringen', jahr });
+    for (const x of [pause, skip]) {
+      expect(jahresabschlussOrNull(x, jahr)?.debrief).toBe('ABGESCHLOSSEN');
+      expect(jahresabschlussOrNull(x, jahr)?.vorsatz).toBe('Reserve aufbauen');
+    }
+  });
+
+  it('ein Vorsatz, der kein Text ist, wird abgewiesen statt zu stürzen', () => {
+    const roh = { typ: 'vorsatzSpeichern', jahr, vorsatz: undefined } as unknown as Parameters<typeof tue>[2];
+    expect(() => tue(folgejahr, welt, roh)).toThrow(/VORSATZ_UNGUELTIG/);
+  });
+
   it('ungültige Eingaben werden benannt abgewiesen', () => {
     const fehler = (daten: Parameters<typeof tue>[2]) => {
       try {

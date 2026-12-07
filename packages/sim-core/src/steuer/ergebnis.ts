@@ -115,9 +115,32 @@ export function summeVv(ergebnisse: readonly ObjektErgebnis[]): Cents {
   return cents(ergebnisse.reduce((x, e) => x + e.ergebnisCent, 0));
 }
 
+/**
+ * AfA-Basis, mit der das gespeicherte Ergebnis `e` entstand. Ein Ergebnis kennt nur den Wissensstand seiner Berechnung
+ * (Jahresende, Abgabe oder ein späterer Bescheid); die Erklärung muss dieselbe Basis nehmen, sonst addiert sie sich
+ * nicht zur gezeigten Zahl. Gewählt wird der erste Wissensmonat in `bisMonate`, dessen AfA zum Ergebnis passt.
+ */
+export function afaBasisZu(
+  s: Quelle,
+  e: ObjektErgebnis,
+  jahr: number,
+  bisMonate: readonly MonthIndex[] = [],
+): AfaBasis | undefined {
+  const kandidaten = [...bisMonate, monthIndex(jahr, 12)].flatMap((m) => {
+    const b = afaBasisVon(s, e.objektId, m);
+    return b ? [b] : [];
+  });
+  return kandidaten.find((b) => afa(b, jahr) === e.afaCent) ?? kandidaten[0];
+}
+
 /** Erklärung des Ergebnisses eines Objekts: Einnahmen − Werbungskosten − AfA (jede Zahl über die Erklär-Karte antippbar). */
-export function ergebnisErklaerung(s: Quelle, e: ObjektErgebnis, jahr: number): Kennzahl {
-  const basis = afaBasisVon(s, e.objektId, monthIndex(jahr, 12));
+export function ergebnisErklaerung(
+  s: Quelle,
+  e: ObjektErgebnis,
+  jahr: number,
+  bisMonate: readonly MonthIndex[] = [],
+): Kennzahl {
+  const basis = afaBasisZu(s, e, jahr, bisMonate);
   const afaK = basis ? afaErklaerung(basis, jahr).kennzahl : undefined;
   const herleitung: Posten[] = [
     eingabe('einnahmenVv', e.einnahmenCent, 'EUR'),
@@ -137,8 +160,13 @@ export function ergebnisErklaerung(s: Quelle, e: ObjektErgebnis, jahr: number): 
 }
 
 /** Ergebnis, AfA und deren Teile als Nachschlagewerk für die Erklär-Karte (jede Zahl der Herleitung ist antippbar). */
-export function ergebnisKennzahlen(s: Quelle, e: ObjektErgebnis, jahr: number): Record<string, Kennzahl> {
-  const basis = afaBasisVon(s, e.objektId, monthIndex(jahr, 12));
-  const k = ergebnisErklaerung(s, e, jahr);
+export function ergebnisKennzahlen(
+  s: Quelle,
+  e: ObjektErgebnis,
+  jahr: number,
+  bisMonate: readonly MonthIndex[] = [],
+): Record<string, Kennzahl> {
+  const basis = afaBasisZu(s, e, jahr, bisMonate);
+  const k = ergebnisErklaerung(s, e, jahr, bisMonate);
   return { [k.schluessel]: k, ...(basis ? afaErklaerung(basis, jahr).teile : {}) };
 }

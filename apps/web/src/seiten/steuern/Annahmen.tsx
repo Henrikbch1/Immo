@@ -23,6 +23,8 @@ function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string)
   const max = pw('tax.aufteilung.bodenanteil.max') / 100;
   const z = gueltig(wert, min, max);
   const neu = z === null ? null : Math.round(z * 100);
+  // Ein Wert gleich der Referenz lässt sich als Vertragswert festschreiben; nur ein unveränderter Vertragswert ist nichts Neues.
+  const sperre = neu === null || (neu === a.bodenanteilBp && a.quelle === 'VERTRAG');
   const hinweis = neu === null ? 'OK' : aufteilungHinweis(bp(neu), bp(a.referenzBp));
   return (
     <li className="border-b border-border-decor py-3">
@@ -54,9 +56,9 @@ function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string)
           <button
             type="button"
             className={knopfUmriss}
-            aria-disabled={neu === null || neu === a.bodenanteilBp ? true : undefined}
+            aria-disabled={sperre ? true : undefined}
             onClick={() => {
-              if (neu === null || neu === a.bodenanteilBp) return;
+              if (sperre) return;
               los(
                 { typ: 'kaufpreisaufteilungSetzen', objektId: a.objektId, bodenanteilBp: neu },
                 `Aufteilung für Objekt ${a.objektId} festgelegt.`,
