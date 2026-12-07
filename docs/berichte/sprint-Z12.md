@@ -56,3 +56,36 @@ Bewusst nicht umgesetzt, mit Grund:
 - Ohne Bestand ist „Jahresabschluss bereit“ eine Information ohne Halt (AK-O09-1 verlangt „hält immer an“; ohne Pflichten gäbe es nichts zu entscheiden).
 - Die WEG-Jahresabrechnung ist keine eigene Pflicht: die Abrechnungsspitze bucht A15 im Dezember ohne Entscheidung, die Prüfung der WEG-Abrechnung steckt im Modus „prüfen“ der Nebenkostenabrechnung (Z10).
 - T9: Kein Posteingang-Gruppieren, keine Schattenrechnung, Karte 3 ohne Etikett „Pech oder Glück“ (Ursachen stehen als Chronik), das Vorsatz-Cockpit kommt mit Z13.
+
+## Opus-Abschlussreview (07.12.2026)
+
+Branch `ccr-dade4234-lh4ead` (Stand `ccr-eecaf1fb-uxl0u8` gemergt). Gelesen: Steuerkern (Tarif, AfA, Aufteilung, Ergebnis,
+15-%-Grenze, Jahr, Engine, Befehle), Jahresabschluss, Pflichten, Debrief, Jahresbericht, Migration und die Ansichten von
+Jahresabschluss, Steuern, Jahresbericht und Rückblick. Tarif 2026 nachgerechnet (Zonen, Teiler, Wertebereich ohne Überlauf).
+Vier Befunde behoben, jeder mit Test, der ohne den Fix fehlschlägt:
+
+- **Objekt im Übergang am Jahresende (hoch).** Ist der Kaufpreis im Dezember fällig, kommt der Nutzen-Lasten-Wechsel erst im
+  Januar (`nlw = kaufpreisFaellig + 1`). Der Vermögensstand aus A15 zählte das Objekt nicht: Im Test fehlten rund 185.000 € im
+  Vermögen, der Wasserfall zeigte eine „Wertänderung“ von minus Kaufpreis, und mit Darlehen ging er nicht mehr auf
+  (Auszahlung auf dem Konto, Restschuld nicht gezählt). Jetzt zählen bezahlte Deals mit Kaufpreis und ausgezahlten Darlehen.
+  Die Zahl der Objekte bleibt bei den übergebenen (Raster und Pflichten unverändert).
+- **Steuervorschau im Jahresabschluss (mittel).** Die Karte zeigte bei offener Erklärung „Steuer nach heutigem Stand“ aus
+  dem Januar. Nach einer Änderung von Variante, Grenzsteuersatz oder Aufteilung wich sie von der Steuern-Seite und vom
+  späteren Bescheid ab. Jetzt rechnet sie wie die Abgabe; ebenso die Erinnerung im letzten Abgabemonat.
+- **Formular „Steuerrechnung“ (mittel).** Bei einem abgegebenen Jahr stand im Formular die eingefrorene Eingabe dieses Jahres
+  statt deiner aktuellen Einstellung, und „Übernehmen“ verglich gegen sie. Der Satz über der Tabelle nennt weiter die Rechnung
+  des Jahres.
+- **Versäumte Pflicht (mittel).** Eine geschätzte Steuer und eine verfristete Abrechnung standen im Jahresabschluss als
+  „Erledigt“. Jetzt „Frist verstrichen“ mit der eingetretenen Folge; sie zählen nicht als offen (Kern: `Pflicht.versaeumt`).
+- Text: Die Zeitleiste sagte „Debrief offen“, die Oberfläche sonst „Rückblick“. Jetzt „Rückblick offen“.
+
+Geprüft und ohne Befund: Ergebnis nur aus Buchungen mit Objekt, Umgliederung der Erhaltung in Tranchen, Deckel der AfA am
+Restbuchwert, Änderungsbescheid nur bei festgesetzten Jahren und offenem Fenster, Bescheid nie im Steuerjahr, Schlüssel der
+Nachricht „Steuererklärung fällig“ zwischen Engine und Befehl, Migration v7 → v8, Fokus und Überspringen im Rückblick.
+
+**Bleibt offen (wie im Auftrag benannt, mit Zielsprint):** Schätzung nicht durch späte Erklärung ersetzbar und `ursacheObjekt`
+bei mehreren Objekten (LR-76, Sprint der Steuerverfahren); Wasserfall ab null mit Werten als Text (bewusst); Toast nach dem
+Jahreswechsel bei 320 px (Design-Durchgang); Schattenrechnung auf Karte 2 und Vorsatz-Cockpit (Z13). Die Vermögenszahl
+außerhalb des Jahresberichts (`nettovermoegen`) ist vom Übergang nicht betroffen: Kaufpreis (A07) und Übergabe (B06 des
+Folgemonats) liegen im selben Monatswechsel, ein gespeicherter Stand liegt nie dazwischen. Nur der Stand aus A15 im Dezember
+fällt in diese Lücke.
