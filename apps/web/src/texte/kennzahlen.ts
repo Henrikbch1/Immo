@@ -41,7 +41,7 @@ export const ZEITBEZUG: Record<Zeitbezug, string> = {
 
 type Satz = (k: Kennzahl, alle: Readonly<Record<string, Kennzahl>>) => string;
 
-const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : '–');
+const w = (k: Kennzahl | undefined) => (k ? formatWert(k.wert, k.einheit) : 'ohne Angabe');
 
 export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'nka.umlage': {

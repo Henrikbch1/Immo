@@ -77,15 +77,19 @@ export function SchrittEckdaten({
       <dl className="m-0 space-y-3">
         <Wert
           titel="Eigenkapital für Kaufpreis und Nebenkosten"
-          wert={e.ek ? formatWert(e.ek.wert, e.ek.einheit) : '–'}
+          wert={e.ek ? formatWert(e.ek.wert, e.ek.einheit) : 'ohne Angabe'}
         />
         <Wert
           titel="Eigenkapitalquote"
-          wert={e.ekQuote ? formatWert(e.ekQuote.wert, e.ekQuote.einheit) : '–'}
+          wert={e.ekQuote ? formatWert(e.ekQuote.wert, e.ekQuote.einheit) : 'ohne Angabe'}
         />
         <Wert
           titel="Beleihungsauslauf, geschätzt"
-          wert={e.beleihungsauslauf ? formatWert(e.beleihungsauslauf.wert, e.beleihungsauslauf.einheit) : '–'}
+          wert={
+            e.beleihungsauslauf
+              ? formatWert(e.beleihungsauslauf.wert, e.beleihungsauslauf.einheit)
+              : 'ohne Angabe'
+          }
           zusatz="geschätzt: Als Marktwert nehmen wir deinen Kaufpreis an. Die Bank bewertet strenger."
         />
         <Wert titel="Sollzins, ungefähr" wert={zinsText(e.zins)} zusatz={rateText(e.zins)} />
@@ -109,7 +113,7 @@ function Wert({ titel, wert, zusatz }: { titel: string; wert: string; zusatz?: s
 type Zins = AnfrageAnsicht['eckdaten']['zins'];
 
 function zinsText(z: Zins): string {
-  if (!z) return '–';
+  if (!z) return 'ohne Angabe';
   return z.vonBp === z.bisBp
     ? formatProzentAusBp(z.vonBp)
     : `${formatProzentAusBp(z.vonBp).replace(/\s%$/u, '')} bis ${formatProzentAusBp(z.bisBp)}`;
