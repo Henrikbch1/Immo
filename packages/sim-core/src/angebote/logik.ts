@@ -33,7 +33,9 @@ import {
   type AngebotExpose,
   type AngebotsKanal,
   type AngebotWahrheit,
+  type EinheitWahrheit,
   type ExposeBaustein,
+  type ExposeEinheit,
   MANGEL_CODES,
   type Mangel,
   type VerkaeuferMotiv,
@@ -177,6 +179,79 @@ export function ziehWahrheit(
   };
 }
 
+/**
+ * Wahrheit eines Mehrfamilienhauses (Z14): Objektmerkmale (Mikrolage, Baujahr, Zustand, Mängel) wie bei einer ETW, dazu
+ * 3 bis 8 Einheiten (Strom OFFER_TRUTH, Schlüssel je Einheit und Merkmal). Fläche, Ist- und Marktmiete im Kopf sind die
+ * Summen der Einheiten; ein Mangel „Mietrückstand“ ist die Summe der Rückstände. Es gibt keine WEG, also keine
+ * Sonderumlage. Die laufenden Kosten des Hauses (`hausgeldCent`) folgen der Gesamtfläche.
+ */
+export function ziehWahrheitMfh(
+  id: string,
+  statisch: RegionStatisch,
+  region: RegionZustand,
+  rng: Ziehung,
+  p: AngebotParameter,
+  pb: BewertungParameter,
+): AngebotWahrheit {
+  const basis = ziehWahrheit(id, statisch, region, rng, p, pb);
+  const n = rng('OFFER_TRUTH', id, 'mfh.einheiten').ganz(p.mfhEinheitenMin, p.mfhEinheitenMax);
+  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
+  const mikroMieteBp = EINS + ((basis.mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
+  const einheiten: EinheitWahrheit[] = [];
+  for (let i = 1; i <= n; i++) {
+    const r = (merkmal: string) => rng('OFFER_TRUTH', id, `mfh.${i}.${merkmal}`);
+    const flaecheM2x100 = begrenze(
+      roundHalfAwayFromZero(p.flaecheMittel + p.flaecheStreuung * normalZahl(r('flaeche'))),
+      p.flaecheMin,
+      p.flaecheMax,
+    );
+    const marktmieteCent = cents(
+      roundHalfAwayFromZero(
+        (mieteJeM2 * (flaecheM2x100 / M2X100) * mikroMieteBp * p.zustandMieteBp[basis.zustand]) /
+          (EINS * EINS),
+      ),
+    );
+    const leer = r('leer').zahl(0) * EINS < p.mfhLeerstandBp;
+    const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
+    const istMieteCent = leer
+      ? cents(0)
+      : cents(roundHalfAwayFromZero((marktmieteCent * unterschreitungBp) / EINS));
+    const w = r('rueckstand');
+    const rueckstandCent =
+      !leer && w.zahl(0) * EINS < p.mfhRueckstandBp
+        ? cents(istMieteCent * w.ganz(1, p.mfhRueckstandMonateMax, 1))
+        : cents(0);
+    einheiten.push({ flaecheM2x100, istMieteCent, marktmieteCent, rueckstandCent });
+  }
+  const summe = (f: (e: EinheitWahrheit) => number) => einheiten.reduce((a, e) => a + f(e), 0);
+  const flaecheM2x100 = summe((e) => e.flaecheM2x100);
+  const rueckstand = summe((e) => e.rueckstandCent);
+  // Mängel der Hülle (Feuchte, Gewerke, Baulast) wachsen mit der Fläche; Sonderumlage gibt es ohne WEG nicht.
+  const faktor = flaecheM2x100 / basis.flaecheM2x100;
+  const maengel: Mangel[] = basis.maengel
+    .filter((m) => m.code !== 'SONDERUMLAGE' && m.code !== 'MIETRUECKSTAND')
+    .map((m) => ({ code: m.code, kostenCent: cents(roundHalfAwayFromZero(m.kostenCent * faktor)) }));
+  if (rueckstand > 0) maengel.push({ code: 'MIETRUECKSTAND', kostenCent: cents(rueckstand) });
+  const hausgeldCent = cents(
+    roundHalfAwayFromZero(
+      streue(
+        p.hausgeldCentJeM2 * (flaecheM2x100 / M2X100),
+        p.hausgeldStreuungBp,
+        rng('OFFER_TRUTH', id, 'hausgeld').zahl(0),
+      ),
+    ),
+  );
+  return {
+    ...basis,
+    flaecheM2x100,
+    istMieteCent: cents(summe((e) => e.istMieteCent)),
+    marktmieteCent: cents(summe((e) => e.marktmieteCent)),
+    maengel,
+    hausgeldCent,
+    einheiten,
+  };
+}
+
 /** Exposé (Strom EXPOSE): bei Schönung Fläche und Miete um 0 … Höchstwert nach oben, Texte behaupten mehr. */
 export function ziehExpose(
   id: string,
@@ -203,7 +278,21 @@ export function ziehExpose(
   if (geschoent || wahr.mikrolageBp >= EINS) texte.push('LAGE_BELIEBT');
   if (geschoent || !wahr.maengel.some((m) => m.code === 'SONDERUMLAGE')) texte.push('RUECKLAGE_SOLIDE');
   if (geschoent || wahr.istMieteCent < wahr.marktmieteCent) texte.push('MIETE_STEIGERBAR');
-  return { flaecheM2x100, istMieteCent, baujahr: wahr.baujahr, textBausteine: texte };
+  if (wahr.einheiten === undefined) {
+    return { flaecheM2x100, istMieteCent, baujahr: wahr.baujahr, textBausteine: texte };
+  }
+  // MFH: jede Einheit wird gleich geschönt (Fläche und Miete der vermieteten Einheiten); Summen aus der Liste.
+  const einheiten: ExposeEinheit[] = wahr.einheiten.map((x) => ({
+    flaecheM2x100: x.flaecheM2x100 + Math.floor((x.flaecheM2x100 * dFlaeche) / EINS),
+    istMieteCent: cents(x.istMieteCent + Math.floor((x.istMieteCent * dMiete) / EINS)),
+  }));
+  return {
+    flaecheM2x100: einheiten.reduce((a, x) => a + x.flaecheM2x100, 0),
+    istMieteCent: cents(einheiten.reduce((a, x) => a + x.istMieteCent, 0)),
+    baujahr: wahr.baujahr,
+    textBausteine: texte,
+    einheiten,
+  };
 }
 
 function erzeugeAngebot(id: string, ctx: Erzeugung, p: AngebotParameter, pb: BewertungParameter): Angebot {
@@ -213,12 +302,16 @@ function erzeugeAngebot(id: string, ctx: Erzeugung, p: AngebotParameter, pb: Bew
   const motiv = wahl(MOTIVE, p.motivAnteilBp, o.zahl(2));
   const phase = ctx.region.phase;
   const aufschlagBp = o.ganz(p.aufschlagMinBp[phase], p.aufschlagMaxBp[phase], 3) + p.aufschlagMotivBp[motiv];
-  const wahr = ziehWahrheit(id, ctx.statisch, ctx.region, ctx.rng, p, pb);
+  // Objektart aus eigenem Schlüssel: ETW-Angebote ohne MFH-Anteil bleiben bitgleich (Z14).
+  const mfh = ctx.rng('OFFERS', id, 'objektart').zahl(0) * EINS < p.mfhAnteilBp;
+  const wahr = mfh
+    ? ziehWahrheitMfh(id, ctx.statisch, ctx.region, ctx.rng, p, pb)
+    : ziehWahrheit(id, ctx.statisch, ctx.region, ctx.rng, p, pb);
   const wert = wertKern(ctx.statisch, ctx.region, wahr, pb);
   return {
     id,
     regionId: ctx.statisch.id,
-    objektart: 'ETW',
+    objektart: mfh ? 'MFH' : 'ETW',
     kanal,
     eingestellt: ctx.monat,
     preisCent: cents(roundHalfAwayFromZero((wert * (EINS + aufschlagBp)) / EINS)),

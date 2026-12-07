@@ -32,6 +32,17 @@ export const EXPOSE_BAUSTEINE = [
 ] as const;
 export type ExposeBaustein = (typeof EXPOSE_BAUSTEINE)[number];
 
+/** Wahrheit einer Einheit im MFH (Z14). Die Summen stehen im Kopf der `AngebotWahrheit`. */
+export interface EinheitWahrheit {
+  flaecheM2x100: number;
+  /** Ist-Miete netto kalt je Monat; 0 = leer. */
+  istMieteCent: Cents;
+  /** Marktmiete der Einheit je Monat. */
+  marktmieteCent: Cents;
+  /** Verdeckt: laufender Mietrückstand des Bestandsmieters (nur bei vermieteter Einheit). */
+  rueckstandCent: Cents;
+}
+
 export interface AngebotWahrheit {
   flaecheM2x100: number;
   /** Ist-Miete netto kalt je Monat. */
@@ -45,6 +56,22 @@ export interface AngebotWahrheit {
   hausgeldCent: Cents;
   /** Mikrolage relativ zur Region, 10 000 = Durchschnitt (f_mikro in 02 §2.3/§2.16; Merkmal MIKROLAGE in T5). */
   mikrolageBp: Bp;
+  /**
+   * Nur MFH (Z14): die Einheiten des Hauses. Fläche, Ist-Miete und Marktmiete des Kopfes sind die Summen daraus,
+   * `hausgeldCent` sind die laufenden Kosten des ganzen Hauses je Monat (ohne WEG, ohne Rücklage). Fehlt bei einer ETW.
+   */
+  einheiten?: EinheitWahrheit[];
+}
+
+/** Objektart der Wahrheit: mit Einheitenliste ein MFH, sonst eine ETW. */
+export function wahrheitArt(w: Pick<AngebotWahrheit, 'einheiten'>): 'ETW' | 'MFH' {
+  return w.einheiten === undefined ? 'ETW' : 'MFH';
+}
+
+/** Einheit im Exposé (MFH): Fläche und Ist-Miete wie angegeben, vermietet oder leer. */
+export interface ExposeEinheit {
+  flaecheM2x100: number;
+  istMieteCent: Cents;
 }
 
 export interface AngebotExpose {
@@ -52,13 +79,15 @@ export interface AngebotExpose {
   istMieteCent: Cents;
   baujahr: number;
   textBausteine: ExposeBaustein[];
+  /** Nur MFH: Einheiten- und Mieterliste des Exposés (geschönt wie Fläche und Miete). */
+  einheiten?: ExposeEinheit[];
 }
 
 export interface Angebot {
   /** Deterministisch: `A-<regionId>-<monat>-<n>`, n ab 1. */
   id: string;
   regionId: string;
-  objektart: 'ETW';
+  objektart: 'ETW' | 'MFH';
   kanal: AngebotsKanal;
   eingestellt: MonthIndex;
   preisCent: Cents;

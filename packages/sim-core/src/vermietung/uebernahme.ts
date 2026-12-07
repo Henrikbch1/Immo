@@ -6,6 +6,7 @@
  * der Übergabe und zählen für Sperrfristen und Kappung (IC-Vault [[Mieterhoehung]], LR-75).
  */
 import type { Angebot } from '../angebote/typen.ts';
+import { etwEinheitId, mfhEinheitId } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { anteil, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
@@ -17,9 +18,9 @@ import type { Einheit, Mieter, Mietvertrag } from './typen.ts';
 
 const EINS = 10_000;
 
-/** Einheit zum Objekt: `O3` → `E3`. */
+/** Einheit der ETW zum Objekt: `O3` → `E3`. Bei einem MFH gibt es mehrere Einheiten: `einheitenVon` (`bestand/select.ts`). */
 export function einheitIdFuer(objektId: string): string {
-  return `E${objektId.slice(1)}`;
+  return etwEinheitId(objektId);
 }
 
 export interface Uebernahme {
@@ -117,4 +118,85 @@ export function uebernahmeAnlegen(args: {
     vertrag,
     treuhandCent: anteil(kaution, bp(pw('lease.kaution.uebernahme'))),
   };
+}
+
+/**
+ * Einheiten eines gekauften Mehrfamilienhauses (Z14): je Einheit der Wahrheit eine Einheit `E<n>-<i>`; vermietete
+ * Einheiten gehen mit Mietvertrag, Kaution (Treuhand) und Rückstand auf dich über. Mieter und Vorgeschichte kommen wie
+ * bei der Wohnung aus dem Strom `TENANT`, Schlüssel Objekt und Einheit. `mvNr`: Nummer des ersten neuen Mietvertrags.
+ */
+export function uebernahmenMfhAnlegen(args: {
+  seed: string;
+  objekt: Pick<Objekt, 'id' | 'nlw'>;
+  angebot: Angebot;
+  mvNr: number;
+}): Uebernahme[] {
+  const { objekt, angebot } = args;
+  const liste = angebot.wahr.einheiten ?? [];
+  const gesamtFlaeche = liste.reduce((a, e) => a + e.flaecheM2x100, 0);
+  const ratio = Math.floor((pw('lease.bewerber.einkommen.min') + pw('lease.bewerber.einkommen.max')) / 2);
+  const ergebnis: Uebernahme[] = [];
+  let nr = args.mvNr;
+  liste.forEach((w, i) => {
+    const einheitId = mfhEinheitId(objekt.id, i + 1);
+    const basis = {
+      id: einheitId,
+      objektId: objekt.id,
+      flaecheM2x100: w.flaecheM2x100,
+      baujahr: angebot.wahr.baujahr,
+      seit: objekt.nlw,
+      bewerberIds: [] as string[],
+    };
+    if (w.istMieteCent <= 0) {
+      ergebnis.push({ einheit: { ...basis, status: 'LEER_HERRICHTUNG' }, treuhandCent: cents(0) });
+      return;
+    }
+    const schluessel = `${objekt.id}-${i + 1}`;
+    const z = strom(args.seed, 'TENANT', objekt.id, einheitId);
+    const latent = latentZiehen(z, 0);
+    const mieterId = `M-${schluessel}`;
+    const vorher = vorgeschichte(args.seed, schluessel, objekt.nlw, w.istMieteCent);
+    const vertragId = `MV${nr++}`;
+    const mieter: Mieter = {
+      id: mieterId,
+      sichtbar: {
+        beruf:
+          latent.quelle === 'AMT'
+            ? 'ARBEITSSUCHEND'
+            : latent.quelle === 'FIRMA'
+              ? 'SELBSTSTAENDIG'
+              : 'ANGESTELLT',
+        haushalt: 'PAAR',
+        angabenEinkommenCent: cents(roundHalfAwayFromZero((w.istMieteCent * ratio) / 100)),
+        einzug: vorher.beginn,
+      },
+      latent,
+    };
+    const kaution = cents(roundHalfAwayFromZero((w.istMieteCent * pw('lease.kaution.bestand')) / 100));
+    // Kalte Betriebskosten: Anteil der Einheit an den Kosten des Hauses (nach Fläche), umlagefähiger Teil.
+    const bk = cents(
+      roundHalfAwayFromZero(
+        (((angebot.wahr.hausgeldCent * w.flaecheM2x100) / gesamtFlaeche) * pw('weg.umlagequote')) / EINS,
+      ),
+    );
+    const vertrag: Mietvertrag = {
+      id: vertragId,
+      einheitId,
+      mieterId,
+      art: 'STANDARD',
+      kaltmieteCent: w.istMieteCent,
+      bkVorauszahlungCent: bk,
+      kautionCent: kaution,
+      ...vorher,
+      unter: w.rueckstandCent > 0 ? 'VERZUG' : 'REGULAER',
+      rueckstandCent: w.rueckstandCent,
+    };
+    ergebnis.push({
+      einheit: { ...basis, status: 'AKTIV', mvId: vertragId },
+      mieter,
+      vertrag,
+      treuhandCent: anteil(kaution, bp(pw('lease.kaution.uebernahme'))),
+    });
+  });
+  return ergebnis;
 }

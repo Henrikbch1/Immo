@@ -50,10 +50,13 @@ export function reichesSpiel(welt: Welt | null, seed = SEED): Spielstand {
   return bucheSofort(s, { art: 'START', betragCent: 2_000_000_00 });
 }
 
-/** Spielstand mit Objekt O1 im Bestand (Kauf zum Angebotspreis ohne Darlehen, Nutzen-Lasten-Wechsel erreicht). */
-export function startMitObjekt(welt: Welt, seed = SEED): Spielstand {
+/** Spielstand mit Objekt O1 (Wohnung oder MFH) im Bestand (Kauf zum Angebotspreis ohne Darlehen, Nutzen-Lasten-Wechsel erreicht). */
+export function startMitObjekt(welt: Welt, seed = SEED, art: 'ETW' | 'MFH' = 'ETW'): Spielstand {
   let x = reichesSpiel(welt, seed);
-  const a = x.angebote[aktiveAngebotIds(x, 'R01')[0] as string] as Angebot;
+  const a = x.angebote[
+    aktiveAngebotIds(x, 'R01').find((id) => (x.angebote[id] as Angebot).objektart === art) as string
+  ] as Angebot;
+  if (!a) throw new Error(`Testhelfer: kein Angebot der Art ${art}`);
   x = tue(x, welt, { typ: 'dealStarten', angebotId: a.id });
   x = tue(x, welt, { typ: 'kaufangebot', dealId: 'D1', preisCent: a.preisCent });
   x = monate(x, welt, 1);

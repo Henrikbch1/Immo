@@ -68,6 +68,12 @@ export interface Pruefauftrag {
   kostenCent: Cents;
 }
 
+/** Geprüfte Mieterliste einer Einheit (MFH, Unterlagen): tatsächliche Ist-Miete und laufender Mietrückstand. */
+export interface EinheitWissen {
+  istMiete: Wissensstand;
+  rueckstandCent: Cents;
+}
+
 export interface AngebotsWissen {
   /** Nur Merkmale mit Prüfergebnis; Exposé-Angaben ergänzt die Projektion (`spielerSicht`). */
   merkmale: Partial<Record<Merkmal, Wissensstand>>;
@@ -76,6 +82,8 @@ export interface AngebotsWissen {
   erledigt: (Pruefauftrag & { ergebnis: 'FERTIG' | 'ABGEBROCHEN' })[];
   /** Belegte Mängel mit Kosten in Cent (aus Unterlagen; Gutachten folgt). Fehlt ein Code, ist nichts belegt. */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
+  einheiten?: EinheitWissen[];
 }
 
 /** Kaufprozess (02 §2.4). Status = weitester erreichter Schritt; Endzustände ABGELEHNT, VERLOREN, BESTAND ('VERKAUFT' erst P5). */

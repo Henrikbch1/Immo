@@ -4,13 +4,13 @@
  * Nur Bauteile im Sondereigentum (SE) kannst du selbst beauftragen; Gemeinschaftseigentum beschließt die WEG.
  */
 import type { Befehl, Fehler } from '../befehle/befehle.ts';
+import { einheitenVon } from '../bestand/select.ts';
 import { bucheSofort } from '../buch/konto.ts';
 import { cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Mieterhoehung, Mietvertrag } from '../vermietung/typen.ts';
-import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import { austauschKostenCent, bauteilVon, notreparatur } from './bauteile.ts';
 import { erhaltungsanteilBp, erzeugeProjektAngebote, foerderungCent, projektId } from './massnahmen.ts';
 import { gebaeudeOrNull, offenesProjekt, projekteVonObjekt, projektOrNull } from './select.ts';
@@ -116,10 +116,7 @@ export function wendeGebaeudeBefehlAn(s: Spielstand, b: GebaeudeBefehl): Spielst
       const g = gebaeudeOrNull(s, p.objektId);
       const a = p.angebote.find((x) => x.nr === b.angebotNr);
       if (!g || !a) return s;
-      const e = Object.hasOwn(s.einheiten, einheitIdFuer(p.objektId))
-        ? s.einheiten[einheitIdFuer(p.objektId)]
-        : undefined;
-      const vermietet = e?.mvId !== undefined && e.status === 'AKTIV';
+      const vermietet = einheitenVon(s, p.objektId).some((e) => e.mvId !== undefined && e.status === 'AKTIV');
       // Eine Modernisierung in der vermieteten Wohnung kündigst du an (§ 555c, drei Monate), eine Instandsetzung nicht.
       const ankuendigen = p.umfang === 'MODERNISIERUNG' && vermietet;
       const neu: Bauprojekt = {

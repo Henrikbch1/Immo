@@ -202,6 +202,18 @@ export const KALKULATION_PARAMETER = {
     hinweis:
       'Kein Satz im Vault (LR-11). Halbteilung gilt nur für Wohnung/EFH an Verbraucher, nicht für MFH.',
   },
+  'knk.makler.kaeuferSatzMfh': {
+    id: 'knk.makler.kaeuferSatzMfh',
+    titel: 'Maklerprovision Käufer bei einem Mehrfamilienhaus (ohne Halbteilung)',
+    wert: 595,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle: '02 §2.5 (Zeile 901), 14 §2.2: Halbteilung nach § 656c BGB gilt nicht für MFH',
+    stand: '2026-12-07',
+    luecke: 'LR-84',
+    hinweis:
+      'Ohne Halbteilung ist der Satz frei verhandelbar; 5,95 % inkl. MwSt. ist eine Annahme, kein Beleg im Vault.',
+  },
   'kalk.mietausfall.quote': {
     id: 'kalk.mietausfall.quote',
     titel: 'Mietausfallreserve (Anteil der Nettokaltmiete)',

@@ -6,19 +6,20 @@
  * Versicherer bei gehäuften Leitungswasserschäden (E-38).
  */
 import type { Draft } from 'immer';
+import { einheitenVon, ersteEinheitId, nachFlaeche, objektArt } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { bauteilVon } from '../gebaeude/bauteile.ts';
-import { cents } from '../kern/geld.ts';
+import { cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
-import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { policeId } from './befehle.ts';
 import { neuerSchaden, schadenId, WUERFEL_GEFAHREN } from './schaden.ts';
 import {
   leitungswasserSchaeden,
   neuwertCent,
+  objektSkalaBp,
   policeAktiv,
   policenVonObjekt,
   praemieMonatCent,
@@ -28,8 +29,12 @@ import type { Police, Schadenfall } from './typen.ts';
 
 const EINS = 10_000;
 
-function bezug(objektId: string, schritt: string) {
-  return { objektId, einheitId: einheitIdFuer(objektId), ursache: { typ: 'SCHRITT', id: schritt } as const };
+function bezug(s: Pick<Spielstand, 'einheiten'>, objektId: string, schritt: string) {
+  return {
+    objektId,
+    einheitId: ersteEinheitId(s, objektId),
+    ursache: { typ: 'SCHRITT', id: schritt } as const,
+  };
 }
 
 /** A03: Police der WEG anlegen und Prämien buchen. */
@@ -49,23 +54,33 @@ function praemienA03(ctx: SchrittKontext): void {
         objektId: o.id,
         art: 'GEBAEUDE',
         abgeschlossenMonat: o.nlw,
-        praemieJahrCent: cents(0),
+        // ETW: die Police gehört der WEG, die Prämie steckt im Hausgeld. MFH (Alleineigentum): du schließt die Hauspolice
+        // selbst ab, Prämie nach Einheiten (`insurance.mfh.skala`), umlagefähig als Nr. 13.
+        praemieJahrCent:
+          objektArt(o) === 'MFH'
+            ? cents(roundHalfAwayFromZero((pw('insurance.praemie.GEBAEUDE') * objektSkalaBp(s, o.id)) / EINS))
+            : cents(0),
         selbstbehaltCent: cents(pw('insurance.selbstbehalt.GEBAEUDE')),
         summeCent: neuwertCent(s, o.id),
         umlagefaehig: true,
-        ueberWeg: true,
+        ueberWeg: objektArt(o) !== 'MFH',
       });
     }
     for (const p of policenVonObjekt(s, o.id)) {
       if (p.ueberWeg || !policeAktiv(p, monat)) continue;
       const betrag = praemieMonatCent(p);
       if (betrag === 0) continue;
-      ctx.buche({
-        art: 'VERSICHERUNG_PRAEMIE',
-        betragCent: -betrag,
-        ...(p.umlagefaehig ? { betrkvNr: 13 } : {}),
-        ...bezug(o.id, 'A03'),
-      });
+      // Je Einheit nach Fläche, damit die Prämie in der Abrechnung jeder Einheit steht (ETW: eine Einheit).
+      for (const t of nachFlaeche(s, o.id, betrag)) {
+        if (t.cent === 0) continue;
+        ctx.buche({
+          art: 'VERSICHERUNG_PRAEMIE',
+          betragCent: -t.cent,
+          ...(p.umlagefaehig ? { betrkvNr: 13 } : {}),
+          ...bezug(s, o.id, 'A03'),
+          einheitId: t.einheitId,
+        });
+      }
     }
   }
   if (neu.length === 0) return;
@@ -84,11 +99,14 @@ function schadenA04(ctx: SchrittKontext): void {
     const o = s.objekte[id] as Objekt;
     if (monat < o.nlw) continue;
     const g = Object.hasOwn(s.gebaeude, o.id) ? s.gebaeude[o.id] : undefined;
-    const b = bezug(o.id, 'A04');
+    const b = bezug(s, o.id, 'A04');
+    const skala = objektSkalaBp(s, o.id);
     const fuegeHinzu = (x: Schadenfall) => {
       neue.push(x);
-      // Die Reparatur zahlst du sofort; die Leistung des Versicherers folgt nach der Meldung.
-      ctx.buche({ art: 'INSTANDHALTUNG', betragCent: -x.betragCent, ...b });
+      // Die Reparatur zahlst du sofort; bei einem MFH trifft sie alle Einheiten nach Fläche. Die Leistung folgt nach der Meldung.
+      for (const t of nachFlaeche(s, o.id, x.betragCent)) {
+        ctx.buche({ art: 'INSTANDHALTUNG', betragCent: -t.cent, ...b, einheitId: t.einheitId });
+      }
     };
     // 1. Ausfall von Leitungen und Dach im Gebäude.
     if (g) {
@@ -97,7 +115,9 @@ function schadenA04(ctx: SchrittKontext): void {
         ['DACH', 'STURM_HAGEL'],
       ] as const) {
         if (bauteilVon(g, typ).ausgefallenSeit === monat) {
-          fuegeHinzu(neuerSchaden(gefahr, o.id, monat, ctx.rng('INSURANCE', monat, o.id, gefahr), typ));
+          fuegeHinzu(
+            neuerSchaden(gefahr, o.id, monat, ctx.rng('INSURANCE', monat, o.id, gefahr), typ, skala),
+          );
         }
       }
     }
@@ -107,7 +127,7 @@ function schadenA04(ctx: SchrittKontext): void {
       const z = ctx.rng('INSURANCE', monat, o.id, gefahr);
       if (z.ganz(0, EINS - 1, 0) < pw(`insurance.hazard.${gefahr}`)) {
         // Ein Dachschaden aus Sturm gibt es schon über den Ausfall; Würfe erzeugen eigene Fälle ohne Bauteil.
-        const x = neuerSchaden(gefahr, o.id, monat, z);
+        const x = neuerSchaden(gefahr, o.id, monat, z, undefined, skala);
         if (!neue.some((n) => n.id === x.id) && !Object.hasOwn(s.versicherung.schaeden, x.id)) fuegeHinzu(x);
       }
     }
@@ -154,8 +174,9 @@ function leerstandB06(ctx: SchrittKontext): void {
   const { s } = ctx;
   const weg: string[] = [];
   for (const objektId of Object.keys(s.versicherung.leerstandGemeldet).sort()) {
-    const e = s.einheiten[einheitIdFuer(objektId)];
-    if (e && (e.status === 'AKTIV' || e.status === 'KUENDIGUNG')) weg.push(objektId);
+    if (einheitenVon(s, objektId).some((e) => e.status === 'AKTIV' || e.status === 'KUENDIGUNG')) {
+      weg.push(objektId);
+    }
   }
   if (weg.length === 0) return;
   ctx.aendere((d) => {

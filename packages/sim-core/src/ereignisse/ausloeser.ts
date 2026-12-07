@@ -3,6 +3,8 @@
  * je `(EVENTS, Monat, Katalog-ID, Kontext)`, `ZUSTAND` ist deterministisch, `TIMER` hängt am Monat im Jahr. Die Dichte der
  * Schwierigkeit skaliert nur die Rate, nie Optionen oder Folgen. `KETTE` und `EXTERN` entstehen in `engine.ts`.
  */
+
+import { einheitenVon } from '../bestand/select.ts';
 import { jahrVon, type MonthIndex } from '../kern/kalender.ts';
 import type { Zufall } from '../kern/zufall.ts';
 import { ALLE_PARAMETER, type ParameterId } from '../parameter/parameter.ts';
@@ -50,12 +52,15 @@ export function kontextKandidaten(s: Spielstand, kontext: readonly string[]): Ko
     }
   } else {
     for (const id of Object.keys(s.objekte).sort()) {
-      const einheitId = einheitIdFuer(id);
-      const e = Object.hasOwn(s.einheiten, einheitId) ? s.einheiten[einheitId] : undefined;
-      const refs: Record<string, string> = { objektId: id, einheitId };
-      if (e?.mvId) refs.mvId = e.mvId;
-      if (Object.hasOwn(s.weg, wegIdFuer(id))) refs.wegId = wegIdFuer(id);
-      liste.push(refs);
+      // Eine Instanz je Einheit: bei einer ETW eine, bei einem MFH je Einheit des Hauses (Mieterwechsel nur dort).
+      const einheiten = einheitenVon(s, id);
+      for (const e of einheiten.length > 0 ? einheiten : [undefined]) {
+        const einheitId = e?.id ?? einheitIdFuer(id);
+        const refs: Record<string, string> = { objektId: id, einheitId };
+        if (e?.mvId) refs.mvId = e.mvId;
+        if (Object.hasOwn(s.weg, wegIdFuer(id))) refs.wegId = wegIdFuer(id);
+        liste.push(refs);
+      }
     }
   }
   return liste;

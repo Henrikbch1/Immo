@@ -10,7 +10,7 @@
  * Bauteil (02 §2.11); keine Regulierungslasten (02 §2.14).
  */
 
-import type { AngebotWahrheit } from '../angebote/typen.ts';
+import { type AngebotWahrheit, wahrheitArt } from '../angebote/typen.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl, type Posten } from '../kalkulation/kennzahl.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { ParameterId } from '../parameter/parameter.ts';
@@ -27,6 +27,10 @@ interface WertTeile {
   preisJeM2Cent: number;
   alterId: ParameterId;
   alterBp: number;
+  /** Gewicht des Vergleichswerts und Preisfaktor der Objektart (ETW: ω ETW, Faktor 10 000). */
+  omegaId: ParameterId;
+  omegaBp: number;
+  preisfaktorBp: number;
   vergleich: number;
   vergleichGewichtet: number;
   reinertragJahr: number;
@@ -51,15 +55,21 @@ function teile(
   const preisJeM2Cent = (statisch.etwPreisCentJeM2.wert * region.preisIdx) / EINS;
   const bjk = baujahrklasse(wahr.baujahr, p);
   const alterBp = p.alterBp[bjk];
-  const vergleich = (flaecheM2 * preisJeM2Cent * wahr.mikrolageBp * alterBp) / (EINS * EINS);
+  const mfh = wahrheitArt(wahr) === 'MFH';
+  // MFH: Preis je m² gegenüber der ETW der Region mit `val.vergleich.mfhFaktor` (Z14, GESCHÄTZT).
+  const preisfaktorBp = mfh ? p.mfhPreisfaktorBp : EINS;
+  const vergleichEtw = (flaecheM2 * preisJeM2Cent * wahr.mikrolageBp * alterBp) / (EINS * EINS);
+  // Für eine ETW bleibt die Rechnung bitgleich zu Z13.
+  const vergleich = mfh ? (vergleichEtw * preisfaktorBp) / EINS : vergleichEtw;
   const reinertragJahr = (wahr.marktmieteCent * MONATE * (EINS - p.bewirtschaftungBp)) / EINS;
   const lzBp = p.liegenschaftszinsBp[statisch.lageklasse];
   const ertrag = (reinertragJahr * EINS) / lzBp;
   const stau = flaecheM2 * p.stauCentJeM2[wahr.zustand];
   let maengel = 0;
   for (const m of wahr.maengel) maengel += m.kostenCent;
-  const vergleichGewichtet = (vergleich * p.omegaBp) / EINS;
-  const ertragGewichtet = (ertrag * (EINS - p.omegaBp)) / EINS;
+  const omegaBp = mfh ? p.omegaMfhBp : p.omegaBp;
+  const vergleichGewichtet = (vergleich * omegaBp) / EINS;
+  const ertragGewichtet = (ertrag * (EINS - omegaBp)) / EINS;
   // Gleiche Reihenfolge wie die Summe in `erklaereWertKern`, damit beide bitgleich runden.
   const roh = vergleichGewichtet + ertragGewichtet - stau - maengel;
   return {
@@ -67,6 +77,9 @@ function teile(
     preisJeM2Cent,
     alterId: `val.alter.${bjk}`,
     alterBp,
+    omegaId: mfh ? 'val.omega.MFH' : 'val.omega.ETW',
+    omegaBp,
+    preisfaktorBp,
     vergleich,
     vergleichGewichtet,
     reinertragJahr,
@@ -115,6 +128,9 @@ export function erklaereWertKern(
       eingabe('preisJeM2', t.preisJeM2Cent, 'EUR_JE_M2'),
       eingabe('mikrolage', wahr.mikrolageBp, 'BP'),
       mitParameter(eingabe('alterfaktor', t.alterBp, 'BP'), t.alterId),
+      ...(t.preisfaktorBp === EINS
+        ? []
+        : [mitParameter(eingabe('objektartfaktor', t.preisfaktorBp, 'BP'), 'val.vergleich.mfhFaktor')]),
     ],
   });
   const kReinertrag = abgeleitet({
@@ -140,8 +156,8 @@ export function erklaereWertKern(
     aus: [kReinertrag],
   });
   const herleitung: Posten[] = [
-    mitParameter(eingabe('vergleichswertGewichtet', t.vergleichGewichtet, 'EUR'), 'val.omega.ETW'),
-    mitParameter(eingabe('ertragswertGewichtet', t.ertragGewichtet, 'EUR'), 'val.omega.ETW'),
+    mitParameter(eingabe('vergleichswertGewichtet', t.vergleichGewichtet, 'EUR'), t.omegaId),
+    mitParameter(eingabe('ertragswertGewichtet', t.ertragGewichtet, 'EUR'), t.omegaId),
     mitParameter(eingabe('stau', t.stau, 'EUR', '−'), t.stauId),
     eingabe('maengel', t.maengel, 'EUR', '−'),
   ];

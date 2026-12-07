@@ -225,16 +225,22 @@ describe('Generator ETW (02 §2.3)', () => {
         for (const a of viele(BREMEN, 20, 'TAL', seed)) {
           const w = a.wahr;
           expect(Number.isSafeInteger(w.flaecheM2x100)).toBe(true);
-          expect(w.flaecheM2x100).toBeGreaterThanOrEqual(P.flaecheMin);
-          expect(w.flaecheM2x100).toBeLessThanOrEqual(P.flaecheMax);
+          // Bei einem MFH ist die Fläche im Kopf die Summe der Einheiten; die Grenzen gelten je Einheit.
+          for (const f of w.einheiten?.map((e) => e.flaecheM2x100) ?? [w.flaecheM2x100]) {
+            expect(f).toBeGreaterThanOrEqual(P.flaecheMin);
+            expect(f).toBeLessThanOrEqual(P.flaecheMax);
+          }
           expect(w.mikrolageBp).toBeGreaterThanOrEqual(P.mikroMinBp);
           expect(w.mikrolageBp).toBeLessThanOrEqual(P.mikroMaxBp);
           expect(w.baujahr).toBeGreaterThanOrEqual(P.baujahrMin);
           expect(w.baujahr).toBeLessThanOrEqual(P.baujahrMax);
           expect(w.istMieteCent).toBeLessThanOrEqual(w.marktmieteCent);
-          expect(w.istMieteCent * EINS).toBeGreaterThanOrEqual(
-            Math.floor(w.marktmieteCent * P.unterschreitungMinBp) - EINS,
-          );
+          // Ein MFH hat leere Einheiten (Ist-Miete 0): die Untergrenze gilt nur je vermieteter Einheit.
+          for (const e of w.einheiten?.filter((x) => x.istMieteCent > 0) ?? [w]) {
+            expect(e.istMieteCent * EINS).toBeGreaterThanOrEqual(
+              Math.floor(e.marktmieteCent * P.unterschreitungMinBp) - EINS,
+            );
+          }
           expect(a.preisCent).toBeGreaterThan(0);
           expect(a.verkaeufer.aufschlagBp).toBeGreaterThanOrEqual(
             P.aufschlagMinBp.TAL + Math.min(...Object.values(P.aufschlagMotivBp)),
@@ -465,7 +471,7 @@ describe('Parameter', () => {
       expect(['BELEGT', 'ABGELEITET', 'GESCHÄTZT', 'DESIGN']).toContain(par.status);
       expect(par.quelle.length).toBeGreaterThan(0);
       expect(par.stand).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      if (par.status === 'GESCHÄTZT') expect(par.luecke).toMatch(/^LR-1[2-6]$/);
+      if (par.status === 'GESCHÄTZT') expect(par.luecke).toMatch(/^LR-(1[2-6]|83)$/);
     }
   });
 

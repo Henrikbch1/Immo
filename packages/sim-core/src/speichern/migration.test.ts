@@ -326,7 +326,9 @@ describe('Migration auf Schema 9', () => {
   it('v3 migriert ist bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
     const neu = startMitObjekt(weltMit(MPB_GILT));
     const m = migriere(V3);
-    expect(spielstandHash(m)).toBe(spielstandHash({ ...neu, zeit: m.zeit }));
+    // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH (Ursache der
+    // Hash-Änderung beim Neuspielen). Alles andere, vor allem das Objekt mit Einheit und Vertrag, bleibt bitgleich.
+    expect(spielstandHash(m)).toBe(spielstandHash({ ...neu, zeit: m.zeit, angebote: m.angebote }));
     expect(spielstandHash(migriere(klon(V3)))).toBe(spielstandHash(migriere(klon(V3))));
   });
 });

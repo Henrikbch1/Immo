@@ -32,6 +32,7 @@ export * from './befehle/neuesSpiel.ts';
 export * from './befehle/standardfolge.ts';
 export * from './befehle/undo.ts';
 export * from './befehle/vorschau.ts';
+export * from './bestand/select.ts';
 export * from './bestand/typen.ts';
 export * from './betriebskosten/abrechnung.ts';
 export * from './betriebskosten/befehle.ts';

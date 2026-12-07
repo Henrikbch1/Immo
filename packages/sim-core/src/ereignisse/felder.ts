@@ -36,7 +36,10 @@ function bauteilAusgefallen(
 }
 
 export const EREIGNIS_FELDER: Readonly<Record<string, Leser>> = {
-  'einheit.status': (s, r) => (r.objektId ? s.einheiten[einheitIdFuer(r.objektId)]?.status : undefined),
+  'einheit.status': (s, r) => {
+    const id = r.einheitId ?? (r.objektId ? einheitIdFuer(r.objektId) : undefined);
+    return id !== undefined && Object.hasOwn(s.einheiten, id) ? s.einheiten[id]?.status : undefined;
+  },
   'einheit.leerMonate': (s, r, m) => (r.objektId ? leerstandMonate(s, r.objektId, m) : undefined),
   'mv.unter': (s, r) => mvVon(s, r)?.unter,
   'mv.rueckstandCent': (s, r) => mvVon(s, r)?.rueckstandCent,

@@ -7,16 +7,17 @@
  * bis zur Frist entfällt die Nachforderung, ein Guthaben bleibt (INV-26).
  */
 import type { Draft } from 'immer';
+import { einheitenVon } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
 import { entscheidung, info } from '../vermietung/meldung.ts';
-import type { Einheit, Mietvertrag } from '../vermietung/typen.ts';
-import { einheitIdFuer } from '../vermietung/uebernahme.ts';
+import type { Mietvertrag } from '../vermietung/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { berechneAbrechnung } from './abrechnung.ts';
+import { hausBetriebA03 } from './haus.ts';
 import { abrechnungId, abrechnungsEingabe, abrechnungsFrist, eigentumAb, mietZeitraum } from './select.ts';
 import type { AbrFehler, Nebenkostenabrechnung } from './typen.ts';
 
@@ -28,20 +29,27 @@ function grundsteuerA03(ctx: SchrittKontext): void {
   for (const id of Object.keys(s.objekte).sort()) {
     const o = s.objekte[id] as Objekt;
     if (monat < o.nlw) continue;
-    const e = s.einheiten[einheitIdFuer(o.id)] as Einheit | undefined;
-    if (!e) continue;
-    const jahr = roundHalfAwayFromZero((pw('opex.grundsteuer.jeM2Jahr') * e.flaecheM2x100) / 100);
-    const quartal = roundHalfAwayFromZero(jahr / 4);
-    if (quartal === 0) continue;
-    ctx.buche({
-      art: 'GRUNDSTEUER',
-      betragCent: -quartal,
-      betrkvNr: 1,
-      objektId: o.id,
-      einheitId: e.id,
-      ursache: { typ: 'SCHRITT', id: 'A03' },
-    });
+    // Je Einheit nach ihrer Fläche (bei einer ETW eine, bei einem MFH alle Einheiten des Hauses).
+    for (const e of einheitenVon(s, o.id)) {
+      const jahr = roundHalfAwayFromZero((pw('opex.grundsteuer.jeM2Jahr') * e.flaecheM2x100) / 100);
+      const quartal = roundHalfAwayFromZero(jahr / 4);
+      if (quartal === 0) continue;
+      ctx.buche({
+        art: 'GRUNDSTEUER',
+        betragCent: -quartal,
+        betrkvNr: 1,
+        objektId: o.id,
+        einheitId: e.id,
+        ursache: { typ: 'SCHRITT', id: 'A03' },
+      });
+    }
   }
+}
+
+/** A03: Grundsteuer je Einheit, bei einem MFH zusätzlich die laufenden Kosten des Hauses (`haus.ts`). */
+function kostenA03(ctx: SchrittKontext): void {
+  grundsteuerA03(ctx);
+  hausBetriebA03(ctx);
 }
 
 interface Aenderung {
@@ -329,7 +337,7 @@ function abrechnungB15(ctx: SchrittKontext): void {
 export const betriebskostenEngine: Engine = {
   id: 'betriebskosten',
   schritte: [
-    { id: 'A03', lauf: grundsteuerA03 },
+    { id: 'A03', lauf: kostenA03 },
     { id: 'B15', lauf: abrechnungB15 },
   ],
   invarianten: [

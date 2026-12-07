@@ -16,6 +16,8 @@ export type AkquiseParameterId =
   | 'acq.dauer.unterlagen.max'
   | 'acq.kosten.besichtigung'
   | 'acq.kosten.unterlagen'
+  | 'acq.mfh.unterlagen.jeEinheit'
+  | 'acq.mfh.unterlagen.dauerPlus'
   | 'acq.genauigkeit.besichtigung'
   | 'acq.genauigkeit.besichtigung.flaeche'
   | 'acq.genauigkeit.geprueft'
@@ -258,6 +260,24 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     },
   ),
   p(
+    'acq.mfh.unterlagen.jeEinheit',
+    'Mieterliste und Mietverträge eines MFH: Zuschlag je weitere Einheit auf die Kosten der Unterlagen',
+    3_000,
+    'bp',
+    'GESCHÄTZT',
+    {
+      luecke: 'LR-83',
+      hinweis: 'Annahme Z14: die Prüfung der Mieterliste und der Mietverträge wächst mit der Einheitenzahl.',
+    },
+  ),
+  p(
+    'acq.mfh.unterlagen.dauerPlus',
+    'Mieterliste und Mietverträge eines MFH: zusätzliche Monate Prüfdauer',
+    1,
+    'monate',
+    'DESIGN',
+  ),
+  p(
     'acq.genauigkeit.besichtigung',
     'Schätzspanne der Besichtigung für Kosten sichtbarer Mängel, ±',
     2_000,
@@ -305,6 +325,8 @@ export interface AkquiseParameter {
   dauerUnterlagenMax: number;
   kostenBesichtigungCent: number;
   kostenUnterlagenCent: number;
+  mfhUnterlagenJeEinheitBp: number;
+  mfhUnterlagenDauerPlus: number;
   genauigkeitBesichtigungBp: number;
   genauigkeitFlaecheBp: number;
   genauigkeitGeprueftBp: number;
@@ -338,6 +360,8 @@ export function akquiseParameter(): AkquiseParameter {
     dauerUnterlagenMax: wert('acq.dauer.unterlagen.max'),
     kostenBesichtigungCent: wert('acq.kosten.besichtigung'),
     kostenUnterlagenCent: wert('acq.kosten.unterlagen'),
+    mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
+    mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),
     genauigkeitBesichtigungBp: wert('acq.genauigkeit.besichtigung'),
     genauigkeitFlaecheBp: wert('acq.genauigkeit.besichtigung.flaeche'),
     genauigkeitGeprueftBp: wert('acq.genauigkeit.geprueft'),

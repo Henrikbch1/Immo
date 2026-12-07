@@ -4,6 +4,7 @@
  * Mieter und taucht hier nie auf (INV-24).
  */
 
+import { einheitenVon } from '../bestand/select.ts';
 import type { AntragEingabe } from '../kalkulation/bankkennzahlen.ts';
 import { type Cents, cents } from '../kern/geld.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
@@ -62,11 +63,14 @@ export function bestandAusHauptbuch(s: Spielstand): AntragEingabe['bestand'] {
   return Object.keys(s.objekte)
     .sort()
     .map((objektId) => {
-      const einheit = Object.values(s.einheiten).find((e) => e.objektId === objektId);
-      const mv = einheit?.status === 'AKTIV' && einheit.mvId ? s.mietvertraege[einheit.mvId] : undefined;
+      // Alle vermieteten Einheiten des Objekts zählen (ETW: eine, MFH: mehrere).
+      const vertraege = einheitenVon(s, objektId)
+        .filter((e) => e.status === 'AKTIV' && e.mvId)
+        .map((e) => s.mietvertraege[e.mvId as string])
+        .filter((mv) => mv !== undefined);
       return {
-        nkmIstMonatCent: mv?.kaltmieteCent ?? cents(0),
-        kalteBkMonatCent: mv?.bkVorauszahlungCent ?? cents(0),
+        nkmIstMonatCent: cents(vertraege.reduce((a, mv) => a + mv.kaltmieteCent, 0)),
+        kalteBkMonatCent: cents(vertraege.reduce((a, mv) => a + mv.bkVorauszahlungCent, 0)),
         kapitaldienstMonatCent: kapitaldienst(s, objektId),
         nuKostenMonatCent: letzterMonat(s.journal, objektId, [
           'HAUSGELD_NICHT_UMLAGEF',

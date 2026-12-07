@@ -7,6 +7,7 @@
 import { dealSchritt, istEnde, naechsterStatus } from '../akquise/deal.ts';
 import { knkFuer } from '../akquise/kaufprozess.ts';
 import type { Deal } from '../akquise/typen.ts';
+import { maklerSatzKaeufer } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import type { Befehl, Fehler } from '../befehle/befehle.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
@@ -86,7 +87,7 @@ export function antragEingabe(
       nkmIstMonatCent: a.wahr.istMieteCent,
       kalteBkMonatCent: cents(roundHalfAwayFromZero((a.wahr.hausgeldCent * pw('weg.umlagequote')) / EINS)),
       mietvertragVorhanden: unterlagen.includes('MIETVERTRAG'),
-      maklerSatzBp: a.kanal === 'MAKLER' ? bp(pw('knk.makler.kaeuferSatz')) : null,
+      maklerSatzBp: maklerSatzKaeufer(a),
       ...bekannt,
     },
     darlehenWunschCent: wunsch.darlehenCent,

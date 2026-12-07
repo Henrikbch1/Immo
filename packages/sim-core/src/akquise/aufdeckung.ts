@@ -14,6 +14,7 @@ import type { Spielstand } from '../speichern/spielstand.ts';
 import { type AkquiseParameter, akquiseParameter } from './parameter.ts';
 import {
   type AngebotsWissen,
+  type EinheitWissen,
   MANGEL_JE_MERKMAL,
   MERKMALE,
   type Merkmal,
@@ -76,6 +77,8 @@ export function schaetzSpanne(t: number, gBp: number, z: Zufall, k: number): [nu
 
 export interface AufdeckungsErgebnis {
   merkmale: Partial<Record<Merkmal, Wissensstand>>;
+  /** MFH, Unterlagen: Mieterliste je Einheit (geprüfte Ist-Miete und Rückstand). */
+  einheiten?: EinheitWissen[];
   /** Mängel, deren Merkmal dieser Schritt voll aufdeckt (✓), mit Kosten. */
   befunde: Partial<Record<MangelCode, Cents>>;
 }
@@ -116,7 +119,23 @@ export function aufdecken(
     if (spalte[MANGEL_JE_MERKMAL[mangel.code]] !== 'VOLL') continue;
     befunde[mangel.code] = cents((befunde[mangel.code] ?? 0) + mangel.kostenCent);
   }
-  return { merkmale, befunde };
+  // Mieterliste und Mietverträge: Unterlagen decken je Einheit Ist-Miete und Rückstand auf (INV-09: nur hier gelesen).
+  const einheiten =
+    art === 'UNTERLAGEN' && a.wahr.einheiten
+      ? a.wahr.einheiten.map(
+          (e): EinheitWissen => ({
+            istMiete: {
+              stufe: 'GEPRUEFT',
+              wert: e.istMieteCent,
+              genauigkeitBp: bp(p.genauigkeitGeprueftBp),
+              quelle: 'UNTERLAGE',
+              monat,
+            },
+            rueckstandCent: e.rueckstandCent,
+          }),
+        )
+      : undefined;
+  return { merkmale, befunde, ...(einheiten ? { einheiten } : {}) };
 }
 
 /** Leeres Wissen zu einem Angebot. */
@@ -141,6 +160,7 @@ export function einarbeiten(
     laufend: w.laufend.filter((l) => l !== auftrag),
     erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
     befunde: { ...w.befunde, ...erg.befunde },
+    ...(erg.einheiten ? { einheiten: erg.einheiten } : w.einheiten ? { einheiten: w.einheiten } : {}),
   };
 }
 
@@ -174,18 +194,31 @@ export function ergebnisParams(
 // Befehle
 
 /** Kosten eines Prüfschritts in Cent (Parameter `acq.kosten.*`). */
-export function pruefKosten(art: PruefArt, p: AkquiseParameter = akquiseParameter()): Cents {
-  return cents(art === 'BESICHTIGUNG' ? p.kostenBesichtigungCent : p.kostenUnterlagenCent);
+export function pruefKosten(
+  art: PruefArt,
+  p: AkquiseParameter = akquiseParameter(),
+  /** Einheiten des Objekts: bei einem MFH kostet die Prüfung der Mieterliste und der Mietverträge je weitere Einheit mehr. */
+  einheiten = 1,
+): Cents {
+  if (art === 'BESICHTIGUNG') return cents(p.kostenBesichtigungCent);
+  const zuschlagBp = Math.max(0, einheiten - 1) * p.mfhUnterlagenJeEinheitBp;
+  return cents(Math.round((p.kostenUnterlagenCent * (EINS + zuschlagBp)) / EINS));
+}
+
+/** Einheiten, über die ein Prüfschritt am Angebot läuft (ETW: 1). */
+export function pruefEinheiten(a: Pick<Angebot, 'wahr'> | undefined): number {
+  return a?.wahr.einheiten?.length ?? 1;
 }
 
 /** Dauer eines Prüfschritts in Monaten als Spanne (Parameter `acq.dauer.*`). */
 export function pruefDauer(
   art: PruefArt,
   p: AkquiseParameter = akquiseParameter(),
+  einheiten = 1,
 ): { min: number; max: number } {
-  return art === 'BESICHTIGUNG'
-    ? { min: p.dauerBesichtigung, max: p.dauerBesichtigung }
-    : { min: p.dauerUnterlagenMin, max: p.dauerUnterlagenMax };
+  if (art === 'BESICHTIGUNG') return { min: p.dauerBesichtigung, max: p.dauerBesichtigung };
+  const plus = einheiten > 1 ? p.mfhUnterlagenDauerPlus : 0;
+  return { min: p.dauerUnterlagenMin + plus, max: p.dauerUnterlagenMax + plus };
 }
 
 /** Prüft, ob der Prüfschritt jetzt beauftragt werden kann (ohne Monat und Befehls-Id). */
@@ -198,7 +231,7 @@ export function pruefFehler(s: Spielstand, angebotId: string, art: PruefArt): Fe
   if (w?.erledigt.some((l) => l.art === art && l.ergebnis === 'FERTIG')) {
     return { code: 'PRUEFUNG_ERLEDIGT', params: { angebotId, art } };
   }
-  const kosten = pruefKosten(art);
+  const kosten = pruefKosten(art, akquiseParameter(), pruefEinheiten(a));
   if (s.konten.giroCent < kosten) {
     return {
       code: 'GELD_FEHLT',
@@ -212,10 +245,11 @@ export function pruefFehler(s: Spielstand, angebotId: string, art: PruefArt): Fe
 export function beauftrage(s: Spielstand, angebotId: string, art: PruefArt): Spielstand {
   const p = akquiseParameter();
   const monat = s.uhr.monat;
-  const { min, max } = pruefDauer(art, p);
+  const einheiten = pruefEinheiten(s.angebote[angebotId]);
+  const { min, max } = pruefDauer(art, p, einheiten);
   const dauer =
     min === max ? min : strom(s.meta.seed, 'INSPECTION', monat, angebotId, art, 'dauer').ganz(min, max);
-  const kostenCent = pruefKosten(art, p);
+  const kostenCent = pruefKosten(art, p, einheiten);
   const auftrag: Pruefauftrag = { art, beauftragt: monat, fertig: plusMonate(monat, dauer), kostenCent };
   const w = s.wissen[angebotId] ?? leeresWissen();
   const gebucht = bucheSofort(s, { art, betragCent: -kostenCent });

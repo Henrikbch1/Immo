@@ -8,7 +8,7 @@ import { type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import type { BuchungsArt, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { pruefDauer, pruefFehler, pruefKosten } from './aufdeckung.ts';
+import { pruefDauer, pruefEinheiten, pruefFehler, pruefKosten } from './aufdeckung.ts';
 import {
   type DealBefehl,
   dealFehler,
@@ -44,10 +44,11 @@ export interface PruefVorschau {
 
 /** Folgenvorschau eines Prüfschritts (Kosten, Dauer, ob er jetzt möglich ist). */
 export function pruefVorschau(s: Spielstand, angebotId: string, art: PruefArt): PruefVorschau {
-  const { min, max } = pruefDauer(art);
+  const einheiten = pruefEinheiten(Object.hasOwn(s.angebote, angebotId) ? s.angebote[angebotId] : undefined);
+  const { min, max } = pruefDauer(art, undefined, einheiten);
   return {
     art,
-    kostenCent: pruefKosten(art),
+    kostenCent: pruefKosten(art, undefined, einheiten),
     dauerMin: min,
     dauerMax: max,
     fehler: pruefFehler(s, angebotId, art),

@@ -29,6 +29,18 @@ export interface AngebotSicht {
   erledigt: AngebotsWissen['erledigt'];
   /** Belegte Mängel mit Kosten (aus Unterlagen). */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Nur MFH: Einheitenliste des Exposés mit dem Prüfstand je Einheit (Mieterliste aus den Unterlagen). */
+  einheiten?: readonly EinheitSicht[];
+}
+
+/** Eine Einheit im MFH-Exposé: was das Exposé nennt und, nach den Unterlagen, was geprüft ist (INV-09). */
+export interface EinheitSicht {
+  nr: number;
+  flaecheM2x100: number;
+  /** Ist-Miete laut Exposé (Parteivortrag); 0 = leer. */
+  exposeMieteCent: Cents;
+  /** Nach der Prüfung der Unterlagen; sonst unbekannt (`null`). */
+  geprueft: { istMieteCent: Cents; rueckstandCent: Cents } | null;
 }
 
 /** Exposé-Spalte der Matrix: was das Exposé behauptet (Parteivortrag). Gewerke und WEG: „0 €“ nur bei Zusicherung. */
@@ -73,7 +85,24 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     laufend: w?.laufend ?? [],
     erledigt: w?.erledigt ?? [],
     befunde: w?.befunde ?? {},
+    ...(a.expose.einheiten ? { einheiten: einheitenSicht(a.expose.einheiten, w) } : {}),
   };
+}
+
+function einheitenSicht(
+  liste: NonNullable<Angebot['expose']['einheiten']>,
+  w: AngebotsWissen | undefined,
+): EinheitSicht[] {
+  return liste.map((e, i) => {
+    const g = w?.einheiten?.[i];
+    const wert = g?.istMiete.stufe === 'GEPRUEFT' ? g.istMiete.wert : null;
+    return {
+      nr: i + 1,
+      flaecheM2x100: e.flaecheM2x100,
+      exposeMieteCent: e.istMieteCent,
+      geprueft: g && wert !== null ? { istMieteCent: cents(wert), rueckstandCent: g.rueckstandCent } : null,
+    };
+  });
 }
 
 /** Sichten der aktiven Angebote einer Region, neueste zuerst. */

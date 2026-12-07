@@ -76,7 +76,13 @@ export type AngebotParameterId =
   | 'offers.rendite.mix.schnell'
   | 'offers.rendite.mix.typisch'
   | 'offers.rendite.mix.selten'
-  | 'offers.rendite.mix.selten.anteil';
+  | 'offers.rendite.mix.selten.anteil'
+  | 'offers.mfh.anteil'
+  | 'offers.mfh.einheiten.min'
+  | 'offers.mfh.einheiten.max'
+  | 'offers.mfh.leerstand.anteil'
+  | 'offers.mfh.rueckstand.anteil'
+  | 'offers.mfh.rueckstand.monateMax';
 
 type Eintrag = [AngebotParameterId, Parameter];
 
@@ -268,6 +274,36 @@ export const ANGEBOT_PARAMETER = Object.fromEntries([
     ...LR14,
     einheit: 'anteil',
   }),
+  // Mehrfamilienhäuser (Z14, LR-83): Anteil im Strom, Einheitenzahl, Leerstand und Rückstand je Einheit
+  p('offers.mfh.anteil', 'Anteil Mehrfamilienhäuser an den neuen Angeboten', 800, 'GESCHÄTZT', {
+    luecke: 'LR-83',
+    hinweis:
+      'Kein Marktanteil im Vault; Spielauswahl, damit MFH im Markt sichtbar, aber nicht der Normalfall sind.',
+  }),
+  p('offers.mfh.einheiten.min', 'Einheiten eines Mehrfamilienhauses, mindestens', 3, 'DESIGN', {
+    einheit: 'anteil',
+    hinweis: 'Fallstudien nennen 7 bis 9 Einheiten (14 §2.2); das Spiel beginnt kleiner.',
+  }),
+  p('offers.mfh.einheiten.max', 'Einheiten eines Mehrfamilienhauses, höchstens', 8, 'DESIGN', {
+    einheit: 'anteil',
+  }),
+  p('offers.mfh.leerstand.anteil', 'Anteil leerer Einheiten im Mehrfamilienhaus', 1_000, 'GESCHÄTZT', {
+    luecke: 'LR-83',
+    hinweis: 'Annahme; Fallstudien nennen Gewerbe-Leerstand als Risiko (14 §2.2), keine Quote.',
+  }),
+  p('offers.mfh.rueckstand.anteil', 'Anteil vermieteter Einheiten mit Mietrückstand', 800, 'GESCHÄTZT', {
+    luecke: 'LR-83',
+  }),
+  p(
+    'offers.mfh.rueckstand.monateMax',
+    'Mietrückstand einer Einheit, Monatsmieten höchstens',
+    3,
+    'GESCHÄTZT',
+    {
+      einheit: 'anteil',
+      luecke: 'LR-83',
+    },
+  ),
   // Spielmechanik (DESIGN)
   p('offers.max_aktiv', 'Aktive Angebote je Region, höchstens', 40, 'DESIGN', { einheit: 'anteil' }),
   p('offers.start.vorlauf', 'Vorlauf des Anfangsbestands', 6, 'DESIGN', {
@@ -403,6 +439,12 @@ export interface AngebotParameter {
   renditeTypischBp: number;
   renditeSeltenBp: number;
   renditeSeltenAnteilBp: number;
+  mfhAnteilBp: number;
+  mfhEinheitenMin: number;
+  mfhEinheitenMax: number;
+  mfhLeerstandBp: number;
+  mfhRueckstandBp: number;
+  mfhRueckstandMonateMax: number;
 }
 
 function wert(id: AngebotParameterId): number {
@@ -465,5 +507,11 @@ export function angebotParameter(): AngebotParameter {
     renditeTypischBp: wert('offers.rendite.mix.typisch'),
     renditeSeltenBp: wert('offers.rendite.mix.selten'),
     renditeSeltenAnteilBp: wert('offers.rendite.mix.selten.anteil'),
+    mfhAnteilBp: wert('offers.mfh.anteil'),
+    mfhEinheitenMin: wert('offers.mfh.einheiten.min'),
+    mfhEinheitenMax: wert('offers.mfh.einheiten.max'),
+    mfhLeerstandBp: wert('offers.mfh.leerstand.anteil'),
+    mfhRueckstandBp: wert('offers.mfh.rueckstand.anteil'),
+    mfhRueckstandMonateMax: wert('offers.mfh.rueckstand.monateMax'),
   };
 }

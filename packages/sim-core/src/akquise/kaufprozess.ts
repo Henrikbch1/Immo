@@ -9,18 +9,19 @@
  * Kaufpreis in m + 1 bis 2 Monate (A07), Nutzen-Lasten-Wechsel immer am Monatsersten danach (B06, Objekt entsteht).
  */
 import type { Draft } from 'immer';
+import { maklerSatzKaeufer } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import type { Befehl, BefehlDaten, Fehler } from '../befehle/befehle.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import { KNK_ARTEN } from '../buch/arten.ts';
 import { type Kaufnebenkosten, kaufnebenkosten } from '../kalkulation/kalkulation.ts';
-import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { type Bundesland, pw } from '../parameter/parameter.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
-import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
+import { uebernahmeAnlegen, uebernahmenMfhAnlegen } from '../vermietung/uebernahme.ts';
 import { hausgeldAufteilung } from '../weg/hausgeld.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
@@ -101,7 +102,7 @@ export function knkFuer(a: Angebot, preisCent: Cents, welt: Welt | null): Kaufne
   return kaufnebenkosten({
     kaufpreis: preisCent,
     bundesland: BUNDESLAND[region.land],
-    maklerSatz: a.kanal === 'MAKLER' ? bp(pw('knk.makler.kaeuferSatz')) : null,
+    maklerSatz: maklerSatzKaeufer(a),
   });
 }
 
@@ -533,6 +534,7 @@ export function dealsB06(ctx: SchrittKontext): void {
         dealId: d.id,
         angebotId: d.angebotId,
         regionId: a.regionId,
+        ...(a.objektart === 'MFH' ? { art: 'MFH' as const } : {}),
         kaufpreisCent: d.einigungCent as Cents,
         knkCent: bezahltKnk(s, d.id),
         nlw: monat,
@@ -542,24 +544,25 @@ export function dealsB06(ctx: SchrittKontext): void {
           .sort(),
       };
       // Z8: Einheit mit Bestandsmieter, Vertrag und Kaution (Treuhand) gehen mit dem Objekt über.
-      const u = uebernahmeAnlegen({
-        seed: s.meta.seed,
-        objekt,
-        angebot: a,
-        mvNr: Object.keys(s.mietvertraege).length + neueVertraege + 1,
-      });
-      if (u.vertrag) neueVertraege++;
+      const mvNr = Object.keys(s.mietvertraege).length + neueVertraege + 1;
+      const uebernahmen =
+        a.objektart === 'MFH'
+          ? uebernahmenMfhAnlegen({ seed: s.meta.seed, objekt, angebot: a, mvNr })
+          : [uebernahmeAnlegen({ seed: s.meta.seed, objekt, angebot: a, mvNr })];
+      neueVertraege += uebernahmen.filter((x) => x.vertrag).length;
       ctx.aendere((e) => {
         e.objekte[objektId] = objekt as Draft<typeof objekt>;
         for (const lid of objekt.darlehenIds) {
           const l = e.darlehen[lid];
           if (l) l.objektId = objektId;
         }
-        e.einheiten[u.einheit.id] = u.einheit as Draft<typeof u.einheit>;
-        if (u.mieter && u.vertrag) {
-          e.mieter[u.mieter.id] = u.mieter as Draft<typeof u.mieter>;
-          e.mietvertraege[u.vertrag.id] = u.vertrag as Draft<typeof u.vertrag>;
-          e.konten.treuhand[u.vertrag.id] = u.treuhandCent;
+        for (const u of uebernahmen) {
+          e.einheiten[u.einheit.id] = u.einheit as Draft<typeof u.einheit>;
+          if (u.mieter && u.vertrag) {
+            e.mieter[u.mieter.id] = u.mieter as Draft<typeof u.mieter>;
+            e.mietvertraege[u.vertrag.id] = u.vertrag as Draft<typeof u.vertrag>;
+            e.konten.treuhand[u.vertrag.id] = u.treuhandCent;
+          }
         }
         e.review[objektId] = { faellig: plusMonate(monat, pw('review.nachMonaten')), gesehen: false };
       });

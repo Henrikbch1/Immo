@@ -2,6 +2,8 @@
  * Lesesicht auf den Angebotsmarkt (02 §2.3): nur Ids und Anzahl, keine Wahrheit. Was der Spieler von einem Angebot
  * sieht, liefert die Projektion (`projektion/spielerSicht.ts`, T5), nie `wahr` oder `verkaeufer` (INV-09).
  */
+import { bp } from '../kern/geld.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Angebot } from './typen.ts';
 
@@ -27,4 +29,13 @@ export function anzahlAktiverAngebote(s: Pick<Spielstand, 'angebote'>, regionId:
   let n = 0;
   for (const a of Object.values(s.angebote)) if (a.status === 'AKTIV' && a.regionId === regionId) n++;
   return n;
+}
+
+/**
+ * Maklersatz, den du als Käufer trägst (bp), oder null ohne Makler. Wohnung: `knk.makler.kaeuferSatz` (Halbteilung,
+ * § 656c BGB); Mehrfamilienhaus: `knk.makler.kaeuferSatzMfh`, die Halbteilung gilt dort nicht.
+ */
+export function maklerSatzKaeufer(a: Pick<Angebot, 'kanal' | 'objektart'>) {
+  if (a.kanal !== 'MAKLER') return null;
+  return bp(pw(a.objektart === 'MFH' ? 'knk.makler.kaeuferSatzMfh' : 'knk.makler.kaeuferSatz'));
 }

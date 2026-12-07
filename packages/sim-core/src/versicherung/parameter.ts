@@ -229,6 +229,16 @@ const EINZEL = Object.fromEntries([
     `${Q}; E-38`,
   ),
   p(
+    'insurance.mfh.skala',
+    'Prämie und mittlere Schadenhöhe je Einheit eines MFH im Verhältnis zur Wohnung (bp)',
+    7_000,
+    'bp',
+    'GESCHÄTZT',
+    Q_ANNAHME,
+    'LR-82',
+    'Eine Hauspolice mit n Einheiten kostet weniger als n Einzelpolicen; kein Vault-Beleg für den Faktor.',
+  ),
+  p(
     'insurance.aufschlag.schaden',
     'Prämienaufschlag auf eine Police nach einem gemeldeten Schaden',
     1_000,
@@ -263,4 +273,5 @@ export type VersicherungParameterId =
   | 'insurance.kuendigung.schaeden'
   | 'insurance.kuendigung.zeitraum'
   | 'insurance.kuendigung.vorlauf'
+  | 'insurance.mfh.skala'
   | 'insurance.aufschlag.schaden';

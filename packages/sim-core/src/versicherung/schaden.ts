@@ -33,12 +33,14 @@ export function neuerSchaden(
   monat: MonthIndex,
   z: Zufall,
   bauteil?: Schadenfall['bauteil'],
+  /** Skala gegenüber einer Wohnung (bp, 10 000 = eine Wohnung; MFH: Einheiten mal `insurance.mfh.skala`). */
+  skalaBp = 10_000,
 ): Schadenfall {
   return {
     id: schadenId(monat, objektId, gefahr),
     gefahr,
     objektId,
-    betragCent: schadenHoehe(gefahr, z),
+    betragCent: cents(roundHalfAwayFromZero((schadenHoehe(gefahr, z) * skalaBp) / 10_000)),
     monat,
     status: 'ENTSTANDEN',
     meldefristMonat: plusMonate(monat, pw('insurance.meldefrist.monate')),

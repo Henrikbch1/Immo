@@ -9,7 +9,14 @@ import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { bearbeitungsdauer } from './schaden.ts';
-import { deckungsVorschau, neuwertCent, policenVonObjekt, policeOrNull, schadenOrNull } from './select.ts';
+import {
+  deckungsVorschau,
+  neuwertCent,
+  objektSkalaBp,
+  policenVonObjekt,
+  policeOrNull,
+  schadenOrNull,
+} from './select.ts';
 import { POLICE_WAEHLBAR, type Police, type Schadenfall } from './typen.ts';
 
 export type VersicherungsBefehl = Extract<
@@ -99,7 +106,10 @@ export function wendeVersicherungsBefehlAn(s: Spielstand, b: VersicherungsBefehl
         art: b.art,
         abgeschlossenMonat: s.uhr.monat,
         praemieJahrCent: cents(
-          roundHalfAwayFromZero((pw(`insurance.praemie.${b.art}`) * b.summeAnteilBp) / EINS),
+          roundHalfAwayFromZero(
+            (((pw(`insurance.praemie.${b.art}`) * b.summeAnteilBp) / EINS) * objektSkalaBp(s, b.objektId)) /
+              EINS,
+          ),
         ),
         selbstbehaltCent: cents(pw(`insurance.selbstbehalt.${b.art}`)),
         summeCent: cents(roundHalfAwayFromZero((neuwert * b.summeAnteilBp) / EINS)),

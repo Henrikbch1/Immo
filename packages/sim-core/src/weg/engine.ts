@@ -6,6 +6,7 @@
  */
 import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
+import { objektArt } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { BETRKV_KATALOG } from '../betriebskosten/katalog.ts';
 import { bauteilplan } from '../gebaeude/bauteile.ts';
@@ -36,7 +37,7 @@ function hausgeldA03(ctx: SchrittKontext): void {
   for (const id of Object.keys(s.objekte).sort()) {
     const o = s.objekte[id] as Objekt;
     const a = s.angebote[o.angebotId] as Angebot | undefined;
-    if (!a || monat < o.nlw) continue;
+    if (!a || monat < o.nlw || objektArt(o) === 'MFH') continue;
     const vorhanden = Object.hasOwn(s.weg, wegIdFuer(o.id)) ? s.weg[wegIdFuer(o.id)] : undefined;
     const weg = vorhanden ?? wegErzeugen(o.id, a.wahr.hausgeldCent, ctx.rng);
     const b = bezug(o.id, 'A03');

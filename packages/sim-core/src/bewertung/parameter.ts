@@ -17,6 +17,8 @@ const LAGEKLASSEN: readonly Lageklasse[] = ['A', 'B', 'C', 'D'];
 
 export type BewertungParameterId =
   | 'val.omega.ETW'
+  | 'val.omega.MFH'
+  | 'val.vergleich.mfhFaktor'
   | `val.liegenschaftszins.${Lageklasse}`
   | 'val.bewirtschaftung'
   | `val.alter.${Baujahrklasse}`
@@ -61,6 +63,22 @@ const STAU: Record<(typeof ZUSTAENDE)[number], number> = { GUT: 0, MITTEL: 8_000
 
 export const BEWERTUNG_PARAMETER = Object.fromEntries([
   p('val.omega.ETW', 'Gewicht des Vergleichswerts ω (ETW)', 7_000, 'DESIGN'),
+  p(
+    'val.omega.MFH',
+    'Gewicht des Vergleichswerts ω (MFH): ein Mehrfamilienhaus wird vor allem nach dem Ertrag bewertet',
+    3_000,
+    'DESIGN',
+    'bp',
+    '02 §2.16: ω ETW 0,7, MFH 0,3.',
+  ),
+  p(
+    'val.vergleich.mfhFaktor',
+    'Vergleichswert je m² eines MFH im Verhältnis zum ETW-Preis der Region',
+    8_500,
+    'GESCHÄTZT',
+    'bp',
+    'Mehrfamilienhäuser werden je m² Wohnfläche meist unter dem ETW-Niveau gehandelt; kein Beleg im Vault (LR-83).',
+  ),
   ...LAGEKLASSEN.map((k) =>
     p(`val.liegenschaftszins.${k}`, `Liegenschaftszins Lageklasse ${k}`, LZ[k], 'GESCHÄTZT'),
   ),
@@ -105,6 +123,9 @@ export const BEWERTUNG_PARAMETER = Object.fromEntries([
 
 export interface BewertungParameter {
   omegaBp: number;
+  /** Gewicht des Vergleichswerts eines MFH und dessen Preisfaktor gegenüber der ETW (Z14). */
+  omegaMfhBp: number;
+  mfhPreisfaktorBp: number;
   liegenschaftszinsBp: Record<Lageklasse, number>;
   bewirtschaftungBp: number;
   alterBp: Record<Baujahrklasse, number>;
@@ -122,6 +143,8 @@ function wert(id: BewertungParameterId): number {
 export function bewertungParameter(): BewertungParameter {
   return {
     omegaBp: wert('val.omega.ETW'),
+    omegaMfhBp: wert('val.omega.MFH'),
+    mfhPreisfaktorBp: wert('val.vergleich.mfhFaktor'),
     liegenschaftszinsBp: {
       A: wert('val.liegenschaftszins.A'),
       B: wert('val.liegenschaftszins.B'),

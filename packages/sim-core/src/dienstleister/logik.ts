@@ -23,14 +23,14 @@ export function istWaehlbar(rolle: string): rolle is WaehlbareRolle {
   return (WAEHLBARE_ROLLEN as readonly string[]).includes(rolle);
 }
 
-export function einheitenVon(s: Pick<Spielstand, 'einheiten'>, objektId: string): number {
+export function einheitenZahl(s: Pick<Spielstand, 'einheiten'>, objektId: string): number {
   return Object.values(s.einheiten).filter((e) => e.objektId === objektId).length;
 }
 
 /** Honorar je Monat für alle Einheiten des Objekts (Cent, positiv). */
 export function honorarMonatCent(s: Pick<Spielstand, 'einheiten'>, objektId: string, rolle: Rolle): number {
   if (!istWaehlbar(rolle)) return 0;
-  return pw(`weg.verwaltung.kosten.${rolle}`) * einheitenVon(s, objektId);
+  return pw(`weg.verwaltung.kosten.${rolle}`) * einheitenZahl(s, objektId);
 }
 
 export function neueDelegation(rolle: WaehlbareRolle, monat: number): Delegation {
@@ -63,7 +63,7 @@ export interface Vergleich {
 
 /** Vorher (jetzt) gegen Nachher (mit der Rolle). Ändert nichts (INV-08). */
 export function vergleich(s: Spielstand, objektId: string, rolle: Rolle): Vergleich {
-  const roh = pw('player.ap.objekt.basis') + pw('player.ap.objekt.jeEinheit') * einheitenVon(s, objektId);
+  const roh = pw('player.ap.objekt.basis') + pw('player.ap.objekt.jeEinheit') * einheitenZahl(s, objektId);
   const jetzt = delegationOrNull(s, objektId);
   const neu: Delegation = {
     rolle,
@@ -103,7 +103,7 @@ export function vergleich(s: Spielstand, objektId: string, rolle: Rolle): Vergle
           istWaehlbar(rolle)
             ? ausParameter(`weg.verwaltung.kosten.${rolle}`, '×')
             : eingabe('honorarJeEinheit', 0, 'EUR', '×'),
-          eingabe('einheiten', einheitenVon(s, objektId), 'ANZAHL', '×'),
+          eingabe('einheiten', einheitenZahl(s, objektId), 'ANZAHL', '×'),
         ],
       }),
       fehler: abgeleitet({

@@ -1,9 +1,9 @@
 /** Lesesichten der Steuer-Engine auf den Bestand (Z12): Baujahr, Kaufpreisaufteilung und Objekte eines Jahres. */
+import { einheitenVon } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { bp } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
-import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import { type Aufteilung, aufteilen, referenzBodenanteilBp } from './aufteilung.ts';
 import type { Steuerjahr } from './typen.ts';
 
@@ -28,7 +28,7 @@ export function objekteImJahr(s: Pick<Spielstand, 'objekte'>, jahr: number): Obj
 
 /** Fertigstellungsjahr: die Einheit kennt das Baujahr, sonst das Angebot (Wahrheit des Kaufs). */
 export function objektBaujahr(s: Pick<Spielstand, 'einheiten' | 'angebote'>, o: Objekt): number {
-  const e = Object.hasOwn(s.einheiten, einheitIdFuer(o.id)) ? s.einheiten[einheitIdFuer(o.id)] : undefined;
+  const e = einheitenVon(s, o.id)[0];
   if (e) return e.baujahr;
   const a = Object.hasOwn(s.angebote, o.angebotId) ? s.angebote[o.angebotId] : undefined;
   return a ? a.wahr.baujahr : 1_990;

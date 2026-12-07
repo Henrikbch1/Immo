@@ -1,12 +1,19 @@
-/** Bestand des Spielers (Z7: nur das gekaufte Objekt; Einheiten, Miete und Hausgeld folgen in Z8). */
+/**
+ * Bestand des Spielers. Ein Objekt ist ein Gebäude oder eine Wohnung im Alleineigentum bzw. in einer WEG (Z14):
+ * `ETW` hat genau eine Einheit und eine WEG, `MFH` ist ein Haus im Alleineigentum mit mehreren Einheiten und ohne WEG.
+ */
 import type { Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+
+export type Objektart = 'ETW' | 'MFH';
 
 export interface Objekt {
   id: string;
   dealId: string;
   angebotId: string;
   regionId: string;
+  /** Objektart; fehlt bei Spielständen bis Z13 und bei Wohnungen (`ETW`). Lesen nur über `objektArt`. */
+  art?: Objektart;
   kaufpreisCent: Cents;
   knkCent: Cents;
   /** Nutzen-Lasten-Wechsel: ab diesem Monat gehört dir die Wohnung. */
