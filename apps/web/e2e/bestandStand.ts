@@ -14,6 +14,7 @@ import {
   neuesSpiel,
   plusMonate,
   pruefsumme,
+  type Schadenfall,
   type Spielstand,
   type Weg,
 } from '@immo/sim-core';
@@ -203,4 +204,34 @@ export function standVorJahreswechsel(): { stand: Spielstand; envelope: Record<s
     ],
   };
   return verpacke({ ...s, weg: { ...s.weg, [weg.id]: neu } });
+}
+
+/**
+ * Spielstand mit zwei offenen Schäden an O1: Leitungswasser (die Police der Gemeinschaft deckt es) und Starkregen (ohne
+ * Elementarschutz nicht versichert). Die Ereignisse zu den Schäden entstehen mit dem nächsten Monatsschritt (E-27, E-29).
+ */
+export function standMitSchaeden(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const basis = standMitMieter().stand;
+  const monat = basis.uhr.monat;
+  const schaden = (id: string, gefahr: Schadenfall['gefahr'], betragCent: number): Schadenfall => ({
+    id,
+    gefahr,
+    objektId: 'O1',
+    betragCent: betragCent as never,
+    monat,
+    status: 'ENTSTANDEN',
+    meldefristMonat: plusMonate(monat, 2),
+  });
+  const stand: Spielstand = {
+    ...basis,
+    versicherung: {
+      ...basis.versicherung,
+      schaeden: {
+        ...basis.versicherung.schaeden,
+        'SCH-E2E-1': schaden('SCH-E2E-1', 'LEITUNGSWASSER', 3_000_00),
+        'SCH-E2E-2': schaden('SCH-E2E-2', 'STARKREGEN', 8_000_00),
+      },
+    },
+  };
+  return verpacke(stand);
 }
