@@ -740,6 +740,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   JAHRESABSCHLUSS_UNBEKANNT: 'Für dieses Jahr gibt es noch keinen Jahresabschluss.',
   KARTE_UNGUELTIG: 'Diese Karte gibt es im Rückblick nicht.',
   VORSATZ_UNGUELTIG: 'Schreibe einen kurzen Vorsatz. Er darf bis zu 200 Zeichen lang sein.',
+  AP_REICHT_NICHT:
+    'Dafür reichen deine freien Aktionspunkte in diesem Monat nicht. Aktionspunkte sind Spielmechanik: Sie werden im nächsten Monat aufgefrischt, oder du gibst Verwaltung an einen Dienstleister ab.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */

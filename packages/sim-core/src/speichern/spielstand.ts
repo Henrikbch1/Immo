@@ -21,13 +21,14 @@ import { hashString } from '../kern/zufall.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
+import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -242,6 +243,8 @@ export interface Spielstand {
   ereignisse: EreignisZustand;
   /** Z12: Steuerjahre, Bescheide und vertragliche Kaufpreisaufteilung je Objekt; Jahresabschluss und Debrief je Jahr (Schlüssel: Jahr als Text). */
   steuer: SteuerZustand;
+  /** Z13: Zeitbudget (freie Aktionspunkte) und beauftragte Dienstleister je Objekt. */
+  zeit: ZeitZustand;
   jahresabschluss: Record<string, JahresabschlussZustand>;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;

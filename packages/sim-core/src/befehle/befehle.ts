@@ -17,6 +17,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
@@ -247,7 +248,8 @@ export type FehlerCode =
   | 'STEUERJAHR_STATUS'
   | 'BODENANTEIL_UNGUELTIG'
   | 'AUFTEILUNG_GESPERRT'
-  | 'GRENZSTEUERSATZ_UNGUELTIG';
+  | 'GRENZSTEUERSATZ_UNGUELTIG'
+  | 'AP_REICHT_NICHT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -334,8 +336,20 @@ function nachricht(stand: Spielstand, id: string): Nachricht | undefined {
   return Object.hasOwn(stand.posteingang, id) ? stand.posteingang[id] : undefined;
 }
 
-/** Die Welt (statische Regionaldaten) brauchen `dealStarten` (Reservationspreis) und `beurkunden` (Nebenkosten). */
+/** AP-Kosten des Befehls; bei einer Ereignis-Entscheidung zählt der Folgebefehl (Z13, INV-31). */
+export function apKostenVon(stand: Spielstand, b: Befehl, welt: Welt | null = null): number {
+  if (b.typ !== 'ereignisEntscheiden') return apKosten(b);
+  const n = nachricht(stand, b.nachrichtId);
+  return apKosten(b, n ? folgebefehl(n, b.optionId, b, welt) : null);
+}
+
+/** Prüft zuerst die Fachregeln, dann das Zeitbudget (INV-31: über Budget verweigert, nie gekappt). */
 export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = null): Fehler | null {
+  return validiereFachlich(stand, b, welt) ?? apPruefen(stand, apKostenVon(stand, b, welt));
+}
+
+/** Die Welt (statische Regionaldaten) brauchen `dealStarten` (Reservationspreis) und `beurkunden` (Nebenkosten). */
+function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | null): Fehler | null {
   if (b.monat !== stand.uhr.monat) {
     return { code: 'MONAT_FALSCH', params: { erwartet: stand.uhr.monat, erhalten: b.monat } };
   }
@@ -357,7 +371,7 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
         return { code: 'OPTION_UNBEKANNT', params: { nachrichtId: n.id, optionId: b.optionId } };
       }
       const folge = folgebefehl(n, b.optionId, b, welt);
-      return folge === null ? null : validieren(stand, folge, welt);
+      return folge === null ? null : validiereFachlich(stand, folge, welt);
     }
     case 'lebenshaltungAnpassen': {
       if (!Number.isSafeInteger(b.neuCent) || b.neuCent <= 0) {
@@ -468,9 +482,11 @@ function mitNachricht(stand: Spielstand, n: Nachricht): Spielstand {
 export function anwenden(stand: Spielstand, b: Befehl, welt: Welt | null = null): Spielstand {
   const fehler = validieren(stand, b, welt);
   if (fehler) throw new BefehlFehler(fehler);
+  const kosten = apKostenVon(stand, b, welt);
   const neu = wende(stand, b, welt);
   return {
     ...neu,
+    zeit: { ...neu.zeit, apFrei: neu.zeit.apFrei - kosten },
     uhr: { ...neu.uhr, befehlNr: neu.uhr.befehlNr + 1 },
     befehlslog: [...neu.befehlslog, b],
   };

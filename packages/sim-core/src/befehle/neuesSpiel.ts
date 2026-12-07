@@ -32,6 +32,7 @@ import {
   type StartprofilId,
   startwerte,
 } from '../spieler/startprofile.ts';
+import { leereZeit } from '../spieler/zeitbudget.ts';
 import { standardSpielerSteuer } from '../steuer/profil.ts';
 import { leereSteuer } from '../steuer/typen.ts';
 import { leereVersicherung } from '../versicherung/zustand.ts';
@@ -187,6 +188,11 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     versicherung: leereVersicherung(),
     ereignisse: leereEreignisse(),
     steuer: leereSteuer(),
+    zeit: leereZeit(
+      w.beschaeftigung === 'SELBSTAENDIG'
+        ? pw('player.ap.budget.SELBSTAENDIG')
+        : pw('player.ap.budget.ANGESTELLT'),
+    ),
     jahresabschluss: {},
     merkliste: {},
     einstellungen: {

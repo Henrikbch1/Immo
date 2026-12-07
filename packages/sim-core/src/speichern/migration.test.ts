@@ -53,7 +53,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 8', () => {
+describe('Migration auf Schema 9', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -130,7 +130,7 @@ describe('Migration auf Schema 8', () => {
     expect(spielerRest).toEqual(altSpieler);
     expect(spielerSteuer.variante).toBe('A_GRENZSTEUERSATZ');
     expect(finanzen.wohnkostenMonatCent).toBeGreaterThan(0);
-    const { spieler: _s, ...restOhneSpieler } = rest;
+    const { spieler: _s, zeit: _z, ...restOhneSpieler } = rest;
     const { konten: _k, ...altOhneKonten } = altRest;
     expect(restOhneSpieler).toEqual(altOhneKonten);
     expect({ ...meta, schemaVersion: 1, weltHash: undefined }).toEqual({ ...altMeta, weltHash: undefined });
@@ -138,7 +138,9 @@ describe('Migration auf Schema 8', () => {
   });
 
   it('migrierter Stand ist identisch mit demselben Spiel, neu gespielt', () => {
-    expect(spielstandHash(migriere(V1))).toBe(spielstandHash(gleichesSpielV2()));
+    // Die AP des laufenden Monats stehen in Schema 8 nicht im Stand: die Migration füllt sie auf (Z13).
+    const m = migriere(V1);
+    expect(spielstandHash(m)).toBe(spielstandHash({ ...gleichesSpielV2(), zeit: m.zeit }));
   });
 
   it('nach der Migration läuft das Spiel weiter wie ein neues', () => {
@@ -239,6 +241,7 @@ describe('Migration auf Schema 8', () => {
     const m = migriere({ ...alt, meta: { ...s.meta, schemaVersion: 5 } });
     expect(m).toEqual({
       ...s,
+      zeit: m.zeit,
       gebaeude: {},
       projekte: {},
       versicherung: leereVersicherung(),
@@ -262,12 +265,13 @@ describe('Migration auf Schema 8', () => {
     const m = migriere({ ...alt6, spieler: spielerAlt, meta: { ...s.meta, schemaVersion: 6 } });
     expect(m).toEqual({
       ...s,
+      zeit: m.zeit,
       gebaeude: {},
       projekte: {},
       versicherung: leereVersicherung(),
       ereignisse: leereEreignisse(),
     });
-    expect(m.meta.schemaVersion).toBe(8);
+    expect(m.meta.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
   it('v7 → v8: leere Steuer und Jahresabschlüsse, Variante A mit Jahresnetto als übrigem Einkommen, Rest unverändert', () => {
@@ -280,7 +284,7 @@ describe('Migration auf Schema 8', () => {
     } = s;
     void [_st, _j, _ss];
     const m = migriere({ ...alt, spieler: spielerAlt, meta: { ...s.meta, schemaVersion: 7 } });
-    expect(m).toEqual(s);
+    expect(m).toEqual({ ...s, zeit: m.zeit });
     expect(m.steuer).toEqual({ objekte: {}, jahre: {}, bescheide: {} });
     expect(m.jahresabschluss).toEqual({});
     expect(m.spieler.steuer).toEqual({
@@ -288,12 +292,12 @@ describe('Migration auf Schema 8', () => {
       grenzsteuersatzBp: 4_200,
       zveUebrigJahrCent: s.spieler.nettoMonatCent * 12,
     });
-    expect(m.meta.schemaVersion).toBe(8);
+    expect(m.meta.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 9 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 10 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);
@@ -321,7 +325,8 @@ describe('Migration auf Schema 8', () => {
 
   it('v3 migriert ist bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
     const neu = startMitObjekt(weltMit(MPB_GILT));
-    expect(spielstandHash(migriere(V3))).toBe(spielstandHash(neu));
+    const m = migriere(V3);
+    expect(spielstandHash(m)).toBe(spielstandHash({ ...neu, zeit: m.zeit }));
     expect(spielstandHash(migriere(klon(V3)))).toBe(spielstandHash(migriere(klon(V3))));
   });
 });

@@ -8,6 +8,7 @@ import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
 import { type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
 import type { Engine } from '../zeit/engine.ts';
+import { naechstesBudget } from './zeitbudget.ts';
 
 const BP_EINS = 10_000;
 
@@ -107,7 +108,12 @@ export const spielerEngine: Engine = {
     {
       // Offene Entscheidungen mit Frist <= neuer Monat verfallen.
       id: 'B08',
-      lauf: ({ s, monat, melde }) => {
+      lauf: ({ s, monat, melde, aendere }) => {
+        // Zeitbudget (Z13): AP des neuen Monats aus Grundlage, Verwaltungsbedarf und Übertrag (02 §2.7).
+        const budget = naechstesBudget(s);
+        aendere((d) => {
+          d.zeit.apFrei = budget;
+        });
         for (const id of Object.keys(s.posteingang)) {
           const n = s.posteingang[id] as Nachricht;
           if (n.status === 'OFFEN' && n.frist !== undefined && n.frist <= monat) {
@@ -118,6 +124,11 @@ export const spielerEngine: Engine = {
     },
   ],
   invarianten: [
+    {
+      // INV-31: nie negative AP.
+      id: 'ap-nie-negativ',
+      pruefe: (s) => (s.zeit.apFrei >= 0 ? null : `Freie AP negativ: ${s.zeit.apFrei}`),
+    },
     {
       id: 'konto-gleich-journal',
       pruefe: (s) => {

@@ -1,0 +1,17 @@
+# Sprint Z13: Bewirtschaftung V, Zeitbudget, Delegation, Politur und Meilenstein M-C
+
+**Stand (laufend, je Block eine Zeile):**
+
+| Block | Commit | Anmerkung |
+|---|---|---|
+| T0 Plan | (dieser Bericht) | Entscheidungen unten; kein Worker-Umbau offen (Z11 hat ihn umgesetzt) |
+| T1 Zeitbudget | siehe `git log` „Z13: Zeitbudget“ | Schema 9 mit `zeit`; Golden-Hash neu wegen Schema 9 und Feld `zeit` (Ursache im Test vermerkt) |
+
+## T0 Entscheidungen
+
+- AP-Budget: 12 (angestellt), 14 (selbständig) je Monat, Übertrag höchstens 1 (alle DESIGN, `player.ap.*`). B08 setzt den
+  Monat neu: Grundlage minus Verwaltungsbedarf aller Objekte (Sockel 2 plus 1 je Einheit, gemindert durch Delegation) plus Übertrag.
+- AP-Kosten tragen 20 Befehle (1 bis 2 AP); Befehle ohne Eintrag und Standardfolgen kosten nichts. Die Prüfung läuft nach der
+  Fachprüfung (fachliche Fehler haben Vorrang), eine Ereignis-Entscheidung kostet den Folgebefehl.
+- Delegation: Rollen Hausverwaltung, Mietverwaltung, SEV (WEG-Verwalter nur als Matrixzeile, im Hausgeld). Die Matrix trennt
+  Hausverwaltung und Mietverwaltung nicht, die Abstufung der Aufgaben ist DESIGN.
