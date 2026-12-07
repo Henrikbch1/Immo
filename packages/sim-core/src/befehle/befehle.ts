@@ -358,7 +358,7 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
 }
 
 /** Die Welt (statische Regionaldaten) brauchen `dealStarten` (Reservationspreis) und `beurkunden` (Nebenkosten). */
-function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | null): Fehler | null {
+export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | null = null): Fehler | null {
   if (b.monat !== stand.uhr.monat) {
     return { code: 'MONAT_FALSCH', params: { erwartet: stand.uhr.monat, erhalten: b.monat } };
   }

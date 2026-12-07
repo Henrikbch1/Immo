@@ -9,7 +9,7 @@ import { optionVon } from '../ereignisse/select.ts';
 import type { EreignisInstanz } from '../ereignisse/typen.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
-import { befehlsId, validieren, wendeBefehl } from './befehle.ts';
+import { befehlsId, validiereFachlich, wendeBefehl } from './befehle.ts';
 import { katalogBefehl } from './ereignisBefehl.ts';
 
 export function standardfolgeA11(ctx: SchrittKontext): void {
@@ -35,7 +35,8 @@ export function standardfolgeA11(ctx: SchrittKontext): void {
     const befehl = katalogBefehl(welt, n, optionId, basis);
     if (!befehl) continue;
     // Gültig oder nicht: der Fristablauf selbst ist entschieden; ein unzulässiger Befehl (z. B. kein Geld) bleibt aus.
-    if (validieren(stand, befehl, welt) === null) stand = wendeBefehl(stand, befehl, welt);
+    // Standardfolgen laufen von selbst und kosten keine AP (Z13).
+    if (validiereFachlich(stand, befehl, welt) === null) stand = wendeBefehl(stand, befehl, welt);
   }
   ctx.aendere((d: Draft<Spielstand>) => {
     // Der Befehl hat den Zustand schon verändert; die Instanzen übernehmen wir aus dem Stand vor dem Befehl.

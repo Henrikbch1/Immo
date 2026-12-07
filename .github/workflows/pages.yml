@@ -30,6 +30,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      # Voller 40-Jahre-Lauf (Z13 T7): 25 Seeds statt 2 im Tor.
+      - run: pnpm langlauf
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

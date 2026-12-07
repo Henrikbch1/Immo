@@ -7,6 +7,7 @@
 | T0 Plan | (dieser Bericht) | Entscheidungen unten; kein Worker-Umbau offen (Z11 hat ihn umgesetzt) |
 | T1 Zeitbudget | siehe `git log` „Z13: Zeitbudget“ | Schema 9 mit `zeit`; Golden-Hash neu wegen Schema 9 und Feld `zeit` (Ursache im Test vermerkt) |
 | T2 Delegation Kern | siehe `git log` „Z13: Delegation“ | `dienstleister/*`, Honorar `VERWALTER_HONORAR` (A03, nie umlagefähig), Fehlerminderung der NKA, Mahn-Automat (`VERWALTER_MAHNUNG`), Vergleich mit `explain`. WEG-Verwalter bleibt im Hausgeld (kein Eingriff in `weg/`). E2E `markt.spec`: 6 statt 10 Angebote wegen 12 AP je Monat (INV-31)
+| T7 Regression Kern | siehe `git log` „Z13: 40-Jahre-Property-Lauf“ | `regression/langlauf.test.ts`: 480 Monate, zufällige zulässige Befehle, Invarianten und Konto je Monat, Hash gleich. Laufzeit etwa 4 s je Lauf; im Tor 2 Seeds, `pnpm langlauf` (25 Seeds) als CI-Schritt. P4-Abnahme: INV-20/25/26/27/35/36 haben Tests aus Z9 bis Z12; R-09 ist ein Lücken-Register-Eintrag (Grunderwerbsteuer-Rundung), kein Test. Standardfolgen (A11) prüfen ohne AP (`validiereFachlich`) |
 
 ## T0 Entscheidungen
 
