@@ -44,7 +44,7 @@ function einbauMonat(einbauJahr: number): MonthIndex {
 /** Effektive Lebensdauer in Monaten: Notreparaturen verkürzen sie (`building.hazard.notreparatur.verkuerzung`). */
 export function lebensdauerMonate(b: Pick<Bauteil, 'lebensdauerJ' | 'notreparaturen'>): number {
   const abzug = (b.notreparaturen ?? 0) * pw('building.hazard.notreparatur.verkuerzung');
-  const rest = Math.max(3_000, EINS - abzug);
+  const rest = Math.max(pw('building.hazard.notreparatur.minRest'), EINS - abzug);
   return roundHalfAwayFromZero((b.lebensdauerJ * 12 * rest) / EINS);
 }
 

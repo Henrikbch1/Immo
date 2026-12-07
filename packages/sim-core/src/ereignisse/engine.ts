@@ -131,6 +131,23 @@ export function ereignisA10(ctx: SchrittKontext): void {
       if (folge) erzeuge(w, s, monat, folge, i.kontextRefs, i.params);
       continue;
     }
+    // Verfallene Nachricht (Automat aus Z7 bis Z10) oder Eintrag nicht mehr im Katalog: die Instanz schließen, sonst zählt
+    // sie für immer gegen `events.maxOffen`.
+    const verwaist = !e && katalog.length > 0;
+    const externVerfallen = e?.ausloeser.typ === 'EXTERN' && (!n || n.status === 'VERFALLEN');
+    if (verwaist || externVerfallen) {
+      aendereInstanz(i, { status: 'VERFALLEN', entschiedenMonat: monat });
+      w.chronik.push({
+        monat,
+        art: 'VERFALLEN',
+        katalogId: i.katalogId,
+        instanzId: i.id,
+        ...(i.kontextRefs.objektId ? { objektId: i.kontextRefs.objektId } : {}),
+      });
+      if (n && n.status === 'OFFEN' && n.code === 'EREIGNIS')
+        w.nachrichten.push({ ...n, status: 'VERFALLEN', stoppt: false });
+      continue;
+    }
     if (!e || e.ausloeser.typ === 'EXTERN' || monat < i.fristMonat) continue;
     // Fristablauf: Standardfolge (immer definiert). Die Nachricht gilt als entschieden, die Wirkung folgt in A11.
     const standard = optionVon(e, e.frist.standardOption);

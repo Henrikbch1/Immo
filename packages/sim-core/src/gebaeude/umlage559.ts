@@ -35,12 +35,18 @@ export interface UmlageEingabe {
   /** Stichtag der Erklärung (Monat). */
   monat: MonthIndex;
   bisherige: readonly WirksameUmlage[];
-  /** Staffelmiete: keine Umlage. */
+  /** Staffelmiete: keine Umlage (§ 557a Abs. 2 Satz 2 BGB). */
   staffel?: boolean;
+  /**
+   * Indexmiete: Umlage nur für Maßnahmen, die der Vermieter nicht zu vertreten hat (§ 557b Abs. 2 Satz 2 BGB). Das Spiel
+   * kennt nur frei gewählte Modernisierungen, deshalb ist die Umlage gesperrt.
+   */
+  index?: boolean;
 }
 
 export type UmlageGrund =
   | 'STAFFEL_VEREINBART'
+  | 'INDEX_VEREINBART'
   | 'SPERRE_559C'
   | 'KAPPUNG_AUSGESCHOEPFT'
   | 'KEINE_ANRECHENBAREN_KOSTEN'
@@ -125,6 +131,7 @@ function basis(e: UmlageEingabe): { anrechenbar: number; satzBp: number } | Umla
 
 export function berechneUmlage(e: UmlageEingabe): ModernisierungsUmlage {
   if (e.staffel) return ergebnisNull('STAFFEL_VEREINBART');
+  if (e.index) return ergebnisNull('INDEX_VEREINBART');
   const sperre = sperreBis(e.bisherige);
   if (sperre !== undefined && e.monat < sperre) return ergebnisNull('SPERRE_559C');
   const b = basis(e);

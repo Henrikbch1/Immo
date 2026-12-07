@@ -64,6 +64,7 @@ export function pruefeProjektUmlage(
     monat,
     bisherige: mv.umlagen559 ?? [],
     ...(mv.art === 'STAFFEL' ? { staffel: true } : {}),
+    ...(mv.art === 'INDEX' ? { index: true } : {}),
   };
   return { mvId: mv.id, eingabe, ergebnis: berechneUmlage(eingabe) };
 }

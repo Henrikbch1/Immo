@@ -86,6 +86,8 @@ export const SCHADEN_STATUS: Readonly<Record<string, string>> = {
 
 export const UMLAGE_GRUND: Readonly<Record<string, string>> = {
   STAFFEL_VEREINBART: 'Bei einer Staffelmiete ist keine Umlage möglich.',
+  INDEX_VEREINBART:
+    'Bei einer Indexmiete darfst du nur Maßnahmen umlegen, die du nicht zu vertreten hast. Eine frei gewählte Modernisierung gehört nicht dazu.',
   SPERRE_559C: 'Nach einem vereinfachten Verfahren sind weitere Umlagen für fünf Jahre gesperrt.',
   KAPPUNG_AUSGESCHOEPFT: 'Die Kappung der letzten sechs Jahre ist ausgeschöpft.',
   KEINE_ANRECHENBAREN_KOSTEN: 'Nach den Abzügen bleiben keine anrechenbaren Kosten.',

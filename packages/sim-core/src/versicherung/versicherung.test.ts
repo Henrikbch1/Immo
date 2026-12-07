@@ -178,6 +178,13 @@ describe('Versicherungen im Spiel', () => {
     expect(s.journal.some((b) => b.art === 'VERSICHERUNG_PRAEMIE')).toBe(false);
   });
 
+  it('die Police der WEG entsteht auch, wenn vor der Übergabe schon eine eigene Police abgeschlossen ist', () => {
+    let s = startMitObjekt(WELT);
+    s = tue(s, WELT, { typ: 'policeAbschliessen', objektId: 'O1', art: 'ELEMENTAR', summeAnteilBp: 10_000 });
+    s = monate(s, WELT, 1);
+    expect(policenVonObjekt(s, 'O1').some((p) => p.art === 'GEBAEUDE' && p.ueberWeg)).toBe(true);
+  });
+
   it('Prämie als Nr. 13 nur, solange die Police existiert; Mietausfall ohne Nummer', () => {
     let s = monate(startMitObjekt(WELT), WELT, 1);
     s = tue(s, WELT, { typ: 'policeAbschliessen', objektId: 'O1', art: 'ELEMENTAR', summeAnteilBp: 10_000 });

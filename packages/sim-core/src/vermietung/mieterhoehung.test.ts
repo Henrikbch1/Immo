@@ -56,6 +56,8 @@ describe('Goldens', () => {
     const m = erhoehungsMaximum(cents(54_000), 1_500, cents(64_800));
     expect(m).toEqual({ kappungCent: 62_100, maximumCent: 62_100 });
     expect(erhoehungsMaximum(cents(54_000), 1_500, cents(60_000)).maximumCent).toBe(60_000);
+    // Umlagen nach § 559 im Zeitraum zählen nicht gegen die Kappung (§ 558 Abs. 3 Satz 1 BGB).
+    expect(erhoehungsMaximum(cents(54_000), 1_500, cents(80_000), 10_000).kappungCent).toBe(72_100);
   });
 
   it('Property (AK-S22-1, INV-27): das Maximum ist nie größer als eine der beiden Grenzen', () => {

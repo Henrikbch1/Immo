@@ -14,7 +14,7 @@ import { pruefeAusloeser } from './ausloeser.ts';
 import { wertBedingung } from './bedingung.ts';
 import { EREIGNIS_FELDPFADE } from './felder.ts';
 import { instanzOrNull, optionVorschau } from './select.ts';
-import type { Bedingung, EreignisKatalogEintrag } from './typen.ts';
+import type { Bedingung, EreignisInstanz, EreignisKatalogEintrag } from './typen.ts';
 
 const HEIZUNG_DEFEKT: Bedingung = { op: 'gleich', feld: 'gebaeude.heizungAusgefallen', wert: true };
 
@@ -137,6 +137,18 @@ describe('Ereignis-Engine A10 (02 §2.15)', () => {
       ),
       { numRuns: 12 },
     );
+  });
+
+  it('eine Instanz ohne Katalogeintrag (umbenannt) verfällt und blockiert keine neuen Ereignisse', () => {
+    const alt = welt([eintrag('E-90-test')]);
+    let s = monate(mitAusfall(alt), alt, 1);
+    const i = instanzen(s)[0] as EreignisInstanz;
+    expect(i.status).toBe('OFFEN');
+    const neu = welt([eintrag('E-91-test')]);
+    s = monate(s, neu, 1);
+    expect(instanzOrNull(s, i.id)?.status).toBe('VERFALLEN');
+    expect(s.posteingang[i.nachrichtId]?.status).toBe('VERFALLEN');
+    expect(instanzen(s).some((x) => x.katalogId === 'E-91-test' && x.status === 'OFFEN')).toBe(true);
   });
 
   it('eine Entscheidung im Posteingang schließt die Instanz und führt den Katalogbefehl aus', () => {

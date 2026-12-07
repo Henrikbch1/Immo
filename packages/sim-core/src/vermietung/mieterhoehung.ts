@@ -49,6 +49,7 @@ export type GrundCode =
   | 'KAPPUNG_AUSGESCHOEPFT'
   | 'UEBER_UMLAGE_ERKLAEREN'
   | 'BETRIEBSKOSTEN_SPAETER'
+  | 'UMLAGE_BEI_INDEXMIETE'
   | 'BEREITS_VERSANDT';
 
 export interface ErhoehungsWeg {
@@ -101,13 +102,19 @@ export function indexMieteCent(alt: Cents, indexNeu: number, indexAlt: number): 
   return cents(roundHalfAwayFromZero((alt * indexNeu) / indexAlt));
 }
 
-/** Kappung: Miete vor drei Jahren mal (1 plus Kappung in bp), gedeckelt durch die Vergleichsmiete. */
+/**
+ * Kappung: Miete vor drei Jahren mal (1 plus Kappung in bp), gedeckelt durch die Vergleichsmiete. Umlagen nach § 559, die
+ * im Zeitraum der Kappung wirksam wurden, zählen nicht mit (§ 558 Abs. 3 Satz 1 BGB) und kommen obendrauf.
+ */
 export function erhoehungsMaximum(
   basisMieteCent: Cents,
   kappungBp: number,
   vergleichsmieteCent: Cents,
+  umlagenCent = 0,
 ): { kappungCent: Cents; maximumCent: Cents } {
-  const kappungCent = cents(roundHalfAwayFromZero((basisMieteCent * (EINS + kappungBp)) / EINS));
+  const kappungCent = cents(
+    roundHalfAwayFromZero((basisMieteCent * (EINS + kappungBp)) / EINS) + umlagenCent,
+  );
   return { kappungCent, maximumCent: cents(Math.min(kappungCent, vergleichsmieteCent)) };
 }
 
@@ -182,9 +189,13 @@ function grenzenFuer(
   if (!objekt) return undefined;
   const region = regionStatisch(welt, objekt.regionId);
   const kappung = regelFuerRegion(welt, region.id, 'kappungsgrenze', stichtag);
-  const basis = mieteAm(mv, plusMonate(wirk, -MONATE_JAHR * pw('lease.mieterhoehung.kappungJahre')));
+  const basisMonat = plusMonate(wirk, -MONATE_JAHR * pw('lease.mieterhoehung.kappungJahre'));
+  const basis = mieteAm(mv, basisMonat);
+  const umlagen = (mv.umlagen559 ?? [])
+    .filter((u) => u.ab > basisMonat && u.ab <= wirk)
+    .reduce((summe, u) => summe + u.betragCent, 0);
   const vergleich = mietgrenze(s, welt, e.id).vergleichsmieteCent;
-  const { kappungCent, maximumCent } = erhoehungsMaximum(basis, kappung.wert, vergleich);
+  const { kappungCent, maximumCent } = erhoehungsMaximum(basis, kappung.wert, vergleich, umlagen);
   return { kappungCent, vergleichsmieteCent: vergleich, maximumCent, basisMieteCent: basis, kappung };
 }
 
@@ -200,11 +211,13 @@ function modernisierungsGrund(s: Spielstand, e: Einheit, mv: Mietvertrag): Grund
     grund =
       g === 'STAFFEL_VEREINBART' || mv.art === 'STAFFEL'
         ? 'STAFFEL_VEREINBART'
-        : g === 'SPERRE_559C'
-          ? 'SPERRE_559C'
-          : g === 'KAPPUNG_AUSGESCHOEPFT'
-            ? 'KAPPUNG_AUSGESCHOEPFT'
-            : grund;
+        : g === 'INDEX_VEREINBART' || mv.art === 'INDEX'
+          ? 'UMLAGE_BEI_INDEXMIETE'
+          : g === 'SPERRE_559C'
+            ? 'SPERRE_559C'
+            : g === 'KAPPUNG_AUSGESCHOEPFT'
+              ? 'KAPPUNG_AUSGESCHOEPFT'
+              : grund;
   }
   return grund;
 }
@@ -234,7 +247,9 @@ export function pruefeErhoehung(
       ? 'KUENDIGUNG_LAEUFT'
       : e.status !== 'AKTIV' || e.mvId !== mv.id
         ? 'EINHEIT_NICHT_AKTIV'
-        : mv.vormerkung && mv.vormerkung.stand !== 'VORGEMERKT' && mv.vormerkung.stand !== 'ABGELEHNT'
+        : mv.vormerkung &&
+            ((mv.vormerkung.stand !== 'VORGEMERKT' && mv.vormerkung.stand !== 'ABGELEHNT') ||
+              mv.vormerkung.grundlage === 'MODERNISIERUNG_559')
           ? 'BEREITS_VERSANDT'
           : undefined;
   const weg = (w: Rechtsgrundlage, grund: GrundCode | undefined): ErhoehungsWeg => ({
@@ -484,16 +499,16 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
       );
       continue;
     }
-    neu.push(
+    const erhoeht =
       v.grundlage === 'MODERNISIERUNG_559' && v.umlage
         ? mitUmlage(mv, v.umlage, monat)
-        : mitErhoehung(mv, v.betragCent, monat, v.vpiIdx),
-    );
+        : mitErhoehung(mv, v.betragCent, monat, v.vpiIdx);
+    neu.push(erhoeht);
     ctx.melde(
       info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
         mvId: mv.id,
         einheitId: e.id,
-        kaltmieteCent: v.betragCent,
+        kaltmieteCent: erhoeht.kaltmieteCent,
         grundlage: v.grundlage,
       }),
     );

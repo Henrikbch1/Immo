@@ -134,6 +134,14 @@ const EINZEL = Object.fromEntries([
     `${Q_MODELL}; Spielmechanik Z11`,
   ),
   p(
+    'building.hazard.notreparatur.minRest',
+    'Untergrenze der Lebensdauer nach Notreparaturen',
+    3_000,
+    'bp',
+    'DESIGN',
+    `${Q_MODELL}; Spielmechanik Z11`,
+  ),
+  p(
     'building.notreparatur.anteil',
     'Kosten einer Notreparatur als Anteil der Austauschkosten',
     1_500,
@@ -320,6 +328,7 @@ export type GebaeudeParameterId =
   | 'building.hazard.k'
   | 'building.hazard.max'
   | 'building.hazard.notreparatur.verkuerzung'
+  | 'building.hazard.notreparatur.minRest'
   | 'building.notreparatur.anteil'
   | 'building.minderung.HEIZUNG'
   | 'building.start.ersatz.GUT'

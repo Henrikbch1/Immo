@@ -2,10 +2,12 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { archetypKgx10, co2Stufe } from '../betriebskosten/co2.ts';
 import { cents } from '../kern/geld.ts';
-import { monthIndex } from '../kern/kalender.ts';
+import { monthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
 import { monate, SEED, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import type { Beschluss, Weg } from '../weg/typen.ts';
 import {
   altere,
   alterMonate,
@@ -263,5 +265,34 @@ describe('WEG liest den Bauteilplan (Z11 T1)', () => {
     const ueberfaellig = g.bauteile.filter((b) => b.eigentum === 'GE' && b.restnutzungWahrMonate === 0);
     // Überfällige Bauteile bleiben nicht dauerhaft liegen: Rücklage oder Sonderumlage ersetzt sie nach und nach.
     expect(ueberfaellig.length).toBeLessThan(g.bauteile.filter((b) => b.eigentum === 'GE').length);
+  });
+
+  it('eine offene Sonderumlage für dasselbe Bauteil sperrt die Erneuerung aus der Rücklage (keine Doppelzahlung)', () => {
+    let s = monate(startMitObjekt(WELT), WELT, 1);
+    const g = s.gebaeude.O1 as Gebaeude;
+    const dach = g.bauteile.find((b) => b.typ === 'DACH') as Bauteil;
+    const faellig = {
+      ...g,
+      bauteile: g.bauteile.map((b) => (b === dach ? altere({ ...b, einbauJahr: 1950 }, s.uhr.monat) : b)),
+    };
+    const weg = Object.values(s.weg)[0] as Weg;
+    const offen: Beschluss = {
+      id: 'B-TEST',
+      art: 'SONDERUMLAGE',
+      betragGesamtCent: cents(1_000_000),
+      versammlung: plusMonate(s.uhr.monat, 3),
+      faelligMonat: plusMonate(s.uhr.monat, 6),
+      bauteil: 'DACH',
+      massnahmeKostenGesamtCent: cents(5_000_000),
+    };
+    const mitBeschluss = (b: Beschluss[]): Spielstand => ({
+      ...s,
+      gebaeude: { ...s.gebaeude, O1: faellig },
+      weg: { ...s.weg, [weg.id]: { ...weg, ruecklageCent: cents(1_000_000_000), beschluesse: b } },
+    });
+    const ohne = monate(mitBeschluss([]), WELT, 1);
+    expect(bauteilVon(ohne.gebaeude.O1 as Gebaeude, 'DACH').einbauJahr).not.toBe(1950);
+    s = monate(mitBeschluss([offen]), WELT, 1);
+    expect(bauteilVon(s.gebaeude.O1 as Gebaeude, 'DACH').einbauJahr).toBe(1950);
   });
 });

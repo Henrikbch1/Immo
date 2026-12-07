@@ -40,7 +40,10 @@ function praemienA03(ctx: SchrittKontext): void {
     const o = s.objekte[id] as Objekt;
     if (monat < o.nlw) continue;
     const wegId = policeId(o.id, 'GEBAEUDE', 1);
-    if (!Object.hasOwn(s.versicherung.policen, wegId) && policenVonObjekt(s, o.id).length === 0) {
+    if (
+      !Object.hasOwn(s.versicherung.policen, wegId) &&
+      !policenVonObjekt(s, o.id).some((p) => p.art === 'GEBAEUDE')
+    ) {
       neu.push({
         id: wegId,
         objektId: o.id,

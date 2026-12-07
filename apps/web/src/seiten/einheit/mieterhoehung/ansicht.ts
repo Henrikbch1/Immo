@@ -39,6 +39,8 @@ export const GRUND_TEXT: Readonly<Record<GrundCode, string>> = {
   KAPPUNG_AUSGESCHOEPFT: 'Die Kappung in sechs Jahren ist ausgeschöpft.',
   UEBER_UMLAGE_ERKLAEREN: 'Die Modernisierungsumlage erklärst du bei der Maßnahme, nicht als freie Erhöhung.',
   BETRIEBSKOSTEN_SPAETER: 'Die Betriebskostenanpassung kommt in einer späteren Ausbaustufe.',
+  UMLAGE_BEI_INDEXMIETE:
+    'Indexmiete vereinbart: Umlegen darfst du nur Maßnahmen, die du nicht zu vertreten hast. Eine frei gewählte Modernisierung gehört nicht dazu.',
   BEREITS_VERSANDT: 'Es läuft schon eine Mieterhöhung für diese Einheit.',
 };
 

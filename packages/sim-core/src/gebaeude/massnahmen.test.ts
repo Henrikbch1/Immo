@@ -82,6 +82,13 @@ describe('Modernisierungsumlage § 559 (Golden, 12 §4.4)', () => {
     });
   });
 
+  it('Indexmiete: frei gewählte Modernisierung ist nicht umlegbar (§ 557b Abs. 2 Satz 2 BGB)', () => {
+    expect(berechneUmlage({ ...BASIS, index: true })).toMatchObject({
+      zulaessig: false,
+      grund: 'INDEX_VEREINBART',
+    });
+  });
+
   it('§ 559e: 10 % nach Förderabzug, Kappung 0,50 EUR je m²; ohne Förderung nicht möglich', () => {
     const e: UmlageEingabe = { ...BASIS, verfahren: 'HEIZUNG_559E', foerderungCent: cents(450_000) };
     const r = berechneUmlage(e);
@@ -294,9 +301,32 @@ describe('Projekte (02 §2.11)', () => {
       code: 'UMLAGE_UNZULAESSIG',
       params: { grund: 'STAFFEL_VEREINBART' },
     });
+    const index = {
+      ...s,
+      mietvertraege: {
+        ...s.mietvertraege,
+        MV1: { ...(s.mietvertraege.MV1 as Mietvertrag), art: 'INDEX' as const },
+      },
+    };
+    expect(validieren(index, befehlFuer(index, daten), WELT)).toMatchObject({
+      code: 'UMLAGE_UNZULAESSIG',
+      params: { grund: 'INDEX_VEREINBART' },
+    });
     const erklaert = tue(s, WELT, daten);
     expect(validieren(erklaert, befehlFuer(erklaert, daten), WELT)).toMatchObject({
       code: 'UMLAGE_UNZULAESSIG',
+    });
+    // Die erklärte Umlage lässt sich nicht durch eine Erhöhung nach § 558 im selben Monat ersetzen.
+    const mv = erklaert.mietvertraege.MV1 as Mietvertrag;
+    const erhoehung = {
+      typ: 'mieterhoehungVormerken',
+      mvId: 'MV1',
+      grundlage: 'VERGLEICHSMIETE_558',
+      betragCent: mv.kaltmieteCent + 1_000,
+    } as const;
+    expect(validieren(erklaert, befehlFuer(erklaert, erhoehung), WELT)).toMatchObject({
+      code: 'ERHOEHUNG_UNZULAESSIG',
+      params: { grund: 'BEREITS_VERSANDT' },
     });
   });
 

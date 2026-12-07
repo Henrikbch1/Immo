@@ -234,7 +234,12 @@ function ausRuecklageErneuern(
   const g = gebaeudeOrNull({ gebaeude }, weg.objektId);
   if (!g) return null;
   const f = faelligeGeKostenGesamtCent(g, spielerMea(weg), 0);
-  return f && f.gesamtCent <= weg.ruecklageCent ? f : null;
+  if (!f || f.gesamtCent > weg.ruecklageCent) return null;
+  // Eine beschlossene oder noch abzustimmende Sonderumlage für dasselbe Bauteil bezahlt es; sonst zahlt die Gemeinschaft doppelt.
+  const offen = weg.beschluesse.some(
+    (b) => b.bauteil === f.bauteil && !b.gebucht && b.ergebnis !== 'ABGELEHNT',
+  );
+  return offen ? null : f;
 }
 
 /**
