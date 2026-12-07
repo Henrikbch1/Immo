@@ -68,3 +68,26 @@ Ende der Aufgaben), je Block ein Commit `Z11: …`.
 | E-P1-lebensereignis | PERSON | DESIGN | 02 §2.7 Spieler, Lebensereignisse; LR-37 |
 | E-V1-brand | VERSICHERUNG | GESCHAETZT | 02 §2.12 Versicherungen; LR-44 |
 | E-V2-leerstand | VERSICHERUNG | GESCHAETZT | 02 §2.12 Obliegenheit Leerstand; LR-44 |
+
+## Abschluss: Review am Sprintende (07.12.2026)
+
+Gate: `pnpm verify:kurz` grün (133 Testdateien, 1193 Tests), `pnpm e2e:kurz` grün (147 Tests). Commit `Z11: Review-Fixes`.
+
+Gelaufen sind `fach-pruefer`, `ux-reviewer` und die vier Cleanup-Agenten von `/simplify` (Reuse, Vereinfachung, Effizienz, Altitude).
+
+**Fachprüfung, umgesetzt**
+- `building.ankuendigung.frist` (§ 555c) auf GESCHÄTZT mit LR-46, `building.umlage.wirksam` (§ 559b) auf ABGELEITET mit LR-46; Hinweis „Gesetzesstand 2019“ bei den Parametern des vereinfachten Verfahrens durch „Annahme für das Spiel“ ersetzt.
+- Lerntexte: Räumung, Textform, Kappung „im Monat“, Betriebskosten im Mietvertrag, Mehrkosten ohne „bei Altbauten häufiger“; E-01 und E-02 ohne die unbelegte Auszugsaussage.
+
+**Fachprüfung, offen (Opus-Review oder Z12)**
+- E-G3 steht im Katalog auf BELEGT, sollte ABGELEITET sein; der Erhaltungsanteil (Alter durch Lebensdauer) braucht ein eigenes Flag DESIGN.
+- Parameter mit Stand-Vermerk 2026-09-30 in `quelle` ergänzen; `building.petersche.geAnteil` ABGELEITET; Heizungsverteilung (`fernwaermeAnteil`, `oelBisBaujahr`, `gasBisBaujahr`) GESCHÄTZT statt DESIGN; `events.rate.EP1` und Katalogstatus E-P1 vereinheitlichen; Kommentar zu den Raten (Mittel 21 bis 42 Jahre).
+- Texte: E-27, E-28, E-V1, E-38 bei ETW „Police der Gemeinschaft“ und „kann kündigen“; E-35 und E-36 weicher; Meldefrist als Spielregel kennzeichnen; E-11 Frist (12 und 15 Monate); „grundsätzlich“ bei der Fünfjahressperre; `pflichtverletzungVermutet` ist ungenutzt (E-40 nicht umgesetzt); Wärmepumpe nach GModG nicht modelliert.
+
+**UX, umgesetzt:** Überschriften h3 und h4 mit Gewicht 600; Bauteilplan schmaler (Alter und Nutzungsdauer in zwei Zeilen, Tabelle ab 36 rem), „in bis zu x Jahren“ statt „0 bis x“; Optionstitel im Posteingang fett, Radio an der ersten Zeile; „Sprint Z12“ ohne Umbruch; Fehlerzeile mit Wort „Fehler:“ auf S-24.
+
+**UX, offen:** Zeitleiste und Netto-Fazit je Angebot (AK-S24-1, nach Z12); Folgenvorschau beim Starkregen mit der echten Deckung des Stands und Kennzeichnung der Standardfolge an der Option; Kostenvorschau im Planer; Kontrast des leeren Radiokreises im dunklen Thema messen; Leerzustand bei unbekanntem Objekt unterscheiden; mobile Ansicht des Bauteilplans als Zeilenblock.
+
+**Cleanups, umgesetzt:** Hook `useBefehlMitFehler` und `FehlerZeile` (beide S-24-Abschnitte), `useMemo` für die Instandhaltungsansicht, `memo` für die Folgenvorschau, geteilter `axePruefen` in `e2e/hilfen.ts`, Messwerkzeug nutzt `ladeEreigniskatalog()`, toter Code entfernt (Fallback `berechneUmlage`, Zweig „Beendet“, `wikilinks`, Literal „ausgefallen“).
+
+**Cleanups, offen:** Optionsbeschriftungen als Schemafeld; Altlast `folgebefehl` (Legacy-Zweige), Id-Maps für den Katalog, Katalog nicht beim Start linten (Einstieg wächst, Budget in ZQ T9); `policenAngebot` ohne Scheinbefehl; `E2E`-Stand cachen; `EREIGNIS_FELD_GRUPPEN` exportieren.
