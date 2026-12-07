@@ -53,6 +53,11 @@ export function abrechnungsFehler(s: Spielstand, b: AbrechnungsBefehl): Fehler |
     if (b.modus !== 'PRUEFEN' && b.modus !== 'EINSZUEINS')
       return { code: 'MODUS_UNGUELTIG', params: { modus: String(b.modus) } };
     if (a.status !== 'OFFEN') return { code: 'ABRECHNUNG_STATUS', params: { status: a.status } };
+    // Ohne Mietzeitraum oder Einheit gibt es nichts zu berechnen: ablehnen statt still nichts tun.
+    const mv = s.mietvertraege[a.mvId];
+    if (!mv) return { code: 'MIETVERTRAG_UNBEKANNT', params: { mvId: a.mvId } };
+    if (!abrechnungsEingabe(s, mv, a.jahr, b.modus, false, s.uhr.monat))
+      return { code: 'ABRECHNUNG_STATUS', params: { status: a.status } };
     return null;
   }
   if (a.status !== 'ERSTELLT' || a.versandMonat !== undefined)

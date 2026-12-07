@@ -7,6 +7,7 @@ import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, SEED, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { type AbrechnungsEingabe, berechneAbrechnung, fehlerRateBp } from './abrechnung.ts';
+import { abrechnungsFehler } from './befehle.ts';
 import { erstattbarCent } from './engine.ts';
 import { BETRKV_KATALOG } from './katalog.ts';
 import { STANDARD_VEREINBARUNG } from './pruefkette.ts';
@@ -309,6 +310,20 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
         guthabenCent: cents(0),
       }),
     ).toBe(0);
+  });
+
+  it('Erstellen ohne Mietzeitraum wird abgelehnt statt still nichts zu tun', () => {
+    const s = bisJahreswechsel(startMitObjekt(WELT));
+    const b = {
+      id: 'x',
+      monat: s.uhr.monat,
+      typ: 'nkaErstellen' as const,
+      abrechnungId: 'NKA-MV1-2027',
+      modus: 'PRUEFEN' as const,
+    };
+    expect(abrechnungsFehler(s, b)).toBeNull();
+    const ohneEinheit: Spielstand = { ...s, einheiten: {} };
+    expect(abrechnungsFehler(ohneEinheit, b)).toMatchObject({ code: 'ABRECHNUNG_STATUS' });
   });
 
   it('Hausgeld aus Spielständen vor Schema 6 ohne `betrkvNr` bleibt umlagefähig (Migration v5 zu v6)', () => {
