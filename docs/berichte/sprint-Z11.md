@@ -62,7 +62,7 @@ Ende der Aufgaben), je Block ein Commit `Z11: …`.
 | E-36-gewaesserschaden | VERSICHERUNG | GESCHAETZT | 12 §6 E-36; LR-44 |
 | E-38-versicherer-kuendigt | VERSICHERUNG | GESCHAETZT | 12 §6 E-38; LR-44 |
 | E-G1-mehrkosten-im-bau | GEBAEUDE | GESCHAETZT | 02 §2.11 Maßnahmen; LR-43 |
-| E-G3-modernisierung-abgenommen | GEBAEUDE | BELEGT | 02 §2.11 Modernisierungsumlage; 12 §4.4 |
+| E-G3-modernisierung-abgenommen | GEBAEUDE | ABGELEITET (Opus-Review, vorher BELEGT) | 02 §2.11 Modernisierungsumlage; 12 §4.4 |
 | E-M1-bankangebot | MARKT | DESIGN | 02 §2.5 Finanzierung |
 | E-M2-verkaeufer-gegenangebot | MARKT | DESIGN | 02 §2.4 Kaufprozess |
 | E-P1-lebensereignis | PERSON | DESIGN | 02 §2.7 Spieler, Lebensereignisse; LR-37 |
@@ -91,3 +91,35 @@ Gelaufen sind `fach-pruefer`, `ux-reviewer` und die vier Cleanup-Agenten von `/s
 **Cleanups, umgesetzt:** Hook `useBefehlMitFehler` und `FehlerZeile` (beide S-24-Abschnitte), `useMemo` für die Instandhaltungsansicht, `memo` für die Folgenvorschau, geteilter `axePruefen` in `e2e/hilfen.ts`, Messwerkzeug nutzt `ladeEreigniskatalog()`, toter Code entfernt (Fallback `berechneUmlage`, Zweig „Beendet“, `wikilinks`, Literal „ausgefallen“).
 
 **Cleanups, offen:** Optionsbeschriftungen als Schemafeld; Altlast `folgebefehl` (Legacy-Zweige), Id-Maps für den Katalog, Katalog nicht beim Start linten (Einstieg wächst, Budget in ZQ T9); `policenAngebot` ohne Scheinbefehl; `E2E`-Stand cachen; `EREIGNIS_FELD_GRUPPEN` exportieren.
+
+## Opus-Abschlussreview (07.12.2026)
+
+Branch `ccr-6dbb5824-nxlh88` (Stand Z11 von `ccr-f79ea5d9-5ef9cn` gemergt). Gate: `pnpm verify:kurz` grün (133 Testdateien,
+1198 Tests), `pnpm e2e:kurz` grün (147 Tests). Commits `Z11 Review: …`.
+
+**Code-Review (`code-review` medium über `fb31cea..HEAD`), acht Befunde behoben**
+- Eine erklärte Modernisierungsumlage (Vormerkung `MODERNISIERUNG_559`) ließ sich im selben Monat durch eine Erhöhung nach § 558 ersetzen; das Projekt galt dann als erklärt, die Umlage war verloren. Jetzt `BEREITS_VERSANDT`.
+- WEG zahlte doppelt: Schritt 0 erneuerte ein Bauteil aus der Rücklage, obwohl eine Sonderumlage dafür offen war; bei deren Fälligkeit wurde es noch einmal bezahlt. Jetzt sperrt eine offene Sonderumlage für dasselbe Bauteil die Erneuerung aus der Rücklage (Test).
+- Die WEG-Police entstand nur, wenn das Objekt gar keine Police hatte; eine vor der Übergabe abgeschlossene Elementarpolice verhinderte sie (Test).
+- Kappung § 558 Abs. 3: Umlagen nach § 559 im Kappungszeitraum zählten gegen den Vermieter; jetzt kommen sie obendrauf (`erhoehungsMaximum(…, umlagenCent)`, Golden).
+- Indexmiete: Umlage einer frei gewählten Modernisierung ist gesperrt (§ 557b Abs. 2 Satz 2 BGB, Grund `INDEX_VEREINBART` bzw. `UMLAGE_BEI_INDEXMIETE`); die Ausnahme für nicht zu vertretende Maßnahmen steht in LR-48.
+- `MIETERHOEHUNG_WIRKT` meldet bei der Umlage die tatsächlich gebuchte Miete.
+- Ereignisinstanzen, deren externe Nachricht verfallen ist (z. B. WEG-Einladung) oder deren Katalogeintrag fehlt, blieben für immer offen und zählten gegen `events.maxOffen`; sie verfallen jetzt mit Chronikeintrag (Test).
+- Literal `3_000` als Parameter `building.hazard.notreparatur.minRest` (DESIGN).
+- Abgelehnt: „Standardfolge bei EXTERN irreführend“. Die Standardoptionen der sieben EXTERN-Einträge (abwarten, verzichten, enthalten, verstanden, ok) entsprechen dem, was die Automaten aus Z7 bis Z10 ohne Antwort tun.
+
+**Fachprüfung, offene Punkte umgesetzt:** E-G3 ABGELEITET; Erhaltungsanteil als Vereinfachung `erhaltungsanteilLinear` in der Erklär-Karte der Umlage; Quellen mit IC-Vault-Stand 2026-09-30 ([[Instandhaltungsplanung]], [[Mieterhoehung]], [[Versicherungen-fuer-Vermieter]]); `building.petersche.geAnteil` ABGELEITET (Mitte von 65 bis 70 %); Heizungsverteilung GESCHÄTZT (LR-43); `events.rate.EP1` DESIGN wie E-P1; Kommentar der Raten (Mittel 21 bis 42 Jahre je Kontext); Texte E-27, E-28, E-V1, E-38 mit Police der Gemeinschaft und „kann kündigen“, E-35 und E-36 weicher, Meldefrist als Spielregel (Lerntext und `FRIST_VERSAEUMT`), E-11 mit 12 und 15 Monaten, Fünfjahressperre „grundsätzlich“.
+
+**UX umgesetzt:** Folgenvorschau beim Melden eines Schadens nennt die Deckung nach dem Stand und die erwartete Leistung (Starkregen ohne Elementar: „Die Police deckt diese Gefahr nicht“, E2E); die Standardoption trägt den Satz „Gilt, wenn du bis zur Frist nicht antwortest.“; Bauteilplan unter 600 px als Registereintrag je Bauteil (Begriff und Wert), ab 600 px Tabelle; Radio in Tokenfarben, leerer Kreis im dunklen Thema gemessen 3,3 : 1 (nativ) und jetzt 3,8 : 1 auf der Karte, 4,3 : 1 beim Hover; erzwungene Farben behalten das native Radio.
+
+**Technik umgesetzt:** Schema und Linter des Katalogs laufen nur in Entwicklung, Tests und Node; der Produktionsbuild sortiert nur (Test: beide Pfade gleich). `optionFolge` entfernt (in der App unerreichbar, jede Nachricht mit Antworten hat einen Katalogeintrag).
+
+**Offen mit Zielsprint**
+- Zeitleiste und Netto-Fazit je Angebot (AK-S24-1): Z12.
+- Kostenvorschau im Planer, Leerzustand bei unbekanntem Objekt unterscheiden: ZQ.
+- Legacy-Zweige in `folgebefehl`: ZQ. Entfernen setzt den Katalog in allen Testwelten von sim-core voraus (`weltMit`), dazu muss `KATALOG.ereignisEntscheiden.irreversibel` die Welt bekommen. Heute ohne Fehlwirkung: einzige unumkehrbare Folge ist `gegenangebotAnnehmen`, Katalog und Altzweig ordnen gleich zu.
+- Einstieg **333 KB gzip** (nicht 250 KB wie bisher in STATUS; Budget 180 KB): ZQ T9. Der Katalog ohne Linter spart nur 1,3 KB, zod und der sim-core-Barrel stecken im Einstieg.
+- Cleanups: Optionsbeschriftungen als Schemafeld, Id-Maps für den Katalog, `policenAngebot` ohne Scheinbefehl, E2E-Stand cachen, `EREIGNIS_FELD_GRUPPEN` exportieren: ZQ.
+- E-40 (§ 559d, `pflichtverletzungVermutet` ungenutzt) und Wärmepumpe nach GModG: LR-43, LR-45, mit dem nächsten Gebäudesprint.
+- Pages: `ccr-*`-Branches deployen nicht (Workflow nur `main` und `claude/**`); nach `main` erst auf Ansage.
+
