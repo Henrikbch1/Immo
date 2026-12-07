@@ -72,6 +72,16 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
   if (hausgeld !== 0) herleitung.push(eingabe('hausgeldSumme', -hausgeld, 'EUR', '−'));
   const vermietung = summen.VERMARKTUNG + summen.BEWERBERPRUEFUNG + summen.RECHTSKOSTEN_MIETER;
   if (vermietung !== 0) herleitung.push(eingabe('vermietungskostenSumme', -vermietung, 'EUR', '−'));
+  const versicherung = summen.VERSICHERUNG_PRAEMIE + summen.VERSICHERUNG_LEISTUNG;
+  if (versicherung !== 0)
+    herleitung.push(
+      eingabe('versicherungSumme', Math.abs(versicherung), 'EUR', versicherung < 0 ? '−' : '+'),
+    );
+  const instandhaltung = summen.INSTANDHALTUNG + summen.MODERNISIERUNG + summen.FOERDERZUSCHUSS;
+  if (instandhaltung !== 0)
+    herleitung.push(
+      eingabe('instandhaltungSumme', Math.abs(instandhaltung), 'EUR', instandhaltung < 0 ? '−' : '+'),
+    );
   if (summen.KORREKTUR !== 0) {
     herleitung.push(
       eingabe('korrekturSumme', Math.abs(summen.KORREKTUR), 'EUR', summen.KORREKTUR < 0 ? '−' : '+'),

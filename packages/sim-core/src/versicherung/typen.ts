@@ -20,8 +20,20 @@ export const POLICE_ARTEN = [
 ] as const;
 export type PoliceArt = (typeof POLICE_ARTEN)[number];
 
-/** Policen, die du im Spiel abschließen kannst (Bauherr und Rechtsschutz folgen mit späteren Phasen). */
+/** Arten mit Prämie und Selbstbehalt in der Registry; im Spiel wählbar sind `POLICE_WAEHLBAR` (Rechtsschutz und Bauherr folgen mit späteren Phasen). */
 export const POLICE_ANGEBOT: readonly PoliceArt[] = [
+  'GEBAEUDE',
+  'ELEMENTAR',
+  'HAFTPFLICHT',
+  'GEWAESSER',
+  'GLAS',
+  'MIETAUSFALL_BAU',
+  'MIETAUSFALL_ZAHLUNG',
+  'RECHTSSCHUTZ',
+  'BAUHERR',
+];
+
+export const POLICE_WAEHLBAR: readonly PoliceArt[] = [
   'GEBAEUDE',
   'ELEMENTAR',
   'HAFTPFLICHT',
@@ -50,6 +62,8 @@ export interface Police {
   selbstbehaltCent: Cents;
   /** Versicherungssumme (Gebäudewert 1914 vereinfacht als Neuwert der Wohnung). */
   summeCent: Cents;
+  /** Die Police gehört der WEG: die Prämie steckt im Hausgeld, du kannst sie nicht kündigen. */
+  ueberWeg?: boolean;
   /** Prämie als Betriebskosten Nr. 13 umlegbar (Mietausfall und Rechtsschutz nie). */
   umlagefaehig: boolean;
   /** Ab diesem Monat gekündigt (wirksam zum Monatsende). */

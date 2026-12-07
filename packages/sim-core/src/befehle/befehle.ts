@@ -18,6 +18,8 @@ import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalat
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
 import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
+import { versicherungsFehler, wendeVersicherungsBefehlAn } from '../versicherung/befehle.ts';
+import type { PoliceArt } from '../versicherung/typen.ts';
 import { wegFehler, wendeWegBefehlAn } from '../weg/beschluss.ts';
 import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -102,6 +104,16 @@ export type Befehl =
   | (BefehlBasis & { typ: 'nkaErstellen'; abrechnungId: string; modus: NkaModus })
   | (BefehlBasis & { typ: 'nkaVersenden'; abrechnungId: string })
   | (BefehlBasis & { typ: 'vorauszahlungAnpassen'; mvId: string; betragCent: number })
+  /**
+   * Versicherungen (02 §2.12, Z11): Police abschließen (`summeAnteilBp` = Anteil am Neuwert, unter 100 % ist Unterversicherung)
+   * oder kündigen, Leerstand melden (Obliegenheit), Schaden melden (Deckungsprüfung, Regulierung nach der Bearbeitungsdauer)
+   * oder selbst tragen.
+   */
+  | (BefehlBasis & { typ: 'policeAbschliessen'; objektId: string; art: PoliceArt; summeAnteilBp: number })
+  | (BefehlBasis & { typ: 'policeKuendigen'; policeId: string })
+  | (BefehlBasis & { typ: 'leerstandMelden'; objektId: string })
+  | (BefehlBasis & { typ: 'schadenMelden'; schadenId: string })
+  | (BefehlBasis & { typ: 'schadenSelbstTragen'; schadenId: string })
   /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
@@ -184,7 +196,15 @@ export type FehlerCode =
   | 'WEG_UNBEKANNT'
   | 'BESCHLUSS_UNBEKANNT'
   | 'ABSTIMMUNG_GESCHLOSSEN'
-  | 'STIMME_UNGUELTIG';
+  | 'STIMME_UNGUELTIG'
+  | 'POLICE_ART_UNGUELTIG'
+  | 'POLICE_EXISTIERT'
+  | 'POLICE_UNBEKANNT'
+  | 'POLICE_WEG'
+  | 'POLICE_GEKUENDIGT'
+  | 'LEERSTAND_GEMELDET'
+  | 'SCHADEN_UNBEKANNT'
+  | 'SCHADEN_STATUS';
 
 export interface Fehler {
   code: FehlerCode;
@@ -349,6 +369,12 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
       return abrechnungsFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
+    case 'policeAbschliessen':
+    case 'policeKuendigen':
+    case 'leerstandMelden':
+    case 'schadenMelden':
+    case 'schadenSelbstTragen':
+      return versicherungsFehler(stand, b);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -493,6 +519,14 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'nkaVersenden':
     case 'vorauszahlungAnpassen': {
       neu = wendeAbrechnungsBefehlAn(stand, b);
+      break;
+    }
+    case 'policeAbschliessen':
+    case 'policeKuendigen':
+    case 'leerstandMelden':
+    case 'schadenMelden':
+    case 'schadenSelbstTragen': {
+      neu = wendeVersicherungsBefehlAn(stand, b);
       break;
     }
     case 'wegAbstimmen': {

@@ -107,6 +107,11 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   NKA_SALDO: 'Nachzahlung oder Guthaben der Nebenkostenabrechnung',
   VERMARKTUNG: 'Vermarktung der Wohnung',
   RECHTSKOSTEN_MIETER: 'Mahn-, Anwalts- und Gerichtskosten',
+  VERSICHERUNG_PRAEMIE: 'Versicherungsprämie',
+  VERSICHERUNG_LEISTUNG: 'Leistung der Versicherung',
+  INSTANDHALTUNG: 'Instandhaltung und Reparatur',
+  MODERNISIERUNG: 'Modernisierung',
+  FOERDERZUSCHUSS: 'Fördermittel',
 };
 
 type Param = Nachricht['params'];
@@ -610,6 +615,14 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   BESCHLUSS_UNBEKANNT: 'Diesen Beschlussantrag gibt es nicht.',
   ABSTIMMUNG_GESCHLOSSEN: 'Über diesen Antrag wird nicht mehr abgestimmt.',
   STIMME_UNGUELTIG: 'Diese Stimme ist nicht zulässig.',
+  POLICE_ART_UNGUELTIG: 'Diese Art von Versicherung kannst du im Spiel noch nicht abschließen.',
+  POLICE_EXISTIERT: 'Für diese Wohnung gibt es diese Versicherung schon.',
+  POLICE_UNBEKANNT: 'Diese Versicherung gibt es in deinem Spiel nicht.',
+  POLICE_WEG: 'Diese Versicherung gehört der Eigentümergemeinschaft. Du kannst sie nicht selbst kündigen.',
+  POLICE_GEKUENDIGT: 'Diese Versicherung ist schon gekündigt.',
+  LEERSTAND_GEMELDET: 'Den Leerstand hast du dem Versicherer schon gemeldet.',
+  SCHADEN_UNBEKANNT: 'Diesen Schaden gibt es in deinem Spiel nicht.',
+  SCHADEN_STATUS: 'Über diesen Schaden hast du schon entschieden.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -649,6 +662,11 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   nkaVersenden: { tat: 'Nebenkostenabrechnung verschickt', knopf: 'Abrechnung verschicken' },
   vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
+  policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
+  policeKuendigen: { tat: 'Versicherung gekündigt', knopf: 'Versicherung kündigen' },
+  leerstandMelden: { tat: 'Leerstand gemeldet', knopf: 'Leerstand melden' },
+  schadenMelden: { tat: 'Schaden gemeldet', knopf: 'Schaden melden' },
+  schadenSelbstTragen: { tat: 'Schaden selbst getragen', knopf: 'Schaden selbst tragen' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

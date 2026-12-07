@@ -9,6 +9,7 @@ import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
+import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
@@ -667,6 +668,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...WEG_PARAMETER,
   ...BETRIEBSKOSTEN_PARAMETER,
   ...GEBAEUDE_PARAMETER,
+  ...VERSICHERUNG_PARAMETER,
 };
 
 export type ParameterId =
@@ -685,7 +687,8 @@ export type ParameterId =
   | RegelParameterId
   | WegParameterId
   | BetriebskostenParameterId
-  | GebaeudeParameterId;
+  | GebaeudeParameterId
+  | VersicherungParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];

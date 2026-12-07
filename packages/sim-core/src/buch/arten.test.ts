@@ -15,12 +15,16 @@ describe('Buchungsarten (02 §1.3)', () => {
     expect(extern.sort()).toEqual([
       'BK_VORAUSZAHLUNG',
       'DARLEHEN_AUSZAHLUNG',
+      // Z11: Zuschuss zu einer Maßnahme (BEG).
+      'FOERDERZUSCHUSS',
       'GEHALT',
       // Z10: Guthaben der WEG-Jahresabrechnung und Nachzahlung des Mieters aus der Nebenkostenabrechnung.
       'HAUSGELD_SPITZE',
       'MIETE_KALT',
       'NKA_SALDO',
       'START',
+      // Z11: Leistung des Versicherers nach der Regulierung.
+      'VERSICHERUNG_LEISTUNG',
     ]);
   });
 

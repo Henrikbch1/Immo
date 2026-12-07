@@ -59,6 +59,12 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   vorauszahlungAnpassen: { irreversibel: false },
   /** Die Stimme wirkt erst mit der Versammlung; das Ergebnis bleibt bis dahin verdeckt (kein Informationsgewinn). */
   wegAbstimmen: { irreversibel: false },
+  /** Versicherungen (Z11): Die Deckung zeigt die Vorschau schon vor der Meldung (INV-08), die Meldung gibt keine Information preis. */
+  policeAbschliessen: { irreversibel: false },
+  policeKuendigen: { irreversibel: false },
+  leerstandMelden: { irreversibel: false },
+  schadenMelden: { irreversibel: false },
+  schadenSelbstTragen: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */

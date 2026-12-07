@@ -8,7 +8,7 @@ import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
-import { altere, gebaeudeErzeugen } from './bauteile.ts';
+import { altere, gebaeudeErzeugen, notreparatur } from './bauteile.ts';
 import { hazard } from './hazard.ts';
 import type { Gebaeude } from './typen.ts';
 
@@ -35,6 +35,14 @@ function gebaeudeA04(ctx: SchrittKontext): void {
     let veraendert = vorhanden === undefined;
     const bauteile = g.bauteile.map((b0) => {
       let b = altere(b0, monat);
+      // Dach und Leitungen behebt die Gemeinschaft im Folgemonat (Notreparatur); die Heizung wartet auf deine Entscheidung.
+      if (
+        (b.typ === 'DACH' || b.typ === 'LEITUNGEN') &&
+        b.ausgefallenSeit !== undefined &&
+        b.ausgefallenSeit < monat
+      ) {
+        b = notreparatur(b, monat);
+      }
       const h = hazard(b, monat);
       if (h > 0 && ctx.rng('BUILDING', monat, o.id, b.typ).ganz(0, EINS - 1, 0) < h) {
         b = { ...b, ausgefallenSeit: monat };

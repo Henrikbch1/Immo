@@ -122,7 +122,9 @@ export function jahresKosten(
       b.art !== 'HAUSGELD_UMLAGEF' &&
       b.art !== 'HAUSGELD_NICHT_UMLAGEF' &&
       b.art !== 'HAUSGELD_RUECKLAGE_ZUFUEHRUNG' &&
-      b.art !== 'HAUSGELD_SPITZE'
+      b.art !== 'HAUSGELD_SPITZE' &&
+      // Z11: Prämie deiner umlagefähigen Policen (Nr. 13), nur mit Nummer; Mietausfall und Rechtsschutz bleiben beim Eigentümer.
+      !(b.art === 'VERSICHERUNG_PRAEMIE' && b.betrkvNr !== undefined)
     ) {
       continue;
     }

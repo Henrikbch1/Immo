@@ -31,6 +31,11 @@ export const BUCHUNGS_ARTEN = [
   'NKA_SALDO',
   'VERMARKTUNG',
   'RECHTSKOSTEN_MIETER',
+  'VERSICHERUNG_PRAEMIE',
+  'VERSICHERUNG_LEISTUNG',
+  'INSTANDHALTUNG',
+  'MODERNISIERUNG',
+  'FOERDERZUSCHUSS',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -79,6 +84,14 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   VERMARKTUNG: { stufe: 'OPERATIV', externeQuelle: false },
   /** Mahn-, Anwalts- und Gerichtskosten gegen Mieter: Verwaltungskosten, nicht umlagefähig (Z9). */
   RECHTSKOSTEN_MIETER: { stufe: 'OPERATIV', externeQuelle: false },
+  /** Z11: Prämie deiner Policen (mit `betrkvNr` 13 nur bei umlagefähigen Policen), Leistung des Versicherers (externe Quelle). */
+  VERSICHERUNG_PRAEMIE: { stufe: 'OPERATIV', externeQuelle: false },
+  VERSICHERUNG_LEISTUNG: { stufe: 'OPERATIV', externeQuelle: true },
+  /** Z11: Reparaturen, Notreparaturen und Schadenbeseitigung; Modernisierung gehört zur Investition. */
+  INSTANDHALTUNG: { stufe: 'OPERATIV', externeQuelle: false },
+  MODERNISIERUNG: { stufe: 'INVESTITION', externeQuelle: false },
+  /** Z11: Zuschuss zu einer Maßnahme (BEG), mindert die Basis der Umlage nach § 559 (externe Quelle). */
+  FOERDERZUSCHUSS: { stufe: 'INVESTITION', externeQuelle: true },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */
