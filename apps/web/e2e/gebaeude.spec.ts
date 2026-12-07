@@ -20,7 +20,7 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
 
     // Starkregen ohne Elementarschutz: keine Leistung, der Text nennt den Grund.
     const regen = page.getByRole('listitem').filter({ hasText: 'Starkregenschaden' });
-    await expect(regen).toContainText('Deine Police deckt diese Gefahr nicht');
+    await expect(regen).toContainText('Die Police deckt diese Gefahr nicht');
     await expect(regen).not.toContainText('Der Versicherer zahlt');
 
     await wasser.getByRole('button', { name: 'Beim Versicherer melden' }).click();
@@ -53,6 +53,9 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
     await expect(artikel).toContainText('Antwortest du nicht rechtzeitig, gilt die Standardfolge');
     await expect(artikel.getByRole('radio', { name: /Beim Versicherer melden/ })).toBeVisible();
     await expect(artikel.getByRole('radio', { name: /Selbst tragen/ })).toBeVisible();
+    // Die Folgenvorschau nennt die Deckung nach dem Stand: ohne Elementarschutz zahlt niemand.
+    await expect(artikel).toContainText('Nach deinem Stand: Die Police deckt diese Gefahr nicht');
+    await expect(artikel).toContainText('Gilt, wenn du bis zur Frist nicht antwortest.');
     await expect(artikel).not.toContainText(/[–—]/);
     await axePruefen(page, 'post/EREIGNIS');
 

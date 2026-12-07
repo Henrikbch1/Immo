@@ -34,6 +34,12 @@ export const Folgenvorschau = memo(function Folgenvorschau({
           ))}
         </ul>
       ) : null}
+      {f.deckung ? (
+        <span className="block">
+          Nach deinem Stand: {f.deckung.text}
+          {f.deckung.leistungCent > 0 ? ` Erwartete Leistung ${euro(f.deckung.leistungCent, true)}.` : ''}
+        </span>
+      ) : null}
       {f.spanne ? (
         <span className="block">Wie es ausgeht, ist unsicher. Die Folge kann abweichen.</span>
       ) : null}

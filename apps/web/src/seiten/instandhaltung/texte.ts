@@ -69,7 +69,7 @@ export const GEFAHR_NAME: Readonly<Record<Gefahr, string>> = {
 export const DECKUNG_TEXT: Readonly<Record<DeckungsCode, string>> = {
   GEDECKT: 'Die Versicherung zahlt nach Abzug des Selbstbehalts.',
   KEINE_POLICE: 'Du hast keine passende Versicherung. Du trägst den Schaden allein.',
-  GEFAHR_NICHT_VERSICHERT: 'Deine Police deckt diese Gefahr nicht. Du trägst den Schaden allein.',
+  GEFAHR_NICHT_VERSICHERT: 'Die Police deckt diese Gefahr nicht. Du trägst den Schaden allein.',
   POLICE_GEKUENDIGT: 'Die Police war schon gekündigt. Du trägst den Schaden allein.',
   FRIST_VERSAEUMT:
     'Die Meldefrist im Spiel ist abgelaufen, der Versicherer zahlt nichts. Im echten Fall hängt eine Kürzung davon ab, wie schwer das Versäumnis wiegt.',

@@ -1,4 +1,4 @@
-import type { Fehler, Nachricht, Spielstand } from '@immo/sim-core';
+import { ereignisKatalogEintragVon, type Fehler, type Nachricht, type Spielstand } from '@immo/sim-core';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { useId, useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
@@ -14,6 +14,7 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
   const [wahl, setWahl] = useState<string | null>(optionen.length === 1 ? (optionen[0] ?? null) : null);
   const [fehler, setFehler] = useState<Fehler | null>(null);
   const name = useId();
+  const standardOption = ereignisKatalogEintragVon(weltDerApp(), n)?.frist.standardOption;
 
   if (n.status !== 'OFFEN') {
     return (
@@ -77,28 +78,36 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
       <fieldset className="m-0 border-0 border-t border-border-decor p-0 pt-3">
         <legend className="float-left mb-2 w-full p-0 font-semibold">Deine Entscheidung</legend>
         <div className="clear-both grid gap-1">
-          {optionen.map((o) => (
-            <label
-              key={o}
-              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien px-2 py-2 hover:bg-surface"
-            >
-              <input
-                type="radio"
-                name={name}
-                value={o}
-                checked={wahl === o}
-                onChange={() => {
-                  setWahl(o);
-                  setFehler(null);
-                }}
-                className="mt-1 size-4"
-              />
-              <span>
-                <span className="block font-medium">{optionBeschriftung(weltDerApp(), n, o)}</span>
-                <Folgenvorschau stand={stand} n={n} option={o} />
-              </span>
-            </label>
-          ))}
+          {optionen.map((o) => {
+            const istStandard = o === standardOption;
+            return (
+              <label
+                key={o}
+                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien px-2 py-2 hover:bg-surface"
+              >
+                <input
+                  type="radio"
+                  name={name}
+                  value={o}
+                  checked={wahl === o}
+                  onChange={() => {
+                    setWahl(o);
+                    setFehler(null);
+                  }}
+                  className="mt-1 size-4"
+                />
+                <span>
+                  <span className="block font-medium">{optionBeschriftung(weltDerApp(), n, o)}</span>
+                  {istStandard ? (
+                    <span className="block text-sm text-muted">
+                      Gilt, wenn du bis zur Frist nicht antwortest.
+                    </span>
+                  ) : null}
+                  <Folgenvorschau stand={stand} n={n} option={o} />
+                </span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
       {fehler ? (

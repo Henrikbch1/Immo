@@ -1,17 +1,20 @@
 import {
   type BefehlDaten,
   befehlsId,
+  deckungsVorschau,
   type EreignisKatalogEintrag,
   ereignisKatalogEintragVon,
   folgebefehl,
   type Nachricht,
   type Spielstand,
+  schadenOrNull,
   vorschau,
   type Welt,
 } from '@immo/sim-core';
 import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, FEHLER_TEXTE, optionText } from '../../spiel/texte.ts';
 import { EREIGNIS_TEXTE, ereignisOptionText } from '../../texte/ereignisse.ts';
+import { DECKUNG_TEXT } from '../instandhaltung/texte.ts';
 
 export const REITER: Record<PostFilter, string> = {
   offen: 'Zu entscheiden',
@@ -75,6 +78,8 @@ export interface FolgeAnsicht {
   gehtNicht: string | null;
   /** Die Antwort lässt sich bis „Weiter“ zurücknehmen. */
   rueckgaengig: boolean;
+  /** Bei einer Schadenmeldung: Deckung nach deinem Stand (Police, Gefahr, Frist, Leerstand) und erwartete Leistung. */
+  deckung: { text: string; leistungCent: number } | null;
 }
 
 /**
@@ -96,6 +101,7 @@ export function folgeAnsicht(
     kostenCent: null,
     gehtNicht: null,
     rueckgaengig: false,
+    deckung: null,
   };
   const folge = folgebefehl(n, option, { id: befehlsId(stand), monat: stand.uhr.monat }, welt);
   if (!folge) return ergebnis;
@@ -109,7 +115,14 @@ export function folgeAnsicht(
       gehtNicht: v.fehler[0] ? FEHLER_TEXTE[v.fehler[0].code] : 'Das geht im Moment nicht.',
     };
   const kosten = v.vorher.liquiditaetCent - v.nachher.liquiditaetCent;
-  return { ...ergebnis, kostenCent: kosten > 0 ? kosten : null, rueckgaengig: true };
+  const schaden = folge.typ === 'schadenMelden' ? schadenOrNull(stand, folge.schadenId) : undefined;
+  const d = schaden ? deckungsVorschau(stand, schaden, stand.uhr.monat) : undefined;
+  return {
+    ...ergebnis,
+    kostenCent: kosten > 0 ? kosten : null,
+    rueckgaengig: true,
+    deckung: d ? { text: DECKUNG_TEXT[d.grund], leistungCent: d.leistungCent } : null,
+  };
 }
 
 const FOLGE_CODES: readonly Nachricht['code'][] = [
