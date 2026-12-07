@@ -28,6 +28,24 @@ Sprints besprochen und ist hier kein Prüfpunkt (Auftrag des Nutzers).
 - Neu im Lücken-Register: LR-76 bis LR-81 (Steuerverfahren, Vorauszahlungen, Versicherungsleistung im Fenster, Rücklagenverbrauch, Jahreswechsel und Tarif-Fortschreibung, Finanzierungsnebenkosten).
 - Offen (niedrig): `tax.afa.zeitanteil` trägt die Einheit `anteil` für eine Monatszahl; Freigrenze 1.000 Euro der Spekulationsfrist ist kein Parameter (Z12 zeigt nur die Frist); der Tarifjahrgang DE-2026 gilt für alle Spieljahre (LR-80).
 
+## Prüfprotokoll Sprint-Ende (code-review, simplify, ux-reviewer)
+
+**code-review (mittel):** sieben Befunde.
+- Behoben: Die Erklär-Karte von Ergebnis und AfA nimmt jetzt den Wissensstand des gezeigten Ergebnisses (`afaBasisZu`), sonst addierte sich die Herleitung bei einer rückwirkenden Überschreitung der 15-%-Grenze nicht zur Zahl daneben (Test im Kern). Ein abgeschlossener Rückblick bleibt es bei „später fortsetzen“ oder „überspringen“ (Test). Ein Vorsatz, der kein Text ist, wird abgewiesen statt zu stürzen (Test). Rundung im Jahresbericht über `roundHalfAwayFromZero`. „Aufteilung festlegen“ schreibt auch den Referenzwert als Vertragswert fest.
+- Offen (niedrig): Eine Schätzung (Status `GESCHAETZT`) lässt sich nicht mehr durch eine späte Erklärung ersetzen und löst keinen Änderungsbescheid aus; `ursacheObjekt` nennt bei mehreren Objekten das erste mit überschrittener Grenze. Beides gehört zu LR-76 (Steuerverfahren).
+
+**simplify (vier Winkel):** behoben: eine gemeinsame Prüfung des Suchparameters `jahr` (`spiel/suche.ts`), ein Satz zur Steuerwirkung für Abschluss und Steuern, tote Felder und Re-Exporte entfernt (`abgegeben`, `bereitMonat`, `DebriefAnsicht.raster`, `KARTEN`), `steuernErklaerung` und `ergebnisKennzahlen` rechnen die AfA-Basis einmal, die Streuungsschwellen sind Parameter (DESIGN), die Streuung zählt nur Objekte, die am Jahresende schon dir gehörten, der Cashflow der Steuern-Brücke und des Jahresberichts ist per Test dieselbe Zahl.
+Bewusst nicht umgesetzt, mit Grund:
+- Wissensmonat im `ObjektErgebnis` speichern: Änderung am Spielstandschema und an den Goldens, steht für den Sprint der Steuerverfahren an (LR-76).
+- Steuerwirkung, Spekulationsfrist und Brücke als Kern-Selektoren: lohnt, wenn Z13 Verkauf und Cockpit dieselben Zahlen brauchen.
+- Gemeinsame Bausteine für Umschalter Diagramm/Tabelle, Jahreswahl, Erklär-Zahl, Leerzustand und Test-Gerüst: gehören in den Design-Durchgang nach dem letzten Sprint.
+- Journal-Durchläufe zusammenfassen und `abschlussHinweis` memoisieren: gemessen nicht nötig, Jahresberichte sind Leseseiten.
+- Parameterwerte in Fließtexten (200 Zeichen, 36 Monate): mit dem Texte-Durchgang.
+
+**ux-reviewer (Desktop, Tablet, Handy 360 und 320 px, hell und dunkel):** kein Seitwärtsscrollen, Fokusring und Fokus auf der Überschrift stimmen, keine Gedankenstriche, Pillen oder Mittelpunkte, Zahlen von Steuern und Jahresbericht stimmen überein.
+- Behoben: Anlage V ohne Mindestbreite bei einem Objekt (Beträge waren hinter dem Wisch), Hinweise der Zeitleiste auf dem Handy sind beim Fokus sichtbar, Achsenmarken des Wasserfalls nach Breite, `scroll-mt` für Überschrift und Anker unter der Kopfzeile, Fortschritt „Karte n von m“ unter der Überschrift statt darüber, der Knopf im Rückblick heißt „Nächste Karte“ (nicht mehr „Weiter“), `sprint.ts` auf Z12.
+- Offen: Der Wasserfall beginnt bei null (bewusst: Balken ohne Nullachse wären irreführend; die Werte stehen daneben als Text). Die Meldung nach dem Jahreswechsel zeigt „Zur Entscheidung“ und „Bericht ansehen“ ohne Trenner, und der Toast belegt bei 320 px viel Platz (Shell, vor Z12, Design-Durchgang). Kernzahlen zweispaltig bis 900 px (niedrig).
+
 ## Abweichungen
 
 

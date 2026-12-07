@@ -1,4 +1,4 @@
-import { eur, monthIndex, type Spielstand } from '@immo/sim-core';
+import { bewirtschaftungsCashflow, eur, monthIndex, type Spielstand } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { buchung as b, quelle } from '../../../../../packages/sim-core/src/steuer/testhelfer.ts';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
@@ -30,6 +30,11 @@ function goldenStand(): Spielstand {
 
 describe('Steuern: Ansicht (AK-S30-1)', () => {
   const a = steuernAnsicht(goldenStand(), {});
+
+  it('der Cashflow der Brücke ist derselbe wie im Jahresbericht (eine Zahl, zwei Seiten)', () => {
+    const s = goldenStand();
+    expect(a?.cashflowCent).toBe(bewirtschaftungsCashflow(s, 2027));
+  });
 
   it('stimmt mit dem Golden-Fall T11 überein: Ergebnis 500, Steuer 210, Cashflow 0 vor Steuern', () => {
     expect(a?.jahr).toBe(2027);

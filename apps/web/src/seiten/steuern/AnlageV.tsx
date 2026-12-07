@@ -52,7 +52,7 @@ export function AnlageV({
   const einzel = a.spalten.length === 1 ? (a.spalten[0]?.id ?? null) : null;
   return (
     <Scrollbereich name={`Anlage V ${a.jahr}`}>
-      <table className="w-full min-w-[26rem] border-collapse text-left">
+      <table className={`w-full border-collapse text-left ${mehrere ? 'min-w-[26rem]' : ''}`}>
         <caption className="sr-only">
           Einnahmen, Werbungskosten und Abschreibung je Objekt im Jahr {a.jahr}, Kosten negativ
         </caption>

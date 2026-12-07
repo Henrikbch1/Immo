@@ -57,10 +57,12 @@ export function wasserfallSkalen(
   const [min, max] = extent(werte) as [number, number];
   const spanne = max - min || 1;
   const polster = spanne * 0.04;
+  // Etwa alle 110 Pixel eine Marke, damit sich die Beschriftungen auf schmalen Bildschirmen nicht überlagern.
+  const marken = Math.max(2, Math.min(4, Math.floor(breite / 110)));
   const x = scaleLinear()
     .domain([min - (min < 0 ? polster : 0), max + polster])
     .range([0, breite])
-    .nice(4);
+    .nice(marken);
   const band = scaleBand<string>()
     .domain(balken.map((b) => b.schluessel))
     .range([0, hoehe])
@@ -69,7 +71,7 @@ export function wasserfallSkalen(
     x: (c) => x(c),
     zeile: (k) => band(k) ?? 0,
     hoeheZeile: band.bandwidth(),
-    ticks: x.ticks(4),
+    ticks: x.ticks(marken),
     domain: x.domain() as [number, number],
   };
 }

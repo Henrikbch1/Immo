@@ -201,7 +201,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
               </section>
             </div>
           </div>
-          <section id="annahmen" aria-labelledby="annahmen-titel" className="mt-10 scroll-mt-4">
+          <section id="annahmen" aria-labelledby="annahmen-titel" className="mt-10 scroll-mt-20">
             <h2 id="annahmen-titel" className="mt-0 mb-3 text-xl">
               Annahmen
             </h2>

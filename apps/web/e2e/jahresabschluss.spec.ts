@@ -47,7 +47,7 @@ test('Ein Jahr mit allen Pflichten: Abschluss, Steuererklärung, Steuern, Jahres
     'Wie sah es in fünf Bereichen aus?',
     'Was machst du anders?',
   ]) {
-    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await page.getByRole('button', { name: 'Nächste Karte' }).click();
     await expect(page.getByRole('heading', { level: 1, name: titel })).toBeFocused();
   }
   await page.getByLabel(`Dein Vorsatz fürs Jahr ${jahr + 1}`).fill('Reserve aufbauen');
@@ -77,7 +77,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
     }
     // Karte 3 des Rückblicks mit dem Fünfer-Raster.
     await page.goto(`./#/spiel/aktuell/debrief?jahr=${jahr}`);
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Nächste Karte' }).click();
     await axePruefen(page, 'debrief Karte 4');
   });
 }

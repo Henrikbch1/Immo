@@ -86,7 +86,7 @@ export function Zeitleiste({
           id={offenId}
           to="/spiel/$spielId/post"
           params={{ spielId: SPIEL_ID }}
-          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
+          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only focus:not-sr-only' : 'hidden erweitert:inline'}`}
         >
           {offenText(offeneEntscheidungen)}
         </Link>
@@ -96,7 +96,7 @@ export function Zeitleiste({
           to="/spiel/$spielId/jahresabschluss"
           params={{ spielId: SPIEL_ID }}
           search={{ jahr: abschluss.jahr } as never}
-          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only' : 'hidden erweitert:inline'}`}
+          className={`text-sm text-primary underline hover:no-underline ${kompakt ? 'sr-only focus:not-sr-only' : 'hidden erweitert:inline'}`}
         >
           {abschluss.text}
         </Link>

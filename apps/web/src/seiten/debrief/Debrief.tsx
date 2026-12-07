@@ -101,7 +101,7 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
   if (ende) {
     return (
       <div className="max-w-3xl">
-        <h1 ref={titel} tabIndex={-1} className="mt-0 mb-2 text-3xl outline-none">
+        <h1 ref={titel} tabIndex={-1} className="mt-0 mb-2 scroll-mt-20 text-3xl outline-none">
           {ENDE_TEXT[ende].titel}
         </h1>
         <p className="mt-0 mb-4 max-w-prose text-lg">{ENDE_TEXT[ende].text}</p>
@@ -124,12 +124,12 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <p className="mt-0 mb-1 text-sm text-muted">
-        Rückblick {a.jahr}, Karte {position + 1} von {a.karten.length}
-      </p>
-      <h1 ref={titel} tabIndex={-1} className="mt-0 mb-4 text-3xl outline-none">
+      <h1 ref={titel} tabIndex={-1} className="mt-0 mb-1 scroll-mt-20 text-3xl outline-none">
         {KARTEN_TITEL[karte]}
       </h1>
+      <p className="mt-0 mb-4 text-sm text-muted">
+        Rückblick {a.jahr}, Karte {position + 1} von {a.karten.length}
+      </p>
       <section aria-label={KARTEN_TITEL[karte]} className="mb-6 min-h-48">
         {karte === 0 ? (
           <div className="grid gap-8">
@@ -173,7 +173,7 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
         ) : null}
         {!letzte ? (
           <button type="button" className={knopfPrimaer} onClick={() => gehe(position + 1)}>
-            Weiter
+            Nächste Karte
           </button>
         ) : null}
         <span className="grow" />

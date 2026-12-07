@@ -12,7 +12,7 @@ export function SteuerKarte({ s, onFertig }: { s: SteuerVorschau; onFertig?: (t:
     onFertig?.(t);
   });
   return (
-    <section id="steuer" aria-labelledby="steuer-titel" className="scroll-mt-4">
+    <section id="steuer" aria-labelledby="steuer-titel" className="scroll-mt-20">
       <h2 id="steuer-titel" className="mt-0 mb-1 text-xl">
         Steuererklärung {s.jahr}
       </h2>

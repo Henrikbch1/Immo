@@ -77,11 +77,11 @@ describe('Debrief-Seite', () => {
       'Was machst du anders?',
     ]) {
       expect(screen.getByRole('button', { name: 'Rückblick überspringen' })).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Nächste Karte' }));
       const h = screen.getByRole('heading', { level: 1, name: titel });
       expect(document.activeElement).toBe(h);
     }
-    expect(screen.queryByRole('button', { name: 'Weiter' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nächste Karte' })).toBeNull();
     expect(container.textContent).not.toMatch(/[–—]| · /);
     expect(container.textContent).not.toMatch(/Punkte|Gesamtnote/);
   });
@@ -89,7 +89,7 @@ describe('Debrief-Seite', () => {
   it('Karte 4 nennt je Bereich Stufe und Begründung', async () => {
     holder.store = await storeMit(januar);
     render(<Debrief suche={{}} />);
-    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Nächste Karte' }));
     expect(screen.getByText('Liquiditätsvorsorge')).toBeTruthy();
     expect(screen.getByText('Risikostreuung')).toBeTruthy();
     expect(screen.getByText(/Das ist keine Note/)).toBeTruthy();
@@ -98,8 +98,8 @@ describe('Debrief-Seite', () => {
   it('später fortsetzen merkt die Karte; der Rückblick macht dort weiter', async () => {
     holder.store = await storeMit(januar);
     const erste = render(<Debrief suche={{}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nächste Karte' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nächste Karte' }));
     fireEvent.click(screen.getByRole('button', { name: 'Später fortsetzen' }));
     expect(screen.getByRole('heading', { name: 'Dein Rückblick wartet auf dich' })).toBeTruthy();
     expect(abschluss()?.karte).toBe(2);
@@ -121,7 +121,7 @@ describe('Debrief-Seite', () => {
   it('der Vorsatz lässt sich aus einem Vorschlag wählen und speichern', async () => {
     holder.store = await storeMit(januar);
     render(<Debrief suche={{}} />);
-    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Nächste Karte' }));
     const knopf = screen.getByRole('button', {
       name: new RegExp(`Vorsatz speichern und ${jahr + 1} beginnen`),
     });
