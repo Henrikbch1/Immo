@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { jahrVon, monthIndex } from '../kern/kalender.ts';
+import { aktiveAngebotIds } from '../angebote/select.ts';
+import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
+import { bp, cents } from '../kern/geld.ts';
+import { jahrVon, monatVon, monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { muss as mussBasis } from '../steuer/testhelfer.ts';
-import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, reichesSpiel, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { LETZTE_KARTE } from '../zeit/debrief.ts';
 import { jahresabschlussOrNull } from '../zeit/jahresabschluss.ts';
 import {
@@ -56,6 +59,56 @@ describe('Vermögens-Wasserfall', () => {
     expect(vermoegenswasserfall(start, nlwJahr)).toBeNull();
     expect(kernkennzahlen(start, nlwJahr)).toBeNull();
     expect(raster(start, nlwJahr)).toBeNull();
+  });
+});
+
+/**
+ * Kauf mit Darlehen, dessen Kaufpreis im Dezember fällig wird: Der Nutzen-Lasten-Wechsel ist erst im Januar. Sucht den
+ * Startversatz, bei dem die Fälligkeit auf einen Dezember fällt, und spielt bis in den Februar danach.
+ */
+function kaufImDezember(): { s: Spielstand; jahr: number } {
+  for (let vor = 0; vor < 12; vor++) {
+    let x = monate(reichesSpiel(welt), welt, vor);
+    x = { ...x, spieler: { ...x.spieler, nettoMonatCent: 800_000 } };
+    const id = aktiveAngebotIds(x, 'R01')[0] as string;
+    const preis = muss(x.angebote[id]).preisCent;
+    x = tue(x, welt, { typ: 'dealStarten', angebotId: id });
+    x = tue(x, welt, { typ: 'kaufangebot', dealId: 'D1', preisCent: preis });
+    x = tue(x, welt, {
+      typ: 'kreditanfrage',
+      dealId: 'D1',
+      bankIds: Object.keys(x.bank.banken).sort(),
+      wunsch: { darlehenCent: cents(Math.round(preis * 0.4)), zinsbindungJahre: 10, anfTilgungBp: bp(200) },
+      unterlagen: [...PERSOENLICHE_UNTERLAGEN, ...OBJEKT_UNTERLAGEN],
+    });
+    x = monate(x, welt, 4);
+    const zusage = Object.values(x.bank.antraege).find(
+      (k) => k.entscheidung?.typ === 'ZUSAGE' && k.status === 'BEANTWORTET',
+    );
+    if (!zusage) continue;
+    x = tue(x, welt, { typ: 'kreditangebotAnnehmen', antragId: zusage.id });
+    for (let i = 0; i < 8 && x.deals.D1?.unter !== 'TERMIN'; i++) x = monate(x, welt, 1);
+    if (x.deals.D1?.unter !== 'TERMIN') continue;
+    x = tue(x, welt, { typ: 'beurkunden', dealId: 'D1' });
+    const f = x.deals.D1?.termine.kaufpreisFaellig;
+    if (f === undefined || monatVon(f) !== 12) continue;
+    return { s: bisMonat(x, monthIndex(jahrVon(f) + 1, 2)), jahr: jahrVon(f) };
+  }
+  throw new Error('Testhelfer: keine Fälligkeit im Dezember gefunden');
+}
+
+describe('Objekt im Übergang am Jahresende', () => {
+  const { s, jahr } = kaufImDezember();
+
+  it('Kaufpreis und ausgezahltes Darlehen zählen im Vermögensstand, der Wasserfall geht auf', () => {
+    const z = muss(jahresabschlussOrNull(s, jahr)).schnappschuss;
+    expect(z.objekte).toBe(0);
+    expect(z.marktwertCent).toBe(muss(s.deals.D1?.einigungCent));
+    expect(z.restschuldCent).toBeGreaterThan(0);
+    const w = muss(vermoegenswasserfall(s, jahr));
+    const deltas = w.posten.filter((p) => p.art === 'delta').reduce((x, p) => x + p.cent, 0);
+    expect(w.anfangCent + deltas).toBe(w.endeCent);
+    expect(w.posten.find((p) => p.id === 'wertaenderung')?.cent).toBe(0);
   });
 });
 

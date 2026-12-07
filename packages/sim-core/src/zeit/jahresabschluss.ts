@@ -32,6 +32,16 @@ export function schnappschuss(s: Spielstand, welt: Welt | null, monat: MonthInde
       }
     }
   }
+  // Kaufpreis im Dezember bezahlt, Nutzen-Lasten-Wechsel erst im Januar: Das Objekt ist im Übergang. Es zählt mit dem
+  // Kaufpreis und seinen ausgezahlten Darlehen, sonst fehlte es im Vermögen und der Wasserfall ginge nicht auf.
+  for (const dealId of Object.keys(s.deals).sort()) {
+    const d = s.deals[dealId];
+    if (d?.status !== 'BEURKUNDUNG' || d.unter !== 'BEZAHLT') continue;
+    marktwert += d.einigungCent ?? 0;
+    for (const l of Object.values(s.darlehen)) {
+      if (l.dealId === dealId && l.status === 'AUSGEZAHLT') restschuld += l.restschuldCent;
+    }
+  }
   const giro = s.konten.giroCent;
   return {
     monat,
