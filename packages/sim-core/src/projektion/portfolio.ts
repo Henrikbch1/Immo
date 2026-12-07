@@ -98,6 +98,9 @@ function cashflowJeObjekt(s: Spielstand, monat: MonthIndex): Map<string, Teile> 
     'HAUSGELD_SPITZE',
     'GRUNDSTEUER',
     'SONDERUMLAGE',
+    // Laufende Eigentümerkosten außerhalb des Hausgelds: Hauspolice des MFH, eigene Policen, Verwaltung (Z13/Z14).
+    'VERSICHERUNG_PRAEMIE',
+    'VERWALTER_HONORAR',
   ]);
   for (let i = s.journal.length - 1; i >= 0; i--) {
     const b = s.journal[i];
@@ -348,7 +351,7 @@ function zeile(
       restschuld,
       cashflow: cf,
       ergebnisVv: vv,
-      leerstandskosten: leer > 0 ? leerstandskosten(s, welt, einheiten, teile) : 0,
+      leerstandskosten: leer > 0 ? leerstandskosten(einheiten, teile) : 0,
       bindungsendeInZwoelf: monateBisBindung !== null && monateBisBindung <= 12 ? restschuld : 0,
       jeBank: Object.fromEntries(
         darlehen.reduce(
@@ -371,7 +374,7 @@ interface Roh {
 }
 
 /** Entgangene Miete der leeren Einheiten (Inserat oder Vormiete) und ihr Anteil an den laufenden Kosten (nach Fläche). */
-function leerstandskosten(s: Spielstand, _welt: Welt, einheiten: readonly Einheit[], teile: Teile): number {
+function leerstandskosten(einheiten: readonly Einheit[], teile: Teile): number {
   const gesamt = einheiten.reduce((a, e) => a + e.flaecheM2x100, 0);
   let summeCent = 0;
   for (const e of einheiten) {
@@ -380,7 +383,6 @@ function leerstandskosten(s: Spielstand, _welt: Welt, einheiten: readonly Einhei
     const kosten = gesamt > 0 ? roundHalfAwayFromZero((-teile.kosten * e.flaecheM2x100) / gesamt) : 0;
     summeCent += miete + kosten;
   }
-  void s;
   return summeCent;
 }
 

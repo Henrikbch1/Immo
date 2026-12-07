@@ -52,8 +52,10 @@ export function kontextKandidaten(s: Spielstand, kontext: readonly string[]): Ko
     }
   } else {
     for (const id of Object.keys(s.objekte).sort()) {
-      // Eine Instanz je Einheit: bei einer ETW eine, bei einem MFH je Einheit des Hauses (Mieterwechsel nur dort).
-      const einheiten = einheitenVon(s, id);
+      // Ereignisse am Mietvertrag gelten je Einheit (MFH: jede Einheit des Hauses). Alles andere betrifft das Objekt
+      // (Heizung, Elementarschutz, Grundsteuer, Leerstand der Police) und entsteht einmal, bezogen auf die erste Einheit.
+      const alle = einheitenVon(s, id);
+      const einheiten = kontext.includes('mv') ? alle : alle.slice(0, 1);
       for (const e of einheiten.length > 0 ? einheiten : [undefined]) {
         const einheitId = e?.id ?? einheitIdFuer(id);
         const refs: Record<string, string> = { objektId: id, einheitId };

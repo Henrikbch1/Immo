@@ -18,6 +18,8 @@ import {
 import { jahresKosten } from '../betriebskosten/select.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { erklaereWertKern, wertKern } from '../bewertung/wertkern.ts';
+import { kontextKandidaten } from '../ereignisse/ausloeser.ts';
+import { gebaeudeFehler } from '../gebaeude/befehle.ts';
 import { cents } from '../kern/geld.ts';
 import { jahrVon, monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -358,5 +360,33 @@ describe('Marktwert MFH (T4)', () => {
     );
     expect(k).toContain('val.omega.ETW');
     expect(k).not.toContain('val.omega.MFH');
+  });
+});
+
+describe('Review Z14: Haus ohne WEG', () => {
+  it('Alle Bauteile gehören dir: Dach und Fassade kannst du selbst planen (keine Gemeinschaft)', () => {
+    const s = monate(mfh(), WELT, 2);
+    const g = s.gebaeude.O1;
+    expect(g?.bauteile.every((b) => b.eigentum === 'SE')).toBe(true);
+    expect(
+      gebaeudeFehler(s, {
+        id: 't',
+        monat: s.uhr.monat,
+        typ: 'massnahmePlanen',
+        objektId: 'O1',
+        bauteil: 'DACH',
+        umfang: 'INSTANDSETZUNG',
+      }),
+    ).toBeNull();
+    const e = monate(etw(), WELT, 2);
+    expect(e.gebaeude.O1?.bauteile.find((b) => b.typ === 'DACH')?.eigentum).toBe('GE');
+  });
+
+  it('Ereignisse am Objekt entstehen einmal je Haus, Ereignisse am Mietvertrag je Einheit', () => {
+    const s = monate(mfh(), WELT, 2);
+    const n = einheitenVon(s, 'O1').length;
+    expect(kontextKandidaten(s, ['objekt', 'einheit'])).toHaveLength(1);
+    expect(kontextKandidaten(s, ['objekt'])).toHaveLength(1);
+    expect(kontextKandidaten(s, ['mv', 'einheit'])).toHaveLength(n);
   });
 });

@@ -6,6 +6,7 @@
  */
 import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
+import { istAlleineigentum } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { altere, gebaeudeErzeugen, notreparatur } from './bauteile.ts';
@@ -32,6 +33,7 @@ function gebaeudeA04(ctx: SchrittKontext): void {
         flaecheM2x100: a.wahr.flaecheM2x100,
         monat,
         rng: ctx.rng,
+        alleineigentum: istAlleineigentum(o),
       });
     let veraendert = vorhanden === undefined;
     const bauteile = g.bauteile.map((b0) => {

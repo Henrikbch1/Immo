@@ -105,6 +105,7 @@ function schadenA04(ctx: SchrittKontext): void {
       neue.push(x);
       // Die Reparatur zahlst du sofort; bei einem MFH trifft sie alle Einheiten nach Fläche. Die Leistung folgt nach der Meldung.
       for (const t of nachFlaeche(s, o.id, x.betragCent)) {
+        if (t.cent === 0) continue;
         ctx.buche({ art: 'INSTANDHALTUNG', betragCent: -t.cent, ...b, einheitId: t.einheitId });
       }
     };

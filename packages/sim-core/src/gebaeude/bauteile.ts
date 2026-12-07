@@ -129,11 +129,21 @@ export function gebaeudeErzeugen(a: {
   flaecheM2x100: number;
   monat: MonthIndex;
   rng: Rng;
+  /** MFH im Alleineigentum (Z14): ohne WEG gehört dir jedes Bauteil, du beauftragst auch Dach und Fassade selbst. */
+  alleineigentum?: boolean;
 }): Gebaeude {
   const startJahr = jahrVon(a.monat);
-  const bauteile = BAUTEIL_TYPEN.map((t) =>
-    bauteilStart(t, a.baujahr, startJahr, a.zustand, a.rng('BUILDING', 'erzeugen', a.objektId, t), a.monat),
-  );
+  const bauteile = BAUTEIL_TYPEN.map((t) => {
+    const b = bauteilStart(
+      t,
+      a.baujahr,
+      startJahr,
+      a.zustand,
+      a.rng('BUILDING', 'erzeugen', a.objektId, t),
+      a.monat,
+    );
+    return a.alleineigentum ? { ...b, eigentum: 'SE' as const } : b;
+  });
   const heizung = bauteile.find((b) => b.typ === 'HEIZUNG') as Bauteil;
   return {
     objektId: a.objektId,
