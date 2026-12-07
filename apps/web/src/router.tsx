@@ -275,6 +275,13 @@ const wegRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/weg/Weg.tsx'), 'Weg'),
 });
 
+const instandhaltungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/instandhaltung',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/instandhaltung/Instandhaltung.tsx'), 'Instandhaltung'),
+});
+
 const abrechnungRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/abrechnung/$jahr',
@@ -352,6 +359,7 @@ const routeTree = wurzel.addChildren([
   vermieten,
   einheitRoute,
   reviewRoute,
+  instandhaltungRoute,
   abrechnungRoute,
   wegRoute,
   kalenderRoute,

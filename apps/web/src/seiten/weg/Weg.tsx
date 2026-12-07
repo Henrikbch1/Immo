@@ -26,8 +26,14 @@ export function WegBereich({ stand, objektId }: { stand: Spielstand; objektId: s
       <Ruecklage a={a} onErklaeren={setErklaerung} />
       <Versammlung a={a} onFertig={setMeldung} />
       <Abrechnungen a={a} />
-      <p className="mt-10 mb-0 max-w-prose text-sm text-muted">
-        Kosten und Instandhaltung nach Bauteilen, mit Alter und erwarteter Erneuerung, kommen in Sprint Z11.
+      <p className="mt-10 mb-0 max-w-prose">
+        <Link
+          to="/spiel/$spielId/bestand/$objektId/instandhaltung"
+          params={{ spielId: SPIEL_ID, objektId: a.objektId } as never}
+          className={textLinkZiel}
+        >
+          Bauteile, Maßnahmen und Versicherungen deiner Wohnung
+        </Link>
       </p>
       <ErklaerKarte kennzahlen={a.kennzahlen} start={erklaerung} onClose={() => setErklaerung(null)} />
     </div>
