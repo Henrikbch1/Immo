@@ -312,6 +312,19 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
     ).toBe(0);
   });
 
+  it('Grundsteuer zählt je Mietmonat, auch wenn die Vierteljahresbuchung außerhalb der Mietzeit liegt', () => {
+    const s = bisJahreswechsel(startMitObjekt(WELT));
+    const mv = s.mietvertraege.MV1 as NonNullable<(typeof s.mietvertraege)[string]>;
+    const grund = (x: ReturnType<typeof jahresKosten>) =>
+      x?.kosten.find((k) => k.art === 'GRUNDSTEUER')?.kostenCent ?? 0;
+    const quartal = -(s.journal.find((b) => b.art === 'GRUNDSTEUER')?.betragCent ?? 0);
+    // Mietzeit März bis April: die Mai-Buchung deckt April bis Juni, also zählt ein Drittel davon.
+    const kurz = { ...mv, beginn: monthIndex(2027, 3), ende: monthIndex(2027, 5) };
+    const k = jahresKosten({ ...s, mietvertraege: { ...s.mietvertraege, MV1: kurz } }, kurz, 2027);
+    expect(quartal).toBeGreaterThan(0);
+    expect(Math.abs(grund(k) - Math.round(quartal / 3))).toBeLessThanOrEqual(1);
+  });
+
   it('Leerstand zwischen zwei Mietern zählt nur in einer Abrechnung', () => {
     const s = bisJahreswechsel(startMitObjekt(WELT));
     const mv = s.mietvertraege.MV1 as NonNullable<(typeof s.mietvertraege)[string]>;

@@ -106,12 +106,23 @@ export function jahresKosten(
       if (imMiet) vorauszahlung += b.betragCent;
       continue;
     }
+    if (b.art === 'GRUNDSTEUER') {
+      // Vierteljährlich gebucht (Februar, Mai, August, November) für das Quartal um den Buchungsmonat: auf dessen
+      // drei Monate verteilen, damit ein Mieter jeden Monat seiner Mietzeit trägt.
+      const teile = teileAuf(-b.betragCent, [1, 1, 1]);
+      [-1, 0, 1].forEach((d, i) => {
+        const m = b.monat + d;
+        const t = teile[i] as number;
+        if (m >= z.von && m <= z.bis) plus('GRUNDSTEUER', t);
+        if (m >= jan && m <= dez && !belegt.has(m)) leer += t;
+      });
+      continue;
+    }
     if (
       b.art !== 'HAUSGELD_UMLAGEF' &&
       b.art !== 'HAUSGELD_NICHT_UMLAGEF' &&
       b.art !== 'HAUSGELD_RUECKLAGE_ZUFUEHRUNG' &&
-      b.art !== 'HAUSGELD_SPITZE' &&
-      b.art !== 'GRUNDSTEUER'
+      b.art !== 'HAUSGELD_SPITZE'
     ) {
       continue;
     }
