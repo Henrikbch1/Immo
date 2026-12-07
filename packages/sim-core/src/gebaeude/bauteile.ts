@@ -19,12 +19,15 @@ import {
 
 const EINS = 10_000;
 
-/** Eigentumsart je Bauteil bei einer ETW (12 §4.1; Therme in der Wohnung ist ein Sonderfall, hier zentral). */
+/**
+ * Eigentumsart je Bauteil bei einer ETW (12 §4.1). Die Heizung gilt im Spiel als Sondereigentum (Therme oder Etagenheizung der
+ * Wohnung), damit du den Tausch selbst entscheidest (E-26); eine Zentralheizung wäre Gemeinschaftseigentum.
+ */
 export const EIGENTUM: Readonly<Record<BauteilTyp, 'SE' | 'GE'>> = {
   DACH: 'GE',
   FASSADE: 'GE',
   FENSTER: 'GE',
-  HEIZUNG: 'GE',
+  HEIZUNG: 'SE',
   LEITUNGEN: 'GE',
   ELEKTRIK: 'SE',
   BAD: 'SE',

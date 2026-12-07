@@ -41,10 +41,22 @@ export function heizungAusgefallen(g: Gebaeude): boolean {
   return bauteilVon(g, 'HEIZUNG').ausgefallenSeit !== undefined;
 }
 
-/** Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel). Nur der Heizungsausfall mindert in Z11. */
-export function mangelMinderungBp(s: Pick<Spielstand, 'gebaeude'>, objektId: string): Bp {
+/** Minderung durch laufende Bauarbeiten in der Wohnung (innen) oder am Haus (außen), in bp der Kaltmiete. */
+export function bauMinderungBp(s: Pick<Spielstand, 'projekte'>, objektId: string): Bp {
+  let max = 0;
+  for (const p of projekteVonObjekt(s, objektId)) {
+    if (p.status !== 'BAU') continue;
+    const aussen = p.bauteil === 'DACH' || p.bauteil === 'FASSADE' || p.bauteil === 'FENSTER';
+    max = Math.max(max, pw(aussen ? 'building.bau.minderung.AUSSEN' : 'building.bau.minderung.INNEN'));
+  }
+  return bp(max);
+}
+
+/** Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel): Heizungsausfall oder Bauarbeiten, der größere Wert. */
+export function mangelMinderungBp(s: Pick<Spielstand, 'gebaeude' | 'projekte'>, objektId: string): Bp {
   const g = gebaeudeOrNull(s, objektId);
-  return g && heizungAusgefallen(g) ? bp(pw('building.minderung.HEIZUNG')) : bp(0);
+  const heizung = g && heizungAusgefallen(g) ? pw('building.minderung.HEIZUNG') : 0;
+  return bp(Math.max(heizung, bauMinderungBp(s, objektId)));
 }
 
 export interface BauteilSicht {

@@ -4,6 +4,7 @@
  */
 import type { Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import type { UmlageVerfahren } from './umlage559.ts';
 
 export const BAUTEIL_TYPEN = [
   'DACH',
@@ -99,6 +100,8 @@ export interface Bauprojekt {
   /** Bereits gebuchte Abschläge. */
   bezahltCent: Cents;
   erstelltMonat: MonthIndex;
-  /** Umlage nach § 559 wurde erklärt. */
-  umlageErklaert?: boolean;
+  /** Anteil der Kosten, der ohnehin Instandhaltung gewesen wäre (Alter durch Lebensdauer bei der Beauftragung), in bp. */
+  erhaltungsanteilBp: number;
+  /** Umlage nach § 559 wurde erklärt (Verfahren und Monatsbetrag). */
+  umlage?: { verfahren: UmlageVerfahren; erhoehungCent: Cents; monat: MonthIndex };
 }

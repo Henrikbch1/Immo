@@ -10,6 +10,9 @@ import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
 import type { NkaModus } from '../betriebskosten/typen.ts';
+import { gebaeudeFehler, wendeGebaeudeBefehlAn } from '../gebaeude/befehle.ts';
+import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
+import type { UmlageVerfahren } from '../gebaeude/umlage559.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -114,6 +117,15 @@ export type Befehl =
   | (BefehlBasis & { typ: 'leerstandMelden'; objektId: string })
   | (BefehlBasis & { typ: 'schadenMelden'; schadenId: string })
   | (BefehlBasis & { typ: 'schadenSelbstTragen'; schadenId: string })
+  /**
+   * Maßnahmen (02 §2.11, Z11): planen, Angebote einholen, beauftragen (bei vermieteter Modernisierung mit Ankündigung),
+   * Modernisierungsumlage erklären (§ 559 ff.) und Notreparatur eines ausgefallenen Bauteils im Sondereigentum.
+   */
+  | (BefehlBasis & { typ: 'massnahmePlanen'; objektId: string; bauteil: BauteilTyp; umfang: MassnahmeUmfang })
+  | (BefehlBasis & { typ: 'angeboteEinholen'; projektId: string })
+  | (BefehlBasis & { typ: 'beauftragen'; projektId: string; angebotNr: number })
+  | (BefehlBasis & { typ: 'umlageErklaeren'; projektId: string; verfahren: UmlageVerfahren })
+  | (BefehlBasis & { typ: 'bauteilNotreparatur'; objektId: string; bauteil: BauteilTyp })
   /** WEG (02 §2.10, Z10): Stimme zu einem Beschluss der Eigentümerversammlung. */
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
@@ -204,7 +216,15 @@ export type FehlerCode =
   | 'POLICE_GEKUENDIGT'
   | 'LEERSTAND_GEMELDET'
   | 'SCHADEN_UNBEKANNT'
-  | 'SCHADEN_STATUS';
+  | 'SCHADEN_STATUS'
+  | 'GEBAEUDE_UNBEKANNT'
+  | 'BAUTEIL_GEMEINSCHAFT'
+  | 'BAUTEIL_NICHT_DEFEKT'
+  | 'PROJEKT_EXISTIERT'
+  | 'PROJEKT_UNBEKANNT'
+  | 'PROJEKT_STATUS'
+  | 'PROJEKT_ANGEBOT_UNBEKANNT'
+  | 'UMLAGE_UNZULAESSIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -375,6 +395,12 @@ export function validieren(stand: Spielstand, b: Befehl, welt: Welt | null = nul
     case 'schadenMelden':
     case 'schadenSelbstTragen':
       return versicherungsFehler(stand, b);
+    case 'massnahmePlanen':
+    case 'angeboteEinholen':
+    case 'beauftragen':
+    case 'umlageErklaeren':
+    case 'bauteilNotreparatur':
+      return gebaeudeFehler(stand, b);
     case 'merken':
     case 'entmerken':
       return merkFehler(stand, b.typ, b.angebotId);
@@ -527,6 +553,14 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'schadenMelden':
     case 'schadenSelbstTragen': {
       neu = wendeVersicherungsBefehlAn(stand, b);
+      break;
+    }
+    case 'massnahmePlanen':
+    case 'angeboteEinholen':
+    case 'beauftragen':
+    case 'umlageErklaeren':
+    case 'bauteilNotreparatur': {
+      neu = wendeGebaeudeBefehlAn(stand, b);
       break;
     }
     case 'wegAbstimmen': {

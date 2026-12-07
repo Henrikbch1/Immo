@@ -5,6 +5,7 @@
  */
 import type { Wissensstand } from '../akquise/typen.ts';
 import type { BetriebskostenVereinbarung } from '../betriebskosten/typen.ts';
+import type { UmlageVerfahren, WirksameUmlage } from '../gebaeude/umlage559.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -123,9 +124,11 @@ export interface Mietvertrag {
   bkAnpassung?: { betragCent: Cents; wirksamAb: MonthIndex };
   /** Indexmiete (§ 557b): VPI-Niveau bei Vertragsbeginn oder bei der letzten Indexanpassung (Basis wie `makro.vpiIdx`). */
   indexBasis?: number;
+  /** Wirksame Modernisierungsumlagen (Kappung in sechs Jahren, Sperre nach § 559c). */
+  umlagen559?: WirksameUmlage[];
 }
 
-export type ErhoehungsGrundlage = 'VERGLEICHSMIETE_558' | 'INDEX_557B';
+export type ErhoehungsGrundlage = 'VERGLEICHSMIETE_558' | 'INDEX_557B' | 'MODERNISIERUNG_559';
 export type ErhoehungsStand = 'VORGEMERKT' | 'ZUGESTIMMT' | 'ABGELEHNT' | 'KLAGE';
 
 /** Mieterhöhung im Ablauf: vorgemerkt, nach dem Monatswechsel versandt, dann zugestimmt, abgelehnt oder in der Klage. */
@@ -139,6 +142,8 @@ export interface Mieterhoehung {
   klageEnde?: MonthIndex;
   /** Indexanpassung: VPI-Niveau, auf dem die Erklärung beruht (neue `indexBasis` ab Wirksamkeit). */
   vpiIdx?: number;
+  /** Modernisierungsumlage (§ 559): Projekt und Verfahren, aus denen die Erhöhung stammt. */
+  umlage?: { projektId: string; verfahren: UmlageVerfahren; erhoehungCent: Cents };
 }
 
 /** Sicht auf einen Bewerber ohne `latent` (INV-09). */

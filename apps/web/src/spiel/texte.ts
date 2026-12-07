@@ -623,6 +623,16 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   LEERSTAND_GEMELDET: 'Den Leerstand hast du dem Versicherer schon gemeldet.',
   SCHADEN_UNBEKANNT: 'Diesen Schaden gibt es in deinem Spiel nicht.',
   SCHADEN_STATUS: 'Über diesen Schaden hast du schon entschieden.',
+  GEBAEUDE_UNBEKANNT:
+    'Zu diesem Objekt gibt es noch kein Gebäude. Das Gebäude entsteht mit dem ersten Monat nach der Übergabe.',
+  BAUTEIL_GEMEINSCHAFT:
+    'Dieses Bauteil gehört der Eigentümergemeinschaft. Darüber beschließt die Versammlung.',
+  BAUTEIL_NICHT_DEFEKT: 'Dieses Bauteil ist nicht ausgefallen.',
+  PROJEKT_EXISTIERT: 'Für dieses Bauteil läuft schon eine Maßnahme.',
+  PROJEKT_UNBEKANNT: 'Diese Maßnahme gibt es in deinem Spiel nicht.',
+  PROJEKT_STATUS: 'Dieser Schritt ist beim aktuellen Stand der Maßnahme nicht möglich.',
+  PROJEKT_ANGEBOT_UNBEKANNT: 'Dieses Angebot gibt es nicht.',
+  UMLAGE_UNZULAESSIG: 'Die Modernisierungsumlage ist so nicht möglich. Die Prüfung nennt den Grund.',
 };
 
 /** Befehle in Worten: `tat` für die Bestätigung nach dem Befehl, `knopf` für „Rückgängig: …“ (Z7 T6, O-07). */
@@ -667,6 +677,11 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   leerstandMelden: { tat: 'Leerstand gemeldet', knopf: 'Leerstand melden' },
   schadenMelden: { tat: 'Schaden gemeldet', knopf: 'Schaden melden' },
   schadenSelbstTragen: { tat: 'Schaden selbst getragen', knopf: 'Schaden selbst tragen' },
+  massnahmePlanen: { tat: 'Maßnahme geplant', knopf: 'Maßnahme planen' },
+  angeboteEinholen: { tat: 'Angebote eingeholt', knopf: 'Angebote einholen' },
+  beauftragen: { tat: 'Maßnahme beauftragt', knopf: 'Beauftragen' },
+  umlageErklaeren: { tat: 'Modernisierungsumlage erklärt', knopf: 'Umlage erklären' },
+  bauteilNotreparatur: { tat: 'Notreparatur beauftragt', knopf: 'Notreparatur beauftragen' },
 };
 
 export const LADEFEHLER_TEXTE: Readonly<Record<'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'LESEN', string>> = {

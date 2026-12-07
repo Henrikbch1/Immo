@@ -65,6 +65,15 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   leerstandMelden: { irreversibel: false },
   schadenMelden: { irreversibel: false },
   schadenSelbstTragen: { irreversibel: false },
+  /**
+   * Maßnahmen (Z11): Die Würfel hängen an Projekt und Seed, nicht an der Reihenfolge der Befehle (Angebote) oder fallen erst
+   * im Monatswechsel (Mehrkosten beim Baubeginn). Kein Befehl gibt Information preis, Undo ist also gefahrlos.
+   */
+  massnahmePlanen: { irreversibel: false },
+  angeboteEinholen: { irreversibel: false },
+  beauftragen: { irreversibel: false },
+  umlageErklaeren: { irreversibel: false },
+  bauteilNotreparatur: { irreversibel: false },
 };
 
 /** Setzt dieser Befehl eine Undo-Barriere? */

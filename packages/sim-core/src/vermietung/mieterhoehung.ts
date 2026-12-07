@@ -9,6 +9,7 @@
 import type { Draft } from 'immer';
 import type { Befehl, Fehler } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
+import { pruefeProjektUmlage, umlagefaehigeProjekte } from '../gebaeude/umlageProjekt.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { vpiNiveau } from '../makro/select.ts';
@@ -44,6 +45,9 @@ export type GrundCode =
   | 'KEIN_SPIELRAUM'
   | 'VPI_FEHLT'
   | 'NUR_NACH_MODERNISIERUNG'
+  | 'SPERRE_559C'
+  | 'KAPPUNG_AUSGESCHOEPFT'
+  | 'UEBER_UMLAGE_ERKLAEREN'
   | 'BETRIEBSKOSTEN_SPAETER'
   | 'BEREITS_VERSANDT';
 
@@ -126,10 +130,13 @@ export function wirksamAb(
   versand: MonthIndex,
   grundlage: ErhoehungsGrundlage = 'VERGLEICHSMIETE_558',
 ): MonthIndex {
-  return plusMonate(
-    versand,
-    pw(grundlage === 'INDEX_557B' ? 'lease.mieterhoehung.wirksamIndex' : 'lease.mieterhoehung.wirksam558'),
-  );
+  const id =
+    grundlage === 'INDEX_557B'
+      ? 'lease.mieterhoehung.wirksamIndex'
+      : grundlage === 'MODERNISIERUNG_559'
+        ? 'building.umlage.wirksam'
+        : 'lease.mieterhoehung.wirksam558';
+  return plusMonate(versand, pw(id));
 }
 
 export function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
@@ -179,6 +186,27 @@ function grenzenFuer(
   const vergleich = mietgrenze(s, welt, e.id).vergleichsmieteCent;
   const { kappungCent, maximumCent } = erhoehungsMaximum(basis, kappung.wert, vergleich);
   return { kappungCent, vergleichsmieteCent: vergleich, maximumCent, basisMieteCent: basis, kappung };
+}
+
+/** Weg § 559: frei, wenn ein abgenommenes Modernisierungsprojekt ohne Umlage vorliegt und das Regelverfahren zulässig ist. */
+function modernisierungsGrund(s: Spielstand, e: Einheit, mv: Mietvertrag): GrundCode | undefined {
+  const projekte = umlagefaehigeProjekte(s, e.objektId);
+  if (projekte.length === 0) return 'NUR_NACH_MODERNISIERUNG';
+  let grund: GrundCode = 'NUR_NACH_MODERNISIERUNG';
+  for (const p of projekte) {
+    const u = pruefeProjektUmlage(s, p, 'REGULAER');
+    if (u.ergebnis?.zulaessig) return undefined;
+    const g = u.ergebnis?.grund;
+    grund =
+      g === 'STAFFEL_VEREINBART' || mv.art === 'STAFFEL'
+        ? 'STAFFEL_VEREINBART'
+        : g === 'SPERRE_559C'
+          ? 'SPERRE_559C'
+          : g === 'KAPPUNG_AUSGESCHOEPFT'
+            ? 'KAPPUNG_AUSGESCHOEPFT'
+            : grund;
+  }
+  return grund;
 }
 
 /** Prüft alle Wege der Mieterhöhung zum Stichtag (ein Monat). Wirft bei unbekanntem Vertrag. */
@@ -239,6 +267,7 @@ export function pruefeErhoehung(
             : undefined);
   const staffel: GrundCode | undefined =
     gesperrt ?? (mv.art === 'STAFFEL' ? 'STAFFEL_AUTOMATISCH' : 'KEINE_STAFFEL');
+  const modernisierung = gesperrt ?? modernisierungsGrund(s, e, mv);
 
   return {
     mvId,
@@ -248,7 +277,7 @@ export function pruefeErhoehung(
       weg('VERGLEICHSMIETE_558', vergleich),
       weg('INDEX_557B', index),
       weg('STAFFEL_557A', staffel),
-      weg('MODERNISIERUNG_559', 'NUR_NACH_MODERNISIERUNG'),
+      weg('MODERNISIERUNG_559', modernisierung),
       weg('BETRIEBSKOSTEN_560', 'BETRIEBSKOSTEN_SPAETER'),
     ],
     ...(grenzen ? { grenzen } : {}),
@@ -278,6 +307,11 @@ export function erhoehungFehler(s: Spielstand, b: ErhoehungsBefehl, welt: Welt |
   if (!welt) return { code: 'WELT_FEHLT', params: {} };
   if (!Number.isSafeInteger(b.betragCent) || b.betragCent <= 0)
     return { code: 'BETRAG_UNGUELTIG', params: { betragCent: b.betragCent } };
+  if (b.grundlage === 'MODERNISIERUNG_559')
+    return {
+      code: 'ERHOEHUNG_UNZULAESSIG',
+      params: { mvId: mv.id, weg: b.grundlage, grund: 'UEBER_UMLAGE_ERKLAEREN', fruehestens: s.uhr.monat },
+    };
   const p = pruefeErhoehung(s, welt, mv.id, s.uhr.monat);
   const weg = p.wege.find((w) => w.weg === b.grundlage);
   if (!weg?.zulaessig)
@@ -356,6 +390,26 @@ function mitErhoehung(mv: Mietvertrag, betragCent: Cents, monat: MonthIndex, vpi
 }
 
 /**
+ * Modernisierungsumlage wirkt (§ 559b): die Miete steigt um den erklärten Monatsbetrag. Die Umlage zählt nicht als
+ * Erhöhung der Vergleichsmiete (§ 558 Abs. 1 Satz 1 und 2 beachten nur §§ 558 bis 558e), setzt `letzteErhoehung` also nicht.
+ */
+function mitUmlage(mv: Mietvertrag, u: NonNullable<Mieterhoehung['umlage']>, monat: MonthIndex): Mietvertrag {
+  const betrag = cents(mv.kaltmieteCent + u.erhoehungCent);
+  const historie = mv.historie ?? [{ ab: mv.beginn, kaltmieteCent: mv.kaltmieteCent }];
+  const { vormerkung: _v, ...rest } = mv;
+  void _v;
+  return {
+    ...rest,
+    kaltmieteCent: betrag,
+    historie: [...historie, { ab: monat, kaltmieteCent: betrag }],
+    umlagen559: [
+      ...(mv.umlagen559 ?? []),
+      { ab: monat, betragCent: u.erhoehungCent, verfahren: u.verfahren },
+    ],
+  };
+}
+
+/**
  * B06 (Monat t+1): vorgemerkte Erhöhungen gehen raus (Wurf der Zustimmung, Strom `TENANT`), Erhöhungen mit Zustimmung
  * wirken zum Wirksamkeitsmonat, Klagen werden entschieden, Staffelstufen greifen.
  */
@@ -393,6 +447,7 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
       // Die Indexanpassung ist eine einseitige Erklärung (§ 557b Abs. 3), es gibt keine Zustimmung.
       const zugestimmt =
         v.grundlage === 'INDEX_557B' ||
+        v.grundlage === 'MODERNISIERUNG_559' ||
         ctx.rng('TENANT', mv.id, monat, 'erhoehung').zahl(0) * EINS < pw('lease.zustimmung.quote');
       neu.push({ ...mv, vormerkung: { ...v, stand: zugestimmt ? 'ZUGESTIMMT' : 'ABGELEHNT' } });
       if (!zugestimmt) {
@@ -429,7 +484,11 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
       );
       continue;
     }
-    neu.push(mitErhoehung(mv, v.betragCent, monat, v.vpiIdx));
+    neu.push(
+      v.grundlage === 'MODERNISIERUNG_559' && v.umlage
+        ? mitUmlage(mv, v.umlage, monat)
+        : mitErhoehung(mv, v.betragCent, monat, v.vpiIdx),
+    );
     ctx.melde(
       info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
         mvId: mv.id,

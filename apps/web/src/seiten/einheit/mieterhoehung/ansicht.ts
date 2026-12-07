@@ -34,7 +34,10 @@ export const GRUND_TEXT: Readonly<Record<GrundCode, string>> = {
   SPERRFRIST: 'Die Sperrfristen sind noch nicht erfüllt.',
   KEIN_SPIELRAUM: 'Die Miete liegt schon an der zulässigen Grenze.',
   VPI_FEHLT: 'Für diesen Vertrag ist kein Basisindex hinterlegt.',
-  NUR_NACH_MODERNISIERUNG: 'Geht nur nach einer Modernisierung. Die gibt es in diesem Spielstand noch nicht.',
+  NUR_NACH_MODERNISIERUNG: 'Geht nur nach einer abgenommenen Modernisierung dieser Wohnung.',
+  SPERRE_559C: 'Nach dem vereinfachten Verfahren ist eine weitere Umlage fünf Jahre gesperrt.',
+  KAPPUNG_AUSGESCHOEPFT: 'Die Kappung in sechs Jahren ist ausgeschöpft.',
+  UEBER_UMLAGE_ERKLAEREN: 'Die Modernisierungsumlage erklärst du bei der Maßnahme, nicht als freie Erhöhung.',
   BETRIEBSKOSTEN_SPAETER: 'Die Betriebskostenanpassung kommt in einer späteren Ausbaustufe.',
   BEREITS_VERSANDT: 'Es läuft schon eine Mieterhöhung für diese Einheit.',
 };

@@ -10,6 +10,7 @@ import type { Objekt } from '../bestand/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { altere, gebaeudeErzeugen, notreparatur } from './bauteile.ts';
 import { hazard } from './hazard.ts';
+import { projekteA04 } from './projekte.ts';
 import type { Gebaeude } from './typen.ts';
 
 const EINS = 10_000;
@@ -66,5 +67,9 @@ function gebaeudeA04(ctx: SchrittKontext): void {
 
 export const gebaeudeEngine: Engine = {
   id: 'gebaeude',
-  schritte: [{ id: 'A04', lauf: gebaeudeA04 }],
+  // Zweiter A04-Schritt der Engine: Projekte sehen das gealterte Gebäude dieses Monats.
+  schritte: [
+    { id: 'A04', lauf: gebaeudeA04 },
+    { id: 'A04', lauf: projekteA04 },
+  ],
 };
