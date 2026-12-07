@@ -1,0 +1,58 @@
+[
+  {
+    "id": "E-22-sonderumlage",
+    "kategorie": "WEG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["WEG_EINLADUNG"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["weg", "beschluss"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.E22.titel",
+      "koerper": "ev.E22.text",
+      "lerntext": "lern.sonderumlage",
+      "wikilinks": ["Sonderumlage"]
+    },
+    "optionen": [
+      {
+        "id": "zustimmen",
+        "kosten": { "ap": 0.5 },
+        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ZUSTIMMEN"] },
+        "folgenvorschau": {
+          "erwartung": ["Du stimmst für die Maßnahme.", "Dein Anteil wird zum Fälligkeitsmonat fällig."],
+          "spanne": true
+        }
+      },
+      {
+        "id": "ablehnen",
+        "kosten": { "ap": 0.5 },
+        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ABLEHNEN"] },
+        "folgenvorschau": {
+          "erwartung": ["Du stimmst dagegen.", "Die Mehrheit kann dich überstimmen."],
+          "spanne": true
+        }
+      },
+      {
+        "id": "enthalten",
+        "kosten": { "ap": 0 },
+        "befehl": { "typ": "wegAbstimmen", "args": ["$weg", "$beschluss", "ENTHALTEN"] },
+        "folgenvorschau": {
+          "erwartung": [
+            "Deine Stimme zählt nicht für die Mehrheit.",
+            "Die Gemeinschaft entscheidet ohne dich."
+          ],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": { "monate": 1, "standardOption": "enthalten" },
+    "status": "DESIGN",
+    "quelle": "02 §2.10 Beschlüsse und Sonderumlage, WEG § 25",
+    "luecke": "LR-43",
+    "phase": "P4"
+  }
+]

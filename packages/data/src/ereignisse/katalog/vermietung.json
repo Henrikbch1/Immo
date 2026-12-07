@@ -1,0 +1,65 @@
+[
+  {
+    "id": "E-01-zahlungsverzug",
+    "kategorie": "VERMIETUNG",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "EXTERN",
+      "codes": ["MIETER_VERZUG"],
+      "cooldownMonate": 0,
+      "einmalig": false
+    },
+    "kontext": ["mv", "einheit"],
+    "params": ["stundungMonate"],
+    "stoppt": false,
+    "text": {
+      "titel": "ev.E01.titel",
+      "koerper": "ev.E01.text",
+      "lerntext": "lern.mietausfall",
+      "wikilinks": ["Prozess-Mietausfall-bearbeiten"]
+    },
+    "optionen": [
+      {
+        "id": "mahnen",
+        "kosten": { "ap": 0.5 },
+        "befehl": { "typ": "mahnen", "args": ["$mv"] },
+        "folgenvorschau": {
+          "erwartung": ["Der Mieter bekommt eine Zahlungserinnerung.", "Die Eskalationsstufe steigt."],
+          "spanne": true
+        }
+      },
+      {
+        "id": "stunden",
+        "kosten": { "ap": 0.5 },
+        "befehl": { "typ": "stunden", "args": ["$mv", "$stundungMonate"] },
+        "folgenvorschau": {
+          "erwartung": ["Der Rückstand wird in Raten nachgezahlt.", "Das Ausfallrisiko bleibt."],
+          "spanne": true
+        }
+      },
+      {
+        "id": "kuendigen",
+        "bedingung": { "op": "gleich", "feld": "mv.kuendigungsreif", "wert": true },
+        "kosten": { "ap": 1 },
+        "befehl": { "typ": "kuendigenWegenVerzug", "args": ["$mv"] },
+        "folgenvorschau": {
+          "erwartung": ["Der Mietvertrag endet nach der Kündigungsfrist.", "Die Wohnung ist danach leer."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "abwarten",
+        "kosten": { "ap": 0 },
+        "befehl": { "typ": "keine", "args": [] },
+        "folgenvorschau": {
+          "erwartung": ["Nichts passiert. Der Rückstand wächst, wenn der Mieter nicht zahlt."],
+          "spanne": true
+        }
+      }
+    ],
+    "frist": { "monate": 1, "standardOption": "abwarten" },
+    "status": "DESIGN",
+    "quelle": "02 §2.8 Eskalation, IC-Vault [[Prozess-Mietausfall-bearbeiten]]",
+    "phase": "P4"
+  }
+]
