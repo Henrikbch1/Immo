@@ -1,0 +1,146 @@
+/**
+ * Absetzung für Abnutzung (02 §2.13, 11 §1.4, Z12, INV-25). Linear nach dem Fertigstellungsjahr, monatsgenau ab dem
+ * Nutzen-Lasten-Wechsel (Zeitanteil GESCHÄTZT, LR-25). Nachträgliche Herstellungskosten aus der 15-%-Grenze laufen als
+ * Tranchen mit demselben Satz ab ihrem Buchungsmonat. `afa = min(Bemessungsgrundlage × Satz × n/12, Restbuchwert)`; gerundet
+ * wird je Komponente und Jahr einmal (ADR 0003). Boden wird nie abgeschrieben (nur `gebaeudeAkCent` ist Basis).
+ */
+import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
+import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
+import type { AufteilungQuelle } from './aufteilung.ts';
+
+const EINS = 10_000;
+const MONATE = 12;
+
+/** Nachträgliche Herstellungskosten (Überschreitung der 15-%-Grenze): zählen ab `monat` zur Bemessungsgrundlage. */
+export interface HerstellungsTranche {
+  monat: MonthIndex;
+  betragCent: Cents;
+}
+
+export interface AfaBasis {
+  gebaeudeAkCent: Cents;
+  bodenAkCent: Cents;
+  satzBp: Bp;
+  methode: 'LINEAR';
+  /** Nutzen-Lasten-Wechsel: ab diesem Monat läuft die AfA. */
+  start: MonthIndex;
+  quelleAufteilung: AufteilungQuelle;
+  tranchen: readonly HerstellungsTranche[];
+}
+
+/** Linearer Satz nach dem Fertigstellungsjahr (§ 7 Abs. 4 EStG): vor 1925 2,5 %, 1925 bis 2022 2 %, ab 2023 3 %. */
+export function afaSatzBp(fertigstellungsjahr: number): Bp {
+  if (fertigstellungsjahr >= pw('tax.afa.jahr.neuAb')) return bp(pw('tax.afa.satz.neu'));
+  if (fertigstellungsjahr >= pw('tax.afa.jahr.mittelAb')) return bp(pw('tax.afa.satz.mittel'));
+  return bp(pw('tax.afa.satz.vorAlt'));
+}
+
+/** Monate, für die ab `ab` im Jahr `jahr` abgeschrieben wird (0 vor dem Erwerbsjahr, 12 danach). */
+export function afaMonate(ab: MonthIndex, jahr: number): number {
+  const j = jahrVon(ab);
+  if (jahr < j) return 0;
+  if (jahr > j) return MONATE;
+  return Math.max(0, MONATE - monatVon(ab) + pw('tax.afa.zeitanteil'));
+}
+
+function komponente(basisCent: number, satzBp: number, monate: number): number {
+  return roundHalfAwayFromZero((basisCent * satzBp * monate) / (EINS * MONATE));
+}
+
+/** Bemessungsgrundlage zum Ende von `jahr`: Gebäude-AK plus bis dahin gebuchte Herstellungskosten. */
+export function afaBasisBisJahr(b: AfaBasis, jahr: number): number {
+  let summe = jahr >= jahrVon(b.start) ? b.gebaeudeAkCent : 0;
+  for (const t of b.tranchen) if (jahrVon(t.monat) <= jahr) summe += t.betragCent;
+  return summe;
+}
+
+/** AfA des Jahres ohne Deckelung durch den Restbuchwert. */
+export function afaRoh(b: AfaBasis, jahr: number): number {
+  let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonate(b.start, jahr));
+  for (const t of b.tranchen) summe += komponente(t.betragCent, b.satzBp, afaMonate(t.monat, jahr));
+  return summe;
+}
+
+/** Summe der AfA aller Jahre vor `jahr` mit Deckelung je Jahr. */
+export function afaKumuliertVor(b: AfaBasis, jahr: number): number {
+  let summe = 0;
+  for (let j = jahrVon(b.start); j < jahr; j++) summe += afaJahr(b, j, cents(afaBasisBisJahr(b, j) - summe));
+  return summe;
+}
+
+/** AfA des Jahres: `min(Bemessungsgrundlage × Satz × n/12, Restbuchwert)`; der Restbuchwert gilt zu Jahresbeginn. */
+export function afaJahr(b: AfaBasis, jahr: number, restbuchwertCent: Cents): Cents {
+  return cents(Math.max(0, Math.min(afaRoh(b, jahr), restbuchwertCent)));
+}
+
+/** Restbuchwert zu Jahresbeginn (bis dahin bekannte Basis minus bisherige AfA). */
+export function restbuchwertVorJahr(b: AfaBasis, jahr: number): Cents {
+  return cents(afaBasisBisJahr(b, jahr) - afaKumuliertVor(b, jahr));
+}
+
+/** AfA des Jahres mit eigenem Restbuchwert (`afaJahr` ohne Hilfsgröße). */
+export function afa(b: AfaBasis, jahr: number): Cents {
+  return afaJahr(b, jahr, restbuchwertVorJahr(b, jahr));
+}
+
+/** Erklär-Karte der AfA: Bemessungsgrundlage, Satz, Monate, Quelle der Aufteilung (Datenvertrag für S-30). */
+export function afaErklaerung(
+  b: AfaBasis,
+  jahr: number,
+): { kennzahl: Kennzahl; monate: number; basisCent: Cents } {
+  const monate = afaMonate(b.start, jahr);
+  const jahresbetrag = abgeleitet({
+    schluessel: 'steuer.afa.jahresbetrag',
+    einheit: 'EUR',
+    zeitbezug: 'JAHR',
+    rechenart: 'produkt',
+    herleitung: [
+      eingabe('afaBasisGebaeude', b.gebaeudeAkCent, 'EUR', '×'),
+      { schluessel: 'eingabe.afaSatz', op: '×', wert: b.satzBp, einheit: 'BP' },
+    ],
+    vereinfachungen: [
+      'VEREINFACHUNG_KAUFNEBENKOSTEN',
+      ...(b.quelleAufteilung === 'REFERENZ' ? ['VEREINFACHUNG_AUFTEILUNG_REFERENZ'] : []),
+    ],
+  });
+  const anteilig = abgeleitet({
+    schluessel: 'steuer.afa.monate',
+    einheit: 'EUR',
+    zeitbezug: 'JAHR',
+    rechenart: 'produkt',
+    herleitung: [aus(jahresbetrag, '×'), eingabe('afaMonate', monate, 'ANZAHL', '×')],
+    aus: [jahresbetrag],
+  });
+  const basis = abgeleitet({
+    schluessel: 'steuer.afa.basisAnteilig',
+    einheit: 'EUR',
+    zeitbezug: 'JAHR',
+    rechenart: 'quotient',
+    rundung: 'cent',
+    herleitung: [aus(anteilig), eingabe('monateImJahr', MONATE, 'ANZAHL', '÷')],
+    aus: [anteilig],
+    vereinfachungen: [
+      ...jahresbetrag.vereinfachungen,
+      ...(monate < MONATE ? ['VEREINFACHUNG_ZEITANTEIL'] : []),
+    ],
+  });
+  const gesamt = afa(b, jahr);
+  const tranchenAfa = gesamt - basis.wert;
+  const posten = [aus(basis)];
+  if (tranchenAfa !== 0) posten.push(eingabe('afaWeitere', tranchenAfa, 'EUR'));
+  return {
+    kennzahl: abgeleitet({
+      schluessel: 'steuer.afa',
+      einheit: 'EUR',
+      zeitbezug: 'JAHR',
+      rechenart: 'summe',
+      herleitung: posten,
+      aus: [basis],
+      vereinfachungen: basis.vereinfachungen,
+    }),
+    monate,
+    basisCent: cents(afaBasisBisJahr(b, jahr)),
+  };
+}
