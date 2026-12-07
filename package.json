@@ -21,7 +21,8 @@
     "e2e": "pnpm --filter @immo/web e2e",
     "coverage": "vitest run --coverage",
     "mutation": "pnpm --filter @immo/sim-core exec ../../node_modules/.bin/stryker run",
-    "balance": "node tools/balance/balance.ts"
+    "balance": "node tools/balance/balance.ts",
+    "messung": "node tools/messung-weiter.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
