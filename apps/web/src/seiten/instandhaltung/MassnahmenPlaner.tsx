@@ -1,11 +1,11 @@
-import type { BauteilTyp, MassnahmeUmfang } from '@immo/sim-core';
+import type { BauteilTyp, BefehlDaten, MassnahmeUmfang } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Check, Circle, CircleDot } from 'lucide-react';
 import { useId, useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
-import { useBefehl } from '../../spiel/hooks.ts';
-import { anzahlMonate, euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
+import { anzahlMonate, euro } from '../../spiel/texte.ts';
 import type { InstandhaltungAnsicht, ProjektAnsicht } from './ansicht.ts';
+import { FehlerZeile, useBefehlMitFehler } from './befehlMitFehler.tsx';
 import { BAUTEIL_NAME, UMFANG_ERKLAERUNG, UMFANG_NAME } from './texte.ts';
 
 /**
@@ -20,15 +20,7 @@ export function MassnahmenPlaner({
   a: InstandhaltungAnsicht;
   onFertig: (t: string) => void;
 }) {
-  const befehl = useBefehl();
-  const [fehler, setFehler] = useState('');
-  const los = (daten: Parameters<typeof befehl>[0], ok: string) => {
-    const r = befehl(daten);
-    if (r.ok) {
-      setFehler('');
-      onFertig(ok);
-    } else setFehler(FEHLER_TEXTE[r.fehler.code]);
-  };
+  const { los, fehler } = useBefehlMitFehler(onFertig);
   const planbar = a.bauteile.filter((b) => b.planbar);
   const ausgefallen = a.bauteile.filter((b) => b.notreparatur);
   return (
@@ -36,11 +28,7 @@ export function MassnahmenPlaner({
       <h2 id="massnahmen-titel" className="mt-0 mb-1 text-xl">
         Maßnahmen
       </h2>
-      {fehler ? (
-        <p role="alert" className="mt-0 mb-2 text-critical">
-          ✕ {fehler}
-        </p>
-      ) : null}
+      <FehlerZeile fehler={fehler} />
 
       {ausgefallen.map((b) => (
         <div key={b.typ} className="mb-4 max-w-prose border-l-2 border-critical pl-4">
@@ -81,7 +69,7 @@ export function MassnahmenPlaner({
         <p className="m-0 font-medium">Steuerliche Einordnung</p>
         <p className="mt-1 mb-0 text-muted">
           Ob eine Maßnahme Erhaltungsaufwand oder Herstellungskosten ist und wie sich die 15-Prozent-Grenze
-          auswirkt, kommt mit Sprint Z12.
+          auswirkt, kommt mit Sprint&nbsp;Z12.
         </p>
       </div>
     </section>
@@ -95,7 +83,7 @@ function Planen({
 }: {
   a: InstandhaltungAnsicht;
   planbar: BauteilTyp[];
-  los: (d: Parameters<ReturnType<typeof useBefehl>>[0], ok: string) => void;
+  los: (d: BefehlDaten, ok: string) => void;
 }) {
   const [bauteil, setBauteil] = useState<BauteilTyp>(planbar[0] as BauteilTyp);
   const [umfang, setUmfang] = useState<MassnahmeUmfang>('INSTANDSETZUNG');
@@ -153,13 +141,7 @@ function Planen({
   );
 }
 
-function Projekt({
-  p,
-  los,
-}: {
-  p: ProjektAnsicht;
-  los: (d: Parameters<ReturnType<typeof useBefehl>>[0], ok: string) => void;
-}) {
+function Projekt({ p, los }: { p: ProjektAnsicht; los: (d: BefehlDaten, ok: string) => void }) {
   return (
     <article aria-labelledby={`p-${p.id}`} className="mt-8 max-w-3xl border-t border-border-decor pt-4">
       <h3 id={`p-${p.id}`} className="mt-0 mb-2 text-lg">

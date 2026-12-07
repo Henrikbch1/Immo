@@ -47,7 +47,6 @@ export interface EreignisZusatz {
   lerntext: string | null;
   /** Standardfolge, wenn du bis zur Frist nicht antwortest; `null`, wenn die Nachricht nichts Offenes hat. */
   standard: string | null;
-  wikilinks: readonly string[];
 }
 
 /** Zusatz aus dem Katalog zu einer Nachricht: Lerntext und benannte Standardfolge. */
@@ -62,7 +61,6 @@ export function ereignisZusatz(welt: Welt | null, n: Nachricht): EreignisZusatz 
       n.status === 'OFFEN' && (n.optionen ?? []).includes(std)
         ? `Antwortest du nicht rechtzeitig, gilt die Standardfolge „${ereignisOptionText(e.id, std, optionText)}“.`
         : null,
-    wikilinks: e.text.wikilinks ?? [],
   };
 }
 

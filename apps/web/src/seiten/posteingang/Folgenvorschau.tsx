@@ -1,4 +1,5 @@
 import type { Nachricht, Spielstand } from '@immo/sim-core';
+import { memo } from 'react';
 import { euro } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { folgeAnsicht, optionFolge } from './ansicht.ts';
@@ -8,7 +9,15 @@ import { folgeAnsicht, optionFolge } from './ansicht.ts';
  * „Weiter“ zurücknehmen kannst. Katalog-Ereignisse nennen die Erwartung als Liste; ältere Nachrichten haben einen Satz.
  * Nichts davon steht nur in einer Farbe: Unsicheres und Unmögliches sind Sätze.
  */
-export function Folgenvorschau({ stand, n, option }: { stand: Spielstand; n: Nachricht; option: string }) {
+export const Folgenvorschau = memo(function Folgenvorschau({
+  stand,
+  n,
+  option,
+}: {
+  stand: Spielstand;
+  n: Nachricht;
+  option: string;
+}) {
   const welt = weltDerApp();
   const f = folgeAnsicht(stand, welt, n, option);
   if (!f) {
@@ -34,4 +43,4 @@ export function Folgenvorschau({ stand, n, option }: { stand: Spielstand; n: Nac
       {f.rueckgaengig ? <span className="block">Bis „Weiter“ kannst du es zurücknehmen.</span> : null}
     </span>
   );
-}
+});

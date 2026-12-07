@@ -1,21 +1,8 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { standMitLeererEinheit, standMitMieter, standMitSchaeden } from './bestandStand.ts';
-import { legeStandAb, naechsterMonat } from './hilfen.ts';
+import { axePruefen, legeStandAb, naechsterMonat } from './hilfen.ts';
 
 const INSTANDHALTUNG = './#/spiel/aktuell/bestand/O1/instandhaltung';
-
-async function axePruefen(page: import('@playwright/test').Page, route: string) {
-  await page.evaluate(() => document.fonts.ready);
-  const ergebnis = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  const schwer = ergebnis.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  expect(
-    schwer.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
-    route,
-  ).toEqual([]);
-}
 
 test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
   test('Schaden: Deckung mit Begründung, Melden und Selbst tragen', async ({ page }) => {

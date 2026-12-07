@@ -7,19 +7,15 @@
  * Aufruf: pnpm messung [--laeufe 15] [--objekte 5] [--json]
  */
 import { performance } from 'node:perf_hooks';
-import { EREIGNIS_TEXT_SCHLUESSEL } from '../apps/web/src/texte/ereignisse.ts';
-import { KATALOG_DATEIEN, ladeKatalog } from '../packages/data/src/index.ts';
+import { ladeEreigniskatalog } from '../apps/web/src/spiel/ereigniskatalog.ts';
 import {
-  ALLE_PARAMETER,
   type Angebot,
   aktiveAngebotIds,
   anwenden,
-  BEFEHL_ARGUMENT_LISTE,
   type BefehlDaten,
   baueWelt,
   befehl,
   bucheSofort,
-  EREIGNIS_FELDPFADE,
   monatsSchritt,
   neuesSpiel,
   type Spielstand,
@@ -37,14 +33,7 @@ const OBJEKTE = opt('objekte', 5);
 const ALS_JSON = args.includes('--json');
 const SEED = '00112233445566778899aabbccddeeff';
 
-const katalog = ladeKatalog(KATALOG_DATEIEN, {
-  befehle: BEFEHL_ARGUMENT_LISTE,
-  felder: EREIGNIS_FELDPFADE,
-  textSchluessel: EREIGNIS_TEXT_SCHLUESSEL,
-  parameter: new Set(Object.keys(ALLE_PARAMETER)),
-  globaleKontexte: ['spieler'],
-  feldGruppen: { gebaeude: 'objekt' },
-});
+const katalog = ladeEreigniskatalog();
 const welt: Welt = baueWelt([bremen()], { ereignisse: katalog });
 
 const tue = (s: Spielstand, d: BefehlDaten) => anwenden(s, befehl(s, d), welt);

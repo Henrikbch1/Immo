@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
 /** Legt über die Oberfläche ein Standardspiel (S1) an und landet im Cockpit. */
@@ -158,4 +159,17 @@ export async function legeStandAb(page: Page, envelope: Record<string, unknown>)
   await page.reload();
   await page.getByRole('link', { name: 'Weiterspielen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
+}
+
+/** Axe über die offene Seite (WCAG 2.2 AA); schwere und kritische Verstöße schlagen fehl. */
+export async function axePruefen(page: Page, route: string) {
+  await page.evaluate(() => document.fonts.ready);
+  const ergebnis = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const schwer = ergebnis.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(
+    schwer.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+    route,
+  ).toEqual([]);
 }

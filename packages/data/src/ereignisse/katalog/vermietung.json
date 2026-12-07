@@ -75,7 +75,7 @@
           "args": []
         },
         "folgenvorschau": {
-          "erwartung": ["Nichts kostet etwas.", "Der Rückstand wächst weiter, wenn der Mieter nicht zahlt."],
+          "erwartung": ["Das kostet nichts.", "Der Rückstand wächst weiter, wenn der Mieter nicht zahlt."],
           "spanne": true
         }
       }
@@ -136,11 +136,7 @@
           "args": []
         },
         "folgenvorschau": {
-          "erwartung": [
-            "Nichts kostet etwas.",
-            "Die Wohnung bleibt ohne Einnahmen.",
-            "Nach einigen Monaten zieht der Mieter von selbst aus."
-          ],
+          "erwartung": ["Das kostet nichts.", "Die Wohnung bleibt ohne Einnahmen."],
           "spanne": true
         }
       }

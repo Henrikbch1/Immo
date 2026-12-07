@@ -86,19 +86,19 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'lern.mietausfall':
     'Ein Mieter, der zahlt, ist wichtiger als jeder Hebel. Schriftlich zu reagieren schützt dich, wenn es später vor Gericht geht.',
   'lern.raeumung':
-    'Eine Räumung ist ein gerichtliches Verfahren. Eigenmächtiges Räumen ist verboten und macht dich schadenersatzpflichtig.',
+    'Eine Räumung ist ein gerichtliches Verfahren. Eigenmächtiges Räumen ist verboten und kann dich teuer zu stehen kommen.',
   'lern.stundung':
     'Eine Stundung schriftlich zu vereinbaren schützt beide Seiten. Mündliche Zusagen lassen sich später kaum beweisen.',
   'lern.mieterhoehung':
-    'Eine Erhöhung nach § 558 BGB braucht Text, Begründung und Zeit. Zustimmung ist nicht selbstverständlich, bei Ablehnung bleibt nur die Klage.',
+    'Eine Erhöhung nach § 558 BGB braucht Textform, Begründung und Zeit. Zustimmung ist nicht selbstverständlich, bei Ablehnung bleibt nur die Klage.',
   'lern.minderung':
     'Eine Minderung kürzt die Miete kraft Gesetz, du musst sie nicht vereinbaren. Ihre Höhe ist im Spiel vereinfacht.',
   'lern.heizung':
     'Fällt die Heizung aus, entscheidest du zwischen Notreparatur und Tausch. Bei einem Tausch lohnt sich der Blick auf Förderung und Umlage nach § 559e BGB.',
   'lern.mehrkosten':
-    'Ein Festpreisangebot gilt nur für den beschriebenen Umfang. Unvorhergesehenes kostet extra, bei Altbauten häufiger.',
+    'Ein Festpreisangebot gilt nur für den beschriebenen Umfang. Unvorhergesehenes kann extra kosten.',
   'lern.umlage559':
-    'Nur Modernisierung ist umlagefähig, Instandhaltung nie. Die Umlage ist begrenzt: drei Euro je Quadratmeter in sechs Jahren, bei niedriger Miete zwei Euro.',
+    'Nur Modernisierung ist umlagefähig, Instandhaltung nie. Die Umlage ist begrenzt: drei Euro je Quadratmeter Wohnfläche im Monat, in sechs Jahren, bei niedriger Miete zwei Euro.',
   'lern.sonderumlage':
     'Eine Sonderumlage trifft alle Eigentümer nach Miteigentumsanteil. Sie ist nicht umlagefähig auf den Mieter, solange es Instandhaltung ist.',
   'lern.elementar':
@@ -112,7 +112,7 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'lern.nkafrist':
     'Die Abrechnungsfrist ist eine Ausschlussfrist. Eine WEG-Abrechnung abzuwarten entschuldigt nicht.',
   'lern.grundsteuer':
-    'Betriebskosten nur zu zahlen, die im Vertrag stehen, ist die Regel. Eine nicht umgelegte Erhöhung ist ein typischer Fehler.',
+    'Du kannst nur Kosten umlegen, die im Mietvertrag vereinbart sind. Eine nicht umgelegte Erhöhung ist ein typischer Fehler.',
   'lern.zaehler':
     'Fehlt die Fernablesung, darf der Mieter kürzen. Die Kürzung trifft nur den Heizkostenanteil.',
   'lern.kreditangebot':

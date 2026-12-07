@@ -17,7 +17,7 @@ export function Bauteilplan({ bauteile }: { bauteile: BauteilZeile[] }) {
         den Zustand. Mit Unterlagen oder einer Besichtigung wird sie enger.
       </p>
       <Scrollbereich name="Bauteile mit Alter, Zustand und erwarteter Erneuerung">
-        <table className="w-full min-w-[44rem] border-collapse text-left">
+        <table className="w-full min-w-[36rem] border-collapse text-left">
           <caption className="sr-only">Bauteile mit Alter, Zustand, erwarteter Erneuerung und Kosten</caption>
           <thead>
             <tr className="border-b border-border-decor text-sm text-muted">
@@ -45,7 +45,10 @@ export function Bauteilplan({ bauteile }: { bauteile: BauteilZeile[] }) {
                   {b.name}
                   <span className="block text-sm font-normal text-muted">{b.eigentumText}</span>
                 </th>
-                <td className="py-2 pr-4">{b.alterText}</td>
+                <td className="py-2 pr-4">
+                  {b.alterText}
+                  <span className="block text-sm text-muted">{b.lebensdauerText}</span>
+                </td>
                 <td className="py-2 pr-4">{b.wissenText}</td>
                 <td className="py-2 pr-4">
                   {b.ausgefallen ? <strong>Ausgefallen</strong> : b.erneuerungText}

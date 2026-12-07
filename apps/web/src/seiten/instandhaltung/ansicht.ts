@@ -8,7 +8,6 @@ import {
   type BauteilTyp,
   bauteilSichten,
   bauteilVon,
-  berechneUmlage,
   deckungsVorschau,
   einheitIdFuer,
   erhaltungsanteilBp,
@@ -17,7 +16,6 @@ import {
   leerstandMonate,
   type MassnahmeUmfang,
   type ModernisierungsUmlage,
-  type MonthIndex,
   offenesProjekt,
   POLICE_WAEHLBAR,
   type Police,
@@ -56,6 +54,7 @@ export interface BauteilZeile {
   name: string;
   eigentumText: string;
   alterText: string;
+  lebensdauerText: string;
   wissenText: string;
   erneuerungText: string;
   kostenCent: number;
@@ -173,7 +172,8 @@ function jahre(n: number): string {
 function spannenText(von: number, bis: number): string {
   if (bis <= 0) return 'jetzt oder bald';
   if (von === bis) return `in etwa ${jahre(bis)}`;
-  return `in ${von} bis ${jahre(bis)}`;
+  if (von <= 0) return `in bis zu ${jahre(bis)}`;
+  return `in ${von} bis ${bis} Jahren`;
 }
 
 function bauteilZeilen(s: Spielstand, objektId: string): BauteilZeile[] {
@@ -186,11 +186,12 @@ function bauteilZeilen(s: Spielstand, objektId: string): BauteilZeile[] {
       typ: b.typ,
       name: BAUTEIL_NAME[b.typ],
       eigentumText: se ? 'deine Wohnung' : 'Gemeinschaft',
-      alterText: `${jahre(b.alterJahre)} alt, Nutzungsdauer etwa ${jahre(b.lebensdauerJ)}`,
+      alterText: jahre(b.alterJahre),
+      lebensdauerText: `Nutzungsdauer etwa ${jahre(b.lebensdauerJ)}`,
       wissenText: b.wissen
         ? `Zustand etwa ${b.wissen.zustandGeschaetzt} von 100, plus oder minus ${b.wissen.spanne}`
         : 'Zustand unbekannt',
-      erneuerungText: b.ausgefallen ? 'ausgefallen' : spannenText(b.erneuerungJahreVon, b.erneuerungJahreBis),
+      erneuerungText: spannenText(b.erneuerungJahreVon, b.erneuerungJahreBis),
       kostenCent: b.kostenCent,
       ausgefallen: b.ausgefallen,
       planbar: se && !offen,
@@ -315,8 +316,7 @@ function umlageAnsicht(s: Spielstand, p: Bauprojekt): UmlageAnsicht | null {
       sperre = UMLAGE_GRUND[u.sperre] ?? null;
       break;
     }
-    const r: ModernisierungsUmlage | undefined =
-      u.ergebnis ?? (u.eingabe ? berechneUmlage(u.eingabe) : undefined);
+    const r: ModernisierungsUmlage | undefined = u.ergebnis;
     if (!r) continue;
     optionen.push({
       verfahren: v,
@@ -371,11 +371,10 @@ function projektAnsicht(s: Spielstand, p: Bauprojekt): ProjektAnsicht {
   };
 }
 
-function statusText(p: Police, monat: MonthIndex): string {
+function statusText(p: Police): string {
   if (p.ueberWeg) return 'Über die Gemeinschaft, die Prämie steckt im Hausgeld';
   if (p.vomVersichererGekuendigt) return 'Vom Versicherer gekündigt';
-  if (p.gekuendigtZum !== undefined)
-    return policeAktiv(p, monat) ? `Gekündigt zum ${monatLang(p.gekuendigtZum)}` : 'Beendet';
+  if (p.gekuendigtZum !== undefined) return `Gekündigt zum ${monatLang(p.gekuendigtZum)}`;
   return 'Läuft';
 }
 
@@ -388,7 +387,7 @@ function policenZeilen(s: Spielstand, objektId: string): PoliceZeile[] {
       deckung: POLICE_DECKUNG[p.art],
       praemieJahrCent: Math.round((p.praemieJahrCent * (EINS + (p.aufschlagBp ?? 0))) / EINS),
       selbstbehaltCent: p.selbstbehaltCent,
-      statusText: statusText(p, s.uhr.monat),
+      statusText: statusText(p),
       umlagefaehig: p.umlagefaehig,
       kuendbar: !p.ueberWeg && p.gekuendigtZum === undefined,
     }));

@@ -112,6 +112,6 @@ describe('Posteingang (Charakterisierung der zerlegten Seite)', () => {
     holder.filter = 'offen';
     render(<Posteingang />);
     expect(screen.getByRole('article')).toBeTruthy();
-    expect(screen.getByText(/Nichts kostet etwas/)).toBeTruthy();
+    expect(screen.getByText(/Das kostet nichts/)).toBeTruthy();
   });
 });

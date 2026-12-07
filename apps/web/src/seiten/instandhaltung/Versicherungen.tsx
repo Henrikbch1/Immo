@@ -1,33 +1,20 @@
-import { useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
-import { useBefehl } from '../../spiel/hooks.ts';
-import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
+import { euro } from '../../spiel/texte.ts';
 import type { InstandhaltungAnsicht } from './ansicht.ts';
+import { FehlerZeile, useBefehlMitFehler } from './befehlMitFehler.tsx';
 
 const EINS = 10_000;
 
 /** Abschnitt Versicherungen: Policen mit Deckungsumfang, Leerstand melden, Schadenfälle mit Deckungsergebnis. */
 export function Versicherungen({ a, onFertig }: { a: InstandhaltungAnsicht; onFertig: (t: string) => void }) {
-  const befehl = useBefehl();
-  const [fehler, setFehler] = useState('');
-  const los = (daten: Parameters<typeof befehl>[0], ok: string) => {
-    const r = befehl(daten);
-    if (r.ok) {
-      setFehler('');
-      onFertig(ok);
-    } else setFehler(FEHLER_TEXTE[r.fehler.code]);
-  };
+  const { los, fehler } = useBefehlMitFehler(onFertig);
   return (
     <section aria-labelledby="versicherung-titel" className="mt-10">
       <h2 id="versicherung-titel" className="mt-0 mb-1 text-xl">
         Versicherungen
       </h2>
-      {fehler ? (
-        <p role="alert" className="mt-0 mb-2 text-critical">
-          ✕ {fehler}
-        </p>
-      ) : null}
+      <FehlerZeile fehler={fehler} />
 
       {a.policen.length === 0 ? (
         <p className="m-0 max-w-prose text-muted">

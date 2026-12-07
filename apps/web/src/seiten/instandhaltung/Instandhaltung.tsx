@@ -1,6 +1,6 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -13,7 +13,7 @@ import { Versicherungen } from './Versicherungen.tsx';
 /** Inhalt von S-24: Bauteilplan, Maßnahmen mit Wirtschaftlichkeit und Tracker, Versicherungen. */
 export function InstandhaltungBereich({ stand, objektId }: { stand: Spielstand; objektId: string }) {
   const [meldung, setMeldung] = useState('');
-  const a = instandhaltungAnsicht(stand, objektId);
+  const a = useMemo(() => instandhaltungAnsicht(stand, objektId), [stand, objektId]);
   if (!a) return <InstandhaltungLeer />;
   return (
     <div>

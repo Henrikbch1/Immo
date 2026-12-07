@@ -80,7 +80,7 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
           {optionen.map((o) => (
             <label
               key={o}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-bedien px-2 hover:bg-surface"
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien px-2 py-2 hover:bg-surface"
             >
               <input
                 type="radio"
@@ -91,10 +91,10 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
                   setWahl(o);
                   setFehler(null);
                 }}
-                className="size-4"
+                className="mt-1 size-4"
               />
               <span>
-                {optionBeschriftung(weltDerApp(), n, o)}
+                <span className="block font-medium">{optionBeschriftung(weltDerApp(), n, o)}</span>
                 <Folgenvorschau stand={stand} n={n} option={o} />
               </span>
             </label>

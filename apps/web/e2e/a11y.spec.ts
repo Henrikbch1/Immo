@@ -1,8 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { jahrVon } from '@immo/sim-core';
 import { expect, test } from '@playwright/test';
 import { standMitLeererEinheit, standMitMieter, standVorJahreswechsel } from './bestandStand.ts';
-import { bucheSchritt, legeStandAb, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
+import { axePruefen, bucheSchritt, legeStandAb, naechsterMonat, neuesSpiel, setzeThema } from './hilfen.ts';
 
 /** Alle Routen aus `src/router.tsx`; Spielrouten brauchen ein angelegtes Spiel. */
 const OFFENE_ROUTEN = [
@@ -56,19 +55,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
     async function pruefe(page: import('@playwright/test').Page, route: string) {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-      await axe(page, route);
-    }
-
-    async function axe(page: import('@playwright/test').Page, route: string) {
-      await page.evaluate(() => document.fonts.ready);
-      const ergebnis = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      const schwer = ergebnis.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-      const kurz = schwer.map(
-        (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-      );
-      expect(kurz, route).toEqual([]);
+      await axePruefen(page, route);
     }
 
     for (const route of OFFENE_ROUTEN) {
@@ -144,7 +131,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await pruefe(page, abrechnung);
       await page.getByRole('button', { name: `Abrechnung ${jahr} erstellen` }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
-      await axe(page, `${abrechnung} (Dialog)`);
+      await axePruefen(page, `${abrechnung} (Dialog)`);
       await page.getByRole('button', { name: 'Abbrechen' }).click();
       await pruefe(page, '#/spiel/aktuell/kalender');
     });
@@ -169,7 +156,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await page.getByRole('button', { name: 'Gebot abgeben' }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByText('Dein Höchstpreis')).toBeVisible();
-      await axe(page, 'Gebotsdialog');
+      await axePruefen(page, 'Gebotsdialog');
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
 

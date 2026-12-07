@@ -183,8 +183,9 @@ const EINZEL = Object.fromEntries([
     'Monate von der Ankündigung der Modernisierung bis zum Baubeginn (§ 555c BGB)',
     3,
     'monate',
-    'BELEGT',
-    '12 §4.4; BGB § 555c Ankündigung drei Monate vor Beginn',
+    'GESCHÄTZT',
+    'BGB § 555c als Fachwissen; im IC-Vault nicht belegt (Fachprüfung Z11)',
+    'LR-46',
   ),
   p(
     'building.ankuendigung.beginnFrist',
@@ -251,7 +252,7 @@ const EINZEL = Object.fromEntries([
     'GESCHÄTZT',
     '12 §4.4 (§ 559c, Sperre fünf Jahre); Kostengrenze offen',
     'LR-46',
-    'Die Kostengrenze ist nicht im Vault belegt; der Wert folgt dem Gesetzesstand von 2019.',
+    'Die Kostengrenze ist nicht im Vault belegt; der Wert ist eine Annahme für das Spiel.',
   ),
   p(
     'building.umlage.einfach.abzug',
@@ -259,7 +260,7 @@ const EINZEL = Object.fromEntries([
     3_000,
     'bp',
     'GESCHÄTZT',
-    '12 §4.4 (§ 559c); Zahlenwert Gesetzesstand 2019',
+    '12 §4.4 (§ 559c); Zahlenwert Annahme Z11',
     'LR-46',
   ),
   p(
@@ -275,8 +276,9 @@ const EINZEL = Object.fromEntries([
     'Monate von der Erklärung bis zur Wirksamkeit der Umlage (§ 559b BGB: Beginn des übernächsten Monats)',
     2,
     'monate',
-    'BELEGT',
-    Q_RECHT,
+    'ABGELEITET',
+    'Analog zur Indexmiete (IC-Vault Mieterhoehung, Stand 2026-09-30); § 559b dort nicht genannt',
+    'LR-46',
   ),
   p(
     'building.wert.faktor.MODERNISIERUNG',
