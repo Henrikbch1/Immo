@@ -134,6 +134,8 @@ export interface AbrFehler {
   zuVielCent: Cents;
   /** Monat, in dem der Mieter den Fehler bemerkte; ohne Angabe unentdeckt. */
   entdeckt?: MonthIndex;
+  /** Bei der Entdeckung erstatteter Betrag: höchstens, was der Mieter tatsächlich zu viel gezahlt hat. */
+  erstattetCent?: Cents;
 }
 
 export interface NkaPosition {

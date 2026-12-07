@@ -7,6 +7,7 @@ import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, SEED, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { type AbrechnungsEingabe, berechneAbrechnung, fehlerRateBp } from './abrechnung.ts';
+import { erstattbarCent } from './engine.ts';
 import { STANDARD_VEREINBARUNG } from './pruefkette.ts';
 import { abrechnungsFrist, abrechnungVorschau, jahresKosten, mietZeitraum } from './select.ts';
 import { KOSTENARTEN, type KostenArt } from './typen.ts';
@@ -268,6 +269,40 @@ describe('Abrechnungslauf im Spiel (Jahreswechsel, Versand, Zugang, Saldo)', () 
       break;
     }
     expect(gefunden).toBe(true);
+  });
+
+  it('Erstattung nach Entdeckung höchstens in Höhe des tatsächlich zu viel Gezahlten (INV-26)', () => {
+    const basis = {
+      umlageCent: cents(100_000),
+      gefordertCent: cents(150_000),
+      vorauszahlungCent: cents(120_000),
+      fehler: [{ klasse: 'MATERIELL' as const, zuVielCent: cents(50_000) }],
+    };
+    // rechtzeitig: Nachzahlung 300 € gezahlt, richtig wäre Guthaben 200 €, also 500 € zurück
+    expect(erstattbarCent({ ...basis, nachforderungCent: cents(30_000), guthabenCent: cents(0) })).toBe(
+      50_000,
+    );
+    // Frist verpasst: die Nachzahlung entfiel, richtig ist Guthaben 200 €, nur das geht zurück
+    expect(erstattbarCent({ ...basis, nachforderungCent: cents(0), guthabenCent: cents(0) })).toBe(20_000);
+    // schon erstattet: nichts mehr offen
+    const erstattet = {
+      klasse: 'MATERIELL' as const,
+      zuVielCent: cents(50_000),
+      entdeckt: monthIndex(2028, 3),
+      erstattetCent: cents(20_000),
+    };
+    expect(
+      erstattbarCent({ ...basis, fehler: [erstattet], nachforderungCent: cents(0), guthabenCent: cents(0) }),
+    ).toBe(0);
+    // ohne Guthaben im richtigen Ergebnis und entfallener Nachzahlung gibt es nichts zu erstatten
+    expect(
+      erstattbarCent({
+        ...basis,
+        vorauszahlungCent: cents(80_000),
+        nachforderungCent: cents(0),
+        guthabenCent: cents(0),
+      }),
+    ).toBe(0);
   });
 
   it('Leerstand trägt der Eigentümer (INV-36): Monate ohne Vertrag zählen nicht zur Umlage', () => {

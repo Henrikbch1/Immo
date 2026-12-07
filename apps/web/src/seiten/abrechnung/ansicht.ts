@@ -226,7 +226,7 @@ function entdeckt(fehler: readonly AbrFehler[]): EntdeckterFehler[] {
     .map((f) => ({
       text: FEHLERKLASSE_TEXT[f.klasse],
       position: f.positionId ? (KOSTENART_TEXT[f.positionId as KostenArt] ?? null) : null,
-      zuVielCent: f.zuVielCent,
+      zuVielCent: f.erstattetCent ?? f.zuVielCent,
       entdeckt: f.entdeckt as MonthIndex,
     }));
 }

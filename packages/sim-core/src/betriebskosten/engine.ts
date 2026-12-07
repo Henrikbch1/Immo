@@ -8,7 +8,7 @@
  */
 import type { Draft } from 'immer';
 import type { Objekt } from '../bestand/typen.ts';
-import { cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
@@ -49,8 +49,36 @@ interface Aenderung {
   vertraege: Map<string, Mietvertrag>;
 }
 
-function fehlerNachEntdeckung(fehler: AbrFehler[], monat: MonthIndex, welcher: number): AbrFehler[] {
-  return fehler.map((f, i) => (i === welcher ? { ...f, entdeckt: monat } : f));
+function fehlerNachEntdeckung(
+  fehler: AbrFehler[],
+  monat: MonthIndex,
+  welcher: number,
+  erstattetCent: Cents,
+): AbrFehler[] {
+  return fehler.map((f, i) => (i === welcher ? { ...f, entdeckt: monat, erstattetCent } : f));
+}
+
+/**
+ * Höchstbetrag, den der Mieter nach einer Entdeckung zurückbekommt: was er über den richtigen Saldo hinaus gezahlt
+ * und noch nicht erstattet bekommen hat. Ist die Nachforderung ausgeschlossen (Frist, formeller Fehler), war der zu
+ * hoch geforderte Teil nie gezahlt; richtig ist dann höchstens ein Guthaben (INV-26).
+ */
+export function erstattbarCent(
+  a: Pick<
+    Nebenkostenabrechnung,
+    'nachforderungCent' | 'guthabenCent' | 'umlageCent' | 'gefordertCent' | 'vorauszahlungCent' | 'fehler'
+  >,
+): number {
+  const gezahlt = a.nachforderungCent - a.guthabenCent;
+  const richtigRoh = a.umlageCent - a.vorauszahlungCent;
+  const ausgeschlossen = a.gefordertCent - a.vorauszahlungCent > 0 && a.nachforderungCent === 0;
+  const richtig = ausgeschlossen ? Math.min(richtigRoh, 0) : richtigRoh;
+  // Ältere Spielstände kennen `erstattetCent` nicht: dort wurde der volle Betrag erstattet.
+  const erstattet = a.fehler.reduce(
+    (summe, f) => summe + (f.entdeckt !== undefined ? (f.erstattetCent ?? f.zuVielCent) : 0),
+    0,
+  );
+  return Math.max(0, gezahlt - richtig - erstattet);
 }
 
 function abrechnungB15(ctx: SchrittKontext): void {
@@ -174,13 +202,16 @@ function abrechnungB15(ctx: SchrittKontext): void {
       monat <= a.zugangMonat + pw('opex.fristen.einwendung')
     ) {
       const offen = a.fehler.findIndex((f) => f.entdeckt === undefined && f.zuVielCent > 0);
-      if (offen >= 0) {
+      // Nur was der Mieter tatsächlich zu viel gezahlt hat, kann er zurückfordern.
+      const rest = erstattbarCent(a);
+      if (offen >= 0 && rest > 0) {
         const wurf = ctx.rng('OPEX', 'entdeckung', a.id, monat).zahl(0) * 10_000;
         if (wurf < pw('opex.fehler.entdeckung')) {
           const f = a.fehler[offen] as AbrFehler;
-          a = { ...a, fehler: fehlerNachEntdeckung(a.fehler, monat, offen) };
+          const erstattet = cents(Math.min(f.zuVielCent, rest));
+          a = { ...a, fehler: fehlerNachEntdeckung(a.fehler, monat, offen, erstattet) };
           setze(a);
-          ctx.buche({ art: 'NKA_SALDO', betragCent: -f.zuVielCent, ...bezug(a) });
+          ctx.buche({ art: 'NKA_SALDO', betragCent: -erstattet, ...bezug(a) });
           ctx.buche({ art: 'RECHTSKOSTEN_MIETER', betragCent: -pw('opex.fehler.korrektur'), ...bezug(a) });
           meldungen.push(
             info('NKA_WIDERSPRUCH', monat, `${a.id}-${offen}`, {
@@ -191,7 +222,7 @@ function abrechnungB15(ctx: SchrittKontext): void {
               jahr: a.jahr,
               klasse: f.klasse,
               positionId: f.positionId ?? '',
-              zuVielCent: f.zuVielCent,
+              zuVielCent: erstattet,
             }),
           );
         }

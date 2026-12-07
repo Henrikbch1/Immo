@@ -83,8 +83,11 @@ export function EntdeckteFehler({ a }: { a: AbrechnungSicht }) {
             <TriangleAlert aria-hidden size={16} strokeWidth={1.75} className="mt-1 shrink-0 text-warning" />
             <span>
               {f.text}
-              {f.position ? ` Betroffen: ${f.position}.` : ''} Du hast {euro(f.zuVielCent, true)} zu viel
-              verlangt und erstattest es. Entdeckt im {monatLang(f.entdeckt)}.
+              {f.position ? ` Betroffen: ${f.position}.` : ''}{' '}
+              {f.zuVielCent > 0
+                ? `Du erstattest deinem Mieter ${euro(f.zuVielCent, true)}, die er zu viel gezahlt hat.`
+                : 'Gezahlt hat dein Mieter den zu hohen Betrag nicht, du erstattest nichts.'}{' '}
+              Entdeckt im {monatLang(f.entdeckt)}.
             </span>
           </li>
         ))}
