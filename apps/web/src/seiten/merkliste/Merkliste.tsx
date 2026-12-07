@@ -7,7 +7,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { OhneSpiel } from '../Cockpit.tsx';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { type MerkZeile, merklisteAnsicht } from './ansicht.ts';
 
 /** S-16 Merkliste: gemerkte Angebote mit Status, Preisänderung, Prüfstand und Notiz. */

@@ -9,8 +9,8 @@ import {
 import { arsAusSuche } from './regionen/ars.ts';
 import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/ansicht.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
-import { Cockpit } from './seiten/Cockpit.tsx';
 import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/ansicht.ts';
+import { Cockpit } from './seiten/cockpit/Cockpit.tsx';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';

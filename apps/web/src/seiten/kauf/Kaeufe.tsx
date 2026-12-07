@@ -3,7 +3,7 @@ import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { OhneSpiel } from '../Cockpit.tsx';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { type KaufZeile, kaeufeAnsicht } from './ansicht.ts';
 
 /** S-19, Liste: laufende Käufe mit Schritt, nächstem Meilenstein und fälliger Zahlung. */

@@ -13,7 +13,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { OhneSpiel } from '../Cockpit.tsx';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { alterText, anbieterText, KANAL_TEXT } from '../markt/ansicht.ts';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';

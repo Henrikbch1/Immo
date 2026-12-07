@@ -3,7 +3,7 @@ import { useParams, useSearch } from '@tanstack/react-router';
 import { useSpiel } from '../../spiel/app.ts';
 import { anzahlJeFilter, type PostFilter } from '../../spiel/auswertung.ts';
 import { useAbschlussAnzeige } from '../../spiel/postAnzeige.ts';
-import { OhneSpiel } from '../Cockpit.tsx';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { NachrichtDetail } from './NachrichtDetail.tsx';
 import { NachrichtenListe } from './NachrichtenListe.tsx';
 

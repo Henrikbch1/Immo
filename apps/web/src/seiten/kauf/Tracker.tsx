@@ -9,7 +9,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { OhneSpiel } from '../Cockpit.tsx';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import {
   beurkundungsPruefung,
   type SchrittStatus,

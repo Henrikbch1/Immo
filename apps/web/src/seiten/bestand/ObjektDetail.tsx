@@ -17,6 +17,7 @@ import { WegBereich } from '../weg/Weg.tsx';
 import { objektTitel, statusZeilen } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
+import { SteuernReiter } from './SteuernReiter.tsx';
 import { Ueberblick } from './Ueberblick.tsx';
 
 /** S-21 Objekt-Detail (Grundgerüst Z8): Kopf mit Kennzahlen, Statuszeilen und acht Reiter nach APG. */
@@ -168,8 +169,9 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
             <WegBereich stand={stand} objektId={objektId} />
           </>
         ) : null}
+        {reiter === 'steuern' ? <SteuernReiter stand={stand} objektId={objektId} /> : null}
         {reiter === 'chronik' ? <Chronik suche={{}} objektFest={objektId} /> : null}
-        {aktiv && 'ab' in aktiv && reiter !== 'chronik' ? (
+        {aktiv && 'ab' in aktiv && reiter !== 'chronik' && reiter !== 'steuern' ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">
             <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>
             <p className="mt-1 mb-0 text-muted">Dieser Reiter bekommt Inhalte ab Sprint {aktiv.ab}.</p>

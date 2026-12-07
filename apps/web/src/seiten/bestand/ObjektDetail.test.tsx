@@ -71,7 +71,15 @@ describe('Objekt-Detail (S-21)', () => {
 
   it('Reiter ohne Inhalt: Leerzustand mit Sprint-Hinweis', async () => {
     holder.store = await storeMitLeerstand();
-    render(<ObjektDetail suche={{ reiter: 'steuern' }} />);
+    render(<ObjektDetail suche={{ reiter: 'wert' }} />);
     expect(screen.getByRole('tabpanel').textContent).toMatch(/ab Sprint Z12/);
+  });
+
+  it('Reiter Steuern (Z13): Satz zum Objekt und Link in die Steuern', async () => {
+    holder.store = await storeMitLeerstand();
+    render(<ObjektDetail suche={{ reiter: 'steuern' }} />);
+    const feld = screen.getByRole('tabpanel');
+    expect(feld.textContent).toMatch(/Steuern dieses Objekts/);
+    expect(screen.getByRole('link', { name: 'Anlage V und Bescheide ansehen' })).toBeTruthy();
   });
 });
