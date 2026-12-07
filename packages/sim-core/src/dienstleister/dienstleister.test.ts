@@ -16,7 +16,7 @@ import { verwaltungsBedarf } from '../spieler/zeitbudget.ts';
 import { STEUER_KLASSE } from '../steuer/klassen.ts';
 import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
-import { honorarMonatCent, istWaehlbar, vergleich } from './logik.ts';
+import { fehlerRateFuer, honorarMonatCent, istWaehlbar, vergleich } from './logik.ts';
 import { qualitaetsMinderungBp } from './qualitaet.ts';
 
 const WELT = weltMit(MPB_GILT);
@@ -177,3 +177,69 @@ describe('Mahnwesen bei Delegation', () => {
 function mitObjektNachMonaten(n: number): Spielstand {
   return monate(mitObjekt(), WELT, n);
 }
+
+describe('Grenzen und Meldungen (Mutationstest Z13)', () => {
+  it('Fehler tragen ihre Parameter für den Meldetext', () => {
+    const s0 = mitObjekt();
+    const f = (st: Spielstand, d: Parameters<typeof befehl>[1]) => validieren(st, befehl(st, d), WELT);
+    expect(f(s0, { typ: 'delegieren', objektId: 'O9', rolle: 'SEV' })?.params).toEqual({ objektId: 'O9' });
+    expect(f(s0, { typ: 'delegieren', objektId: 'O1', rolle: 'WEG_VERWALTER' })?.params).toEqual({
+      rolle: 'WEG_VERWALTER',
+    });
+    expect(f(s0, { typ: 'delegationKuendigen', objektId: 'O1' })?.params).toEqual({ objektId: 'O1' });
+    const s1 = tue(s0, WELT, { typ: 'delegieren', objektId: 'O1', rolle: 'SEV' });
+    expect(f(s1, { typ: 'delegieren', objektId: 'O1', rolle: 'SEV' })?.params).toEqual({
+      objektId: 'O1',
+      rolle: 'SEV',
+    });
+    const d = s1.zeit.delegiert.O1;
+    expect(f(s1, { typ: 'delegationKuendigen', objektId: 'O1' })?.params).toEqual({
+      objektId: 'O1',
+      bis: d?.vertragBis,
+      mindestMonate: pw('dienstleister.laufzeit.min'),
+    });
+  });
+
+  it('Kündigung: im letzten Vertragsmonat noch gesperrt, im Monat danach möglich', () => {
+    const s1 = tue(mitObjekt(), WELT, { typ: 'delegieren', objektId: 'O1', rolle: 'SEV' });
+    const bis = s1.zeit.delegiert.O1?.vertragBis as number;
+    const k = (st: Spielstand) =>
+      validieren(st, befehl(st, { typ: 'delegationKuendigen', objektId: 'O1' }), WELT);
+    const imLetzten = monate(s1, WELT, bis - s1.uhr.monat);
+    expect(imLetzten.uhr.monat).toBe(bis);
+    expect(k(imLetzten)?.code).toBe('VERTRAG_LAEUFT');
+    expect(k(monate(imLetzten, WELT, 1))).toBeNull();
+  });
+
+  it('Honorar: nicht im Beginnmonat, danach jeden Monat in voller Höhe, nur positive Beträge', () => {
+    const s1 = tue(mitObjekt(), WELT, { typ: 'delegieren', objektId: 'O1', rolle: 'HAUSVERWALTUNG' });
+    const beginn = s1.uhr.monat;
+    const s2 = monate(s1, WELT, 3);
+    const h = s2.journal.filter((b) => b.art === 'VERWALTER_HONORAR');
+    const betrag = -honorarMonatCent(s2, 'O1', 'HAUSVERWALTUNG');
+    expect(betrag).toBeLessThan(0);
+    expect(h.map((b) => b.betragCent)).toEqual(h.map(() => betrag));
+    expect(new Set(h.map((b) => b.monat)).size).toBe(h.length);
+    expect(h.some((b) => b.monat === beginn)).toBe(false);
+    expect(h.length).toBe(2);
+  });
+
+  it('Fehlerrate: selbst gegen Hausverwaltung, Rollen ohne Prüfaufgabe oder nicht wählbar ändern nichts', () => {
+    const s = mitObjekt();
+    const selbst = fehlerRateFuer(s, null);
+    expect(fehlerRateFuer(s, 'HAUSVERWALTUNG')).toBeLessThan(selbst);
+    expect(fehlerRateFuer(s, 'SEV')).toBeLessThan(selbst);
+    expect(fehlerRateFuer(s, 'WEG_VERWALTER')).toBe(selbst);
+  });
+
+  it('Vergleich: Werte der Rechenwege und Rolle ohne Honorar', () => {
+    const s = mitObjekt();
+    const v = vergleich(s, 'O1', 'MIETVERWALTUNG');
+    expect(v.erklaerung.ap.wert).toBe(v.apFreiDelta);
+    expect(v.kostenMonatCent).toBe(pw('weg.verwaltung.kosten.MIETVERWALTUNG'));
+    expect(v.fehlerrisikoDelta).toBe(fehlerRateFuer(s, 'MIETVERWALTUNG') - fehlerRateFuer(s, null));
+    const w = vergleich(s, 'O1', 'WEG_VERWALTER');
+    expect(w.kostenMonatCent).toBe(0);
+    expect(w.erklaerung.kosten.wert).toBe(0);
+  });
+});

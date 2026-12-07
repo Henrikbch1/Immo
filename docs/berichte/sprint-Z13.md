@@ -27,3 +27,9 @@
 Funde aus T8: (1) Der Verwaltungsdialog übernahm die gewählte Rolle nicht (Dialog mit `key` neu gemountet).
 (2) Breite Tabellen im Scrollbereich weiteten auf dem Handy die Seite, weil `sr-only`-Texte ohne Bezugsfeld
 absolut positioniert waren (`relative` am Scrollbereich).
+
+| T9 Meilenstein M-C: Abdeckung und Mutation | fertig |
+
+- Abdeckung (Z13): Web 72,0 % Zeilen / 61,2 % Zweige, sim-core 96,6 % / 85,3 %. Schwellen in `vitest.config.ts`: Web 69/60 (M-B: 64/55, plus 5 Zeilen), sim-core 96/85.
+- Mutation (Stryker, `src/dienstleister/`, `spieler/zeitbudget.ts`): vorher 68,1 %, nach neuen Tests 74,7 %. `befehle.ts` 94 %, `engine.ts` 76 %, `zeitbudget.ts` 87 %, `delegation.ts` 100 % (erster Lauf).
+  Übrig sind überwiegend gleichwertige Mutanten (Sortierung der Objektliste, Engine-Id, Schutzbedingungen) und Beschriftungen der Erklär-Kennzahlen in `logik.ts` (54 %).
