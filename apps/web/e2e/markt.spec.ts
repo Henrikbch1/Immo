@@ -142,7 +142,8 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   await naechsterMonat(page);
   await naechsterMonat(page);
 
-  const wissen = page.getByRole('table', { name: 'Was du über die Wohnung weißt' });
+  // Seit Z14 stehen auch Mehrfamilienhäuser in der Liste; ihre Tabelle heißt „das Haus“.
+  const wissen = page.getByRole('table', { name: /^Was du über (die Wohnung|das Haus) weißt$/ });
   let abweichend: string | null = null;
   for (const id of ids) {
     await page.goto(`./#/spiel/aktuell/markt/${id}`);

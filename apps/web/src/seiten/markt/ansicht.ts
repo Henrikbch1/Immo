@@ -68,7 +68,7 @@ export function anbieterText(
     const betrag = formatEuro(roundHalfAwayFromZero((preisCent * satz) / 10_000), { ganz: true });
     const halbteilung =
       art === 'MFH'
-        ? ' Die Halbteilung für Wohnungen gilt bei einem Mehrfamilienhaus nicht, du trägst den Satz allein.'
+        ? ' Beim Mehrfamilienhaus gibt es keine gesetzliche Halbteilung, der Satz ist frei verhandelbar. Im Spiel trägst du ihn allein.'
         : '';
     return `Ein Makler bietet ${objekt} an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
   }

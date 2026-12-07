@@ -282,7 +282,8 @@ export const ANGEBOT_PARAMETER = Object.fromEntries([
   }),
   p('offers.mfh.einheiten.min', 'Einheiten eines Mehrfamilienhauses, mindestens', 3, 'DESIGN', {
     einheit: 'anteil',
-    hinweis: 'Fallstudien nennen 7 bis 9 Einheiten (14 §2.2); das Spiel beginnt kleiner.',
+    hinweis:
+      'Fallstudien im Vault nennen 3 bis 7 Einheiten ([[Eigentumswohnung-oder-Mehrfamilienhaus]]); die Spanne ist eine Spielannahme.',
   }),
   p('offers.mfh.einheiten.max', 'Einheiten eines Mehrfamilienhauses, höchstens', 8, 'DESIGN', {
     einheit: 'anteil',

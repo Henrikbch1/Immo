@@ -65,7 +65,7 @@ export const BEWERTUNG_PARAMETER = Object.fromEntries([
   p('val.omega.ETW', 'Gewicht des Vergleichswerts ω (ETW)', 7_000, 'DESIGN'),
   p(
     'val.omega.MFH',
-    'Gewicht des Vergleichswerts ω (MFH): ein Mehrfamilienhaus wird vor allem nach dem Ertrag bewertet',
+    'Gewicht des Vergleichswerts ω (MFH): Spielgewicht: beim Mehrfamilienhaus zählt der Ertrag mehr als der Vergleichswert',
     3_000,
     'DESIGN',
     'bp',
@@ -77,7 +77,7 @@ export const BEWERTUNG_PARAMETER = Object.fromEntries([
     8_500,
     'GESCHÄTZT',
     'bp',
-    'Mehrfamilienhäuser werden je m² Wohnfläche meist unter dem ETW-Niveau gehandelt; kein Beleg im Vault (LR-83).',
+    'Annahme: Mehrfamilienhäuser liegen je m² Wohnfläche unter dem ETW-Niveau; kein Beleg im Vault (LR-83).',
   ),
   ...LAGEKLASSEN.map((k) =>
     p(`val.liegenschaftszins.${k}`, `Liegenschaftszins Lageklasse ${k}`, LZ[k], 'GESCHÄTZT'),
