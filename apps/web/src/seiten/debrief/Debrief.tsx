@@ -153,7 +153,7 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
         ) : null}
         {karte === 1 ? <KarteGeplant g={a.geplant} jahr={a.jahr} /> : null}
         {karte === 2 ? <KartePassiert chronik={a.chronik} /> : null}
-        {karte === 3 ? <KarteRaster raster={a.raster} /> : null}
+        {karte === 3 ? <KarteRaster raster={a.bericht.raster} /> : null}
         {karte === 4 ? (
           <KarteVorsatz
             a={a}

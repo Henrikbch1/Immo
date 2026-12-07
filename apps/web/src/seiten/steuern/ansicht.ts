@@ -3,10 +3,8 @@
  * steuerlichen Ergebnis zum Cashflow, 15-%-Stand, Spekulationsfrist und Bescheide. Keine eigene Rechnung: alles kommt aus
  * `veranlagung`, `fenster15Stand` und den Bescheiden des Kerns (AK-S30-3: dieselbe Quelle wie S-24).
  */
+
 import {
-  afaBasisVon,
-  afaBasisZu,
-  afaErklaerung,
   aufteilungGesperrt,
   aufteilungVon,
   type Bescheid,
@@ -22,7 +20,6 @@ import {
   jahrVon,
   type Kennzahl,
   type MonthIndex,
-  monthIndex,
   type ObjektErgebnis,
   objekteImJahr,
   plusMonate,
@@ -37,6 +34,7 @@ import {
   veranlagung,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
+import { jahrAusSuche } from '../../spiel/suche.ts';
 import { BUCHUNG_TEXT, euro, monatLang } from '../../spiel/texte.ts';
 
 export interface SteuernSuche {
@@ -45,9 +43,8 @@ export interface SteuernSuche {
 }
 
 export function steuernSucheAus(s: Record<string, unknown>): SteuernSuche {
-  const jahr = Number(s.jahr);
   return {
-    ...(Number.isInteger(jahr) && jahr > 2000 && jahr < 3000 ? { jahr } : {}),
+    ...jahrAusSuche(s),
     ...(typeof s.objekt === 'string' && /^[\w-]{1,32}$/.test(s.objekt) ? { objekt: s.objekt } : {}),
   };
 }
@@ -150,7 +147,7 @@ export function steuerJahre(s: Spielstand): number[] {
   return [...aus].sort((a, b) => b - a);
 }
 
-function wirkungSatz(cent: number, offen: boolean): string {
+export function wirkungSatz(cent: number, offen: boolean): string {
   if (cent > 0) return `${offen ? 'Voraussichtliche Nachzahlung' : 'Nachzahlung'} von ${euro(cent, true)}`;
   if (cent < 0) return `${offen ? 'Voraussichtliche Erstattung' : 'Erstattung'} von ${euro(-cent, true)}`;
   return 'Keine Steuer aus der Vermietung';
@@ -332,6 +329,15 @@ function objektErgebnisse(
   return { objekte: v.objekte, stand: j ? 'ERKLAERUNG_OFFEN' : 'VORSCHAU' };
 }
 
+/** Steuerwirkung des Jahres: nach der Abgabe mit der abgegebenen Eingabe, davor mit deiner aktuellen. */
+function wirkungFuer(s: Spielstand, jahr: number, objekte: readonly ObjektErgebnis[]) {
+  const j = steuerjahrOrNull(s, jahr);
+  const e = j && j.status !== 'ERKLAERUNG_OFFEN' ? j.eingabe : eingabeVon(s);
+  const summe = cents(objekte.reduce((x, o) => x + o.ergebnisCent, 0));
+  const w = steuerwirkung(cents(e.zveUebrigCent), summe, TARIF_JAHRGANG, e.variante, bp(e.grenzsteuersatzBp));
+  return { eingabe: e, summe, w };
+}
+
 export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): SteuernAnsicht | null {
   const jahre = steuerJahre(s);
   const jahr = suche.jahr && jahre.includes(suche.jahr) ? suche.jahr : (jahre[0] ?? null);
@@ -341,15 +347,7 @@ export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): Steuern
   const gewaehlt = suche.objekt && ids.includes(suche.objekt) ? suche.objekt : null;
   const objekte = gewaehlt ? alle.filter((o) => o.objektId === gewaehlt) : alle;
   const j = steuerjahrOrNull(s, jahr);
-  const eingabe = j && j.status !== 'ERKLAERUNG_OFFEN' ? j.eingabe : eingabeVon(s);
-  const summe = cents(alle.reduce((x, o) => x + o.ergebnisCent, 0));
-  const w = steuerwirkung(
-    cents(eingabe.zveUebrigCent),
-    summe,
-    TARIF_JAHRGANG,
-    eingabe.variante,
-    bp(eingabe.grenzsteuersatzBp),
-  );
+  const { eingabe, w } = wirkungFuer(s, jahr, alle);
   const zeilen = tabellenZeilen(objekte);
   const ergebnis = zeilen.find((z) => z.id === 'ergebnis')?.summe ?? 0;
   const br = bruecke(objekte);
@@ -437,24 +435,11 @@ export function steuernErklaerung(
 ): { kennzahlen: Record<string, Kennzahl>; start: string } | null {
   const { objekte } = objektErgebnisse(s, jahr);
   if (was === 'wirkung') {
-    const j = steuerjahrOrNull(s, jahr);
-    const e = j && j.status !== 'ERKLAERUNG_OFFEN' ? j.eingabe : eingabeVon(s);
-    const summe = cents(objekte.reduce((x, o) => x + o.ergebnisCent, 0));
-    const w = steuerwirkung(
-      cents(e.zveUebrigCent),
-      summe,
-      TARIF_JAHRGANG,
-      e.variante,
-      bp(e.grenzsteuersatzBp),
-    );
+    const { w } = wirkungFuer(s, jahr, objekte);
     return { kennzahlen: { [w.erklaerung.schluessel]: w.erklaerung }, start: w.erklaerung.schluessel };
   }
   const o = objekte.find((x) => x.objektId === objektId) ?? objekte[0];
   if (!o) return null;
-  const wissen = [s.uhr.monat];
-  const kennzahlen = ergebnisKennzahlen(s, o, jahr, wissen);
-  if (was === 'ergebnis') return { kennzahlen, start: 'steuer.ergebnisVv' };
-  const basis = afaBasisZu(s, o, jahr, wissen);
-  if (!basis) return null;
-  return { kennzahlen: afaErklaerung(basis, jahr).teile, start: 'steuer.afa' };
+  const kennzahlen = ergebnisKennzahlen(s, o, jahr, [s.uhr.monat]);
+  return { kennzahlen, start: was === 'ergebnis' ? 'steuer.ergebnisVv' : 'steuer.afa' };
 }

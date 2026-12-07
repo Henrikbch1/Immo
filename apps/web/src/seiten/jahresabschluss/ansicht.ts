@@ -2,6 +2,7 @@
  * Ansicht des Jahresabschlusses (03 §3.7 O-09, S-31/S-36 Einstieg, Z12): Pflichten des Jahres in einer Liste, Stand am
  * Jahresende und der Hinweis für die Zeitleiste. Reine Funktionen über dem Spielstand, keine eigene Rechnung.
  */
+
 import {
   bereiteAbschluesse,
   type DebriefStatus,
@@ -15,7 +16,9 @@ import {
   type Spielstand,
   steuerjahrOrNull,
 } from '@immo/sim-core';
+import { jahrAusSuche } from '../../spiel/suche.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
+import { wirkungSatz } from '../steuern/ansicht.ts';
 
 export type PflichtZiel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
@@ -46,13 +49,11 @@ export interface SteuerVorschau {
   wirkungCent: number;
   /** Satz für die Überschrift der Vorschau, z. B. „Nachzahlung von 1.234 €“. */
   wirkungText: string;
-  abgegeben: boolean;
   statusText: string;
 }
 
 export interface AbschlussAnsicht {
   jahr: number;
-  bereitMonat: MonthIndex;
   schnappschuss: Schnappschuss;
   vermoegenText: string;
   pflichten: PflichtZeile[];
@@ -72,12 +73,6 @@ function zustandVon(p: Pflicht): { z: PflichtZustand; text: string } {
   if (p.erledigt) return { z: 'erledigt', text: 'Erledigt' };
   if (p.dringend) return { z: 'dringend', text: 'Frist läuft nächsten Monat ab' };
   return { z: 'offen', text: 'Offen' };
-}
-
-function wirkungSatz(cent: number): string {
-  if (cent > 0) return `Nachzahlung von ${euro(cent, true)}`;
-  if (cent < 0) return `Erstattung von ${euro(-cent, true)}`;
-  return 'Keine Steuer aus der Vermietung';
 }
 
 export function pflichtZeile(p: Pflicht): PflichtZeile {
@@ -125,8 +120,7 @@ export function steuerVorschau(s: Spielstand, jahr: number): SteuerVorschau | nu
     offen: j.status === 'ERKLAERUNG_OFFEN',
     summeVvCent: j.summeVvCent,
     wirkungCent: j.wirkungCent,
-    wirkungText: wirkungSatz(j.wirkungCent),
-    abgegeben: j.status !== 'ERKLAERUNG_OFFEN',
+    wirkungText: wirkungSatz(j.wirkungCent, false),
     statusText: status,
   };
 }
@@ -144,7 +138,6 @@ export function abschlussAnsicht(s: Spielstand, jahr: number): AbschlussAnsicht 
   const zeilen = pflichten(s, jahr).map(pflichtZeile);
   return {
     jahr,
-    bereitMonat: z.bereitMonat,
     schnappschuss: z.schnappschuss,
     vermoegenText: euro(z.schnappschuss.vermoegenCent, true),
     pflichten: zeilen,
@@ -173,6 +166,5 @@ export interface JahresabschlussSuche {
 }
 
 export function jahresabschlussSucheAus(s: Record<string, unknown>): JahresabschlussSuche {
-  const n = Number(s.jahr);
-  return Number.isInteger(n) && n > 2000 && n < 3000 ? { jahr: n } : {};
+  return jahrAusSuche(s);
 }

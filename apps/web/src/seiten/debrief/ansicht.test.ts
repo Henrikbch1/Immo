@@ -59,7 +59,7 @@ describe('Debrief: Ansicht', () => {
   });
 
   it('das Raster hat fünf Bereiche mit Begründung und keine Gesamtpunktzahl', () => {
-    const r = debriefAnsicht(januar, jahr)?.raster ?? [];
+    const r = debriefAnsicht(januar, jahr)?.bericht.raster ?? [];
     expect(r).toHaveLength(5);
     for (const z of r) expect(z.begruendung.length).toBeGreaterThan(10);
     expect(JSON.stringify(r)).not.toMatch(/Punkte|Gesamtnote|Note:/);

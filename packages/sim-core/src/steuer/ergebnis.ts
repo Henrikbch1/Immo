@@ -126,11 +126,14 @@ export function afaBasisZu(
   jahr: number,
   bisMonate: readonly MonthIndex[] = [],
 ): AfaBasis | undefined {
-  const kandidaten = [...bisMonate, monthIndex(jahr, 12)].flatMap((m) => {
+  let erste: AfaBasis | undefined;
+  for (const m of [...bisMonate, monthIndex(jahr, 12)]) {
     const b = afaBasisVon(s, e.objektId, m);
-    return b ? [b] : [];
-  });
-  return kandidaten.find((b) => afa(b, jahr) === e.afaCent) ?? kandidaten[0];
+    if (!b) continue;
+    if (afa(b, jahr) === e.afaCent) return b;
+    erste ??= b;
+  }
+  return erste;
 }
 
 /** Erklärung des Ergebnisses eines Objekts: Einnahmen − Werbungskosten − AfA (jede Zahl über die Erklär-Karte antippbar). */
@@ -140,7 +143,10 @@ export function ergebnisErklaerung(
   jahr: number,
   bisMonate: readonly MonthIndex[] = [],
 ): Kennzahl {
-  const basis = afaBasisZu(s, e, jahr, bisMonate);
+  return ergebnisErklaerungMit(e, jahr, afaBasisZu(s, e, jahr, bisMonate));
+}
+
+function ergebnisErklaerungMit(e: ObjektErgebnis, jahr: number, basis: AfaBasis | undefined): Kennzahl {
   const afaK = basis ? afaErklaerung(basis, jahr).kennzahl : undefined;
   const herleitung: Posten[] = [
     eingabe('einnahmenVv', e.einnahmenCent, 'EUR'),
@@ -167,6 +173,6 @@ export function ergebnisKennzahlen(
   bisMonate: readonly MonthIndex[] = [],
 ): Record<string, Kennzahl> {
   const basis = afaBasisZu(s, e, jahr, bisMonate);
-  const k = ergebnisErklaerung(s, e, jahr, bisMonate);
+  const k = ergebnisErklaerungMit(e, jahr, basis);
   return { [k.schluessel]: k, ...(basis ? afaErklaerung(basis, jahr).teile : {}) };
 }

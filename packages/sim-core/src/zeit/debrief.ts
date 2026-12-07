@@ -33,15 +33,13 @@ export function debriefFehler(s: Spielstand, b: DebriefBefehl): Fehler | null {
 
 export function wendeDebriefBefehlAn(s: Spielstand, b: DebriefBefehl): Spielstand {
   const z = jahresabschlussOrNull(s, b.jahr) as JahresabschlussZustand;
+  // Ein abgeschlossener Rückblick bleibt es: erneutes Pausieren oder Überspringen ändert nichts.
+  if (z.debrief === 'ABGESCHLOSSEN' && b.typ !== 'vorsatzSpeichern') return s;
   const neu: JahresabschlussZustand =
     b.typ === 'debriefPausieren'
-      ? z.debrief === 'ABGESCHLOSSEN'
-        ? z
-        : { ...z, debrief: 'OFFEN', karte: b.karte }
+      ? { ...z, debrief: 'OFFEN', karte: b.karte }
       : b.typ === 'debriefUeberspringen'
-        ? z.debrief === 'ABGESCHLOSSEN'
-          ? z
-          : { ...z, debrief: 'UEBERSPRUNGEN' }
+        ? { ...z, debrief: 'UEBERSPRUNGEN' }
         : {
             ...z,
             debrief: 'ABGESCHLOSSEN',

@@ -33,7 +33,8 @@ export interface Parameter<T = number> {
     | 'einwohner'
     | 'faktor_x100'
     | 'text'
-    | 'zeichen';
+    | 'zeichen'
+    | 'anzahl';
   status: ParameterStatus;
   /** Vault-Notiz oder Recherche-Dokument, z. B. „[[Zins]]“. */
   quelle: string;
@@ -584,6 +585,24 @@ export const SPIELER_PARAMETER = {
     einheit: 'zeichen',
     status: 'DESIGN',
     quelle: 'Z12 T9 (03 S-36 Karte 5: ein Vorsatz, kurz)',
+    stand: '2026-12-07',
+  },
+  'debrief.streuung.objekte': {
+    id: 'debrief.streuung.objekte',
+    titel: 'Raster Risikostreuung: ab so vielen Objekten gilt die Streuung als gut',
+    wert: 2,
+    einheit: 'anzahl',
+    status: 'DESIGN',
+    quelle: 'Z12 T9 (03 S-36 Karte 4); Orientierung, keine Fachnorm',
+    stand: '2026-12-07',
+  },
+  'debrief.streuung.regionen': {
+    id: 'debrief.streuung.regionen',
+    titel: 'Raster Risikostreuung: ab so vielen Regionen gilt die Streuung als gut',
+    wert: 2,
+    einheit: 'anzahl',
+    status: 'DESIGN',
+    quelle: 'Z12 T9 (03 S-36 Karte 4); Orientierung, keine Fachnorm',
     stand: '2026-12-07',
   },
 } satisfies Record<string, Parameter>;

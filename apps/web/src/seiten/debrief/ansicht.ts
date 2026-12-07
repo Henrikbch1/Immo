@@ -12,15 +12,8 @@ import {
   type FristKurz,
   fristenImJahr,
   type JahresberichtAnsicht,
-  type RasterAnsicht,
 } from '../berichte/ansicht.ts';
 
-export {
-  type JahresberichtSuche as DebriefSuche,
-  jahresberichtSucheAus as debriefSucheAus,
-} from '../berichte/ansicht.ts';
-
-export const KARTEN = 5;
 const MAX_VORSCHLAEGE = 3;
 
 export interface GeplantAnsicht {
@@ -44,8 +37,6 @@ export interface DebriefAnsicht {
   vorsatz: string;
   naechstesJahr: number;
   fristen: FristKurz[];
-  /** Hinweis, dass es für den Debrief keine Schattenrechnung gibt. */
-  raster: RasterAnsicht[];
 }
 
 function erwartungen(s: Spielstand, jahr: number): string[] {
@@ -84,6 +75,5 @@ export function debriefAnsicht(s: Spielstand, jahr: number): DebriefAnsicht | nu
     vorsatz: z.vorsatz ?? '',
     naechstesJahr: jahr + 1,
     fristen: fristenImJahr(s, jahr + 1).slice(0, 3),
-    raster: bericht.raster,
   };
 }

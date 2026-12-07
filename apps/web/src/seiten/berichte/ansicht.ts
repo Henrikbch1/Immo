@@ -2,6 +2,7 @@
  * Ansicht des Jahresberichts (S-31) und Bausteine des Debriefs (S-36). Rechnet nichts selbst: Wasserfall, Kennzahlen, Raster und
  * Chronik kommen aus `projektion/jahresbericht.ts`, die Oberfläche übersetzt sie in Sätze.
  */
+
 import {
   bereiteAbschluesse,
   chronikDesJahres,
@@ -21,6 +22,7 @@ import {
   vermoegenswasserfall,
 } from '@immo/sim-core';
 import type { WasserfallEingabe } from '../../komponenten/diagramme/skalen.ts';
+import { jahrAusSuche } from '../../spiel/suche.ts';
 import {
   BEFEHL_AKTION,
   euro,
@@ -46,8 +48,7 @@ export interface JahresberichtSuche {
 }
 
 export function jahresberichtSucheAus(s: Record<string, unknown>): JahresberichtSuche {
-  const n = Number(s.jahr);
-  return Number.isInteger(n) && n > 2000 && n < 3000 ? { jahr: n } : {};
+  return jahrAusSuche(s);
 }
 
 export interface KernZeile {

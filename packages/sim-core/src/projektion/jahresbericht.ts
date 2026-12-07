@@ -154,10 +154,10 @@ export function kernkennzahlen(s: Spielstand, jahr: number): Kernkennzahl[] | nu
   const z: JahresabschlussZustand | undefined = jahresabschlussOrNull(s, jahr);
   if (!z) return null;
   const e = z.schnappschuss;
-  const vor = jahresabschlussOrNull(s, jahr - 1)?.schnappschuss;
+  const vorZ = jahresabschlussOrNull(s, jahr - 1);
+  const vor = vorZ?.schnappschuss;
   const cf = bewirtschaftungsCashflow(s, jahr);
-  const cfVor = jahresabschlussOrNull(s, jahr - 1) ? bewirtschaftungsCashflow(s, jahr - 1) : null;
-  const proMonat = (c: number) => roundHalfAwayFromZero(c / MONATE);
+  const cfVor = vorZ ? roundHalfAwayFromZero(bewirtschaftungsCashflow(s, jahr - 1) / MONATE) : null;
   const cashflow = abgeleitet({
     schluessel: 'jahr.cashflowMonat',
     einheit: 'EUR',
@@ -182,8 +182,8 @@ export function kernkennzahlen(s: Spielstand, jahr: number): Kernkennzahl[] | nu
     {
       id: 'CASHFLOW_MONAT',
       kennzahl: cashflow,
-      vorjahrCent: cfVor === null ? null : proMonat(cfVor),
-      deltaCent: delta(cashflow.wert, cfVor === null ? null : proMonat(cfVor)),
+      vorjahrCent: cfVor,
+      deltaCent: delta(cashflow.wert, cfVor),
     },
     {
       id: 'RESTSCHULD',
@@ -355,10 +355,18 @@ export function raster(s: Spielstand, jahr: number): RasterZeile[] | null {
           ? 'MITTEL'
           : 'SCHWACH';
 
-  const objekte = Object.keys(s.objekte).map((id) => s.objekte[id]);
-  const regionen = new Set(objekte.map((o) => o?.regionId)).size;
+  // Nur Objekte, die am Jahresende schon dir gehörten (ein Rückblick auf früher kennt spätere Käufe nicht).
+  const regionen = new Set(
+    Object.values(s.objekte)
+      .filter((o) => jahrVon(o.nlw) <= jahr)
+      .map((o) => o.regionId),
+  ).size;
   const streuung: RasterStufe =
-    e.objekte === 0 ? 'OFFEN' : e.objekte >= 2 && regionen >= 2 ? 'GUT' : 'MITTEL';
+    e.objekte === 0
+      ? 'OFFEN'
+      : e.objekte >= pw('debrief.streuung.objekte') && regionen >= pw('debrief.streuung.regionen')
+        ? 'GUT'
+        : 'MITTEL';
 
   const cf = bewirtschaftungsCashflow(s, jahr);
   const ertrag: RasterStufe = e.objekte === 0 ? 'OFFEN' : cf > 0 ? 'GUT' : cf === 0 ? 'MITTEL' : 'SCHWACH';
