@@ -132,7 +132,11 @@ function summe(
   });
 }
 
-function quote(schluessel: string, zaehler: number, nenner: number): Kennzahl {
+function quote(
+  schluessel: string,
+  [zaehlerName, zaehler]: [string, number],
+  [nennerName, nenner]: [string, number],
+): Kennzahl {
   return abgeleitet({
     schluessel,
     einheit: 'BP',
@@ -140,8 +144,8 @@ function quote(schluessel: string, zaehler: number, nenner: number): Kennzahl {
     rechenart: 'quotient',
     rundung: 'cent',
     herleitung: [
-      eingabe('zaehler', zaehler, 'ANZAHL'),
-      eingabe('nenner', nenner > 0 ? nenner : 1, 'ANZAHL', '÷'),
+      eingabe(zaehlerName, zaehler, 'EUR'),
+      eingabe(nennerName, nenner > 0 ? nenner : 1, 'EUR', '÷'),
     ],
   });
 }
@@ -447,7 +451,7 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
       'EINMALIG',
       zeilen.map((z, i) => [z.objekt, (rohe[i] as Roh).restschuld]),
     ),
-    beleihung: quote('portfolio.summe.beleihung', restschuld, marktwert),
+    beleihung: quote('portfolio.summe.beleihung', ['restschuld', restschuld], ['marktwert', marktwert]),
     cashflowNachFinanzierung: summe(
       'portfolio.summe.cashflowNachFinanzierung',
       'EUR',
@@ -492,7 +496,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
     {
       art: 'REGION',
       gruppe: region.gruppe,
-      kennzahl: quote('portfolio.klumpen.region', region.groesster, region.summe),
+      kennzahl: quote(
+        'portfolio.klumpen.region',
+        ['groessteRegion', region.groesster],
+        ['marktwertGesamt', region.summe],
+      ),
       bewertung: {
         stufe: stufeKlumpen(
           region.anteilBp,
@@ -508,7 +516,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
     {
       art: 'BANK',
       gruppe: bank.gruppe,
-      kennzahl: quote('portfolio.klumpen.bank', bank.groesster, bank.summe),
+      kennzahl: quote(
+        'portfolio.klumpen.bank',
+        ['groessteBank', bank.groesster],
+        ['restschuldGesamt', bank.summe],
+      ),
       bewertung: {
         stufe: stufeKlumpen(
           bank.anteilBp,
@@ -524,7 +536,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
     {
       art: 'BINDUNGSENDE',
       gruppe: null,
-      kennzahl: quote('portfolio.klumpen.bindungsende', bindung, restschuld),
+      kennzahl: quote(
+        'portfolio.klumpen.bindungsende',
+        ['bindungInZwoelfMonaten', bindung],
+        ['restschuldGesamt', restschuld],
+      ),
       bewertung: {
         stufe: bindungBp >= pw('portfolio.klumpen.bindungsende.achtung') ? 'ACHTUNG' : 'GUT',
         code:

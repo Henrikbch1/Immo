@@ -21,6 +21,9 @@ export function Bestand() {
         <p className="mt-0 mb-3">
           <Link to="/spiel/$spielId/bestand/einheiten" params={{ spielId: SPIEL_ID }} className={textLink}>
             Alle Einheiten und Mieter
+          </Link>{' '}
+          <Link to="/spiel/$spielId/portfolio" params={{ spielId: SPIEL_ID }} className={textLink}>
+            Portfolio mit Linsen
           </Link>
         </p>
       ) : null}

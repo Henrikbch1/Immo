@@ -426,10 +426,57 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
         : `Dein Girokonto steht bei ${w(k)}. Die Lebenshaltung war bisher höher als Startkapital und Gehälter zusammen.`;
     },
   },
+  'portfolio.summe.marktwert': {
+    titel: 'Marktwert des Bestands',
+    satz: (k) =>
+      `Deine Objekte sind zusammen etwa ${w(k)} wert: die Summe der Mitte des Wertbands je Objekt. Die Mitte ist eine Modellschätzung, kein Gutachten.`,
+  },
+  'portfolio.summe.restschuld': {
+    titel: 'Restschuld',
+    satz: (k) => `Für alle Objekte zusammen schuldest du noch ${w(k)}.`,
+  },
+  'portfolio.summe.beleihung': {
+    titel: 'Beleihung gesamt',
+    satz: (k) => `Die Restschuld beträgt ${w(k)} des geschätzten Marktwerts deines Bestands.`,
+  },
+  'portfolio.summe.cashflowNachFinanzierung': {
+    titel: 'Cashflow nach Finanzierung',
+    satz: (k) =>
+      `Im letzten Monat blieben nach Betriebskosten, Zinsen und Tilgung ${w(k)} übrig. Die Summe aller Objekte.`,
+  },
+  'portfolio.summe.cashflowNachSteuern': {
+    titel: 'Cashflow nach Steuern',
+    satz: (k) =>
+      `Nach dem Steueranteil des laufenden Jahres bleiben im Monat ${w(k)}. Die Steuer ist eine Spielrechnung mit deinem Grenzsteuersatz.`,
+  },
+  'portfolio.summe.leerstandskosten': {
+    titel: 'Kosten des Leerstands',
+    satz: (k) =>
+      `Die leeren Einheiten kosten dich im Monat etwa ${w(k)}: entgangene Miete plus ihr Anteil an den laufenden Kosten.`,
+  },
+  'portfolio.klumpen.region': {
+    titel: 'Größte Region',
+    satz: (k) => `${w(k)} des Marktwerts liegen in der größten Region.`,
+  },
+  'portfolio.klumpen.bank': {
+    titel: 'Größte Bank',
+    satz: (k) => `${w(k)} der Restschuld liegen bei der größten Bank.`,
+  },
+  'portfolio.klumpen.bindungsende': {
+    titel: 'Zinsbindung endet in zwölf Monaten',
+    satz: (k) => `Bei ${w(k)} der Restschuld endet die Zinsbindung innerhalb von zwölf Monaten.`,
+  },
 };
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  cashflowNachFinanzierung: 'Cashflow nach Finanzierung',
+  steuerMonat: 'Steueranteil im Monat',
+  groessteRegion: 'Marktwert der größten Region',
+  marktwertGesamt: 'Marktwert gesamt',
+  groessteBank: 'Restschuld bei der größten Bank',
+  restschuldGesamt: 'Restschuld gesamt',
+  bindungInZwoelfMonaten: 'Restschuld mit Bindungsende in zwölf Monaten',
   vorauszahlungen: 'Vorauszahlungen deines Mieters',
   mea: 'Dein Miteigentumsanteil',
   planGesamtMonat: 'Wirtschaftsplan der Gemeinschaft im Monat',
@@ -514,6 +561,8 @@ export const EINGABE_TEXTE: Record<string, string> = {
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
+  'portfolio.steuer.grenzsteuersatz':
+    'Vereinfachung im Spiel: Die Steuer auf das Ergebnis aus Vermietung und Verpachtung wird mit deinem Grenzsteuersatz auf zwölf Monate verteilt. Die genaue Steuer steht im Jahresabschluss.',
   stresszinsNurZins:
     'Vereinfachung im Spiel: Die Bank rechnet das neue Darlehen nur mit dem Stresszins, ohne Tilgung. Ob Banken die Tilgung zusätzlich einrechnen, ist offen.',
   notarPauschale:

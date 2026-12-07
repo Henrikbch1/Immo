@@ -3,6 +3,7 @@
 ## Stand
 - T1 bis T4 (Commit `Z14: Objektart MFH im Kern, Angebote, Prüfung, Betrieb, Wert`): `Objekt.art` (optional, Fehlen = ETW), `bestand/select.ts`, MFH-Angebot (3 bis 8 Einheiten), Prüfung je Einheit, Übernahme, Betriebskosten je Einheit nach Fläche, Hauspolice, ω je Objektart. 19 Regressionstests.
 - T5 (Commit `Z14: Portfolio-Projektion mit Linsen`): `projektion/portfolio.ts`, fünf Linsen mit Einstufung und Code, Summenleiste als Σ der Zeilen, Klumpen mit Rechenweg, Fixture `testhelfer/portfolio.ts` (200 Objekte, rund 1.000 Einheiten), Messtest.
+- T6 (Commit `Z14: Portfolio-Übersicht mit Linsen`): Route `/spiel/$spielId/portfolio` (Suchparameter `linse`, `gruppe`, `sort`, `ansicht` mit zod), Summenleiste mit Erklär-Karten, Klumpen, virtualisierte Tabelle (echtes `<table>` mit Platzhalterzeilen), Karten, Massenaktionen mit Folgenvorschau.
 
 ## Abweichungen vom Plan
 - `Objekt.art` ist optional, damit alte Spielstände ohne Migration lesbar bleiben.
@@ -10,3 +11,6 @@
 - Kein § 559 BGB für MFH in Z14.
 - Hausgeld-Buchungsarten `HAUSGELD_*` werden für MFH als Betriebskosten des Hauses wiederverwendet.
 - ETW-Angebote ändern sich durch den MFH-Anteil (`offers.mfh.anteil`), deshalb wurden einzelne Tests angepasst.
+- Route heißt `/spiel/$spielId/portfolio` wie alle Spielbereiche (nicht `/portfolio`); Einstieg über einen Link im Bestand.
+- Kartenansicht mit Kreisen (T6 Schritt 2, dritte Ansicht) entfällt laut Risikotabelle; Tabelle und Karten bleiben.
+- Die Massenaktion „Mieterhöhung prüfen“ ist eine Auskunft mit Link in S-39; „Bewertung anfordern“ und „Stresstest“ stehen als Hinweis auf Z16 und Z17.

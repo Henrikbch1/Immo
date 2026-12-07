@@ -21,6 +21,7 @@ import { marktSucheAus } from './seiten/markt/ansicht.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { Platzhalter } from './seiten/Platzhalter.tsx';
+import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche.ts';
 import { Start } from './seiten/Start.tsx';
 import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/ansicht.ts';
 import { AppShell } from './shell/AppShell.tsx';
@@ -230,6 +231,23 @@ const bestand = createRoute({
   beforeLoad: nurAktuellesSpiel,
   component: BestandSeite,
 });
+const PortfolioSeite = lazyRouteComponent(() => import('./seiten/portfolio/Portfolio.tsx'), 'Portfolio');
+function PortfolioRoute() {
+  const navigate = portfolioRoute.useNavigate();
+  return (
+    <PortfolioSeite
+      suche={portfolioRoute.useSearch() as Partial<PortfolioSuche>}
+      onSuche={(neu: Partial<PortfolioSuche>) => navigate({ search: portfolioSucheAus(neu) as never })}
+    />
+  );
+}
+const portfolioRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/portfolio',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: portfolioSucheAus,
+  component: PortfolioRoute,
+});
 const EinheitenSeite = lazyRouteComponent(() => import('./seiten/einheiten/Einheiten.tsx'), 'Einheiten');
 function EinheitenRoute() {
   const { filter } = einheitenRoute.useSearch() as { filter?: EinheitenFilter };
@@ -424,6 +442,7 @@ const routeTree = wurzel.addChildren([
   bericht,
   finanzen,
   bestand,
+  portfolioRoute,
   einheitenRoute,
   objektRoute,
   vermieten,
