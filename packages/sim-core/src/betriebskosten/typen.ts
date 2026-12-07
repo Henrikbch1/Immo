@@ -66,7 +66,12 @@ export interface UmlageErgebnis {
   regelRef: ParameterId;
   /** Kürzung des Postens in Basispunkten (Heizkosten, CO₂), nur bei `HEIZKOSTEN_REGEL`. */
   kuerzungBp?: number;
+  /** Gründe der Kürzung in der Reihenfolge der Prüfung, nur bei `HEIZKOSTEN_REGEL` (Begründung je Position). */
+  kuerzungGruende?: readonly KuerzungGrund[];
 }
+
+/** Grund einer Kürzung der Heizkosten: Verbrauch nicht erfasst, Warmwasser nicht getrennt, nicht fernablesbar, CO₂ nicht ausgewiesen. */
+export type KuerzungGrund = 'VERBRAUCH' | 'WARMWASSER' | 'FERNABLESUNG' | 'CO2';
 
 export interface KostenPosition {
   id: string;

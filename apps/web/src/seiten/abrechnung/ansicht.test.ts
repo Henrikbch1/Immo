@@ -41,6 +41,16 @@ describe('Abrechnungs-Ansicht', () => {
     expect(x?.zeile.saldoCent).toBe(-(saldo?.wertCent ?? 0));
   });
 
+  it('gekürzte Positionen nennen ihren Grund mit Prozentsatz (Hauswart, Heizung)', () => {
+    const x = abrechnungsAnsicht(imJanuar(), 'O1', 2027)?.abrechnungen[0];
+    const hauswart = x?.positionen.find((p) => p.art === 'HAUSWART');
+    if (hauswart) expect(hauswart.hinweis).toMatch(/Abzug von 35\u00a0%/);
+    const heizung = x?.positionen.find((p) => p.art === 'HEIZUNG');
+    const co2 = x?.positionen.find((p) => p.art === 'CO2_VERMIETER');
+    if (heizung && co2 && co2.kostenCent > 0) expect(heizung.hinweis).toMatch(/CO₂-Kosten ist abgezogen/);
+    expect(hauswart ?? heizung).toBeTruthy();
+  });
+
   it('erstellt: zeigt Forderung, nie versteckte Fehler (INV-09)', () => {
     let s = imJanuar();
     s = tue(s, TEST_WELT, { typ: 'nkaErstellen', abrechnungId: ID, modus: 'EINSZUEINS' });

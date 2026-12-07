@@ -163,6 +163,7 @@ describe('Prüfkette: je Stufe ein Scheitern', () => {
       stufe: 4,
       code: 'HEIZKOSTEN_REGEL',
       kuerzungBp: 1_500,
+      kuerzungGruende: ['VERBRAUCH'],
     });
     // mehrere Verstöße summieren sich: kein CO₂-Ausweis plus fehlende Fernablesung (Periode nach dem Stichtag)
     const mehr = pruefePosition(
@@ -176,6 +177,8 @@ describe('Prüfkette: je Stufe ein Scheitern', () => {
       }),
     );
     expect(mehr.kuerzungBp).toBe(600);
+    expect(mehr.kuerzungGruende).toEqual(['FERNABLESUNG', 'CO2']);
+    expect(mehr.regelRef).toBe('opex.kuerzung.fernablesung');
     // Warmwasser ohne Trennung: 15 %
     expect(
       pruefePosition(pos('WARMWASSER'), STANDARD_VEREINBARUNG, kontext({ warmwasserGetrennt: false }))
@@ -191,7 +194,11 @@ describe('Prüfkette: je Stufe ein Scheitern', () => {
       STANDARD_VEREINBARUNG,
       kontext({ fernablesbar: false, periodeEnde: stichtagMonat('opex.stichtag.fernablesung') }),
     );
-    expect(nach).toMatchObject({ code: 'HEIZKOSTEN_REGEL', kuerzungBp: 300 });
+    expect(nach).toMatchObject({
+      code: 'HEIZKOSTEN_REGEL',
+      kuerzungBp: 300,
+      kuerzungGruende: ['FERNABLESUNG'],
+    });
   });
 
   it('Stufe 5: formell (Frist, Zeitraum über 12 Monate, fehlende Mindestangabe)', () => {

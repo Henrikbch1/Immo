@@ -10,6 +10,7 @@ import {
   abrechnungenSortiert,
   abrechnungVorschau,
   type KostenArt,
+  KUERZUNG_REGEL,
   type MonthIndex,
   type NkaModus,
   type NkaPosition,
@@ -19,9 +20,18 @@ import {
   type Spielstand,
   type Weg,
 } from '@immo/sim-core';
+import { formatProzentAusBp } from '@immo/ui';
 import type { WasserfallEingabe } from '../../komponenten/diagramme/skalen.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
-import { FEHLERKLASSE_TEXT, KOSTENART_TEXT, SCHLUESSEL_TEXT, UMLAGE_GRUND_TEXT } from './texte.ts';
+import {
+  FEHLERKLASSE_TEXT,
+  HAUSWART_ABZUG_TEXT,
+  HEIZUNG_CO2_TEXT,
+  KOSTENART_TEXT,
+  KUERZUNG_GRUND_TEXT,
+  SCHLUESSEL_TEXT,
+  UMLAGE_GRUND_TEXT,
+} from './texte.ts';
 
 const NBSP = '\u00a0';
 const EINS = 10_000;
@@ -151,14 +161,30 @@ export function wegPruefung(weg: Weg | undefined, jahr: number): WegPostenZeile[
   });
 }
 
-function positionZeile(p: NkaPosition, wert: 'umlage' | 'gefordert', mitVerdict: boolean): PositionZeile {
+/** Begründung je gekürzter Position: Gründe der Heizkosten-Kürzung, Abzug beim Hauswart, CO₂-Anteil bei der Heizung. */
+function begruendung(p: NkaPosition, co2Abgezogen: boolean): string {
+  const prozent = (id: ParameterId) => {
+    const bp = ALLE_PARAMETER[id].wert;
+    return formatProzentAusBp(bp, bp % 100 === 0 ? 0 : 1);
+  };
+  const saetze = (p.ergebnis.kuerzungGruende ?? []).map((g) =>
+    KUERZUNG_GRUND_TEXT[g](prozent(KUERZUNG_REGEL[g])),
+  );
+  if (p.ergebnis.umlagefaehig && p.art === 'HAUSWART')
+    saetze.push(HAUSWART_ABZUG_TEXT(prozent('opex.hauswart.abzug')));
+  if (p.ergebnis.umlagefaehig && p.art === 'HEIZUNG' && co2Abgezogen) saetze.push(HEIZUNG_CO2_TEXT);
+  return saetze.map((x) => ` ${x}`).join('');
+}
+
+function positionZeile(
+  p: NkaPosition,
+  wert: 'umlage' | 'gefordert',
+  mitVerdict: boolean,
+  co2Abgezogen: boolean,
+): PositionZeile {
   const betragCent = wert === 'umlage' ? p.umlageCent : p.gefordertCent;
   // Nach dem Erstellen zeigt nur eine nicht geforderte, nicht umlagefähige Position ihr Ergebnis: das verrät nichts.
   const zeigeVerdict = mitVerdict || (!p.ergebnis.umlagefaehig && p.gefordertCent === 0);
-  const kuerzung =
-    p.ergebnis.kuerzungBp !== undefined && p.ergebnis.kuerzungBp > 0
-      ? ` Kürzung: ${(p.ergebnis.kuerzungBp / 100).toLocaleString('de-DE')}${NBSP}Prozent.`
-      : '';
   return {
     id: p.id,
     art: p.art,
@@ -167,7 +193,7 @@ function positionZeile(p: NkaPosition, wert: 'umlage' | 'gefordert', mitVerdict:
     kostenCent: p.kostenCent,
     betragCent,
     schluessel: SCHLUESSEL_TEXT[p.schluessel],
-    hinweis: zeigeVerdict ? `${UMLAGE_GRUND_TEXT[p.ergebnis.code]}${kuerzung}` : null,
+    hinweis: zeigeVerdict ? `${UMLAGE_GRUND_TEXT[p.ergebnis.code]}${begruendung(p, co2Abgezogen)}` : null,
     regel: zeigeVerdict ? regelverweis(p.ergebnis.regelRef) : null,
   };
 }
@@ -211,7 +237,10 @@ export function abrechnungsAnsicht(s: Spielstand, objektId: string, jahr: number
     const fristVerpasst =
       a.status === 'FRIST_VERSTRICHEN' ||
       (a.status === 'ZUGEGANGEN' && a.zugangMonat !== undefined && a.zugangMonat > a.frist);
-    const positionen = q.positionen.map((p) => positionZeile(p, offen ? 'umlage' : 'gefordert', offen));
+    const co2Abgezogen = q.positionen.some((p) => p.art === 'CO2_VERMIETER' && p.kostenCent > 0);
+    const positionen = q.positionen.map((p) =>
+      positionZeile(p, offen ? 'umlage' : 'gefordert', offen, co2Abgezogen),
+    );
     const umgelegt = offen ? q.umlageCent : q.gefordertCent;
     const saldoCent = umgelegt - q.vorauszahlungCent;
     const wf = wasserfall(q.vorauszahlungCent, umgelegt);

@@ -3,9 +3,15 @@
  * scheitert. Reine Funktion mit Ergebniscode und Regelverweis. Die Heizkosten-Sonderregeln (Stufe 4) kürzen die Position,
  * sie scheitert dabei nicht; formelle Fehler (Stufe 5) betreffen die Nachforderung.
  */
-import { pw } from '../parameter/parameter.ts';
+import { type ParameterId, pw } from '../parameter/parameter.ts';
 import { BETRKV_KATALOG, KATALOG_REGEL, stichtagMonat } from './katalog.ts';
-import type { BetriebskostenVereinbarung, KostenPosition, PruefKontext, UmlageErgebnis } from './typen.ts';
+import type {
+  BetriebskostenVereinbarung,
+  KostenPosition,
+  KuerzungGrund,
+  PruefKontext,
+  UmlageErgebnis,
+} from './typen.ts';
 
 /** Vertrag ohne Angabe: alle Nummern 1 bis 16, keine Nr. 17. */
 export const STANDARD_VEREINBARUNG: BetriebskostenVereinbarung = { vereinbart: 'ALLE', sonstigeBenannt: [] };
@@ -41,17 +47,24 @@ function schluesselZulaessig(
   return k.wegWohnung === true && (pos.schluessel === 'MEA' || pos.schluessel === art.schluessel);
 }
 
-/** Kürzung nach HeizkostenV und CO2KostAufG in Basispunkten (Stufe 4), kumulierbar. */
-function heizKuerzungBp(pos: KostenPosition, k: PruefKontext): number {
-  if (!HEIZARTEN.has(pos.art)) return 0;
-  let kuerzung = 0;
-  if (!k.verbrauchErfasst || pos.schluessel !== 'VERBRAUCH') kuerzung += pw('opex.kuerzung.hkv');
-  if (pos.art === 'WARMWASSER' && !k.warmwasserGetrennt) kuerzung += pw('opex.kuerzung.hkv');
-  if (!k.fernablesbar && k.periodeEnde >= stichtagMonat('opex.stichtag.fernablesung')) {
-    kuerzung += pw('opex.kuerzung.fernablesung');
-  }
-  if (pos.art === 'HEIZUNG' && !k.co2Ausgewiesen) kuerzung += pw('opex.kuerzung.co2');
-  return Math.min(kuerzung, 10_000);
+/** Regel je Kürzungsgrund (Parameter mit Kürzung in bp). */
+export const KUERZUNG_REGEL: Readonly<Record<KuerzungGrund, ParameterId>> = {
+  VERBRAUCH: 'opex.kuerzung.hkv',
+  WARMWASSER: 'opex.kuerzung.hkv',
+  FERNABLESUNG: 'opex.kuerzung.fernablesung',
+  CO2: 'opex.kuerzung.co2',
+};
+
+/** Gründe der Kürzung nach HeizkostenV und CO2KostAufG (Stufe 4), kumulierbar. */
+function heizKuerzungGruende(pos: KostenPosition, k: PruefKontext): KuerzungGrund[] {
+  if (!HEIZARTEN.has(pos.art)) return [];
+  const gruende: KuerzungGrund[] = [];
+  if (!k.verbrauchErfasst || pos.schluessel !== 'VERBRAUCH') gruende.push('VERBRAUCH');
+  if (pos.art === 'WARMWASSER' && !k.warmwasserGetrennt) gruende.push('WARMWASSER');
+  if (!k.fernablesbar && k.periodeEnde >= stichtagMonat('opex.stichtag.fernablesung'))
+    gruende.push('FERNABLESUNG');
+  if (pos.art === 'HEIZUNG' && !k.co2Ausgewiesen) gruende.push('CO2');
+  return gruende;
 }
 
 /**
@@ -90,14 +103,19 @@ export function pruefePosition(
     };
   }
   // 4: Heizkosten, CO₂ (Kürzung statt Scheitern).
-  const kuerzungBp = heizKuerzungBp(pos, k);
+  const gruende = heizKuerzungGruende(pos, k);
+  const kuerzungBp = Math.min(
+    gruende.reduce((summe, g) => summe + pw(KUERZUNG_REGEL[g]), 0),
+    10_000,
+  );
   if (kuerzungBp > 0) {
     return {
       umlagefaehig: true,
       stufe: 4,
       code: 'HEIZKOSTEN_REGEL',
-      regelRef: 'opex.kuerzung.hkv',
+      regelRef: KUERZUNG_REGEL[gruende[0] as KuerzungGrund],
       kuerzungBp,
+      kuerzungGruende: gruende,
     };
   }
   return { umlagefaehig: true, stufe: 5, code: 'OK', regelRef: KATALOG_REGEL };
