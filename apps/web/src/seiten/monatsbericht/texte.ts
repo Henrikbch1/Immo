@@ -95,6 +95,8 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   NKA_WIDERSPRUCH: 'Mieter widerspricht der Abrechnung',
   NKA_FRIST_VERSTRICHEN: 'Frist der Abrechnung verpasst',
   VORAUSZAHLUNG_ANGEPASST: 'Vorauszahlung angepasst',
+  JAHRESABSCHLUSS_VORAUS: 'Jahresabschluss steht bevor',
+  JAHRESABSCHLUSS_BEREIT: 'Jahresabschluss bereit',
   STEUERERKLAERUNG_FAELLIG: 'Steuererklärung steht an',
   STEUERSCHAETZUNG: 'Finanzamt schätzt',
   STEUERBESCHEID: 'Steuerbescheid eingetroffen',

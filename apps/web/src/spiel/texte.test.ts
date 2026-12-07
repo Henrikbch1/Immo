@@ -312,6 +312,9 @@ describe('Steuertexte (Z12)', () => {
     ],
     ['STEUERAENDERUNG', { jahr: 2027, bescheidId: 'EST-2027-2', bescheidMonat: 350, saldoCent: 70_000 }],
     ['STEUERAENDERUNG', { jahr: 2027, bescheidId: 'EST-2027-2', bescheidMonat: 350, saldoCent: -5_000 }],
+    ['JAHRESABSCHLUSS_VORAUS', { jahr: 2027, bereit: 348 }],
+    ['JAHRESABSCHLUSS_BEREIT', { jahr: 2027, objekte: 1, vermoegenCent: 25_000_000 }],
+    ['JAHRESABSCHLUSS_BEREIT', { jahr: 2027, objekte: 0, vermoegenCent: 2_000_000 }],
   ];
 
   it.each(faelle)('%s hat Titel und Text ohne verbotene Zeichen', (code, params) => {

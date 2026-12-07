@@ -475,6 +475,26 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       ];
     },
   },
+  JAHRESABSCHLUSS_VORAUS: {
+    titel: (n) => `Der Jahresabschluss ${zahl(n.params, 'jahr')} steht bevor`,
+    text: () => [
+      'Zum Jahreswechsel hält das Spiel an. Dann liegen der Jahresbericht, die Steuererklärung und offene Abrechnungen bereit.',
+      'Im Kalender siehst du schon jetzt, welche Fristen auf dich warten. Eine Abrechnung, die du jetzt erstellst, ist im Januar eine Sorge weniger.',
+    ],
+  },
+  JAHRESABSCHLUSS_BEREIT: {
+    titel: (n) => `Dein Jahresabschluss ${zahl(n.params, 'jahr')} ist bereit`,
+    text: (n) =>
+      zahl(n.params, 'objekte') > 0
+        ? [
+            `Das Jahr ${zahl(n.params, 'jahr')} ist abgeschlossen. Dein Vermögen lag am Jahresende bei ${euro(zahl(n.params, 'vermoegenCent'), true)}.`,
+            'Im Jahresabschluss findest du den Jahresbericht, die offenen Pflichten und den Rückblick. Der Rückblick ist freiwillig, du kannst ihn überspringen und später fortsetzen.',
+          ]
+        : [
+            `Das Jahr ${zahl(n.params, 'jahr')} ist abgeschlossen. Du hast noch kein Objekt im Bestand, deshalb gibt es keine Pflichten.`,
+            'Der Jahresbericht zeigt dein Vermögen und gibt dir Raum für einen Vorsatz fürs nächste Jahr.',
+          ],
+  },
   VORAUSZAHLUNG_ANGEPASST: {
     titel: () => 'Die Vorauszahlung wurde angepasst',
     text: (n) => [

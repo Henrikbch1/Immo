@@ -2,7 +2,7 @@
 import type { Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
-/** Vermögensstand am Jahresende, damit der Jahresbericht ohne Rückblick auf alte Zustände rechnet. */
+/** Vermögensstand am Jahresende, damit der Jahresbericht ohne Rückblick auf alte Zustände rechnet (Tilgung und Cashflow stehen im Journal). */
 export interface Schnappschuss {
   monat: MonthIndex;
   /** Girokonto plus Mitte des Marktwertbands minus Restschulden (wie `nettovermoegen`). */
@@ -10,10 +10,6 @@ export interface Schnappschuss {
   giroCent: Cents;
   marktwertCent: Cents;
   restschuldCent: Cents;
-  /** Summe aller Tilgungen seit Spielbeginn bis zu diesem Stand (positiv). */
-  tilgungKumuliertCent: Cents;
-  /** Summe aller Buchungen ohne Startkapital, Kauf, Darlehen und Tilgung: dein laufender Überschuss, kumuliert. */
-  cashflowKumuliertCent: Cents;
   /** Anzahl Objekte im Bestand. */
   objekte: number;
 }

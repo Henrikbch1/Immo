@@ -19,6 +19,7 @@ import { vermietungEngine } from '../vermietung/engine.ts';
 import { versicherungEngine } from '../versicherung/engine.ts';
 import { wegEngine } from '../weg/engine.ts';
 import type { Engine, SchrittId, SchrittKontext } from './engine.ts';
+import { jahresabschlussEngine } from './jahresabschluss.ts';
 
 export const ENGINES: readonly Engine[] = [
   spielerEngine,
@@ -33,6 +34,7 @@ export const ENGINES: readonly Engine[] = [
   gebaeudeEngine,
   versicherungEngine,
   steuerEngine,
+  jahresabschlussEngine,
   ereignisEngine,
   standardfolgeEngine,
 ];

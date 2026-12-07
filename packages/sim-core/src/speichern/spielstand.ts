@@ -114,6 +114,9 @@ export type NachrichtCode =
   | 'STEUERSCHAETZUNG'
   | 'STEUERBESCHEID'
   | 'STEUERAENDERUNG'
+  /** Z12: Jahresabschluss (O-09): Vorankündigung im November, bereit im Januar. */
+  | 'JAHRESABSCHLUSS_VORAUS'
+  | 'JAHRESABSCHLUSS_BEREIT'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

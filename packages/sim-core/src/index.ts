@@ -146,6 +146,8 @@ export * from './weg/typen.ts';
 export * from './weg/versammlung.ts';
 export * from './welt/typen.ts';
 export * from './zeit/engine.ts';
+export * from './zeit/jahresabschluss.ts';
 export * from './zeit/jahresabschlussTypen.ts';
 export * from './zeit/monat.ts';
+export * from './zeit/pflichten.ts';
 export * from './zeit/pipeline.ts';
