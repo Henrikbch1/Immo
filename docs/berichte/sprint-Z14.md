@@ -42,3 +42,17 @@ Offen (Zielsprint Z15 oder ZQ):
 - Linsen-Reiter wirken wie Textlinks, brechen auf dem Handy um; Klumpen ohne Kostenträger.
 - Portfolio-Karten zeigen auf dem Handy 1 bis 3 Linsenwerte und Auswahlfelder statt Sortier-Chips.
 - Hinweis zur Kartenansicht nennt keine Sprintnummer.
+
+## Opus-Abschlussreview (07.12.2026)
+`code-review` (medium) über `f59c868..1b1013f`, Branch `claude/optimistic-ramanujan-7361cp`. Behoben (Commit `Z14 Review: …`):
+- Bauteile eines MFH waren wie bei einer Wohnung Gemeinschaftseigentum (Dach, Fassade, Fenster, Leitungen). Ohne WEG beschloss niemand den Austausch, und dein Auftrag endete mit `BAUTEIL_GEMEINSCHAFT`. Jetzt gehört dir im Alleineigentum jedes Bauteil (`gebaeudeErzeugen` mit `alleineigentum`).
+- Ereignisse am Objekt (Heizungsausfall E-26, Elementarschutz E-24, Grundsteuer E-19, Leerstand der Police E-V2, Zähler E-33) entstanden bei einem MFH je Einheit, also mehrfach oder mit vielfacher Rate. Jetzt gelten nur Ereignisse am Mietvertrag je Einheit, alle anderen einmal je Objekt. Für eine Wohnung bleibt alles bitgleich.
+- Portfolio-Cashflow ohne Prämie der Hauspolice und ohne Verwaltungshonorar: beide Arten zählen jetzt zu den laufenden Kosten.
+- Schäden buchten bei einem MFH Zeilen mit 0 Cent je Einheit; ungenutzte Parameter in `leerstandskosten` entfernt.
+- Zwei Regressionstests in `regression/mfh.test.ts`. `pnpm verify:kurz` grün (1468 Tests), `pnpm e2e:kurz` grün (172).
+
+Offen aus dem Review (Zielsprint Z15):
+- Die Notreparatur von Dach und Leitungen im Folgemonat läuft auch beim MFH kostenlos („die Gemeinschaft behebt“); beim Alleineigentum sollte sie dich etwas kosten.
+- BK-Vorauszahlung der übernommenen MFH-Mieter folgt `hausgeldCent × weg.umlagequote`, die gebuchten Hauskosten dagegen `hausKostenPositionen` (ohne Rücklage, Police getrennt). Die Abrechnung gleicht das aus, die Vorauszahlung ist aber nicht abgestimmt.
+- E-19 Grundsteuer prüft beim MFH nur den Status der ersten Einheit.
+- Einmalige Kosten (Instandhaltung) fehlen weiter in der Linse Cashflow; das ist gewollt, damit die Leerstandskosten nicht springen.
