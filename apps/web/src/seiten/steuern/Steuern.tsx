@@ -112,8 +112,8 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
           <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
             {meldung}
           </p>
-          <div className="grid gap-x-10 gap-y-8 erweitert:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 erweitert:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
               <section aria-labelledby="anlage-titel">
                 <h2 id="anlage-titel" className="mt-0 mb-2 text-xl">
                   Anlage V, vereinfacht
@@ -154,7 +154,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                 </p>
               </section>
             </div>
-            <div className="grid content-start gap-8">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8">
               <section aria-labelledby="bruecke-titel">
                 <h2 id="bruecke-titel" className="mt-0 mb-1 text-xl">
                   Vom Ergebnis zum Cashflow

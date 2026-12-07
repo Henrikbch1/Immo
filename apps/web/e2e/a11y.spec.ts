@@ -42,6 +42,11 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand/O9/weg',
   '#/spiel/aktuell/bestand/O9/instandhaltung',
   '#/spiel/aktuell/bestand/O9/abrechnung/2027',
+  // Ohne Abschluss: Leerzustände von Jahresabschluss, Steuern, Jahresbericht und Debrief.
+  '#/spiel/aktuell/jahresabschluss',
+  '#/spiel/aktuell/steuern',
+  '#/spiel/aktuell/jahresbericht',
+  '#/spiel/aktuell/debrief',
   '#/spiel/aktuell/bestand/einheiten',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
