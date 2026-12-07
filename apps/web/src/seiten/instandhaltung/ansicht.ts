@@ -306,7 +306,7 @@ function umlageAnsicht(s: Spielstand, p: Bauprojekt): UmlageAnsicht | null {
     ],
     VEREINFACHT: [
       'Vereinfacht',
-      'Pauschaler Abzug statt Einzelrechnung, nur bis zur Kostengrenze. Danach sind weitere Umlagen fünf Jahre gesperrt.',
+      'Pauschaler Abzug statt Einzelrechnung, nur bis zur Kostengrenze. Danach sind weitere Umlagen grundsätzlich fünf Jahre gesperrt.',
     ],
     HEIZUNG_559E: ['Heizung', ''],
   };

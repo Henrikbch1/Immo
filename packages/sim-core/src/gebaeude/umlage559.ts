@@ -175,6 +175,7 @@ export function umlageErklaerung(e: UmlageEingabe, r: ModernisierungsUmlage): Re
       eingabe('foerderung', e.foerderungCent, 'EUR', '−'),
       eingabe('erhaltungsanteil', abzug, 'EUR', '−'),
     ],
+    vereinfachungen: ['erhaltungsanteilLinear'],
   });
   const jahr = abgeleitet({
     schluessel: 'building.umlage.jahr',

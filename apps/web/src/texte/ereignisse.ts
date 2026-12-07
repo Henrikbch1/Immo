@@ -16,7 +16,7 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
     'Dein Mieter schildert eine knappe Lage und bittet, einen Teil der Miete später zu zahlen. Eine schriftliche Stundung mit Ratenplan hält den Mieter in der Wohnung, kostet dich aber Liquidität.',
   'ev.E11.titel': 'Du kannst die Miete erhöhen',
   'ev.E11.text':
-    'Die Miete ist seit mehr als 15 Monaten unverändert. Du darfst bis zur ortsüblichen Vergleichsmiete und innerhalb der Kappung erhöhen. Der Assistent in der Einheit rechnet dir den Spielraum vor.',
+    'Die Miete ist seit mehr als 15 Monaten unverändert. Verlangen darfst du eine Erhöhung ein Jahr nach der letzten, wirksam wird sie frühestens 15 Monate danach; beides ist jetzt erfüllt. Erhöhen darfst du bis zur ortsüblichen Vergleichsmiete und innerhalb der Kappung. Der Assistent in der Einheit rechnet dir den Spielraum vor.',
   'ev.E12.titel': 'Die Indexmiete kann steigen',
   'ev.E12.text':
     'Seit der letzten Anpassung ist ein Jahr vergangen. Bei einer Indexmiete folgt die Miete dem Verbraucherpreisindex, wenn du es in Textform erklärst. Ohne Erklärung bleibt sie, wie sie ist.',
@@ -34,7 +34,7 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
     'Beim Umbau sind Arbeiten aufgetaucht, die im Angebot nicht standen. Die Mehrkosten zahlst du mit der Abnahme. Günstige Angebote bergen dieses Risiko häufiger.',
   'ev.EG3.titel': 'Die Modernisierung ist abgenommen',
   'ev.EG3.text':
-    'Die Arbeiten sind fertig. Du kannst die Kosten anteilig auf die Miete umlegen: acht Prozent der anrechenbaren Kosten im Jahr, begrenzt durch die Kappung. Das vereinfachte Verfahren spart Aufwand, sperrt aber weitere Umlagen für fünf Jahre.',
+    'Die Arbeiten sind fertig. Du kannst die Kosten anteilig auf die Miete umlegen: acht Prozent der anrechenbaren Kosten im Jahr, begrenzt durch die Kappung. Das vereinfachte Verfahren spart Aufwand, sperrt aber weitere Umlagen grundsätzlich für fünf Jahre.',
   'ev.E22.titel': 'Die Eigentümerversammlung stimmt ab',
   'ev.E22.text':
     'Die Gemeinschaft stimmt über eine Maßnahme ab. Reicht die Rücklage nicht, zahlen alle Eigentümer eine Sonderumlage nach ihrem Anteil. Mit deiner Stimme beeinflusst du das Ergebnis, die Mehrheit entscheidet.',
@@ -43,25 +43,25 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
     'Auf der Versammlung steht eine Elementarversicherung zur Wahl. Sie deckt Starkregen und Überschwemmung, die die normale Gebäudeversicherung nicht trägt. Ohne sie zahlst du solche Schäden selbst.',
   'ev.E27.titel': 'Ein Rohr ist gebrochen',
   'ev.E27.text':
-    'Wasser läuft aus einer Leitung. Die Reparatur ist erledigt, jetzt zählt, ob die Versicherung zahlt. Häufen sich Leitungswasserschäden, kündigt der Versicherer.',
+    'Wasser läuft aus einer Leitung. Die Reparatur ist erledigt, jetzt zählt, ob die Gebäudeversicherung zahlt. Bei einer Eigentumswohnung ist das die Police der Gemeinschaft. Häufen sich Leitungswasserschäden, kann der Versicherer kündigen.',
   'ev.E28.titel': 'Sturm oder Hagel hat das Dach beschädigt',
   'ev.E28.text':
-    'Ein Unwetter hat Ziegel beschädigt. Die Gemeinschaft lässt reparieren. Deine Gebäudeversicherung kann den Anteil tragen, wenn sie besteht.',
+    'Ein Unwetter hat Ziegel beschädigt. Die Gemeinschaft lässt reparieren. Die Gebäudeversicherung der Gemeinschaft kann den Schaden tragen, wenn Sturm und Hagel versichert sind.',
   'ev.E29.titel': 'Starkregen hat dein Haus überflutet',
   'ev.E29.text':
     'Starkregen oder Rückstau hat Wasser ins Gebäude gedrückt. Die normale Gebäudeversicherung zahlt das nur mit Elementarbaustein. Ohne ihn trägst du den Schaden.',
   'ev.EV1.titel': 'Es hat gebrannt',
   'ev.EV1.text':
-    'Ein Brand hat Schäden an der Wohnung oder am Gemeinschaftseigentum verursacht. Die Gebäudeversicherung deckt Brandschäden, wenn sie besteht und die Summe ausreicht.',
+    'Ein Brand hat Schäden an der Wohnung oder am Gemeinschaftseigentum verursacht. Bei einer Eigentumswohnung zahlt die Gebäudeversicherung der Gemeinschaft. Brand ist dort in der Regel versichert; reicht die Versicherungssumme nicht, kann der Versicherer kürzen.',
   'ev.E35.titel': 'Ein Dritter fordert Schadenersatz',
   'ev.E35.text':
-    'Ein Passant ist auf dem Gehweg gestürzt und fordert Schadenersatz. Als Eigentümer haftest du für die Verkehrssicherung. Eine Haus- und Grundbesitzerhaftpflicht deckt das.',
+    'Ein Passant ist auf dem Gehweg gestürzt und fordert Schadenersatz. Ob du haftest, hängt davon ab, wer die Verkehrssicherung trägt und ob sie verletzt wurde. Eine Haus- und Grundbesitzerhaftpflicht prüft solche Ansprüche und deckt sie in der Regel.',
   'ev.E36.titel': 'Öl ist ausgelaufen',
   'ev.E36.text':
-    'Aus dem Öltank ist Öl ausgetreten. Die Sanierung des Bodens ist teuer. Eine Gewässerschadenhaftpflicht deckt das, die normale Haftpflicht nicht.',
-  'ev.E38.titel': 'Der Versicherer hat dir gekündigt',
+    'Aus dem Öltank ist Öl ausgetreten. Die Sanierung des Bodens kann teuer werden. Solche Schäden deckt meist erst eine Gewässerschadenhaftpflicht, die normale Haftpflicht oft nicht.',
+  'ev.E38.titel': 'Der Versicherer kündigt die Gebäudeversicherung',
   'ev.E38.text':
-    'Nach mehreren Leitungswasserschäden hat der Versicherer deine Gebäudeversicherung gekündigt. Du brauchst einen neuen Vertrag, sonst bist du ungedeckt. Die Prämie fällt nach den Schäden höher aus.',
+    'Nach mehreren Leitungswasserschäden kann der Versicherer kündigen, und hier hat er es getan. Bei einer Eigentumswohnung ist es die Police der Gemeinschaft; im Spiel kümmerst du dich selbst um den neuen Vertrag. Ohne ihn ist das Gebäude ab dem Vertragsende ungedeckt. Nach den Schäden fällt die Prämie meist höher aus.',
   'ev.EV2.titel': 'Die Wohnung steht leer',
   'ev.EV2.text':
     'Seit zwei Monaten ist die Wohnung nicht vermietet. Viele Gebäudeversicherungen verlangen die Meldung längerer Leerstände. Meldest du nicht und es kommt ein Schaden, kürzt der Versicherer die Leistung.',
@@ -104,9 +104,9 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'lern.elementar':
     'Elementarschäden sind in der Gebäudeversicherung nicht enthalten. Wer nicht versichert, trägt das Risiko, auch fern von Gewässern.',
   'lern.schadenmeldung':
-    'Schäden meldest du fristgerecht. Eine Meldung kann die Prämie erhöhen, ein kleiner Schaden unter dem Selbstbehalt lohnt die Meldung nicht.',
+    'Schäden meldest du unverzüglich, so verlangen es die Versicherungsbedingungen. Im Spiel gilt dafür eine feste Frist, sie steht bei jedem Schaden. Eine Meldung kann die Prämie erhöhen, ein kleiner Schaden unter dem Selbstbehalt lohnt die Meldung nicht.',
   'lern.kuendigung':
-    'Wer oft Schäden meldet, wird teurer oder gekündigt. Leitungen zu sanieren ist oft günstiger als ein neuer Vertrag.',
+    'Wer oft Schäden meldet, zahlt meist mehr, und der Versicherer kann kündigen. Leitungen zu sanieren ist oft günstiger als ein neuer Vertrag.',
   'lern.leerstand':
     'Leerstand ist eine Obliegenheit: Melden schützt deinen Anspruch. Bei Verstoß darf der Versicherer kürzen.',
   'lern.nkafrist':

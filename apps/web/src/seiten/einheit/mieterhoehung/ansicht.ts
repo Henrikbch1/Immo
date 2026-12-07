@@ -35,7 +35,7 @@ export const GRUND_TEXT: Readonly<Record<GrundCode, string>> = {
   KEIN_SPIELRAUM: 'Die Miete liegt schon an der zulässigen Grenze.',
   VPI_FEHLT: 'Für diesen Vertrag ist kein Basisindex hinterlegt.',
   NUR_NACH_MODERNISIERUNG: 'Geht nur nach einer abgenommenen Modernisierung dieser Wohnung.',
-  SPERRE_559C: 'Nach dem vereinfachten Verfahren ist eine weitere Umlage fünf Jahre gesperrt.',
+  SPERRE_559C: 'Nach dem vereinfachten Verfahren ist eine weitere Umlage grundsätzlich fünf Jahre gesperrt.',
   KAPPUNG_AUSGESCHOEPFT: 'Die Kappung in sechs Jahren ist ausgeschöpft.',
   UEBER_UMLAGE_ERKLAEREN: 'Die Modernisierungsumlage erklärst du bei der Maßnahme, nicht als freie Erhöhung.',
   BETRIEBSKOSTEN_SPAETER: 'Die Betriebskostenanpassung kommt in einer späteren Ausbaustufe.',

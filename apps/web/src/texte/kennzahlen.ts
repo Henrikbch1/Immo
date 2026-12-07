@@ -446,6 +446,8 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
     'Vereinfachung im Spiel: Zins und Tilgung des ersten Darlehensjahres; in späteren Jahren sinkt der Zinsanteil.',
   steuerNaeherung:
     'Vereinfachung im Spiel: Steuer als Grenzsteuersatz × Ergebnis, ohne Soli und Kirchensteuer.',
+  erhaltungsanteilLinear:
+    'Vereinfachung im Spiel: Den Anteil, der ohnehin Instandhaltung gewesen wäre, setzt das Spiel als Alter durch Lebensdauer des alten Bauteils an. Im echten Fall wird er für die einzelne Maßnahme ermittelt.',
   'konto.ohneZinsen': 'Vereinfachung im Spiel: Das Girokonto bringt keine Zinsen und kostet keine Gebühren.',
 };
 

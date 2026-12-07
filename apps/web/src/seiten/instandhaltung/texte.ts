@@ -71,7 +71,8 @@ export const DECKUNG_TEXT: Readonly<Record<DeckungsCode, string>> = {
   KEINE_POLICE: 'Du hast keine passende Versicherung. Du trägst den Schaden allein.',
   GEFAHR_NICHT_VERSICHERT: 'Deine Police deckt diese Gefahr nicht. Du trägst den Schaden allein.',
   POLICE_GEKUENDIGT: 'Die Police war schon gekündigt. Du trägst den Schaden allein.',
-  FRIST_VERSAEUMT: 'Die Meldefrist ist abgelaufen. Der Versicherer zahlt nichts.',
+  FRIST_VERSAEUMT:
+    'Die Meldefrist im Spiel ist abgelaufen, der Versicherer zahlt nichts. Im echten Fall hängt eine Kürzung davon ab, wie schwer das Versäumnis wiegt.',
   UNTER_SELBSTBEHALT: 'Der Schaden liegt unter dem Selbstbehalt. Die Meldung bringt dir nichts.',
   UNTERVERSICHERT: 'Die Versicherungssumme ist zu niedrig. Der Versicherer kürzt die Leistung.',
   LEERSTAND_NICHT_GEMELDET: 'Du hast den Leerstand nicht gemeldet. Der Versicherer kürzt die Leistung.',
@@ -88,7 +89,8 @@ export const UMLAGE_GRUND: Readonly<Record<string, string>> = {
   STAFFEL_VEREINBART: 'Bei einer Staffelmiete ist keine Umlage möglich.',
   INDEX_VEREINBART:
     'Bei einer Indexmiete darfst du nur Maßnahmen umlegen, die du nicht zu vertreten hast. Eine frei gewählte Modernisierung gehört nicht dazu.',
-  SPERRE_559C: 'Nach einem vereinfachten Verfahren sind weitere Umlagen für fünf Jahre gesperrt.',
+  SPERRE_559C:
+    'Nach einem vereinfachten Verfahren sind weitere Umlagen grundsätzlich für fünf Jahre gesperrt.',
   KAPPUNG_AUSGESCHOEPFT: 'Die Kappung der letzten sechs Jahre ist ausgeschöpft.',
   KEINE_ANRECHENBAREN_KOSTEN: 'Nach den Abzügen bleiben keine anrechenbaren Kosten.',
   KOSTEN_UEBER_GRENZE: 'Die Kosten liegen über der Grenze des vereinfachten Verfahrens.',

@@ -7,7 +7,7 @@ import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 import { GEFAHREN, type Gefahr, type POLICE_ANGEBOT } from './typen.ts';
 
 const STAND = '2026-12-07';
-const Q = '02 §2.12 Versicherungen; 12 §5 [[Versicherungen-fuer-Vermieter]]';
+const Q = '02 §2.12 Versicherungen; 12 §5; IC-Vault [[Versicherungen-fuer-Vermieter]] (Stand 2026-09-30)';
 const Q_ANNAHME = `${Q}; Zahlenwert Annahme Z11`;
 
 function p(

@@ -9,7 +9,8 @@ import { BAUTEIL_TYPEN, type BauteilTyp } from './typen.ts';
 const STAND = '2026-12-07';
 const Q_MODELL = '02 §2.11 Maßnahmen; 12 §4.3, §4.4';
 const Q_ANNAHME = `${Q_MODELL}; Zahlenwert Annahme Z11`;
-const Q_RECHT = '12 §4.4, 11 Modernisierungsumlage (BGB § 559 ff.)';
+const Q_RECHT =
+  '12 §4.4, 11 Modernisierungsumlage (BGB § 559 ff.); IC-Vault [[Mieterhoehung]] (Stand 2026-09-30)';
 
 type Einheit = Parameter['einheit'];
 
