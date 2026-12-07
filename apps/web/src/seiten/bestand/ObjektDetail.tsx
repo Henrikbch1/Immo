@@ -9,6 +9,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { Chronik } from '../chronik/Chronik.tsx';
 import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
@@ -167,7 +168,8 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
             <WegBereich stand={stand} objektId={objektId} />
           </>
         ) : null}
-        {aktiv && 'ab' in aktiv ? (
+        {reiter === 'chronik' ? <Chronik suche={{}} objektFest={objektId} /> : null}
+        {aktiv && 'ab' in aktiv && reiter !== 'chronik' ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">
             <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>
             <p className="mt-1 mb-0 text-muted">Dieser Reiter bekommt Inhalte ab Sprint {aktiv.ab}.</p>

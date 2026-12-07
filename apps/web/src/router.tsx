@@ -10,6 +10,7 @@ import { arsAusSuche } from './regionen/ars.ts';
 import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/ansicht.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { Cockpit } from './seiten/Cockpit.tsx';
+import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/ansicht.ts';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
@@ -286,6 +287,18 @@ const jahresabschlussRoute = createRoute({
   component: JahresabschlussRoute,
 });
 
+const ChronikSeite = lazyRouteComponent(() => import('./seiten/chronik/Chronik.tsx'), 'Chronik');
+function ChronikRoute() {
+  return <ChronikSeite suche={chronikRoute.useSearch() as ChronikSuche} />;
+}
+const chronikRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/chronik',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: chronikSucheAus,
+  component: ChronikRoute,
+});
+
 const SteuernSeite = lazyRouteComponent(() => import('./seiten/steuern/Steuern.tsx'), 'Steuern');
 function SteuernRoute() {
   return <SteuernSeite suche={steuernRoute.useSearch() as SteuernSuche} />;
@@ -422,6 +435,7 @@ const routeTree = wurzel.addChildren([
   kalenderRoute,
   jahresabschlussRoute,
   steuernRoute,
+  chronikRoute,
   jahresberichtRoute,
   debriefRoute,
   musterRoute,

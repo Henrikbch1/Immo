@@ -7,7 +7,7 @@ export const REITER = [
   { id: 'steuern', titel: 'Steuern', ab: 'Z12' },
   { id: 'wert', titel: 'Wertentwicklung', ab: 'Z12' },
   { id: 'dokumente', titel: 'Dokumente', ab: 'Z13' },
-  { id: 'chronik', titel: 'Chronik', ab: 'Z13' },
+  { id: 'chronik', titel: 'Chronik' },
 ] as const;
 
 export type ReiterId = (typeof REITER)[number]['id'];
