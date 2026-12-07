@@ -16,6 +16,7 @@ const kontext = (extra: Partial<PruefKontext> = {}): PruefKontext => ({
   fernablesbar: true,
   warmwasserGetrennt: true,
   co2Ausgewiesen: true,
+  wegWohnung: true,
   formell: { zeitraumMonate: 12, fristVerpasst: false, mindestangaben: true },
   ...extra,
 });
@@ -93,6 +94,40 @@ describe('Prüfkette: je Stufe ein Scheitern', () => {
       kontext({ verbrauchErfasst: false }),
     );
     expect(ohne.umlagefaehig).toBe(true);
+  });
+
+  it('Stufe 3: vereinbarter Schlüssel geht vor, ohne Vereinbarung Fläche oder bei einer ETW der WEG-Schlüssel', () => {
+    const ohneZaehler = { verbrauchErfasst: false, wegWohnung: false };
+    const flaecheVereinbart = { ...STANDARD_VEREINBARUNG, schluessel: 'FLAECHE' as const };
+    // § 556a Abs. 1 S. 1 BGB: die Vereinbarung geht vor, auch gegen MEA und Einheit
+    expect(
+      pruefePosition(
+        pos('MUELL', { schluessel: 'MEA' }),
+        flaecheVereinbart,
+        kontext({ ...ohneZaehler, wegWohnung: true }),
+      ),
+    ).toMatchObject({ stufe: 3, code: 'SCHLUESSEL_UNZULAESSIG' });
+    expect(pruefePosition(pos('SCHORNSTEIN'), flaecheVereinbart, kontext(ohneZaehler))).toMatchObject({
+      stufe: 3,
+    });
+    expect(pruefePosition(pos('MUELL'), flaecheVereinbart, kontext(ohneZaehler)).umlagefaehig).toBe(true);
+    // ohne Vereinbarung: Fläche immer, MEA und Einheit nur bei einer vermieteten ETW (§ 556a Abs. 3 BGB)
+    expect(
+      pruefePosition(pos('MUELL', { schluessel: 'MEA' }), STANDARD_VEREINBARUNG, kontext(ohneZaehler)),
+    ).toMatchObject({
+      stufe: 3,
+    });
+    expect(pruefePosition(pos('SCHORNSTEIN'), STANDARD_VEREINBARUNG, kontext(ohneZaehler))).toMatchObject({
+      stufe: 3,
+    });
+    const etw = kontext({ ...ohneZaehler, wegWohnung: true });
+    expect(pruefePosition(pos('MUELL', { schluessel: 'MEA' }), STANDARD_VEREINBARUNG, etw).umlagefaehig).toBe(
+      true,
+    );
+    expect(pruefePosition(pos('SCHORNSTEIN'), STANDARD_VEREINBARUNG, etw).umlagefaehig).toBe(true);
+    expect(
+      pruefePosition(pos('MUELL', { schluessel: 'PERSONEN' }), STANDARD_VEREINBARUNG, etw),
+    ).toMatchObject({ stufe: 3 });
   });
 
   it('Stufe 3: Schlüsselwechsel nur zum Verbrauch und vor Periodenbeginn', () => {

@@ -85,7 +85,7 @@ export interface BetriebskostenVereinbarung {
   vereinbart: 'ALLE' | readonly BetrkvNr[];
   /** Einzeln benannte Kosten der Nr. 17. */
   sonstigeBenannt: readonly string[];
-  /** Vereinbarter Schlüssel für Positionen ohne Verbrauchserfassung; ohne Angabe: Fläche. */
+  /** Vereinbarter Schlüssel für Positionen ohne Verbrauchserfassung; ohne Angabe: Fläche, bei einer ETW auch der WEG-Schlüssel. */
   schluessel?: Schluessel;
 }
 
@@ -108,6 +108,8 @@ export interface PruefKontext {
   warmwasserGetrennt: boolean;
   /** CO₂-Kosten und Vermieteranteil sind in der Abrechnung ausgewiesen. */
   co2Ausgewiesen: boolean;
+  /** Vermietete Eigentumswohnung: ohne Vereinbarung gilt auch der Schlüssel der WEG (§ 556a Abs. 3 BGB). */
+  wegWohnung?: boolean;
   /** Schlüsselwechsel in dieser Periode (nur zum Verbrauch und vor Periodenbeginn zulässig). */
   schluesselWechsel?: { nach: Schluessel; ab: MonthIndex };
   formell: FormellKontext;

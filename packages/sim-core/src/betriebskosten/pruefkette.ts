@@ -5,13 +5,7 @@
  */
 import { pw } from '../parameter/parameter.ts';
 import { BETRKV_KATALOG, KATALOG_REGEL, stichtagMonat } from './katalog.ts';
-import type {
-  BetriebskostenVereinbarung,
-  KostenPosition,
-  PruefKontext,
-  Schluessel,
-  UmlageErgebnis,
-} from './typen.ts';
+import type { BetriebskostenVereinbarung, KostenPosition, PruefKontext, UmlageErgebnis } from './typen.ts';
 
 /** Vertrag ohne Angabe: alle Nummern 1 bis 16, keine Nr. 17. */
 export const STANDARD_VEREINBARUNG: BetriebskostenVereinbarung = { vereinbart: 'ALLE', sonstigeBenannt: [] };
@@ -39,8 +33,12 @@ function schluesselZulaessig(
   if (wechsel && (wechsel.nach !== 'VERBRAUCH' || wechsel.ab > k.periodeBeginn)) return false;
   if (VERBRAUCHSARTEN.has(pos.art) && k.verbrauchErfasst) return pos.schluessel === 'VERBRAUCH';
   if (pos.schluessel === 'VERBRAUCH') return k.verbrauchErfasst;
-  const vereinbart: Schluessel = vertrag.schluessel ?? art.schluessel;
-  return pos.schluessel === vereinbart || pos.schluessel === 'FLAECHE' || pos.schluessel === 'MEA';
+  // Ein vereinbarter Schlüssel geht vor (§ 556a Abs. 1 S. 1 BGB, „soweit nichts anderes vereinbart“).
+  if (vertrag.schluessel !== undefined) return pos.schluessel === vertrag.schluessel;
+  // Ohne Vereinbarung: Wohnfläche; bei einer vermieteten Eigentumswohnung auch der Schlüssel der WEG (MEA oder der
+  // nach § 16 Abs. 2 WEG beschlossene Schlüssel der Position, § 556a Abs. 3 BGB).
+  if (pos.schluessel === 'FLAECHE') return true;
+  return k.wegWohnung === true && (pos.schluessel === 'MEA' || pos.schluessel === art.schluessel);
 }
 
 /** Kürzung nach HeizkostenV und CO2KostAufG in Basispunkten (Stufe 4), kumulierbar. */

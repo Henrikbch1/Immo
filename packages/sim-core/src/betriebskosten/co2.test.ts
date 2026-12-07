@@ -70,6 +70,12 @@ describe('CO₂-Stufenmodell (Golden aus 12 §2.5)', () => {
   it('Preis je Jahr aus Parametern, Archetyp nach Baujahr', () => {
     expect(co2PreisCentJeT(2026).centJeT).toBe(pw('opex.co2.preis.2026'));
     expect(co2PreisCentJeT(2027).parameter).toBe('opex.co2.preis.2027');
+    // frühe Startjahre nutzen die belegten Preise, spätere Jahre den letzten Wert
+    expect(co2PreisCentJeT(2023).centJeT).toBe(3_000);
+    expect(co2PreisCentJeT(2024).centJeT).toBe(4_500);
+    expect(co2PreisCentJeT(2025).centJeT).toBe(5_500);
+    expect(co2PreisCentJeT(2020).parameter).toBe('opex.co2.preis.2023');
+    expect(co2PreisCentJeT(2035).parameter).toBe('opex.co2.preis.2027');
     expect(co2Stufe(archetypKgx10(1955).kgx10)).toBe(10);
     expect(co2Stufe(archetypKgx10(1985).kgx10)).toBe(6);
     expect(co2Stufe(archetypKgx10(2010).kgx10)).toBe(3);

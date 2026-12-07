@@ -56,7 +56,8 @@ function zustimmungWahrscheinlichkeit(weg: Weg, profil: NpcProfil): Bp {
   const basis = pw(`weg.npc.zustimmung.${profil}`);
   const einfluss = pw('weg.npc.zustimmung.finanzlage');
   const verhaeltnis = weg.ruecklageSollCent > 0 ? (weg.ruecklageCent * EINS) / weg.ruecklageSollCent : EINS;
-  const adj = verhaeltnis < EINS / 2 ? einfluss : verhaeltnis >= EINS ? -einfluss : 0;
+  const adj =
+    verhaeltnis < pw('weg.npc.zustimmung.ruecklageKnapp') ? einfluss : verhaeltnis >= EINS ? -einfluss : 0;
   return bp(Math.max(0, Math.min(EINS, basis + adj)));
 }
 

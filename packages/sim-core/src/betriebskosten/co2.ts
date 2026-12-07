@@ -46,9 +46,17 @@ export function mieterAnteilBp(stufe: number): number {
   return pw(`opex.co2.stufen.${stufe}` as ParameterId);
 }
 
-/** CO₂-Preis in Cent je Tonne im Jahr (2026 und 2027 aus Parametern, davor wie 2026, danach wie 2027; Konflikt LR-45). */
+/** Jahre mit eigenem CO₂-Preis-Parameter (`opex.co2.preis.<jahr>`), aufsteigend. */
+const CO2_PREIS_JAHRE = [2023, 2024, 2025, 2026, 2027] as const;
+
+/**
+ * CO₂-Preis in Cent je Tonne im Jahr: 2023 bis 2025 belegt (BEHG), 2026 Mitte des Korridors, ab 2027 fortgeschrieben
+ * (GESCHÄTZT, LR-45). Vor 2023 gilt der Preis 2023 (die Aufteilung gilt ohnehin erst ab 2023).
+ */
 export function co2PreisCentJeT(jahr: number): { centJeT: number; parameter: ParameterId } {
-  const parameter: ParameterId = jahr <= 2026 ? 'opex.co2.preis.2026' : 'opex.co2.preis.2027';
+  let gilt: number = CO2_PREIS_JAHRE[0];
+  for (const j of CO2_PREIS_JAHRE) if (jahr >= j) gilt = j;
+  const parameter = `opex.co2.preis.${gilt}` as ParameterId;
   return { centJeT: pw(parameter), parameter };
 }
 
@@ -105,7 +113,7 @@ export function co2Aufteilung(e: Co2Eingabe): Co2Ergebnis {
     e.periodeEnde !== undefined &&
     e.periodeEnde >= stichtagMonat('opex.stichtag.co2Paragraf5a')
   ) {
-    vermieterBp = EINS / 2;
+    vermieterBp = pw('opex.co2.paragraf5a.vermieter');
     regel = 'PARAGRAF_5A';
   } else if (e.sonderfall === 'DENKMAL') {
     vermieterBp = roundHalfAwayFromZero((vermieterBp * pw('opex.co2.denkmal')) / EINS);

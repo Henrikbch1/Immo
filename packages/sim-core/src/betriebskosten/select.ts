@@ -5,6 +5,7 @@
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, monthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Einheit, Mietvertrag } from '../vermietung/typen.ts';
 import { teileAuf, wegVonObjekt } from '../weg/hausgeld.ts';
@@ -25,9 +26,9 @@ export function abrechnungOrNull(s: Pick<Spielstand, 'abrechnungen'>, id: string
   return Object.hasOwn(s.abrechnungen, id) ? s.abrechnungen[id] : undefined;
 }
 
-/** Frist für den Zugang: zwölf Monate nach dem Ende der Periode (Dezember des Folgejahres). */
+/** Frist für den Zugang: `opex.fristen.abrechnung` Monate nach dem Ende der Periode (Kalenderjahr). */
 export function abrechnungsFrist(jahr: number): MonthIndex {
-  return monthIndex(jahr + 1, 12);
+  return plusMonate(monthIndex(jahr, 12), pw('opex.fristen.abrechnung'));
 }
 
 /** Erster und letzter Mietmonat des Vertrags im Jahr; `null`, wenn er in diesem Jahr nicht lief. */

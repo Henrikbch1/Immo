@@ -67,14 +67,18 @@ export type AbrechnungsErgebnis = Pick<
   | 'mietmonate'
 >;
 
-/** Fehlerrate je Position in bp: Basis mal Komplexität, gemindert durch Erfahrung (höchstens um die Hälfte). */
+/** Fehlerrate je Position in bp: Basis mal Komplexität, gemindert durch Erfahrung (höchstens `opex.fehler.erfahrung.max`). */
 export function fehlerRateBp(art: KostenArt, erfahrung: number): number {
   let faktor = pw('opex.fehler.komplexitaet.weg'); // alle Positionen einer ETW kommen aus der WEG-Abrechnung (x100)
   if (art === 'HAUSWART' || art === 'SONSTIGE')
     faktor = Math.round((faktor * pw('opex.fehler.komplexitaet.nr17')) / 100);
-  const minderung = Math.min(erfahrung * pw('opex.fehler.erfahrung.je'), EINS / 2);
   const roh = (pw('opex.fehler.basisrate') * faktor) / 100;
-  return roundHalfAwayFromZero((roh * (EINS - minderung)) / EINS);
+  return roundHalfAwayFromZero((roh * (EINS - erfahrungsMinderungBp(erfahrung))) / EINS);
+}
+
+/** Minderung einer Fehlerrate durch Erfahrung in bp: je Abrechnung `opex.fehler.erfahrung.je`, gedeckelt. */
+export function erfahrungsMinderungBp(erfahrung: number): number {
+  return Math.min(erfahrung * pw('opex.fehler.erfahrung.je'), pw('opex.fehler.erfahrung.max'));
 }
 
 export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
@@ -111,6 +115,8 @@ export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
     verbrauchErfasst: true,
     fernablesbar: true,
     warmwasserGetrennt: true,
+    // Alle Kosten stammen aus dem Hausgeld einer Eigentumswohnung (Z10): der WEG-Schlüssel ist zulässig.
+    wegWohnung: true,
     // Die WEG-Abrechnung weist die CO₂-Aufteilung nicht aus; wer sie ungeprüft weitergibt, kürzt sich die Heizkosten.
     co2Ausgewiesen: e.modus === 'PRUEFEN',
     formell,
@@ -118,7 +124,8 @@ export function berechneAbrechnung(e: AbrechnungsEingabe): AbrechnungsErgebnis {
 
   // Formelle Prüfung: Zeitraum, Frist (frühester Zugang), Mindestangaben (Wurf, nur beim Selbsterstellen).
   const formellWurf = e.zufall ? e.zufall('formell', e.id).zahl(0) * EINS : EINS;
-  const mindestangaben = formellWurf >= pw('opex.fehler.formell') * (1 - Math.min(e.erfahrung * 0.1, 0.5));
+  const mindestangaben =
+    formellWurf >= (pw('opex.fehler.formell') * (EINS - erfahrungsMinderungBp(e.erfahrung))) / EINS;
   const formell = {
     zeitraumMonate: mietmonate,
     fristVerpasst: e.fruehesterZugang > e.frist,
