@@ -1,4 +1,12 @@
-import { bewirtschaftungsCashflow, eur, monthIndex, type Spielstand } from '@immo/sim-core';
+import {
+  anwenden,
+  befehl,
+  bewirtschaftungsCashflow,
+  eur,
+  jahrVon,
+  monthIndex,
+  type Spielstand,
+} from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { buchung as b, quelle } from '../../../../../packages/sim-core/src/steuer/testhelfer.ts';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
@@ -88,6 +96,21 @@ describe('Steuern: Ansicht (AK-S30-1)', () => {
     const ergebnis = steuernErklaerung(goldenStand(), 2027, 'ergebnis', 'O1');
     expect(ergebnis?.kennzahlen['steuer.afa']).toBeDefined();
     expect(steuernErklaerung(goldenStand(), 2027, 'wirkung', null)?.start).toBe('steuer.wirkung');
+  });
+
+  it('nach der Abgabe zeigt das Formular deine aktuelle Einstellung, die Rechnung bleibt die abgegebene', () => {
+    const januar = imJanuar();
+    const jahr = jahrVon(januar.uhr.monat) - 1;
+    let s = anwenden(januar, befehl(januar, { typ: 'steuererklaerungAbgeben', jahr }), null);
+    s = anwenden(
+      s,
+      befehl(s, { typ: 'grenzsteuersatzSetzen', variante: 'TARIF', grenzsteuersatzBp: 3_000 }),
+      null,
+    );
+    const x = steuernAnsicht(s, { jahr });
+    expect(x?.variante).toBe('TARIF');
+    expect(x?.grenzsteuersatzBp).toBe(3_000);
+    expect(x?.varianteText).toBe(`Grenzsteuersatz ${januar.spieler.steuer.grenzsteuersatzBp / 100}\u00a0%`);
   });
 
   it('ohne Objekt gibt es keine Ansicht; die Suche nimmt nur gültige Werte', () => {

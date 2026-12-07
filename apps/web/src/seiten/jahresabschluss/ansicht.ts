@@ -162,7 +162,7 @@ export function abschlussHinweis(s: Spielstand): { jahr: number; text: string } 
       return { jahr: z.jahr, text: 'Jahresabschluss bereit' };
     }
     if (n > 0) return { jahr: z.jahr, text: n === 1 ? '1 Pflicht offen' : `${n} Pflichten offen` };
-    if (z.debrief === 'OFFEN') return { jahr: z.jahr, text: 'Debrief offen' };
+    if (z.debrief === 'OFFEN') return { jahr: z.jahr, text: 'Rückblick offen' };
   }
   return null;
 }

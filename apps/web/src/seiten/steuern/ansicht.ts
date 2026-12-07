@@ -107,7 +107,9 @@ export interface SteuernAnsicht {
   hkCent: number;
   wirkungCent: number;
   wirkungText: string;
+  /** Deine aktuelle Einstellung (Formular „Steuerrechnung“), nicht die eingefrorene Eingabe eines abgegebenen Jahres. */
   variante: 'A_GRENZSTEUERSATZ' | 'TARIF';
+  /** Womit das gezeigte Jahr gerechnet ist (nach der Abgabe die eingefrorene Eingabe). */
   varianteText: string;
   grenzsteuersatzBp: number;
   verlustUeberschuss: boolean;
@@ -408,12 +410,12 @@ export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): Steuern
     hkCent: objekte.reduce((x, o) => x + o.herstellungCent, 0),
     wirkungCent: w.wirkungCent,
     wirkungText: wirkungSatz(w.wirkungCent, stand !== 'ABGEGEBEN'),
-    variante: eingabe.variante,
+    variante: s.spieler.steuer.variante,
     varianteText:
       eingabe.variante === 'TARIF'
         ? 'Einkommensteuertarif 2026'
         : `Grenzsteuersatz ${formatProzentAusBp(eingabe.grenzsteuersatzBp, 0)}`,
-    grenzsteuersatzBp: eingabe.grenzsteuersatzBp,
+    grenzsteuersatzBp: s.spieler.steuer.grenzsteuersatzBp,
     verlustUeberschuss: w.verlustUeberschuss,
     satz: satzAus(ergebnis, br.cashflowCent),
     bruecke: br.zeilen,
