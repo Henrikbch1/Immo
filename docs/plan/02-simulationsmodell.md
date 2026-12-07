@@ -1212,7 +1212,7 @@ cfNachSteuern    = cfNachFinanzierung − steuerwirkung(zeitversetzt im Folgejah
 | `tax.bescheid.dauer` | 2–6 Mon. | `[GES]` LR-23 |
 
 **Entscheidungen.** Kaufpreisaufteilung, AfA-Methode (RND-Gutachten, Neubau degressiv), Steuerberater ja/nein, Zeitpunkt Verkauf (§ 23), Instandhaltung vor/nach dem Fenster, Struktur (P7).
-**Ereignisse.** Steuererklärung fällig (stoppend), Bescheid (Nachzahlung stoppt), Änderungsbescheid (15 %-Korrektur), Betriebsprüfung/Aufteilung, § 23-Warnung, Kürzungsstatus rot (P7). **LÜCKEN.** LR-21..35. **Tests.** Golden T10 (Steuerstufe), 15-%-Grenzfälle (30.000 vs. 30.001), AfA-Summe ≤ BMG (INV-25), Tarif-Stetigkeit an Zonengrenzen, § 23 Randfälle (10 J. + 1 Tag), Verlust/Erstattung im Folgejahr gebucht, Steuer liest nur Ledger (INV-04).
+**Ereignisse.** Steuererklärung fällig (stoppend), Bescheid (Nachzahlung stoppt), Änderungsbescheid (15 %-Korrektur), Betriebsprüfung/Aufteilung, § 23-Warnung, Kürzungsstatus rot (P7). **LÜCKEN.** LR-21..35. **Tests.** Golden T11 (Steuerstufe, Recherche 10 §1.9), 15-%-Grenzfälle (30.000 vs. 30.001), AfA-Summe ≤ BMG (INV-25), Tarif-Stetigkeit an Zonengrenzen, § 23 Randfälle (10 J. + 1 Tag), Verlust/Erstattung im Folgejahr gebucht, Steuer liest nur Ledger (INV-04).
 **Phase.** P3 (Variante A als Vorschau im Rechner), P4 (komplett privat: V+V, AfA, 15 %, Tarif 2026, Folgejahr-Erstattung), P5 (§ 23 mit Verkauf, Splitting), P7 (GmbH/Holding, degressiv/§ 7b, Kürzungsampel).
 
 ### 2.14 Regeln & Regulierung (`rules/`)
