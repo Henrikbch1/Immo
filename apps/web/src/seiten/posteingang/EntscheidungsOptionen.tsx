@@ -3,10 +3,11 @@ import { CircleCheck, CircleX } from 'lucide-react';
 import { useId, useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
-import { FEHLER_TEXTE, optionText } from '../../spiel/texte.ts';
+import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { AnnahmePruefschritt } from '../finanzierung/AnnahmePruefschritt.tsx';
-import { einzelKnopfText, optionFolge } from './ansicht.ts';
+import { einzelKnopfText, optionBeschriftung } from './ansicht.ts';
+import { Folgenvorschau } from './Folgenvorschau.tsx';
 
 export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spielstand }) {
   const optionen = n.optionen ?? [];
@@ -20,7 +21,7 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
         {n.status === 'ENTSCHIEDEN' ? (
           <>
             <CircleCheck aria-hidden size={18} className="text-positive" />
-            Entschieden: {n.gewaehlt ? optionText(n.gewaehlt) : ''}
+            Entschieden: {n.gewaehlt ? optionBeschriftung(weltDerApp(), n, n.gewaehlt) : ''}
           </>
         ) : (
           <>
@@ -40,7 +41,7 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
   if (einzige !== null) {
     return (
       <div className="mt-4 max-w-prose border-t border-border-decor pt-3">
-        <FolgeText stand={stand} n={n} option={einzige} />
+        <Folgenvorschau stand={stand} n={n} option={einzige} />
         <button
           type="button"
           className={knopfPrimaer}
@@ -50,7 +51,7 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
             )
           }
         >
-          {einzelKnopfText(n, einzige)}
+          {einzelKnopfText(n, einzige, weltDerApp())}
         </button>
         {fehler ? (
           <p role="alert" className="mt-2 mb-0 text-sm text-critical">
@@ -93,8 +94,8 @@ export function EntscheidungsOptionen({ n, stand }: { n: Nachricht; stand: Spiel
                 className="size-4"
               />
               <span>
-                {optionText(o)}
-                <FolgeText stand={stand} n={n} option={o} />
+                {optionBeschriftung(weltDerApp(), n, o)}
+                <Folgenvorschau stand={stand} n={n} option={o} />
               </span>
             </label>
           ))}
@@ -153,10 +154,4 @@ function BankAngebot({ n }: { n: Nachricht }) {
       ) : null}
     </div>
   );
-}
-
-/** Folge einer Antwort (Kosten, Rücknahme) als ruhige Zeile unter der Option. */
-function FolgeText({ stand, n, option }: { stand: Spielstand; n: Nachricht; option: string }) {
-  const text = optionFolge(stand, weltDerApp(), n, option);
-  return text ? <span className="mb-2 block text-sm text-muted">{text}</span> : null;
 }

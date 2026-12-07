@@ -75,7 +75,7 @@
           "args": []
         },
         "folgenvorschau": {
-          "erwartung": ["Nichts passiert. Der Rückstand wächst, wenn der Mieter nicht zahlt."],
+          "erwartung": ["Nichts kostet etwas.", "Der Rückstand wächst weiter, wenn der Mieter nicht zahlt."],
           "spanne": true
         }
       }
@@ -136,7 +136,11 @@
           "args": []
         },
         "folgenvorschau": {
-          "erwartung": ["Die Wohnung bleibt ohne Einnahmen.", "Der Rückstand wächst weiter."],
+          "erwartung": [
+            "Nichts kostet etwas.",
+            "Die Wohnung bleibt ohne Einnahmen.",
+            "Nach einigen Monaten zieht der Mieter von selbst aus."
+          ],
           "spanne": true
         }
       }
@@ -423,7 +427,7 @@
           "args": []
         },
         "folgenvorschau": {
-          "erwartung": ["Die Miete bleibt unverändert.", "Die Sperrfrist beginnt nicht neu."],
+          "erwartung": ["Die Miete bleibt, wie sie ist.", "Du kannst später neu erhöhen."],
           "spanne": false
         }
       }

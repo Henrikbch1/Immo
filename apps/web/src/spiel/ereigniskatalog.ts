@@ -21,3 +21,11 @@ export function ladeEreigniskatalog(): EreignisKatalogEintrag[] {
     feldGruppen: { gebaeude: 'objekt' },
   });
 }
+
+let katalog: EreignisKatalogEintrag[] | null = null;
+
+/** Der Katalog der App, einmal geladen und geprüft (gleiche Liste wie `weltDerApp().ereignisse`). */
+export function katalogDerApp(): readonly EreignisKatalogEintrag[] {
+  katalog ??= ladeEreigniskatalog();
+  return katalog;
+}

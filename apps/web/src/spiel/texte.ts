@@ -21,9 +21,15 @@ import {
   type StartprofilId,
 } from '@immo/sim-core';
 import { formatEuro, formatMonat, formatMonatLang, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
+import { katalogDerApp } from './ereigniskatalog.ts';
 import type { WeiterMeldung } from './store.ts';
 
 const NBSP = ' ';
+
+function katalogEintragZu(n: Nachricht) {
+  return katalogDerApp().find((e) => e.id === n.params.katalogId);
+}
 
 export function monatLang(m: MonthIndex): string {
   return formatMonatLang(jahrVon(m), monatVon(m));
@@ -345,10 +351,13 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Die Wohnung ist vermietet. Die Kaltmiete beträgt ${euro(zahl(n.params, 'kaltmieteCent'), true)} im Monat.`,
     ],
   },
-  /** Texte der Katalog-Ereignisse kommen mit T7 aus `texte/ereignisse.ts` (Schlüssel im Katalog). */
+  /** Katalog-Ereignis (02 §2.15): Titel und Text stehen im Katalog, die Nachricht trägt nur die Katalog-ID. */
   EREIGNIS: {
-    titel: () => 'Ereignis',
-    text: () => [],
+    titel: (n) => EREIGNIS_TEXTE[katalogEintragZu(n)?.text.titel ?? ''] ?? 'Ereignis',
+    text: (n) => {
+      const t = EREIGNIS_TEXTE[katalogEintragZu(n)?.text.koerper ?? ''];
+      return t ? [t] : [];
+    },
   },
   NKA_ERSTELLEN: {
     titel: (n) => `Nebenkostenabrechnung ${zahl(n.params, 'jahr')} erstellen`,

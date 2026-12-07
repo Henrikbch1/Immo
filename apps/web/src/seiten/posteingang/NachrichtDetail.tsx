@@ -9,6 +9,8 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
+import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
 import { statusIcon } from './statusIcon.ts';
 
@@ -54,6 +56,7 @@ export function NachrichtDetail({
   }
 
   const text = NACHRICHT_TEXTE[n.code];
+  const zusatz = ereignisZusatz(weltDerApp(), n);
   const { Icon, farbe } = statusIcon(n);
 
   return (
@@ -83,8 +86,20 @@ export function NachrichtDetail({
           </p>
         ))}
       </div>
+      {zusatz?.lerntext ? (
+        <aside
+          aria-label="Gut zu wissen"
+          className="mt-0 mb-4 max-w-prose border-l-2 border-border-decor pl-4 text-sm text-muted"
+        >
+          <p className="m-0 font-semibold text-fg">Gut zu wissen</p>
+          <p className="m-0 mt-1">{zusatz.lerntext}</p>
+        </aside>
+      ) : null}
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
       <NachrichtZiel n={n} />
+      {zusatz?.standard ? (
+        <p className="mt-4 mb-0 max-w-prose text-sm text-muted">{zusatz.standard}</p>
+      ) : null}
       {n.optionen && n.optionen.length > 0 ? <EntscheidungsOptionen n={n} stand={stand} /> : null}
     </article>
   );
