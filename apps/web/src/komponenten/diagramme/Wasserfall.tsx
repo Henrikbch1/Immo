@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
-import { kurzEuro, type WasserfallEingabe, wasserfallBalken, wasserfallSkalen } from './skalen.ts';
+import {
+  kurzEuro,
+  type WasserfallEingabe,
+  wasserfallBalken,
+  wasserfallRandLinks,
+  wasserfallSkalen,
+} from './skalen.ts';
 
-const RAND = { oben: 8, rechts: 96, unten: 28, links: 124 };
+const RAND = { oben: 8, rechts: 96, unten: 28 };
 const ZEILE = 34;
+const ZEILENHOEHE_TEXT = 15;
 
 /**
  * Wasserfall (waagerecht, eine Wertachse): Anfangsstand, Veränderungen, Endstand. Zuflüsse tragen `--series-1`,
@@ -31,11 +38,19 @@ export function Wasserfall({
   }, []);
 
   const balken = wasserfallBalken(zeilen);
-  const innenB = breite - RAND.links - RAND.rechts;
-  const innenH = balken.length * ZEILE;
+  // Der linke Rand richtet sich nach den Beschriftungen; lange Beschriftungen brechen um statt abgeschnitten zu werden.
+  const rand = wasserfallRandLinks(
+    balken.map((b) => b.label),
+    breite,
+  );
+  const links = rand.links;
+  const mehrzeilig = Math.max(1, ...rand.zeilen.map((z) => z.length));
+  const zeile = Math.max(ZEILE, mehrzeilig * ZEILENHOEHE_TEXT + 8);
+  const innenB = breite - links - RAND.rechts;
+  const innenH = balken.length * zeile;
   const hoehe = RAND.oben + innenH + RAND.unten;
   const s = wasserfallSkalen(balken, innenB, innenH);
-  const nullX = RAND.links + s.x(0);
+  const nullX = links + s.x(0);
 
   return (
     <div ref={huelle} className="w-full min-w-0 overflow-hidden">
@@ -51,42 +66,40 @@ export function Wasserfall({
         {s.ticks.map((t) => (
           <g key={t}>
             <line
-              x1={RAND.links + s.x(t)}
-              x2={RAND.links + s.x(t)}
+              x1={links + s.x(t)}
+              x2={links + s.x(t)}
               y1={RAND.oben}
               y2={RAND.oben + innenH}
               stroke="var(--border-decor)"
             />
-            <text
-              x={RAND.links + s.x(t)}
-              y={hoehe - 8}
-              textAnchor="middle"
-              fontSize="12"
-              fill="var(--text-muted)"
-            >
+            <text x={links + s.x(t)} y={hoehe - 8} textAnchor="middle" fontSize="12" fill="var(--text-muted)">
               {kurzEuro(t)}
             </text>
           </g>
         ))}
         <line x1={nullX} x2={nullX} y1={RAND.oben} y2={RAND.oben + innenH} stroke="var(--text-muted)" />
-        {balken.map((b) => {
+        {balken.map((b, i) => {
+          const labelZeilen = rand.zeilen[i] ?? [b.label];
           const y = RAND.oben + s.zeile(b.schluessel);
-          const x1 = RAND.links + s.x(Math.min(b.von, b.bis));
-          const x2 = RAND.links + s.x(Math.max(b.von, b.bis));
+          const x1 = links + s.x(Math.min(b.von, b.bis));
+          const x2 = links + s.x(Math.max(b.von, b.bis));
           const farbe =
             b.art === 'summe' ? 'var(--text-muted)' : b.wertCent >= 0 ? 'var(--series-1)' : 'var(--series-2)';
-          const endeX = RAND.links + s.x(Math.max(b.von, b.bis, 0));
+          const endeX = links + s.x(Math.max(b.von, b.bis, 0));
           return (
             <g key={b.schluessel}>
               <text
-                x={RAND.links - 10}
-                y={y + s.hoeheZeile / 2}
-                dy="0.32em"
+                x={links - 10}
+                y={y + s.hoeheZeile / 2 - ((labelZeilen.length - 1) * ZEILENHOEHE_TEXT) / 2}
                 textAnchor="end"
                 fontSize="13"
                 fill="var(--text-default)"
               >
-                {b.label}
+                {labelZeilen.map((z, n) => (
+                  <tspan key={z} x={links - 10} dy={n === 0 ? '0.32em' : ZEILENHOEHE_TEXT}>
+                    {z}
+                  </tspan>
+                ))}
               </text>
               <rect
                 x={x1}

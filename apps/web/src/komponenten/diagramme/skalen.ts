@@ -82,3 +82,41 @@ export function kurzEuro(cent: number): string {
   if (euro >= 10_000) return `${vz}${formatZahl(Math.round(euro / 1_000))}\u00a0T€`;
   return `${vz}${formatZahl(Math.round(euro))}\u00a0€`;
 }
+
+/** Geschätzte Breite eines Zeichens der Achsenbeschriftung (Fira Sans, 13 px), eher großzügig. */
+export const ZEICHEN_PX = 7.2;
+
+/**
+ * Bricht eine Achsenbeschriftung an Leerzeichen in Zeilen zu höchstens `maxZeichen` Zeichen um. Ein einzelnes Wort,
+ * das länger ist, bleibt ganz (der Rand wächst dann mit, siehe `wasserfallRandLinks`).
+ */
+export function umbrechen(label: string, maxZeichen: number): string[] {
+  const zeilen: string[] = [];
+  let aktuell = '';
+  for (const wort of label.split(' ')) {
+    if (aktuell && aktuell.length + 1 + wort.length > maxZeichen) {
+      zeilen.push(aktuell);
+      aktuell = wort;
+    } else {
+      aktuell = aktuell ? `${aktuell} ${wort}` : wort;
+    }
+  }
+  if (aktuell) zeilen.push(aktuell);
+  return zeilen;
+}
+
+/**
+ * Linker Rand für die Zeilenbeschriftungen: so breit wie die längste umbrochene Zeile, höchstens 40 % der Breite.
+ * Liefert auch die umbrochenen Zeilen je Beschriftung, damit nichts links abgeschnitten wird.
+ */
+export function wasserfallRandLinks(
+  labels: readonly string[],
+  breite: number,
+): { links: number; zeilen: string[][] } {
+  const abstand = 14;
+  const maxPx = Math.max(72, Math.round(breite * 0.4));
+  const maxZeichen = Math.max(6, Math.floor((maxPx - abstand) / ZEICHEN_PX));
+  const zeilen = labels.map((l) => umbrechen(l, maxZeichen));
+  const laengste = Math.max(0, ...zeilen.flat().map((z) => z.length));
+  return { links: Math.min(maxPx, Math.ceil(laengste * ZEICHEN_PX) + abstand), zeilen };
+}

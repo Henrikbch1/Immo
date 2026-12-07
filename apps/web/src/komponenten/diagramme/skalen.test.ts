@@ -1,6 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { kurzEuro, wasserfallBalken, wasserfallSkalen } from './skalen.ts';
+import {
+  kurzEuro,
+  umbrechen,
+  wasserfallBalken,
+  wasserfallRandLinks,
+  wasserfallSkalen,
+  ZEICHEN_PX,
+} from './skalen.ts';
 
 const zeilen = [
   { schluessel: 'anfang', label: 'Anfang', art: 'summe' as const, wertCent: 1_240_000 },
@@ -68,5 +75,26 @@ describe('kurzEuro', () => {
     expect(kurzEuro(123_400)).toBe('1.234 €');
     expect(kurzEuro(-250_000)).toBe('−2.500 €');
     expect(kurzEuro(12_800_000)).toBe('128 T€');
+  });
+});
+
+describe('Beschriftungen im Wasserfall', () => {
+  it('bricht an Leerzeichen um und lässt lange Wörter ganz', () => {
+    expect(umbrechen('Kontostand zu Monatsanfang', 12)).toEqual(['Kontostand', 'zu', 'Monatsanfang']);
+    expect(umbrechen('Kontostand zu Monatsanfang', 16)).toEqual(['Kontostand zu', 'Monatsanfang']);
+    expect(umbrechen('Vorauszahlungen', 6)).toEqual(['Vorauszahlungen']);
+  });
+
+  it('linker Rand passt zur längsten Zeile und bleibt unter 40 % der Breite', () => {
+    const labels = ['Vorauszahlungen', 'Umgelegte Kosten', 'Nachzahlung deines Mieters'];
+    for (const breite of [300, 480, 900]) {
+      const r = wasserfallRandLinks(labels, breite);
+      expect(r.links).toBeLessThanOrEqual(Math.max(72, Math.round(breite * 0.4)));
+      for (const z of r.zeilen.flat()) {
+        // jede Zeile passt in den Rand, außer ein einzelnes Wort ist länger als der Rand erlaubt
+        if (z.includes(' ')) expect(z.length * ZEICHEN_PX + 14).toBeLessThanOrEqual(r.links);
+      }
+    }
+    expect(wasserfallRandLinks(['Anfang', 'Ende'], 900).links).toBeLessThan(80);
   });
 });
