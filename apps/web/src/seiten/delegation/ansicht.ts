@@ -59,7 +59,7 @@ export interface VerwaltungAnsicht {
 }
 
 const SPIELMECHANIK =
-  'Aktionspunkte sind Spielmechanik und sagen nichts über reale Arbeitszeit. Das Honorar ist geschätzt, nie umlagefähig und steuerlich Werbungskosten.';
+  'Aktionspunkte sind Spielmechanik und sagen nichts über reale Arbeitszeit. Das Honorar ist geschätzt, nie umlagefähig. Wie es steuerlich wirkt, zeigt dir die Steuerseite im Spiel.';
 
 function zeile(
   s: Spielstand,

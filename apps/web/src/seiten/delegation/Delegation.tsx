@@ -1,4 +1,5 @@
 import { type Rolle, type Spielstand, vergleich } from '@immo/sim-core';
+import { formatZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
 import { Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
@@ -64,7 +65,7 @@ export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: s
         kopf={`Objekt ${objektId}, Vertrag mit Mindestlaufzeit`}
         kontext={
           v
-            ? `Du gewinnst ${v.apFreiDelta} AP im Monat, zahlst ${euro(v.kostenMonatCent, true)} im Monat und änderst die Fehlerrate je Abrechnungsposition um ${v.fehlerrisikoDelta / 100} Prozentpunkte.`
+            ? `Du gewinnst ${v.apFreiDelta} AP im Monat, zahlst ${euro(v.kostenMonatCent, true)} im Monat und änderst die Fehlerrate je Abrechnungsposition um ${v.fehlerrisikoDelta < 0 ? '−' : '+'}${formatZahl(Math.abs(v.fehlerrisikoDelta) / 100, 1)} Prozentpunkte.`
             : ''
         }
         optionen={
@@ -82,7 +83,7 @@ export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: s
               ]
             : []
         }
-        standardfolge="Ohne Entscheidung bleibt alles bei dir."
+        standardfolge="Alles bleibt bei dir."
         vorauswahl={rolle}
         onWaehlen={() =>
           rolle && sende({ typ: 'delegieren', objektId, rolle }, `${ROLLE_NAME[rolle]} beauftragt.`)

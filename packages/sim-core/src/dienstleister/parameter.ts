@@ -6,7 +6,8 @@ import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 import type { Rolle } from '../spieler/delegation.ts';
 
 const STAND = '2026-12-07';
-const Q = '02 §2.7, §2.10; Recherche 12 §8.3; IC-Vault [[Verwaltungskosten]], [[Hausverwalter]]';
+const Q =
+  '02 §2.7, §2.10; Recherche 12 §8.3; IC-Vault [[Verwaltungskosten]], [[Hausverwalter]] (Vault-Stand 2026-09-30; belegt nur: Honorar nie umlagefähig, § 1 Abs. 2 Nr. 1 BetrKV; Höhe und Qualität: keine Quelle, LR-42)';
 
 export type WaehlbareRolle = Exclude<Rolle, 'WEG_VERWALTER'>;
 const ROLLEN: readonly WaehlbareRolle[] = ['HAUSVERWALTUNG', 'MIETVERWALTUNG', 'SEV'];

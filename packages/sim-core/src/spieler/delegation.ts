@@ -14,7 +14,7 @@ export const WAEHLBARE_ROLLEN: readonly Rolle[] = ['HAUSVERWALTUNG', 'MIETVERWAL
 export const AUFGABEN = ['MIETBUCHUNG', 'NKA', 'HAUSORDNUNG', 'RUECKLAGE', 'MAHNWESEN'] as const;
 export type Aufgabe = (typeof AUFGABEN)[number];
 
-/** Tabelle der Aufgaben je Rolle laut Matrix 12 §8.3 (Steuerinfos und Mietoptimierung bleiben bei dir). */
+/** Aufgaben je Rolle: Hausverwaltung laut Matrix 12 §8.3, SEV aus der Praxis-Zuordnung der Matrix abgeleitet, die Abstufung der Mietverwaltung ist DESIGN (Steuerinfos und Mietoptimierung bleiben bei dir). */
 const UEBERNOMMEN: Readonly<Record<Rolle, readonly Aufgabe[]>> = {
   HAUSVERWALTUNG: ['MIETBUCHUNG', 'NKA', 'HAUSORDNUNG', 'RUECKLAGE', 'MAHNWESEN'],
   MIETVERWALTUNG: ['MIETBUCHUNG', 'NKA', 'HAUSORDNUNG', 'MAHNWESEN'],

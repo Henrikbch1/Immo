@@ -33,3 +33,13 @@ absolut positioniert waren (`relative` am Scrollbereich).
 - Abdeckung (Z13): Web 72,0 % Zeilen / 61,2 % Zweige, sim-core 96,6 % / 85,3 %. Schwellen in `vitest.config.ts`: Web 69/60 (M-B: 64/55, plus 5 Zeilen), sim-core 96/85.
 - Mutation (Stryker, `src/dienstleister/`, `spieler/zeitbudget.ts`): vorher 68,1 %, nach neuen Tests 74,7 %. `befehle.ts` 94 %, `engine.ts` 76 %, `zeitbudget.ts` 87 %, `delegation.ts` 100 % (erster Lauf).
   Übrig sind überwiegend gleichwertige Mutanten (Sortierung der Objektliste, Engine-Id, Schutzbedingungen) und Beschriftungen der Erklär-Kennzahlen in `logik.ts` (54 %).
+
+## Meilenstein M-C und Abschluss
+
+- `fach-pruefer`: keine als BELEGT getarnte Fachbehauptung. Umgesetzt: Quellenangabe der Honorare (Vault-Stand, belegt nur „nie umlagefähig“), Kommentar zur Matrix (Mietverwaltung DESIGN, SEV abgeleitet), Satz zur Steuer im Delegationstext abgeschwächt.
+  Rest: Beleg für „Verwalterhonorar = Werbungskosten sofort“ im Vault fehlt (ABGELEITET, Recherche-Backlog); LR-42 soll Qualitätswerte mit abdecken; WEG-Verwalter „NKA“ ist die WEG-Jahresabrechnung.
+- `ux-reviewer`: keine kritischen Befunde, kein seitlicher Seitenscroll. Umgesetzt: Minus und Dezimalkomma im Dialogtext, doppelter Standardfolgen-Text.
+  **Rest (Zielsprint Z14 oder ZQ):** Vergleichstabelle, Hausgeld und Wirtschaftsplan auf dem Handy als Karten statt scrollender Tabelle (schwer, Hauptaktion liegt außerhalb des Sichtbereichs); Folgenvorschau in Euro je Jahr und Laufzeit im Dialog; Hinweis „niedriger ist besser“ an der Fehlerrate; Fokusreihenfolge Fußzeile vor Kopf.
+- Nicht gelaufen: `code-review` und `/simplify` (für die Opus-Abschlusssitzung vorgesehen, `sprints/README.md` §3); Tagebuch-Notiz, Diagramm im Vergleich, Verkauf in der Chronik (Spiel hat noch keinen Verkauf).
+- Nicht umgesetzt für Z14: Objekt-Detail KPI „Cashflow nach Steuern“, Chip „Mieterhöhung möglich“, Reiter Wertentwicklung und Dokumente (Leerzustand mit Sprint-Hinweis).
+- Usability-Test M-C: Leitfaden bereit (`docs/qa/usability-check-M-C.md`), Durchführung durch Henrik steht aus.
