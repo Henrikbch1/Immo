@@ -46,6 +46,54 @@ body {
   :root {
     accent-color: var(--action-primary);
   }
+
+  /*
+   * Radio in Tokenfarben: der leere Kreis trägt den Rand der Bedienelemente (im dunklen Thema rund 3,8 : 1 statt 3,3 : 1
+   * beim nativen Radio), der gewählte zusätzlich den Punkt. Im Modus „erzwungene Farben“ bleibt das native Radio.
+   */
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 2px solid var(--border-control);
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  input[type="radio"]::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--action-primary);
+    transform: scale(0);
+  }
+
+  input[type="radio"]:checked {
+    border-color: var(--action-primary);
+  }
+
+  input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+  }
+
+  @media (forced-colors: active) {
+    input[type="radio"] {
+      appearance: auto;
+    }
+
+    input[type="radio"]::before {
+      content: none;
+    }
+  }
 }
 
 .tabular {
