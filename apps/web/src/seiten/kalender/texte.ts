@@ -67,7 +67,7 @@ export const FRIST_TEXT: Readonly<
   STEUER_ERKLAERUNG: {
     titel: (f) => `Steuererklärung ${zahl(f, 'jahr')} abgeben`,
     text: () =>
-      'Das ist der letzte Monat für die Anlage V dieses Jahres. Gibst du nicht ab, schätzt das Finanzamt: ein Verlust wird dann nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
+      'Das ist der letzte Monat für die Anlage V dieses Jahres. Gibst du nicht ab, gilt im Spiel eine Schätzung: ein Verlust wird dann nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
   },
   STEUER_BESCHEID: {
     titel: (f) =>

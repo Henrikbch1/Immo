@@ -1,16 +1,26 @@
 /**
- * Parameter der Steuer-Engine (02 §2.13, ADR 0009). Der Tarif § 32a EStG 2026 ist belegt (09 Bundeswerte, am 27.11.2026
- * gegen den Gesetzestext geprüft; 23 §1), AfA-Sätze, 15-%-Grenze und Spekulationsfrist stehen im IC-Vault (Stand
+ * Parameter der Steuer-Engine (02 §2.13, ADR 0009). Der Tarif § 32a EStG 2026 ist belegt (docs/plan/09-fokuslaender.md
+ * Bundeswerte, Primärprüfung vom 27.11.2026; Recherche 23 §1; im IC-Vault fehlt § 32a noch), AfA-Sätze, 15-%-Grenze und Spekulationsfrist stehen im IC-Vault (Stand
  * 2026-09-27). Zeitanteil, Kaufnebenkosten, Bescheiddauer, Abgabefrist und Grenzsteuersatz sind GESCHÄTZT (LR-21 bis LR-25,
  * LR-30), Bodenanteil, Hinweisschwelle und Schätzzuschlag DESIGN. Beträge in Cent, Sätze in Basispunkten.
  */
 import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 
+/** Stand der eigenen Annahmen (GESCHÄTZT und DESIGN); belegte Werte tragen den Stand ihrer Quelle (`standVon`). */
 const STAND = '2026-12-07';
-const Q_TARIF = '09 Bundeswerte „ESt-Tarif 2026“ (geprüft 2026-11-27 gegen § 32a EStG); 23 §1';
+const Q_TARIF =
+  'docs/plan/09-fokuslaender.md Bundeswerte „ESt-Tarif 2026“ (Primärprüfung 2026-11-27); research/23 §1';
 const Q_AFA = 'IC-Vault [[AfA]] (Stand 2026-09-27); 11 §1.4';
 const Q_15 = 'IC-Vault [[Anschaffungsnahe-Herstellungskosten-15-Prozent]] (Stand 2026-09-27); 11 §1.5';
-const Q_GSS = 'IC-Vault [[Grenzsteuersatz]] (Korridor 30 bis 45 %, Beispiel 42 %); 11 §1.7';
+const Q_GSS = 'IC-Vault [[Grenzsteuersatz]] (Stand 2021-02; Korridor 30 bis 45 %, Beispiel 42 %); 11 §1.7';
+
+/** Stand der Quelle eines belegten Werts; ohne Stand in der Quelle gilt der Stand der Annahme. */
+function standVon(quelle: string): string {
+  if (quelle.startsWith(Q_TARIF)) return '2026-11-27';
+  if (quelle.includes('Stand 2026-09-27')) return '2026-09-27';
+  if (quelle.includes('Stand 2021-02')) return '2021-02';
+  return STAND;
+}
 
 function p(
   id: string,
@@ -30,7 +40,7 @@ function p(
       einheit,
       status,
       quelle,
-      stand: STAND,
+      stand: standVon(quelle),
       ...(extra.luecke ? { luecke: extra.luecke } : {}),
       ...(extra.hinweis ? { hinweis: extra.hinweis } : {}),
     },
@@ -56,7 +66,7 @@ const EINZEL = Object.fromEntries([
     'cent',
     'BELEGT',
     Q_TARIF,
-    { hinweis: 'Die Zone endet bei 277.825 Euro, dort beginnt der Satz von 45 Prozent.' },
+    { hinweis: 'Die Zone reicht bis 277.825 Euro, ab 277.826 Euro gilt der Satz von 45 Prozent.' },
   ),
   p(
     'tax.est.tarif.DE-2026.zone5Beginn',
@@ -226,11 +236,18 @@ const EINZEL = Object.fromEntries([
     2_000,
     'bp',
     'DESIGN',
-    '02 §2.13 (Standardfolge, T0 Z12)',
+    'Spielregel Z12 (docs/plan/sprints/Z12.md, T0-Ergebnis 4); im Vault keine Aussage',
     { hinweis: 'Ein Verlust wird bei der Schätzung nicht anerkannt.' },
   ),
   // Spekulationsfrist (nur Anzeige in Z12, § 23 EStG ist nicht Teil des Sprints).
-  p('tax.spek.jahre', 'Spekulationsfrist', 10, 'jahre', 'BELEGT', 'IC-Vault [[Spekulationsfrist]]; 11 §1.9'),
+  p(
+    'tax.spek.jahre',
+    'Spekulationsfrist',
+    10,
+    'jahre',
+    'BELEGT',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27); 11 §1.9',
+  ),
 ]) as Record<string, Parameter>;
 
 export const STEUER_PARAMETER = EINZEL as Record<SteuerParameterId, Parameter>;

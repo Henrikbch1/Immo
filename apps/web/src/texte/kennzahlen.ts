@@ -195,6 +195,44 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Änderung der Mieten',
     satz: (k) => `Gegenüber dem Vormonat sind die Mieten um ${w(k)} anders.`,
   },
+  'steuer.wirkung': {
+    titel: 'Steuerwirkung deiner Vermietung',
+    satz: (k) =>
+      `Deine Einkünfte aus Vermietung ändern die Einkommensteuer um ${w(k)}. Positiv ist eine Nachzahlung, negativ eine Erstattung.`,
+  },
+  'steuer.est.grenzsteuersatz': {
+    titel: 'Einkommensteuer nach Grenzsteuersatz',
+    satz: (k) =>
+      `Mit deinem angenommenen Grenzsteuersatz ergibt sich eine Steuer von ${w(k)}, abgerundet auf volle Euro.`,
+  },
+  'steuer.est.tarif.DE-2026': {
+    titel: 'Einkommensteuer nach Tarif 2026',
+    satz: (k) =>
+      `Der Einkommensteuertarif nach § 32a EStG (Stand 2026) ergibt ${w(k)}, abgerundet auf volle Euro.`,
+  },
+  'steuer.ergebnisVv': {
+    titel: 'Ergebnis aus Vermietung und Verpachtung',
+    satz: (k) =>
+      `Einnahmen abzüglich Werbungskosten und Abschreibung ergeben ${w(k)}. Ein Verlust steht mit Minus.`,
+  },
+  'steuer.afa': {
+    titel: 'Abschreibung (AfA) im Jahr',
+    satz: (k) =>
+      `Das Gebäude wird in diesem Jahr mit ${w(k)} abgeschrieben. Der Boden wird nie abgeschrieben.`,
+  },
+  'steuer.afa.basisAnteilig': {
+    titel: 'AfA nach Monaten im Besitz',
+    satz: (k) => `Für die Monate, in denen dir das Objekt gehörte, ergibt die lineare AfA ${w(k)}.`,
+  },
+  'steuer.afa.monate': {
+    titel: 'AfA für die Monate im Besitz, vor der Teilung durch zwölf',
+    satz: (k) =>
+      `Jahresbetrag mal Monate im Besitz ergibt ${w(k)}. Geteilt durch zwölf ist das die AfA des Jahres.`,
+  },
+  'steuer.afa.jahresbetrag': {
+    titel: 'AfA für ein volles Jahr',
+    satz: (k) => `Gebäudeanteil der Anschaffungskosten mal AfA-Satz ergibt ${w(k)} im Jahr.`,
+  },
   'knk.grestBasis': {
     titel: 'Bemessungsgrundlage Grunderwerbsteuer',
     satz: (k) =>
@@ -418,6 +456,24 @@ export const EINGABE_TEXTE: Record<string, string> = {
   mieteneingangSumme: 'Eingegangene Mieten und Vorauszahlungen',
   hausgeldSumme: 'Hausgeld',
   steuerSumme: 'Einkommensteuer (Erstattung oder Nachzahlung)',
+  afaBasisGebaeude: 'Gebäudeanteil der Anschaffungskosten',
+  afaSatz: 'AfA-Satz',
+  afaMonate: 'Monate im Besitz',
+  monateImJahr: 'Monate im Jahr',
+  afaWeitere: 'AfA auf nachträgliche Herstellungskosten',
+  einnahmenVv: 'Einnahmen aus Vermietung',
+  werbungskostenVv: 'Werbungskosten',
+  afaVv: 'Abschreibung (AfA)',
+  steuerMitErgebnis: 'Steuer mit dem Ergebnis aus Vermietung',
+  steuerOhneErgebnis: 'Steuer ohne dieses Ergebnis',
+  zvE: 'Zu versteuerndes Einkommen',
+  grenzsteuersatz: 'Grenzsteuersatz',
+  zone0: 'Steuer im Grundfreibetrag',
+  zone1: 'Steuer in der ersten Tarifzone',
+  zone2: 'Steuer in der zweiten Tarifzone',
+  zone3: 'Steuer in der dritten Tarifzone',
+  zone4: 'Steuer in der vierten Tarifzone',
+  zone5: 'Steuer in der fünften Tarifzone',
   vermietungskostenSumme: 'Vermarktung und Bewerberprüfung',
   bestehendeRaten: 'Bestehende Raten',
   bwFaktor: 'Beleihungswertfaktor der Bank',
@@ -447,6 +503,26 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
     'Vereinfachung im Spiel: Zins und Tilgung des ersten Darlehensjahres; in späteren Jahren sinkt der Zinsanteil.',
   steuerNaeherung:
     'Vereinfachung im Spiel: Steuer als Grenzsteuersatz × Ergebnis, ohne Soli und Kirchensteuer.',
+  VEREINFACHUNG_OHNE_SOLI:
+    'Vereinfachung im Spiel: Ohne Solidaritätszuschlag und Kirchensteuer. Beide ändern die echte Steuer.',
+  VEREINFACHUNG_OHNE_BRUTTO_NETTO:
+    'Vereinfachung im Spiel: Das Spiel kennt kein Brutto. Als übriges zu versteuerndes Einkommen gilt dein Jahresnetto. Im Tarif fällt der Satz damit eher zu niedrig aus.',
+  VEREINFACHUNG_OHNE_VERLUSTVORTRAG:
+    'Vereinfachung im Spiel: Ein Verlust mindert nur die Steuer auf dein übriges Einkommen. Einen Verlustvortrag oder Verlustrücktrag gibt es nicht.',
+  VEREINFACHUNG_GRENZSTEUERSATZ:
+    'Vereinfachung im Spiel: Die Steuer ist dein angenommener Grenzsteuersatz mal Einkommen. Der echte Tarif steigt stufenlos, der durchschnittliche Satz liegt darunter.',
+  VEREINFACHUNG_OHNE_UST:
+    'Vereinfachung im Spiel: Alle Beträge sind netto geführt. Umsatzsteuer und Vorsteuer kommen nicht vor.',
+  VEREINFACHUNG_ZEITANTEIL:
+    'Vereinfachung im Spiel: Die AfA beginnt im Monat des Nutzen-Lasten-Wechsels und zählt diesen Monat voll. Wie das Finanzamt den ersten Monat zählt, ist offen.',
+  VEREINFACHUNG_KAUFNEBENKOSTEN:
+    'Vereinfachung im Spiel: Grunderwerbsteuer, Notar, Grundbuch und Makler zählen zu den Anschaffungskosten und erhöhen anteilig die AfA. Im echten Fall lassen sich Teile anders einordnen. Besichtigung und Unterlagenprüfung setzt das Spiel gar nicht an.',
+  VEREINFACHUNG_AUFTEILUNG_REFERENZ:
+    'Vereinfachung im Spiel: Den Bodenanteil nimmt das Spiel pauschal an, weil keine Bodenrichtwerte vorliegen. Eine Aufteilung aus dem Kaufvertrag kannst du eintragen.',
+  VEREINFACHUNG_FENSTER_NLW:
+    'Vereinfachung im Spiel: Die drei Jahre der 15-Prozent-Grenze zählen ab dem Nutzen-Lasten-Wechsel. Das Spiel rechnet alle Instandsetzungen und Modernisierungen dieser Zeit zusammen und nimmt jährlich übliche Erhaltung nicht aus.',
+  VEREINFACHUNG_RUECKLAGE:
+    'Vereinfachung im Spiel: Die Zuführung zur Rücklage der Gemeinschaft mindert dein Ergebnis nicht. Den späteren Verbrauch zieht das Spiel nicht nachträglich ab.',
   erhaltungsanteilLinear:
     'Vereinfachung im Spiel: Den Anteil, der ohnehin Instandhaltung gewesen wäre, setzt das Spiel als Alter durch Lebensdauer des alten Bauteils an. Im echten Fall wird er für die einzelne Maßnahme ermittelt.',
   'konto.ohneZinsen': 'Vereinfachung im Spiel: Das Girokonto bringt keine Zinsen und kostet keine Gebühren.',

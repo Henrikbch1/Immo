@@ -426,7 +426,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       return [
         `Das Jahr ${zahl(n.params, 'jahr')} ist vorbei. Für deine Vermietung gibst du die Anlage V ab. Einnahmen, Werbungskosten und Abschreibung stehen im Hauptbuch.`,
         `Abgeben kannst du bis Ende ${monatLang(zahl(n.params, 'frist') as MonthIndex)}. ${stand} Die Rechnung ist vereinfacht und ohne Solidaritätszuschlag und Kirchensteuer. Sie ersetzt keine Steuerberatung.`,
-        'Gibst du nicht ab, schätzt das Finanzamt: Ein Verlust wird nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
+        'Gibst du nicht ab, gilt im Spiel eine Schätzung: Ein Verlust wird nicht anerkannt, auf einen Gewinn kommt ein Zuschlag.',
       ];
     },
   },
@@ -434,7 +434,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: (n) => `Das Finanzamt schätzt dein Jahr ${zahl(n.params, 'jahr')}`,
     text: (n) => [
       `Du hast die Erklärung nicht rechtzeitig abgegeben. Das Finanzamt setzt die Steuer nach Schätzung fest und rechnet mit einem Ergebnis von ${euro(zahl(n.params, 'summeVvCent'), true)}.`,
-      'Ein Verlust wird dabei nicht anerkannt, auf einen Gewinn kommt ein Zuschlag. Der Bescheid folgt in den nächsten Monaten. Einspruch gibt es im Spiel nicht.',
+      'Im Spiel wird dabei ein Verlust nicht anerkannt, und auf einen Gewinn kommt ein Zuschlag. Der Bescheid folgt in den nächsten Monaten. Einspruch gibt es im Spiel nicht.',
     ],
   },
   STEUERBESCHEID: {
@@ -470,7 +470,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
             ? `Voraussichtlich bekommst du ${euro(-saldo, true)} erstattet.`
             : 'Voraussichtlich ändert sich dein Betrag nicht.';
       return [
-        'Deine Arbeiten am Objekt haben die 15-Prozent-Grenze für anschaffungsnahe Herstellungskosten überschritten. Rückwirkend zählen sie nicht mehr als sofort abziehbarer Erhaltungsaufwand, sondern erhöhen die Abschreibung.',
+        'Deine Arbeiten am Objekt haben die 15-Prozent-Grenze für anschaffungsnahe Herstellungskosten überschritten. Im Spiel zählen sie rückwirkend nicht mehr als sofort abziehbarer Erhaltungsaufwand, sondern erhöhen die Abschreibung.',
         `Das ändert dein Ergebnis für ${zahl(n.params, 'jahr')}. Ein Änderungsbescheid folgt. ${folge}`,
       ];
     },

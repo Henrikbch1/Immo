@@ -67,13 +67,13 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
     'Seit zwei Monaten ist die Wohnung nicht vermietet. Viele Gebäudeversicherungen verlangen die Meldung längerer Leerstände. Meldest du nicht und es kommt ein Schaden, kürzt der Versicherer die Leistung.',
   'ev.ES1.titel': 'Deine Steuererklärung steht an',
   'ev.ES1.text':
-    'Für das vergangene Jahr gibst du die Anlage V ab. Das Hauptbuch liefert Einnahmen, Werbungskosten und Abschreibung. Gibst du nicht rechtzeitig ab, schätzt das Finanzamt, und eine Schätzung fällt selten zu deinen Gunsten aus.',
+    'Für das vergangene Jahr gibst du die Anlage V ab. Das Hauptbuch liefert Einnahmen, Werbungskosten und Abschreibung. Gibst du nicht rechtzeitig ab, schätzt im Spiel das Finanzamt. Die Regeln dafür stehen in der Erklärung der Steuerzahl.',
   'ev.ES2.titel': 'Der Steuerbescheid verlangt eine Nachzahlung',
   'ev.ES2.text':
-    'Das Finanzamt hat die Steuer für das Vorjahr festgesetzt. Die Nachzahlung wird mit dem Bescheid fällig und ist von deinem Konto abgebucht. Plane sie künftig als Rücklage ein.',
+    'Das Finanzamt hat die Steuer für das Vorjahr festgesetzt. Die Nachzahlung wird mit dem Bescheid fällig und ist von deinem Konto abgebucht. Im Spiel gibt es keine Vorauszahlungen, die Steuer kommt erst mit dem Bescheid.',
   'ev.ES3.titel': 'Das Finanzamt rechnet ein Jahr neu',
   'ev.ES3.text':
-    'Deine Arbeiten am Objekt haben die 15-Prozent-Grenze der ersten drei Jahre überschritten. Der Aufwand zählt damit nachträglich als Herstellungskosten und wird über die Abschreibung verteilt. Das Finanzamt ändert den Bescheid der betroffenen Jahre.',
+    'Deine Arbeiten am Objekt haben die 15-Prozent-Grenze der ersten drei Jahre überschritten. Der Aufwand zählt damit als Herstellungskosten und wird über die Abschreibung verteilt. Im Spiel rechnet das Finanzamt die betroffenen Jahre rückwirkend neu und ändert den Bescheid. Ob und wie die Rückwirkung im echten Fall greift, ist nicht abschließend geklärt.',
   'ev.E14.titel': 'Die Frist der Abrechnung läuft ab',
   'ev.E14.text':
     'Du musst die Nebenkostenabrechnung innerhalb von zwölf Monaten nach Ende des Abrechnungsjahres zustellen. Nach Fristablauf verlierst du Nachforderungen, ein Guthaben bleibt.',
@@ -119,11 +119,11 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'lern.leerstand':
     'Leerstand ist eine Obliegenheit: Melden schützt deinen Anspruch. Bei Verstoß darf der Versicherer kürzen.',
   'lern.steuererklaerung':
-    'Wer vermietet, erklärt die Einkünfte jedes Jahr in der Anlage V. Das Ergebnis ist Einnahmen minus Werbungskosten minus Abschreibung. Tilgung gehört nicht dazu.',
+    'Wer vermietet, erklärt die Einkünfte jedes Jahr in der Anlage V. Das Ergebnis ist Einnahmen minus Werbungskosten. Zu den Werbungskosten zählen Zinsen, Hausgeld und die Abschreibung, das Spiel zeigt die Abschreibung getrennt. Tilgung gehört nicht dazu.',
   'lern.bescheid':
-    'Die Steuer auf deine Vermietung kommt erst mit dem Bescheid des Folgejahres. Wer ein gutes Jahr hatte, spart die Nachzahlung am besten vorher zurück.',
+    'Im Spiel kommt die Steuer auf deine Vermietung erst mit dem Bescheid des Folgejahres. Vorauszahlungen gibt es nicht, deshalb schlägt ein gutes Jahr später auf dein Konto durch.',
   'lern.anschaffungsnah':
-    'Innerhalb von drei Jahren nach dem Kauf zählen Renovierungen über 15 Prozent der Gebäudekosten als Herstellungskosten. Wer sie über mehrere Rechnungen verteilt, ändert daran nichts.',
+    'Wer in den ersten drei Jahren nach der Anschaffung mehr als 15 Prozent der Gebäudekosten (netto) in Instandsetzung und Modernisierung steckt, hat Herstellungskosten statt sofort abziehbarem Aufwand. Im Spiel zählen alle Rechnungen dieser 36 Monate ab dem Nutzen-Lasten-Wechsel zusammen.',
   'lern.nkafrist':
     'Die Abrechnungsfrist ist eine Ausschlussfrist. Eine WEG-Abrechnung abzuwarten entschuldigt nicht.',
   'lern.grundsteuer':

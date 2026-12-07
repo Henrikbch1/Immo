@@ -246,7 +246,7 @@ type MonthIndex = number;                          // (jahr − 2000) * 12 + (mo
 | Miete, Index-/Staffelmiete, Umlage § 559 | Cent, kaufmännisch | [DES] |
 | BK-Anteil je Mieter | Cent, kaufmännisch; Rundungsdifferenz trägt der Eigentümer | [DES] |
 | Grunderwerbsteuer | auf volle Euro abrunden | [GES] (§ 11 Abs. 2 GrEStG, vom Strang W zu bestätigen, LR-09) |
-| Einkommensteuer | zvE und Steuerbetrag auf volle Euro abrunden (`floorToEuro`) | [GES] (§ 32a, LR-21) |
+| Einkommensteuer | zvE und Steuerbetrag auf volle Euro abrunden (`floorToEuro`) | [BEL] extern (§ 32a, `09` Bundeswerte, Z12; LR-21) |
 | AfA | Jahresbetrag in Cent; Teiljahr in vollen Monaten (n/12) | [GES] (LR-25) |
 | Konto-/Dispozinsen | auf den Monatsend-Saldo | [DES] (Vereinfachung) |
 
@@ -1203,8 +1203,8 @@ cfNachSteuern    = cfNachFinanzierung − steuerwirkung(zeitversetzt im Folgejah
 | ID | Wert | Status |
 |---|---|---|
 | `tax.afa.saetze` (2,5/2/3 %), `tax.afa.degressiv`, `tax.afa7b` | s. o. | `[BEL·C]` / `[WEB→W]` |
-| `tax.est.tarif.DE-2026` (GFB, Zonen, Koeffizienten) | s. o. | `[WEB→W]` Eckwerte, Koeffizienten `[GES]` LR-21 |
-| `tax.est.rundung` (floorToEuro) | | `[GES]` LR-21 |
+| `tax.est.tarif.DE-2026` (GFB, Zonen, Koeffizienten) | s. o. | `[BEL]` extern (`09` Bundeswerte, Primärprüfung 27.11.2026; Vault-Aufnahme offen, LR-21), Stand Z12 |
+| `tax.est.rundung` (floorToEuro) | | `[BEL]` extern (`09`; LR-21) |
 | `tax.fenster15.*` (15 %/3 J.) | | `[BEL·C]` |
 | `tax.spek.*` (10 J., 1.000 € Freigrenze) | | `[BEL·C]` |
 | `tax.pruefrisiko.*` (Aufteilung, 15 %-Nachträge) | Schwellen/Raten | `[DES]` |
@@ -1498,7 +1498,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-18 | Zinsaufschläge (Beleihungsauslauf, Bonität, Vollfinanzierung, Überpreis), Zinsstruktur 5/10/15/20 J., Paketrabatt, Verhandlungsspanne | 2.6 | P3 | Vermittler-Staffeln, Bundesbank MFI-Zins | Parameter + Q-Notiz | 10 L2/L3 |
 | LR-19 | Portfoliobetrachtung: Kriterien, Bezugswert der 80-%-Grenze, Kreditrahmen-Spanne | 2.6 | P5 | Bankpraxis/Vermittler | Fachnotiz | 10 L11/L12, 14 §7 |
 | LR-20 | Anschlussfinanzierung (Forward-Aufschlag/Vorlauf, Prolongation vs. Umschuldung, Kosten), Sondertilgung/Tilgungssatzwechsel, **Vorfälligkeitsentschädigung** (Formel), § 489 BGB, **Nachbeleihung/Cash-out**, Vermittlervergütung, Min./Max.-Tilgung | 2.6 | P5 | BGB, Banken-/Vermittlerinfos, Verbraucherzentrale | Fachnotizen | 10 L5–L8/L17/L22/L23, 14 §7 |
-| LR-21 | **ESt-Tarif § 32a 2026**: Zonen-Koeffizienten, Rundung | 2.13 | P4 | EStG § 32a, BMF | `20-Regeln` Jahrgang `DE-2026` | 11 L1, 20 §C.1 Nr. 13 |
+| LR-21 | **ESt-Tarif § 32a 2026**: Zonen-Koeffizienten, Rundung | 2.13 | P4 | EStG § 32a, BMF | `20-Regeln` Jahrgang `DE-2026` | 11 L1, 20 §C.1 Nr. 13 **Z12-Stand:** Koeffizienten und Rundung BELEGT über `09` Bundeswerte (Primärprüfung 27.11.2026, Recherche 23 §1); im Vault fehlt § 32a weiter, Aufnahme als Regel `DE-2026` offen. Recherche 23 nennt eine widersprüchliche Gesetzesänderung für 2026 (Standortfördergesetz), vor einer Fortschreibung gegenlesen. |
 | LR-22 | Historische Steuer-Jahrgänge (Tarif, AfA, Soli, Freigrenze) für H-Szenarien | 2.13, 2.14 | P6 | EStG-Fassungen | `20-Regeln` Jahrgänge | 11 L1, 05 A5 |
 | LR-23 | Soli, Kirchensteuer, Splitting/Zusammenveranlagung, Bescheid-/Vorauszahlungsdauern | 2.13 | P4/P5 | SolZG, EStG | Fachnotiz | 11 L1/L2/L12 |
 | LR-24 | Kaufnebenkosten in AfA-Bemessungsgrundlage (Gebäudeanteil) vs. sofort | 2.13 | P4 | BMF/BFH | Fachnotiz | 11 L3 |
@@ -1535,6 +1535,12 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-55 | Renditeschwellen nach Zinswende, Fallstudien 2023–2026 | 2.5, 2.1 | P6 | immocation 2025/26, eigene Recherche | Q-Notizen | 13 §8.12, 14 §7, 05 C2 |
 | LR-56 | Lebensereignis-Raten (Jobverlust, Trennung, Krankheit), Gehaltsschocks | 2.7 | P5 | Destatis/IAB, SOEP | Parameter | – (Design, `[GES]`) |
 | LR-75 | Vorgeschichte übernommener Mietverträge (§ 566 BGB, Vault [[Mieterhoehung]]): seit Z9-Review umgesetzt (`vorgeschichte` in `vermietung/uebernahme.ts`, Mietbeginn und letzte Erhöhung des Verkäufers zählen für Sperrfristen und Kappung). Offen sind nur die Verteilungen `lease.uebernahme.*` (Mietdauer, Anteil und Höhe der Erhöhungen), GESCHÄTZT; Stand 06.12.2026 | 2.8 | P4 | Exposé- und Verwalterdaten, Mieterhöhungshistorie aus Kaufunterlagen | Parameter | Z9-Review |
+| LR-76 | Steuerverfahren: gesetzliche Abgabefrist (auch beratene Erklärungen), Schätzung nach § 162 AO (Zuschlag, Verlustanerkennung), Verspätungszuschlag, Zinsen auf Nachzahlung und Erstattung. Im Spiel Annahmen: Frist Juli (`tax.erklaerung.fristMonat`), Schätzzuschlag 20 % (`tax.schaetzung.zuschlag`, DESIGN), Bescheiddauer 2 bis 6 Monate (LR-23) | 2.13 | P4 | AO, EStG | Fachnotiz | Z12 T6 |
+| LR-77 | Einkommensteuer-Vorauszahlungen (Termine, Anpassung, Wirkung auf den Cashflow): in Z12 nicht modelliert, die Steuer kommt nur mit dem Bescheid; der Spieler erfährt das in `lern.bescheid` | 2.13 | P5 | EStG § 37 | Fachnotiz | Z12 T6 |
+| LR-78 | Versicherungsleistung und Schadenbeseitigung im Fenster der 15-%-Grenze (Einnahme oder Minderung des Erhaltungsaufwands), Abgrenzung „jährlich übliche Erhaltung“, Zuschüsse, AfA-Beginn nachträglicher Herstellungskosten (Spiel: ab Buchungsmonat). Ergänzt LR-30 | 2.13 | P4 | BMF/BFH | Fachnotiz | Z12 T6 |
+| LR-79 | Zahlungen der WEG-Rücklage (Entnahme, Sonderumlage) und Abzug der Rücklagenzuführung erst bei Verbrauch: im Spiel mindert die Zuführung das Ergebnis nicht und der Verbrauch wird nicht nachträglich abgezogen (`VEREINFACHUNG_RUECKLAGE`). Ergänzt LR-31 | 2.13, 2.10 | P4 | BMF/BFH | Fachnotiz | Z12 T6 |
+| LR-80 | Jahreswechsel im Zufluss-Abfluss-Prinzip (§ 11 EStG, 10-Tage-Regel für regelmäßig wiederkehrende Zahlungen) und Fortschreibung des Tarifs für Folgejahre (Eckwerte mal Inflation, mit LR-22): im Spiel gilt der Buchungsmonat und der Jahrgang `DE-2026` für alle Spieljahre | 2.13 | P4/P6 | EStG | Fachnotiz | Z12 T6 |
+| LR-81 | Kaufnebenkosten, die keine Anschaffungskosten sind (Grundschuldkosten, Disagio, Finanzierungsnebenkosten als Werbungskosten), Makler und Notar/Grundbuch getrennt. Im Spiel gelten Grunderwerbsteuer, Notar, Grundbuch und Makler als Anschaffungskosten. Ergänzt LR-24 | 2.13 | P4 | BMF/BFH | Fachnotiz | Z12 T6 |
 
 **Pflege:** Das Register ist maschinenlesbar zu führen (`docs/luecken.yml` = `{ id, parameterIds[], engine, phase, quelle, vaultZiel, status }`); der Parameter-Build (1.7) verknüpft `luecke` ↔ Parameter, meldet geschlossene Lücken und den GES-Anteil je Engine (Release-Ziel < 20 %).
 
