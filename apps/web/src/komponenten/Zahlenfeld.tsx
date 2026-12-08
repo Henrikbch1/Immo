@@ -45,13 +45,15 @@ export function Zahlenfeld({
 
   const zahl = parseDeZahl(wert);
   const fehler =
-    zahl === null
-      ? 'Bitte eine Zahl eingeben, z. B. 300.000 oder 4,5.'
-      : zahl < min || zahl > max
-        ? `Bitte einen Wert zwischen ${min.toLocaleString('de-DE')} und ${max.toLocaleString('de-DE')} eingeben.`
-        : ganzzahl && !Number.isInteger(zahl)
-          ? 'Bitte eine ganze Zahl eingeben.'
-          : null;
+    zahl === null && wert.trim() === ''
+      ? null
+      : zahl === null
+        ? 'Bitte eine Zahl eingeben, z. B. 300.000 oder 4,5.'
+        : zahl < min || zahl > max
+          ? `Bitte einen Wert zwischen ${min.toLocaleString('de-DE')} und ${max.toLocaleString('de-DE')} eingeben.`
+          : ganzzahl && !Number.isInteger(zahl)
+            ? 'Bitte eine ganze Zahl eingeben.'
+            : null;
 
   return (
     <div>

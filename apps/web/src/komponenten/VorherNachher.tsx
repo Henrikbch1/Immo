@@ -4,13 +4,13 @@ import { euro, euroMitVorzeichen, monatLang } from '../spiel/texte.ts';
 function monateText(n: number | null): string {
   return n === null
     ? 'keine laufenden Ausgaben'
-    : `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Monate`;
+    : `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${n === 1 ? 'Monat' : 'Monate'}`;
 }
 
 function delta(v: number | null, n: number | null): string {
   if (v === null || n === null) return '';
   const d = Math.round((n - v) * 10) / 10;
-  return `${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Monate`;
+  return `${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${Math.abs(d) === 1 ? 'Monat' : 'Monate'}`;
 }
 
 /** Vorher → Nachher (K-17, O-04, O-05): Kernwerte mit Δ und Vorzeichen, dazu wann die Wirkung eintritt. */

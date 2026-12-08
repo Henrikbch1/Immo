@@ -5,7 +5,7 @@ import type { SondertilgungAnsicht, SondertilgungFehler } from './ansicht.ts';
 export const SONDERTILGUNG_FEHLER: Readonly<Record<SondertilgungFehler, (freiCent: number) => string>> = {
   BETRAG: () => 'Gib einen Betrag über 0 € ein, höchstens so hoch wie die Restschuld.',
   UEBER_RECHT: (frei) =>
-    `Im Spiel ist über dein freies Recht von ${euro(frei, true)} hinaus nur eine Rückzahlung mit Entschädigung möglich. Bei dem heutigen Zins wäre sie null, deshalb nimmt die Bank diesen Betrag nicht an. Das Recht beginnt im Spiel neu am Jahrestag der Auszahlung.`,
+    `Im Spiel ist über dein freies Recht von ${euro(frei, true)} hinaus nur eine Rückzahlung mit Entschädigung möglich. Beim heutigen Zins wäre die Entschädigung null, und das Spiel lässt dann keine Rückzahlung über dem Recht zu. Das Recht beginnt im Spiel neu am Jahrestag der Auszahlung.`,
   GELD_FEHLT: () => 'Auf deinem Konto fehlt das Geld für die Rückzahlung und die Entschädigung.',
   STATUS: () => 'Dieses Darlehen ist nicht mehr offen.',
 };
@@ -34,8 +34,8 @@ export function bindungHinweis(monate: number): string {
   const jahre = Math.floor(monate / 12);
   const rest = monate % 12;
   const dauer = [
-    jahre ? `${jahre} ${jahre === 1 ? 'Jahr' : 'Jahre'}` : '',
-    rest ? `${rest} ${rest === 1 ? 'Monat' : 'Monate'}` : '',
+    jahre ? `${jahre} ${jahre === 1 ? 'Jahr' : 'Jahren'}` : '',
+    rest ? `${rest} ${rest === 1 ? 'Monat' : 'Monaten'}` : '',
   ]
     .filter(Boolean)
     .join(' und ');

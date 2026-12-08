@@ -18,7 +18,11 @@ function schoeneSchritte(max: number): number[] {
   const zehner = 10 ** Math.floor(Math.log10(roh));
   const schritt = [1, 2, 2.5, 5, 10].map((f) => f * zehner).find((s) => s >= roh) ?? roh;
   const ticks: number[] = [];
-  for (let t = 0; t <= max + schritt * 0.001; t += schritt) ticks.push(t);
+  // Der letzte Tick liegt mindestens beim Maximum, sonst läuft die Linie über den Plotbereich hinaus.
+  for (let t = 0; ; t += schritt) {
+    ticks.push(t);
+    if (t >= max) break;
+  }
   return ticks;
 }
 
@@ -161,7 +165,13 @@ export function RestschuldDiagramm({
                 stroke="var(--text-muted)"
                 strokeDasharray="3 3"
               />
-              <text x={x(zinsbindungJahre) + 6} y={RAND.oben + 12} fontSize="12" fill="var(--text-muted)">
+              <text
+                x={x(zinsbindungJahre) + (zinsbindungJahre / jahre > 0.8 ? -6 : 6)}
+                y={RAND.oben + 12}
+                fontSize="12"
+                textAnchor={zinsbindungJahre / jahre > 0.8 ? 'end' : 'start'}
+                fill="var(--text-muted)"
+              >
                 Ende Zinsbindung
               </text>
             </g>

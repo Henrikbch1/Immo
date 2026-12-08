@@ -131,10 +131,11 @@ function DetailMitSpiel({ stand, darlehenId }: { stand: Spielstand; darlehenId: 
           Tilgungsplan nach Jahren
         </h2>
         <p className="mt-0 mb-2 text-sm text-muted">
-          Bei unverändertem Zins. Die Monate eines Jahres klappst du auf.
+          Bei unverändertem Zins, bis zum Ende der Zinsbindung. Die Monate eines Jahres klappst du auf.
         </p>
+        <p className="mt-0 mb-2 text-sm text-muted sm:hidden">Die Tabelle lässt sich seitlich wischen.</p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-left">
+          <table className="w-full min-w-[30rem] border-collapse text-left">
             <caption className="sr-only">Zins, Tilgung und Restschuld je Kalenderjahr</caption>
             <thead>
               <tr className="border-b border-border-decor text-sm text-muted">

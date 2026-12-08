@@ -32,6 +32,7 @@ export function Kredite({ stand }: { stand: Spielstand }) {
   }
   return (
     <div>
+      <p className="mt-0 mb-2 text-sm text-muted sm:hidden">Die Tabelle lässt sich seitlich wischen.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[48rem] border-collapse text-left">
           <caption className="sr-only">
