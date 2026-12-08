@@ -34,3 +34,17 @@ Der Vault enthält keinen Wert zu Sondertilgungsrecht, Kündigungsrecht, VFE, Fo
 ## UX-Prüfung (`ux-reviewer`)
 Behoben: leeres Restschuld-Diagramm (Achse), abgeschnittenes Label „Ende Zinsbindung“, Fehlermeldung im unberührten Zahlenfeld, „in 10 Monate“, „−1 Monate“, Wisch-Hinweis für Tabellen auf dem Handy, Hinweis „bis zum Ende der Zinsbindung“ im Tilgungsplan, Sprintzähler.
 Offen (Zielsprint ZQ): Karten statt Tabellen auf dem Handy; Spalten Bank, Tilgung und Beleihung in der Kreditübersicht; Break-even-Zins und Beleihung im Vorher-nachher-Block; Bank als eigener Reiter oder Navigationspunkt mit aktivem Zustand; Warn-Icon bei ausgeschöpftem Rahmen; Hinweis „ohne Mieteinnahmen“ bei negativem Cashflow nach Anschluss; Aktionen Bankgespräch und Unterlagen aktualisieren der Bankseite (T5 entfallen).
+
+## Opus-Abschlussreview (08.12.2026, Branch `ccr-2309acef-djrjgk`)
+`code-review` (medium) über `dda6cd3..58b1151`. Behoben (Commits `Z15 Review: …`):
+- **Kündigungsrecht nach Anschluss:** `kostenlosAb` zählte die zehn Jahre samt Frist immer ab der ersten Auszahlung. Nach Prolongation oder Forward war damit fast sofort jede Rückzahlung kostenfrei. Neues Feld `Darlehen.vereinbart` (Monat der Wahl), das Kündigungsrecht zählt ab dort.
+- **Gescheiterte Ablösung:** Reichte der Giro am Bindungsende nicht, sagte die Nachricht „Du hattest keinen Anschluss gewählt“. Jetzt Parameter `abloesungGescheitert` und ein eigener Satz; das ungenutzte Feld `ablosungGescheitert` ist entfernt.
+- **PS7 mit zugesagten Darlehen:** Laufende Käufe mit Zusage fehlten in Gesamtbeleihung und Einkommensgrenze, `schuldenGesamt` zählte sie aber. `AntragEingabe.zugesagtCent` (ohne den eigenen Kauf) geht jetzt in beide Kriterien ein.
+- **Kreditrahmen:** rechnete mit 0 % Tilgung und zeigte bei Banken mit Stresszins plus Tilgung zu viel freien Rahmen. Jetzt `darlehen.anfangstilgung.standard` (2 %).
+- **Umschuldung ohne Geld:** Die Kosten wurden auch ohne Deckung gebucht. Die Option ist jetzt mit `LIQUIDITAET` gesperrt, wenn der Giro die Kosten nicht deckt; der Sperrtext nennt die Kosten.
+- Kleinere: VFE rechnet den Zinsschaden auf die Schuld zu Monatsbeginn; Bankbeziehung zählt nur laufende Darlehen; Basisbindung der variablen Kondition (`bank.anschluss.variabelBasisJahre`) und Kostenverteilung der robustesten Option (`bank.anschluss.kostenVerteilungMonate`) als DESIGN-Parameter, Standardbindung aus `darlehen.zinsbindung.standard`; „Du hast die Prolongation … gewählt“ statt „Du hast Die Prolongation“, Ablösung ohne „0,00 % Zins für 0 Jahre“; Monate in `VorherNachher` und der Betrag „Freies Recht ausschöpfen“ über `@immo/ui` mit geschütztem Leerzeichen.
+- Regressionstests in `packages/sim-core/src/regression/z15-review.test.ts` (6 Fälle).
+
+Nicht umgesetzt: Forward-Vereinbarung zählt für das Kündigungsrecht ab dem Monat der Wahl (§ 489 Abs. 1 Nr. 2 BGB sinngemäß, im Vault nicht belegt, Status bleibt bei den Parametern `bank.kuendigung.*`). PS5 (Haushalt) kennt die Rate zugesagter, noch nicht ausgezahlter Darlehen weiterhin nicht (älter als Z15, Zielsprint ZQ). `ux-reviewer` lief bereits in der Umsetzung; das Review änderte nur Texte, daher kein zweiter Lauf.
+
+Kennzahlen nach dem Review: `pnpm verify:kurz` grün (1561 Tests, 179 Dateien), `pnpm e2e:kurz` grün (184). Determinismus-Hash unverändert.
