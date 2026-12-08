@@ -303,6 +303,25 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Frei vor Kapitaldienst',
     satz: (k) => `Nach allen Ausgaben bleiben ${w(k)} im Monat, bevor das neue Darlehen bedient wird.`,
   },
+  'bank.kreditrahmen': {
+    titel: 'Kreditrahmen',
+    satz: (k, alle) => {
+      const frei = alle['bank.haushaltsMax'];
+      return `Deine Bank trägt insgesamt ${w(k)} Schulden. Davon nutzt du schon einen Teil, ${w(frei)} sind noch frei. Neue Mieteinnahmen zählen erst, wenn das Objekt gekauft ist.`;
+    },
+  },
+  'bank.vfe': {
+    titel: 'Vorfälligkeitsentschädigung',
+    satz: (k) =>
+      k.wert > 0
+        ? `Zahlst du mehr zurück, als dein Recht erlaubt, ersetzt du der Bank ${w(k)} an entgangener Zinsmarge bis zum Ende der Zinsbindung.`
+        : 'Für diese Rückzahlung fällt keine Entschädigung an.',
+  },
+  'bank.anschlussRate': {
+    titel: 'Rate nach dem Anschluss',
+    satz: (k) =>
+      `Nach dem Anschluss zahlst du ${w(k)} im Monat, gerechnet auf die Restschuld am Ende der Zinsbindung.`,
+  },
   'bank.ueberschuss': {
     titel: 'Überschuss im Bankansatz',
     satz: (k) =>
@@ -545,11 +564,16 @@ export const EINGABE_TEXTE: Record<string, string> = {
   vermietungskostenSumme: 'Vermarktung und Bewerberprüfung',
   bestehendeRaten: 'Bestehende Raten',
   bwFaktor: 'Beleihungswertfaktor der Bank',
+  genutzt: 'Schon genutzte Schulden',
+  rateNeu: 'Rate nach dem Anschluss',
   ekEinsatz: 'Eigenkapital für Kaufpreis und Nebenkosten',
   freiJahr: 'Frei im Jahr vor Kapitaldienst',
   lebenshaltungBank: 'Lebenshaltung im Bankansatz',
   liquide: 'Liquide Mittel',
   marktwert: 'Marktwert',
+  mietAnrechnungOhneVertrag: 'Anteil der angerechneten Miete ohne Mietvertrag',
+  bestandsmieten: 'Mieten deines Bestands',
+  bestandKosten: 'Kosten und Kapitaldienst deines Bestands',
   mietAnrechnung: 'Anteil der angerechneten Miete',
   monateProJahr: 'Monate im Jahr',
   netto: 'Nettoeinkommen',
@@ -561,6 +585,12 @@ export const EINGABE_TEXTE: Record<string, string> = {
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
+  vfeNaeherung:
+    'Vereinfachung im Spiel: Die Entschädigung ist die Zinsmarge zwischen deinem Zins und dem Wiederanlagezins der Bank, über die Restlaufzeit abgezinst. Die echte Berechnung nach Aktiv-Passiv-Vergleich oder Aktiv-Aktiv-Methode ist feiner. Der Wiederanlagezins ist geschätzt.',
+  kreditrahmenOhneNeueMiete:
+    'Vereinfachung im Spiel: Der Rahmen rechnet deinen Haushalt mit dem heutigen Bestand und ohne ein neues Objekt. Die Miete eines neuen Objekts erhöht ihn erst nach dem Kauf. Wie die Bank Mieten anrechnet, ist geschätzt.',
+  anschlussZinsGeschaetzt:
+    'Vereinfachung im Spiel: Der Zins des Anschlusses ist aus dem Bauzins von heute geschätzt, mit einem festen Unterschied je Bank. Wie sich der Zins bis zum Bindungsende entwickelt, weiß niemand.',
   'portfolio.steuer.grenzsteuersatz':
     'Vereinfachung im Spiel: Die Steuer auf das Ergebnis aus Vermietung und Verpachtung wird mit deinem Grenzsteuersatz auf zwölf Monate verteilt. Die genaue Steuer steht im Jahresabschluss.',
   stresszinsNurZins:
@@ -621,6 +651,8 @@ export function kennzahlText(schluessel: string): { titel: string; satz: Satz } 
 }
 
 export function titelVon(schluessel: string): string {
+  const vfeJahr = /^eingabe\.vfeJahr(\d+)$/.exec(schluessel);
+  if (vfeJahr) return `Entschädigung im ${vfeJahr[1]}. Jahr der Restlaufzeit`;
   if (schluessel.startsWith('kostenart.')) {
     const art = schluessel.slice('kostenart.'.length) as keyof typeof KOSTENART_TEXT;
     return KOSTENART_TEXT[art] ?? art;

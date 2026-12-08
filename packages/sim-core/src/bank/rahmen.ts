@@ -4,12 +4,14 @@
  * `kreditrahmen` ist die einzige Quelle für „Rahmen frei“ (AK-S29-1): die Bank-Seite und die Vorschau lesen diese Funktion.
  */
 
-import { bankrechnung } from '../kalkulation/bankkennzahlen.ts';
+import { type AntragEingabe, type Bankrechnung, bankrechnung } from '../kalkulation/bankkennzahlen.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Cents, cents } from '../kern/geld.ts';
+import { aktuellerBauzins } from '../makro/select.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { bestandAusHauptbuch, personVon } from './bestand.ts';
+import { type PortfolioErgebnis, portfolioTraegt } from './portfolio.ts';
 import { bankAnsatz } from './profile.ts';
 import type { Bank } from './typen.ts';
 
@@ -22,6 +24,10 @@ export interface Kreditrahmen {
   /** Haushaltsüberschuss vor einem neuen Darlehen, je Monat. */
   freiMonatCent: Cents;
   explain: Kennzahl;
+  /** Haushaltsrechnung nach dem Ansatz der Bank (für die Bank-Seite, jede Zahl mit Erklär-Karte). */
+  rechnung: Bankrechnung;
+  /** Portfoliobetrachtung ohne neues Objekt zum Bauzins von heute; null ohne Bestand. */
+  portfolio: PortfolioErgebnis | null;
 }
 
 /** Summe der Restschuld aller Darlehen (zugesagte zählen mit dem Ursprungsbetrag). */
@@ -35,28 +41,28 @@ export function schuldenGesamt(s: Pick<Spielstand, 'darlehen'>): Cents {
 
 export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null): Kreditrahmen {
   const person = personVon(s);
-  const r = bankrechnung(
-    {
-      objekt: {
-        kaufpreisCent: cents(0),
-        marktwertCent: cents(0),
-        bundesland: 'HB',
-        nkmIstMonatCent: cents(0),
-        kalteBkMonatCent: cents(0),
-        mietvertragVorhanden: false,
-        maklerSatzBp: null,
-      },
-      darlehenWunschCent: cents(0),
-      zinsbindungJahre: 10,
-      anfTilgungBp: 0 as never,
-      ekEinsatzCent: cents(0),
-      person,
-      liquideCent: cents(s.konten.giroCent),
-      bestand: bestandAusHauptbuch(s, welt),
-      unterlagen: [],
+  const eingabeA: AntragEingabe = {
+    objekt: {
+      kaufpreisCent: cents(0),
+      marktwertCent: cents(0),
+      bundesland: 'HB',
+      nkmIstMonatCent: cents(0),
+      kalteBkMonatCent: cents(0),
+      mietvertragVorhanden: false,
+      maklerSatzBp: null,
     },
-    bankAnsatz(bank.werte, person.personen, bank.profil),
-  );
+    darlehenWunschCent: cents(0),
+    zinsbindungJahre: 10,
+    anfTilgungBp: 0 as never,
+    ekEinsatzCent: cents(0),
+    person,
+    liquideCent: cents(s.konten.giroCent),
+    bestand: bestandAusHauptbuch(s, welt),
+    unterlagen: [],
+  };
+  const ansatz = bankAnsatz(bank.werte, person.personen, bank.profil);
+  const r = bankrechnung(eingabeA, ansatz);
+
   const genutzt = schuldenGesamt(s);
   const frei = cents(r.haushaltsMax.wert);
   const explain = abgeleitet({
@@ -75,5 +81,14 @@ export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null
     freiCent: frei,
     freiMonatCent: cents(r.zwischen['bank.freiVorKapitaldienst']?.wert ?? 0),
     explain,
+    rechnung: r,
+    portfolio:
+      eingabeA.bestand.length > 0
+        ? portfolioTraegt(eingabeA, bank, {
+            sollzinsBp: aktuellerBauzins(s),
+            anrechenbareMieteMonatCent: 0,
+            marktwertCent: 0,
+          })
+        : null,
   };
 }

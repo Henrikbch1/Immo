@@ -25,6 +25,7 @@ export type Ziel =
   | { typ: 'einheit'; objektId: string; einheitId: string }
   | { typ: 'jahresabschluss'; jahr: number }
   | { typ: 'steuern'; jahr: number }
+  | { typ: 'anschluss'; darlehenId: string }
   | { typ: 'objekt'; objektId: string; reiter: string };
 
 export interface FristZeile {
@@ -62,6 +63,9 @@ function zielVon(f: Frist): { ziel: Ziel | null; text: string } {
   }
   if (f.code === 'STEUER_BESCHEID') {
     return { ziel: { typ: 'steuern', jahr: Number(f.params.jahr) }, text: 'Zu den Steuern' };
+  }
+  if (f.code === 'DARLEHEN_ZINSBINDUNG_ENDE' && typeof f.params.darlehenId === 'string') {
+    return { ziel: { typ: 'anschluss', darlehenId: f.params.darlehenId }, text: 'Zum Anschluss' };
   }
   const objektId = f.objektId;
   if (!objektId) return { ziel: null, text: '' };

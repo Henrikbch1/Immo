@@ -224,6 +224,33 @@ const finanzen = createRoute({
   validateSearch: finanzenSucheAus,
   component: FinanzenRoute,
 });
+const DarlehenSeite = lazyRouteComponent(
+  () => import('./seiten/kredite/DarlehenDetail.tsx'),
+  'DarlehenDetail',
+);
+const darlehenRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen/kredit/$darlehenId',
+  beforeLoad: nurAktuellesSpiel,
+  component: DarlehenSeite,
+});
+const AnschlussSeite = lazyRouteComponent(
+  () => import('./seiten/kredite/anschluss/Anschluss.tsx'),
+  'Anschluss',
+);
+const anschlussRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/finanzen/kredit/$darlehenId/anschluss',
+  beforeLoad: nurAktuellesSpiel,
+  component: AnschlussSeite,
+});
+const BankSeite = lazyRouteComponent(() => import('./seiten/bank/Bank.tsx'), 'Bank');
+const bankRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bank',
+  beforeLoad: nurAktuellesSpiel,
+  component: BankSeite,
+});
 const BestandSeite = lazyRouteComponent(() => import('./seiten/bestand/Bestand.tsx'), 'Bestand');
 const bestand = createRoute({
   getParentRoute: () => wurzel,
@@ -441,6 +468,9 @@ const routeTree = wurzel.addChildren([
   entscheidung,
   bericht,
   finanzen,
+  darlehenRoute,
+  anschlussRoute,
+  bankRoute,
   bestand,
   portfolioRoute,
   einheitenRoute,

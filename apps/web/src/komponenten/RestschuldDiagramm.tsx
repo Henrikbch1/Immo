@@ -31,9 +31,12 @@ const kurzEuro = (cents: number) =>
 export function RestschuldDiagramm({
   reihen,
   zinsbindungJahre,
+  startName = 'Auszahlung',
 }: {
   reihen: Reihe[];
   zinsbindungJahre: number;
+  /** Name des Index 0, bei laufenden Darlehen „Jetzt“. */
+  startName?: string;
 }) {
   const huelle = useRef<HTMLDivElement>(null);
   const [breite, setBreite] = useState(640);
@@ -97,7 +100,7 @@ export function RestschuldDiagramm({
         aria-valuetext={
           aktiv === null
             ? 'Kein Jahr gewählt'
-            : `${aktiv === 0 ? 'Auszahlung' : `Ende Jahr ${aktiv}`}: ${reihen
+            : `${aktiv === 0 ? startName : `Ende Jahr ${aktiv}`}: ${reihen
                 .map((r) => `${r.name} ${formatEuro(r.werte[aktiv] ?? 0, { ganz: true })}`)
                 .join(', ')}`
         }
@@ -206,7 +209,7 @@ export function RestschuldDiagramm({
           className="pointer-events-none absolute top-8 rounded-blatt border border-border-decor bg-raised px-3 py-2 text-sm shadow-schwebend"
           style={x(aktiv) > breite / 2 ? { right: breite - x(aktiv) + 12 } : { left: x(aktiv) + 12 }}
         >
-          <div className="font-semibold">{aktiv === 0 ? 'Auszahlung' : `Ende Jahr ${aktiv}`}</div>
+          <div className="font-semibold">{aktiv === 0 ? startName : `Ende Jahr ${aktiv}`}</div>
           {reihen.map((r) => (
             <div key={r.name} className="tabular flex justify-between gap-4">
               <span className="text-muted">{reihen.length > 1 ? r.name : 'Restschuld'}</span>

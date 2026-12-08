@@ -1,17 +1,23 @@
 import {
+  anschlussUebersicht,
+  bp,
+  eur,
   jahrVon,
   type Kennzahl,
   kaufReview,
   kernkennzahlen,
+  kreditrahmen,
   liquiditaet,
   monatsbericht,
   nkaErklaerung,
   objektDetail,
+  vfe,
   wegErklaerung,
   wegVonObjekt,
 } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
-import { monate } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { MPB_GILT, monate, weltMit } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { standMitDarlehen } from '../../../../packages/sim-core/src/testhelfer/darlehen.ts';
 import { imJanuar } from '../seiten/abrechnung/testHilfe.ts';
 import { mitBestandsmieter, TEST_WELT } from '../seiten/vermietung/testHilfe.ts';
 import { EINGABE_TEXTE, kennzahlText, titelVon } from './kennzahlen.ts';
@@ -47,6 +53,18 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
       const j = imJanuar();
       return kernkennzahlen(j, jahrVon(j.uhr.monat) - 1) ?? {};
     })(),
+    kredite: (() => {
+      const welt = weltMit(MPB_GILT);
+      const x = standMitDarlehen(welt, 24);
+      const d = x.darlehen.L1;
+      const bank = Object.values(x.bank.banken)[0];
+      if (!d || !bank) return {};
+      return {
+        rahmen: kreditrahmen(x, bank, welt),
+        vfe: vfe(d, eur(30_000), x.uhr.monat, bp(300)),
+        anschluss: anschlussUebersicht(x, 'L1', welt),
+      };
+    })(),
     weg: (() => {
       const weg = wegVonObjekt(s, 'O1');
       return weg ? wegErklaerung(weg) : {};
@@ -63,7 +81,8 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
         if (!kennzahlText(k.schluessel)) fehlend.push(k.schluessel);
         for (const p of k.herleitung) {
           if (p.schluessel.startsWith('eingabe.')) {
-            if (!EINGABE_TEXTE[p.schluessel.slice('eingabe.'.length)]) fehlend.push(p.schluessel);
+            const name = p.schluessel.slice('eingabe.'.length);
+            if (titelVon(p.schluessel) === name && !EINGABE_TEXTE[name]) fehlend.push(p.schluessel);
           } else if (
             !p.schluessel.startsWith('param.') &&
             !p.schluessel.startsWith('konst.') &&

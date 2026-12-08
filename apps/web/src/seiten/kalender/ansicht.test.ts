@@ -1,5 +1,7 @@
 import { FRIST_ART, type FristCode, fristen } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
+import { MPB_GILT, weltMit } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { standMitDarlehen } from '../../../../../packages/sim-core/src/testhelfer/darlehen.ts';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
 import { kalenderAnsicht, kalenderSucheAus } from './ansicht.ts';
 import { ART_TEXT, FRIST_TEXT } from './texte.ts';
@@ -64,6 +66,16 @@ describe('Kalender-Ansicht', () => {
     const weg = alle.find((e) => e.id.startsWith('WEG_VERSAMMLUNG'));
     expect(weg?.ziel).toEqual({ typ: 'objekt', objektId: 'O1', reiter: 'kosten' });
     expect(alle.find((e) => e.id.startsWith('REGEL_CO2_5A'))?.ziel).toBeNull();
+  });
+
+  it('AK-S28-1: Bindungsende ist im Kalender, auch 36 Monate vorher, und führt zum Anschluss-Assistenten', () => {
+    const s = standMitDarlehen(weltMit(MPB_GILT), 120 - 36);
+    const e = kalenderAnsicht(s)
+      .gruppen.flatMap((g) => g.eintraege)
+      .find((x) => x.id.startsWith('DARLEHEN_ZINSBINDUNG_ENDE'));
+    expect(e?.monat).toBe(s.darlehen.L1?.bindungEnde);
+    expect(e?.ziel).toEqual({ typ: 'anschluss', darlehenId: 'L1' });
+    expect(e?.zielText).toBe('Zum Anschluss');
   });
 
   it('ohne Spielzustand mit Fristen ist der Kalender leer', () => {

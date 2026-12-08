@@ -40,6 +40,17 @@ function ZielLink({ ziel, text }: { ziel: Ziel; text: string }) {
       </Link>
     );
   }
+  if (ziel.typ === 'anschluss') {
+    return (
+      <Link
+        to="/spiel/$spielId/finanzen/kredit/$darlehenId/anschluss"
+        params={{ spielId: SPIEL_ID, darlehenId: ziel.darlehenId } as never}
+        className={textLinkZiel}
+      >
+        {text}
+      </Link>
+    );
+  }
   if (ziel.typ === 'einheit') {
     return (
       <Link

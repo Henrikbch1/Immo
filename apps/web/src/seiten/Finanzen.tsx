@@ -3,9 +3,9 @@ import { knopfPrimaer } from '../komponenten/knopf.ts';
 import { Reiterleiste } from '../komponenten/Reiterleiste.tsx';
 import { SPIEL_ID } from '../shell/navigation.ts';
 import { useSpiel } from '../spiel/app.ts';
-import { Kredite } from './finanzen/Kredite.tsx';
 import { Liquiditaet } from './finanzen/Liquiditaet.tsx';
 import { FINANZEN_REITER, type FinanzenReiter, type FinanzenSuche } from './finanzen/suche.ts';
+import { Kredite } from './kredite/Kredite.tsx';
 
 const werkzeug =
   'grid gap-0.5 border-b border-border-decor py-3 text-fg no-underline hover:bg-surface erweitert:grid-cols-[14rem_minmax(0,1fr)] erweitert:gap-x-6';
@@ -38,6 +38,10 @@ export function Finanzen({ suche }: { suche: FinanzenSuche }) {
             <Link to="/spiel/$spielId/finanzen/anfrage" params={{ spielId: SPIEL_ID }} className={werkzeug}>
               <span className="font-medium">Finanzierung anfragen</span>
               <span className="text-muted">Bei mehreren Banken anfragen und die Angebote vergleichen</span>
+            </Link>
+            <Link to="/spiel/$spielId/bank" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+              <span className="font-medium">Bank</span>
+              <span className="text-muted">Kreditrahmen, Beleihung und wie dein Bestand zählt</span>
             </Link>
             <Link to="/spiel/$spielId/markt/kaeufe" params={{ spielId: SPIEL_ID }} className={werkzeug}>
               <span className="font-medium">Deine Käufe</span>

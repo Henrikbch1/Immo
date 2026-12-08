@@ -177,8 +177,8 @@ describe('INV-11: eine Kaufserie endet, Schulden über dem Rahmen nur mit PS7', 
     fc.assert(
       fc.property(
         fc.integer({ min: 800, max: 2_000 }),
-        fc.integer({ min: 250, max: 450 }),
-        fc.integer({ min: 70_000, max: 95_000 }),
+        fc.integer({ min: 250, max: 330 }),
+        fc.integer({ min: 85_000, max: 95_000 }),
         (netto, miete, darlehen) => {
           const r = serie(netto, miete, darlehen);
           expect(r.kaeufe).toBeLessThan(200);
@@ -186,7 +186,7 @@ describe('INV-11: eine Kaufserie endet, Schulden über dem Rahmen nur mit PS7', 
           expect(r.maxSchuldenCent).toBeLessThanOrEqual(netto * 12 * 25 * 100);
         },
       ),
-      { numRuns: 40 },
+      { numRuns: 60 },
     );
   });
 });

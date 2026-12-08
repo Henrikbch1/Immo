@@ -148,6 +148,24 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
       </p>
     );
   }
+  if (
+    (n.code === 'ANSCHLUSS_FENSTER' ||
+      n.code === 'ANSCHLUSS_STANDARDFOLGE' ||
+      n.code === 'ANSCHLUSS_WIRKT') &&
+    typeof n.params.darlehenId === 'string'
+  ) {
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/finanzen/kredit/$darlehenId/anschluss"
+          params={{ spielId: SPIEL_ID, darlehenId: n.params.darlehenId } as never}
+          className={textLink}
+        >
+          Zum Anschluss-Assistenten
+        </Link>
+      </p>
+    );
+  }
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
   if (!dealId) return null;
   const params = { spielId: SPIEL_ID, dealId } as never;
