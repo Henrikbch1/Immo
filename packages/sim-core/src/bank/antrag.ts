@@ -143,14 +143,31 @@ export function bankFehler(s: Spielstand, b: BankBefehl, welt: Welt | null): Feh
     return null;
   }
   const e = k.entscheidung;
-  if (k.status !== 'BEANTWORTET' || (e?.typ !== 'ZUSAGE' && e?.typ !== 'GEGENANGEBOT'))
+  const istAngebot = e?.typ === 'ZUSAGE' || e?.typ === 'GEGENANGEBOT';
+  // Ablehnen geht immer, solange die Antwort noch offen im Posteingang liegt: So hängt kein Angebot fest, auch wenn
+  // der Kauf inzwischen beendet oder bezahlt ist.
+  if (b.typ === 'kreditangebotAblehnen') {
+    if (istAngebot && (k.status === 'BEANTWORTET' || antwortOffen(s, k.id))) return null;
     return { code: 'KEIN_ANGEBOT', params: { antragId: k.id } };
+  }
+  if (k.status !== 'BEANTWORTET' || !istAngebot) return { code: 'KEIN_ANGEBOT', params: { antragId: k.id } };
   if (s.uhr.monat > e.gueltigBis) return { code: 'FRIST_ABGELAUFEN', params: { antragId: k.id } };
   const d = s.deals[k.dealId] as Deal;
   if (istEnde(d.status)) return { code: 'DEAL_BEENDET', params: { dealId: d.id, status: d.status } };
+  if (
+    d.unter === 'BEZAHLT' ||
+    (d.termine.kaufpreisFaellig !== undefined && d.termine.kaufpreisFaellig < s.uhr.monat)
+  )
+    return { code: 'KAUFPREIS_BEZAHLT', params: { dealId: d.id } };
   if (b.typ === 'kreditangebotAnnehmen' && d.darlehenId !== undefined)
     return { code: 'ZUSAGE_VORHANDEN', params: { dealId: d.id, darlehenId: d.darlehenId } };
   return null;
+}
+
+function antwortOffen(s: Spielstand, antragId: string): boolean {
+  return Object.keys(s.posteingang).some(
+    (id) => id.startsWith(`BANK_ANTWORT-${antragId}-`) && (s.posteingang[id] as Nachricht).status === 'OFFEN',
+  );
 }
 
 function nachrichtMit(s: Spielstand, id: string, status: Nachricht['status'], gewaehlt?: string): Spielstand {
@@ -245,7 +262,7 @@ export function wendeBankBefehlAn(s: Spielstand, b: BankBefehl, welt: Welt | nul
     }
     case 'kreditangebotAblehnen': {
       const k = antragZu(s, b.antragId) as Kreditantrag;
-      const neu: Kreditantrag = { ...k, status: 'ABGELEHNT' };
+      const neu: Kreditantrag = k.status === 'BEANTWORTET' ? { ...k, status: 'ABGELEHNT' } : k;
       return antwortAbschliessen(
         { ...s, bank: { ...s.bank, antraege: { ...s.bank.antraege, [k.id]: neu } } },
         k,

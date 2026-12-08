@@ -195,6 +195,44 @@ describe('Bank-Engine: Anfrage und Antwort', () => {
     expect(validieren(x, befehl(x, { typ: 'kreditangebotAnnehmen', antragId: k.id }), WELT)?.code).toBe(
       'KEIN_ANGEBOT',
     );
+    // Die Antwort im Posteingang verfällt mit und hält „Weiter“ nicht mehr an.
+    const n = Object.values(x.posteingang).filter(
+      (m) => m.code === 'BANK_ANTWORT' && m.params.typ === 'ZUSAGE',
+    );
+    expect(n.every((m) => m.status === 'VERFALLEN' && !m.stoppt)).toBe(true);
+  });
+
+  it('Solange eine andere Bank noch prüft, hält ein Angebot „Weiter“ nicht an; ist die letzte Antwort da, schon', () => {
+    const s = start();
+    const a = angebot(s);
+    let x = tue(s, { typ: 'dealStarten', angebotId: a.id });
+    const frage = (y: Spielstand, bankId: string) =>
+      tue(y, {
+        typ: 'kreditanfrage',
+        dealId: 'D1',
+        bankIds: [bankId],
+        wunsch: wunschFuer(a.preisCent),
+        unterlagen: ALLE,
+      });
+    x = frage(x, 'B1');
+    // Die zweite Bank fragst du später an: Sie prüft noch, wenn die erste antwortet.
+    x = monate(x, 1);
+    x = frage(x, 'B2');
+    for (let i = 0; i < 6 && x.bank.antraege.K1?.status === 'LAEUFT'; i++) x = monate(x, 1);
+    const k1 = x.bank.antraege.K1 as Kreditantrag;
+    const k2 = x.bank.antraege.K2 as Kreditantrag;
+    expect(k1.status).toBe('BEANTWORTET');
+    expect(['ZUSAGE', 'GEGENANGEBOT']).toContain(k1.entscheidung?.typ);
+    expect(k2.status).toBe('LAEUFT');
+    const antwort1 = () =>
+      Object.values(x.posteingang).find((m) => m.code === 'BANK_ANTWORT' && m.params.antragId === 'K1');
+    expect(antwort1()?.status).toBe('OFFEN');
+    expect(antwort1()?.stoppt).toBe(false);
+    expect(weiter(x, { typ: 'MONAT' }, WELT).simulierteMonate).toBe(1);
+    for (let i = 0; i < 6 && x.bank.antraege.K2?.status === 'LAEUFT'; i++) x = monate(x, 1);
+    expect(x.bank.antraege.K2?.status).toBe('BEANTWORTET');
+    // Jetzt kannst du vergleichen: Das offene Angebot hält wieder an.
+    expect(antwort1()?.stoppt).toBe(true);
   });
 });
 
@@ -273,6 +311,34 @@ describe('Bank-Engine: Annahme, Auszahlung, Kapitaldienst', () => {
     expect(x.darlehen.L1).toBeUndefined();
     expect(x.deals.D1?.darlehenId).toBeUndefined();
     expect(istEnde(x.deals.D1?.status ?? 'SICHTUNG')).toBe(true);
+  });
+
+  it('Kauf beendet, Angebot offen: Ablehnen geht weiter, Annehmen nicht, und die Antwort verfällt im nächsten Monat', () => {
+    let x = mitAntworten(start());
+    const zusage = antraege(x).find((k) => k.entscheidung?.typ === 'ZUSAGE') as Kreditantrag;
+    x = tue(x, { typ: 'dealAbbrechen', dealId: 'D1' });
+    expect(validieren(x, befehl(x, { typ: 'kreditangebotAnnehmen', antragId: zusage.id }), WELT)?.code).toBe(
+      'DEAL_BEENDET',
+    );
+    expect(validieren(x, befehl(x, { typ: 'kreditangebotAblehnen', antragId: zusage.id }), WELT)).toBeNull();
+    x = monate(x, 1);
+    const offen = Object.values(x.posteingang).filter(
+      (m) => m.code.startsWith('BANK_') && m.status === 'OFFEN',
+    );
+    expect(offen).toEqual([]);
+    expect(weiter(x, { typ: 'MONAT' }, WELT).simulierteMonate).toBe(1);
+  });
+
+  it('Kaufpreis schon bezahlt: Annehmen nicht mehr möglich (die Auszahlung kommt nur bei Fälligkeit), Ablehnen schon', () => {
+    let x = mitAntworten(start());
+    const zusage = antraege(x).find((k) => k.entscheidung?.typ === 'ZUSAGE') as Kreditantrag;
+    const d = x.deals.D1;
+    if (!d) throw new Error('Kauf fehlt');
+    x = { ...x, deals: { ...x.deals, D1: { ...d, unter: 'BEZAHLT' } } };
+    expect(validieren(x, befehl(x, { typ: 'kreditangebotAnnehmen', antragId: zusage.id }), WELT)?.code).toBe(
+      'KAUFPREIS_BEZAHLT',
+    );
+    expect(validieren(x, befehl(x, { typ: 'kreditangebotAblehnen', antragId: zusage.id }), WELT)).toBeNull();
   });
 
   it('Ablehnen im Entscheidungsdialog setzt den Antrag auf ABGELEHNT', () => {

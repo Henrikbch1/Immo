@@ -57,6 +57,8 @@ export interface ErgebnisKarte {
   keinHebel: string | null;
   /** Annehmen nur bei ZUSAGE oder GEGENANGEBOT, solange gültig und nichts anderes angenommen ist. */
   annehmen: { text: string; daten: BefehlDaten } | null;
+  /** Warum ein gültiges Angebot nicht mehr angenommen werden kann (Kaufpreis schon fällig oder Kauf beendet). */
+  zuSpaet: string | null;
   antwortMonat: MonthIndex;
   antwortText: string;
   /** Die abgeschickte Anfrage, nur lesbar (laufende Anträge). */
@@ -132,7 +134,16 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
     e && (e.typ === 'ABSAGE' || e.typ === 'GEGENANGEBOT')
       ? hebelZeilen(s, k).filter((h) => !(e.typ === 'GEGENANGEBOT' && h.art === 'DARLEHEN_SENKEN'))
       : [];
-  const gueltig = angebot !== null && angebot.gueltigBis >= s.uhr.monat && k.status === 'BEANTWORTET';
+  const deal = s.deals[k.dealId];
+  const faellig = deal?.termine.kaufpreisFaellig;
+  const zuSpaet =
+    !deal || deal.status === 'BESTAND' || deal.status === 'VERLOREN' || deal.status === 'ABGELEHNT'
+      ? 'Der Kauf ist abgeschlossen, das Angebot brauchst du nicht mehr.'
+      : deal.unter === 'BEZAHLT' || (faellig !== undefined && faellig < s.uhr.monat)
+        ? 'Der Kaufpreis war schon fällig. Ein Darlehen wird nur im Monat der Fälligkeit ausgezahlt, du kannst das Angebot nur noch ablehnen.'
+        : null;
+  const gueltig =
+    angebot !== null && angebot.gueltigBis >= s.uhr.monat && k.status === 'BEANTWORTET' && zuSpaet === null;
   const knopfZins = angebot ? formatProzentAusBp(angebot.sollzinsBp, 2) : '';
   return {
     antragId: k.id,
@@ -166,6 +177,7 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
             daten: { typ: 'kreditangebotAnnehmen', antragId: k.id },
           }
         : null,
+    zuSpaet: angebot !== null && k.status === 'BEANTWORTET' ? zuSpaet : null,
     antwortMonat: k.antwortMonat,
     anfrage: {
       darlehenCent: k.eingabe.darlehenWunschCent,

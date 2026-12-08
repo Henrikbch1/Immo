@@ -725,6 +725,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   FRIST_ABGELAUFEN: 'Das Gegenangebot gilt nicht mehr. Gib ein neues Kaufangebot ab.',
   ENTWURF_FEHLT: 'Der Notar hat den Vertragsentwurf noch nicht fertig.',
   BEREITS_BEURKUNDET: 'Der Kaufvertrag ist schon beurkundet. Jetzt gibt es keinen Rückzieher mehr.',
+  KAUFPREIS_BEZAHLT:
+    'Der Kaufpreis war schon fällig. Ein Darlehen wird nur im Monat der Fälligkeit ausgezahlt, deshalb kannst du dieses Angebot nur noch ablehnen.',
   WELT_FEHLT: 'Die Regionaldaten sind noch nicht geladen. Versuch es gleich noch einmal.',
   ANTRAG_UNBEKANNT: 'Diesen Kreditantrag gibt es in deinem Spiel nicht.',
   ANTRAG_EXISTIERT: 'Bei dieser Bank läuft für diesen Kauf schon ein Antrag.',

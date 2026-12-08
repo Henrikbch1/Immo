@@ -93,6 +93,47 @@ function bankWissen(
   return { ...basis, merkmale: { ...basis.merkmale, ...neu } };
 }
 
+/**
+ * Für den Kauf braucht es keine Bankantwort mehr: Der Kauf ist beendet, oder der Kaufpreis war schon fällig (die
+ * Auszahlung eines Darlehens kommt nur im Monat der Fälligkeit). Offene Anträge verfallen dann, statt „Weiter“ zu blockieren.
+ */
+export function finanzierungVorbei(deal: Deal, monat: MonthIndex): boolean {
+  if (istEnde(deal.status) || deal.unter === 'BEZAHLT') return true;
+  const faellig = deal.termine.kaufpreisFaellig;
+  return faellig !== undefined && faellig <= monat;
+}
+
+function offeneAntwortIds(s: { posteingang: Record<string, Nachricht> }, antragId: string): string[] {
+  return Object.keys(s.posteingang)
+    .sort()
+    .filter(
+      (id) =>
+        (id.startsWith(`BANK_ANTWORT-${antragId}-`) || id.startsWith(`BANK_RUECKFRAGE-${antragId}-`)) &&
+        (s.posteingang[id] as Nachricht).status === 'OFFEN',
+    );
+}
+
+/**
+ * Ein Angebot hält „Weiter“ nur an, wenn du dich jetzt entscheiden musst: Der Kauf hat noch kein angenommenes Darlehen,
+ * und entweder prüft keine andere Bank mehr (dann kannst du vergleichen) oder das Angebot gilt nur noch diesen Monat.
+ * Solange andere Banken noch prüfen, kannst du auf deren Antwort warten.
+ */
+function angebotStoppt(
+  n: Nachricht,
+  antraege: Record<string, Kreditantrag>,
+  s: { deals: Record<string, Deal> },
+  naechster: MonthIndex,
+): boolean {
+  const antragId = String(n.params.antragId ?? '');
+  const k = antraege[antragId];
+  if (k?.status !== 'BEANTWORTET') return false;
+  if (s.deals[k.dealId]?.darlehenId !== undefined) return false;
+  const e = k.entscheidung;
+  if (e?.typ !== 'ZUSAGE' && e?.typ !== 'GEGENANGEBOT') return false;
+  if (e.gueltigBis <= naechster) return true;
+  return !Object.values(antraege).some((x) => x.dealId === k.dealId && x.status === 'LAEUFT');
+}
+
 export const bankEngine: Engine = {
   id: 'bank',
   schritte: [
@@ -142,11 +183,15 @@ export const bankEngine: Engine = {
         const antraege: Kreditantrag[] = [];
         const geloescht: string[] = [];
         const wissen: Record<string, AngebotsWissen> = {};
+        const neueNachrichten: Nachricht[] = [];
+        /** Nachrichten-IDs, die in diesem Schritt verfallen (Angebot abgelaufen oder Kauf ohne Bedarf). */
+        const verfallen = new Set<string>();
         for (const id of Object.keys(s.bank.antraege).sort()) {
           const k = s.bank.antraege[id] as Kreditantrag;
           const deal = s.deals[k.dealId] as Deal;
-          if ((k.status === 'LAEUFT' || k.status === 'BEANTWORTET') && istEnde(deal.status)) {
+          if ((k.status === 'LAEUFT' || k.status === 'BEANTWORTET') && finanzierungVorbei(deal, monat)) {
             antraege.push({ ...k, status: 'ABGELAUFEN' });
+            for (const nid of offeneAntwortIds(s, k.id)) verfallen.add(nid);
             continue;
           }
           if (k.status === 'LAEUFT' && k.antwortMonat <= naechster) {
@@ -163,7 +208,7 @@ export const bankEngine: Engine = {
               );
             }
             antraege.push({ ...k, entscheidung, status: 'BEANTWORTET' });
-            melde(antwortNachricht(k, entscheidung, naechster, deal.darlehenId !== undefined));
+            neueNachrichten.push(antwortNachricht(k, entscheidung, naechster, deal.darlehenId !== undefined));
             continue;
           }
           const e = k.entscheidung;
@@ -173,6 +218,7 @@ export const bankEngine: Engine = {
             e.gueltigBis < naechster
           ) {
             antraege.push({ ...k, status: 'ABGELAUFEN' });
+            for (const nid of offeneAntwortIds(s, k.id)) verfallen.add(nid);
             melde({
               id: `ZUSAGE_LAEUFT_AB-${k.id}`,
               code: 'ZUSAGE_LAEUFT_AB',
@@ -183,6 +229,28 @@ export const bankEngine: Engine = {
               status: 'INFO',
             });
           }
+        }
+        // Stand der Anträge nach diesem Schritt: Grundlage für die Frage, ob ein Angebot „Weiter“ anhält.
+        const nachher: Record<string, Kreditantrag> = { ...s.bank.antraege };
+        for (const k of antraege) nachher[k.id] = k;
+        for (const nid of [...verfallen].sort()) {
+          const n = s.posteingang[nid] as Nachricht;
+          melde({ ...n, status: 'VERFALLEN', stoppt: false });
+        }
+        const offen: Nachricht[] = [
+          ...neueNachrichten,
+          ...Object.keys(s.posteingang)
+            .sort()
+            .filter((nid) => nid.startsWith('BANK_ANTWORT-') && !verfallen.has(nid))
+            .map((nid) => s.posteingang[nid] as Nachricht)
+            .filter((n) => n.status === 'OFFEN' && !neueNachrichten.some((x) => x.id === n.id)),
+        ];
+        for (const n of offen) {
+          const stoppt =
+            n.code === 'BANK_ANTWORT' && n.optionen?.includes('annehmen')
+              ? angebotStoppt(n, nachher, s, naechster)
+              : n.stoppt;
+          if (neueNachrichten.includes(n) || stoppt !== n.stoppt) melde({ ...n, stoppt });
         }
         for (const id of Object.keys(s.darlehen).sort()) {
           const d = s.darlehen[id] as Darlehen;

@@ -6,6 +6,7 @@ import { spielStore, useSpiel } from '../../spiel/app.ts';
 import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { AnnahmePruefschritt } from '../finanzierung/AnnahmePruefschritt.tsx';
+import { entscheidungAnsicht } from '../finanzierung/entscheidungAnsicht.ts';
 import { einzelKnopfText, optionBeschriftung } from './ansicht.ts';
 import { Folgenvorschau } from './Folgenvorschau.tsx';
 
@@ -130,12 +131,18 @@ function BankAngebot({ n }: { n: Nachricht }) {
   const [fehler, setFehler] = useState<Fehler | null>(null);
   const dealId = String(n.params.dealId ?? '');
   const antragId = String(n.params.antragId ?? '');
+  const karte = stand
+    ? entscheidungAnsicht(stand, dealId).karten.find((k) => k.antragId === antragId)
+    : undefined;
   return (
     <div className="mt-4 max-w-prose border-t border-border-decor pt-3">
+      {karte?.zuSpaet ? <p className="mt-0 mb-3 font-medium">{karte.zuSpaet}</p> : null}
       <div className="flex flex-wrap gap-3">
-        <button type="button" className={knopfPrimaer} onClick={() => setPruefen(true)}>
-          Angebot prüfen und annehmen
-        </button>
+        {karte?.annehmen ? (
+          <button type="button" className={knopfPrimaer} onClick={() => setPruefen(true)}>
+            Angebot prüfen und annehmen
+          </button>
+        ) : null}
         <button
           type="button"
           className={knopfUmriss}

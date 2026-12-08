@@ -128,6 +128,7 @@ export function ErgebnisKarte({
         </div>
       ) : null}
       {karte.keinHebel ? <p className="mt-3 mb-0 font-medium">{karte.keinHebel}</p> : null}
+      {karte.zuSpaet ? <p className="mt-3 mb-0 font-medium">{karte.zuSpaet}</p> : null}
       {karte.annehmen || karte.status === 'BEANTWORTET' ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {karte.annehmen ? (
