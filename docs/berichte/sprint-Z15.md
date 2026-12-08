@@ -18,7 +18,7 @@
 - `RestschuldDiagramm` hatte einen Fehler in der Achse: bei einer Restschuld knapp über einem schönen Schritt lag die Linie über dem Plotbereich. Jetzt reicht der letzte Tick mindestens bis zum Maximum. `Zahlenfeld` zeigt bei leerem, unberührtem Feld keinen Fehler mehr.
 
 ## Kennzahlen
-- Tests: 1555 (Vitest, 178 Dateien), `pnpm verify:kurz` grün. E2E: `e2e/anschluss.spec.ts` mit 6 Tests je Projekt (Desktop und Handy, 12 grün), axe hell und dunkel für Kredite, Detail, Anschluss und Bank ohne Verstoß.
+- Tests: 1555 (Vitest, 178 Dateien), `pnpm verify:kurz` und `pnpm e2e:kurz` grün (E2E 184 grün, 2 übersprungen). Neu: `e2e/anschluss.spec.ts` mit 6 Tests je Projekt (Desktop und Handy, 12 grün), axe hell und dunkel für Kredite, Detail, Anschluss und Bank ohne Verstoß.
 - Kern: neue Module `portfolio`, `rahmen`, `sondertilgung`, `vfe`, `anschluss`, `anschlussAnwenden`, `beziehung`, `darlehenBefehle`; neue Schritte B05, B06; 2 neue Befehle. Determinismus-Hash unverändert, Langlauf-Test grün.
 - Property INV-11 (Kaufserie endet) und INV-13 (Sondertilgung) grün, Regressionstests R-02 und R-07.
 
