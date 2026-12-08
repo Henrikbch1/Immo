@@ -116,7 +116,7 @@ export function standMitMieter(regionId?: string): { stand: Spielstand; envelope
 }
 
 /** Offene Nachrichten würden „Weiter“ anhalten: für E2E als verfallen markieren. */
-function entsperrePost(s: Spielstand): Spielstand {
+export function entsperrePost(s: Spielstand): Spielstand {
   const post = Object.fromEntries(
     Object.entries(s.posteingang).map(([id, n]) => [
       id,
@@ -126,7 +126,7 @@ function entsperrePost(s: Spielstand): Spielstand {
   return { ...s, posteingang: post };
 }
 
-function verpacke(stand: Spielstand): { stand: Spielstand; envelope: Record<string, unknown> } {
+export function verpacke(stand: Spielstand): { stand: Spielstand; envelope: Record<string, unknown> } {
   return {
     stand,
     envelope: {
