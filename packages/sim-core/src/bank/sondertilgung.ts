@@ -21,10 +21,15 @@ export function stFrei(d: Darlehen): Cents {
   return cents(Math.max(0, stRecht(d) - (d.stGenutztCent ?? 0)));
 }
 
-/** Ab diesem Monat kann das Darlehen ohne Entschädigung zurückgezahlt werden (Zinsbindungsende oder Kündigungsrecht samt Frist). */
+/**
+ * Ab diesem Monat kann das Darlehen ohne Entschädigung zurückgezahlt werden (Zinsbindungsende oder Kündigungsrecht samt Frist).
+ * Das Kündigungsrecht zählt ab der letzten Zinsvereinbarung (Prolongation, Forward, Umschuldung), sonst ab der Auszahlung.
+ */
 export function kostenlosAb(d: Darlehen): MonthIndex {
   const kuendigung =
-    (d.auszahlung ?? d.bindungEnde) + pw('bank.kuendigung.jahre') * 12 + pw('bank.kuendigung.fristMonate');
+    (d.vereinbart ?? d.auszahlung ?? d.bindungEnde) +
+    pw('bank.kuendigung.jahre') * 12 +
+    pw('bank.kuendigung.fristMonate');
   return Math.min(d.bindungEnde, kuendigung) as MonthIndex;
 }
 

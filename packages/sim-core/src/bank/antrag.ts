@@ -21,7 +21,7 @@ import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
-import { bestandAusHauptbuch, personVon } from './bestand.ts';
+import { bestandAusHauptbuch, personVon, zugesagtOffen } from './bestand.ts';
 import { basiszins } from './konditionen.ts';
 import type { AntragEingabe, Darlehen, Entscheidung, Kreditantrag, UnterlagenId, Wunsch } from './typen.ts';
 
@@ -95,6 +95,7 @@ export function antragEingabe(
     person: personVon(s),
     liquideCent: cents(s.konten.giroCent),
     bestand: bestandAusHauptbuch(s, welt),
+    zugesagtCent: zugesagtOffen(s, dealId),
     unterlagen: [...unterlagen],
   };
 }

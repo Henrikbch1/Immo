@@ -273,6 +273,8 @@ export const bankEngine: Engine = {
                 ? neueKondition(d, monat, w)
                 : null;
           const standard = wirkung === null;
+          // Ablösung gewählt, aber der Giro reicht im Stichtag nicht: die Standardfolge greift, die Nachricht sagt warum.
+          const abloesungGescheitert = standard && w?.option === 'ABLOESUNG';
           if (!wirkung && std) {
             wirkung = neueKondition(d, monat, {
               option: 'VARIABEL',
@@ -295,6 +297,7 @@ export const bankEngine: Engine = {
               zinsBp: wirkung.darlehen.sollzinsBp,
               rateAltCent: d.rateCent,
               rateNeuCent: wirkung.darlehen.rateCent,
+              ...(abloesungGescheitert ? { abloesungGescheitert: 1 } : {}),
             },
             gelesen: false,
             stoppt: false,

@@ -6,11 +6,12 @@
 
 import { type AntragEingabe, type Bankrechnung, bankrechnung } from '../kalkulation/bankkennzahlen.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
-import { type Cents, cents } from '../kern/geld.ts';
+import { bp, type Cents, cents } from '../kern/geld.ts';
 import { aktuellerBauzins } from '../makro/select.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { bestandAusHauptbuch, personVon } from './bestand.ts';
+import { bestandAusHauptbuch, personVon, zugesagtOffen } from './bestand.ts';
 import { type PortfolioErgebnis, portfolioTraegt } from './portfolio.ts';
 import { bankAnsatz } from './profile.ts';
 import type { Bank } from './typen.ts';
@@ -53,11 +54,13 @@ export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null
     },
     darlehenWunschCent: cents(0),
     zinsbindungJahre: 10,
-    anfTilgungBp: 0 as never,
+    // Banken mit Stresszins plus Tilgung rechnen mit der üblichen Anfangstilgung, sonst wäre der Rahmen zu hoch.
+    anfTilgungBp: bp(pw('darlehen.anfangstilgung.standard')),
     ekEinsatzCent: cents(0),
     person,
     liquideCent: cents(s.konten.giroCent),
     bestand: bestandAusHauptbuch(s, welt),
+    zugesagtCent: zugesagtOffen(s),
     unterlagen: [],
   };
   const ansatz = bankAnsatz(bank.werte, person.personen, bank.profil);

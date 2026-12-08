@@ -37,10 +37,11 @@ export function vfe(d: Darlehen, betrag: Cents, monat: MonthIndex, wiederanlageB
     for (let t = 1; t <= rest; t++) {
       const zins = roundHalfAwayFromZero((schuld * d.sollzinsBp) / 120_000);
       const tilgung = Math.min(Math.max(d.rateCent - zins, 0), schuld);
-      schuld -= tilgung;
       faktor /= abzins;
       // Anteil des zurückgezahlten Betrags an der Restschuld bleibt gleich: Schaden = Betrag × Restschuld_t ÷ Restschuld_0.
+      // Der Zins des Monats t läuft auf die Schuld zu Monatsbeginn, getilgt wird danach.
       const anteil = (betrag * schuld) / d.restschuldCent;
+      schuld -= tilgung;
       jahrSumme += (anteil * marge * faktor) / 120_000;
       if (t % 12 === 0 || t === rest) {
         posten.push({

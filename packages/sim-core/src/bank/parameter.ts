@@ -75,6 +75,8 @@ export type Z15ParameterId =
   | 'bank.anschluss.fenster.2'
   | 'bank.anschluss.fenster.3'
   | 'bank.anschluss.kalenderMonate'
+  | 'bank.anschluss.variabelBasisJahre'
+  | 'bank.anschluss.kostenVerteilungMonate'
   | 'bank.beziehung.punkteJeDarlehen'
   | 'bank.beziehung.punkteJeJahr'
   | 'bank.beziehung.punkteJeBp'
@@ -583,6 +585,24 @@ export const BANK_PARAMETER = Object.fromEntries([
     'monate',
     'LR-20',
     '03 S-28, AK-S28-1.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.anschluss.variabelBasisJahre',
+    'Standardfolge: Zinsbindung, deren Basiszins die variable Anschlusskondition trägt',
+    5,
+    'jahre',
+    'LR-20',
+    'Festlegung des Spiels: die variable Kondition folgt dem kurzen Ende der Zinskurve; im Vault nicht belegt.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.anschluss.kostenVerteilungMonate',
+    'Robusteste Option: einmalige Kosten werden über so viele Monate auf die Stressrate verteilt',
+    120,
+    'monate',
+    'LR-20',
+    'Festlegung des Spiels für den Vergleich im Anschluss-Assistenten (zehn Jahre).',
     'DESIGN',
   ),
   ges(

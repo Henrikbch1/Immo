@@ -83,6 +83,15 @@ export function restschuldVon(s: Pick<Spielstand, 'darlehen'>, objektId: string)
   );
 }
 
+/** Ursprungsbetrag der zugesagten, noch nicht ausgezahlten Darlehen (Kauf läuft), ohne den Kauf `ohneDealId`. */
+export function zugesagtOffen(s: Pick<Spielstand, 'darlehen'>, ohneDealId?: string): Cents {
+  return cents(
+    Object.values(s.darlehen)
+      .filter((d) => d.status === 'ZUGESAGT' && d.dealId !== ohneDealId)
+      .reduce((a, d) => a + d.ursprungCent, 0),
+  );
+}
+
 /** Je Objekt: vertragliche Kaltmiete, kalte Betriebskosten (Vorauszahlung), Kapitaldienst und nicht umlagefähige Kosten. */
 export function bestandAusHauptbuch(s: Spielstand, welt: Welt | null = null): AntragEingabe['bestand'] {
   return Object.keys(s.objekte)

@@ -16,8 +16,6 @@ const ursache = { typ: 'BEFEHL', id: 'anschlussWaehlen' } as const;
 export interface AnschlussWirkung {
   darlehen: Darlehen;
   buchungen: BuchungsEingabe[];
-  /** Die Ablösung scheiterte an der Liquidität: es gilt die Standardfolge. */
-  ablosungGescheitert?: true;
 }
 
 function bezug(d: Darlehen) {
@@ -28,7 +26,13 @@ function bezug(d: Darlehen) {
 export function neueKondition(
   d: Darlehen,
   monat: MonthIndex,
-  kond: { option: AnschlussWahl['option'] | 'VARIABEL'; bankId: string; zinsBp: Bp; bindungJahre: number },
+  kond: {
+    option: AnschlussWahl['option'] | 'VARIABEL';
+    bankId: string;
+    zinsBp: Bp;
+    bindungJahre: number;
+    gewaehlt?: MonthIndex;
+  },
 ): AnschlussWirkung {
   const R = d.restschuldCent;
   const rate = monatsrate(R, kond.zinsBp, d.anfTilgungBp);
@@ -68,6 +72,7 @@ export function neueKondition(
         bankId: kond.bankId,
         ursprungCent: R,
         auszahlung: monat,
+        vereinbart: kond.gewaehlt ?? monat,
         sollzinsBp: kond.zinsBp,
         rateCent: rate,
         bindungEnde: (monat + kond.bindungJahre * 12) as MonthIndex,
@@ -80,6 +85,7 @@ export function neueKondition(
   return {
     darlehen: {
       ...rest,
+      vereinbart: kond.gewaehlt ?? monat,
       sollzinsBp: kond.zinsBp,
       rateCent: rate,
       bindungEnde: (monat + kond.bindungJahre * 12) as MonthIndex,

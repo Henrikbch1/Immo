@@ -71,6 +71,8 @@ export function portfolioTraegt(
     restschuld += b.restschuld;
     marktwert += o.marktwertCent as number;
   }
+  // Zugesagte Darlehen laufender Käufe zählen als Schuld; ihr Objekt gehört noch nicht zum Bestand (vorsichtig).
+  restschuld += a.zugesagtCent ?? 0;
   const objekteOk = !unbekannt && a.bestand.length > 0 && hoechste < schwelle;
 
   const gesamtNenner = Math.max(1, marktwert + neu.marktwertCent);

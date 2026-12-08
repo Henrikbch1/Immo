@@ -58,6 +58,8 @@ export interface AntragEingabe {
     restschuldCent?: Cents;
     marktwertCent?: Cents;
   }>;
+  /** Z15 (PS7): zugesagte, noch nicht ausgezahlte Darlehen anderer Käufe; zählen in Gesamtbeleihung und Einkommensgrenze. */
+  zugesagtCent?: Cents;
   unterlagen: ReadonlyArray<UnterlagenId>;
 }
 

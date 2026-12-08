@@ -22,7 +22,8 @@ export function beziehung(s: Pick<Spielstand, 'darlehen' | 'uhr'>, bankId: strin
   let jahre = 0;
   for (const id of Object.keys(s.darlehen).sort()) {
     const d = s.darlehen[id];
-    if (!d || d.bankId !== bankId || d.status === 'ZUGESAGT' || d.auszahlung === undefined) continue;
+    // Nur laufende Darlehen: ein abgelöstes Darlehen sammelt keine Zahlungshistorie mehr.
+    if (!d || d.bankId !== bankId || d.status !== 'AUSGEZAHLT' || d.auszahlung === undefined) continue;
     const volleJahre = Math.max(0, Math.floor((s.uhr.monat - d.auszahlung) / 12));
     anzahl++;
     jahre += volleJahre;

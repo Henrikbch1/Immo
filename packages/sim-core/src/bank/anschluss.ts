@@ -115,7 +115,7 @@ function kontext(s: Spielstand, d: Darlehen, welt: Welt | null, jahreWunsch?: nu
   const bestand = bestandAusHauptbuch(s, welt);
   const o = index >= 0 ? bestand[index] : undefined;
   const cf = o ? o.nkmIstMonatCent - o.nuKostenMonatCent : 0;
-  const j = jahreWunsch ?? d.bindungJahre ?? 10;
+  const j = jahreWunsch ?? d.bindungJahre ?? pw('darlehen.zinsbindung.standard');
   return {
     s,
     d,
@@ -124,7 +124,7 @@ function kontext(s: Spielstand, d: Darlehen, welt: Welt | null, jahreWunsch?: nu
     restEnde,
     marktwert: marktwertVon(s, d.objektId, welt),
     cfVorFinanzierung: cf,
-    jahre: (BINDUNGEN.includes(j as Zinsbindung) ? j : 10) as Zinsbindung,
+    jahre: (BINDUNGEN.includes(j as Zinsbindung) ? j : pw('darlehen.zinsbindung.standard')) as Zinsbindung,
   };
 }
 
@@ -196,7 +196,12 @@ export function standardfolge(
   const d = Object.hasOwn(s.darlehen, darlehenId) ? s.darlehen[darlehenId] : undefined;
   const k = d ? kontext(s, d, welt) : null;
   if (!d || !k) return null;
-  const zins = zinsFuer(k, k.hausbank, 5, pw('bank.anschluss.variabelAufschlagBp'));
+  const zins = zinsFuer(
+    k,
+    k.hausbank,
+    pw('bank.anschluss.variabelBasisJahre') as Zinsbindung,
+    pw('bank.anschluss.variabelAufschlagBp'),
+  );
   return {
     option: 'VARIABEL',
     bankId: k.hausbank.id,
@@ -254,7 +259,7 @@ export function anschlussUebersicht(
       .reduce((a, x) => (x.z < a.z ? x : a));
     optionen.push({
       ...vergleich(k, 'UMSCHULDUNG', best.b, k.jahre, best.z, kostenUmschuldung, []),
-      ...sperre(imFenster ? undefined : 'FENSTER'),
+      ...sperre(s.konten.giroCent < kostenUmschuldung ? 'LIQUIDITAET' : imFenster ? undefined : 'FENSTER'),
     });
   }
 
@@ -283,10 +288,11 @@ export function anschlussUebersicht(
     (o) =>
       o.verfuegbar && (o.option === 'PROLONGATION' || o.option === 'UMSCHULDUNG' || o.option === 'FORWARD'),
   );
+  // Einmalige Kosten zählen verteilt auf die Stressrate (Vergleich in ganzen Cent mal Verteilmonate, ohne Division).
+  const verteilung = pw('bank.anschluss.kostenVerteilungMonate');
+  const last = (x: AnschlussVergleich) => x.stressRateCent * verteilung + x.kostenCent;
   const robusteste = kandidaten.length
-    ? kandidaten.reduce((a, x) =>
-        x.stressRateCent + x.kostenCent / 120 < a.stressRateCent + a.kostenCent / 120 ? x : a,
-      ).option
+    ? kandidaten.reduce((a, x) => (last(x) < last(a) ? x : a)).option
     : null;
   return {
     darlehenId,

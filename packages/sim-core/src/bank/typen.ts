@@ -116,6 +116,8 @@ export interface Darlehen {
   rateCent: Cents;
   bindungEnde: MonthIndex;
   auszahlung?: MonthIndex;
+  /** Z15: Monat der letzten Zinsvereinbarung (Anschluss); ab hier zählt das Kündigungsrecht. Fehlen = `auszahlung`. */
+  vereinbart?: MonthIndex;
   status: 'ZUGESAGT' | 'AUSGEZAHLT' | 'ABGELOEST';
   /** Z15: Sondertilgung im laufenden Darlehensjahr genutzt (B05 setzt am Stichtag zurück); Fehlen = 0. */
   stGenutztCent?: Cents;
