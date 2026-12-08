@@ -84,12 +84,18 @@ export function PruefSchritte({
     .map((v) => ({
       id: v.art,
       titel: PRUEF_NAME[v.art].name,
-      einmalkosten: euro(v.kostenCent),
+      einmalkosten: v.kostenCent > 0 ? euro(v.kostenCent) : 'keine, der Makler besorgt die Unterlagen',
       zeit: `fertig ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}`,
-      risiko: 'Die Kosten bleiben gebucht, auch wenn ein anderer Käufer vorher zuschlägt.',
+      risiko:
+        v.kostenCent > 0
+          ? 'Die Kosten bleiben gebucht, auch wenn ein anderer Käufer vorher zuschlägt.'
+          : 'Ein anderer Käufer kann vorher zuschlagen, dann war nur die Zeit umsonst.',
       lernen: deckAuf(v.art),
       vorschau: folgen[v.art],
-      knopf: `${PRUEF_NAME[v.art].knopf} für ${euro(v.kostenCent, true)}`,
+      knopf:
+        v.kostenCent > 0
+          ? `${PRUEF_NAME[v.art].knopf} für ${euro(v.kostenCent, true)}`
+          : `${PRUEF_NAME[v.art].knopf}, kostenlos über den Makler`,
       gesperrt: v.fehler ? FEHLER_TEXTE[v.fehler.code] : null,
     }));
 
@@ -99,7 +105,8 @@ export function PruefSchritte({
         Prüfen
       </h2>
       <p className="mt-0 mb-3 max-w-prose text-muted">
-        Jeder Schritt kostet Geld und Zeit und deckt anderes auf. Gebucht wird erst nach deiner Bestätigung.
+        Jeder Schritt kostet Zeit und meist Geld und deckt anderes auf. Bei einem Maklerangebot besorgt der
+        Makler die Unterlagen kostenlos, er will ja verkaufen. Gebucht wird erst nach deiner Bestätigung.
       </p>
       <p role="status" className="mt-0 mb-3 min-h-0 max-w-prose font-medium empty:hidden">
         {meldungText}
@@ -139,7 +146,8 @@ export function PruefSchritte({
                   >
                     <span>{PRUEF_NAME[v.art].knopf}</span>
                     <span className="tabular text-sm font-normal">
-                      {euro(v.kostenCent, true)}, {dauerText(v.dauerMin, v.dauerMax)}
+                      {v.kostenCent > 0 ? euro(v.kostenCent, true) : 'kostenlos über den Makler'},{' '}
+                      {dauerText(v.dauerMin, v.dauerMax)}
                     </span>
                   </button>
                   {gesperrt && v.fehler ? (

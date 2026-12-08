@@ -16,6 +16,7 @@ export type AkquiseParameterId =
   | 'acq.dauer.unterlagen.max'
   | 'acq.kosten.besichtigung'
   | 'acq.kosten.unterlagen'
+  | 'acq.kosten.unterlagen.makler'
   | 'acq.mfh.unterlagen.jeEinheit'
   | 'acq.mfh.unterlagen.dauerPlus'
   | 'acq.genauigkeit.besichtigung'
@@ -260,6 +261,18 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     },
   ),
   p(
+    'acq.kosten.unterlagen.makler',
+    'Anteil an den Kosten der Unterlagen, den du bei einem Maklerangebot selbst zahlst',
+    0,
+    'bp',
+    'GESCHÄTZT',
+    {
+      luecke: 'LR-13',
+      hinweis:
+        'Annahme 08.12.2026 (Nutzerhinweis): Der Makler besorgt Grundbuchauszug, Teilungserklärung, Protokolle und Mietverträge mit Vollmacht des Verkäufers selbst, weil er verkaufen will. Beim Privatverkauf zahlst du die Gebühren selbst.',
+    },
+  ),
+  p(
     'acq.mfh.unterlagen.jeEinheit',
     'Mieterliste und Mietverträge eines MFH: Zuschlag je weitere Einheit auf die Kosten der Unterlagen',
     3_000,
@@ -325,6 +338,7 @@ export interface AkquiseParameter {
   dauerUnterlagenMax: number;
   kostenBesichtigungCent: number;
   kostenUnterlagenCent: number;
+  unterlagenMaklerAnteilBp: number;
   mfhUnterlagenJeEinheitBp: number;
   mfhUnterlagenDauerPlus: number;
   genauigkeitBesichtigungBp: number;
@@ -360,6 +374,7 @@ export function akquiseParameter(): AkquiseParameter {
     dauerUnterlagenMax: wert('acq.dauer.unterlagen.max'),
     kostenBesichtigungCent: wert('acq.kosten.besichtigung'),
     kostenUnterlagenCent: wert('acq.kosten.unterlagen'),
+    unterlagenMaklerAnteilBp: wert('acq.kosten.unterlagen.makler'),
     mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
     mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),
     genauigkeitBesichtigungBp: wert('acq.genauigkeit.besichtigung'),

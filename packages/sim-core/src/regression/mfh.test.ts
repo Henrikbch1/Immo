@@ -292,16 +292,28 @@ describe('Angebote und Prüfung (T2)', () => {
   });
 
   it('Prüfung der Mieterliste kostet mit der Einheitenzahl mehr und dauert länger', () => {
-    const s = reichesSpiel(WELT);
+    const r = reichesSpiel(WELT);
     const alle = viele();
-    const m = alle.find((x) => x.objektart === 'MFH') as Angebot;
-    const e = alle.find((x) => x.objektart === 'ETW') as Angebot;
+    // Ohne Makler (Portal): Bei einem Maklerangebot besorgt der Makler die Unterlagen (acq.kosten.unterlagen.makler).
+    const m = { ...(alle.find((x) => x.objektart === 'MFH') as Angebot), kanal: 'PORTAL' as const };
+    const e = { ...(alle.find((x) => x.objektart === 'ETW') as Angebot), kanal: 'PORTAL' as const };
+    const s = { ...r, angebote: { ...r.angebote, [m.id]: m, [e.id]: e } };
     const k = (id: string) => {
       const x = beauftrage(s, id, 'UNTERLAGEN');
       return x.wissen[id]?.laufend[0];
     };
     expect(k(m.id)?.kostenCent).toBeGreaterThan(k(e.id)?.kostenCent as number);
     expect(k(e.id)?.kostenCent).toBe(pw('acq.kosten.unterlagen'));
+  });
+
+  it('Unterlagen über den Makler kosten dich nur den Anteil acq.kosten.unterlagen.makler', () => {
+    const r = reichesSpiel(WELT);
+    const a = { ...(viele()[0] as Angebot), kanal: 'MAKLER' as const };
+    const s = { ...r, angebote: { ...r.angebote, [a.id]: a } };
+    const x = beauftrage(s, a.id, 'UNTERLAGEN');
+    const erwartet = Math.round((pw('acq.kosten.unterlagen') * pw('acq.kosten.unterlagen.makler')) / 10_000);
+    expect(x.wissen[a.id]?.laufend[0]?.kostenCent).toBe(erwartet);
+    expect(x.konten.giroCent).toBe(s.konten.giroCent - erwartet);
   });
 
   it('Käufer-Makler beim MFH ohne Halbteilung: höherer Satz als bei der Wohnung (02 Zeile 901)', () => {

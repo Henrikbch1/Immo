@@ -119,8 +119,15 @@ describe('Exposé (S-13)', () => {
     expect(text(dialog)).toContain('Zeit: fertig');
     expect(text(dialog)).toContain('Ohne Entscheidung:');
     const vorher = stand().konten.giroCent;
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Unterlagen anfordern für / }));
-    expect(stand().konten.giroCent).toBeLessThan(vorher);
+    // Über einen Makler kosten die Unterlagen nichts, sonst die Gebühren.
+    const ueberMakler = a.kanal === 'MAKLER';
+    fireEvent.click(
+      within(dialog).getByRole('button', {
+        name: ueberMakler ? /^Unterlagen anfordern, kostenlos über den Makler/ : /^Unterlagen anfordern für /,
+      }),
+    );
+    if (ueberMakler) expect(stand().konten.giroCent).toBe(vorher);
+    else expect(stand().konten.giroCent).toBeLessThan(vorher);
     expect(screen.getByRole('status').textContent).toContain('Unterlagen gebucht');
     expect(text(container)).not.toContain(wahr);
 

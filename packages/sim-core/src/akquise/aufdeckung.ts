@@ -199,10 +199,18 @@ export function pruefKosten(
   p: AkquiseParameter = akquiseParameter(),
   /** Einheiten des Objekts: bei einem MFH kostet die Prüfung der Mieterliste und der Mietverträge je weitere Einheit mehr. */
   einheiten = 1,
+  /** Angebot über einen Makler: Der besorgt die Unterlagen selbst, du zahlst nur den Anteil `acq.kosten.unterlagen.makler`. */
+  ueberMakler = false,
 ): Cents {
   if (art === 'BESICHTIGUNG') return cents(p.kostenBesichtigungCent);
   const zuschlagBp = Math.max(0, einheiten - 1) * p.mfhUnterlagenJeEinheitBp;
-  return cents(Math.round((p.kostenUnterlagenCent * (EINS + zuschlagBp)) / EINS));
+  const voll = Math.round((p.kostenUnterlagenCent * (EINS + zuschlagBp)) / EINS);
+  return cents(ueberMakler ? Math.round((voll * p.unterlagenMaklerAnteilBp) / EINS) : voll);
+}
+
+/** Läuft das Angebot über einen Makler? Dann sind die Unterlagen für dich günstiger (siehe `pruefKosten`). */
+export function ueberMakler(a: Pick<Angebot, 'kanal'> | undefined): boolean {
+  return a?.kanal === 'MAKLER';
 }
 
 /** Einheiten, über die ein Prüfschritt am Angebot läuft (ETW: 1). */
@@ -231,7 +239,7 @@ export function pruefFehler(s: Spielstand, angebotId: string, art: PruefArt): Fe
   if (w?.erledigt.some((l) => l.art === art && l.ergebnis === 'FERTIG')) {
     return { code: 'PRUEFUNG_ERLEDIGT', params: { angebotId, art } };
   }
-  const kosten = pruefKosten(art, akquiseParameter(), pruefEinheiten(a));
+  const kosten = pruefKosten(art, akquiseParameter(), pruefEinheiten(a), ueberMakler(a));
   if (s.konten.giroCent < kosten) {
     return {
       code: 'GELD_FEHLT',
@@ -245,14 +253,15 @@ export function pruefFehler(s: Spielstand, angebotId: string, art: PruefArt): Fe
 export function beauftrage(s: Spielstand, angebotId: string, art: PruefArt): Spielstand {
   const p = akquiseParameter();
   const monat = s.uhr.monat;
-  const einheiten = pruefEinheiten(s.angebote[angebotId]);
+  const a = s.angebote[angebotId];
+  const einheiten = pruefEinheiten(a);
   const { min, max } = pruefDauer(art, p, einheiten);
   const dauer =
     min === max ? min : strom(s.meta.seed, 'INSPECTION', monat, angebotId, art, 'dauer').ganz(min, max);
-  const kostenCent = pruefKosten(art, p, einheiten);
+  const kostenCent = pruefKosten(art, p, einheiten, ueberMakler(a));
   const auftrag: Pruefauftrag = { art, beauftragt: monat, fertig: plusMonate(monat, dauer), kostenCent };
   const w = s.wissen[angebotId] ?? leeresWissen();
-  const gebucht = bucheSofort(s, { art, betragCent: -kostenCent });
+  const gebucht = kostenCent > 0 ? bucheSofort(s, { art, betragCent: -kostenCent }) : s;
   return {
     ...gebucht,
     wissen: { ...gebucht.wissen, [angebotId]: { ...w, laufend: [...w.laufend, auftrag] } },
