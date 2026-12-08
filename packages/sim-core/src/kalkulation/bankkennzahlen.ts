@@ -54,6 +54,9 @@ export interface AntragEingabe {
     kalteBkMonatCent: Cents;
     kapitaldienstMonatCent: Cents;
     nuKostenMonatCent: Cents;
+    /** Z15 (PS7): Restschuld und Marktwert des Objekts; fehlen sie, kann die Portfoliobetrachtung nicht tragen. */
+    restschuldCent?: Cents;
+    marktwertCent?: Cents;
   }>;
   unterlagen: ReadonlyArray<UnterlagenId>;
 }

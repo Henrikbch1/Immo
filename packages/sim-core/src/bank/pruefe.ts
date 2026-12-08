@@ -1,6 +1,6 @@
 /**
- * Kreditentscheidung `pruefe` (02 §2.6, research/10 §2.4): Prüfschritte PS0 bis PS6, PS8 und PS9 ohne PS7
- * (Portfoliobetrachtung folgt in P5). Rein und zufallsfrei (INV-10): gleiche Eingabe, gleiche Entscheidung. Bonität und
+ * Kreditentscheidung `pruefe` (02 §2.6, research/10 §2.4): Prüfschritte PS0 bis PS9. PS7 (Portfoliobetrachtung, Z15) greift
+ * nur bei Haushaltsunterdeckung und Bestand und hebt allein die Unterdeckung aus PS5 auf (INV-14). Rein und zufallsfrei (INV-10): gleiche Eingabe, gleiche Entscheidung. Bonität und
  * Person wirken nur auf Zusage oder Absage und auf Spreads, nie auf die Haushaltsrechnung selbst.
  * Abweichungen vom Plan: `NEBENKOSTEN_NICHT_FINANZIERBAR` (Darlehen über der formalen Grenze) ist ein harter Mangel, in
  * research/10 steht es nur als Hinweis und ließe eine Zusage über dem Kaufpreis plus Nebenkosten zu. `maxDarlehen` deckelt zusätzlich auf die Eigenkapitalquote, die die Bank bei fehlender sehr guter
@@ -19,10 +19,11 @@ import { type Bp, type Cents, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { basiszins, konditionen } from './konditionen.ts';
+import { type PortfolioErgebnis, portfolioTraegt } from './portfolio.ts';
 import { bankAnsatz } from './profile.ts';
 import type { Bank, Begruendungscode, Entscheidung, Grund } from './typen.ts';
 
-export type PruefSchrittId = 'PS0' | 'PS1' | 'PS2' | 'PS3' | 'PS4' | 'PS5' | 'PS6' | 'PS8' | 'PS9';
+export type PruefSchrittId = 'PS0' | 'PS1' | 'PS2' | 'PS3' | 'PS4' | 'PS5' | 'PS6' | 'PS7' | 'PS8' | 'PS9';
 
 export interface Pruefergebnis {
   entscheidung: Entscheidung;
@@ -115,6 +116,11 @@ function gruendeVon(k: Kontext): Record<Begruendungscode, Grund | null> {
       d > k.formal && k.finanziertKnk
         ? g('NEBENKOSTEN_NICHT_FINANZIERBAR', { darlehenCent: d, maxFormalCent: k.formal, knkCent: k.knk })
         : null,
+    PORTFOLIO_TRAEGT: null,
+    PORTFOLIO_BELEIHUNG_OBJEKT: null,
+    PORTFOLIO_GESAMTBELEIHUNG: null,
+    PORTFOLIO_EINKOMMEN: null,
+    PORTFOLIO_CASHFLOW: null,
     DARLEHEN_UEBER_BELEIHUNGSWERT:
       d > k.bw
         ? g('DARLEHEN_UEBER_BELEIHUNGSWERT', {
@@ -169,9 +175,14 @@ const HART_REIHENFOLGE: readonly Begruendungscode[] = [
   'VOLLFINANZIERUNG_OHNE_TOP_BONITAET',
 ];
 
-function harteMaengel(k: Kontext, alle: Record<Begruendungscode, Grund | null>): Grund[] {
+function harteMaengel(
+  k: Kontext,
+  alle: Record<Begruendungscode, Grund | null>,
+  portfolioTraegtKauf = false,
+): Grund[] {
   const liste: Grund[] = [];
   for (const c of HART_REIHENFOLGE) {
+    if (c === 'HAUSHALT_UNTERDECKUNG_STRESS' && portfolioTraegtKauf) continue;
     const x = alle[c];
     if (x) liste.push(x);
   }
@@ -185,10 +196,19 @@ function harteMaengel(k: Kontext, alle: Record<Begruendungscode, Grund | null>):
  * (bei sehr guter Bonität entfällt er) und Haushaltsmaximum zum Stresszins, bei verlangtem Eigenkapital zusätzlich Kaufpreis
  * × (1 − Eigenkapitalquote der Bank).
  */
-export function maxDarlehen(a: AntragEingabe, b: Bank, sehrGuteBonitaet: boolean): Cents {
+export function maxDarlehen(
+  a: AntragEingabe,
+  b: Bank,
+  sehrGuteBonitaet: boolean,
+  portfolioTraegtKauf = false,
+): Cents {
   const k = rechne(a, b);
   const kp = a.objekt.kaufpreisCent;
-  let max = Math.min(k.formal, sehrGuteBonitaet ? k.formal : k.bw, k.haushaltsMax);
+  let max = Math.min(
+    k.formal,
+    sehrGuteBonitaet ? k.formal : k.bw,
+    portfolioTraegtKauf ? Number.POSITIVE_INFINITY : k.haushaltsMax,
+  );
   if (b.werte.vollfinanzierungNurTopBonitaet && !sehrGuteBonitaet) {
     max = Math.min(max, Math.floor((kp * (10_000 - b.werte.ekQuoteWunschBp)) / 10_000));
   }
@@ -210,6 +230,16 @@ function auflagenFuer(a: AntragEingabe): string[] {
   if (!a.objekt.mietvertragVorhanden && a.objekt.nkmIstMonatCent > 0)
     auflagen.push('MIETVERTRAG_NACHREICHEN');
   return auflagen;
+}
+
+/** PS7 für einen Antrag: nur bei Unterdeckung und Bestand, sonst null (INV-14: ersetzt nie PS3 bis PS6). */
+function ps7(a: AntragEingabe, k: Kontext, b: Bank, markt: { bauzins10Bp: Bp }): PortfolioErgebnis | null {
+  if (k.ueberschuss >= 0 || a.bestand.length === 0) return null;
+  return portfolioTraegt(a, b, {
+    sollzinsBp: konditionFuer(a, k, markt).sollzinsBp,
+    anrechenbareMieteMonatCent: k.r.anrechenbareMiete.wert,
+    marktwertCent: a.objekt.marktwertCent,
+  });
 }
 
 export function pruefe(
@@ -280,15 +310,22 @@ export function pruefe(
     gruende: alle.KEIN_LIQUIDITAETSPUFFER ? [alle.KEIN_LIQUIDITAETSPUFFER] : [],
   });
 
+  // PS7 Portfoliobetrachtung: nur bei Unterdeckung und Bestand
+  const p7 = ps7(a, k0, b, markt);
+  schritte.push({ id: 'PS7', ok: p7 === null || p7.traegt, gruende: p7?.gruende ?? [] });
+  const tragen = p7?.traegt === true;
+
   // PS8 Konditionen, PS9 Ergebnis
   const { sollzinsBp } = konditionFuer(a, k0, markt);
   schritte.push({ id: 'PS8', ok: true, gruende: [] });
-  const hart = harteMaengel(k0, alle);
+  const hart = harteMaengel(k0, alle, tragen);
   const hinweise = [
     alle.KAUFPREIS_UEBER_MARKTWERT,
     alle.NEBENKOSTEN_NICHT_FINANZIERBAR,
     alle.DARLEHEN_UEBER_BELEIHUNGSWERT,
   ].filter((x): x is Grund => x !== null && !hart.some((h) => h.code === x.code));
+  // PS7 trägt: Hinweis mit Zahlen; PS7 trägt nicht: die verletzten Kriterien stehen als Gründe neben der Unterdeckung.
+  if (p7) hinweise.push(...p7.gruende);
   const gueltigBis = (monat + pw('bank.angebot.gueltigMonate')) as MonthIndex;
   schritte.push({ id: 'PS9', ok: hart.length === 0, gruende: hart });
   if (hart.length === 0) {
@@ -306,11 +343,12 @@ export function pruefe(
   }
 
   const gruende = [...hart, ...hinweise];
-  const max = maxDarlehen(a, b, k0.sehrGut);
+  const max = maxDarlehen(a, b, k0.sehrGut, tragen);
   const weniger = cents(a.darlehenWunschCent - max);
   if (max > 0 && weniger > 0) {
     const neu = rechne({ ...a, darlehenWunschCent: max }, b);
-    if (harteMaengel(neu, gruendeVon(neu)).length === 0) {
+    const p7Neu = ps7({ ...a, darlehenWunschCent: max }, neu, b, markt);
+    if (harteMaengel(neu, gruendeVon(neu), p7Neu?.traegt === true).length === 0) {
       const z = konditionFuer({ ...a, darlehenWunschCent: max }, neu, markt).sollzinsBp;
       return ende({
         typ: 'GEGENANGEBOT',

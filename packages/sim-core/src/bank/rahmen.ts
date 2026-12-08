@@ -1,0 +1,79 @@
+/**
+ * Kreditrahmen (02 §2.6, 03 S-29, Z15 T1): die Schulden, die dein Haushalt der Bank zum Stresszins noch trägt. „Frei“ ist
+ * das Haushaltsmaximum (K35) ohne die Miete eines neuen Objekts, „genutzt“ die Restschuld aller Darlehen (auch zugesagter).
+ * `kreditrahmen` ist die einzige Quelle für „Rahmen frei“ (AK-S29-1): die Bank-Seite und die Vorschau lesen diese Funktion.
+ */
+
+import { bankrechnung } from '../kalkulation/bankkennzahlen.ts';
+import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
+import { type Cents, cents } from '../kern/geld.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
+import { bestandAusHauptbuch, personVon } from './bestand.ts';
+import { bankAnsatz } from './profile.ts';
+import type { Bank } from './typen.ts';
+
+export interface Kreditrahmen {
+  bankId: string;
+  /** Genutzt plus frei. */
+  rahmenCent: Cents;
+  genutztCent: Cents;
+  freiCent: Cents;
+  /** Haushaltsüberschuss vor einem neuen Darlehen, je Monat. */
+  freiMonatCent: Cents;
+  explain: Kennzahl;
+}
+
+/** Summe der Restschuld aller Darlehen (zugesagte zählen mit dem Ursprungsbetrag). */
+export function schuldenGesamt(s: Pick<Spielstand, 'darlehen'>): Cents {
+  return cents(
+    Object.values(s.darlehen)
+      .filter((d) => d.status !== 'ABGELOEST')
+      .reduce((a, d) => a + (d.status === 'ZUGESAGT' ? d.ursprungCent : d.restschuldCent), 0),
+  );
+}
+
+export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null): Kreditrahmen {
+  const person = personVon(s);
+  const r = bankrechnung(
+    {
+      objekt: {
+        kaufpreisCent: cents(0),
+        marktwertCent: cents(0),
+        bundesland: 'HB',
+        nkmIstMonatCent: cents(0),
+        kalteBkMonatCent: cents(0),
+        mietvertragVorhanden: false,
+        maklerSatzBp: null,
+      },
+      darlehenWunschCent: cents(0),
+      zinsbindungJahre: 10,
+      anfTilgungBp: 0 as never,
+      ekEinsatzCent: cents(0),
+      person,
+      liquideCent: cents(s.konten.giroCent),
+      bestand: bestandAusHauptbuch(s, welt),
+      unterlagen: [],
+    },
+    bankAnsatz(bank.werte, person.personen, bank.profil),
+  );
+  const genutzt = schuldenGesamt(s);
+  const frei = cents(r.haushaltsMax.wert);
+  const explain = abgeleitet({
+    schluessel: 'bank.kreditrahmen',
+    einheit: 'EUR',
+    zeitbezug: 'EINMALIG',
+    rechenart: 'summe',
+    herleitung: [eingabe('genutzt', genutzt, 'EUR'), aus(r.haushaltsMax)],
+    aus: [r.haushaltsMax],
+    vereinfachungen: ['kreditrahmenOhneNeueMiete'],
+  });
+  return {
+    bankId: bank.id,
+    rahmenCent: cents(genutzt + frei),
+    genutztCent: genutzt,
+    freiCent: frei,
+    freiMonatCent: cents(r.zwischen['bank.freiVorKapitaldienst']?.wert ?? 0),
+    explain,
+  };
+}

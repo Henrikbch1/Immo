@@ -53,7 +53,13 @@ export type Begruendungscode =
   | 'EK_DECKT_NEBENKOSTEN_NICHT'
   | 'VOLLFINANZIERUNG_OHNE_TOP_BONITAET'
   | 'HAUSHALT_UNTERDECKUNG_STRESS'
-  | 'KEIN_LIQUIDITAETSPUFFER';
+  | 'KEIN_LIQUIDITAETSPUFFER'
+  /** Z15, PS7: Die Portfoliobetrachtung trägt den Kauf trotz Haushaltsunterdeckung (Hinweis) oder verweigert ihn (Gründe). */
+  | 'PORTFOLIO_TRAEGT'
+  | 'PORTFOLIO_BELEIHUNG_OBJEKT'
+  | 'PORTFOLIO_GESAMTBELEIHUNG'
+  | 'PORTFOLIO_EINKOMMEN'
+  | 'PORTFOLIO_CASHFLOW';
 
 /** Zahlen in Cent, Basispunkten oder Monaten (Einheit steht am Schlüssel, Texte formatiert die UI). */
 export interface Grund {
@@ -110,7 +116,35 @@ export interface Darlehen {
   rateCent: Cents;
   bindungEnde: MonthIndex;
   auszahlung?: MonthIndex;
-  status: 'ZUGESAGT' | 'AUSGEZAHLT';
+  status: 'ZUGESAGT' | 'AUSGEZAHLT' | 'ABGELOEST';
+  /** Z15: Sondertilgung im laufenden Darlehensjahr genutzt (B05 setzt am Stichtag zurück); Fehlen = 0. */
+  stGenutztCent?: Cents;
+  /** Z15: Recht je Darlehensjahr in Basispunkten des Ursprungs; Fehlen = Parameter `bank.sondertilgung.rechtBp`. */
+  stRechtBp?: Bp;
+  /** Z15: Länge der vereinbarten Zinsbindung in Jahren (für Anzeige und Anschluss); Fehlen = aus dem Antrag. */
+  bindungJahre?: number;
+  /** Z15: Nach dem Bindungsende ohne Entscheidung: variable Anschlusskondition, jederzeit änderbar. */
+  variabel?: true;
+  /** Z15: Gewählter Anschluss, wirkt ab `bindungEnde` (Forward oder vorab gewählte Prolongation und Umschuldung). */
+  anschluss?: AnschlussWahl;
+  /** Z15: Vorgänger im Anschluss (Umschuldung oder Prolongation) mit Monat; nur für die Chronik. */
+  anschlussHistorie?: ReadonlyArray<{
+    monat: MonthIndex;
+    option: AnschlussOption;
+    zinsBp: Bp;
+    bankId: string;
+  }>;
+}
+
+export type AnschlussOption = 'PROLONGATION' | 'UMSCHULDUNG' | 'FORWARD' | 'ABLOESUNG' | 'VERKAUF';
+
+/** Bedingungen einer gewählten Anschlussfinanzierung (zum Zeitpunkt der Wahl fest vereinbart). */
+export interface AnschlussWahl {
+  option: Exclude<AnschlussOption, 'VERKAUF'>;
+  bankId: string;
+  zinsBp: Bp;
+  bindungJahre: number;
+  gewaehlt: MonthIndex;
 }
 
 export interface BankZustand {

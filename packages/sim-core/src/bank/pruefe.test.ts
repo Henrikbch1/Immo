@@ -76,6 +76,7 @@ describe('pruefe: Entscheidung und Hauptgrund', () => {
       'PS4',
       'PS5',
       'PS6',
+      'PS7',
       'PS8',
       'PS9',
     ]);

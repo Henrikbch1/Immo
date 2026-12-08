@@ -21,7 +21,7 @@ import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
-import { bestandAusHauptbuch } from './bestand.ts';
+import { bestandAusHauptbuch, personVon } from './bestand.ts';
 import { basiszins } from './konditionen.ts';
 import type { AntragEingabe, Darlehen, Entscheidung, Kreditantrag, UnterlagenId, Wunsch } from './typen.ts';
 
@@ -77,8 +77,6 @@ export function antragEingabe(
   const preis = kaufpreisFuerBank(d, a);
   const knk = knkFuer(a, preis, welt);
   if (!knk) return null;
-  const sp = s.spieler;
-  const f = sp.finanzen;
   return {
     objekt: {
       kaufpreisCent: preis,
@@ -94,21 +92,9 @@ export function antragEingabe(
     zinsbindungJahre: wunsch.zinsbindungJahre,
     anfTilgungBp: wunsch.anfTilgungBp,
     ekEinsatzCent: cents(Math.max(0, preis + knk.summe.wert - wunsch.darlehenCent)),
-    person: {
-      nettoMonatCent: cents(sp.nettoMonatCent),
-      beschaeftigung: sp.beschaeftigung === 'SELBSTAENDIG' ? 'SELBSTSTAENDIG' : 'UNBEFRISTET',
-      ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
-      personen: sp.erwachsene,
-      wohnkostenMonatCent: cents(f.wohnkostenMonatCent),
-      // Die Lebenshaltung des Profils enthält die Warmmiete; die Bank rechnet Wohnkosten getrennt (research/10 §2.4).
-      lebenshaltungIstMonatCent: cents(Math.max(0, sp.lebenshaltungMonatCent - f.wohnkostenMonatCent)),
-      ratenMonatCent: cents(f.ratenMonatCent),
-      dispoRahmenCent: cents(f.dispoRahmenCent),
-      kartenRahmenCent: cents(f.kartenRahmenCent),
-      schufaNegativ: f.schufaNegativ,
-    },
+    person: personVon(s),
     liquideCent: cents(s.konten.giroCent),
-    bestand: bestandAusHauptbuch(s),
+    bestand: bestandAusHauptbuch(s, welt),
     unterlagen: [...unterlagen],
   };
 }

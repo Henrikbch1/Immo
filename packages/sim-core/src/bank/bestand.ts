@@ -5,9 +5,12 @@
  */
 
 import { einheitenVon } from '../bestand/select.ts';
+import { bewertungParameter } from '../bewertung/parameter.ts';
+import { wertKern } from '../bewertung/wertkern.ts';
 import type { AntragEingabe } from '../kalkulation/bankkennzahlen.ts';
 import { type Cents, cents } from '../kern/geld.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
+import type { Welt } from '../welt/typen.ts';
 
 /** Summe der Buchungen einer Art je Objekt im jüngsten Monat, in dem die Art für das Objekt gebucht wurde. */
 function letzterMonat(
@@ -38,6 +41,7 @@ function kapitaldienst(s: Spielstand, objektId: string): Cents {
       b.darlehenId &&
       ids.includes(b.darlehenId) &&
       (b.art === 'ZINS_DARLEHEN' || b.art === 'TILGUNG') &&
+      b.ursache?.typ !== 'BEFEHL' &&
       b.monat > monat
     ) {
       monat = b.monat;
@@ -50,6 +54,7 @@ function kapitaldienst(s: Spielstand, objektId: string): Cents {
       b.monat === monat &&
       b.darlehenId &&
       ids.includes(b.darlehenId) &&
+      b.ursache?.typ !== 'BEFEHL' &&
       (b.art === 'ZINS_DARLEHEN' || b.art === 'TILGUNG')
     ) {
       summe += b.betragCent;
@@ -58,8 +63,28 @@ function kapitaldienst(s: Spielstand, objektId: string): Cents {
   return cents(Math.abs(summe));
 }
 
+/** Marktwert der Mitte des Modells (wahrer Wertkern, INV-17); ohne Welt der Kaufpreis. */
+function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null): Cents {
+  const o = s.objekte[objektId];
+  if (!o) return cents(0);
+  const a = Object.hasOwn(s.angebote, o.angebotId) ? s.angebote[o.angebotId] : undefined;
+  const region = s.regionen[o.regionId];
+  const statisch = welt?.regionen.find((r) => r.id === o.regionId);
+  if (!a || !region || !statisch) return o.kaufpreisCent;
+  return wertKern(statisch, region, a.wahr, bewertungParameter());
+}
+
+/** Restschuld der ausgezahlten Darlehen eines Objekts. */
+export function restschuldVon(s: Pick<Spielstand, 'darlehen'>, objektId: string): Cents {
+  return cents(
+    Object.values(s.darlehen)
+      .filter((d) => d.objektId === objektId && d.status === 'AUSGEZAHLT')
+      .reduce((a, d) => a + d.restschuldCent, 0),
+  );
+}
+
 /** Je Objekt: vertragliche Kaltmiete, kalte Betriebskosten (Vorauszahlung), Kapitaldienst und nicht umlagefähige Kosten. */
-export function bestandAusHauptbuch(s: Spielstand): AntragEingabe['bestand'] {
+export function bestandAusHauptbuch(s: Spielstand, welt: Welt | null = null): AntragEingabe['bestand'] {
   return Object.keys(s.objekte)
     .sort()
     .map((objektId) => {
@@ -72,10 +97,31 @@ export function bestandAusHauptbuch(s: Spielstand): AntragEingabe['bestand'] {
         nkmIstMonatCent: cents(vertraege.reduce((a, mv) => a + mv.kaltmieteCent, 0)),
         kalteBkMonatCent: cents(vertraege.reduce((a, mv) => a + mv.bkVorauszahlungCent, 0)),
         kapitaldienstMonatCent: kapitaldienst(s, objektId),
+        restschuldCent: restschuldVon(s, objektId),
+        marktwertCent: marktwertVon(s, objektId, welt),
         nuKostenMonatCent: letzterMonat(s.journal, objektId, [
           'HAUSGELD_NICHT_UMLAGEF',
           'HAUSGELD_RUECKLAGE_ZUFUEHRUNG',
         ]),
       };
     });
+}
+
+/** Personenwerte für die Haushaltsrechnung der Bank (02 §2.6): aus dem Spieler, nie aus der Bonität. */
+export function personVon(s: Spielstand): AntragEingabe['person'] {
+  const sp = s.spieler;
+  const f = sp.finanzen;
+  return {
+    nettoMonatCent: cents(sp.nettoMonatCent),
+    beschaeftigung: sp.beschaeftigung === 'SELBSTAENDIG' ? 'SELBSTSTAENDIG' : 'UNBEFRISTET',
+    ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
+    personen: sp.erwachsene,
+    wohnkostenMonatCent: cents(f.wohnkostenMonatCent),
+    // Die Lebenshaltung des Profils enthält die Warmmiete; die Bank rechnet Wohnkosten getrennt (research/10 §2.4).
+    lebenshaltungIstMonatCent: cents(Math.max(0, sp.lebenshaltungMonatCent - f.wohnkostenMonatCent)),
+    ratenMonatCent: cents(f.ratenMonatCent),
+    dispoRahmenCent: cents(f.dispoRahmenCent),
+    kartenRahmenCent: cents(f.kartenRahmenCent),
+    schufaNegativ: f.schufaNegativ,
+  };
 }

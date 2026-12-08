@@ -51,7 +51,37 @@ export type BankParameterId =
   | 'bank.sehrGuteBonitaet.reserve'
   | 'bank.angebot.gueltigMonate'
   | 'bank.rueckfrage.verzugMonate'
+  | Z15ParameterId
   | 'weg.umlagequote';
+
+/** Parameter der Skalierung II (Z15): PS7, Sondertilgung, VFE, Anschluss, Beziehung (02 §2.6, LR-17 bis LR-20). */
+export type Z15ParameterId =
+  | 'bank.portfolio.beleihungSchwelleBp'
+  | 'bank.portfolio.gesamtLtvMaxBp'
+  | 'bank.portfolio.bezug'
+  | 'bank.portfolio.einkommensVielfaches'
+  | 'bank.sondertilgung.rechtBp'
+  | 'bank.vfe.wiederanlageAbschlagBp'
+  | 'bank.kuendigung.jahre'
+  | 'bank.kuendigung.fristMonate'
+  | 'bank.forward.aufschlagJeJahrBp'
+  | 'bank.forward.vorlaufMaxMonate'
+  | 'bank.umschuldung.kostenBp'
+  | 'bank.umschuldung.spreadMinBp'
+  | 'bank.umschuldung.spreadMaxBp'
+  | 'bank.anschluss.prolongationAufschlagBp'
+  | 'bank.anschluss.variabelAufschlagBp'
+  | 'bank.anschluss.fenster.1'
+  | 'bank.anschluss.fenster.2'
+  | 'bank.anschluss.fenster.3'
+  | 'bank.anschluss.kalenderMonate'
+  | 'bank.beziehung.punkteJeDarlehen'
+  | 'bank.beziehung.punkteJeJahr'
+  | 'bank.beziehung.punkteJeBp'
+  | 'bank.beziehung.rabattMaxBp'
+  | 'bank.vermittler.anzahl'
+  | 'bank.vermittler.kostenCent'
+  | 'stress.zins.aufschlagBp';
 
 interface Zeile {
   titel: string;
@@ -407,6 +437,215 @@ export const BANK_PARAMETER = Object.fromEntries([
     'monate',
     'LR-17',
     'Vault: Unterlagen „tröpfchenweise nachgereicht“ sind ein typischer Fehler; der Zeitverlust ist eine Festlegung des Spiels.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.portfolio.beleihungSchwelleBp',
+    'PS7: jedes Bestandsobjekt muss unter dieser Beleihung liegen',
+    8_000,
+    'bp',
+    'LR-19',
+    'Vault: „alle Objekte unter 80 % beliehen“ (Portfoliobetrachtung der Bank, Stand 2021); der Bezugswert ist offen.',
+  ),
+  ges(
+    'bank.portfolio.gesamtLtvMaxBp',
+    'PS7: höchste Gesamtbeleihung des Bestands samt neuem Objekt',
+    10_000,
+    'bp',
+    'LR-19',
+    'Annahme: der Vault nennt „110 % gewagt“, aber keine harte Grenze; 100 % ist eine Spielannahme.',
+  ),
+  ges(
+    'bank.portfolio.bezug',
+    'PS7: Bezugswert der Beleihung (0 = Marktwert, 1 = Beleihungswert)',
+    0,
+    'anteil',
+    'LR-19',
+    'Vault: Bezugswert offen. Marktwert ist die mildere Lesart.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.portfolio.einkommensVielfaches',
+    'PS7: höchste Gesamtschuld nach dem Kauf als Vielfaches des Jahresnettoeinkommens',
+    25,
+    'anteil',
+    'LR-19',
+    'Annahme, damit die Portfoliobetrachtung keine unbegrenzte Kaufserie trägt (R-02); der Vault nennt keine Grenze.',
+  ),
+  ges(
+    'bank.sondertilgung.rechtBp',
+    'Jährliches Sondertilgungsrecht in Prozent des Ursprungsdarlehens',
+    500,
+    'bp',
+    'LR-20',
+    'Vault: „meist 5 bis 10 %“; das Spiel nimmt 5 % für jedes Darlehen.',
+  ),
+  ges(
+    'bank.vfe.wiederanlageAbschlagBp',
+    'Vorfälligkeitsentschädigung: Wiederanlagezins liegt so viele Basispunkte unter dem Bauzins der Restlaufzeit',
+    50,
+    'bp',
+    'LR-20',
+    'Näherung des Zinsmargenschadens, keine Rechtsauskunft; die echte Berechnung der Bank ist komplexer.',
+  ),
+  ges(
+    'bank.kuendigung.jahre',
+    'Ordentliches Kündigungsrecht nach so vielen Jahren seit Auszahlung',
+    10,
+    'jahre',
+    'LR-20',
+    'Gesetzlich nach zehn Jahren (§ 489 BGB), hier als Spielregel; Auslegung im Vault nicht belegt.',
+  ),
+  ges(
+    'bank.kuendigung.fristMonate',
+    'Kündigungsfrist für das ordentliche Kündigungsrecht',
+    6,
+    'monate',
+    'LR-20',
+    'Sechs Monate Frist, in der Rechnung der Ablösung eingerechnet.',
+  ),
+  ges(
+    'bank.forward.aufschlagJeJahrBp',
+    'Forward-Darlehen: Zinsaufschlag je Jahr Vorlauf',
+    25,
+    'bp',
+    'LR-20',
+    'Vault ohne Wert; Banken verlangen einen Aufschlag für den Vorlauf, 0,25 Pp. je Jahr ist eine Annahme.',
+  ),
+  ges(
+    'bank.forward.vorlaufMaxMonate',
+    'Forward-Darlehen: höchster Vorlauf bis zum Bindungsende',
+    60,
+    'monate',
+    'LR-20',
+    '02 §2.6: Vorlauf bis 60 Monate.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.umschuldung.kostenBp',
+    'Umschuldung: Kosten der Grundschuldabtretung oder Neubestellung in Prozent der Restschuld',
+    25,
+    'bp',
+    'LR-20',
+    'Vereinfachung: Notar- und Grundbuchkosten wie bei einer neuen Grundschuld, 0,25 % ist eine Annahme.',
+  ),
+  ges(
+    'bank.umschuldung.spreadMinBp',
+    'Umschuldung: niedrigster Zinsunterschied einer anderen Bank gegenüber dem Marktzins',
+    -20,
+    'bp',
+    'LR-18',
+    'Banken unterscheiden sich im Zins; die Spanne ist eine Annahme.',
+  ),
+  ges(
+    'bank.umschuldung.spreadMaxBp',
+    'Umschuldung: höchster Zinsunterschied einer anderen Bank gegenüber dem Marktzins',
+    20,
+    'bp',
+    'LR-18',
+    'Banken unterscheiden sich im Zins; die Spanne ist eine Annahme.',
+  ),
+  ges(
+    'bank.anschluss.prolongationAufschlagBp',
+    'Prolongation bei der Hausbank: Aufschlag gegenüber dem Marktzins ohne Wechselangebot',
+    10,
+    'bp',
+    'LR-20',
+    'Annahme: die Hausbank verlangt für die bequeme Verlängerung etwas mehr als der Markt.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.anschluss.variabelAufschlagBp',
+    'Standardfolge ohne Entscheidung: Aufschlag der variablen Anschlusskondition auf den Basiszins',
+    150,
+    'bp',
+    'LR-20',
+    '02 §2.6: variable Anschlusskondition, jederzeit kündbar; Höhe des Aufschlags ist eine Annahme.',
+  ),
+  ...[
+    ['1', 12],
+    ['2', 6],
+    ['3', 3],
+  ].map(([k, w]) =>
+    ges(
+      `bank.anschluss.fenster.${k}`,
+      `Stopp-Regel vor dem Bindungsende: Stufe ${k}`,
+      w as number,
+      'monate',
+      'LR-20',
+      '02 §2.6: Fenster 12, 6 und 3 Monate vor dem Bindungsende.',
+      'DESIGN',
+    ),
+  ),
+  ges(
+    'bank.anschluss.kalenderMonate',
+    'Der Kalender zeigt das Bindungsende so viele Monate vorher',
+    36,
+    'monate',
+    'LR-20',
+    '03 S-28, AK-S28-1.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.beziehung.punkteJeDarlehen',
+    'Bankbeziehung: Punkte je ausgezahltem Darlehen bei dieser Bank',
+    20,
+    'anteil',
+    'LR-20',
+    'Die Beziehung wächst nur durch Kredite und Zahlungshistorie; die Höhe ist eine Festlegung des Spiels.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.beziehung.punkteJeJahr',
+    'Bankbeziehung: Punkte je volles Jahr ordentlicher Zahlung',
+    5,
+    'anteil',
+    'LR-20',
+    'Festlegung des Spiels.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.beziehung.punkteJeBp',
+    'Bankbeziehung: Punkte, die einen Basispunkt Zinsrabatt ergeben',
+    10,
+    'anteil',
+    'LR-20',
+    'Festlegung des Spiels.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.beziehung.rabattMaxBp',
+    'Bankbeziehung: höchster Zinsrabatt bei der Prolongation',
+    10,
+    'bp',
+    'LR-20',
+    'Die Beziehung verändert nur Zins und Frist, nie die Haushaltsrechnung (INV-14).',
+    'DESIGN',
+  ),
+  ges(
+    'bank.vermittler.anzahl',
+    'Vermittler: Zahl der Banken, bei denen er anfragt',
+    3,
+    'anzahl',
+    'LR-20',
+    'Festlegung des Spiels.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.vermittler.kostenCent',
+    'Vermittler: Kosten für dich',
+    0,
+    'cent',
+    'LR-20',
+    '02 §2.6: Kosten 0 € als Standard, gekennzeichnet; echte Vermittler verdienen an der Bank.',
+  ),
+  ges(
+    'stress.zins.aufschlagBp',
+    'Stresswert im Anschluss: Zinsaufschlag in zehn Jahren',
+    200,
+    'bp',
+    'LR-20',
+    '03 S-28: „bei +2 Pp. in 10 Jahren“.',
     'DESIGN',
   ),
   ges(
