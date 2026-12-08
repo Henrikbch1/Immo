@@ -1,16 +1,21 @@
 import type { Vorschau } from '@immo/sim-core';
+import { formatZahl } from '@immo/ui';
 import { euro, euroMitVorzeichen, monatLang } from '../spiel/texte.ts';
 
+/** Monate mit höchstens einer Nachkommastelle und geschütztem Leerzeichen vor der Einheit. */
+function monate(n: number): string {
+  const r = Math.round(n * 10) / 10;
+  return `${formatZahl(r, Number.isInteger(r) ? 0 : 1)}\u00a0${r === 1 ? 'Monat' : 'Monate'}`;
+}
+
 function monateText(n: number | null): string {
-  return n === null
-    ? 'keine laufenden Ausgaben'
-    : `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${n === 1 ? 'Monat' : 'Monate'}`;
+  return n === null ? 'keine laufenden Ausgaben' : monate(n);
 }
 
 function delta(v: number | null, n: number | null): string {
   if (v === null || n === null) return '';
   const d = Math.round((n - v) * 10) / 10;
-  return `${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ${Math.abs(d) === 1 ? 'Monat' : 'Monate'}`;
+  return `${d >= 0 ? '+' : '−'}${monate(Math.abs(d))}`;
 }
 
 /** Vorher → Nachher (K-17, O-04, O-05): Kernwerte mit Δ und Vorzeichen, dazu wann die Wirkung eintritt. */

@@ -310,7 +310,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   ANSCHLUSS_STANDARDFOLGE: {
     titel: () => 'Standardfolge nach Ende der Zinsbindung',
     text: (n) => [
-      `Du hattest keinen Anschluss gewählt. Dein Darlehen läuft jetzt zur variablen Kondition mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins (im Spiel geschätzt). Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Du kannst jederzeit eine feste Zinsbindung wählen.`,
+      `${n.params.abloesungGescheitert ? 'Für die gewählte Ablösung reichte dein Girokonto zum Ende der Zinsbindung nicht.' : 'Du hattest keinen Anschluss gewählt.'} Dein Darlehen läuft jetzt zur variablen Kondition mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins (im Spiel geschätzt). Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Du kannst jederzeit eine feste Zinsbindung wählen.`,
     ],
   },
   ANSCHLUSS_WIRKT: {
@@ -685,6 +685,15 @@ export const ANSCHLUSS_OPTION_TEXT: Readonly<Record<string, string>> = {
   FORWARD: 'Das Forward-Darlehen',
   ABLOESUNG: 'Die Ablösung aus eigenem Geld',
   VARIABEL: 'Die variable Anschlusskondition',
+};
+
+/** Dieselben Optionen mitten im Satz („Du hast … gewählt“). */
+export const ANSCHLUSS_OPTION_IM_SATZ: Readonly<Record<string, string>> = {
+  PROLONGATION: 'die Prolongation bei deiner Bank',
+  UMSCHULDUNG: 'die Umschuldung zu einer anderen Bank',
+  FORWARD: 'ein Forward-Darlehen',
+  ABLOESUNG: 'die Ablösung aus eigenem Geld',
+  VARIABEL: 'die variable Anschlusskondition',
 };
 
 export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {

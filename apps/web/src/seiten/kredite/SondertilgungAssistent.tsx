@@ -1,4 +1,5 @@
 import { type Spielstand, stFrei, stRecht } from '@immo/sim-core';
+import { formatZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
@@ -99,7 +100,7 @@ export function SondertilgungAssistent({
       <button
         type="button"
         className={`${knopfUmriss} mt-1`}
-        onClick={() => setze(String(Math.floor(freiCent / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'))}
+        onClick={() => setze(formatZahl(Math.floor(freiCent / 100)))}
       >
         Freies Recht ausschöpfen
       </button>

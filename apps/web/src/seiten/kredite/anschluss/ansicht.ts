@@ -15,7 +15,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
-import { euro, euroMitVorzeichen, monatLang } from '../../../spiel/texte.ts';
+import { ANSCHLUSS_OPTION_IM_SATZ, euro, euroMitVorzeichen, monatLang } from '../../../spiel/texte.ts';
 import { bankName } from '../../finanzierung/ansicht.ts';
 
 export const OPTION_NAME: Readonly<Record<AnschlussOption, string>> = {
@@ -113,7 +113,9 @@ export function anschlussAnsicht(
     option: v.option,
     name: OPTION_NAME[v.option],
     verfuegbar: v.verfuegbar,
-    sperre: v.sperrGrund ? sperrText(v.sperrGrund, v.restschuldBeiEndeCent) : null,
+    sperre: v.sperrGrund
+      ? sperrText(v.sperrGrund, v.option === 'UMSCHULDUNG' ? v.kostenCent : v.restschuldBeiEndeCent)
+      : null,
     bankName: bankName(v.bankId),
     zinsBp: v.zinsBp,
     bindungJahre: v.bindungJahre,
@@ -131,7 +133,10 @@ export function anschlussAnsicht(
   const gewaehlt = wahl
     ? {
         option: wahl.option as AnschlussOption,
-        satz: `Du hast ${OPTION_NAME[wahl.option].toLowerCase()} gewählt: ${formatProzentAusBp(wahl.zinsBp, 2)} Zins für ${wahl.bindungJahre} Jahre, vereinbart im ${monatLang(wahl.gewaehlt)}. Sie gilt ab ${monatLang(d.bindungEnde)}.`,
+        satz:
+          wahl.option === 'ABLOESUNG'
+            ? `Du hast ${ANSCHLUSS_OPTION_IM_SATZ.ABLOESUNG} gewählt, vereinbart im ${monatLang(wahl.gewaehlt)}. Die Restschuld wird im ${monatLang(d.bindungEnde)} von deinem Girokonto gezahlt, wenn es reicht.`
+            : `Du hast ${ANSCHLUSS_OPTION_IM_SATZ[wahl.option]} gewählt: ${formatProzentAusBp(wahl.zinsBp, 2)} Zins für ${wahl.bindungJahre} Jahre, vereinbart im ${monatLang(wahl.gewaehlt)}. Die Wahl gilt ab ${monatLang(d.bindungEnde)}.`,
       }
     : null;
   return {
