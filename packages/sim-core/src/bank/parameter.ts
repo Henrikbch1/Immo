@@ -445,7 +445,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     8_000,
     'bp',
     'LR-19',
-    'Vault: „alle Objekte unter 80 % beliehen“ (Portfoliobetrachtung der Bank, Stand 2021); der Bezugswert ist offen.',
+    'Vault: „alle Objekte unter 80 % beliehen“ als positives Signal der Portfoliobetrachtung (Stand 2021-04), nicht als harte Schwelle; die Spielregel macht daraus eine Grenze. Der Bezugswert ist offen, die Schwelle kann sich geändert haben.',
   ),
   ges(
     'bank.portfolio.gesamtLtvMaxBp',
@@ -478,11 +478,11 @@ export const BANK_PARAMETER = Object.fromEntries([
     500,
     'bp',
     'LR-20',
-    'Vault: „meist 5 bis 10 %“; das Spiel nimmt 5 % für jedes Darlehen.',
+    'Annahme des Spiels, im Vault nicht belegt (der Vault nennt Sondertilgungen nur als Vergleichspunkt der Angebote). Das Spiel nimmt 5 % für jedes Darlehen.',
   ),
   ges(
     'bank.vfe.wiederanlageAbschlagBp',
-    'Vorfälligkeitsentschädigung: Wiederanlagezins liegt so viele Basispunkte unter dem Bauzins der Restlaufzeit',
+    'Vorfälligkeitsentschädigung: Wiederanlagezins liegt so viele Basispunkte unter dem Bauzins für zehn Jahre',
     50,
     'bp',
     'LR-20',
@@ -494,7 +494,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     10,
     'jahre',
     'LR-20',
-    'Gesetzlich nach zehn Jahren (§ 489 BGB), hier als Spielregel; Auslegung im Vault nicht belegt.',
+    'Spielregel nach allgemeinem Wissen zum Darlehensrecht (§ 489 BGB), im Vault nicht belegt; die Auslegung ist offen.',
   ),
   ges(
     'bank.kuendigung.fristMonate',
@@ -502,7 +502,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     6,
     'monate',
     'LR-20',
-    'Sechs Monate Frist, in der Rechnung der Ablösung eingerechnet.',
+    'Annahme, im Vault nicht belegt: sechs Monate Frist, die Kündigung gilt zum Zehnjahrestag und ist in der Rechnung der Ablösung eingerechnet.',
   ),
   ges(
     'bank.forward.aufschlagJeJahrBp',
@@ -551,8 +551,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     10,
     'bp',
     'LR-20',
-    'Annahme: die Hausbank verlangt für die bequeme Verlängerung etwas mehr als der Markt.',
-    'DESIGN',
+    'Annahme, im Vault nicht belegt: die Hausbank verlangt für die bequeme Verlängerung etwas mehr als der Markt.',
   ),
   ges(
     'bank.anschluss.variabelAufschlagBp',
@@ -560,7 +559,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     150,
     'bp',
     'LR-20',
-    '02 §2.6: variable Anschlusskondition, jederzeit kündbar; Höhe des Aufschlags ist eine Annahme.',
+    '02 §2.6: variable Anschlusskondition, jederzeit kündbar; Höhe des Aufschlags ist eine Annahme, im Vault nicht belegt.',
   ),
   ...[
     ['1', 12],
@@ -638,6 +637,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     'cent',
     'LR-20',
     '02 §2.6: Kosten 0 € als Standard, gekennzeichnet; echte Vermittler verdienen an der Bank.',
+    'DESIGN',
   ),
   ges(
     'stress.zins.aufschlagBp',
@@ -645,7 +645,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     200,
     'bp',
     'LR-20',
-    '03 S-28: „bei +2 Pp. in 10 Jahren“.',
+    'Festlegung des Spiels (03 S-28: „bei +2 Pp. in 10 Jahren“), keine Vault-Quelle.',
     'DESIGN',
   ),
   ges(

@@ -92,11 +92,14 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
       ]
     : [];
   const schwelle = pw('bank.portfolio.beleihungSchwelleBp');
+  const hausFaktorBp = (s.bank.banken[haus] as Bank | undefined)?.werte.bwFaktorBp ?? 10_000;
   const beleihung = Object.keys(s.objekte)
     .sort()
     .map<BeleihungZeile | null>((id) => {
       const rest = restschuldVon(s, id);
-      const mw = marktwertVon(s, id, welt);
+      const mw = Math.round(
+        (marktwertVon(s, id, welt) * (pw('bank.portfolio.bezug') === 1 ? hausFaktorBp : 10_000)) / 10_000,
+      );
       if (rest <= 0 || mw <= 0) return null;
       const bpWert = Math.floor((rest * 10_000) / mw);
       return {
@@ -123,13 +126,13 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
           id: 'gesamt',
           titel: 'Der ganze Bestand bleibt im Rahmen der Gesamtbeleihung',
           erfuellt: p.kriterien.gesamtBeleihungOk,
-          text: `Alle Objekte zusammen sind zu ${formatProzentAusBp(p.zahlen.gesamtBeleihungBp, 1)} beliehen, erlaubt sind ${formatProzentAusBp(p.zahlen.gesamtMaxBp, 1)}.`,
+          text: `Alle Objekte zusammen sind zu ${formatProzentAusBp(p.zahlen.gesamtBeleihungBp, 1)} beliehen, erlaubt sind im Spiel ${formatProzentAusBp(p.zahlen.gesamtMaxBp, 1)} (geschätzt).`,
         },
         {
           id: 'einkommen',
           titel: 'Deine Schulden passen zu deinem Einkommen',
           erfuellt: p.kriterien.einkommenOk,
-          text: `Deine Schulden von ${euro(p.zahlen.schuldenNachKaufCent, true)} sollen unter ${euro(p.zahlen.schuldenGrenzeCent, true)} bleiben, das ist ${pw('bank.portfolio.einkommensVielfaches')} mal dein Jahresnetto.`,
+          text: `Deine Schulden von ${euro(p.zahlen.schuldenNachKaufCent, true)} sollen unter ${euro(p.zahlen.schuldenGrenzeCent, true)} bleiben, das ist ${pw('bank.portfolio.einkommensVielfaches')} mal dein Jahresnetto (geschätzte Grenze).`,
         },
         {
           id: 'cashflow',
@@ -151,7 +154,7 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
     hebel: erschoepft
       ? [
           'Mehr Einkommen: Die Bank rechnet nur mit dem Nettoeinkommen und der angerechneten Miete. Wächst dein Einkommen oder deine Miete, wächst der Rahmen.',
-          `Beleihungsdisziplin: Tilgst du Darlehen oder wächst der Marktwert, sinkt die Beleihung. Unter ${formatProzentAusBp(schwelle, 1)} je Objekt trägt dein Bestand einen neuen Kauf auch dann, wenn dein Haushalt allein nicht reicht.`,
+          `Beleihungsdisziplin: Tilgst du Darlehen oder wächst der Marktwert, sinkt die Beleihung. Liegt jedes Objekt unter ${formatProzentAusBp(schwelle, 1)}, kann dein Bestand einen neuen Kauf tragen, auch wenn dein Haushalt allein nicht reicht.`,
         ]
       : null,
     erklaerung: rechnung

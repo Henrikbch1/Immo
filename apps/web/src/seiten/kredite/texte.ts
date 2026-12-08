@@ -5,7 +5,7 @@ import type { SondertilgungAnsicht, SondertilgungFehler } from './ansicht.ts';
 export const SONDERTILGUNG_FEHLER: Readonly<Record<SondertilgungFehler, (freiCent: number) => string>> = {
   BETRAG: () => 'Gib einen Betrag über 0 € ein, höchstens so hoch wie die Restschuld.',
   UEBER_RECHT: (frei) =>
-    `Mehr als dein freies Recht von ${euro(frei, true)} lässt die Bank in der Zinsbindung nicht zu, weil die Entschädigung dann nicht fällig wird. Das Recht erneuert sich am Jahrestag der Auszahlung.`,
+    `Im Spiel ist über dein freies Recht von ${euro(frei, true)} hinaus nur eine Rückzahlung mit Entschädigung möglich. Bei dem heutigen Zins wäre sie null, deshalb nimmt die Bank diesen Betrag nicht an. Das Recht beginnt im Spiel neu am Jahrestag der Auszahlung.`,
   GELD_FEHLT: () => 'Auf deinem Konto fehlt das Geld für die Rückzahlung und die Entschädigung.',
   STATUS: () => 'Dieses Darlehen ist nicht mehr offen.',
 };

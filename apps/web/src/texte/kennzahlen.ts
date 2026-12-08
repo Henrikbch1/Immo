@@ -307,20 +307,20 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Kreditrahmen',
     satz: (k, alle) => {
       const frei = alle['bank.haushaltsMax'];
-      return `Deine Bank trägt insgesamt ${w(k)} Schulden. Davon nutzt du schon einen Teil, ${w(frei)} sind noch frei. Neue Mieteinnahmen zählen erst, wenn das Objekt gekauft ist.`;
+      return `Nach der geschätzten Rechnung des Spiels trägt deine Bank insgesamt ${w(k)} Schulden. Davon nutzt du schon einen Teil, ${w(frei)} sind noch frei. Neue Mieteinnahmen zählen erst, wenn das Objekt gekauft ist.`;
     },
   },
   'bank.vfe': {
     titel: 'Vorfälligkeitsentschädigung',
     satz: (k) =>
       k.wert > 0
-        ? `Zahlst du mehr zurück, als dein Recht erlaubt, ersetzt du der Bank ${w(k)} an entgangener Zinsmarge bis zum Ende der Zinsbindung.`
+        ? `Zahlst du mehr zurück, als dein Recht erlaubt, rechnet das Spiel mit geschätzt ${w(k)} Entschädigung für die entgangene Zinsmarge bis zum Ende der Zinsbindung.`
         : 'Für diese Rückzahlung fällt keine Entschädigung an.',
   },
   'bank.anschlussRate': {
     titel: 'Rate nach dem Anschluss',
     satz: (k) =>
-      `Nach dem Anschluss zahlst du ${w(k)} im Monat, gerechnet auf die Restschuld am Ende der Zinsbindung.`,
+      `Nach dem Anschluss zahlst du voraussichtlich ${w(k)} im Monat, gerechnet auf die Restschuld am Ende der Zinsbindung. Der Zins ist geschätzt.`,
   },
   'bank.ueberschuss': {
     titel: 'Überschuss im Bankansatz',
@@ -586,9 +586,9 @@ export const EINGABE_TEXTE: Record<string, string> = {
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
   vfeNaeherung:
-    'Vereinfachung im Spiel: Die Entschädigung ist die Zinsmarge zwischen deinem Zins und dem Wiederanlagezins der Bank, über die Restlaufzeit abgezinst. Die echte Berechnung nach Aktiv-Passiv-Vergleich oder Aktiv-Aktiv-Methode ist feiner. Der Wiederanlagezins ist geschätzt.',
+    'Vereinfachung im Spiel: Die Entschädigung ist die Zinsmarge zwischen deinem Zins und dem Wiederanlagezins der Bank, über die Restlaufzeit abgezinst. Die Berechnung einer echten Bank kann davon abweichen. Der Wiederanlagezins ist geschätzt.',
   kreditrahmenOhneNeueMiete:
-    'Vereinfachung im Spiel: Der Rahmen rechnet deinen Haushalt mit dem heutigen Bestand und ohne ein neues Objekt. Die Miete eines neuen Objekts erhöht ihn erst nach dem Kauf. Wie die Bank Mieten anrechnet, ist geschätzt.',
+    'Vereinfachung im Spiel: Der Rahmen rechnet deinen Haushalt mit dem heutigen Bestand und ohne ein neues Objekt. Die Miete eines neuen Objekts erhöht ihn erst nach dem Kauf. Wie hoch der Rahmen einer echten Bank liegt, lässt sich nicht belegen, deshalb ist er geschätzt.',
   anschlussZinsGeschaetzt:
     'Vereinfachung im Spiel: Der Zins des Anschlusses ist aus dem Bauzins von heute geschätzt, mit einem festen Unterschied je Bank. Wie sich der Zins bis zum Bindungsende entwickelt, weiß niemand.',
   'portfolio.steuer.grenzsteuersatz':

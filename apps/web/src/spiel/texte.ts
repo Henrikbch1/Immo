@@ -310,7 +310,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   ANSCHLUSS_STANDARDFOLGE: {
     titel: () => 'Standardfolge nach Ende der Zinsbindung',
     text: (n) => [
-      `Du hattest keinen Anschluss gewählt. Dein Darlehen läuft jetzt zur variablen Kondition mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins. Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Du kannst jederzeit eine feste Zinsbindung wählen.`,
+      `Du hattest keinen Anschluss gewählt. Dein Darlehen läuft jetzt zur variablen Kondition mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins (im Spiel geschätzt). Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Du kannst jederzeit eine feste Zinsbindung wählen.`,
     ],
   },
   ANSCHLUSS_WIRKT: {
