@@ -138,6 +138,10 @@ describe('Texte zum Spielzustand', () => {
       'STEUERAENDERUNG',
       // Z13: Verwalter mahnt (Text im Test „Vermietungstexte“ ergänzt).
       'VERWALTER_MAHNUNG',
+      // Z15: Anschlussfinanzierung, Texte prüft `anschlussTexte.test.ts`.
+      'ANSCHLUSS_FENSTER',
+      'ANSCHLUSS_STANDARDFOLGE',
+      'ANSCHLUSS_WIRKT',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });

@@ -78,6 +78,10 @@ export type NachrichtCode =
   | 'BANK_ANTWORT'
   | 'BANK_RUECKFRAGE'
   | 'ZUSAGE_LAEUFT_AB'
+  /** Z15: Zinsbindung endet bald (Stopp-Regel 12, 6, 3 Monate), Standardfolge greift, Anschluss wirkt. */
+  | 'ANSCHLUSS_FENSTER'
+  | 'ANSCHLUSS_STANDARDFOLGE'
+  | 'ANSCHLUSS_WIRKT'
   | 'VERKAEUFER_ANTWORT'
   | 'NOTARENTWURF'
   | 'KAUFPREIS_FAELLIG'

@@ -297,6 +297,28 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Rückfrage der Bank',
     text: () => ['Der Bank fehlen Unterlagen. Reiche sie nach, dann läuft die Prüfung weiter.'],
   },
+  ANSCHLUSS_FENSTER: {
+    titel: (n) => `Zinsbindung endet in ${n.params.monateBisEnde} Monaten`,
+    text: (n) => {
+      const ende = monatLang(Number(n.params.bindungEnde) as MonthIndex);
+      return [
+        `Die Zinsbindung deines Darlehens endet im ${ende}. Die Restschuld liegt dann bei etwa ${euro(Number(n.params.restschuldCent), true)}.`,
+        `Wählst du bis dahin nichts, gilt die Standardfolge: die variable Anschlusskondition deiner Bank, derzeit rund ${formatProzentAusBp(Number(n.params.standardZinsBp), 2)} Zins. Deine Rate wäre dann ${euro(Number(n.params.standardRateCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Im Anschluss-Assistenten vergleichst du Prolongation, Umschuldung und Forward.`,
+      ];
+    },
+  },
+  ANSCHLUSS_STANDARDFOLGE: {
+    titel: () => 'Standardfolge nach Ende der Zinsbindung',
+    text: (n) => [
+      `Du hattest keinen Anschluss gewählt. Dein Darlehen läuft jetzt zur variablen Kondition mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins. Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat. Du kannst jederzeit eine feste Zinsbindung wählen.`,
+    ],
+  },
+  ANSCHLUSS_WIRKT: {
+    titel: () => 'Dein Anschluss gilt jetzt',
+    text: (n) => [
+      `${ANSCHLUSS_OPTION_TEXT[String(n.params.option)] ?? 'Dein Anschluss'} gilt ab diesem Monat mit ${formatProzentAusBp(Number(n.params.zinsBp), 2)} Zins. Die Rate beträgt ${euro(Number(n.params.rateNeuCent))} statt ${euro(Number(n.params.rateAltCent))} im Monat.`,
+    ],
+  },
   ZUSAGE_LAEUFT_AB: {
     titel: () => 'Eine Kreditzusage läuft ab',
     text: () => [
@@ -657,6 +679,14 @@ export function statusText(n: Nachricht, neu = !n.gelesen): string {
   return t[n.status];
 }
 
+export const ANSCHLUSS_OPTION_TEXT: Readonly<Record<string, string>> = {
+  PROLONGATION: 'Die Prolongation bei deiner Bank',
+  UMSCHULDUNG: 'Die Umschuldung zu einer anderen Bank',
+  FORWARD: 'Das Forward-Darlehen',
+  ABLOESUNG: 'Die Ablösung aus eigenem Geld',
+  VARIABEL: 'Die variable Anschlusskondition',
+};
+
 export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   MONAT_FALSCH: 'Der Monat hat sich inzwischen geändert. Öffne die Nachricht bitte noch einmal.',
   ID_FALSCH: 'Der Spielstand hat sich inzwischen geändert. Versuch es bitte noch einmal.',
@@ -752,6 +782,13 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   DELEGATION_EXISTIERT: 'Für dieses Objekt gibt es schon eine Verwaltung. Kündige sie zuerst.',
   DELEGATION_UNBEKANNT: 'Für dieses Objekt hast du keine Verwaltung beauftragt.',
   VERTRAG_LAEUFT: 'Der Vertrag läuft noch. Du kannst ihn nach der Mindestlaufzeit kündigen.',
+  DARLEHEN_UNBEKANNT: 'Dieses Darlehen gibt es in deinem Spiel nicht.',
+  DARLEHEN_STATUS: 'Dieses Darlehen ist nicht ausgezahlt oder schon abgelöst.',
+  UEBER_RECHT:
+    'Über dein Sondertilgungsrecht hinaus nimmt die Bank nur gegen eine Vorfälligkeitsentschädigung zurück. Bei den heutigen Zinsen wäre sie null, deshalb lehnt die Bank diesen Betrag ab. Tilge höchstens dein freies Recht.',
+  ANSCHLUSS_GEWAEHLT: 'Für dieses Darlehen hast du schon einen Anschluss gewählt.',
+  ANSCHLUSS_GESPERRT:
+    'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
   AP_REICHT_NICHT:
     'Dafür reichen deine freien Aktionspunkte in diesem Monat nicht. Aktionspunkte sind Spielmechanik: Sie werden im nächsten Monat aufgefrischt, oder du gibst Verwaltung an einen Dienstleister ab.',
 };
@@ -799,6 +836,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   vorsatzSpeichern: { tat: 'Vorsatz gespeichert', knopf: 'Vorsatz speichern' },
   vorauszahlungAnpassen: { tat: 'Vorauszahlung angepasst', knopf: 'Vorauszahlung anpassen' },
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
+  sondertilgungVormerken: { tat: 'Sondertilgung gebucht', knopf: 'Sondertilgung buchen' },
+  anschlussWaehlen: { tat: 'Anschluss gewählt', knopf: 'Anschluss wählen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

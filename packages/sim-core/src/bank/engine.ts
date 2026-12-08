@@ -15,6 +15,8 @@ import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
 import type { Engine } from '../zeit/engine.ts';
+import { standardfolge } from './anschluss.ts';
+import { abloesung, neueKondition } from './anschlussAnwenden.ts';
 import { antragNachrichtId } from './antrag.ts';
 import { pruefe } from './pruefe.ts';
 import type { Darlehen, Entscheidung, Kreditantrag } from './typen.ts';
@@ -195,6 +197,113 @@ export const bankEngine: Engine = {
             const deal = Object.values(e.deals).find((x) => x.darlehenId === id);
             if (deal) delete deal.darlehenId;
           }
+        });
+      },
+    },
+    {
+      // B05 Stichtag des Sondertilgungsrechts: am Jahrestag der Auszahlung beginnt das Darlehensjahr neu (INV-13).
+      id: 'B05',
+      lauf: ({ s, monat, aendere }) => {
+        const ids = Object.keys(s.darlehen)
+          .sort()
+          .filter((id) => {
+            const d = s.darlehen[id] as Darlehen;
+            return (
+              d.status === 'AUSGEZAHLT' &&
+              (d.stGenutztCent ?? 0) > 0 &&
+              d.auszahlung !== undefined &&
+              monat > d.auszahlung &&
+              (monat - d.auszahlung) % 12 === 0
+            );
+          });
+        if (ids.length === 0) return;
+        aendere((e) => {
+          for (const id of ids) delete (e.darlehen[id] as Draft<Darlehen>).stGenutztCent;
+        });
+      },
+    },
+    {
+      // B06 Bindungsenden: Stopp-Regeln 12, 6 und 3 Monate vorher, im Monat des Endes greift die Wahl oder die Standardfolge.
+      id: 'B06',
+      lauf: ({ s, monat, welt, melde, buche, aendere }) => {
+        const neu: Darlehen[] = [];
+        for (const id of Object.keys(s.darlehen).sort()) {
+          const d = s.darlehen[id] as Darlehen;
+          if (d.status !== 'AUSGEZAHLT' || d.variabel) continue;
+          const rest = d.bindungEnde - monat;
+          if (rest > 0) {
+            if (d.anschluss) continue;
+            const stufen = [1, 2, 3] as const;
+            const stufe = stufen.find((k) => pw(`bank.anschluss.fenster.${k}`) === rest);
+            if (stufe === undefined) continue;
+            const std = standardfolge({ ...s, uhr: { ...s.uhr, monat } }, id, welt);
+            melde({
+              id: `ANSCHLUSS_FENSTER-${id}-${stufe}`,
+              code: 'ANSCHLUSS_FENSTER',
+              monat,
+              params: {
+                darlehenId: id,
+                stufe,
+                monateBisEnde: rest,
+                bindungEnde: d.bindungEnde,
+                restschuldCent: d.restschuldCent,
+                standardZinsBp: std?.zinsBp ?? 0,
+                standardRateCent: std?.rateNeuCent ?? 0,
+                rateAltCent: d.rateCent,
+              },
+              gelesen: false,
+              stoppt: true,
+              frist: d.bindungEnde,
+              status: 'OFFEN',
+              optionen: ['ok'],
+            });
+            continue;
+          }
+          // Bindungsende erreicht: gewählte Option oder Standardfolge. Ältere Fenster-Nachrichten verfallen.
+          for (const k of [1, 2, 3]) {
+            const n = s.posteingang[`ANSCHLUSS_FENSTER-${id}-${k}`];
+            if (n?.status === 'OFFEN') melde({ ...n, status: 'VERFALLEN', stoppt: false });
+          }
+          const std = standardfolge({ ...s, uhr: { ...s.uhr, monat } }, id, welt);
+          const w = d.anschluss;
+          let wirkung =
+            w?.option === 'ABLOESUNG'
+              ? abloesung(d, s.konten.giroCent, monat)
+              : w
+                ? neueKondition(d, monat, w)
+                : null;
+          const standard = wirkung === null;
+          if (!wirkung && std) {
+            wirkung = neueKondition(d, monat, {
+              option: 'VARIABEL',
+              bankId: std.bankId,
+              zinsBp: std.zinsBp,
+              bindungJahre: 0,
+            });
+          }
+          if (!wirkung) continue;
+          for (const b of wirkung.buchungen) buche(b);
+          neu.push(wirkung.darlehen);
+          melde({
+            id: `ANSCHLUSS_WIRKT-${id}-${monat}`,
+            code: standard ? 'ANSCHLUSS_STANDARDFOLGE' : 'ANSCHLUSS_WIRKT',
+            monat,
+            params: {
+              darlehenId: id,
+              option: standard ? 'VARIABEL' : (w?.option ?? 'VARIABEL'),
+              bankId: wirkung.darlehen.bankId,
+              zinsBp: wirkung.darlehen.sollzinsBp,
+              rateAltCent: d.rateCent,
+              rateNeuCent: wirkung.darlehen.rateCent,
+            },
+            gelesen: false,
+            stoppt: false,
+            status: 'INFO',
+          });
+        }
+        if (neu.length === 0) return;
+        aendere((e) => {
+          for (const d of neu) e.darlehen[d.id] = d as Draft<Darlehen>;
         });
       },
     },

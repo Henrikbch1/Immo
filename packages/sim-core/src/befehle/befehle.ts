@@ -7,6 +7,7 @@ import { dealFehler, wendeDealBefehlAn } from '../akquise/kaufprozess.ts';
 import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
 import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
+import { darlehenFehler, wendeDarlehenBefehlAn } from '../bank/darlehenBefehle.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
 import type { NkaModus } from '../betriebskosten/typen.ts';
@@ -81,6 +82,14 @@ export type Befehl =
   | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
   | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
   | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string })
+  /** Z15: Sondertilgung (Jahresrecht kostenlos, darüber mit Vorfälligkeitsentschädigung) und Wahl des Anschlusses am Bindungsende. */
+  | (BefehlBasis & { typ: 'sondertilgungVormerken'; darlehenId: string; betragCent: number })
+  | (BefehlBasis & {
+      typ: 'anschlussWaehlen';
+      darlehenId: string;
+      option: 'PROLONGATION' | 'UMSCHULDUNG' | 'FORWARD' | 'ABLOESUNG';
+      bindungJahre?: number;
+    })
   /**
    * Vermietung (02 §2.8, Z8): Einheit inserieren (Miete gegen die Mietpreisbremse geprüft), Bewerber prüfen (deckt
    * Merkmale auf, kostet Zeit), Mietvertrag mit einem Bewerber schließen.
@@ -258,7 +267,12 @@ export type FehlerCode =
   | 'ROLLE_UNGUELTIG'
   | 'DELEGATION_EXISTIERT'
   | 'DELEGATION_UNBEKANNT'
-  | 'VERTRAG_LAEUFT';
+  | 'VERTRAG_LAEUFT'
+  | 'DARLEHEN_UNBEKANNT'
+  | 'DARLEHEN_STATUS'
+  | 'UEBER_RECHT'
+  | 'ANSCHLUSS_GEWAEHLT'
+  | 'ANSCHLUSS_GESPERRT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -424,6 +438,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen':
       return bankFehler(stand, b, welt);
+    case 'sondertilgungVormerken':
+    case 'anschlussWaehlen':
+      return darlehenFehler(stand, b, welt);
     case 'inserieren':
     case 'bewerberPruefen':
     case 'mietvertragSchliessen':
@@ -595,6 +612,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen': {
       neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'sondertilgungVormerken':
+    case 'anschlussWaehlen': {
+      neu = wendeDarlehenBefehlAn(stand, b, welt);
       break;
     }
     case 'inserieren':

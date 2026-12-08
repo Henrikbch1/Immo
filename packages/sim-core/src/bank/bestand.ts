@@ -64,7 +64,7 @@ function kapitaldienst(s: Spielstand, objektId: string): Cents {
 }
 
 /** Marktwert der Mitte des Modells (wahrer Wertkern, INV-17); ohne Welt der Kaufpreis. */
-function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null): Cents {
+export function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null): Cents {
   const o = s.objekte[objektId];
   if (!o) return cents(0);
   const a = Object.hasOwn(s.angebote, o.angebotId) ? s.angebote[o.angebotId] : undefined;
