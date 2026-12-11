@@ -67,7 +67,7 @@ describe('Verkauf-Assistent (S-26)', () => {
   it('zeigt Wert, Netto je Vertriebsweg und den Inserieren-Knopf mit dem Preis', async () => {
     holder.store = await store();
     render(<Verkauf />);
-    expect(screen.getByRole('heading', { name: /Objekt O1 verkaufen/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Verkaufen' })).toBeTruthy();
     expect(screen.getByText(/Was dein Objekt wert ist/)).toBeTruthy();
     expect(screen.getAllByText(/Ohne Makler blieben dir|Mit Makler blieben dir/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Objekt für .* inserieren/ })).toBeTruthy();
@@ -84,11 +84,13 @@ describe('Verkauf-Assistent (S-26)', () => {
     expect(screen.getByText('Dein Verkauf läuft')).toBeTruthy();
   });
 
-  it('Gutachten beauftragen bucht das Honorar und ersetzt den Knopf durch den Hinweis', async () => {
+  it('Gutachten beauftragen bucht nach dem Prüfschritt das Honorar und ersetzt den Knopf durch den Hinweis', async () => {
     holder.store = await store();
     const vorher = aktuell().konten.giroCent;
     render(<Verkauf />);
     fireEvent.click(screen.getByRole('button', { name: /Gutachten beauftragen für/ }));
+    expect(aktuell().konten.giroCent).toBe(vorher);
+    fireEvent.click(screen.getByRole('button', { name: 'Gutachten beauftragen' }));
     expect(aktuell().konten.giroCent).toBeLessThan(vorher);
     expect(screen.getByText(/Dein Gutachten ist bestellt/)).toBeTruthy();
   });
@@ -130,7 +132,7 @@ describe('Verkauf-Assistent (S-26)', () => {
     await s.initialisiere();
     holder.store = s;
     render(<Verkauf />);
-    expect(screen.getByRole('heading', { name: /Objekt O1 verkauft/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Verkauft' })).toBeTruthy();
     expect(screen.getByText('Netto auf deinem Konto')).toBeTruthy();
     expect(screen.getByText(/Das Objekt gehört dir nicht mehr/)).toBeTruthy();
   });

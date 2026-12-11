@@ -12,12 +12,13 @@ test.describe('Verkauf ohne Gratis-Gewinn (Z16)', () => {
     test.setTimeout(240_000);
     await legeStandAb(page, stand());
     await page.goto('./#/spiel/aktuell/bestand/O1/verkauf');
-    await expect(page.getByRole('heading', { level: 1, name: 'Objekt O1 verkaufen' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Verkaufen' })).toBeVisible();
 
     // Wertband mit Methode; das Gutachten kostet Honorar und ändert den Wert nicht.
     await expect(page.getByText(/Was dein Objekt wert ist/)).toBeVisible();
     await expect(page.getByText(/Grundlage ist das, was du über das Objekt weißt/)).toBeVisible();
     await page.getByRole('button', { name: /Gutachten beauftragen für/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Gutachten beauftragen' }).click();
     await expect(page.getByText(/Dein Gutachten ist bestellt/)).toBeVisible();
 
     // Netto-Vorschau vor dem Inserat (AK-S26-2): Makler, Restschuld und Steuer stehen im Wasserfall.

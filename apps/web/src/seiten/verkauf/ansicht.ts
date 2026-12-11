@@ -24,7 +24,7 @@ import { euro } from '../../spiel/texte.ts';
 
 export const KANAL_NAME: Readonly<Record<'MAKLER' | 'PRIVAT', string>> = {
   MAKLER: 'Mit Makler',
-  PRIVAT: 'Privat',
+  PRIVAT: 'Ohne Makler',
 };
 
 export const STATUS_TEXT: Readonly<Record<VerkaufStatus, string>> = {

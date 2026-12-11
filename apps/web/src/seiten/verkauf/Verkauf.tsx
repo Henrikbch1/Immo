@@ -1,21 +1,38 @@
 import type { BefehlDaten, Kaufgebot, Spielstand } from '@immo/sim-core';
-import { verkaufsVorschau } from '@immo/sim-core';
+import { objektDetail, regionSicht, verkaufsVorschau } from '@immo/sim-core';
+import { parseDeZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
-import { knopfKritisch, knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { Pruefschritt } from '../../komponenten/Pruefschritt.tsx';
+import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { objektTitel } from '../bestand/ansicht.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KANAL_NAME, type KanalVorschau, verkaufAnsicht } from './ansicht.ts';
 
 type Kanal = 'MAKLER' | 'PRIVAT';
+
+/** Obergrenze der Preiseingabe (Plausibilität des Feldes, keine Fachzahl). */
+const PREIS_MAX = 100_000_000;
+
+/** Ganzer Euro-Betrag als Eingabetext mit Tausenderpunkten. */
+function euroEingabe(cent: number): string {
+  return Math.round(cent / 100).toLocaleString('de-DE');
+}
+
+/** Eingabe in Cent, `null` bei leerem, ungültigem oder nicht ganzem Betrag. */
+function centAusEingabe(text: string): number | null {
+  const z = parseDeZahl(text);
+  return z !== null && Number.isInteger(z) && z >= 1 && z <= PREIS_MAX ? z * 100 : null;
+}
 
 /** S-26 Verkauf-Assistent: Wert, Gutachten, Netto-Vorschau je Vertriebsweg, Inserat und Verlauf des Verkaufs. */
 export function Verkauf() {
@@ -35,12 +52,17 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
   const [erklaerung, setErklaerung] = useState<string | null>(null);
 
   const basis = useMemo(() => verkaufAnsicht(stand, objektId, welt), [stand, objektId, welt]);
-  const eingabeEuro = preisText ?? (basis ? String(basis.vorschlagCent / 100) : '');
-  const preisCent = Math.round(Number(eingabeEuro.replace(',', '.')) * 100);
-  const preisGueltig = Number.isFinite(preisCent) && preisCent > 0;
+  const eingabeEuro = preisText ?? (basis ? euroEingabe(basis.vorschlagCent) : '');
+  const preisCent = centAusEingabe(eingabeEuro);
+  const preisGueltig = preisCent !== null;
+  const titel = useMemo(() => {
+    if (!Object.hasOwn(stand.objekte, objektId)) return null;
+    const d = objektDetail(stand, welt, objektId);
+    return objektTitel(d, regionSicht(stand, welt, d.regionId)?.name ?? d.regionId);
+  }, [stand, objektId, welt]);
   const a = useMemo(
-    () => verkaufAnsicht(stand, objektId, welt, preisGueltig ? preisCent : undefined),
-    [stand, objektId, welt, preisCent, preisGueltig],
+    () => verkaufAnsicht(stand, objektId, welt, preisCent ?? undefined),
+    [stand, objektId, welt, preisCent],
   );
 
   const zurueck = (
@@ -73,7 +95,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
         >
           Zurück zum Bestand
         </Link>
-        <h1 className="mt-0 mb-1 text-3xl">Objekt {objektId} verkauft</h1>
+        <h1 className="mt-0 mb-1 text-3xl">Verkauft</h1>
         <p className="mt-0 mb-4 text-muted">
           Der Verkauf wurde im {monatLang(abschluss.monat)} vollzogen. Das Objekt gehört dir nicht mehr.
         </p>
@@ -135,7 +157,8 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
   return (
     <div className="max-w-4xl">
       {zurueck}
-      <h1 className="mt-0 mb-1 text-3xl">Objekt {objektId} verkaufen</h1>
+      <h1 className="mt-0 mb-1 text-3xl">Verkaufen</h1>
+      {titel ? <p className="mt-0 mb-2 text-lg">{titel}</p> : null}
       <p className="mt-0 mb-5 max-w-prose text-muted">
         Hier siehst du, was dir nach einem Verkauf bleibt, bevor du etwas tust. Jede Zahl lässt sich
         aufklappen.
@@ -149,6 +172,9 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
           <>
             <p className="tabular mt-0 mb-1 text-2xl">
               {euro(w.vonCent, true)} bis {euro(w.bisCent, true)}
+              {w.methode === 'GUTACHTEN' ? null : (
+                <span className="ml-2 text-base text-muted">geschätzt</span>
+              )}
             </p>
             <p className="mt-0 mb-2 max-w-prose">
               {w.methode === 'GUTACHTEN'
@@ -173,7 +199,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
               <button
                 type="button"
                 className={knopfUmriss}
-                onClick={() => ausfuehren({ typ: 'gutachtenBeauftragen', objektId })}
+                onClick={() => setPruef({ typ: 'gutachtenBeauftragen', objektId })}
               >
                 Gutachten beauftragen für {euro(a.gutachten.honorarCent, true)}
               </button>
@@ -199,18 +225,17 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
             Preis schreckt Interessenten ab, ein niedriger bringt schneller Gebote.
           </p>
           <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-            <label className="grid gap-1">
-              <span className="text-sm font-medium">Listenpreis in Euro</span>
-              <input
-                type="number"
-                inputMode="numeric"
+            <div className="w-56">
+              <Zahlenfeld
+                label="Listenpreis"
+                wert={eingabeEuro}
+                onChange={setPreisText}
+                einheit="€"
                 min={1}
-                step={1000}
-                value={eingabeEuro}
-                onChange={(e) => setPreisText(e.target.value)}
-                className="tabular min-h-11 w-48 rounded-bedien border border-border-control bg-raised px-3"
+                max={PREIS_MAX}
+                ganzzahl
               />
-            </label>
+            </div>
             <fieldset className="m-0 border-0 p-0">
               <legend className="mb-1 text-sm font-medium">Vertriebsweg</legend>
               <div className="flex flex-wrap gap-2">
@@ -253,7 +278,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
                 </p>
               ) : null}
               <Steuerhinweis v={gewaehlt} />
-              {a.wert && preisGueltig && preisCent < a.wert.vonCent ? (
+              {a.wert && preisCent !== null && preisCent < a.wert.vonCent ? (
                 <p className="mt-2 mb-0 max-w-prose text-warning">
                   Dein Preis liegt unter dem Wertband von {euro(a.wert.vonCent, true)} bis{' '}
                   {euro(a.wert.bisCent, true)}. Du verkaufst unter Wert.
@@ -267,7 +292,9 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
               ) : null}
             </div>
           ) : (
-            <p className="m-0 text-muted">Gib einen Listenpreis ein, dann siehst du, was dir bleibt.</p>
+            <p className="m-0 text-muted">
+              Gib einen gültigen Listenpreis ein, dann siehst du, was dir bleibt.
+            </p>
           )}
 
           <div className="mt-4">
@@ -276,11 +303,11 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
               className={knopfPrimaer}
               aria-disabled={!preisGueltig}
               onClick={() =>
-                preisGueltig &&
+                preisCent !== null &&
                 setPruef({ typ: 'verkaufStarten', objektId, kanal, listenpreisCent: preisCent })
               }
             >
-              {preisGueltig ? `Objekt für ${euro(preisCent, true)} inserieren` : 'Objekt inserieren'}
+              {preisCent !== null ? `Objekt für ${euro(preisCent, true)} inserieren` : 'Objekt inserieren'}
             </button>
           </div>
         </section>
@@ -294,7 +321,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
             setFehler(null);
           }}
           frage={pruefFrage(pruef)}
-          zusammenfassung={pruefZusammenfassung(stand, pruef, objektId, gewaehlt)}
+          zusammenfassung={pruefZusammenfassung(stand, pruef, gewaehlt, a)}
           offenePunkte={pruefPunkte(pruef)}
           aktionText={pruefAktion(pruef)}
           onBestaetigen={() => ausfuehren(pruef)}
@@ -358,7 +385,7 @@ function Verlauf({
   const offene: Kaufgebot[] = v.gebote
     .filter((g) => g.status === 'OFFEN')
     .sort((x, y) => y.preisCent - x.preisCent);
-  const neuCent = Math.round(Number(neuerPreis.replace(',', '.')) * 100);
+  const neuCent = centAusEingabe(neuerPreis);
   return (
     <section aria-labelledby="verlauf-titel" className="mb-8">
       <h2 id="verlauf-titel" className="mt-0 mb-1 text-xl">
@@ -442,24 +469,23 @@ function Verlauf({
 
       {v.status === 'VORBEREITUNG' || v.status === 'VERMARKTUNG' ? (
         <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="grid gap-1">
-            <span className="text-sm font-medium">Neuer Listenpreis in Euro</span>
-            <input
-              type="number"
-              inputMode="numeric"
+          <div className="w-56">
+            <Zahlenfeld
+              label="Neuer Listenpreis"
+              wert={neuerPreis}
+              onChange={setNeuerPreis}
+              einheit="€"
               min={1}
-              step={1000}
-              value={neuerPreis}
-              onChange={(e) => setNeuerPreis(e.target.value)}
-              className="tabular min-h-11 w-48 rounded-bedien border border-border-control bg-raised px-3"
+              max={PREIS_MAX}
+              ganzzahl
             />
-          </label>
+          </div>
           <button
             type="button"
             className={knopfUmriss}
-            aria-disabled={!(neuCent > 0)}
+            aria-disabled={neuCent === null}
             onClick={() =>
-              neuCent > 0 && onAktion({ typ: 'preisAendern', vorgangId: v.id, listenpreisCent: neuCent })
+              neuCent !== null && onAktion({ typ: 'preisAendern', vorgangId: v.id, listenpreisCent: neuCent })
             }
           >
             Listenpreis ändern
@@ -470,7 +496,7 @@ function Verlauf({
       {v.status !== 'BEURKUNDET' ? (
         <button
           type="button"
-          className={knopfKritisch}
+          className={knopfUmriss}
           onClick={() => onAktion({ typ: 'verkaufAbbrechen', vorgangId: v.id })}
         >
           Verkauf abbrechen
@@ -486,6 +512,8 @@ function Verlauf({
 
 function pruefFrage(d: BefehlDaten): string {
   switch (d.typ) {
+    case 'gutachtenBeauftragen':
+      return 'Gutachten beauftragen?';
     case 'verkaufStarten':
       return 'Objekt inserieren?';
     case 'angebotAnnehmen':
@@ -501,6 +529,8 @@ function pruefFrage(d: BefehlDaten): string {
 
 function pruefAktion(d: BefehlDaten): string {
   switch (d.typ) {
+    case 'gutachtenBeauftragen':
+      return 'Gutachten beauftragen';
     case 'verkaufStarten':
       return `Für ${euro(d.listenpreisCent, true)} inserieren`;
     case 'angebotAnnehmen':
@@ -517,10 +547,16 @@ function pruefAktion(d: BefehlDaten): string {
 function pruefZusammenfassung(
   stand: Spielstand,
   d: BefehlDaten,
-  objektId: string,
   vorschau: KanalVorschau | undefined,
+  a: NonNullable<ReturnType<typeof verkaufAnsicht>>,
 ): string[] {
   switch (d.typ) {
+    case 'gutachtenBeauftragen':
+      return [
+        `Honorar: ${euro(a.gutachten.honorarCent, true)}`,
+        'Dauer: ein Monat',
+        'Kostet einen Aktionspunkt',
+      ];
     case 'verkaufStarten':
       return [
         `Listenpreis: ${euro(d.listenpreisCent, true)}`,
@@ -536,13 +572,22 @@ function pruefZusammenfassung(
       const n = g && vg ? verkaufsVorschau(stand, vg.objektId, g.preisCent, [vg.kanal])[0] : undefined;
       return [
         ...(g ? [`Gebot: ${euro(g.preisCent, true)}`] : []),
+        ...(g && a.wert
+          ? [
+              g.preisCent < a.wert.vonCent
+                ? `Das liegt unter dem Wertband von ${euro(a.wert.vonCent, true)} bis ${euro(a.wert.bisCent, true)}`
+                : g.preisCent > a.wert.bisCent
+                  ? `Das liegt über dem Wertband von ${euro(a.wert.vonCent, true)} bis ${euro(a.wert.bisCent, true)}`
+                  : `Das liegt im Wertband von ${euro(a.wert.vonCent, true)} bis ${euro(a.wert.bisCent, true)}`,
+            ]
+          : []),
         ...(n ? [`Danach bleiben dir etwa ${euro(n.ergebnis.wasserfall.nettoCent, true)}`] : []),
       ];
     }
     case 'preisAendern':
       return [`Neuer Listenpreis: ${euro(d.listenpreisCent, true)}`];
     case 'verkaufAbbrechen':
-      return [`Objekt ${objektId} bleibt in deinem Bestand`];
+      return ['Das Objekt bleibt in deinem Bestand'];
     default:
       return [];
   }
@@ -564,6 +609,12 @@ function pruefPunkte(d: BefehlDaten): Array<{ text: string }> {
       ];
     case 'verkaufAbbrechen':
       return [{ text: 'Bereits gezahlte Inseratskosten bekommst du nicht zurück.' }];
+    case 'gutachtenBeauftragen':
+      return [
+        {
+          text: 'Das Gutachten macht das Wertband schmaler, den Wert ändert es nicht. Ein zweites bringt erst nach einem Jahr etwas Neues.',
+        },
+      ];
     default:
       return [];
   }
