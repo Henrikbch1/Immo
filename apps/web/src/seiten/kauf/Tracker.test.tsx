@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { monatsSchritt, type Spielstand } from '@immo/sim-core';
+import { cents, monatsSchritt, type Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -190,9 +190,9 @@ describe('Gebot im Exposé (S-18)', () => {
     const gebote = [1, 2, 3].map((runde) => ({
       monat,
       runde,
-      preisCent: 100_000_00 + runde,
+      preisCent: cents(100_000_00 + runde),
       antwort: 'GEGEN' as const,
-      gegenCent: 120_000_00,
+      gegenCent: cents(120_000_00),
     }));
     holder.store = await storeMit({
       ...s0,
