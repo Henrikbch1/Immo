@@ -7,6 +7,7 @@ import { euro } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import type { TrackerAnsicht } from './ansicht.ts';
 import { GebotDialog } from './GebotDialog.tsx';
+import { GegenangebotAnnehmen } from './GegenangebotAnnehmen.tsx';
 import { gebotAnsicht } from './gebot.ts';
 
 /**
@@ -28,7 +29,7 @@ export function Verhandlung({ stand, t }: { stand: Spielstand; t: TrackerAnsicht
       : letztes.antwort === undefined
         ? 'Der Verkäufer prüft dein Gebot. Seine Antwort kommt mit dem nächsten Monat in den Posteingang.'
         : letztes.antwort === 'GEGEN'
-          ? 'Der Verkäufer hat ein Gegenangebot gemacht. Du kannst es im Posteingang annehmen oder neu bieten.'
+          ? 'Der Verkäufer hat ein Gegenangebot gemacht. Du kannst es annehmen oder neu bieten.'
           : 'Du kannst neu bieten.';
 
   return (
@@ -39,7 +40,9 @@ export function Verhandlung({ stand, t }: { stand: Spielstand; t: TrackerAnsicht
       <h2 id="jetzt-titel" className="mt-0 mb-1 text-xl">
         Jetzt dran: Preis verhandeln
       </h2>
-      <p className="mt-0 mb-3 max-w-prose">{meldung ?? naechstes}</p>
+      <p role="status" className="mt-0 mb-3 max-w-prose">
+        {meldung ?? naechstes}
+      </p>
       <dl className="m-0 mb-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
         <div>
           <dt className="text-sm font-medium text-muted">Angebotspreis</dt>
@@ -67,6 +70,7 @@ export function Verhandlung({ stand, t }: { stand: Spielstand; t: TrackerAnsicht
           ))}
         </ol>
       ) : null}
+      <GegenangebotAnnehmen stand={stand} dealId={deal.id} onAngenommen={setMeldung} />
       <div className="flex flex-wrap gap-3">
         {kannBieten ? (
           <button type="button" className={knopfPrimaer} onClick={() => setDialog(true)}>

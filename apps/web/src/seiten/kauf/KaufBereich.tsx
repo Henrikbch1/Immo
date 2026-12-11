@@ -8,6 +8,7 @@ import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { trackerAnsicht } from './ansicht.ts';
 import { GebotDialog } from './GebotDialog.tsx';
+import { GegenangebotAnnehmen } from './GegenangebotAnnehmen.tsx';
 import { gebotAnsicht } from './gebot.ts';
 
 /**
@@ -64,6 +65,9 @@ export function KaufBereich({ stand, angebotId }: { stand: Spielstand; angebotId
                 </li>
               ))}
             </ol>
+          ) : null}
+          {t.phase === 'VERHANDLUNG' ? (
+            <GegenangebotAnnehmen stand={stand} dealId={deal.id} onAngenommen={setMeldung} />
           ) : null}
           <div className="flex flex-wrap gap-3">
             {kannBieten ? (

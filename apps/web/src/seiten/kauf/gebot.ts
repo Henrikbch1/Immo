@@ -8,7 +8,9 @@ import {
   cents,
   type Gebot,
   hoechstpreis,
+  istEnde,
   type KalkulationsEingabe,
+  pw,
   type Spielstand,
   spielerSicht,
   type Welt,
@@ -43,6 +45,28 @@ export interface GebotAnsicht {
 function marktdauerSatz(monate: number): string {
   if (monate <= 0) return 'Das Angebot ist neu auf dem Markt.';
   return `Das Angebot ist seit ${monate === 1 ? 'einem Monat' : `${monate} Monaten`} auf dem Markt.`;
+}
+
+/**
+ * Konkurrenzlage als Text (S-18, keine Countdowns): Wegkauf ist möglich, zügiges Verhandeln senkt das Risiko, ab der Runde nach
+ * `acq.verhandlung.runden.zuegig` steigt es mit jeder weiteren (02 §3.2, `wegkaufFaktorBp`).
+ */
+export function konkurrenzSatz(alterMonate: number, gebote: number): string {
+  const zuegig = pw('acq.verhandlung.runden.zuegig');
+  const lage =
+    gebote > zuegig
+      ? `Du verhandelst schon ${gebote} Runden. Mit jeder weiteren Runde steigt das Risiko, dass ein anderer Käufer schneller ist.`
+      : `Solange du zügig verhandelst, bis ${zuegig === 1 ? 'zu einem Gebot' : `zu ${zuegig} Geboten`}, ist das Risiko geringer. Danach steigt es mit jeder Runde.`;
+  return `${marktdauerSatz(alterMonate)} Ein anderer Käufer kann es wegkaufen, bis du beurkundest. ${lage}`;
+}
+
+/** Gebote früherer, beendeter Käufe dieses Angebots (Exposé-Verlauf, AK-S18-2), jüngster Kauf zuletzt. */
+export function fruehereGebote(s: Spielstand, angebotId: string): string[] {
+  return Object.keys(s.deals)
+    .sort()
+    .map((id) => s.deals[id])
+    .filter((d) => d !== undefined && d.angebotId === angebotId && istEnde(d.status))
+    .flatMap((d) => (d ? d.gebote.map(gebotZeile) : []));
 }
 
 function gebotZeile(g: Gebot): string {
@@ -100,6 +124,12 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   hebel.push(
     'Ein Gebot unter dem Angebotspreis kann der Verkäufer annehmen, ablehnen oder mit einem Gegenangebot beantworten.',
   );
+  const frueher = d.gebote.filter((g) => g.antwort !== undefined).map((g) => g.preisCent);
+  if (frueher.length > 0) {
+    hebel.push(
+      `Ein Gebot unter deinem bisher höchsten Gebot von ${euro(Math.max(...frueher), true)} lehnt der Verkäufer ab.`,
+    );
+  }
   return {
     angebotspreisCent: sicht.preisCent,
     vorschlagCent: sicht.preisCent,
@@ -111,7 +141,7 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     warnung: hatZusage
       ? null
       : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
-    konkurrenz: `${marktdauerSatz(sicht.alterMonate)} Ein anderer Käufer kann es wegkaufen, bis du beurkundest.`,
+    konkurrenz: konkurrenzSatz(sicht.alterMonate, d.gebote.length),
     hebel,
     verlauf: d.gebote.map(gebotZeile),
   };

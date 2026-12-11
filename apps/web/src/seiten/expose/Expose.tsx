@@ -12,6 +12,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
+import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
@@ -62,6 +63,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   const sicht = sichtVon(stand, angebotId);
   const hilfestufe = stand.einstellungen.hilfestufe;
   const welt = weltDerApp();
+  const frueher = fruehereGebote(stand, angebotId);
 
   if (!sicht) {
     return (
@@ -154,6 +156,20 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
           <PruefSchritte stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
           {sicht.status === 'AKTIV' || offenerDealZu(stand, sicht.id) ? (
             <KaufBereich stand={stand} angebotId={sicht.id} />
+          ) : null}
+          {frueher.length > 0 ? (
+            <section aria-labelledby="frueher-titel">
+              <h2 id="frueher-titel" className="mt-0 mb-1 text-xl">
+                Deine früheren Gebote
+              </h2>
+              <ol aria-label="Frühere Gebote" className="m-0 list-none space-y-1 p-0">
+                {frueher.map((z, i) => (
+                  <li key={`${i}-${z}`} className="tabular">
+                    {z}
+                  </li>
+                ))}
+              </ol>
+            </section>
           ) : null}
         </div>
 

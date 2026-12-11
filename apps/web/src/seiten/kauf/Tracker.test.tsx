@@ -182,6 +182,32 @@ describe('Gebot im Exposé (S-18)', () => {
     expect(aktuell().deals.D1?.gebote).toHaveLength(1);
   });
 
+  it('Gegenangebot direkt annehmen (S-18), Verlauf und Konkurrenzlage je Runde, Status als höfliche Live-Region', async () => {
+    const s0 = ohneGebot();
+    const d = s0.deals.D1;
+    if (!d) throw new Error('kein Kauf');
+    const monat = s0.uhr.monat;
+    const gebote = [1, 2, 3].map((runde) => ({
+      monat,
+      runde,
+      preisCent: 100_000_00 + runde,
+      antwort: 'GEGEN' as const,
+      gegenCent: 120_000_00,
+    }));
+    holder.store = await storeMit({
+      ...s0,
+      deals: { ...s0.deals, D1: { ...d, status: 'VERHANDLUNG', gebote } },
+    });
+    render(<Tracker />);
+    const jetzt = screen.getByRole('region', { name: 'Jetzt dran: Preis verhandeln' });
+    expect(within(jetzt).getByRole('status')).toBeTruthy();
+    expect(within(jetzt).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
+    expect(jetzt.textContent).toContain('Du verhandelst schon 3 Runden');
+    fireEvent.click(within(jetzt).getByRole('button', { name: /^Gegenangebot über 120\.000\s€ annehmen/ }));
+
+    expect(aktuell().deals.D1?.einigungCent).toBe(120_000_00);
+  });
+
   it('Ohne Kauf: „Kauf starten“ legt den Kauf an', async () => {
     const s0 = mitAntworten();
     const s: Spielstand = { ...s0, deals: {}, bank: { ...s0.bank, antraege: {} } };
