@@ -59,3 +59,30 @@ test('Reduzierte Bewegung: Monatswechsel funktioniert ohne Animationsabhängigke
   await expect(weiter).not.toHaveAttribute('aria-busy', 'true');
   await expect(page.getByRole('button', { name: /^Weiter zum nächsten Monat/ })).toBeEnabled();
 });
+
+test('Zeitleiste auf dem Handy: bei 320 und 360 Pixel in einer Zeile, Weiter und Menüpfeil ganz sichtbar, auch mit Rückgängig', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await neuesSpiel(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R01&sort=preis');
+  const karte = page.getByRole('list', { name: 'Angebote' }).getByRole('link').first();
+  await page.goto(`./#/spiel/aktuell/markt/${await karte.getAttribute('data-angebot-id')}`);
+  await expect(page.getByRole('heading', { level: 1, name: /^Exposé/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Merken: / }).click();
+  for (const breite of [320, 360]) {
+    await page.setViewportSize({ width: breite, height: 640 });
+    const rueck = page.getByRole('button', { name: /^Rückgängig: / });
+    await expect(rueck).toBeVisible();
+    const weiter = page.getByRole('button', { name: /^Weiter zum nächsten Monat/ });
+    const pfeil = page.getByRole('button', { name: 'Weiter bis …' });
+    for (const knopf of [weiter, pfeil, rueck]) {
+      const box = await knopf.boundingBox();
+      expect(box && box.x >= 0 && box.x + box.width <= breite, `${breite}`).toBe(true);
+    }
+    const wb = await weiter.boundingBox();
+    const rb = await rueck.boundingBox();
+    // eine Zeile: Rückgängig und Weiter stehen auf derselben Höhe
+    expect(Math.abs((wb?.y ?? 0) - (rb?.y ?? 0))).toBeLessThan(8);
+  }
+});

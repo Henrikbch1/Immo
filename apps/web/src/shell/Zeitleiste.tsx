@@ -72,20 +72,22 @@ export function Zeitleiste({
   const bedienbar = Boolean(onWeiter) && !beschaeftigt;
 
   return (
-    <div className={`flex items-center ${kompakt ? 'gap-3' : 'gap-4'}`}>
+    <div className={`flex items-center ${kompakt ? 'gap-2 min-[400px]:gap-3' : 'gap-4'}`}>
       <Kalenderblatt monat={monat} groesse={kompakt ? 'klein' : 'normal'} animiereWechsel />
       {kontostandCent === null ? null : (
         <p className="m-0 flex flex-col leading-tight">
           <span className="text-xs text-muted">Kontostand</span>
           <span
-            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
+            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-base min-[360px]:text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
           >
             {euro(kontostandCent, true)}
           </span>
         </p>
       )}
       {apFrei === null ? null : (
-        <p className="m-0 flex flex-col leading-tight">
+        // Schmale Handys (kompakt unter 440 px): nur Datum, Konto und Weiter sichtbar, kein Umbruch (03 §1.2, Audit 5.1); die
+        // Aktionspunkte bleiben für Screenreader lesbar und stehen im Cockpit.
+        <p className={`m-0 flex flex-col leading-tight ${kompakt ? 'max-[439px]:sr-only' : ''}`}>
           <span className="text-xs text-muted">Aktionspunkte</span>
           <span
             className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'}`}
@@ -135,7 +137,7 @@ export function Zeitleiste({
           aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}
           aria-keyshortcuts="Control+Enter"
           title="Weiter zum nächsten Monat (Strg+Enter)"
-          className={`${knopf} ${onWeiterBis ? 'rounded-l-bedien' : 'rounded-bedien'} px-4`}
+          className={`${knopf} ${onWeiterBis ? 'rounded-l-bedien' : 'rounded-bedien'} ${kompakt ? 'px-3' : 'px-4'}`}
         >
           Weiter
           <span className="sr-only"> zum nächsten Monat</span>
