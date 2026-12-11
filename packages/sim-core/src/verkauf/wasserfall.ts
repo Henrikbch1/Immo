@@ -15,6 +15,7 @@ import type { Spielstand } from '../speichern/spielstand.ts';
 import { afaBisVerkauf } from '../steuer/afa.ts';
 import { afaBasisVon } from '../steuer/ergebnis.ts';
 import {
+  eigennutzungAusnahme,
   gewerblicherHandelHinweis,
   type SpekGewinn,
   spekGewinn,
@@ -105,7 +106,7 @@ export function erloesWasserfall(
     herstellungCent: cents(herstellung),
     afaAbgezogenCent: afaAbgezogen,
     veraeusserungskostenCent: cents(makler + notar + inserat),
-    eigengenutzt: false,
+    eigengenutzt: eigennutzungAusnahme(o.eigennutzung ?? [], o.nlw, veraeusserung) !== null,
   });
   const jahr = jahrVon(vollzug);
   const vorher = abschluesseImJahr(s, jahr);

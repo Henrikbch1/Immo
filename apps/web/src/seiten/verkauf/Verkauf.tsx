@@ -321,6 +321,12 @@ function Steuerhinweis({ v }: { v: KanalVorschau }) {
           Nach den Spielregeln läuft die Frist noch. Ein Gewinn wäre ab {monatLang(v.freiAb)} steuerfrei.
         </p>
       ) : null}
+      {v.steuerGrund === 'EIGENNUTZUNG' ? (
+        <p className="mt-2 mb-0 max-w-prose text-muted">
+          Du hast die Wohnung selbst bewohnt, deshalb ist der Gewinn nach den Spielregeln auch innerhalb der
+          Frist steuerfrei. Die Steuerfrage im Einzelfall klärt eine Steuerberatung.
+        </p>
+      ) : null}
       {v.steuerGrund === 'FREIGRENZE' ? (
         <p className="mt-2 mb-0 max-w-prose text-muted">
           Der Gewinn liegt unter der Freigrenze, deshalb fällt keine Steuer an. Liegt er auch nur knapp

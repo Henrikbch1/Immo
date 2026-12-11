@@ -8,9 +8,10 @@
  * Monate (ein Verkauf im Monat des zehnten Jahrestags ist noch steuerbar); Verlustverrechnung nur innerhalb des Jahres, kein
  * Verlustvortrag; keine Gewerbesteuer, kein Soli, keine Kirchensteuer (wie die übrige Einkommensteuer im Spiel).
  */
+import type { EigennutzungsZeitraum } from '../bestand/typen.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Bp, type Cents, cents } from '../kern/geld.ts';
-import { jahrVon, type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex, monthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { est } from './tarif.ts';
 import { TARIF_JAHRGANG, type Variante } from './typen.ts';
@@ -26,6 +27,38 @@ export function steuerfreiAb(anschaffung: MonthIndex): MonthIndex {
 
 export function innerhalbFrist(anschaffung: MonthIndex, verkauf: MonthIndex): boolean {
   return verkauf < steuerfreiAb(anschaffung);
+}
+
+export type EigennutzungsVariante = 'DURCHGEHEND' | 'DREI_JAHRE';
+
+/**
+ * Eigennutzungsausnahme nach § 23 Abs. 1 Satz 1 Nr. 1 Satz 3 EStG (IC-Vault [[Spekulationsfrist]], Stand 2026-09-27): steuerfrei,
+ * wenn du das Objekt zwischen Anschaffung (Übergabe) und Veräußerung ausschließlich selbst bewohnt hast (`DURCHGEHEND`) oder im
+ * Veräußerungsjahr und in den beiden Vorjahren (`DREI_JAHRE`; das erste Jahr muss nicht voll sein, keine Mindestdauer von drei
+ * vollen Jahren). Gerechnet auf Monate; aneinander anschließende Zeiträume zählen als einer. null: keine Ausnahme.
+ */
+export function eigennutzungAusnahme(
+  zeitraeume: readonly EigennutzungsZeitraum[],
+  uebergabe: MonthIndex,
+  veraeusserung: MonthIndex,
+): EigennutzungsVariante | null {
+  const sortiert = [...zeitraeume].sort((a, b) => a.ab - b.ab);
+  // Zusammenhängender Zeitraum, der den Monat der Veräußerung enthält.
+  let ab: number | null = null;
+  let bis = Number.NEGATIVE_INFINITY;
+  for (const z of sortiert) {
+    const ende = z.bis ?? Number.POSITIVE_INFINITY;
+    if (ab !== null && z.ab <= bis + 1) bis = Math.max(bis, ende);
+    else if (z.ab <= veraeusserung) {
+      ab = z.ab;
+      bis = ende;
+    }
+    if (ab !== null && z.ab > veraeusserung) break;
+  }
+  if (ab === null || bis < veraeusserung) return null;
+  if (ab <= uebergabe) return 'DURCHGEHEND';
+  const ersterTeil = monthIndex(jahrVon(veraeusserung) - pw('tax.spek.eigennutzung.vorjahre'), MONATE);
+  return ab <= ersterTeil ? 'DREI_JAHRE' : null;
 }
 
 export interface SpekEingabe {

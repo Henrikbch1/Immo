@@ -263,7 +263,7 @@ const EINZEL = Object.fromEntries([
     2,
     'jahre',
     'BELEGT',
-    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Veräußerungsjahr und die zwei Vorjahre; im Wasserfall noch nicht angewendet (eigengenutzt ist fest falsch)',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Veräußerungsjahr und die zwei Vorjahre (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 3 EStG); angewendet über `Objekt.eigennutzung`',
   ),
   p(
     'tax.spek.warnung.anzahl',

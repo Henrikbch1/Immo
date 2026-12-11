@@ -4,6 +4,7 @@ import { bp, cents, eur } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import {
+  eigennutzungAusnahme,
   estSplitting,
   gewerblicherHandelHinweis,
   innerhalbFrist,
@@ -124,5 +125,32 @@ describe('§ 23 EStG: Spekulationsfrist (02 §2.13, Z16)', () => {
   it('Parameter tax.spek.*: Freigrenze und Eigennutzung belegt, Hinweisschwelle Spielregel', () => {
     expect(pw('tax.spek.freigrenzeCent')).toBe(100_000);
     expect(pw('tax.spek.eigennutzung.vorjahre')).toBe(2);
+  });
+});
+
+describe('Eigennutzungsausnahme (§ 23 Abs. 1 Satz 1 Nr. 1 Satz 3 EStG, Vault [[Spekulationsfrist]])', () => {
+  const kauf = monthIndex(2026, 3);
+  it('durchgehend selbst bewohnt von der Übergabe bis zur Veräußerung: steuerfrei', () => {
+    expect(eigennutzungAusnahme([{ ab: kauf }], kauf, monthIndex(2028, 5))).toBe('DURCHGEHEND');
+  });
+  it('Veräußerungsjahr und zwei Vorjahre, das erste nur teilweise: steuerfrei ohne drei volle Jahre', () => {
+    // Einzug Dezember 2027, Verkauf Januar 2029: Dezember 2027, ganz 2028, Januar 2029
+    const z = [{ ab: monthIndex(2027, 12) }];
+    expect(eigennutzungAusnahme(z, kauf, monthIndex(2029, 1))).toBe('DREI_JAHRE');
+    // Einzug Januar 2028, Verkauf Dezember 2029: das zweite Vorjahr fehlt
+    expect(eigennutzungAusnahme([{ ab: monthIndex(2028, 1) }], kauf, monthIndex(2029, 12))).toBeNull();
+  });
+  it('Auszug vor dem Verkauf oder eine Lücke: keine Ausnahme; anschließende Zeiträume zählen als einer', () => {
+    expect(
+      eigennutzungAusnahme([{ ab: kauf, bis: monthIndex(2028, 3) }], kauf, monthIndex(2028, 5)),
+    ).toBeNull();
+    const luecke = [{ ab: kauf, bis: monthIndex(2027, 6) }, { ab: monthIndex(2027, 8) }];
+    expect(eigennutzungAusnahme(luecke, kauf, monthIndex(2028, 5))).toBeNull();
+    const anschluss = [{ ab: kauf, bis: monthIndex(2027, 6) }, { ab: monthIndex(2027, 7) }];
+    expect(eigennutzungAusnahme(anschluss, kauf, monthIndex(2028, 5))).toBe('DURCHGEHEND');
+  });
+  it('vermietet (keine Zeiträume) oder Einzug nach der Veräußerung: keine Ausnahme', () => {
+    expect(eigennutzungAusnahme([], kauf, monthIndex(2028, 5))).toBeNull();
+    expect(eigennutzungAusnahme([{ ab: monthIndex(2028, 6) }], kauf, monthIndex(2028, 5))).toBeNull();
   });
 });

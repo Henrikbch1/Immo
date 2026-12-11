@@ -352,7 +352,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     satz: (k) =>
       k.wert > 0
         ? `Der Gewinn aus dem Verkauf innerhalb der Frist wird besteuert. Auf diesen Verkauf entfallen geschätzt ${w(k)}.`
-        : 'Auf diesen Verkauf fällt keine Steuer an: kein Gewinn, Frist abgelaufen oder unter der Freigrenze. Die Ausnahme für Eigennutzung ist im Spiel noch nicht abgebildet.',
+        : 'Auf diesen Verkauf fällt keine Steuer an: kein Gewinn, Frist abgelaufen, selbst bewohnt oder unter der Freigrenze.',
   },
   'verkauf.kaution': {
     titel: 'Kaution der Mieter',

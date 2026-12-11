@@ -116,6 +116,19 @@ describe('Erlös-Wasserfall (02 §2.16, Z16)', () => {
     expect(danach?.spekulation.grund).toBe('FRIST');
   });
 
+  it('Eigennutzung: selbst bewohnt bis zum Verkauf, dann steuerfrei auch innerhalb der Frist', () => {
+    const o = start.objekte.O1;
+    if (!o) throw new Error('kein Objekt');
+    const selbst: Spielstand = {
+      ...start,
+      objekte: { ...start.objekte, O1: { ...o, eigennutzung: [{ ab: o.nlw }] } },
+    };
+    const e = wf(selbst, 900_000_00);
+    expect(e.spekulation.grund).toBe('EIGENNUTZUNG');
+    expect(e.wasserfall.steuerCent).toBe(0);
+    expect(e.spekulation.gewinnCent).toBe(wf(start, 900_000_00).spekulation.gewinnCent);
+  });
+
   it('Privatverkauf: das Inserat steht im Wasserfall und mindert den Gewinn nach § 23 (Review Z16)', () => {
     const p = wf(start, 900_000_00, 'PRIVAT');
     const m = wf(start, 900_000_00, 'MAKLER');

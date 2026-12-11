@@ -19,4 +19,15 @@ export interface Objekt {
   /** Nutzen-Lasten-Wechsel: ab diesem Monat gehört dir die Wohnung. */
   nlw: MonthIndex;
   darlehenIds: string[];
+  /**
+   * Zeiträume, in denen du das Objekt selbst bewohnst (Monate einschließlich, `bis` fehlt: läuft noch). Grundlage der
+   * Eigennutzungsausnahme nach § 23 (`steuer/spekulation.ts`). Fehlt bei vermieteten Objekten; eine Aktion zum Einziehen gibt es
+   * erst mit dem selbstgenutzten Eigenheim (01 §3.4, P7).
+   */
+  eigennutzung?: EigennutzungsZeitraum[];
+}
+
+export interface EigennutzungsZeitraum {
+  ab: MonthIndex;
+  bis?: MonthIndex;
 }
