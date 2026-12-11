@@ -750,6 +750,8 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
     'Vereinfachung im Spiel: Ein Verlust mindert nur die Steuer auf dein übriges Einkommen. Einen Verlustvortrag oder Verlustrücktrag gibt es nicht.',
   VEREINFACHUNG_GRENZSTEUERSATZ:
     'Vereinfachung im Spiel: Die Steuer ist dein angenommener Grenzsteuersatz mal Einkommen. Der echte Tarif steigt stufenlos, der durchschnittliche Satz liegt darunter.',
+  VEREINFACHUNG_SPLITTING_PAAR:
+    'Vereinfachung im Spiel: Als Paar rechnet das Spiel wie bei Ehegatten mit Zusammenveranlagung, also mit Splitting: zweimal die Steuer auf die Hälfte des gemeinsamen Einkommens (§ 32a Abs. 5 EStG). Ob ihr zusammen veranlagt werdet, hängt von eurem Fall ab.',
   VEREINFACHUNG_OHNE_UST:
     'Vereinfachung im Spiel: Alle Beträge sind netto geführt. Umsatzsteuer und Vorsteuer kommen nicht vor.',
   VEREINFACHUNG_ZEITANTEIL:

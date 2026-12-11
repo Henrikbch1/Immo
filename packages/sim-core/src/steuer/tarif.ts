@@ -93,19 +93,22 @@ export function tarifSteuerEuro(zvEuro: number, t: Tarif): { steuerEuro: number;
 const HINWEISE: readonly SteuerHinweis[] = ['VEREINFACHUNG_OHNE_SOLI', 'VEREINFACHUNG_OHNE_BRUTTO_NETTO'];
 
 /** Hinweise einer Steuerzahl je Variante (Schlüssel für die Erklär-Karte). */
-export function steuerHinweise(variante: Variante): SteuerHinweis[] {
-  return variante === 'A_GRENZSTEUERSATZ' ? [...HINWEISE, 'VEREINFACHUNG_GRENZSTEUERSATZ'] : [...HINWEISE];
+export function steuerHinweise(variante: Variante, splitting = false): SteuerHinweis[] {
+  if (variante === 'A_GRENZSTEUERSATZ') return [...HINWEISE, 'VEREINFACHUNG_GRENZSTEUERSATZ'];
+  return splitting ? [...HINWEISE, 'VEREINFACHUNG_SPLITTING_PAAR'] : [...HINWEISE];
 }
 
 /**
  * Steuer auf ein zu versteuerndes Einkommen. Negatives Einkommen zählt als 0. Variante A: `floorToEuro(zvE × Satz)`;
- * Variante TARIF: § 32a, `zvE` zuerst auf volle Euro abgerundet.
+ * Variante TARIF: § 32a, `zvE` zuerst auf volle Euro abgerundet; mit `splitting` (Paar, § 32a Abs. 5) das Zweifache der Steuer auf
+ * die Hälfte (IC-Vault [[Ehegattensplitting]]). Variante A bleibt beim angenommenen Grenzsteuersatz.
  */
 export function est(
   zvECent: Cents,
   jahrgang: TarifJahrgang,
   variante: Variante,
   grenzsteuersatzBp: Bp = bp(pw('tax.est.grenzsteuersatz.standard')),
+  splitting = false,
 ): EstErgebnis {
   const zvEuro = abgerundet(Math.max(0, zvECent), CENT_JE_EURO);
   const herleitungZve: Posten = eingabe('zvE', zvEuro * CENT_JE_EURO, 'EUR', '×');
@@ -129,8 +132,9 @@ export function est(
       }),
     };
   }
-  const { steuerEuro, zone } = tarifSteuerEuro(zvEuro, tarif(jahrgang));
-  const steuer = steuerEuro * CENT_JE_EURO;
+  const halbieren = splitting ? 2 : 1;
+  const { steuerEuro, zone } = tarifSteuerEuro(abgerundet(zvEuro, halbieren), tarif(jahrgang));
+  const steuer = steuerEuro * halbieren * CENT_JE_EURO;
   return {
     steuerCent: cents(steuer),
     zone,
@@ -140,7 +144,7 @@ export function est(
       zeitbezug: 'JAHR',
       rechenart: 'summe',
       herleitung: [eingabe(`zone${zone}`, steuer, 'EUR')],
-      vereinfachungen: steuerHinweise(variante),
+      vereinfachungen: steuerHinweise(variante, splitting),
     }),
   };
 }
@@ -165,10 +169,14 @@ export function steuerwirkung(
   jahrgang: TarifJahrgang,
   variante: Variante,
   grenzsteuersatzBp: Bp = bp(pw('tax.est.grenzsteuersatz.standard')),
+  splitting = false,
 ): Steuerwirkung {
-  const ohne = est(zveUebrigCent, jahrgang, variante, grenzsteuersatzBp);
-  const mit = est(cents(zveUebrigCent + summeVvCent), jahrgang, variante, grenzsteuersatzBp);
-  const hinweise: SteuerHinweis[] = [...steuerHinweise(variante), 'VEREINFACHUNG_OHNE_VERLUSTVORTRAG'];
+  const ohne = est(zveUebrigCent, jahrgang, variante, grenzsteuersatzBp, splitting);
+  const mit = est(cents(zveUebrigCent + summeVvCent), jahrgang, variante, grenzsteuersatzBp, splitting);
+  const hinweise: SteuerHinweis[] = [
+    ...steuerHinweise(variante, splitting),
+    'VEREINFACHUNG_OHNE_VERLUSTVORTRAG',
+  ];
   const verlustUeberschuss = zveUebrigCent + summeVvCent < 0;
   return {
     wirkungCent: cents(mit.steuerCent - ohne.steuerCent),

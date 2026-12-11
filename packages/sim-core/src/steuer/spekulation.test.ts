@@ -5,7 +5,6 @@ import { monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import {
   eigennutzungAusnahme,
-  estSplitting,
   gewerblicherHandelHinweis,
   innerhalbFrist,
   spekGewinn,
@@ -110,15 +109,35 @@ describe('§ 23 EStG: Spekulationsfrist (02 §2.13, Z16)', () => {
     expect(gewerblicherHandelHinweis([j(2015), j(2016)], j(2025))).toBe(false);
   });
 
-  it('Splitting: Grundfreibetrag verdoppelt, nie teurer als die Einzelveranlagung (Property)', () => {
-    expect(estSplitting(cents(eur(24_696)))).toBe(0);
-    expect(estSplitting(cents(eur(24_800)))).toBeGreaterThan(0);
+  it('Splitting (§ 32a Abs. 5 EStG, Vault [[Ehegattensplitting]]): Grundfreibetrag verdoppelt, 2 × ESt(zvE ÷ 2) (Property)', () => {
+    const split = (zve: number) => est(cents(zve), 'DE-2026', 'TARIF', undefined, true).steuerCent;
+    expect(split(eur(24_696))).toBe(0);
+    expect(split(eur(24_800))).toBeGreaterThan(0);
+    // Golden: 2 × Steuer auf 25.000 Euro
+    expect(split(eur(50_000))).toBe(2 * est(cents(eur(25_000)), 'DE-2026', 'TARIF').steuerCent);
+    // ungerades zvE: die Hälfte wird auf volle Euro abgerundet
+    expect(split(eur(50_001))).toBe(split(eur(50_000)));
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 400_000 }), (zve) => {
         const einzeln = est(cents(eur(zve)), 'DE-2026', 'TARIF').steuerCent;
-        expect(estSplitting(cents(eur(zve)))).toBeLessThanOrEqual(einzeln);
+        expect(split(eur(zve))).toBeLessThanOrEqual(einzeln);
+        expect(split(eur(zve)) % 200).toBe(0);
       }),
       { numRuns: 200 },
+    );
+  });
+
+  it('Splitting wirkt auf die Steuer des Verkaufs nur im Tarif; Variante A bleibt beim Grenzsteuersatz', () => {
+    const tarif = {
+      zveUebrigCent: cents(eur(60_000)),
+      variante: 'TARIF' as const,
+      grenzsteuersatzBp: bp(4_200),
+    };
+    expect(spekSteuerJahr(eur(40_000), { ...tarif, splitting: true })).toBeLessThan(
+      spekSteuerJahr(eur(40_000), tarif),
+    );
+    expect(spekSteuerJahr(eur(40_000), { ...A(60_000), splitting: true })).toBe(
+      spekSteuerJahr(eur(40_000), A(60_000)),
     );
   });
 

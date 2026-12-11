@@ -14,6 +14,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { afaBisVerkauf } from '../steuer/afa.ts';
 import { afaBasisVon } from '../steuer/ergebnis.ts';
+import { splittingFuer } from '../steuer/jahr.ts';
 import {
   eigennutzungAusnahme,
   gewerblicherHandelHinweis,
@@ -119,6 +120,7 @@ export function erloesWasserfall(
         zveUebrigCent: cents(s.spieler.steuer.zveUebrigJahrCent),
         variante: s.spieler.steuer.variante,
         grenzsteuersatzBp: bp(s.spieler.steuer.grenzsteuersatzBp),
+        splitting: splittingFuer(s),
       })
     : null;
   const steuer = st?.steuerCent ?? cents(0);

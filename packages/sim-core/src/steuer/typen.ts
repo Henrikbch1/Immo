@@ -18,6 +18,7 @@ export type SteuerHinweis =
   | 'VEREINFACHUNG_OHNE_BRUTTO_NETTO'
   | 'VEREINFACHUNG_OHNE_VERLUSTVORTRAG'
   | 'VEREINFACHUNG_GRENZSTEUERSATZ'
+  | 'VEREINFACHUNG_SPLITTING_PAAR'
   | 'VEREINFACHUNG_OHNE_UST'
   | 'VEREINFACHUNG_ZEITANTEIL'
   | 'VEREINFACHUNG_KAUFNEBENKOSTEN'
@@ -77,6 +78,8 @@ export interface SteuerEingabe {
   variante: Variante;
   grenzsteuersatzBp: number;
   zveUebrigCent: number;
+  /** Paar: Zusammenveranlagung mit Splitting (§ 32a Abs. 5 EStG), nur im Tarif. Fehlt bei Jahren vor Z16 und bei Singles. */
+  splitting?: boolean;
 }
 
 /** Steuerjahr nach dem Jahresende: Stand zur Erklärung, danach mit Bescheid. */

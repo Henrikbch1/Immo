@@ -129,14 +129,17 @@ export interface SpekSteuerEingabe {
   zveUebrigCent: Cents;
   variante: Variante;
   grenzsteuersatzBp: Bp;
+  /** Paar: Splitting im Tarif (§ 32a Abs. 5 EStG). */
+  splitting?: boolean;
 }
 
 /** Einkommensteuer auf den Veräußerungsgewinn des Jahres: `est(zvE + pflichtig) − est(zvE)`. */
 export function spekSteuerJahr(summeGewinnCent: number, e: SpekSteuerEingabe): Cents {
   const pflichtig = spekSteuerpflichtig(summeGewinnCent);
   if (pflichtig === 0) return cents(0);
-  const mit = est(cents(e.zveUebrigCent + pflichtig), TARIF_JAHRGANG, e.variante, e.grenzsteuersatzBp);
-  const ohne = est(e.zveUebrigCent, TARIF_JAHRGANG, e.variante, e.grenzsteuersatzBp);
+  const sp = e.splitting === true;
+  const mit = est(cents(e.zveUebrigCent + pflichtig), TARIF_JAHRGANG, e.variante, e.grenzsteuersatzBp, sp);
+  const ohne = est(e.zveUebrigCent, TARIF_JAHRGANG, e.variante, e.grenzsteuersatzBp, sp);
   return cents(mit.steuerCent - ohne.steuerCent);
 }
 
@@ -182,13 +185,4 @@ export function gewerblicherHandelHinweis(vorherige: readonly MonthIndex[], neu:
 /** Jahr eines Verkaufs für die Zuordnung der Freigrenze. */
 export function verkaufsJahr(verkauf: MonthIndex): number {
   return jahrVon(verkauf);
-}
-
-/**
- * Splitting nach § 32a Abs. 5 EStG für Paare: `2 × est(zvE ÷ 2)`, nur für den Tarif (Variante TARIF).
- * Ohne Beleg im Vault (Lücke) und nicht an den Verkaufspfad angeschlossen.
- */
-export function estSplitting(zveCent: Cents): Cents {
-  const halb = cents(Math.floor(Math.max(0, zveCent) / 2));
-  return cents(2 * est(halb, TARIF_JAHRGANG, 'TARIF').steuerCent);
 }

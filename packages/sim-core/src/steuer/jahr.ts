@@ -34,7 +34,12 @@ export function erklaerungsFrist(jahr: number): MonthIndex {
 /** Eingaben des Spielers, wie sie jetzt gelten (werden mit der Abgabe oder Schätzung eingefroren). */
 export function eingabeVon(s: Pick<Spielstand, 'spieler'>): SteuerEingabe {
   const { variante, grenzsteuersatzBp, zveUebrigJahrCent } = s.spieler.steuer;
-  return { variante, grenzsteuersatzBp, zveUebrigCent: zveUebrigJahrCent };
+  return {
+    variante,
+    grenzsteuersatzBp,
+    zveUebrigCent: zveUebrigJahrCent,
+    ...(splittingFuer(s) ? { splitting: true } : {}),
+  };
 }
 
 export interface Veranlagung {
@@ -59,7 +64,16 @@ export function wirkungVon(e: SteuerEingabe, summeVvCent: Cents): Cents {
     TARIF_JAHRGANG,
     e.variante,
     bp(e.grenzsteuersatzBp),
+    e.splitting === true,
   ).wirkungCent;
+}
+
+/**
+ * Splitting für Paare (§ 32a Abs. 5 EStG, IC-Vault [[Ehegattensplitting]], Stand 2026-12-11): Das Spiel rechnet ein Paar als
+ * zusammen veranlagte Ehegatten (Vereinfachung `VEREINFACHUNG_SPLITTING_PAAR`). Wirkt nur in der Variante TARIF.
+ */
+export function splittingFuer(s: Pick<Spielstand, 'spieler'>): boolean {
+  return s.spieler.haushalt === 'PAAR';
 }
 
 /**

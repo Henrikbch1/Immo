@@ -323,7 +323,7 @@ function Steuerhinweis({ v }: { v: KanalVorschau }) {
       ) : null}
       {v.steuerGrund === 'EIGENNUTZUNG' ? (
         <p className="mt-2 mb-0 max-w-prose text-muted">
-          Du hast die Wohnung selbst bewohnt, deshalb ist der Gewinn nach den Spielregeln auch innerhalb der
+          Du hast das Objekt selbst bewohnt, deshalb ist der Gewinn nach den Spielregeln auch innerhalb der
           Frist steuerfrei. Die Steuerfrage im Einzelfall klärt eine Steuerberatung.
         </p>
       ) : null}

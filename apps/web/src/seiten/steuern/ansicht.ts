@@ -336,7 +336,14 @@ function wirkungFuer(s: Spielstand, jahr: number, objekte: readonly ObjektErgebn
   const j = steuerjahrOrNull(s, jahr);
   const e = j && j.status !== 'ERKLAERUNG_OFFEN' ? j.eingabe : eingabeVon(s);
   const summe = cents(objekte.reduce((x, o) => x + o.ergebnisCent, 0));
-  const w = steuerwirkung(cents(e.zveUebrigCent), summe, TARIF_JAHRGANG, e.variante, bp(e.grenzsteuersatzBp));
+  const w = steuerwirkung(
+    cents(e.zveUebrigCent),
+    summe,
+    TARIF_JAHRGANG,
+    e.variante,
+    bp(e.grenzsteuersatzBp),
+    e.splitting === true,
+  );
   return { eingabe: e, summe, w };
 }
 
