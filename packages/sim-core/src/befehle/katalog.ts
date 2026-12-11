@@ -32,6 +32,11 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   delegationKuendigen: { irreversibel: false },
   /** Z16: Ein Gutachten deckt Information auf und kostet Honorar: nicht per Undo zurückzunehmen (INV-06). */
   gutachtenBeauftragen: { irreversibel: true },
+  /** Z16: Verkaufen und Preis ändern verraten nichts bis „Weiter“ (die Käufer würfeln erst im Monatswechsel); die Annahme löst die Gegenreaktion des Käufers aus. */
+  verkaufStarten: { irreversibel: false },
+  preisAendern: { irreversibel: false },
+  angebotAnnehmen: { irreversibel: true },
+  verkaufAbbrechen: { irreversibel: true },
   merken: { irreversibel: false },
   entmerken: { irreversibel: false },
   merkNotiz: { irreversibel: false },

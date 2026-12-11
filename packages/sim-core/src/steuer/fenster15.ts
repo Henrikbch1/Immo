@@ -41,7 +41,7 @@ export interface Fenster15Stand {
   buchungen: FensterBuchung[];
 }
 
-type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer' | 'verkauf'>;
 
 /** Stand des Fensters für ein Objekt, gerechnet aus den Buchungen bis einschließlich `bisMonat`. */
 export function fenster15Stand(

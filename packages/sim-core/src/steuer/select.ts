@@ -2,28 +2,44 @@
 import { einheitenVon } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { bp } from '../kern/geld.ts';
-import { monthIndex } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { type Aufteilung, aufteilen, referenzBodenanteilBp } from './aufteilung.ts';
 import type { Steuerjahr } from './typen.ts';
 
-type Quelle = Pick<Spielstand, 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+type Quelle = Pick<Spielstand, 'objekte' | 'einheiten' | 'angebote' | 'steuer' | 'verkauf'>;
+type MitVerkauf = Pick<Spielstand, 'objekte' | 'verkauf'>;
 
-export function objektOrNull(s: Pick<Spielstand, 'objekte'>, objektId: string): Objekt | undefined {
-  return Object.hasOwn(s.objekte, objektId) ? s.objekte[objektId] : undefined;
+/**
+ * Objekt des Bestands oder, nach dem Verkauf (Z16), sein Archiv: Die Steuer des Verkaufsjahres rechnet mit dem Objekt bis zum
+ * Vollzug (INV-04, AfA bis Verkauf).
+ */
+export function objektOrNull(s: MitVerkauf, objektId: string): Objekt | undefined {
+  if (Object.hasOwn(s.objekte, objektId)) return s.objekte[objektId];
+  return Object.hasOwn(s.verkauf.vollzogen, objektId) ? s.verkauf.vollzogen[objektId]?.objekt : undefined;
 }
 
-/** Objekte im Bestand nach Id sortiert. */
-export function bestandObjekte(s: Pick<Spielstand, 'objekte'>): Objekt[] {
-  return Object.keys(s.objekte)
+/** Vollzugsmonat des Verkaufs, falls das Objekt verkauft ist. */
+export function verkauftIm(s: Pick<Spielstand, 'verkauf'>, objektId: string): MonthIndex | undefined {
+  return Object.hasOwn(s.verkauf.vollzogen, objektId) ? s.verkauf.vollzogen[objektId]?.monat : undefined;
+}
+
+/** Objekte im Bestand und verkaufte Objekte nach Id sortiert. */
+export function bestandObjekte(s: MitVerkauf): Objekt[] {
+  const ids = new Set([...Object.keys(s.objekte), ...Object.keys(s.verkauf.vollzogen)]);
+  return [...ids]
     .sort()
-    .map((id) => s.objekte[id] as Objekt);
+    .map((id) => objektOrNull(s, id))
+    .filter((o): o is Objekt => o !== undefined);
 }
 
-/** Objekte, die im Jahr schon dir gehörten (Nutzen-Lasten-Wechsel spätestens im Dezember des Jahres). */
-export function objekteImJahr(s: Pick<Spielstand, 'objekte'>, jahr: number): Objekt[] {
+/** Objekte, die im Jahr schon dir gehörten und nicht vor dem Jahr verkauft wurden (Nutzen-Lasten-Wechsel spätestens im Dezember). */
+export function objekteImJahr(s: MitVerkauf, jahr: number): Objekt[] {
   const ende = monthIndex(jahr, 12);
-  return bestandObjekte(s).filter((o) => o.nlw <= ende);
+  return bestandObjekte(s).filter((o) => {
+    const verkauft = verkauftIm(s, o.id);
+    return o.nlw <= ende && (verkauft === undefined || jahrVon(verkauft) >= jahr);
+  });
 }
 
 /** Fertigstellungsjahr: die Einheit kennt das Baujahr, sonst das Angebot (Wahrheit des Kaufs). */

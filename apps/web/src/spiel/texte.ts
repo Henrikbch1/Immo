@@ -839,6 +839,12 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
   GUTACHTEN_GUELTIG:
     'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
+  VERKAUF_UNBEKANNT: 'Diesen Verkauf gibt es nicht.',
+  VERKAUF_LAEUFT: 'Für dieses Objekt läuft schon ein Verkauf. Brich ihn ab, wenn du neu anfangen willst.',
+  VERKAUF_PHASE:
+    'In diesem Stand des Verkaufs geht das nicht mehr. Nach der Beurkundung beim Notar bleibt der Vertrag bestehen.',
+  VERKAUF_KANAL: 'Diesen Vertriebsweg gibt es für dein Objekt nicht.',
+  GEBOT_UNBEKANNT: 'Dieses Gebot gibt es nicht mehr. Es ist abgelaufen oder schon entschieden.',
   AP_REICHT_NICHT:
     'Dafür reichen deine freien Aktionspunkte in diesem Monat nicht. Aktionspunkte sind Spielmechanik: Sie werden im nächsten Monat aufgefrischt, oder du gibst Verwaltung an einen Dienstleister ab.',
 };
@@ -889,6 +895,10 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   sondertilgungVormerken: { tat: 'Sondertilgung gebucht', knopf: 'Sondertilgung buchen' },
   anschlussWaehlen: { tat: 'Anschluss gewählt', knopf: 'Anschluss wählen' },
   gutachtenBeauftragen: { tat: 'Gutachten beauftragt', knopf: 'Gutachten beauftragen' },
+  verkaufStarten: { tat: 'Verkauf gestartet', knopf: 'Verkauf starten' },
+  preisAendern: { tat: 'Listenpreis geändert', knopf: 'Listenpreis ändern' },
+  angebotAnnehmen: { tat: 'Gebot angenommen', knopf: 'Gebot annehmen' },
+  verkaufAbbrechen: { tat: 'Verkauf abgebrochen', knopf: 'Verkauf abbrechen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

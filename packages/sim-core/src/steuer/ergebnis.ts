@@ -11,10 +11,10 @@ import type { Spielstand } from '../speichern/spielstand.ts';
 import { type AfaBasis, afa, afaErklaerung, afaMonate, afaSatzBp, type HerstellungsTranche } from './afa.ts';
 import { type Fenster15Stand, fenster15Stand } from './fenster15.ts';
 import { STEUER_KLASSE } from './klassen.ts';
-import { aufteilungVon, objektBaujahr, objekteImJahr, objektOrNull } from './select.ts';
+import { aufteilungVon, objektBaujahr, objekteImJahr, objektOrNull, verkauftIm } from './select.ts';
 import type { ObjektErgebnis } from './typen.ts';
 
-type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer' | 'verkauf'>;
 
 /** AfA-Basis des Objekts mit den bis `bisMonat` bekannten Herstellungskosten aus der 15-%-Grenze. */
 export function afaBasisVon(s: Quelle, objektId: string, bisMonat: MonthIndex): AfaBasis | undefined {
@@ -33,6 +33,7 @@ export function afaBasisVon(s: Quelle, objektId: string, bisMonat: MonthIndex): 
     start: o.nlw,
     quelleAufteilung: auf.quelle,
     tranchen,
+    ...(verkauftIm(s, objektId) !== undefined ? { ende: verkauftIm(s, objektId) as MonthIndex } : {}),
   };
 }
 

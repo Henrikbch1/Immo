@@ -28,6 +28,8 @@ export interface AfaBasis {
   start: MonthIndex;
   quelleAufteilung: AufteilungQuelle;
   tranchen: readonly HerstellungsTranche[];
+  /** Verkauf (Z16): Vollzugsmonat. Im Verkaufsjahr zählen die Monate bis dahin, danach ist die AfA null. */
+  ende?: MonthIndex;
 }
 
 /** Linearer Satz nach dem Fertigstellungsjahr (§ 7 Abs. 4 EStG): vor 1925 2,5 %, 1925 bis 2022 2 %, ab 2023 3 %. */
@@ -60,7 +62,22 @@ export function afaBasisBisJahr(b: AfaBasis, jahr: number): number {
 export function afaRoh(b: AfaBasis, jahr: number): number {
   let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonate(b.start, jahr));
   for (const t of b.tranchen) summe += komponente(t.betragCent, b.satzBp, afaMonate(t.monat, jahr));
-  return summe;
+  if (b.ende === undefined) return summe;
+  const jEnde = jahrVon(b.ende);
+  if (jahr > jEnde) return 0;
+  if (jahr < jEnde) return summe;
+  // Verkaufsjahr: nur die Monate bis zum Vollzug (der Vollzugsmonat zählt mit).
+  const jStart = jahrVon(b.start);
+  const voll = jahr === jStart ? afaMonate(b.start, jahr) : MONATE;
+  const besitz =
+    jahr === jStart ? monatVon(b.ende) - monatVon(b.start) + pw('tax.afa.zeitanteil') : monatVon(b.ende);
+  if (voll <= 0) return 0;
+  return roundHalfAwayFromZero((summe * Math.min(Math.max(besitz, 0), voll)) / voll);
+}
+
+/** Summe der bis zum Verkauf (Vollzugsmonat) abgezogenen AfA, mit Deckelung je Jahr. */
+export function afaBisVerkauf(b: AfaBasis & { ende: MonthIndex }): Cents {
+  return cents(afaKumuliertVor(b, jahrVon(b.ende) + 1));
 }
 
 /** Summe der AfA aller Jahre vor `jahr` mit Deckelung je Jahr. */

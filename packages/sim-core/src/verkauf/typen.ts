@@ -37,8 +37,8 @@ export type VerkaufStatus =
   | 'VOLLZOGEN'
   | 'ABGEBROCHEN';
 
-/** Gebot eines Interessenten. Die Finanzierung des Käufers kann bis zum Vollzug scheitern. */
-export interface Gebot {
+/** Kaufgebot eines Interessenten. Die Finanzierung des Käufers kann bis zum Vollzug scheitern. */
+export interface Kaufgebot {
   /** `B<nr>` je Vorgang. */
   id: string;
   monat: MonthIndex;
@@ -55,14 +55,14 @@ export interface Verkaufsvorgang {
   objektId: string;
   kanal: Kanal;
   listenpreisCent: Cents;
-  /** Unter diesem Preis nimmst du kein Gebot an (nur Anzeige und Warnung, die Annahme bleibt deine Entscheidung). */
+  /** Unter diesem Preis nimmst du kein Kaufgebot an (nur Anzeige und Warnung, die Annahme bleibt deine Entscheidung). */
   mindestpreisCent?: Cents;
   status: VerkaufStatus;
   /** Monat, in dem das Inserat beginnt (Vorbereitung endet). */
   beginn: MonthIndex;
   /** Gebote in der Reihenfolge ihres Eingangs. */
-  gebote: Gebot[];
-  /** Angenommenes Gebot und der vereinbarte Preis. */
+  gebote: Kaufgebot[];
+  /** Angenommenes Kaufgebot und der vereinbarte Preis. */
   angenommen?: { geboteId: string; preisCent: Cents; monat: MonthIndex };
   /** Monat der Beurkundung und des geplanten Vollzugs (Besitzübergang, Zahlung des Kaufpreises). */
   beurkundet?: MonthIndex;

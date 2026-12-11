@@ -47,6 +47,7 @@ describe('Katalog (02 §1.4)', () => {
     const irr = typen.filter((t) => KATALOG[t].irreversibel === true).sort();
     expect(irr).toEqual(
       [
+        'angebotAnnehmen',
         'beurkunden',
         'besichtigungBuchen',
         'bewerberPruefen',
@@ -55,6 +56,7 @@ describe('Katalog (02 §1.4)', () => {
         'kaufangebot',
         'kreditanfrage',
         'unterlagenAnfordern',
+        'verkaufAbbrechen',
       ].sort(),
     );
     for (const t of ['merken', 'dealStarten', 'kreditangebotAnnehmen'] as const) {

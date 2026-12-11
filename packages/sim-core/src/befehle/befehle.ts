@@ -24,6 +24,8 @@ import type { Rolle } from '../spieler/delegation.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
+import { verkaufsFehler, wendeVerkaufsBefehlAn } from '../verkauf/befehle.ts';
+import type { Kanal } from '../verkauf/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
 import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
@@ -160,6 +162,20 @@ export type Befehl =
   | (BefehlBasis & { typ: 'delegationKuendigen'; objektId: string })
   /** Bewertung (02 §2.16, Z16): Verkehrswertgutachten für ein Objekt (Honorar, ein Monat; deckt nur auf, ändert den Wert nie, INV-16). */
   | (BefehlBasis & { typ: 'gutachtenBeauftragen'; objektId: string })
+  /**
+   * Verkauf (02 §2.16, Z16): Verkauf starten (Kanal Makler oder Privat, Listenpreis, optional Mindestpreis), Listenpreis ändern,
+   * ein Gebot annehmen (unumkehrbar), Verkauf vor der Beurkundung abbrechen.
+   */
+  | (BefehlBasis & {
+      typ: 'verkaufStarten';
+      objektId: string;
+      kanal: Kanal;
+      listenpreisCent: number;
+      mindestpreisCent?: number;
+    })
+  | (BefehlBasis & { typ: 'preisAendern'; vorgangId: string; listenpreisCent: number })
+  | (BefehlBasis & { typ: 'angebotAnnehmen'; vorgangId: string; geboteId: string })
+  | (BefehlBasis & { typ: 'verkaufAbbrechen'; vorgangId: string })
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
@@ -201,6 +217,11 @@ export type FehlerCode =
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
   | 'OBJEKT_UNBEKANNT'
+  | 'VERKAUF_UNBEKANNT'
+  | 'VERKAUF_LAEUFT'
+  | 'VERKAUF_PHASE'
+  | 'VERKAUF_KANAL'
+  | 'GEBOT_UNBEKANNT'
   | 'DEAL_UNBEKANNT'
   | 'DEAL_EXISTIERT'
   | 'DEAL_BEENDET'
@@ -475,6 +496,11 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return wegFehler(stand, b);
     case 'gutachtenBeauftragen':
       return gutachtenFehler(stand, b, welt);
+    case 'verkaufStarten':
+    case 'preisAendern':
+    case 'angebotAnnehmen':
+    case 'verkaufAbbrechen':
+      return verkaufsFehler(stand, b);
     case 'delegieren':
     case 'delegationKuendigen':
       return delegationsFehler(stand, b);
@@ -685,6 +711,13 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'gutachtenBeauftragen': {
       neu = wendeGutachtenBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'verkaufStarten':
+    case 'preisAendern':
+    case 'angebotAnnehmen':
+    case 'verkaufAbbrechen': {
+      neu = wendeVerkaufsBefehlAn(stand, b);
       break;
     }
     case 'delegieren':

@@ -43,7 +43,7 @@ export interface Veranlagung {
   wirkungCent: Cents;
 }
 
-type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+type Quelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer' | 'verkauf'>;
 
 /** Veranlagung eines Jahres mit dem Wissen bis `bisMonat` (ein späteres Wissen rechnet rückwirkend neu). */
 export function veranlagung(s: Quelle, jahr: number, e: SteuerEingabe, bisMonat: MonthIndex): Veranlagung {

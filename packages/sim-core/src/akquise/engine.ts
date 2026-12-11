@@ -123,7 +123,11 @@ export const akquiseEngine: Engine = {
             if (t.nlw !== t.kaufpreisFaellig + 1)
               return `${d.id}: Nutzen-Lasten-Wechsel nicht am Monat nach der Fälligkeit`;
           }
-          if (d.status === 'BESTAND' && !Object.values(s.objekte).some((o) => o.dealId === d.id))
+          if (
+            d.status === 'BESTAND' &&
+            !Object.values(s.objekte).some((o) => o.dealId === d.id) &&
+            !Object.values(s.verkauf.vollzogen).some((a) => a.objekt.dealId === d.id)
+          )
             return `${d.id}: Bestand ohne Objekt`;
         }
         return null;

@@ -3,9 +3,13 @@ import { BUCHUNGS_ARTEN } from '../buch/arten.ts';
 import { cents, eur } from '../kern/geld.ts';
 import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import type { Buchung, BuchungsArt, Spielstand } from '../speichern/spielstand.ts';
+import { leererVerkauf } from '../verkauf/typen.ts';
 import { leereSteuer } from './typen.ts';
 
-export type SteuerQuelle = Pick<Spielstand, 'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer'>;
+export type SteuerQuelle = Pick<
+  Spielstand,
+  'journal' | 'objekte' | 'einheiten' | 'angebote' | 'steuer' | 'verkauf'
+>;
 
 export interface TestObjekt {
   id?: string;
@@ -38,6 +42,7 @@ export function quelle(buchungen: Buchung[], objekte: TestObjekt[] = [{}]): Steu
     einheiten: einheiten as Spielstand['einheiten'],
     angebote: {},
     steuer: leereSteuer(),
+    verkauf: leererVerkauf(),
   };
 }
 

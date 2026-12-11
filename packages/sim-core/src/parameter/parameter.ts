@@ -15,6 +15,7 @@ import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
+import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter.ts';
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
@@ -740,6 +741,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...VERSICHERUNG_PARAMETER,
   ...STEUER_PARAMETER,
   ...ZEIT_PARAMETER,
+  ...VERKAUF_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
   ...PORTFOLIO_PARAMETER,
 };
@@ -767,6 +769,7 @@ export type ParameterId =
   | VersicherungParameterId
   | SteuerParameterId
   | ZeitParameterId
+  | VerkaufParameterId
   | DienstleisterParameterId
   | PortfolioParameterId;
 
