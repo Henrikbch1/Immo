@@ -24,10 +24,12 @@ export function KontoZeile({
   betont?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-border-decor py-3">
+    // Die Beschriftung behält ihr längstes Wort (kein Überlappen bei 320 px); Text statt Betrag rutscht auf schmalen Bildschirmen
+    // unter die Beschriftung.
+    <div className="grid grid-cols-[minmax(min-content,1fr)_auto] items-baseline gap-x-4 border-b border-border-decor py-3">
       <dt className="font-medium">{titel}</dt>
       <dd
-        className={`m-0 text-right ${wertKlein ? 'text-base text-muted' : `tabular font-display font-semibold whitespace-nowrap ${betont ? 'text-3xl' : 'text-2xl'}`} ${kritisch ? 'text-critical' : ''}`}
+        className={`m-0 ${wertKlein ? 'col-span-2 text-left text-base text-muted min-[480px]:col-span-1 min-[480px]:text-right' : `text-right tabular font-display font-semibold whitespace-nowrap ${betont ? 'text-3xl' : 'text-2xl'}`} ${kritisch ? 'text-critical' : ''}`}
       >
         {wert}
       </dd>
