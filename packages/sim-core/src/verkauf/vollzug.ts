@@ -22,13 +22,6 @@ export interface VollzugKontext {
   aendere: (rezept: (entwurf: Draft<Spielstand>) => void) => void;
 }
 
-export interface VollzugOptionen {
-  /** Notverkauf und Zwangsversteigerung: der Erlös zahlt die Restschuld nur, soweit er reicht; der Rest bleibt bestehen. */
-  teilweise?: boolean;
-  /** Im Kanal `ZWANG` ohne Vorfälligkeitsentschädigung (die Bank nimmt, was der Zuschlag bringt). */
-  ohneVfe?: boolean;
-}
-
 /** Räumt alles aus dem Spielstand, was am verkauften Objekt hängt. Läuft als immer-Entwurf. */
 export function entferneObjekt(d: Draft<Spielstand>, objektId: string): void {
   const einheitIds = Object.keys(d.einheiten).filter((id) => d.einheiten[id]?.objektId === objektId);
@@ -95,10 +88,11 @@ export function vollzieheVerkauf(
   preisCent: number,
   monat: MonthIndex,
   ctx: VollzugKontext,
-  opt: VollzugOptionen = {},
 ): number {
   const o = s.objekte[v.objektId];
-  const w = erloesWasserfall(s, v.objektId, cents(preisCent), monat, v.kanal);
+  // Notverkauf und Versteigerung: der Erlös zahlt die Restschuld nur, soweit er reicht (ohne Entschädigung), der Rest bleibt.
+  const teilweise = v.notlage !== undefined;
+  const w = erloesWasserfall(s, v.objektId, cents(preisCent), monat, v.kanal, { teilweise });
   if (!o || !w) return 0;
   const bezug = { objektId: v.objektId, dealId: o.dealId, ursache: { typ: 'BEFEHL', id: v.id } as const };
   const f = w.wasserfall;
@@ -114,14 +108,12 @@ export function vollzieheVerkauf(
   const neueDarlehen: Darlehen[] = [];
   let gezahlt = 0;
   for (const dl of darlehenDesObjekts(s, v.objektId)) {
-    const vfeCent = opt.ohneVfe ? 0 : (vfeJeDarlehen.get(dl.id) ?? 0);
-    const moegliche = opt.teilweise
-      ? Math.max(0, Math.min(dl.restschuldCent, verfuegbar))
-      : dl.restschuldCent;
-    const r = abloesungVerkauf(dl, cents(moegliche), cents(opt.teilweise ? 0 : vfeCent), monat, v.id);
+    const vfeCent = teilweise ? 0 : (vfeJeDarlehen.get(dl.id) ?? 0);
+    const moegliche = teilweise ? Math.max(0, Math.min(dl.restschuldCent, verfuegbar)) : dl.restschuldCent;
+    const r = abloesungVerkauf(dl, cents(moegliche), cents(teilweise ? 0 : vfeCent), monat, v.id);
     for (const b of r.buchungen) ctx.buche(b);
-    verfuegbar -= moegliche + (opt.teilweise ? 0 : vfeCent);
-    gezahlt += moegliche + (opt.teilweise ? 0 : vfeCent);
+    verfuegbar -= moegliche + (teilweise ? 0 : vfeCent);
+    gezahlt += moegliche + (teilweise ? 0 : vfeCent);
     neueDarlehen.push(r.darlehen);
   }
   if (f.steuerCent > 0) ctx.buche({ art: 'SPEK_STEUER', betragCent: -f.steuerCent, ...bezug });
@@ -134,9 +126,9 @@ export function vollzieheVerkauf(
     kanal: v.kanal,
     wasserfall: {
       ...f,
-      restschuldCent: cents(opt.teilweise ? gezahlt : f.restschuldCent),
       nettoCent: cents(netto),
     },
+    ...(w.restBleibtCent > 0 ? { restschuldBleibtCent: w.restBleibtCent } : {}),
     objekt: o,
     einheiten: Object.keys(s.einheiten)
       .sort()

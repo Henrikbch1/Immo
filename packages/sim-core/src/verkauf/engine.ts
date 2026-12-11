@@ -88,7 +88,10 @@ function schritt(ctx: SchrittKontext): void {
       v = { ...v, gebote: [...gebote, ...neue] };
       meldeGebote(ctx, v, neue);
     } else if (v.status === 'VERHANDLUNG' && v.beurkundet !== undefined && monat >= v.beurkundet) {
-      const springt = ctx.rng('SALE', v.id, monat, 'absprung').zahl() * EINS < pw('sale.absprung');
+      // Notverkauf und Versteigerung stehen fest: kein Absprung, kein Finanzierungsrisiko.
+      const springt =
+        v.notlage === undefined &&
+        ctx.rng('SALE', v.id, monat, 'absprung').zahl() * EINS < pw('sale.absprung');
       if (springt) {
         const { angenommen: _a, beurkundet: _b, vollzugMonat: _c, ...rest } = v;
         void _a;

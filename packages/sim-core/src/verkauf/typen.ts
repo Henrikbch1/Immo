@@ -47,7 +47,7 @@ export interface Kaufgebot {
   status: 'OFFEN' | 'ANGENOMMEN' | 'ABGELEHNT' | 'ZURUECKGEZOGEN';
 }
 
-export type AbbruchGrund = 'SPIELER' | 'FINANZIERUNG_GESCHEITERT' | 'KAEUFER_SPRINGT_AB';
+export type AbbruchGrund = 'NOTLAGE' | 'SPIELER' | 'FINANZIERUNG_GESCHEITERT' | 'KAEUFER_SPRINGT_AB';
 
 export interface Verkaufsvorgang {
   /** `V1`, `V2`, … */
@@ -70,6 +70,8 @@ export interface Verkaufsvorgang {
   /** Bis dahin angefallene Kosten (z. B. Inseratskosten); Abbruch hinterlässt nur diese Buchungen. */
   kostenCent: Cents;
   abbruch?: { monat: MonthIndex; grund: AbbruchGrund };
+  /** Notverkauf unter Zeitdruck oder Zwangsversteigerung (Z17 löst beides aus): der Preis steht fest, bei Unterdeckung bleibt die Restschuld bestehen. */
+  notlage?: 'NOTVERKAUF' | 'ZWANG';
   /** Anzahl der Preisänderungen (jede senkt oder hebt die Nachfrage nach dem Preis neu). */
   preisaenderungen: number;
 }
@@ -98,6 +100,8 @@ export interface VerkaufsAbschluss {
   /** Archiv des Objekts: nötig für AfA bis zum Verkauf und für die Steuer des Veräußerungsjahres. */
   objekt: Objekt;
   einheiten: Einheit[];
+  /** Restschuld, die nach einem Notverkauf oder einer Versteigerung bei der Bank bleibt (nie gelöscht). */
+  restschuldBleibtCent?: Cents;
   /** Gewinn nach § 23 EStG (Cent, kann negativ sein) und Anteil an der Steuer; `steuerfrei`: Frist oder Eigennutzung. */
   spekulation: {
     gewinnCent: Cents;

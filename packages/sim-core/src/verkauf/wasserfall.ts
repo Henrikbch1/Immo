@@ -40,6 +40,8 @@ export interface WasserfallErgebnis {
   };
   /** Positiv: du musst bei Vollzug Geld nachschießen, damit die Bank die Grundschuld löscht. */
   unterdeckungCent: Cents;
+  /** Restschuld, die nach Notverkauf oder Versteigerung bei der Bank bleibt (0 im Normalfall). */
+  restBleibtCent: Cents;
 }
 
 function anteilVon(preis: number, bpSatz: number): Cents {
@@ -64,6 +66,7 @@ export function erloesWasserfall(
   preisCent: Cents,
   vollzug: MonthIndex,
   kanal: Kanal = 'MAKLER',
+  opt: { teilweise?: boolean } = {},
 ): WasserfallErgebnis | null {
   const o = Object.hasOwn(s.objekte, objektId) ? s.objekte[objektId] : undefined;
   if (!o) return null;
@@ -74,7 +77,7 @@ export function erloesWasserfall(
     kanal === 'ZWANG'
       ? anteilVon(preisCent, pw('sale.zwang.kosten'))
       : anteilVon(preisCent, pw('sale.kosten.notar_loeschung'));
-  const bank = abloesungenFuerObjekt(s, objektId, vollzug);
+  const bankVoll = abloesungenFuerObjekt(s, objektId, vollzug);
 
   // § 23: Anschaffung am Tag der Beurkundung des Kaufs (Monat), Basis und AfA aus Hauptbuch und Aufteilung (INV-04).
   const deal = Object.hasOwn(s.deals, o.dealId) ? s.deals[o.dealId] : undefined;
@@ -106,6 +109,22 @@ export function erloesWasserfall(
       })
     : null;
   const steuer = st?.steuerCent ?? cents(0);
+  // Notverkauf und Versteigerung: der Erlös zahlt die Restschuld nur, soweit er reicht; die Bank nimmt dann keine Entschädigung.
+  const verfuegbar = preisCent - makler - notar - steuer;
+  const gezahlt = opt.teilweise
+    ? Math.max(0, Math.min(bankVoll.restschuldCent, verfuegbar))
+    : bankVoll.restschuldCent;
+  let offen = gezahlt;
+  const posten = bankVoll.posten.map((p) => {
+    const z = opt.teilweise ? Math.min(p.restschuldCent, offen) : p.restschuldCent;
+    if (opt.teilweise) offen -= z;
+    return { darlehenId: p.darlehenId, restschuldCent: cents(z), vfe: p.vfe };
+  });
+  const bank = {
+    restschuldCent: cents(gezahlt),
+    vfeCent: opt.teilweise ? cents(0) : bankVoll.vfeCent,
+  };
+  const restBleibt = cents(bankVoll.restschuldCent - bank.restschuldCent);
 
   const kaution = cents(
     Object.keys(s.mietvertraege)
@@ -168,16 +187,18 @@ export function erloesWasserfall(
       einheit: 'EUR',
       zeitbezug: 'EINMALIG',
       rechenart: 'summe',
-      herleitung: bank.posten.map((p) => eingabe(`restschuld.${p.darlehenId}`, p.restschuldCent, 'EUR')),
+      herleitung: posten.map((p) => eingabe(`restschuld.${p.darlehenId}`, p.restschuldCent, 'EUR')),
     }),
     vfe: abgeleitet({
       schluessel: 'verkauf.vfe',
       einheit: 'EUR',
       zeitbezug: 'EINMALIG',
       rechenart: 'summe',
-      herleitung: bank.posten.map((p) => eingabe(`vfe.${p.darlehenId}`, p.vfe.betragCent, 'EUR')),
-      aus: bank.posten.map((p) => p.vfe.explain),
-      vereinfachungen: ['vfeNaeherung'],
+      herleitung: posten.map((p) =>
+        eingabe(`vfe.${p.darlehenId}`, opt.teilweise ? 0 : p.vfe.betragCent, 'EUR'),
+      ),
+      ...(opt.teilweise ? {} : { aus: posten.map((p) => p.vfe.explain) }),
+      vereinfachungen: opt.teilweise ? ['verkauf.ohneVfeNotlage'] : ['vfeNaeherung'],
     }),
     steuer:
       st?.erklaerung ??
@@ -232,6 +253,7 @@ export function erloesWasserfall(
       gewerblicherHandel: gewerblicherHandelHinweis(alle, vollzug),
       freigrenzeAngewandt: st?.freigrenzeAngewandt ?? false,
     },
-    unterdeckungCent: cents(Math.max(0, -netto)),
+    unterdeckungCent: cents(Math.max(0, -netto) + restBleibt),
+    restBleibtCent: restBleibt,
   };
 }

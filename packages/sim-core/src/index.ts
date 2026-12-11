@@ -142,6 +142,7 @@ export * from './szenarien/k2.ts';
 export * from './verkauf/befehle.ts';
 export * from './verkauf/engine.ts';
 export * from './verkauf/logik.ts';
+export * from './verkauf/notverkauf.ts';
 export * from './verkauf/parameter.ts';
 export * from './verkauf/select.ts';
 export * from './verkauf/typen.ts';
