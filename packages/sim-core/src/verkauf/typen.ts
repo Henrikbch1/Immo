@@ -55,7 +55,7 @@ export interface Verkaufsvorgang {
   objektId: string;
   kanal: Kanal;
   listenpreisCent: Cents;
-  /** Unter diesem Preis nimmst du kein Kaufgebot an (nur Anzeige und Warnung, die Annahme bleibt deine Entscheidung). */
+  /** Gebote unter diesem Preis lehnt der Vorgang beim Eingang ab (A08); sie erscheinen abgelehnt im Tracker. */
   mindestpreisCent?: Cents;
   status: VerkaufStatus;
   /** Monat, in dem das Inserat beginnt (Vorbereitung endet). */
@@ -80,13 +80,15 @@ export interface Verkaufsvorgang {
 export interface Wasserfall {
   preisCent: Cents;
   maklerCent: Cents;
+  /** Inserat des Privatverkaufs, beim Start gezahlt (0 bei Makler). */
+  inseratCent: Cents;
   notarLoeschungCent: Cents;
   restschuldCent: Cents;
   vfeCent: Cents;
   steuerCent: Cents;
   /** Kaution geht mit dem Mietvertrag an den Käufer und war nie Liquidität (INV-24): wirkt mit 0 auf den Erlös. */
   kautionUndAbgrenzungCent: Cents;
-  /** Preis minus alle Abzüge; Δ Liquidität beim Vollzug. */
+  /** Preis minus alle Abzüge (mit dem Inserat); Δ Liquidität des ganzen Vorgangs. */
   nettoCent: Cents;
 }
 

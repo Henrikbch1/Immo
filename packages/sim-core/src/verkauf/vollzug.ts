@@ -81,7 +81,7 @@ export function entferneObjekt(d: Draft<Spielstand>, objektId: string): void {
   delete d.objekte[objektId];
 }
 
-/** Vollzieht den Verkauf zum Preis im Monat `monat`. Liefert den gebuchten Netto-Erlös (Δ Liquidität). */
+/** Vollzieht den Verkauf zum Preis im Monat `monat`. Liefert die Δ Liquidität des Vollzugs (ohne das schon gezahlte Inserat). */
 export function vollzieheVerkauf(
   s: Readonly<Spielstand>,
   v: Verkaufsvorgang,
@@ -92,7 +92,11 @@ export function vollzieheVerkauf(
   const o = s.objekte[v.objektId];
   // Notverkauf und Versteigerung: der Erlös zahlt die Restschuld nur, soweit er reicht (ohne Entschädigung), der Rest bleibt.
   const teilweise = v.notlage !== undefined;
-  const w = erloesWasserfall(s, v.objektId, cents(preisCent), monat, v.kanal, { teilweise });
+  const w = erloesWasserfall(s, v.objektId, cents(preisCent), monat, v.kanal, {
+    teilweise,
+    inseratCent: v.kostenCent,
+    ...(v.beurkundet !== undefined ? { beurkundung: v.beurkundet } : {}),
+  });
   if (!o || !w) return 0;
   const bezug = { objektId: v.objektId, dealId: o.dealId, ursache: { typ: 'BEFEHL', id: v.id } as const };
   const f = w.wasserfall;
@@ -124,9 +128,10 @@ export function vollzieheVerkauf(
     vorgangId: v.id,
     monat,
     kanal: v.kanal,
+    // Das Netto des Abschlusses schließt das beim Start gezahlte Inserat ein (Σ Buchungen des Vorgangs).
     wasserfall: {
       ...f,
-      nettoCent: cents(netto),
+      nettoCent: cents(netto - f.inseratCent),
     },
     ...(w.restBleibtCent > 0 ? { restschuldBleibtCent: w.restBleibtCent } : {}),
     objekt: o,

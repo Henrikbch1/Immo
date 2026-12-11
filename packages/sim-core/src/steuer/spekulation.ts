@@ -131,7 +131,7 @@ export function spekSteuerDiesesVerkaufs(
         eingabe('steuerJahrMitVerkauf', mit, 'EUR'),
         eingabe('steuerJahrOhneVerkauf', ohne, 'EUR', '−'),
       ],
-      vereinfachungen: ['spek.freigrenze', 'spek.sofortGebucht'],
+      vereinfachungen: ['spek.freigrenze', 'spek.sofortGebucht', 'spek.ohneVvDesJahres'],
     }),
   };
 }

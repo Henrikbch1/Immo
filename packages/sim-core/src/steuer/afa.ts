@@ -58,21 +58,27 @@ export function afaBasisBisJahr(b: AfaBasis, jahr: number): number {
   return summe;
 }
 
+/**
+ * Monate einer Komponente ab `ab` im Jahr `jahr`, beim Verkauf (Z16) nur bis zum Vollzugsmonat `ende` (er zählt mit), danach 0.
+ * Je Komponente gerechnet, damit eine Tranche aus dem Verkaufsjahr nicht zweimal zeitanteilig gekürzt wird.
+ */
+export function afaMonateBis(ab: MonthIndex, jahr: number, ende?: MonthIndex): number {
+  const m = afaMonate(ab, jahr);
+  if (ende === undefined) return m;
+  const jEnde = jahrVon(ende);
+  if (jahr > jEnde) return 0;
+  if (jahr < jEnde) return m;
+  const besitz =
+    jahrVon(ab) === jahr ? monatVon(ende) - monatVon(ab) + pw('tax.afa.zeitanteil') : monatVon(ende);
+  return Math.min(Math.max(besitz, 0), m);
+}
+
 /** AfA des Jahres ohne Deckelung durch den Restbuchwert. */
 export function afaRoh(b: AfaBasis, jahr: number): number {
-  let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonate(b.start, jahr));
-  for (const t of b.tranchen) summe += komponente(t.betragCent, b.satzBp, afaMonate(t.monat, jahr));
-  if (b.ende === undefined) return summe;
-  const jEnde = jahrVon(b.ende);
-  if (jahr > jEnde) return 0;
-  if (jahr < jEnde) return summe;
-  // Verkaufsjahr: nur die Monate bis zum Vollzug (der Vollzugsmonat zählt mit).
-  const jStart = jahrVon(b.start);
-  const voll = jahr === jStart ? afaMonate(b.start, jahr) : MONATE;
-  const besitz =
-    jahr === jStart ? monatVon(b.ende) - monatVon(b.start) + pw('tax.afa.zeitanteil') : monatVon(b.ende);
-  if (voll <= 0) return 0;
-  return roundHalfAwayFromZero((summe * Math.min(Math.max(besitz, 0), voll)) / voll);
+  let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonateBis(b.start, jahr, b.ende));
+  for (const t of b.tranchen)
+    summe += komponente(t.betragCent, b.satzBp, afaMonateBis(t.monat, jahr, b.ende));
+  return summe;
 }
 
 /** Summe der bis zum Verkauf (Vollzugsmonat) abgezogenen AfA, mit Deckelung je Jahr. */

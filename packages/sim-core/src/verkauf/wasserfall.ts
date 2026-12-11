@@ -9,7 +9,7 @@ import { abloesungenFuerObjekt } from '../bank/abloesungVerkauf.ts';
 import { objektArt } from '../bestand/select.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
-import { jahrVon, type MonthIndex } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { afaBisVerkauf } from '../steuer/afa.ts';
@@ -29,7 +29,7 @@ export interface WasserfallErgebnis {
   wasserfall: Wasserfall;
   /** Rechenweg des Nettos; die Stufen stehen als eigene Kennzahlen darunter (jede mit Herleitung). */
   erklaerung: Kennzahl;
-  stufen: Record<'makler' | 'notar' | 'restschuld' | 'vfe' | 'steuer' | 'kaution', Kennzahl>;
+  stufen: Record<'makler' | 'inserat' | 'notar' | 'restschuld' | 'vfe' | 'steuer' | 'kaution', Kennzahl>;
   spekulation: Omit<SpekGewinn, 'grund'> & {
     grund: 'FRIST' | 'EIGENNUTZUNG' | 'FREIGRENZE' | null;
     /** Erster Monat der Steuerfreiheit, wenn die Frist noch läuft (sonst gesetzt, aber der Verkauf liegt danach). */
@@ -38,7 +38,9 @@ export interface WasserfallErgebnis {
     gewerblicherHandel: boolean;
     freigrenzeAngewandt: boolean;
   };
-  /** Positiv: du musst bei Vollzug Geld nachschießen, damit die Bank die Grundschuld löscht. */
+  /** Monat der Veräußerung für § 23 (Beurkundung des Verkaufs; Vorschau: Vollzug minus `sale.vollzug.monate`). */
+  veraeusserungMonat: MonthIndex;
+  /** Positiv: du musst bei Vollzug Geld nachschießen, damit die Bank die Grundschuld löscht (ohne das schon gezahlte Inserat). */
   unterdeckungCent: Cents;
   /** Restschuld, die nach Notverkauf oder Versteigerung bei der Bank bleibt (0 im Normalfall). */
   restBleibtCent: Cents;
@@ -66,7 +68,13 @@ export function erloesWasserfall(
   preisCent: Cents,
   vollzug: MonthIndex,
   kanal: Kanal = 'MAKLER',
-  opt: { teilweise?: boolean } = {},
+  opt: {
+    teilweise?: boolean;
+    /** Inseratskosten des Privatverkaufs (beim Inserat gebucht); ohne Angabe der Parameter `sale.kosten.inserat`. */
+    inseratCent?: number;
+    /** Beurkundung des Verkaufs, Stichtag der Veräußerung für § 23. */
+    beurkundung?: MonthIndex;
+  } = {},
 ): WasserfallErgebnis | null {
   const o = Object.hasOwn(s.objekte, objektId) ? s.objekte[objektId] : undefined;
   if (!o) return null;
@@ -77,7 +85,11 @@ export function erloesWasserfall(
     kanal === 'ZWANG'
       ? anteilVon(preisCent, pw('sale.zwang.kosten'))
       : anteilVon(preisCent, pw('sale.kosten.notar_loeschung'));
+  // Inserat des Privatverkaufs: beim Start gezahlt, gehört aber zum Ergebnis des Verkaufs und zu den Veräußerungskosten.
+  const inserat = kanal === 'PRIVAT' ? cents(opt.inseratCent ?? pw('sale.kosten.inserat')) : cents(0);
   const bankVoll = abloesungenFuerObjekt(s, objektId, vollzug);
+  // § 23: Anschaffung und Veräußerung jeweils am Tag des Vertrags (Beurkundung), nicht am Tag der Übergabe.
+  const veraeusserung = opt.beurkundung ?? plusMonate(vollzug, -pw('sale.vollzug.monate'));
 
   // § 23: Anschaffung am Tag der Beurkundung des Kaufs (Monat), Basis und AfA aus Hauptbuch und Aufteilung (INV-04).
   const deal = Object.hasOwn(s.deals, o.dealId) ? s.deals[o.dealId] : undefined;
@@ -87,12 +99,12 @@ export function erloesWasserfall(
   const afaAbgezogen = basis ? afaBisVerkauf({ ...basis, ende: vollzug }) : cents(0);
   const g = spekGewinn({
     anschaffungMonat: anschaffung,
-    verkaufMonat: vollzug,
+    verkaufMonat: veraeusserung,
     erloesCent: preisCent,
     anschaffungskostenCent: cents(o.kaufpreisCent + o.knkCent),
     herstellungCent: cents(herstellung),
     afaAbgezogenCent: afaAbgezogen,
-    veraeusserungskostenCent: cents(makler + notar),
+    veraeusserungskostenCent: cents(makler + notar + inserat),
     eigengenutzt: false,
   });
   const jahr = jahrVon(vollzug);
@@ -136,10 +148,11 @@ export function erloesWasserfall(
       )
       .reduce((a, mv) => a + (s.konten.treuhand[mv?.id ?? ''] ?? 0), 0),
   );
-  const netto = cents(preisCent - makler - notar - bank.restschuldCent - bank.vfeCent - steuer);
+  const netto = cents(preisCent - makler - inserat - notar - bank.restschuldCent - bank.vfeCent - steuer);
   const wasserfall: Wasserfall = {
     preisCent,
     maklerCent: makler,
+    inseratCent: inserat,
     notarLoeschungCent: notar,
     restschuldCent: bank.restschuldCent,
     vfeCent: bank.vfeCent,
@@ -164,6 +177,22 @@ export function erloesWasserfall(
           parameter: `sale.kosten.makler_verkaeufer.${art}`,
         },
       ],
+    }),
+    inserat: abgeleitet({
+      schluessel: 'verkauf.inserat',
+      einheit: 'EUR',
+      zeitbezug: 'EINMALIG',
+      rechenart: 'summe',
+      herleitung: [
+        {
+          schluessel: 'eingabe.inseratKosten',
+          op: '+',
+          wert: inserat,
+          einheit: 'EUR',
+          parameter: 'sale.kosten.inserat',
+        },
+      ],
+      vereinfachungen: ['verkauf.inseratBeimStart'],
     }),
     notar: abgeleitet({
       schluessel: 'verkauf.notarLoeschung',
@@ -229,12 +258,13 @@ export function erloesWasserfall(
     herleitung: [
       eingabe('preis', preisCent, 'EUR'),
       aus(stufen.makler, '−'),
+      aus(stufen.inserat, '−'),
       aus(stufen.notar, '−'),
       aus(stufen.restschuld, '−'),
       aus(stufen.vfe, '−'),
       aus(stufen.steuer, '−'),
     ],
-    aus: [stufen.makler, stufen.notar, stufen.restschuld, stufen.vfe, stufen.steuer],
+    aus: [stufen.makler, stufen.inserat, stufen.notar, stufen.restschuld, stufen.vfe, stufen.steuer],
     vereinfachungen: ['verkauf.ohneAbgrenzungBk'],
   });
   const frei = steuerfreiAb(anschaffung);
@@ -249,11 +279,12 @@ export function erloesWasserfall(
       ...g,
       steuerfreiAb: frei,
       grund: st?.freigrenzeAngewandt && g.steuerbar ? 'FREIGRENZE' : g.grund,
-      laeuft: vollzug < frei,
-      gewerblicherHandel: gewerblicherHandelHinweis(alle, vollzug),
+      laeuft: veraeusserung < frei,
+      gewerblicherHandel: gewerblicherHandelHinweis(alle, veraeusserung),
       freigrenzeAngewandt: st?.freigrenzeAngewandt ?? false,
     },
-    unterdeckungCent: cents(Math.max(0, -netto) + restBleibt),
+    veraeusserungMonat: veraeusserung,
+    unterdeckungCent: cents(Math.max(0, -(netto + inserat)) + restBleibt),
     restBleibtCent: restBleibt,
   };
 }

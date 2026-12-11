@@ -5,6 +5,7 @@
  */
 import {
   aktiverVorgang,
+  gueltigesGutachten,
   type Kanal,
   type Kennzahl,
   type MonthIndex,
@@ -80,6 +81,7 @@ function zeilenAus(
   return [
     { schluessel: 'preis', label: 'Verkaufspreis', art: 'summe', wertCent: w.preisCent },
     ...abzug('makler', 'Maklerkosten', w.maklerCent),
+    ...abzug('inserat', 'Inserat', w.inseratCent),
     ...abzug('notar', 'Notar und Löschung', w.notarLoeschungCent),
     ...abzug('restschuld', 'Restschuld der Bank', w.restschuldCent),
     ...abzug('vfe', 'Vorfälligkeitsentschädigung', w.vfeCent),
@@ -97,9 +99,7 @@ export function verkaufAnsicht(
   const o = Object.hasOwn(s.objekte, objektId) ? s.objekte[objektId] : undefined;
   if (!o) return null;
   const wert = sichtSpieler(s, regionStatisch(welt, o.regionId), objektId);
-  const g = Object.values(s.verkauf.gutachten)
-    .filter((x) => x.objektId === objektId && s.uhr.monat < x.beauftragt + pw('val.gutachter.gueltigkeit'))
-    .sort((a, b) => b.beauftragt - a.beauftragt)[0];
+  const g = gueltigesGutachten(s, objektId);
   const vorgang = aktiverVorgang(s, objektId) ?? null;
   const vorschlagCent = wert ? vorschlagPreis(wert.mitteCent) : 0;
   const preis = preisCent ?? vorschlagCent;

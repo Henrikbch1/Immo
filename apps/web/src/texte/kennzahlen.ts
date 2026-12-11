@@ -313,7 +313,14 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'verkauf.netto': {
     titel: 'Das bleibt dir nach dem Verkauf',
     satz: (k) =>
-      `Nach Maklerkosten, Notar, Restschuld, Entschädigung der Bank und Steuer bleiben dir ${w(k)}. Verkaufspreis minus alle Abzüge.`,
+      `Nach Maklerkosten oder Inserat, Notar, Restschuld, Entschädigung der Bank und Steuer bleiben dir ${w(k)}. Verkaufspreis minus alle Abzüge.`,
+  },
+  'verkauf.inserat': {
+    titel: 'Inserat beim Verkauf ohne Makler',
+    satz: (k) =>
+      k.wert > 0
+        ? `Das Inserat kostet dich ${w(k)}. Du zahlst es beim Start des Verkaufs, es zählt zu den Kosten des Verkaufs.`
+        : 'Mit Makler fällt kein eigenes Inserat an.',
   },
   'verkauf.makler': {
     titel: 'Maklerkosten beim Verkauf',
@@ -573,6 +580,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   kautionTreuhandKeinErloes: 'Kaution (Treuhand, kein Erlös)',
   maklersatz: 'Maklersatz',
   notarsatz: 'Satz für Notar und Löschung',
+  inseratKosten: 'Kosten des Inserats',
   erloes: 'Erlös',
   veraeusserungskosten: 'Verkaufskosten',
   anschaffungskosten: 'Anschaffungskosten',
@@ -695,7 +703,11 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
   'verkauf.ohneVfeNotlage':
     'Vereinfachung im Spiel: Im Notverkauf und bei der Versteigerung nimmt die Bank, was der Erlös hergibt, ohne Entschädigung. Was fehlt, bleibt als Restschuld stehen.',
   'spek.stichtagBeurkundung':
-    'Vereinfachung im Spiel: Für die Frist zählt der Monat der Beurkundung des Kaufs bis zum Monat des Verkaufs. Das Spiel rechnet monatsgenau.',
+    'Vereinfachung im Spiel: Für die Frist zählt der Monat der Beurkundung des Kaufs bis zum Monat der Beurkundung des Verkaufs. Das Spiel rechnet monatsgenau.',
+  'spek.ohneVvDesJahres':
+    'Vereinfachung im Spiel: Die Steuer auf den Verkauf rechnet mit deinem übrigen Einkommen ohne das Ergebnis aus Vermietung desselben Jahres. Beim Tarif fällt sie dadurch etwas niedriger aus.',
+  'verkauf.inseratBeimStart':
+    'Das Inserat zahlst du beim Start des Verkaufs. Im Erlös steht es trotzdem, damit du siehst, was der ganze Verkauf bringt.',
   'spek.monatsgenau':
     'Vereinfachung im Spiel: Die Frist wird in vollen Monaten gerechnet, nicht auf den Tag. Welcher Stichtag gilt, ist offen. Quelle: Vault, Stand 27.09.2026, im Einzelfall prüfen.',
   'spek.freigrenze':

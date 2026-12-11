@@ -58,6 +58,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
     const zeilen: Array<[string, number]> = [
       ['Verkaufspreis', wf.preisCent],
       ['Makler', -wf.maklerCent],
+      ...(wf.inseratCent ? ([['Inserat', -wf.inseratCent]] as Array<[string, number]>) : []),
       ['Notar und Löschung', -wf.notarLoeschungCent],
       ['Restschuld der Bank', -wf.restschuldCent],
       ['Vorfälligkeitsentschädigung', -wf.vfeCent],

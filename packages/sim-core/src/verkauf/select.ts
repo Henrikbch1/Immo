@@ -32,9 +32,19 @@ export function aktiveVorgaenge(s: Pick<Spielstand, 'verkauf'>): Verkaufsvorgang
     .filter((v) => AKTIV.has(v.status));
 }
 
-/** Frühester Vollzugsmonat bei Annahme heute: Beurkundung plus Vollzug (Näherung für die Vorschau). */
-export function fruehesterVollzug(s: Pick<Spielstand, 'uhr'>): MonthIndex {
-  return plusMonate(s.uhr.monat, pw('sale.beurkundung.monate') + pw('sale.vollzug.monate'));
+/**
+ * Frühester Vollzugsmonat: Annahme frühestens jetzt (laufendes Inserat) oder nach Vorbereitung und kürzester Vermarktung (vor dem
+ * Inserat), dann Beurkundung und Vollzug. Näherung für die Vorschau; die Seite nennt den Monat.
+ */
+export function fruehesterVollzug(s: Pick<Spielstand, 'uhr' | 'verkauf'>, objektId?: string): MonthIndex {
+  const v = objektId !== undefined ? aktiverVorgang(s, objektId) : undefined;
+  const bisAnnahme =
+    v === undefined
+      ? pw('sale.vorbereitung.monate') + pw('sale.dauer.min')
+      : v.status === 'VORBEREITUNG'
+        ? Math.max(0, v.beginn - s.uhr.monat)
+        : 0;
+  return plusMonate(s.uhr.monat, bisAnnahme + pw('sale.beurkundung.monate') + pw('sale.vollzug.monate'));
 }
 
 export interface VerkaufsVorschau {
@@ -49,10 +59,12 @@ export function verkaufsVorschau(
   preisCent: number,
   kanaele: readonly Kanal[] = ['MAKLER', 'PRIVAT'],
 ): VerkaufsVorschau[] {
-  const vollzug = fruehesterVollzug(s);
+  const vollzug = fruehesterVollzug(s, objektId);
+  const v = aktiverVorgang(s, objektId);
   const liste: VerkaufsVorschau[] = [];
   for (const kanal of kanaele) {
-    const ergebnis = erloesWasserfall(s, objektId, cents(preisCent), vollzug, kanal);
+    const inserat = v && v.kanal === kanal ? { inseratCent: v.kostenCent } : {};
+    const ergebnis = erloesWasserfall(s, objektId, cents(preisCent), vollzug, kanal, inserat);
     if (ergebnis) liste.push({ kanal, ergebnis });
   }
   return liste;

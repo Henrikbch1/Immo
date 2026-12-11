@@ -95,6 +95,42 @@ describe('Erlös-Wasserfall (02 §2.16, Z16)', () => {
     expect(spaet?.wasserfall.steuerCent).toBe(0);
   });
 
+  it('Stichtag: Veräußerung ist die Beurkundung des Verkaufs, nicht der Vollzug (Review Z16)', () => {
+    const o = start.objekte.O1;
+    if (!o) throw new Error('kein Objekt');
+    const anschaffung = start.deals[o.dealId]?.termine.beurkundet ?? o.nlw;
+    const frei = plusMonate(anschaffung, 10 * 12 + 1);
+    // Vertrag einen Monat vor Fristende, Übergabe danach: steuerbar
+    const knapp = erloesWasserfall(start, 'O1', cents(900_000_00), plusMonate(frei, 1), 'MAKLER', {
+      beurkundung: plusMonate(frei, -1),
+    });
+    expect(knapp?.spekulation.steuerbar).toBe(true);
+    expect(knapp?.wasserfall.steuerCent).toBeGreaterThan(0);
+    // ohne Angabe gilt Vollzug minus `sale.vollzug.monate`
+    const ohne = erloesWasserfall(start, 'O1', cents(900_000_00), frei, 'MAKLER');
+    expect(ohne?.veraeusserungMonat).toBe(plusMonate(frei, -pw('sale.vollzug.monate')));
+    expect(ohne?.spekulation.steuerbar).toBe(true);
+    const danach = erloesWasserfall(start, 'O1', cents(900_000_00), plusMonate(frei, 1), 'MAKLER', {
+      beurkundung: frei,
+    });
+    expect(danach?.spekulation.grund).toBe('FRIST');
+  });
+
+  it('Privatverkauf: das Inserat steht im Wasserfall und mindert den Gewinn nach § 23 (Review Z16)', () => {
+    const p = wf(start, 900_000_00, 'PRIVAT');
+    const m = wf(start, 900_000_00, 'MAKLER');
+    const inserat = pw('sale.kosten.inserat');
+    expect(p.wasserfall.inseratCent).toBe(inserat);
+    expect(m.wasserfall.inseratCent).toBe(0);
+    expect(p.stufen.inserat.wert).toBe(inserat);
+    const f = p.wasserfall;
+    expect(
+      f.preisCent - f.inseratCent - f.notarLoeschungCent - f.restschuldCent - f.vfeCent - f.steuerCent,
+    ).toBe(f.nettoCent);
+    expect(p.erklaerung.wert).toBe(f.nettoCent);
+    expect(p.spekulation.gewinnCent).toBe(m.spekulation.gewinnCent + m.wasserfall.maklerCent - inserat);
+  });
+
   it('Vorschau ist hash-neutral (INV-08)', () => {
     const vorher = pruefsumme(start);
     wf(start, 250_000_00);

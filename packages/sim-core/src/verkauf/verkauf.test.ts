@@ -142,10 +142,31 @@ describe('Verkaufsprozess (A08)', () => {
     expect(weiter.objekte.O1).toBeUndefined();
   });
 
-  it('Privatverkauf kostet keinen Makler', () => {
+  it('Privatverkauf kostet keinen Makler; Σ Buchungen des Vorgangs mit Inserat = Netto', () => {
     const angenommen = verkaufBis(start, 'PRIVAT');
     const nachher = bis(angenommen, (y) => y.verkauf.vollzogen.O1 !== undefined, 36);
-    expect(nachher.verkauf.vollzogen.O1?.wasserfall.maklerCent).toBe(0);
+    const f = nachher.verkauf.vollzogen.O1?.wasserfall;
+    expect(f?.maklerCent).toBe(0);
+    expect(f?.inseratCent).toBeGreaterThan(0);
+    const summe = nachher.journal
+      .filter((b) => b.ursache?.typ === 'BEFEHL' && b.ursache.id === 'V1')
+      .reduce((acc, b) => acc + b.betragCent, 0);
+    expect(summe).toBe(f?.nettoCent);
+  });
+
+  it('Mindestpreis: Gebote darunter kommen abgelehnt an und werden nicht gemeldet', () => {
+    let x = tue(start, welt, {
+      typ: 'verkaufStarten',
+      objektId: 'O1',
+      kanal: 'MAKLER',
+      listenpreisCent: wert(start),
+      mindestpreisCent: wert(start) * 2,
+    });
+    x = monate(x, welt, 12);
+    const gebote = vorgang(x).gebote;
+    expect(gebote.length).toBeGreaterThan(0);
+    expect(gebote.every((g) => g.status === 'ABGELEHNT')).toBe(true);
+    expect(Object.values(x.posteingang).some((n) => n.code === 'VERKAUF_GEBOT')).toBe(false);
   });
 
   it('Vorschau ist hash-neutral und nennt je Kanal einen Wasserfall (INV-08)', () => {

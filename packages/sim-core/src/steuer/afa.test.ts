@@ -109,6 +109,14 @@ describe('INV-25: Σ AfA höchstens Bemessungsgrundlage, Boden nie abschreibbar'
     expect(afa(b, 2027)).toBe(eur(2_000 + 360));
     expect(afa(b, 2028)).toBe(eur(2_000 + 720));
   });
+
+  it('Verkaufsjahr: jede Komponente bis zum Vollzug, eine Tranche desselben Jahres nur einmal anteilig (Review Z16)', () => {
+    const t = [{ monat: monthIndex(2028, 6), betragCent: eur(36_000) }];
+    const b = { ...basis(100_000, monthIndex(2026, 1), 200, t), ende: monthIndex(2028, 9) };
+    // Gebäude 2.000 × 9/12 = 1.500; Tranche 36.000 × 2 % × 4/12 (Juni bis September) = 240
+    expect(afa(b, 2028)).toBe(eur(1_500 + 240));
+    expect(afa(b, 2029)).toBe(0);
+  });
 });
 
 describe('Kaufpreisaufteilung', () => {

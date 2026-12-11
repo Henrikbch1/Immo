@@ -52,15 +52,17 @@ export function verkaufsFehler(s: Spielstand, b: VerkaufsBefehl): Fehler | null 
         return { code: 'VERKAUF_PHASE', params: { vorgangId: v.id, status: v.status } };
       const g = v.gebote.find((x) => x.id === b.geboteId);
       if (g?.status !== 'OFFEN') return { code: 'GEBOT_UNBEKANNT', params: { geboteId: b.geboteId } };
+      const beurkundung = plusMonate(s.uhr.monat, pw('sale.beurkundung.monate'));
       const w = erloesWasserfall(
         s,
         v.objektId,
         g.preisCent,
-        plusMonate(s.uhr.monat, pw('sale.beurkundung.monate') + pw('sale.vollzug.monate')),
+        plusMonate(beurkundung, pw('sale.vollzug.monate')),
         v.kanal,
+        { inseratCent: v.kostenCent, beurkundung },
       );
-      if (w && w.wasserfall.nettoCent < 0 && s.konten.giroCent + w.wasserfall.nettoCent < 0)
-        return { code: 'GELD_FEHLT', params: { fehltCent: -(s.konten.giroCent + w.wasserfall.nettoCent) } };
+      if (w && w.unterdeckungCent > s.konten.giroCent)
+        return { code: 'GELD_FEHLT', params: { fehltCent: w.unterdeckungCent - s.konten.giroCent } };
       return null;
     }
     case 'verkaufAbbrechen':
@@ -86,7 +88,8 @@ export function wendeVerkaufsBefehlAn(s: Spielstand, b: VerkaufsBefehl): Spielst
         art: 'VERKAUF_MAKLER',
         betragCent: -cents(kosten),
         objektId: b.objektId,
-        ursache: { typ: 'BEFEHL', id: b.id },
+        // Ursache ist der Vorgang: Σ Buchungen des Vorgangs = Netto des Wasserfalls (mit Inserat).
+        ursache: { typ: 'BEFEHL', id },
       });
     }
     const v: Verkaufsvorgang = {

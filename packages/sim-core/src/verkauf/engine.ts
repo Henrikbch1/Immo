@@ -85,8 +85,15 @@ function schritt(ctx: SchrittKontext): void {
           gebote.length + 1,
         );
       }
+      const mindest = v.mindestpreisCent;
+      if (mindest !== undefined)
+        neue = neue.map((g) => (g.preisCent < mindest ? { ...g, status: 'ABGELEHNT' } : g));
       v = { ...v, gebote: [...gebote, ...neue] };
-      meldeGebote(ctx, v, neue);
+      meldeGebote(
+        ctx,
+        v,
+        neue.filter((g) => g.status === 'OFFEN'),
+      );
     } else if (v.status === 'VERHANDLUNG' && v.beurkundet !== undefined && monat >= v.beurkundet) {
       // Notverkauf und Versteigerung stehen fest: kein Absprung, kein Finanzierungsrisiko.
       const springt =

@@ -106,6 +106,7 @@ describe('Verkauf-Assistent (S-26)', () => {
       wasserfall: {
         preisCent: cents(20000000),
         maklerCent: cents(714000),
+        inseratCent: cents(0),
         notarLoeschungCent: cents(60000),
         restschuldCent: cents(15000000),
         vfeCent: cents(0),
