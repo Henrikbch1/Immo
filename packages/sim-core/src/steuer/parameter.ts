@@ -239,7 +239,7 @@ const EINZEL = Object.fromEntries([
     'Spielregel Z12 (docs/plan/sprints/Z12.md, T0-Ergebnis 4); im Vault keine Aussage',
     { hinweis: 'Ein Verlust wird bei der Schätzung nicht anerkannt.' },
   ),
-  // Spekulationsfrist (nur Anzeige in Z12, § 23 EStG ist nicht Teil des Sprints).
+  // Spekulationsfrist (Z16: § 23 EStG, `spekulation.ts`).
   p(
     'tax.spek.jahre',
     'Spekulationsfrist',
@@ -247,6 +247,43 @@ const EINZEL = Object.fromEntries([
     'jahre',
     'BELEGT',
     'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27); 11 §1.9',
+  ),
+  p(
+    'tax.spek.freigrenzeCent',
+    'Freigrenze privater Veräußerungsgewinne je Jahr (alles oder nichts)',
+    100_000,
+    'cent',
+    'BELEGT',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Gesamtgewinn unter 1.000 EUR; 02 §2.13',
+    { hinweis: 'Freigrenze, kein Freibetrag: ab 1.000 EUR ist der ganze Gewinn steuerpflichtig.' },
+  ),
+  p(
+    'tax.spek.eigennutzung.vorjahre',
+    'Eigennutzungsausnahme: volle Kalenderjahre vor dem Veräußerungsjahr',
+    2,
+    'jahre',
+    'BELEGT',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Veräußerungsjahr und die zwei Vorjahre',
+  ),
+  p(
+    'tax.spek.warnung.anzahl',
+    'Hinweis auf gewerblichen Grundstückshandel ab so vielen Verkäufen im Zeitraum',
+    3,
+    'anzahl',
+    'DESIGN',
+    'Spielregel Z16 (docs/plan/sprints/Z16.md T4); im Vault keine Schwelle',
+    {
+      hinweis:
+        'Spielregel, keine Rechtsgrenze: ob ein gewerblicher Grundstückshandel vorliegt, hängt vom Einzelfall ab.',
+    },
+  ),
+  p(
+    'tax.spek.warnung.jahre',
+    'Zeitraum für den Hinweis auf gewerblichen Grundstückshandel',
+    5,
+    'jahre',
+    'DESIGN',
+    'Spielregel Z16 (docs/plan/sprints/Z16.md T4); im Vault keine Schwelle',
   ),
 ]) as Record<string, Parameter>;
 
@@ -287,4 +324,8 @@ export type SteuerParameterId =
   | 'tax.bescheid.dauer.min'
   | 'tax.bescheid.dauer.max'
   | 'tax.schaetzung.zuschlag'
-  | 'tax.spek.jahre';
+  | 'tax.spek.jahre'
+  | 'tax.spek.freigrenzeCent'
+  | 'tax.spek.eigennutzung.vorjahre'
+  | 'tax.spek.warnung.anzahl'
+  | 'tax.spek.warnung.jahre';
