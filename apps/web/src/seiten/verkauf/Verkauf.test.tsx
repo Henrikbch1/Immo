@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Spielstand } from '@immo/sim-core';
+import { cents, type Spielstand, type VerkaufsAbschluss } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -91,6 +91,47 @@ describe('Verkauf-Assistent (S-26)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Gutachten beauftragen für/ }));
     expect(aktuell().konten.giroCent).toBeLessThan(vorher);
     expect(screen.getByText(/Dein Gutachten ist bestellt/)).toBeTruthy();
+  });
+
+  it('nach dem Vollzug zeigt die Seite den Erlös statt einer Sackgasse', async () => {
+    const basis = standMitDarlehen(WELT, 24);
+    const objekt = basis.objekte.O1;
+    if (!objekt) throw new Error('Testbestand ohne O1');
+    const { O1: _entfernt, ...rest } = basis.objekte;
+    const abschluss: VerkaufsAbschluss = {
+      objektId: 'O1',
+      vorgangId: 'V1',
+      monat: basis.uhr.monat,
+      kanal: 'MAKLER',
+      wasserfall: {
+        preisCent: cents(20000000),
+        maklerCent: cents(714000),
+        notarLoeschungCent: cents(60000),
+        restschuldCent: cents(15000000),
+        vfeCent: cents(0),
+        steuerCent: cents(0),
+        kautionUndAbgrenzungCent: cents(0),
+        nettoCent: cents(4226000),
+      },
+      objekt,
+      einheiten: [],
+      spekulation: { gewinnCent: cents(0), steuerfrei: true, grund: 'FRIST' },
+    };
+    const stand: Spielstand = {
+      ...basis,
+      objekte: rest,
+      verkauf: { ...basis.verkauf, vollzogen: { O1: abschluss } },
+    };
+    const s = erzeugeSpielStore(
+      { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
+      () => stand.meta.seed,
+    );
+    await s.initialisiere();
+    holder.store = s;
+    render(<Verkauf />);
+    expect(screen.getByRole('heading', { name: /Objekt O1 verkauft/ })).toBeTruthy();
+    expect(screen.getByText('Netto auf deinem Konto')).toBeTruthy();
+    expect(screen.getByText(/Das Objekt gehört dir nicht mehr/)).toBeTruthy();
   });
 
   it('keine Gedankenstriche und keine Mittelpunkte', async () => {

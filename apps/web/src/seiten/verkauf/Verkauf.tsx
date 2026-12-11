@@ -52,6 +52,61 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
       Zurück zum Objekt
     </Link>
   );
+  const abschluss = stand.verkauf.vollzogen[objektId];
+  if (!a && abschluss) {
+    const wf = abschluss.wasserfall;
+    const zeilen: Array<[string, number]> = [
+      ['Verkaufspreis', wf.preisCent],
+      ['Makler', -wf.maklerCent],
+      ['Notar und Löschung', -wf.notarLoeschungCent],
+      ['Restschuld der Bank', -wf.restschuldCent],
+      ['Vorfälligkeitsentschädigung', -wf.vfeCent],
+      ['Steuer auf den Gewinn', -wf.steuerCent],
+    ];
+    return (
+      <div className="max-w-2xl">
+        <Link
+          to="/spiel/$spielId/bestand"
+          params={{ spielId: SPIEL_ID } as never}
+          className="mb-3 inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+        >
+          Zurück zum Bestand
+        </Link>
+        <h1 className="mt-0 mb-1 text-3xl">Objekt {objektId} verkauft</h1>
+        <p className="mt-0 mb-4 text-muted">
+          Der Verkauf wurde im {monatLang(abschluss.monat)} vollzogen. Das Objekt gehört dir nicht mehr.
+        </p>
+        <table className="tabular w-full max-w-md border-collapse">
+          <caption className="sr-only">Erlös des Verkaufs</caption>
+          <tbody>
+            {zeilen.map(([name, cent]) => (
+              <tr key={name} className="border-b border-border">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  {name}
+                </th>
+                <td className="py-2 text-right">{euro(cent, true)}</td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="row" className="py-2 pr-4 text-left">
+                Netto auf deinem Konto
+              </th>
+              <td className="py-2 text-right font-medium">{euro(wf.nettoCent, true)}</td>
+            </tr>
+          </tbody>
+        </table>
+        {abschluss.restschuldBleibtCent ? (
+          <p className="mt-3 max-w-prose text-critical">
+            Der Erlös reichte nicht für die Restschuld. {euro(abschluss.restschuldBleibtCent, true)} bleiben
+            bei der Bank offen.
+          </p>
+        ) : null}
+        <p className="mt-4 max-w-prose">
+          Die Steuer wird beim Vollzug als Schätzung gebucht und fließt in deine Steuererklärung ein.
+        </p>
+      </div>
+    );
+  }
   if (!a) {
     return (
       <div className="max-w-2xl">
@@ -122,8 +177,8 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
                 Gutachten beauftragen für {euro(a.gutachten.honorarCent, true)}
               </button>
               <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
-                Das Gutachten kostet Honorar und einen Monat. Es macht das Band schmaler, den Wert ändert es
-                nicht. Ein zweites Gutachten bringt erst nach einem Jahr etwas Neues.
+                Das Gutachten kostet Honorar, einen Monat und einen Aktionspunkt. Es macht das Band schmaler,
+                den Wert ändert es nicht. Ein zweites Gutachten bringt erst nach einem Jahr etwas Neues.
               </p>
             </>
           )}
@@ -197,6 +252,12 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
                 </p>
               ) : null}
               <Steuerhinweis v={gewaehlt} />
+              {a.wert && preisGueltig && preisCent < a.wert.vonCent ? (
+                <p className="mt-2 mb-0 max-w-prose text-warning">
+                  Dein Preis liegt unter dem Wertband von {euro(a.wert.vonCent, true)} bis{' '}
+                  {euro(a.wert.bisCent, true)}. Du verkaufst unter Wert.
+                </p>
+              ) : null}
               {gewaehlt.unterdeckungCent > 0 ? (
                 <p className="mt-2 mb-0 max-w-prose text-critical">
                   Bei diesem Preis reicht der Erlös nicht für die Restschuld. Du müsstest{' '}
@@ -458,6 +519,9 @@ function pruefZusammenfassung(
         `Listenpreis: ${euro(d.listenpreisCent, true)}`,
         `Vertriebsweg: ${KANAL_NAME[d.kanal as Kanal]}`,
         ...(vorschau ? [`Bei diesem Preis bleiben dir etwa ${euro(vorschau.nettoCent, true)}`] : []),
+        ...(vorschau && vorschau.unterdeckungCent > 0
+          ? [`Du müsstest ${euro(vorschau.unterdeckungCent, true)} aus eigener Tasche zuzahlen`]
+          : []),
       ];
     case 'angebotAnnehmen': {
       const vg = stand.verkauf.vorgaenge[d.vorgangId];
