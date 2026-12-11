@@ -256,7 +256,7 @@ function Steuerhinweis({ v }: { v: KanalVorschau }) {
     <>
       {v.freiAb !== null ? (
         <p className="mt-2 mb-0 max-w-prose font-medium">
-          Die Frist von zehn Jahren läuft noch. Ein Gewinn wäre ab {monatLang(v.freiAb)} steuerfrei.
+          Nach den Spielregeln läuft die Frist noch. Ein Gewinn wäre ab {monatLang(v.freiAb)} steuerfrei.
         </p>
       ) : null}
       {v.steuerGrund === 'FREIGRENZE' ? (
@@ -267,8 +267,8 @@ function Steuerhinweis({ v }: { v: KanalVorschau }) {
       ) : null}
       {v.gewerblicherHandel ? (
         <p className="mt-2 mb-0 max-w-prose text-critical">
-          Du verkaufst oft in kurzer Zeit. Das Spiel warnt: Bei vielen Verkäufen kann das Finanzamt von
-          gewerblichem Grundstückshandel ausgehen. Das ist ein Hinweis, keine Steuerberatung.
+          Du verkaufst oft in kurzer Zeit. Bei vielen Verkäufen kann gewerblicher Grundstückshandel relevant
+          werden; die Schwelle ist eine Spielregel. Das ist ein Hinweis, keine Steuerberatung.
         </p>
       ) : null}
     </>

@@ -151,7 +151,10 @@ export function verkaufsJahr(verkauf: MonthIndex): number {
   return jahrVon(verkauf);
 }
 
-/** Splitting nach § 32a Abs. 5 EStG für Paare: `2 × est(zvE ÷ 2)`, nur für den Tarif (Variante TARIF). */
+/**
+ * Splitting nach § 32a Abs. 5 EStG für Paare: `2 × est(zvE ÷ 2)`, nur für den Tarif (Variante TARIF).
+ * Ohne Beleg im Vault (Lücke) und nicht an den Verkaufspfad angeschlossen.
+ */
 export function estSplitting(zveCent: Cents): Cents {
   const halb = cents(Math.floor(Math.max(0, zveCent) / 2));
   return cents(2 * est(halb, TARIF_JAHRGANG, 'TARIF').steuerCent);

@@ -345,7 +345,7 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     satz: (k) =>
       k.wert > 0
         ? `Der Gewinn aus dem Verkauf innerhalb der Frist wird besteuert. Auf diesen Verkauf entfallen geschätzt ${w(k)}.`
-        : 'Auf diesen Verkauf fällt keine Steuer an: kein Gewinn, Frist abgelaufen oder unter der Freigrenze.',
+        : 'Auf diesen Verkauf fällt keine Steuer an: kein Gewinn, Frist abgelaufen oder unter der Freigrenze. Die Ausnahme für Eigennutzung ist im Spiel noch nicht abgebildet.',
   },
   'verkauf.kaution': {
     titel: 'Kaution der Mieter',
@@ -697,7 +697,7 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
   'spek.stichtagBeurkundung':
     'Vereinfachung im Spiel: Für die Frist zählt der Monat der Beurkundung des Kaufs bis zum Monat des Verkaufs. Das Spiel rechnet monatsgenau.',
   'spek.monatsgenau':
-    'Vereinfachung im Spiel: Die Frist von zehn Jahren wird in vollen Monaten gerechnet, nicht auf den Tag.',
+    'Vereinfachung im Spiel: Die Frist wird in vollen Monaten gerechnet, nicht auf den Tag. Welcher Stichtag gilt, ist offen. Quelle: Vault, Stand 27.09.2026, im Einzelfall prüfen.',
   'spek.freigrenze':
     'Die Freigrenze gilt ganz oder gar nicht: Liegt der Gewinn des Jahres darunter, fällt keine Steuer an, knapp darüber wird er voll besteuert.',
   'spek.sofortGebucht':

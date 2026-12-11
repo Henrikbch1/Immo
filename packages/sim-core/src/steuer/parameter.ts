@@ -246,7 +246,7 @@ const EINZEL = Object.fromEntries([
     10,
     'jahre',
     'BELEGT',
-    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27); 11 §1.9',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27, Status Entwurf, Primärquelle offen); 11 §1.9',
   ),
   p(
     'tax.spek.freigrenzeCent',
@@ -263,7 +263,7 @@ const EINZEL = Object.fromEntries([
     2,
     'jahre',
     'BELEGT',
-    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Veräußerungsjahr und die zwei Vorjahre',
+    'IC-Vault [[Spekulationsfrist]] (Stand 2026-09-27): Veräußerungsjahr und die zwei Vorjahre; im Wasserfall noch nicht angewendet (eigengenutzt ist fest falsch)',
   ),
   p(
     'tax.spek.warnung.anzahl',

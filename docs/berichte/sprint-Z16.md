@@ -33,3 +33,10 @@
 | hochhebel (R-02) | 20 | 10 | -1.562 / 2.910 / 9.995 | 9 | 0 | 13,3 s |
 
 Bänder: R-01 Median höchstens 0 (gemessen -19.343), R-01 P90 höchstens 500 (gemessen -15.048), R-02 Kaufserie höchstens 40 Objekte (gemessen 9), Invarianten ohne Verletzung: alle erfüllt. Gesamtlaufzeit des Gates rund 4 Minuten. Die Kette „flip“ verliert mit jeder Runde Kaufnebenkosten, Makler, Notar, Abschlag und Haltekosten; kein Lauf liegt im Plus.
+
+## Fachprüfung (`fach-pruefer`, 11.12.2026)
+Der Vault enthält zu Z16 nur [[Spekulationsfrist]] (Entwurf, Primärquelle offen), [[Kaufnebenkosten]], [[Nutzen-Lasten-Wechsel]] und [[Bewirtschaftungskosten]]. Geprüft wurden `val.*`, `sale.*`, `tax.spek.*`, der Wasserfall und die Texte.
+
+Behoben: Quellen von `tax.spek.jahre` (Vault-Status genannt), `tax.spek.eigennutzung.vorjahre` (Hinweis „noch nicht angewendet“) und `sale.notverkauf.*`, `sale.zwang.*` („Annahme Z16“ statt scheinbarer ZVG-Quelle); Maklerhinweis ohne „Bestellerprinzip“ (gilt bei Vermietung), nur noch § 656c BGB; Texte zu Frist und Handel milder („nach den Spielregeln“, „kann relevant werden“, Schwelle als Spielregel); Eigennutzung im Text der Steuer-Erklär-Karte als nicht abgebildet benannt; Stichtag-Vereinfachung mit Vault-Stand und „im Einzelfall prüfen“; `estSplitting` als Lücke ohne Beleg kommentiert.
+
+Offen (ins Lücken-Register, Zielsprint P7/Z17): Eigennutzungsausnahme im Wasserfall anwenden; Splitting und Verlustvortrag; Stichtag der Anschaffung; Veräußerungs- und Herstellungskosten bei § 23 (nur die AfA-Minderung ist belegt, Makler und Notar als Abzug sind ABGELEITET); Primärquelle zur Freigrenze (Betrag belegt, „je Jahr“ abgeleitet); Vorfälligkeitsentschädigung, Liegenschaftszins und ImmoWertV, Zwangsversteigerung und Notverkauf (LR-54), Gutachterhonorar, Maklersatz. Die Status-Flags der übrigen Parameter (GESCHÄTZT bei `val.liegenschaftszins.*`, `val.bewirtschaftung`, `val.gutachter.*`, `sale.dauer/lambda/abschlag/sigma/absprung/ausfall`; DESIGN bei `val.omega.*`, `sale.gebot.*`, `tax.spek.warnung.*`) hat der Prüfer bestätigt.

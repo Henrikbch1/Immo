@@ -104,7 +104,7 @@ export const VERKAUF_PARAMETER = Object.fromEntries([
     357,
     'bp',
     'GESCHÄTZT',
-    { hinweis: 'Bestellerprinzip und Halbteilung bei Wohnungen; Satz inklusive Umsatzsteuer, Annahme.' },
+    { hinweis: 'Halbteilung nach § 656c BGB bei Wohnungen; Satz inklusive Umsatzsteuer, Annahme.' },
   ),
   p(
     'sale.kosten.makler_verkaeufer.MFH',
@@ -171,7 +171,7 @@ export const VERKAUF_PARAMETER = Object.fromEntries([
     'GESCHÄTZT',
     {
       luecke: 'LR-54',
-      quelle: 'ZVG, Wertgrenzen im Verfahren; Zahlenwert Annahme Z16',
+      quelle: 'Annahme Z16, kein Beleg im Vault (LR-54)',
     },
   ),
   p(
@@ -182,7 +182,7 @@ export const VERKAUF_PARAMETER = Object.fromEntries([
     'GESCHÄTZT',
     {
       luecke: 'LR-54',
-      quelle: 'ZVG, Wertgrenzen im Verfahren; Zahlenwert Annahme Z16',
+      quelle: 'Annahme Z16, kein Beleg im Vault (LR-54)',
     },
   ),
   p('sale.zwang.dauer', 'Dauer der Zwangsversteigerung bis zum Zuschlag', 9, 'monate', 'GESCHÄTZT', {
