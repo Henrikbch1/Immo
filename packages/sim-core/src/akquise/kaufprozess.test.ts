@@ -18,7 +18,13 @@ import { offenesGebot } from './kaufprozess.ts';
 import { akquiseParameter } from './parameter.ts';
 import { dealSicht, zahlungsplan } from './select.ts';
 import type { Deal, DealStatus } from './typen.ts';
-import { gegenangebot, reservationspreis, verhandlungsbereitBp, verkaeuferAntwort } from './verkaeufer.ts';
+import {
+  gegenangebot,
+  reservationspreis,
+  verhandlungsbereitBp,
+  verkaeuferAntwort,
+  wegkaufFaktorBp,
+} from './verkaeufer.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
 const P = akquiseParameter();
@@ -130,7 +136,8 @@ describe('Automat (deal.ts)', () => {
 });
 
 describe('Verkäufer (verkaeufer.ts)', () => {
-  const deal1 = (res: number) => ({ verdeckt: { reservationCent: cents(res) } }) as Deal;
+  const deal1 = (res: number) =>
+    ({ verdeckt: { reservationCent: cents(res) }, gebote: [] }) as unknown as Deal;
 
   it('Verhandlungsbereitschaft: Phase TAL über BOOM, Verweildauer erhöht, Deckel begrenzt', () => {
     expect(verhandlungsbereitBp('NORMAL', 'TAL', 0, 0.5, P)).toBeGreaterThan(
@@ -198,6 +205,40 @@ describe('Verkäufer (verkaeufer.ts)', () => {
     expect(
       verkaeuferAntwort(d, { preisCent: cents(300_000_00) }, preis, { zahl: () => 0.999, ganz: () => 0 }, P),
     ).toBe('GEGEN');
+  });
+
+  it('Gebotsrunden (T9, 02 §3.2): ein Rückschritt unter dein früheres Gebot bekommt eine Absage ohne Wurf', () => {
+    const d = {
+      ...deal1(300_000_00),
+      gebote: [{ monat: 0, runde: 1, preisCent: cents(305_000_00), antwort: 'GEGEN' }],
+    } as unknown as Deal;
+    const preis = cents(330_000_00);
+    const wurf0 = { zahl: () => 0, ganz: () => 0 };
+    expect(verkaeuferAntwort(d, { preisCent: cents(301_000_00) }, preis, wurf0, P)).toBe('ABGELEHNT');
+    // dasselbe oder ein höheres Gebot wird normal beantwortet
+    expect(verkaeuferAntwort(d, { preisCent: cents(305_000_00) }, preis, wurf0, P)).toBe('ANGENOMMEN');
+  });
+
+  it('Gebotsrunden (T9, 02 §3.2): zügig senkt das Wegkaufrisiko, Dauerverhandeln erhöht es, gedeckelt (Property)', () => {
+    expect(wegkaufFaktorBp(0, P)).toBe(EINS);
+    for (let n = 1; n <= P.rundenZuegig; n++) expect(wegkaufFaktorBp(n, P)).toBe(EINS - P.wegkaufBonusBp);
+    expect(wegkaufFaktorBp(P.rundenZuegig + 1, P)).toBeGreaterThan(EINS);
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 50 }), (n) => {
+        const f = wegkaufFaktorBp(n, P);
+        expect(f).toBeLessThanOrEqual(P.wegkaufFaktorMaxBp);
+        expect(wegkaufFaktorBp(n + 1, P)).toBeGreaterThanOrEqual(f);
+      }),
+    );
+    // Wer in jeder Runde neu würfeln lässt, zahlt mit dem Risiko: die Chance, dass das Angebot n Runden überlebt, fällt
+    // ab der dritten Runde schneller als bei zügigem Verhandeln.
+    const rate = 1_000;
+    const ueberleben = (n: number, faktor: (k: number) => number) => {
+      let p = 1;
+      for (let k = 1; k <= n; k++) p *= 1 - (rate * faktor(k)) / EINS / EINS;
+      return p;
+    };
+    expect(ueberleben(6, (k) => wegkaufFaktorBp(k, P))).toBeLessThan(ueberleben(6, () => EINS));
   });
 
   it('Gegenangebot liegt zwischen Gebot und Forderung, nie unter der Reservation, auf Rundung aufgerundet', () => {

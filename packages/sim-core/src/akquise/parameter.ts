@@ -38,7 +38,10 @@ export type AkquiseParameterId =
   | 'acq.verhandlung.rundung'
   | 'acq.frist.gegenangebot'
   | 'acq.frist.beurkundung'
-  | 'acq.wegkauf.verhandlungsBonus';
+  | 'acq.wegkauf.verhandlungsBonus'
+  | 'acq.verhandlung.runden.zuegig'
+  | 'acq.wegkauf.rundenAufschlag'
+  | 'acq.wegkauf.rundenFaktorMax';
 
 function p(
   id: AkquiseParameterId,
@@ -228,6 +231,33 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
       'DESIGN',
       { ...k, hinweis: '02 §2.4: zügiges, verbindliches Auftreten senkt die Rate. Vorschlag Z7.' },
     ),
+    p(
+      'acq.verhandlung.runden.zuegig',
+      'Gebotsrunden, bis zu denen eine Verhandlung als zügig gilt',
+      2,
+      'anzahl',
+      'DESIGN',
+      {
+        ...k,
+        hinweis: '02 §3.2 Verhandlungs-Exploit: Dauerverhandeln kostet Wegkaufrisiko. Vorschlag Z16 T9.',
+      },
+    ),
+    p(
+      'acq.wegkauf.rundenAufschlag',
+      'Aufschlag auf die Wegkaufrate je Gebotsrunde über der zügigen Zahl',
+      2_500,
+      'bp',
+      'DESIGN',
+      { ...k, hinweis: 'Ab der dritten Runde steigt die Rate statt zu sinken. Vorschlag Z16 T9.' },
+    ),
+    p(
+      'acq.wegkauf.rundenFaktorMax',
+      'Höchster Faktor auf die Wegkaufrate durch viele Gebotsrunden',
+      20_000,
+      'bp',
+      'DESIGN',
+      { ...k, hinweis: 'Deckel: höchstens die doppelte Rate. Vorschlag Z16 T9.' },
+    ),
   );
   return liste;
 }
@@ -359,6 +389,9 @@ export interface AkquiseParameter {
   fristGegenangebot: number;
   fristBeurkundung: number;
   wegkaufBonusBp: number;
+  rundenZuegig: number;
+  rundenAufschlagBp: number;
+  wegkaufFaktorMaxBp: number;
   nachlassBp: Record<MarktPhase, readonly [min: number, max: number]>;
   motivFaktorBp: Record<VerkaeuferMotiv, number>;
 }
@@ -395,6 +428,9 @@ export function akquiseParameter(): AkquiseParameter {
     fristGegenangebot: wert('acq.frist.gegenangebot'),
     fristBeurkundung: wert('acq.frist.beurkundung'),
     wegkaufBonusBp: wert('acq.wegkauf.verhandlungsBonus'),
+    rundenZuegig: wert('acq.verhandlung.runden.zuegig'),
+    rundenAufschlagBp: wert('acq.wegkauf.rundenAufschlag'),
+    wegkaufFaktorMaxBp: wert('acq.wegkauf.rundenFaktorMax'),
     nachlassBp: {
       TAL: [wert('acq.verhandlung.TAL.min'), wert('acq.verhandlung.TAL.max')],
       KORREKTUR: [wert('acq.verhandlung.KORREKTUR.min'), wert('acq.verhandlung.KORREKTUR.max')],

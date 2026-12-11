@@ -63,12 +63,26 @@ export function verkaeuferAntwort(
 ): NonNullable<Gebot['antwort']> {
   const res = wirksamerReservationspreis(d, angebotspreisCent);
   if (gebot.preisCent >= Math.floor(angebotspreisCent / 100) * 100) return 'ANGENOMMEN';
+  // Rückschritt: wer unter sein eigenes früheres Gebot geht, bekommt eine Absage (02 §3.2, kein Gratis-Neuwurf).
+  const frueher = d.gebote.filter((x) => x.antwort !== undefined).map((x) => x.preisCent);
+  if (frueher.some((x) => gebot.preisCent < x)) return 'ABGELEHNT';
   if (gebot.preisCent < (res * (EINS - p.ablehnungsabstandBp)) / EINS) return 'ABGELEHNT';
   if (gebot.preisCent < res) return 'GEGEN';
   const spanne = angebotspreisCent - res;
   const wahrscheinlichkeit =
     spanne <= 0 ? EINS : p.annahmeMinBp + ((EINS - p.annahmeMinBp) * (gebot.preisCent - res)) / spanne;
   return wurf.zahl(0) * EINS < wahrscheinlichkeit ? 'ANGENOMMEN' : 'GEGEN';
+}
+
+/**
+ * Faktor auf die monatliche Wegkaufrate eines Angebots nach der Zahl deiner Gebote (02 §2.4, §3.2): zügig verhandeln (bis
+ * `acq.verhandlung.runden.zuegig` Gebote) senkt die Rate um den Bonus, jede weitere Runde erhöht sie um
+ * `acq.wegkauf.rundenAufschlag`, höchstens auf `acq.wegkauf.rundenFaktorMax`. Ohne Gebot 1. Dauerverhandeln hat damit eine Folge.
+ */
+export function wegkaufFaktorBp(gebote: number, p: AkquiseParameter = akquiseParameter()): number {
+  if (gebote <= 0) return EINS;
+  if (gebote <= p.rundenZuegig) return EINS - p.wegkaufBonusBp;
+  return Math.min(p.wegkaufFaktorMaxBp, EINS + p.rundenAufschlagBp * (gebote - p.rundenZuegig));
 }
 
 /**
