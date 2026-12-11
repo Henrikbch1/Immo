@@ -25,7 +25,7 @@ test.describe('Kredite, Anschluss und Bank (Z15)', () => {
     // Nichts ist vorgewählt, auch die robusteste Option nicht.
     await expect(gruppe.getByRole('radio', { checked: true })).toHaveCount(0);
     await expect(gruppe.getByRole('radio', { name: /Objekt verkaufen/ })).toBeDisabled();
-    await expect(gruppe).toContainText('Sprint Z16');
+    await expect(gruppe).toContainText('Verkauf-Assistenten');
 
     // Prolongation und Umschuldung im Vergleich: Δ Rate, Cashflow, Stresswert.
     const prolongation = gruppe.getByRole('radio', { name: /Prolongation bei deiner Bank/ });

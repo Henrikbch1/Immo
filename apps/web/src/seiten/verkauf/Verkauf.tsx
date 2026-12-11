@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
-import { knopfKritisch, knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfKritisch, knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { Pruefschritt } from '../../komponenten/Pruefschritt.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';

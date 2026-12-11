@@ -8,8 +8,28 @@
 - T3/T5 (Commit `Z16: Wasserfall-Tests, Notverkauf und Zwangsversteigerung`): `verkauf/wasserfall.test.ts` (Σ Stufen = Netto als Property, Makler je Art und Kanal, Restschuld nur aus der Bank, Kaution wirkt mit 0, Steuer folgt dem Gewinn, Frist, Hash-Neutralität). `verkauf/notverkauf.ts`: `notverkaufRezept` (fester Preis und Frist, ohne Absprung; Z17 ruft es auf), `krisenVorschau` (beide Erlöse nebeneinander, mit dem Wert, den du kennst), Wasserfall-Option `teilweise` (Restschuld bleibt bei Unterdeckung, nie gelöscht, ohne VFE).
 - T6 (Commit `Z16: Anti-Exploit-Tests Verkauf`): `regression/anti-exploit-verkauf.test.ts` (INV-15 als Property mit Erwartungsgeboten über Renovierung, Gutachten, Kanal und Verkaufsmonat; Gutachten ändert den Wasserfall nicht; Mehrfach-Flip fällt mit jeder Runde; Teilverkäufe im selben Jahr ergeben die Steuer auf den Gesamtgewinn, Freigrenze nicht umgehbar) und `regression/proto-r01.test.ts`. R-05 (Zinsanstieg senkt den Median-Marktwert) bleibt offen, siehe Abweichungen.
 
+- T7 (Commit `Z16: Monte-Carlo-Harness mit Bots und Bändern`): `api/simApi.ts` (Bots sehen nur Sicht und Befehle, Typtest und Textsuche nach `wahr`, `verkaeufer`, `latent`), `balance/{strategien,harness,baender}.ts` (nichtstun, buy-hold-etw, flip, hochhebel, nichtstun-dann-kaufen; Mehrwert gegenüber Nichtstun mit gleichem Seed, P10/P50/P90), CLI `pnpm balance run --strategie flip --seeds N --jahre J` und `--gate`, CI-Job `balance-pr` (blockiert das Deployment). **Der Harness fand einen echten Fehler:** nach einem Verkauf wurden Objekt- und Vertrags-Ids (`O1`, `MV<n>`) wiederverwendet, das Archiv in `verkauf.vollzogen` wurde überschrieben. Ids vergibt jetzt `naechsteNr` (höchste vergebene Nummer plus eins).
+- T8 (Commit `Z16: Verkauf-Assistent mit Erlös-Wasserfall`): `seiten/verkauf/{ansicht.ts,Verkauf.tsx}`, Route `/spiel/$spielId/bestand/$objektId/verkauf`, Einstieg im Objekt unter Überblick, Wertband mit Methode, Gutachten, Netto-Vorschau mit Wasserfall je Vertriebsweg vor dem Inserat, Tracker mit Geboten, Prüfschritt für Inserat und Annahme. Erklär-Karten und Texte für alle neuen Kennzahlen (`texte/kennzahlen.ts`, Registry-Test um die Quelle `verkauf` erweitert).
+- T10: `e2e/verkauf.spec.ts` (Gutachten, Vorschau, axe hell und dunkel, Inserat, Gebot, Vollzug) und die Leerzustands-Route in `a11y.spec.ts`.
+
 ## Abweichungen vom Plan
 - `val.renovierung.wertfaktor.*` und `val.bwFaktor` entfallen: Wertzuwachs und Beleihungswertfaktor gibt es schon (`building.wert.faktor.*`, `bank.profil.<P>.bwFaktor`); die Sichten nutzen sie.
 - Gutachten-Ergebnisse stehen in `verkauf.gutachten`, nicht in `wissen` (die Merkmale gehören zum Angebot des Kaufs). Sichtbar werden sie erst im Fertigmonat.
 - INV-19 „Zinsanstieg senkt den Wert“ ist im Kern nur über den Regionspreis belegt (der Wertkern hat noch keine Zinskopplung des Liegenschaftszinses, Vereinfachung `bewertung.v1.ohneZinskopplung`, LR-52). Zielsprint: nach Z17.
 - Determinismus-Hash je Schema-Version geändert: Ursache ist das neue Feld `verkauf` (Schema 10), siehe Kommentar in `kern/pruefsumme.test.ts`.
+- Bänder stehen als typgeprüfte Konstante in `balance/baender.ts` statt als YAML-Dateien (ein Ort für CLI und Test).
+- Der Harness-Lauf der Strategie „hochhebel“ ist schwer (bis 4 s je Seed und 20 Jahre); im PR-Gate läuft sie mit einem Zehntel der Seeds und der halben Dauer. R-02 ist zusätzlich durch `regression/proto-r02.test.ts` abgedeckt, die Schuldenbänder (Kreditrahmen) fehlen im Harness.
+- Der Vergleich „verkaufen oder halten“ über fünf Jahre (S-26) entfällt: er braucht die Prognose (S-27). Die Beurkundung geschieht nach der Annahme automatisch (Tracker nennt die Termine), ein eigener Prüfschritt „Kaufvertrag beurkunden“ (O-05) entfällt.
+- T9 (Gebotsrunden S-18) nicht umgesetzt (laut Plan zulässig, dann P7).
+- R-05 (Zinsanstieg senkt den Median-Marktwert) bleibt offen, siehe INV-19 oben.
+- Vorhandene Projektionen (`marktwertBand` in `objektDetail`, `marktwertVon` in `bank/bestand`) rechnen noch mit der Wahrheit ± Band (`bewertung.modellband`); nur die neuen Sichten (`sichtSpieler`) sind leckfrei. Zusammenführen ist offen.
+- Die Steuer auf den Verkauf wird beim Vollzug sofort gebucht (Vereinfachung `spek.sofortGebucht`), `estSplitting` ist nicht an die Veranlagung angeschlossen.
+
+## Anhang: Harness-Bericht (PR-Gate, `pnpm balance run --gate`, Seeds 0 bis N-1, parallel zu einem E2E-Lauf gemessen)
+| Strategie | Seeds | Jahre | Mehrwert gegenüber Nichtstun P10 / P50 / P90 (Basispunkte des Eigenkapitals) | Objekte P90 | Invarianten verletzt | Laufzeit |
+|---|---|---|---|---|---|---|
+| flip (R-01) | 200 | 20 | -24.525 / -19.343 / -15.048 | 1 | 0 | 131,5 s |
+| buy-hold-etw | 200 | 20 | 2.845 / 6.284 / 11.414 | 1 | 0 | 99,0 s |
+| hochhebel (R-02) | 20 | 10 | -1.562 / 2.910 / 9.995 | 9 | 0 | 13,3 s |
+
+Bänder: R-01 Median höchstens 0 (gemessen -19.343), R-01 P90 höchstens 500 (gemessen -15.048), R-02 Kaufserie höchstens 40 Objekte (gemessen 9), Invarianten ohne Verletzung: alle erfüllt. Gesamtlaufzeit des Gates rund 4 Minuten. Die Kette „flip“ verliert mit jeder Runde Kaufnebenkosten, Makler, Notar, Abschlag und Haltekosten; kein Lauf liegt im Plus.
