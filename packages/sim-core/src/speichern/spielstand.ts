@@ -4,7 +4,7 @@
  * Schema 2 (Z6): Markt (Makro, Regionen, Angebote, Wissen) und Einstellungen. Schema 3 (Z7): Käufe (`deals`), Bank
  * (`bank`, `darlehen`), Bestand (`objekte`), Merkliste und Finanzdaten des Spielers. Schema 4 (Z8): Einheiten, Bewerber,
  * Mieter und Mietverträge, Treuhandkonto für Kautionen, Einstellungen zu Monatsbericht und Reserve, Einstiegsszenario
- * und Kauf-Review; ältere Stände über `migriere`. Schema 6 (Z10): `weg` und `abrechnungen`. Schema 7 (Z11): `gebaeude`, `projekte`, `versicherung`, `ereignisse`. Schema 8 (Z12): `steuer`, `jahresabschluss`, `spieler.steuer`.
+ * und Kauf-Review; ältere Stände über `migriere`. Schema 6 (Z10): `weg` und `abrechnungen`. Schema 7 (Z11): `gebaeude`, `projekte`, `versicherung`, `ereignisse`. Schema 8 (Z12): `steuer`, `jahresabschluss`, `spieler.steuer`. Schema 10 (Z16): `verkauf`.
  */
 import type { AngebotsWissen, Deal, MerkEintrag } from '../akquise/typen.ts';
 import type { Angebot } from '../angebote/typen.ts';
@@ -23,12 +23,13 @@ import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
+import type { VerkaufZustand } from '../verkauf/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -124,6 +125,12 @@ export type NachrichtCode =
   /** Z12: Jahresabschluss (O-09): Vorankündigung im November, bereit im Januar. */
   | 'JAHRESABSCHLUSS_VORAUS'
   | 'JAHRESABSCHLUSS_BEREIT'
+  /** Z16: Gutachten liegt vor; Verkauf: Interessent, Gebot, Käufer springt ab, Finanzierung des Käufers scheitert, Vollzug. */
+  | 'GUTACHTEN_FERTIG'
+  | 'VERKAUF_GEBOT'
+  | 'VERKAUF_ABSPRUNG'
+  | 'VERKAUF_FINANZIERUNG_GESCHEITERT'
+  | 'VERKAUF_VOLLZOGEN'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 
@@ -252,6 +259,8 @@ export interface Spielstand {
   /** Z13: Zeitbudget (freie Aktionspunkte) und beauftragte Dienstleister je Objekt. */
   zeit: ZeitZustand;
   jahresabschluss: Record<string, JahresabschlussZustand>;
+  /** Z16: Gutachten, Verkaufsvorgänge und die Abschlüsse vollzogener Verkäufe. */
+  verkauf: VerkaufZustand;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
   einstellungen: {

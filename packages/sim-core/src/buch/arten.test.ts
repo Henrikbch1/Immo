@@ -25,6 +25,8 @@ describe('Buchungsarten (02 §1.3)', () => {
       'MIETE_KALT',
       'NKA_SALDO',
       'START',
+      // Z16: Kaufpreis des Verkaufs beim Vollzug.
+      'VERKAUF_ERLOES',
       // Z11: Leistung des Versicherers nach der Regulierung.
       'VERSICHERUNG_LEISTUNG',
     ]);

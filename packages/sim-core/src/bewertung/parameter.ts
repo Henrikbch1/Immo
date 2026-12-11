@@ -26,7 +26,14 @@ export type BewertungParameterId =
   | 'val.baujahr.grenze.nachkrieg'
   | 'val.baujahr.grenze.modern'
   | 'val.baujahr.grenze.jung'
-  | 'val.untergrenze';
+  | 'val.untergrenze'
+  | 'val.gutachter.sigma'
+  | 'val.gutachter.genauigkeitFaktor'
+  | 'val.gutachter.honorar'
+  | 'val.gutachter.dauer'
+  | 'val.gutachter.gueltigkeit'
+  | 'val.sicht.band.ohneWissen'
+  | 'val.sicht.band.geprueft';
 
 function p(
   id: BewertungParameterId,
@@ -118,6 +125,54 @@ export const BEWERTUNG_PARAMETER = Object.fromEntries([
     'DESIGN',
     'bp',
     'Vereinfachter Bodenwertanteil: Stau und Mängel drücken den Wert nicht unter diesen Anteil.',
+  ),
+  p(
+    'val.gutachter.sigma',
+    'Streuung des Gutachterwerts um den wahren Wert (Standardabweichung)',
+    300,
+    'GESCHÄTZT',
+    'bp',
+    'Ein Gutachten liegt im Mittel richtig, im Einzelfall einige Prozent daneben (02 §2.16, δ ~ N(0, σ)).',
+  ),
+  p(
+    'val.gutachter.genauigkeitFaktor',
+    'Genauigkeit des Gutachtens als Vielfaches der Streuung (Bandbreite ± Faktor × σ)',
+    2,
+    'DESIGN',
+    'anzahl',
+    'Die ausgewiesene Genauigkeit ist σ mal Faktor; sie sagt nichts über den Fehler im Einzelfall.',
+  ),
+  p(
+    'val.gutachter.honorar',
+    'Honorar eines Verkehrswertgutachtens (Kurzgutachten)',
+    60_000,
+    'GESCHÄTZT',
+    'cent',
+    'Annahme für ein Kurzgutachten einer Eigentumswohnung; kein Beleg im Vault (LR-52).',
+  ),
+  p('val.gutachter.dauer', 'Dauer bis zum Gutachten', 1, 'DESIGN', 'monate'),
+  p(
+    'val.gutachter.gueltigkeit',
+    'Gültigkeit eines Gutachtens: so lange bestellst du für dasselbe Objekt kein zweites',
+    12,
+    'DESIGN',
+    'monate',
+    'Verhindert, den Gutachterfehler durch Wiederholen wegzumitteln (Wiederholungs-Exploit, 02 §3.2).',
+  ),
+  p(
+    'val.sicht.band.ohneWissen',
+    'Bandbreite deiner Wertschätzung ohne Gutachten und ohne geprüfte Lage (± Anteil des Werts)',
+    1_500,
+    'DESIGN',
+    'bp',
+    'Je weniger du über Lage und Zustand geprüft hast, desto breiter das Band.',
+  ),
+  p(
+    'val.sicht.band.geprueft',
+    'Bandbreite deiner Wertschätzung mit geprüfter Lage (± Anteil des Werts)',
+    800,
+    'DESIGN',
+    'bp',
   ),
 ]) as Record<BewertungParameterId, Parameter>;
 

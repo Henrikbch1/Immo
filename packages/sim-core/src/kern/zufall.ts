@@ -113,7 +113,11 @@ export type StromName =
   /** Ereignisse (Z11): Auslöser-Würfe des Katalogs je Monat, Eintrag und Kontext. */
   | 'EVENTS'
   /** Steuer (Z12): Bearbeitungsdauer der Bescheide je Jahr und Bescheidnummer (nie das Ergebnis der Steuer). */
-  | 'TAX';
+  | 'TAX'
+  /** Bewertung (Z16): Abweichung des Gutachters je Objekt und Monat; unabhängig von `SALE` (INV-16, 02 §2.16). */
+  | 'VALUATION'
+  /** Verkauf (Z16): Interessenten und Gebote je Vorgang und Monat, Absprünge und Finanzierung der Käufer. */
+  | 'SALE';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

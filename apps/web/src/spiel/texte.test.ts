@@ -142,6 +142,12 @@ describe('Texte zum Spielzustand', () => {
       'ANSCHLUSS_FENSTER',
       'ANSCHLUSS_STANDARDFOLGE',
       'ANSCHLUSS_WIRKT',
+      // Z16: Gutachten und Verkauf, Texte in `spiel/texte.ts`.
+      'GUTACHTEN_FERTIG',
+      'VERKAUF_GEBOT',
+      'VERKAUF_ABSPRUNG',
+      'VERKAUF_FINANZIERUNG_GESCHEITERT',
+      'VERKAUF_VOLLZOGEN',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });

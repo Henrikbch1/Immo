@@ -38,6 +38,11 @@ export const BUCHUNGS_ARTEN = [
   'MODERNISIERUNG',
   'FOERDERZUSCHUSS',
   'EST_BESCHEID',
+  'GUTACHTEN',
+  'VERKAUF_ERLOES',
+  'VERKAUF_MAKLER',
+  'VERKAUF_NOTAR',
+  'SPEK_STEUER',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -98,6 +103,15 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   FOERDERZUSCHUSS: { stufe: 'INVESTITION', externeQuelle: true },
   /** Z12: Erstattung (Zufluss, externe Quelle) oder Nachzahlung (Abfluss) aus dem Einkommensteuerbescheid, gebucht im Bescheidmonat. */
   EST_BESCHEID: { stufe: 'PRIVAT', externeQuelle: true },
+  /** Z16: Honorar eines Verkehrswertgutachtens. */
+  GUTACHTEN: { stufe: 'INVESTITION', externeQuelle: false },
+  /** Z16: Kaufpreis des Verkaufs beim Vollzug (vierte externe Quelle neben Gehalt, Darlehen und Miete); Restschuld und VFE bucht `bank/`. */
+  VERKAUF_ERLOES: { stufe: 'INVESTITION', externeQuelle: true },
+  /** Z16: Maklerkosten des Verkäufers, Notar und Grundbuchlöschung beim Vollzug. */
+  VERKAUF_MAKLER: { stufe: 'INVESTITION', externeQuelle: false },
+  VERKAUF_NOTAR: { stufe: 'INVESTITION', externeQuelle: false },
+  /** Z16: Steuer auf den Veräußerungsgewinn nach § 23 EStG, im Spiel mit dem Vollzug gebucht (Vereinfachung). */
+  SPEK_STEUER: { stufe: 'PRIVAT', externeQuelle: false },
 };
 
 /** Arten, die nur die Bank-Engine buchen darf (INV-05). */

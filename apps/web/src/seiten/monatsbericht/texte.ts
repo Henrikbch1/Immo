@@ -109,4 +109,9 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   WEG_BESCHLUSS: 'Beschluss der Versammlung',
   SONDERUMLAGE_FAELLIG: 'Sonderumlage fällig',
   KAUF_REVIEW: 'Rückblick auf einen Kauf',
+  GUTACHTEN_FERTIG: 'Gutachten liegt vor',
+  VERKAUF_GEBOT: 'Gebot für dein Objekt',
+  VERKAUF_ABSPRUNG: 'Käufer abgesprungen',
+  VERKAUF_FINANZIERUNG_GESCHEITERT: 'Finanzierung des Käufers gescheitert',
+  VERKAUF_VOLLZOGEN: 'Verkauf vollzogen',
 };

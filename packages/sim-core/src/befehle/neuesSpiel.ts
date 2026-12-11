@@ -35,6 +35,7 @@ import {
 import { leereZeit } from '../spieler/zeitbudget.ts';
 import { standardSpielerSteuer } from '../steuer/profil.ts';
 import { leereSteuer } from '../steuer/typen.ts';
+import { leererVerkauf } from '../verkauf/typen.ts';
 import { leereVersicherung } from '../versicherung/zustand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { nachrichtenId } from '../zeit/monat.ts';
@@ -194,6 +195,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
         : pw('player.ap.budget.ANGESTELLT'),
     ),
     jahresabschluss: {},
+    verkauf: leererVerkauf(),
     merkliste: {},
     einstellungen: {
       hilfestufe: eingabe.hilfestufe ?? HILFESTUFE_VORGABE,

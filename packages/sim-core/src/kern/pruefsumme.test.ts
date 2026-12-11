@@ -75,12 +75,14 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // (beide leer), `spieler.steuer` (Variante A, Standard-Grenzsteuersatz, Jahresnetto) und `meta.schemaVersion` 8; sonst unverändert.
     // Schema 9 (Z13): neu durch die Migration v8 → v9 (vorher 55ac308d…). Ursache: das neue Feld `zeit` (volles AP-Budget,
     // keine Dienstleister) und `meta.schemaVersion` 9; sonst unverändert.
+    // Schema 10 (Z16): neu durch die Migration v9 → v10 (vorher 4e2e4292…). Ursache: das neue Feld `verkauf` (Gutachten, Verkaufsvorgänge,
+    // Abschlüsse; alle leer) und `meta.schemaVersion` 10; sonst unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '4e2e42924e422bc2455e890867dd9ea6243040f5d3d4bddf0b3a2c150e4f7d51',
+      'd034ef0aa49ddfa667a08cf7194d6cfb85d309a39852682cf799f418b7647fc9',
     );
-    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → … → v9 denselben Stand.
+    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → … → v10 denselben Stand.
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      '4e2e42924e422bc2455e890867dd9ea6243040f5d3d4bddf0b3a2c150e4f7d51',
+      'd034ef0aa49ddfa667a08cf7194d6cfb85d309a39852682cf799f418b7647fc9',
     );
   });
 

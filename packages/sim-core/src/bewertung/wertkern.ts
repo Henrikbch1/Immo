@@ -106,6 +106,20 @@ export function wertKern(
   return cents(roundHalfAwayFromZero(Math.max(t.roh, t.untergrenze)));
 }
 
+/**
+ * Nachhaltiger Ertragswert allein (ohne Vergleichswert), abzüglich Stau und Mängel: die konservative Seite der Beleihungssicht
+ * (`min(Marktwert, Ertragswert)`, 02 §2.16). Ableitung aus denselben Teilen wie `wertKern` (INV-17).
+ */
+export function ertragswertKern(
+  statisch: RegionStatisch,
+  region: RegionZustand,
+  wahr: AngebotWahrheit,
+  p: BewertungParameter = bewertungParameter(),
+): Cents {
+  const t = teile(statisch, region, wahr, p);
+  return cents(roundHalfAwayFromZero(Math.max(t.ertrag - t.stau - t.maengel, t.untergrenze)));
+}
+
 function mitParameter(posten: Posten, id: ParameterId): Posten {
   return { ...posten, parameter: id };
 }

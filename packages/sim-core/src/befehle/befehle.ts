@@ -11,6 +11,7 @@ import { darlehenFehler, wendeDarlehenBefehlAn } from '../bank/darlehenBefehle.t
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
 import type { NkaModus } from '../betriebskosten/typen.ts';
+import { gutachtenFehler, wendeGutachtenBefehlAn } from '../bewertung/gutachten.ts';
 import { delegationsFehler, wendeDelegationsBefehlAn } from '../dienstleister/befehle.ts';
 import { gebaeudeFehler, wendeGebaeudeBefehlAn } from '../gebaeude/befehle.ts';
 import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
@@ -157,6 +158,8 @@ export type Befehl =
   /** Delegation (02 §2.7, Z13): Verwalter für ein Objekt beauftragen oder nach der Mindestlaufzeit kündigen. */
   | (BefehlBasis & { typ: 'delegieren'; objektId: string; rolle: Rolle })
   | (BefehlBasis & { typ: 'delegationKuendigen'; objektId: string })
+  /** Bewertung (02 §2.16, Z16): Verkehrswertgutachten für ein Objekt (Honorar, ein Monat; deckt nur auf, ändert den Wert nie, INV-16). */
+  | (BefehlBasis & { typ: 'gutachtenBeauftragen'; objektId: string })
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
@@ -273,7 +276,8 @@ export type FehlerCode =
   | 'DARLEHEN_STATUS'
   | 'UEBER_RECHT'
   | 'ANSCHLUSS_GEWAEHLT'
-  | 'ANSCHLUSS_GESPERRT';
+  | 'ANSCHLUSS_GESPERRT'
+  | 'GUTACHTEN_GUELTIG';
 
 export interface Fehler {
   code: FehlerCode;
@@ -469,6 +473,8 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return debriefFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
+    case 'gutachtenBeauftragen':
+      return gutachtenFehler(stand, b, welt);
     case 'delegieren':
     case 'delegationKuendigen':
       return delegationsFehler(stand, b);
@@ -675,6 +681,10 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'wegAbstimmen': {
       neu = wendeWegBefehlAn(stand, b);
+      break;
+    }
+    case 'gutachtenBeauftragen': {
+      neu = wendeGutachtenBefehlAn(stand, b, welt);
       break;
     }
     case 'delegieren':

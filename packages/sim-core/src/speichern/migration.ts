@@ -15,6 +15,7 @@ import { startwerte } from '../spieler/startprofile.ts';
 import { apBudgetGrundlage, leereZeit } from '../spieler/zeitbudget.ts';
 import { standardSpielerSteuer } from '../steuer/profil.ts';
 import { leereSteuer } from '../steuer/typen.ts';
+import { leererVerkauf } from '../verkauf/typen.ts';
 import { uebernahmeAnlegen } from '../vermietung/uebernahme.ts';
 import { leereVersicherung } from '../versicherung/zustand.ts';
 import {
@@ -43,6 +44,7 @@ export type SpielstandV1 = Omit<
   | 'ereignisse'
   | 'steuer'
   | 'jahresabschluss'
+  | 'verkauf'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion' | 'weltHash'> & { schemaVersion: 1 };
 };
@@ -67,6 +69,7 @@ export type SpielstandV3 = Omit<
   | 'ereignisse'
   | 'steuer'
   | 'jahresabschluss'
+  | 'verkauf'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 3 };
   konten: { giroCent: number };
@@ -99,6 +102,7 @@ export type SpielstandV4 = Omit<
   | 'ereignisse'
   | 'steuer'
   | 'jahresabschluss'
+  | 'verkauf'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 4 };
 };
@@ -115,6 +119,7 @@ export type SpielstandV5 = Omit<
   | 'ereignisse'
   | 'steuer'
   | 'jahresabschluss'
+  | 'verkauf'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 5 };
 };
@@ -122,22 +127,27 @@ export type SpielstandV5 = Omit<
 /** Schema 6 (Z10): ohne Gebäudemodell, Versicherungen und Ereignisse. */
 export type SpielstandV6 = Omit<
   Spielstand,
-  'meta' | 'gebaeude' | 'projekte' | 'versicherung' | 'ereignisse' | 'steuer' | 'jahresabschluss'
+  'meta' | 'gebaeude' | 'projekte' | 'versicherung' | 'ereignisse' | 'steuer' | 'jahresabschluss' | 'verkauf'
 > & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 6 };
 };
 
 /** Schema 8 (Z12): ohne Zeitbudget und Dienstleister. */
-export type SpielstandV8 = Omit<Spielstand, 'meta' | 'zeit'> & {
+export type SpielstandV8 = Omit<Spielstand, 'meta' | 'zeit' | 'verkauf'> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 8 };
 };
 
 /** Schema 7 (Z11): ohne Steuer, Jahresabschluss und steuerliche Annahmen des Spielers. */
-export type SpielstandV7 = Omit<Spielstand, 'meta' | 'steuer' | 'jahresabschluss'> & {
+export type SpielstandV7 = Omit<Spielstand, 'meta' | 'steuer' | 'jahresabschluss' | 'verkauf'> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 7 };
 };
 
-export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, SCHEMA_VERSION];
+/** Schema 9 (Z13): ohne Gutachten und Verkäufe. */
+export type SpielstandV9 = Omit<Spielstand, 'meta' | 'verkauf'> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 9 };
+};
+
+export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, SCHEMA_VERSION];
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -324,7 +334,7 @@ function v7ZuV8(alt: SpielstandV7): SpielstandV8 {
 }
 
 /** v8 → v9 (Z13): volles AP-Budget für den laufenden Monat, keine Dienstleister. */
-function v8ZuV9(alt: SpielstandV8): Spielstand {
+function v8ZuV9(alt: SpielstandV8): SpielstandV9 {
   return {
     ...alt,
     meta: { ...alt.meta, schemaVersion: 9 },
@@ -332,18 +342,25 @@ function v8ZuV9(alt: SpielstandV8): Spielstand {
   };
 }
 
+/** v9 → v10 (Z16): keine Gutachten, keine Verkaufsvorgänge. */
+function v9ZuV10(alt: SpielstandV9): Spielstand {
+  return { ...alt, meta: { ...alt.meta, schemaVersion: 10 }, verkauf: leererVerkauf() };
+}
+
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 8) return v8ZuV9(roh as SpielstandV8);
-  if (version === 7) return v8ZuV9(v7ZuV8(roh as SpielstandV7));
-  if (version === 6) return v8ZuV9(v7ZuV8(v6ZuV7(roh as SpielstandV6)));
-  if (version === 5) return v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(roh as SpielstandV5))));
-  if (version === 4) return v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4)))));
-  if (version === 3) return v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3))))));
-  if (version === 2) return v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2)))))));
+  if (version === 9) return v9ZuV10(roh as SpielstandV9);
+  if (version === 8) return v9ZuV10(v8ZuV9(roh as SpielstandV8));
+  if (version === 7) return v9ZuV10(v8ZuV9(v7ZuV8(roh as SpielstandV7)));
+  if (version === 6) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(roh as SpielstandV6))));
+  if (version === 5) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(roh as SpielstandV5)))));
+  if (version === 4) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4))))));
+  if (version === 3) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3)))))));
+  if (version === 2)
+    return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2))))))));
   if (version === 1)
-    return v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1))))))));
+    return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1)))))))));
   throw new SchemaFehler(version);
 }

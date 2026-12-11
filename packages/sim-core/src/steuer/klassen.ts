@@ -47,6 +47,12 @@ export const STEUER_KLASSE: Readonly<Record<BuchungsArt, SteuerKlasse>> = {
   MODERNISIERUNG: 'ERHALTUNG',
   FOERDERZUSCHUSS: 'ERHALTUNG',
   EST_BESCHEID: 'NIE',
+  /** Verkauf (Z16): der Erlös steht nicht in V+V; ein Gewinn wird nur über § 23 erfasst (`spekulation.ts`). */
+  GUTACHTEN: 'NIE',
+  VERKAUF_ERLOES: 'NIE',
+  VERKAUF_MAKLER: 'NIE',
+  VERKAUF_NOTAR: 'NIE',
+  SPEK_STEUER: 'NIE',
 };
 
 /** Arten, die für V+V zählen (Einnahme oder Werbungskosten, auch Erhaltung). */

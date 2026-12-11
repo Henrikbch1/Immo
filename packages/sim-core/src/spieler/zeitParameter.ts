@@ -44,6 +44,7 @@ export const AP_KOSTEN = {
   policeAbschliessen: 1,
   delegieren: 1,
   delegationKuendigen: 1,
+  gutachtenBeauftragen: 1,
 } as const;
 
 export const ZEIT_PARAMETER = Object.fromEntries([

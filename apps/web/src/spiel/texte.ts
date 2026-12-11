@@ -120,6 +120,11 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   MODERNISIERUNG: 'Modernisierung',
   FOERDERZUSCHUSS: 'Fördermittel',
   EST_BESCHEID: 'Einkommensteuerbescheid',
+  GUTACHTEN: 'Gutachten',
+  VERKAUF_ERLOES: 'Verkaufspreis',
+  VERKAUF_MAKLER: 'Maklerkosten beim Verkauf',
+  VERKAUF_NOTAR: 'Notar und Löschung beim Verkauf',
+  SPEK_STEUER: 'Steuer auf den Veräußerungsgewinn',
 };
 
 type Param = Nachricht['params'];
@@ -545,6 +550,38 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Die Eigentümergemeinschaft erhebt eine Sonderumlage. Dein Anteil beträgt ${euro(zahl(n.params, 'betragCent'), true)}.`,
     ],
   },
+  GUTACHTEN_FERTIG: {
+    titel: () => 'Dein Gutachten liegt vor',
+    text: (n) => [
+      `Der Gutachter nennt für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} einen Wert von ${euro(zahl(n.params, 'wertCent'))} mit einer Genauigkeit von etwa ${formatProzentAusBp(zahl(n.params, 'genauigkeitBp'))}.`,
+      'Ein Gutachten zeigt nur, was ein Gutachter sieht. Es verändert den Wert deines Objekts nicht, und im Einzelfall kann es danebenliegen.',
+    ],
+  },
+  VERKAUF_GEBOT: {
+    titel: () => 'Neues Gebot für dein Objekt',
+    text: (n) => [
+      `Für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} liegt ein Gebot über ${euro(zahl(n.params, 'preisCent'))} vor (Listenpreis ${euro(zahl(n.params, 'listenpreisCent'))}).`,
+      'Du kannst annehmen oder weiter vermarkten. Ein Gebot bleibt nicht ewig bestehen.',
+    ],
+  },
+  VERKAUF_ABSPRUNG: {
+    titel: () => 'Der Käufer ist abgesprungen',
+    text: (n) => [
+      `Der Käufer von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat sein Gebot zurückgezogen. Das Objekt ist wieder im Verkauf.`,
+    ],
+  },
+  VERKAUF_FINANZIERUNG_GESCHEITERT: {
+    titel: () => 'Finanzierung des Käufers gescheitert',
+    text: (n) => [
+      `Die Bank des Käufers von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat die Finanzierung abgelehnt. Der Vertrag ist hinfällig, das Objekt ist wieder im Verkauf.`,
+    ],
+  },
+  VERKAUF_VOLLZOGEN: {
+    titel: () => 'Verkauf vollzogen',
+    text: (n) => [
+      `Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
+    ],
+  },
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
     text: (n) => [
@@ -800,6 +837,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ANSCHLUSS_GEWAEHLT: 'Für dieses Darlehen hast du schon einen Anschluss gewählt.',
   ANSCHLUSS_GESPERRT:
     'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
+  GUTACHTEN_GUELTIG:
+    'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
   AP_REICHT_NICHT:
     'Dafür reichen deine freien Aktionspunkte in diesem Monat nicht. Aktionspunkte sind Spielmechanik: Sie werden im nächsten Monat aufgefrischt, oder du gibst Verwaltung an einen Dienstleister ab.',
 };
@@ -849,6 +888,7 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   wegAbstimmen: { tat: 'Stimme abgegeben', knopf: 'Stimme abgeben' },
   sondertilgungVormerken: { tat: 'Sondertilgung gebucht', knopf: 'Sondertilgung buchen' },
   anschlussWaehlen: { tat: 'Anschluss gewählt', knopf: 'Anschluss wählen' },
+  gutachtenBeauftragen: { tat: 'Gutachten beauftragt', knopf: 'Gutachten beauftragen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
