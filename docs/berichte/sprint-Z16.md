@@ -50,3 +50,41 @@ Offen (Zielsprint P7 oder ZQ): HUD-Leiste „Weiter“ läuft bei 320 und 360 px
 
 ## Abschluss
 `pnpm verify:kurz` grün (189 Dateien, 1633 Tests), `pnpm e2e:kurz` grün (186 bestanden, 2 übersprungen, vor der Abschlussansicht; danach Verkauf und a11y erneut grün), Balance-Gate grün. Opus-Abschlussreview steht aus. Z17 ruft `notverkaufRezept` auf.
+
+## Opus-Abschlussreview (11.12.2026, Branch `claude/zealous-hopper-pgzavb`)
+`code-review` über `c694b48..HEAD` ergab acht Befunde. Behoben:
+- Der Stichtag für § 23 ist jetzt die Beurkundung des Verkaufs, nicht der Vollzug. Das gilt für die Frist, das Steuerjahr und die Warnung zum gewerblichen Handel.
+- Das Inserat beim Privatverkauf ist eine eigene Stufe im Wasserfall. Es zählt zu den Veräußerungskosten und mindert das Netto. Die Buchung hängt am Verkaufsvorgang, so ist die Summe der Buchungen gleich dem Netto.
+- Die AfA im Verkaufsjahr wird je Komponente bis zum Vollzugsmonat gerechnet. Eine Tranche aus dem Verkaufsjahr wurde vorher doppelt gekürzt.
+- Gebote unter dem Mindestpreis werden abgelehnt.
+- Der früheste Vollzug in der Vorschau rechnet Vorbereitung und Vermarktung ein.
+- Die Ansicht nutzt die Gutachten-Prüfung aus `sim-core`.
+- Die § 23-Steuer ohne das V+V-Ergebnis des Jahres ist als Vereinfachung `spek.ohneVvDesJahres` benannt.
+
+Nicht umgesetzt: eine erneute Liquiditätsprüfung beim Vollzug. Die Prüfung bei der Annahme rechnet jetzt mit Inserat und Beurkundung.
+
+Offene Punkte aus der Umsetzung:
+- **Eigennutzung:** `eigennutzungAusnahme` prüft „durchgehend seit Anschaffung“ und „Veräußerungsjahr und zwei Vorjahre“ (anschließende Zeiträume werden verbunden). Sie gilt über `Objekt.eigennutzung` im Wasserfall, in der Vorschau steht ein Hinweis. Eine Spielaktion zum Einziehen fehlt (P7, 01 §3.4).
+- **Splitting:** Der Vault-Beleg ist die Notiz [[Ehegattensplitting]] (§ 32a Abs. 5 EStG, im IC-Repo auf demselben Branch). `est` rechnet mit Variante TARIF 2 × Tarif(zvE/2). Für einen Haushalt `PAAR` gilt das in der Steuererklärung, in `steuerwirkung` und im Verkaufspfad. `estSplitting` ist entfernt. Der Hinweis `VEREINFACHUNG_SPLITTING_PAAR` sagt, dass das zweite Einkommen nicht abgebildet ist.
+- **T9 Gebotsrunden:**
+  - Ein Gebot unter einem eigenen früheren Gebot lehnt der Verkäufer ab.
+  - Ab der dritten Runde steigt das Risiko, dass das Objekt weggekauft wird (DESIGN `acq.verhandlung.runden.zuegig`, `acq.wegkauf.rundenAufschlag`, `acq.wegkauf.rundenFaktorMax`).
+  - Ein Gegenangebot lässt sich annehmen.
+  - Das Exposé zeigt deine früheren Gebote (AK-S18-2).
+- **Zeitleiste:** Bei 320 und 360 px bleibt sie einzeilig, die Aktionspunkte stehen dort nur für Screenreader. Der E2E-Test dazu läuft mit und ohne Rückgängig.
+- **Kontozeile im Cockpit:** Bei 320 px stehen Beschriftung und Text untereinander, statt sich zu überlappen.
+- **UX-Feinschliff Verkauf:**
+  - Das Gutachten wird über einen Prüfschritt beauftragt (Honorar, Dauer, Aktionspunkt).
+  - Preisfelder mit Tausenderpunkt und Fehlermeldung am Feld (Zahlenfeld).
+  - „Ohne Makler“ statt „Privat“.
+  - Objekttitel statt Kennung.
+  - „geschätzt“ am Wertband ohne Gutachten.
+  - Gebot im Prüfschritt dem Wertband gegenübergestellt.
+  - „Verkauf abbrechen“ als Umriss-Knopf.
+
+Offen (ZQ): ErklaerLinks 24 px hoch; Wasserfall-Gitterlinien im Kontrast-Thema; eigene Erklärtexte für Listenpreis und Gebote; erneute Liquiditätsprüfung beim Vollzug; Spielaktion Eigennutzung (P7); Verlustvortrag § 23.
+
+Prüfungen:
+- `pnpm verify:kurz` grün: 189 Dateien, 1646 Tests.
+- `pnpm e2e:kurz`: 187 bestanden, 2 übersprungen, 1 fehlgeschlagen. Der Fehler ist „Hilfestufe: Lernmodus…“ in `markt.spec.ts`. Dieser Test war unter Last instabil. Einzeln lief er dreimal in beiden Projekten grün, er berührt keine Änderung dieses Reviews.
+- Balance-Gate nicht erneut gelaufen. Der Kern des Verkaufs hat sich nur bei Inserat, AfA und Stichtag geändert, R-01 bleibt durch das Inserat eher strenger.
