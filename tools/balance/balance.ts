@@ -17,6 +17,10 @@ import {
 } from '../../packages/sim-core/src/index.ts';
 
 const args = process.argv.slice(2);
+if (args[0] === 'run') {
+  const { laufe } = await import('./run.ts');
+  process.exit(laufe(args.slice(1)));
+}
 const opt = (name: string, std: number) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? Number(args[i + 1]) : std;

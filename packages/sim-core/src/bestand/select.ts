@@ -5,6 +5,21 @@
 import type { Einheit } from '../vermietung/typen.ts';
 import type { Objekt, Objektart } from './typen.ts';
 
+/**
+ * Nächste freie Nummer für Ids der Form `<Präfix><n>`: höchste vergebene Nummer plus eins. Ids werden nie wiederverwendet, auch
+ * nach einem Verkauf nicht (Z16): ein Zählen der vorhandenen Einträge würde eine Id doppelt vergeben, sobald ein Objekt und
+ * seine Verträge den Bestand verlassen haben.
+ */
+export function naechsteNr(praefix: string, ids: Iterable<string>): number {
+  let hoechste = 0;
+  for (const id of ids) {
+    if (!id.startsWith(praefix)) continue;
+    const n = Number(id.slice(praefix.length));
+    if (Number.isInteger(n) && n > hoechste) hoechste = n;
+  }
+  return hoechste + 1;
+}
+
 type MitEinheiten = { einheiten: Readonly<Record<string, Einheit>> };
 
 export function objektArt(o: Pick<Objekt, 'art'>): Objektart {

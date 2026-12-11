@@ -6,6 +6,7 @@
  */
 
 import type { Befehl, Fehler } from '../befehle/befehle.ts';
+import { naechsteNr } from '../bestand/select.ts';
 import { bucheSofort } from '../buch/konto.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { plusMonate } from '../kern/kalender.ts';
@@ -161,7 +162,7 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
     case 'mietvertragSchliessen': {
       const e = s.einheiten[b.einheitId] as Spielstand['einheiten'][string];
       const bew = s.bewerber[b.bewerberId] as Bewerber;
-      const mvId = `MV${Object.keys(s.mietvertraege).length + 1}`;
+      const mvId = `MV${naechsteNr('MV', Object.keys(s.mietvertraege))}`;
       const mieter: Mieter = { id: bew.id, sichtbar: bew.sichtbar, latent: bew.latent };
       const vertrag: Mietvertrag = {
         id: mvId,

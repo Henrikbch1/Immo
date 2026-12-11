@@ -8,10 +8,12 @@
  * danach `acq.frist.beurkundung` Monate Zeit für den Termin. Beurkunden in m: Kaufnebenkosten in m + `knkNachBeurkundung`,
  * Kaufpreis in m + 1 bis 2 Monate (A07), Nutzen-Lasten-Wechsel immer am Monatsersten danach (B06, Objekt entsteht).
  */
+
 import type { Draft } from 'immer';
 import { maklerSatzKaeufer } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import type { Befehl, BefehlDaten, Fehler } from '../befehle/befehle.ts';
+import { naechsteNr } from '../bestand/select.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import { KNK_ARTEN } from '../buch/arten.ts';
@@ -527,7 +529,7 @@ export function dealsB06(ctx: SchrittKontext): void {
       d = verloren(ctx, d, 'FRIST', monat);
     } else if (d.status === 'BEURKUNDUNG' && d.termine.nlw === monat) {
       const a = s.angebote[d.angebotId] as Angebot;
-      const objektId = `O${Object.keys(s.objekte).length + neueObjekte + 1}`;
+      const objektId = `O${naechsteNr('O', [...Object.keys(s.objekte), ...Object.keys(s.verkauf.vollzogen)]) + neueObjekte}`;
       neueObjekte++;
       const objekt = {
         id: objektId,
@@ -544,7 +546,7 @@ export function dealsB06(ctx: SchrittKontext): void {
           .sort(),
       };
       // Z8: Einheit mit Bestandsmieter, Vertrag und Kaution (Treuhand) gehen mit dem Objekt über.
-      const mvNr = Object.keys(s.mietvertraege).length + neueVertraege + 1;
+      const mvNr = naechsteNr('MV', Object.keys(s.mietvertraege)) + neueVertraege;
       const uebernahmen =
         a.objektart === 'MFH'
           ? uebernahmenMfhAnlegen({ seed: s.meta.seed, objekt, angebot: a, mvNr })

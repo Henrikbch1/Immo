@@ -55,9 +55,28 @@ jobs:
       # Playwright baut selbst im Modus e2e (webServer in apps/web/playwright.config.ts).
       - run: pnpm e2e
 
+  # Monte-Carlo-Gate (Z16 T7): Strategie-Bots über viele Seeds; Verletzung der Bänder R-01 und R-02 blockiert.
+  balance-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm balance run --gate --out balance-bericht.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-bericht
+          path: balance-bericht.json
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [verify, e2e]
+    needs: [verify, e2e, balance-pr]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
