@@ -39,7 +39,7 @@ export function sperrText(grund: SperrGrund, restEndeCent: number): string {
     case 'LIQUIDITAET':
       return `Dafür fehlt Geld auf dem Konto. Du brauchst ${euro(restEndeCent, true)}.`;
     case 'VERKAUF_FOLGT':
-      return 'Verkaufen kommt mit dem Verkaufsprozess in Sprint Z16. Bis dahin ist diese Zeile gesperrt.';
+      return 'Verkaufen geht im Verkauf-Assistenten des Objekts: im Objekt unter Überblick bei „Verkaufen“. Dort siehst du auch, was dir nach der Restschuld bleibt.';
     case 'KEIN_BINDUNGSENDE':
       return 'Das Ende der Zinsbindung ist schon erreicht. Ein Forward gibt es nur davor.';
   }

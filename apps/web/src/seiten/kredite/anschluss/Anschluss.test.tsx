@@ -76,7 +76,7 @@ describe('Anschluss-Assistent (S-28)', () => {
     expect(screen.getByText(/Robusteste Option, wenn die Zinsen steigen/)).toBeTruthy();
     const verkauf = screen.getByRole('radio', { name: /Objekt verkaufen/ }) as HTMLInputElement;
     expect(verkauf.disabled).toBe(true);
-    expect(screen.getByText(/Sprint Z16/)).toBeTruthy();
+    expect(screen.getByText(/Verkauf-Assistenten/)).toBeTruthy();
     expect(screen.getByText(/Wenn du nichts wählst/)).toBeTruthy();
   });
 

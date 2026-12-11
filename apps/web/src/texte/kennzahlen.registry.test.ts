@@ -1,6 +1,7 @@
 import {
   anschlussUebersicht,
   bp,
+  erloesWasserfall,
   eur,
   jahrVon,
   type Kennzahl,
@@ -11,6 +12,9 @@ import {
   monatsbericht,
   nkaErklaerung,
   objektDetail,
+  plusMonate,
+  regionStatisch,
+  sichtSpieler,
   vfe,
   wegErklaerung,
   wegVonObjekt,
@@ -63,6 +67,19 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
         rahmen: kreditrahmen(x, bank, welt),
         vfe: vfe(d, eur(30_000), x.uhr.monat, bp(300)),
         anschluss: anschlussUebersicht(x, 'L1', welt),
+      };
+    })(),
+    verkauf: (() => {
+      const welt = weltMit(MPB_GILT);
+      const x = standMitDarlehen(welt, 24);
+      const o = x.objekte.O1;
+      if (!o) return {};
+      return {
+        wasserfall: erloesWasserfall(x, 'O1', eur(300_000), plusMonate(x.uhr.monat, 2), 'MAKLER'),
+        notlage: erloesWasserfall(x, 'O1', eur(100_000), plusMonate(x.uhr.monat, 2), 'ZWANG', {
+          teilweise: true,
+        }),
+        wert: sichtSpieler(x, regionStatisch(welt, o.regionId), 'O1'),
       };
     })(),
     weg: (() => {

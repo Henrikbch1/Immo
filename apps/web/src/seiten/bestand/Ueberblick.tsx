@@ -1,8 +1,10 @@
 import { monatsbericht, type ObjektDetail, offeneEntscheidungen, type Spielstand } from '@immo/sim-core';
+import { Link } from '@tanstack/react-router';
 import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { terminText } from '../monatsbericht/ansicht.ts';
 
@@ -96,6 +98,21 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
               Erwartet gegen Ist ansehen
             </ObjektLink>
           ) : null}
+        </p>
+      </section>
+      <section aria-labelledby="vk-titel">
+        <h3 id="vk-titel" className="mt-0 mb-2 text-lg">
+          Verkaufen
+        </h3>
+        <p className="m-0 max-w-prose text-muted">
+          Bevor du etwas tust, siehst du, was dir nach Makler, Restschuld und Steuer bleibt.{' '}
+          <Link
+            to="/spiel/$spielId/bestand/$objektId/verkauf"
+            params={{ spielId: SPIEL_ID, objektId: d.objektId } as never}
+            className={textLinkZiel}
+          >
+            Verkauf vorbereiten
+          </Link>
         </p>
       </section>
     </div>

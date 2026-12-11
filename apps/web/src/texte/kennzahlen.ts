@@ -310,6 +310,83 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
       return `Nach der geschätzten Rechnung des Spiels trägt deine Bank insgesamt ${w(k)} Schulden. Davon nutzt du schon einen Teil, ${w(frei)} sind noch frei. Neue Mieteinnahmen zählen erst, wenn das Objekt gekauft ist.`;
     },
   },
+  'verkauf.netto': {
+    titel: 'Das bleibt dir nach dem Verkauf',
+    satz: (k) =>
+      `Nach Maklerkosten, Notar, Restschuld, Entschädigung der Bank und Steuer bleiben dir ${w(k)}. Verkaufspreis minus alle Abzüge.`,
+  },
+  'verkauf.makler': {
+    titel: 'Maklerkosten beim Verkauf',
+    satz: (k) =>
+      k.wert > 0
+        ? `Der Makler kostet dich ${w(k)}. Beim Verkauf ohne Makler entfällt das.`
+        : 'Ohne Makler fallen keine Maklerkosten an.',
+  },
+  'verkauf.notarLoeschung': {
+    titel: 'Notar und Löschung der Grundschuld',
+    satz: (k) => `Notar, Grundbuch und Löschung der Grundschuld kosten dich ${w(k)}.`,
+  },
+  'verkauf.restschuld': {
+    titel: 'Restschuld der Bank',
+    satz: (k) =>
+      k.wert > 0
+        ? `Die Bank bekommt ${w(k)} aus dem Erlös, damit sie die Grundschuld löscht.`
+        : 'Zu diesem Objekt läuft kein Darlehen.',
+  },
+  'verkauf.vfe': {
+    titel: 'Vorfälligkeitsentschädigung beim Verkauf',
+    satz: (k) =>
+      k.wert > 0
+        ? `Weil die Zinsbindung noch läuft, verlangt die Bank geschätzt ${w(k)} Entschädigung.`
+        : 'Für diesen Verkauf fällt keine Entschädigung an.',
+  },
+  'verkauf.steuer': {
+    titel: 'Steuer auf den Gewinn (§ 23 EStG)',
+    satz: (k) =>
+      k.wert > 0
+        ? `Der Gewinn aus dem Verkauf innerhalb der Frist wird besteuert. Auf diesen Verkauf entfallen geschätzt ${w(k)}.`
+        : 'Auf diesen Verkauf fällt keine Steuer an: kein Gewinn, Frist abgelaufen oder unter der Freigrenze.',
+  },
+  'verkauf.kaution': {
+    titel: 'Kaution der Mieter',
+    satz: () =>
+      'Die Kaution liegt auf einem Treuhandkonto und geht mit dem Mietvertrag an den Käufer. Sie war nie dein Geld und ändert den Erlös nicht.',
+  },
+  'steuer.spekulation.gewinn': {
+    titel: 'Gewinn aus dem Verkauf (§ 23 EStG)',
+    satz: (k) =>
+      `Verkaufspreis minus Verkaufskosten minus Anschaffungs- und Herstellungskosten, gekürzt um die abgezogene Abschreibung: ${w(k)}.`,
+  },
+  'steuer.spekulation.steuer': {
+    titel: 'Steuer auf Verkäufe innerhalb der Frist',
+    satz: (k) => `Die Steuer des Jahres mit diesem Verkauf minus die Steuer des Jahres ohne ihn: ${w(k)}.`,
+  },
+  'bewertung.sichtSpieler.modell': {
+    titel: 'Dein Wert aus dem Modell',
+    satz: (k) =>
+      `Aus dem, was du über das Objekt weißt, schätzt das Spiel ${w(k)}. Was du nicht geprüft hast, geht als Durchschnitt ein, deshalb ist das Band breit.`,
+  },
+  'bewertung.sichtSpieler.gutachten': {
+    titel: 'Dein Wert nach dem Gutachten',
+    satz: (k) =>
+      `Der Gutachter nannte einen Wert, das Spiel schreibt ihn mit dem Preisindex der Region fort: ${w(k)}. Ein Gutachten kann danebenliegen.`,
+  },
+  'bewertung.wertKern': {
+    titel: 'Wert des Objekts',
+    satz: (k) => `Der Wert aus Vergleichswert und Ertragswert, gewichtet: ${w(k)}.`,
+  },
+  'bewertung.ertragswert': {
+    titel: 'Ertragswert',
+    satz: (k) => `Reinertrag geteilt durch den Liegenschaftszins ergibt ${w(k)}.`,
+  },
+  'bewertung.reinertragJahr': {
+    titel: 'Reinertrag im Jahr',
+    satz: (k) => `Miete im Jahr nach Bewirtschaftungskosten: ${w(k)}.`,
+  },
+  'bewertung.vergleichswert': {
+    titel: 'Vergleichswert',
+    satz: (k) => `Wohnfläche mal Preis je Quadratmeter, angepasst an Lage, Alter und Zustand: ${w(k)}.`,
+  },
   'bank.vfe': {
     titel: 'Vorfälligkeitsentschädigung',
     satz: (k) =>
@@ -489,6 +566,32 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  preis: 'Verkaufspreis',
+  steuerfrei: 'Steuerfrei',
+  steuerJahrMitVerkauf: 'Steuer des Jahres mit dem Verkauf',
+  steuerJahrOhneVerkauf: 'Steuer des Jahres ohne den Verkauf',
+  kautionTreuhandKeinErloes: 'Kaution (Treuhand, kein Erlös)',
+  maklersatz: 'Maklersatz',
+  notarsatz: 'Satz für Notar und Löschung',
+  erloes: 'Erlös',
+  veraeusserungskosten: 'Verkaufskosten',
+  anschaffungskosten: 'Anschaffungskosten',
+  abgezogeneAfa: 'Bisher abgezogene Abschreibung',
+  wertModellAufDeinemWissen: 'Wert aus deinem Wissen',
+  gutachterwertFortgeschrieben: 'Gutachterwert, fortgeschrieben',
+  wertzuwachsSeitGutachten: 'Wertzuwachs seit dem Gutachten',
+  wertzuwachsMassnahmen: 'Wertzuwachs durch Maßnahmen',
+  ertragswertGewichtet: 'Ertragswert, gewichtet',
+  vergleichswertGewichtet: 'Vergleichswert, gewichtet',
+  liegenschaftszins: 'Liegenschaftszins',
+  marktmieteMonat: 'Marktmiete im Monat',
+  nachBewirtschaftung: 'Nach Bewirtschaftungskosten',
+  mikrolage: 'Mikrolage',
+  objektartfaktor: 'Faktor der Objektart',
+  alterfaktor: 'Faktor des Alters',
+  anhebungUntergrenze: 'Anhebung der Untergrenze',
+  maengel: 'Mängel',
+  stau: 'Instandhaltungsstau',
   cashflowNachFinanzierung: 'Cashflow nach Finanzierung',
   steuerMonat: 'Steueranteil im Monat',
   groessteRegion: 'Marktwert der größten Region',
@@ -585,6 +688,30 @@ export const EINGABE_TEXTE: Record<string, string> = {
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
+  'verkauf.ohneAbgrenzungBk':
+    'Vereinfachung im Spiel: Die Abrechnung der Betriebskosten mit dem Käufer bis zum Übergabetag fehlt. Der Erlös ändert sich dadurch nicht.',
+  'verkauf.kautionGehtAnKaeufer':
+    'Vereinfachung im Spiel: Die Kaution geht vollständig mit dem Mietvertrag an den Käufer und berührt dein Konto nicht.',
+  'verkauf.ohneVfeNotlage':
+    'Vereinfachung im Spiel: Im Notverkauf und bei der Versteigerung nimmt die Bank, was der Erlös hergibt, ohne Entschädigung. Was fehlt, bleibt als Restschuld stehen.',
+  'spek.stichtagBeurkundung':
+    'Vereinfachung im Spiel: Für die Frist zählt der Monat der Beurkundung des Kaufs bis zum Monat des Verkaufs. Das Spiel rechnet monatsgenau.',
+  'spek.monatsgenau':
+    'Vereinfachung im Spiel: Die Frist von zehn Jahren wird in vollen Monaten gerechnet, nicht auf den Tag.',
+  'spek.freigrenze':
+    'Die Freigrenze gilt ganz oder gar nicht: Liegt der Gewinn des Jahres darunter, fällt keine Steuer an, knapp darüber wird er voll besteuert.',
+  'spek.sofortGebucht':
+    'Vereinfachung im Spiel: Die Steuer auf den Verkauf wird beim Vollzug sofort gebucht, nicht erst mit dem Steuerbescheid. Das ist keine Steuerberatung.',
+  'spek.ohneVerlustvortrag':
+    'Vereinfachung im Spiel: Verluste aus Verkäufen werden nur im selben Jahr verrechnet, ein Vortrag fehlt.',
+  'bewertung.sicht.gutachtenFortschreibung':
+    'Vereinfachung im Spiel: Das Gutachten wird mit dem Preisindex der Region fortgeschrieben, die Bandbreite bleibt die des Gutachtens.',
+  'bewertung.sicht.zustandMittel':
+    'Vereinfachung im Spiel: Was du über Lage und Zustand nicht geprüft hast, geht als Durchschnitt ein.',
+  'bewertung.v1.ohneZinskopplung':
+    'Vereinfachung im Spiel: Der Liegenschaftszins ist fest. Steigende Zinsen senken den Wert nur über den Preisindex der Region.',
+  'bewertung.v1.stauJeZustand':
+    'Vereinfachung im Spiel: Der Instandhaltungsstau folgt aus dem Zustand des Gebäudes in drei Stufen.',
   vfeNaeherung:
     'Vereinfachung im Spiel: Die Entschädigung ist die Zinsmarge zwischen deinem Zins und dem Wiederanlagezins der Bank, über die Restlaufzeit abgezinst. Die Berechnung einer echten Bank kann davon abweichen. Der Wiederanlagezins ist geschätzt.',
   kreditrahmenOhneNeueMiete:
@@ -663,6 +790,11 @@ export function titelVon(schluessel: string): string {
   }
   if (schluessel.startsWith('eingabe.')) {
     const name = schluessel.slice('eingabe.'.length);
+    const darlehen = /^(restschuld|vfe)\.(.+)$/.exec(name);
+    if (darlehen)
+      return darlehen[1] === 'vfe'
+        ? `Entschädigung für Darlehen ${darlehen[2]}`
+        : `Restschuld von Darlehen ${darlehen[2]}`;
     return EINGABE_TEXTE[name] ?? name;
   }
   if (schluessel.startsWith('param.')) {

@@ -17,7 +17,7 @@ describe('anschlussAnsicht (AK-S28-3)', () => {
     expect(a?.standardSatz).toMatch(/Rate .* im Monat statt/);
   });
 
-  it('jede verfügbare Option hat Δ Rate, Cashflow und Stresswert; Verkauf bleibt gesperrt mit Hinweis auf Z16', () => {
+  it('jede verfügbare Option hat Δ Rate, Cashflow und Stresswert; Verkauf bleibt hier gesperrt mit Hinweis auf den Verkauf-Assistenten', () => {
     const ok = a?.optionen.filter((o) => o.verfuegbar) ?? [];
     expect(ok.map((o) => o.option)).toEqual(
       expect.arrayContaining(['PROLONGATION', 'UMSCHULDUNG', 'FORWARD']),
@@ -30,7 +30,7 @@ describe('anschlussAnsicht (AK-S28-3)', () => {
     }
     const verkauf = a?.optionen.find((o) => o.option === 'VERKAUF');
     expect(verkauf?.verfuegbar).toBe(false);
-    expect(verkauf?.sperre).toMatch(/Z16/);
+    expect(verkauf?.sperre).toMatch(/Verkauf-Assistenten/);
   });
 
   it('die robusteste Option ist genau eine verfügbare Zinsbindungsoption und nie die Standardwahl', () => {

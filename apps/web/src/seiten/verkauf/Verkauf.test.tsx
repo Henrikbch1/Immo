@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import type { Spielstand } from '@immo/sim-core';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { MPB_GILT, weltMit } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import { standMitDarlehen } from '../../../../../packages/sim-core/src/testhelfer/darlehen.ts';
+import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
+
+const holder = vi.hoisted(() => ({ store: null as SpielStore | null }));
+
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<typeof import('@tanstack/react-router')>()),
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  useParams: () => ({ objektId: 'O1' }),
+}));
+vi.mock('../../spiel/app.ts', async () => {
+  const { useSyncExternalStore } = await import('react');
+  return {
+    spielStore: {},
+    useSpiel: () => {
+      const s = holder.store as SpielStore;
+      return useSyncExternalStore(s.subscribe, s.get, s.get);
+    },
+  };
+});
+vi.mock('../../spiel/hooks.ts', async () => {
+  const { useCallback } = await import('react');
+  return {
+    useBefehl: () =>
+      useCallback((daten: Parameters<SpielStore['fuehreAus']>[0]) => {
+        const fehler = (holder.store as SpielStore).fuehreAus(daten);
+        return fehler ? { ok: false as const, fehler } : { ok: true as const };
+      }, []),
+    useVorschau: () => null,
+  };
+});
+
+const { Verkauf } = await import('./Verkauf.tsx');
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  };
+});
+afterEach(cleanup);
+
+const WELT = weltMit(MPB_GILT);
+const aktuell = (): Spielstand => (holder.store as SpielStore).get().stand as Spielstand;
+
+async function store(): Promise<SpielStore> {
+  const stand = standMitDarlehen(WELT, 24);
+  const s = erzeugeSpielStore(
+    { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
+    () => stand.meta.seed,
+  );
+  await s.initialisiere();
+  return s;
+}
+
+describe('Verkauf-Assistent (S-26)', () => {
+  it('zeigt Wert, Netto je Vertriebsweg und den Inserieren-Knopf mit dem Preis', async () => {
+    holder.store = await store();
+    render(<Verkauf />);
+    expect(screen.getByRole('heading', { name: /Objekt O1 verkaufen/ })).toBeTruthy();
+    expect(screen.getByText(/Was dein Objekt wert ist/)).toBeTruthy();
+    expect(screen.getAllByText(/Ohne Makler blieben dir|Mit Makler blieben dir/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Objekt für .* inserieren/ })).toBeTruthy();
+  });
+
+  it('Inserieren geht über den Prüfschritt und startet den Verkauf; danach erscheint der Verlauf', async () => {
+    holder.store = await store();
+    render(<Verkauf />);
+    fireEvent.click(screen.getByRole('button', { name: /Objekt für .* inserieren/ }));
+    const dialog = screen.getByRole('dialog');
+    expect(Object.keys(aktuell().verkauf.vorgaenge)).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: /inserieren$/ }));
+    expect(aktuell().verkauf.vorgaenge.V1?.status).toBe('VORBEREITUNG');
+    expect(screen.getByText('Dein Verkauf läuft')).toBeTruthy();
+  });
+
+  it('Gutachten beauftragen bucht das Honorar und ersetzt den Knopf durch den Hinweis', async () => {
+    holder.store = await store();
+    const vorher = aktuell().konten.giroCent;
+    render(<Verkauf />);
+    fireEvent.click(screen.getByRole('button', { name: /Gutachten beauftragen für/ }));
+    expect(aktuell().konten.giroCent).toBeLessThan(vorher);
+    expect(screen.getByText(/Dein Gutachten ist bestellt/)).toBeTruthy();
+  });
+
+  it('keine Gedankenstriche und keine Mittelpunkte', async () => {
+    holder.store = await store();
+    const { container } = render(<Verkauf />);
+    expect(container.textContent).not.toMatch(/[–—]| · /);
+  });
+});
