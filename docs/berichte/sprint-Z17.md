@@ -49,3 +49,9 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   (statt Tornado-Diagramm). `seiten/finanzen/Prognose.tsx` in S-27: Band der nächsten zwölf Monate, nach dem ersten Zeichnen gerechnet.
   AK-S32-1 auch auf Seitenebene getestet (Hash vor und nach dem Lauf gleich). Abweichung: „Gegenmaßnahme testen“ und „Als Szenario
   speichern“ entfallen (laut T0 zulässig). Test `Portfolio.test.tsx` angepasst (Platzhaltertext ersetzt durch Link).
+- **T3 Regionalpfade: Phasenwechsel und „Region kippt“ erledigt (Teilumfang).** `RegionZustand.phaseSeit?` (optional, nur nach einem Wechsel
+  gesetzt, daher keine Hash-Änderung ohne Wechsel), `region.kippt.verzug`=2 Monate (DESIGN). B03 meldet den Wechsel der Heimatregion mit
+  Verzug als Nachricht `REGION_KIPPT` (Text je Phase, kein Zukunftswissen). Der Zinsschock wirkt über die Kopplung Zins zu Preis (T1) auf
+  den nationalen Index und damit auf die Phase; ein eigener Zins-Eingang im Automaten ist nicht gebaut. Tests `region/phase.test.ts`
+  (Wechsel nur aus Eingängen, Rutsch führt in KORREKTUR, Angebotsdruck, Verzug der Meldung). Nicht umgesetzt: Prognosen als Nachricht (laut
+  Plan streichbar, dann Z19), Σ-Konsistenz Kreis zu Bund (v1 mit zwei Testregionen, Toleranz erst mit dem Vollpaket prüfbar).

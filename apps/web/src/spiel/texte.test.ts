@@ -151,6 +151,8 @@ describe('Texte zum Spielzustand', () => {
       // Z17: Krise, Stufenwechsel kommen im Teststand vor, Bank und Ende prüft „Krisentexte“ unten.
       'KRISE_BANK',
       'KRISE_ENDE',
+      // Z17: „Region kippt“ erscheint nur nach einem Phasenwechsel, Text prüft „Krisentexte“ unten.
+      'REGION_KIPPT',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -170,6 +172,11 @@ describe('Texte zum Spielzustand', () => {
       const n = { ...basis, code: 'KRISE_BANK' as const, params: { schritt } };
       sauber(NACHRICHT_TEXTE.KRISE_BANK.titel(n));
       for (const a of NACHRICHT_TEXTE.KRISE_BANK.text(n, s)) sauber(a);
+    }
+    for (const phase of ['ERHOLUNG', 'BOOM', 'UEBERHITZUNG', 'KORREKTUR', 'TAL']) {
+      const n = { ...basis, code: 'REGION_KIPPT' as const, params: { name: 'Bremen', phase } };
+      sauber(NACHRICHT_TEXTE.REGION_KIPPT.titel(n));
+      for (const a of NACHRICHT_TEXTE.REGION_KIPPT.text(n, s)) sauber(a);
     }
     const ende = { ...basis, code: 'KRISE_ENDE' as const, params: {} };
     sauber(NACHRICHT_TEXTE.KRISE_ENDE.titel(ende));

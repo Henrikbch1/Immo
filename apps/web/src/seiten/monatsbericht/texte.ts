@@ -117,4 +117,5 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   KRISE_STUFE: 'Stufe der Liquidität',
   KRISE_BANK: 'Schritt der Bank',
   KRISE_ENDE: 'Ende des Laufs',
+  REGION_KIPPT: 'Dein Markt dreht',
 };

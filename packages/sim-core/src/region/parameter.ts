@@ -32,6 +32,7 @@ export type RegionParameterId =
   | 'region.phase.schwelle.korrektur'
   | 'region.phase.schwelle.erholung'
   | 'region.phase.schwelle.hysterese'
+  | 'region.kippt.verzug'
   | 'region.faktor.min'
   | 'region.faktor.max'
   | 'region.leerstand.max'
@@ -160,6 +161,16 @@ const EINZELN: [string, Parameter][] = [
       200,
       'DESIGN',
       'v1 ohne Zinsänderung und Momentum-Historie (P5, 02 §2.2).',
+    ),
+  ],
+  [
+    'region.kippt.verzug',
+    p(
+      'region.kippt.verzug',
+      'Monate, bis ein Phasenwechsel als Zeitungsmeldung erscheint („Region kippt“)',
+      2,
+      'DESIGN',
+      'Die Presse bemerkt einen Wechsel verzögert (02 §2.2, Ereignisse); der Spieler erfährt ihn nicht am Tag des Wechsels.',
     ),
   ],
   [
@@ -295,6 +306,7 @@ export interface RegionParameter {
   schwelleKorrekturBp: number;
   schwelleErholungBp: number;
   hystereseBp: number;
+  kipptVerzugMonate: number;
   faktorMinX100: number;
   faktorMaxX100: number;
   leerstandMaxBp: number;
@@ -337,6 +349,7 @@ export function regionParameter(): RegionParameter {
     schwelleKorrekturBp: wert('region.phase.schwelle.korrektur'),
     schwelleErholungBp: wert('region.phase.schwelle.erholung'),
     hystereseBp: wert('region.phase.schwelle.hysterese'),
+    kipptVerzugMonate: wert('region.kippt.verzug'),
     faktorMinX100: wert('region.faktor.min'),
     faktorMaxX100: wert('region.faktor.max'),
     leerstandMaxBp: wert('region.leerstand.max'),

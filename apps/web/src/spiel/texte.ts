@@ -245,6 +245,16 @@ interface NachrichtText {
   text: (n: Nachricht, stand: Spielstand) => string[];
 }
 
+const REGION_KIPPT_TEXT: Readonly<Record<string, string>> = {
+  ERHOLUNG: 'Nach einer schwachen Zeit ziehen die Preise in deiner Region wieder an.',
+  BOOM: 'Die Preise in deiner Region steigen spürbar. Angebote werden knapper, Käufer zahlen mehr.',
+  UEBERHITZUNG:
+    'Die Preise in deiner Region steigen schneller als die Mieten. Solche Phasen enden oft abrupt.',
+  KORREKTUR:
+    'Die Preise in deiner Region fallen. Verkäufer müssen Abschläge hinnehmen, Käufer bekommen mehr Auswahl.',
+  TAL: 'Die Preise in deiner Region haben den Boden erreicht. Es gibt viele Angebote und wenig Nachfrage.',
+};
+
 const KRISE_STUFE_TITEL: Readonly<Record<number, string>> = {
   0: 'Deine Liquidität ist wieder stabil',
   1: 'Dein Puffer wird knapp',
@@ -646,6 +656,13 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   KRISE_BANK: {
     titel: (n) => KRISE_BANK_TITEL[String(n.params.schritt)] ?? 'Nachricht der Bank',
     text: (n) => KRISE_BANK_TEXT[String(n.params.schritt)] ?? [],
+  },
+  REGION_KIPPT: {
+    titel: (n) => `Der Markt in ${String(n.params.name)} dreht`,
+    text: (n) => [
+      REGION_KIPPT_TEXT[String(n.params.phase)] ?? 'Der Markt in deiner Region wechselt in eine neue Phase.',
+      'Die Zeitung berichtet mit Verspätung. Die Preise haben sich in den letzten Monaten schon bewegt. Ob der Trend hält, zeigt sich erst im Rückblick, deshalb ist das ein Hinweis und keine Vorhersage.',
+    ],
   },
   KRISE_ENDE: {
     titel: () => 'Dein Lauf endet hier',

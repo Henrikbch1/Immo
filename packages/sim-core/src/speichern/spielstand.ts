@@ -136,6 +136,8 @@ export type NachrichtCode =
   | 'KRISE_STUFE'
   | 'KRISE_BANK'
   | 'KRISE_ENDE'
+  /** Z17: Phasenwechsel der Heimatregion, mit Verzug als Zeitungsmeldung (02 §2.2). */
+  | 'REGION_KIPPT'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 

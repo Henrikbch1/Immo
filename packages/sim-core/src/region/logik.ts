@@ -96,6 +96,7 @@ export function regionSchritt(
   makro: MakroZustand,
   p: RegionParameter,
   wurf: Zufall,
+  monat?: number,
 ): RegionZustand {
   const k = statisch.lageklasse;
   const luecke = (p.vstarBp[k] - z.leerstandBp) / EINS;
@@ -134,6 +135,7 @@ export function regionSchritt(
   const angebotsdruckBp =
     z.angebotsdruckBp + roundHalfAwayFromZero(((ziel - z.angebotsdruckBp) * p.druckTempoBp) / EINS);
 
+  const phaseSeit = phase !== z.phase && monat !== undefined ? monat : z.phaseSeit;
   return {
     preisIdx,
     mietIdx,
@@ -141,5 +143,6 @@ export function regionSchritt(
     phase,
     angebotsdruckBp: bp(angebotsdruckBp) as Bp,
     natPreisIdxVor: makro.preisIdxNat,
+    ...(phaseSeit !== undefined ? { phaseSeit } : {}),
   };
 }

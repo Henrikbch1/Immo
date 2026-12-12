@@ -20,4 +20,6 @@ export interface RegionZustand {
    * der Makro-Engine nicht; ohne dieses Feld wäre β·ΔlnP_nat nicht rechenbar (02 §2.2, Z6 T3).
    */
   natPreisIdxVor: number;
+  /** Z17: Monat des letzten Phasenwechsels; fehlt, solange sich die Phase seit dem Start nie geändert hat. */
+  phaseSeit?: number;
 }
