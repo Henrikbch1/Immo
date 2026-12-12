@@ -249,7 +249,7 @@ const REGION_KIPPT_TEXT: Readonly<Record<string, string>> = {
   ERHOLUNG: 'Nach einer schwachen Zeit ziehen die Preise in deiner Region wieder an.',
   BOOM: 'Die Preise in deiner Region steigen spürbar. Angebote werden knapper, Käufer zahlen mehr.',
   UEBERHITZUNG:
-    'Die Preise in deiner Region steigen schneller als die Mieten. Solche Phasen enden oft abrupt.',
+    'Die Preise in deiner Region steigen schneller als die Mieten. Solche Phasen können enden, ohne dass es vorher jemand sagt.',
   KORREKTUR:
     'Die Preise in deiner Region fallen. Verkäufer müssen Abschläge hinnehmen, Käufer bekommen mehr Auswahl.',
   TAL: 'Die Preise in deiner Region haben den Boden erreicht. Es gibt viele Angebote und wenig Nachfrage.',
@@ -268,7 +268,7 @@ const KRISE_STUFE_TEXT: Readonly<Record<number, string[]>> = {
     'Dein Konto und deine Reserve reichen wieder aus. Die Krisenansicht schließt sich, der Verlauf bleibt in der Chronik.',
   ],
   1: [
-    'Deine Reserve reicht nur noch für wenige Monate, wenn keine Miete mehr eingeht. Das ist noch kein Notfall.',
+    'Deine Reserve reicht nur noch für wenige Monate, wenn die laufenden Zahlungen weiterlaufen und nichts Neues hinzukommt. Das ist noch kein Notfall.',
     'Sieh dir auf der Seite Liquidität an, welche Zahlungen kommen, und überlege, was du jetzt in Ruhe ändern kannst.',
   ],
   2: [
@@ -280,8 +280,8 @@ const KRISE_STUFE_TEXT: Readonly<Record<number, string[]>> = {
     'Offene Rückstände führen zu Mahnungen. Entscheide jetzt über die Optionen oder lehne sie ausdrücklich ab.',
   ],
   4: [
-    'Die Bank hat das Darlehen gekündigt, weil die Rückstände nicht beglichen wurden. Sie darf nun die Verwertung vorbereiten.',
-    'Du kannst noch ein Objekt freihändig verkaufen. Das bringt in der Regel mehr als eine Zwangsversteigerung, braucht aber Zeit.',
+    'Die Bank hat das Darlehen gekündigt, weil die Rückstände nicht beglichen wurden. Im Spiel leitet sie nun die Verwertung ein.',
+    'Du kannst noch ein Objekt freihändig verkaufen. Im Spiel bringt das mehr als der Verkauf unter Zwang, braucht aber Zeit.',
   ],
 };
 
@@ -304,7 +304,7 @@ const KRISE_BANK_TEXT: Readonly<Record<string, string[]>> = {
     'Die Bank kündigt das Darlehen. Danach folgt die Verwertung, wenn die Schuld nicht anders beglichen wird.',
   ],
   VERWERTUNG: [
-    'Die Bank lässt die beliehenen Objekte versteigern. Der Erlös liegt meist unter dem Marktwert, die Abwicklung dauert mehrere Monate.',
+    'Die Bank lässt die beliehenen Objekte versteigern. In der Simulation liegt der Erlös unter dem Marktwert, die Abwicklung dauert mehrere Monate.',
   ],
   ENTSPANNUNG: ['Dein Konto ist wieder im grünen Bereich. Die Bank stellt die Schritte ein.'],
 };
@@ -667,8 +667,8 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   KRISE_ENDE: {
     titel: () => 'Dein Lauf endet hier',
     text: () => [
-      'Die Verwertung ist durch und die Schulden sind größer als dein Vermögen. In diesem Spiel endet der Lauf damit in einer Privatinsolvenz.',
-      'Das ist keine Strafe, sondern ein Ergebnis. In der Krisenanalyse siehst du Monat für Monat, wie es dazu kam, welche Warnungen du hattest und was an welcher Stelle möglich gewesen wäre.',
+      'Die Verwertung ist durch und die Schulden sind größer als dein Vermögen. In diesem Spiel endet der Lauf damit, vereinfacht als Privatinsolvenz. Das ist ein Spielende und kein Abbild eines Verfahrens, und es ist keine Rechtsauskunft.',
+      'Das ist keine Strafe, sondern ein Ergebnis. In der Krisenanalyse siehst du Monat für Monat, wie es dazu kam, welche Warnungen es gab und welche Wege offen standen.',
     ],
   },
   KAUF_REVIEW: {

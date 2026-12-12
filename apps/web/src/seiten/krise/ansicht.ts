@@ -26,7 +26,7 @@ export const STUFE_NAME: Readonly<Record<KrisenStufe, string>> = {
   GELB: 'Frühwarnung',
   ORANGE: 'Angespannt',
   ROT: 'Zahlungen bleiben offen',
-  SCHWARZ: 'Darlehen gekündigt',
+  SCHWARZ: 'Darlehen gekündigt oder in Verwertung',
 };
 
 export const STUFE_ERKLAERUNG: Readonly<Record<KrisenStufe, string>> = {
@@ -70,7 +70,7 @@ const OPTION_TEXT: Readonly<Record<OptionId, string>> = {
   STUNDUNG:
     'Die Bank setzt die Raten aus. Die Zinsen laufen weiter und kommen auf die Restschuld. Das verschiebt das Problem, es löst es nicht.',
   VERKAUF:
-    'Du verkaufst mit Abschlag, aber ohne Zwang. Das bringt meist mehr als eine Zwangsversteigerung, braucht aber Monate bis zum Vollzug.',
+    'Du verkaufst mit Abschlag, aber ohne Zwang. Im Spiel bringt das mehr als der Verkauf unter Zwang, braucht aber Monate bis zum Vollzug.',
   NEBENJOB: 'Du verdienst für einige Monate zusätzlich. Der Betrag ist klein, entlastet aber jeden Monat.',
   FAMILIENDARLEHEN: 'Du bekommst einen einmaligen Betrag und zahlst ihn in gleichen Raten zurück.',
 };
@@ -157,7 +157,8 @@ export function krisenAnsicht(stand: Spielstand, welt: Welt | null): KrisenAnsic
     MAHNUNG:
       'Bleibt es bei dieser Lage, kündigt die Bank das Darlehen, sobald du über alle Optionen entschieden hast.',
     KUENDIGUNG: 'Bleibt es bei dieser Lage, lässt die Bank die beliehenen Objekte verwerten.',
-    VERWERTUNG: 'Die Verwertung läuft. Bleibt das Konto im Minus, endet der Lauf in einer Privatinsolvenz.',
+    VERWERTUNG:
+      'Die Verwertung läuft. Bleibt das Konto im Minus, endet der Lauf, vereinfacht als Privatinsolvenz.',
   };
   return {
     stufe: k.stufe,
@@ -209,7 +210,7 @@ const EREIGNIS_TEXT: Readonly<Record<string, string>> = {
   BANK_KUENDIGUNG: 'Die Bank kündigte das Darlehen',
   BANK_VERWERTUNG: 'Die Verwertung begann',
   ENTSPANNUNG: 'Die Bank nahm den Druck zurück',
-  LAUFENDE: 'Der Lauf endete in einer Privatinsolvenz',
+  LAUFENDE: 'Der Lauf endete (im Spiel vereinfacht als Privatinsolvenz)',
 };
 
 const BEFEHL_TEXT: Readonly<Record<string, string>> = {
@@ -258,19 +259,27 @@ export function lehren(stand: Spielstand): Lehre[] {
   l.push({
     titel: 'Reserve und Frühwarnung',
     text: erste
-      ? `Die erste Warnung kam im ${monatLang(erste.monat)}, bei einer Reichweite von ${reichweiteText(erste.reichweiteHundert)}. Eine höhere Reserve-Schwelle hätte dir diesen Vorlauf früher gegeben.`
+      ? `Die erste Warnung kam im ${monatLang(erste.monat)}, bei einer Reichweite von ${reichweiteText(erste.reichweiteHundert)}. Eine höhere Reserve-Schwelle gibt mehr Vorlauf.`
       : 'Die Krise kam ohne längere Vorwarnung. Eine Reserve-Schwelle über deinem Nettoabfluss gibt dir mehr Vorlauf.',
   });
   l.push({
     titel: 'Optionen früh nutzen',
     text:
       gewaehlt === 0
-        ? `Du hast keine Option gewählt${abgelehnt > 0 ? ` und ${abgelehnt} ausdrücklich abgelehnt` : ''}. Jede Option wirkt erst nach Monaten, deshalb zählt der frühe Zeitpunkt.`
-        : `Du hast ${gewaehlt} Option${gewaehlt === 1 ? '' : 'en'} gewählt. Der Zeitpunkt entscheidet, wie viel sie ändern: Sie wirken erst nach Monaten.`,
+        ? `Du hast keine Option gewählt${abgelehnt > 0 ? ` und ${abgelehnt} ausdrücklich abgelehnt` : ''}. Der Verkauf wirkt erst nach Monaten, die anderen Wege entlasten sofort, aber nur in kleinen Beträgen. Deshalb zählt der frühe Zeitpunkt.`
+        : `Du hast ${gewaehlt} Option${gewaehlt === 1 ? '' : 'en'} gewählt. Der Zeitpunkt entscheidet, wie viel sie ändern: Ein Verkauf wirkt erst nach Monaten, die anderen Wege entlasten sofort, aber nur in kleinen Beträgen.`,
   });
-  l.push({
-    titel: 'Hebel und Zinsbindung',
-    text: 'Hohe Beleihung und auslaufende Zinsbindungen verkleinern deinen Spielraum, wenn der Zins steigt. Stresstests im Szenario-Labor zeigen das, bevor es passiert.',
-  });
+  const mitDarlehen = Object.values(stand.darlehen).some((d) => d.status === 'AUSGEZAHLT');
+  l.push(
+    mitDarlehen
+      ? {
+          titel: 'Hebel und Zinsbindung',
+          text: 'Hohe Beleihung und auslaufende Zinsbindungen verkleinern deinen Spielraum, wenn der Zins steigt. Stresstests im Szenario-Labor zeigen das, bevor es passiert.',
+        }
+      : {
+          titel: 'Annahmen vorher testen',
+          text: 'Leerstand, Mietausfall und Sonderumlagen treffen jeden Bestand. Das Szenario-Labor zeigt, wie weit dein Geld dann reicht, bevor es passiert.',
+        },
+  );
   return l;
 }

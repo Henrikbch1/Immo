@@ -18,7 +18,7 @@ const ZEILEN = [
     20_000,
     'bp',
     'GESCHÄTZT',
-    'LR-54',
+    'LR-51',
   ],
   ['crisis.dispo.orangeAnteilBp', 'Anteil des genutzten Dispos, ab dem ORANGE gilt', 5_000, 'bp', 'DESIGN'],
   ['crisis.stufe.abstandMonate', 'Mindestabstand zwischen zwei Stufen nach oben', 1, 'monate', 'DESIGN'],

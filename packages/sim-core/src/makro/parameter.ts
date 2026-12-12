@@ -154,7 +154,7 @@ function regimeParameter(): Record<RegimeParameterId, Parameter> {
     ),
     d(
       'macro.schock.preis.bp',
-      'Schock-Katalog: Preiskorrektur in Indexpunkten',
+      'Schock-Katalog: Preiskorrektur, Stärke in Basispunkten des Preisindex',
       -1500,
       'Katalog `schockOverrides`, Dauer 12 Monate',
     ),
