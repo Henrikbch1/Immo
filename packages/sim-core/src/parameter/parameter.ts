@@ -9,6 +9,7 @@ import { KATALOG_PARAMETER, type KatalogParameterId } from '../ereignisse/katalo
 import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/parameter.ts';
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
+import { KRISE_PARAMETER, type KriseParameterId } from '../krise/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
 import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/portfolioParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
@@ -742,6 +743,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...STEUER_PARAMETER,
   ...ZEIT_PARAMETER,
   ...VERKAUF_PARAMETER,
+  ...KRISE_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
   ...PORTFOLIO_PARAMETER,
 };
@@ -770,6 +772,7 @@ export type ParameterId =
   | SteuerParameterId
   | ZeitParameterId
   | VerkaufParameterId
+  | KriseParameterId
   | DienstleisterParameterId
   | PortfolioParameterId;
 

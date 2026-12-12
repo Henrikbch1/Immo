@@ -125,6 +125,9 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   VERKAUF_MAKLER: 'Maklerkosten beim Verkauf',
   VERKAUF_NOTAR: 'Notar und Löschung beim Verkauf',
   SPEK_STEUER: 'Steuer auf den Veräußerungsgewinn',
+  NEBENJOB: 'Nebenjob',
+  FAMILIENDARLEHEN: 'Familiendarlehen',
+  FAMILIENDARLEHEN_RATE: 'Rate für das Familiendarlehen',
 };
 
 type Param = Nachricht['params'];
@@ -242,6 +245,60 @@ interface NachrichtText {
   text: (n: Nachricht, stand: Spielstand) => string[];
 }
 
+const KRISE_STUFE_TITEL: Readonly<Record<number, string>> = {
+  0: 'Deine Liquidität ist wieder stabil',
+  1: 'Dein Puffer wird knapp',
+  2: 'Deine Liquidität ist angespannt',
+  3: 'Du kannst nicht mehr alles bezahlen',
+  4: 'Die Bank hat dein Darlehen gekündigt',
+};
+
+const KRISE_STUFE_TEXT: Readonly<Record<number, string[]>> = {
+  0: [
+    'Dein Konto und deine Reserve reichen wieder aus. Die Krisenansicht schließt sich, der Verlauf bleibt in der Chronik.',
+  ],
+  1: [
+    'Deine Reserve reicht nur noch für wenige Monate, wenn keine Miete mehr eingeht. Das ist noch kein Notfall.',
+    'Sieh dir auf der Seite Liquidität an, welche Zahlungen kommen, und überlege, was du jetzt in Ruhe ändern kannst.',
+  ],
+  2: [
+    'Dein Konto ist im Minus oder deine Reserve reicht für weniger als drei Monate. „Weiter“ hält an, damit du die Lage ansiehst.',
+    'Auf der Krisenseite stehen deine Möglichkeiten mit Wirkungsbeginn und der Reichweite, die danach bleibt.',
+  ],
+  3: [
+    'Dein Konto liegt über dem Rahmen, den die Bank dir einräumt. Was fehlt, bleibt bei den Gläubigern offen, zuerst bei denen, die du am niedrigsten eingestuft hast.',
+    'Offene Rückstände führen zu Mahnungen. Entscheide jetzt über die Optionen oder lehne sie ausdrücklich ab.',
+  ],
+  4: [
+    'Die Bank hat das Darlehen gekündigt, weil die Rückstände nicht beglichen wurden. Sie darf nun die Verwertung vorbereiten.',
+    'Du kannst noch ein Objekt freihändig verkaufen. Das bringt in der Regel mehr als eine Zwangsversteigerung, braucht aber Zeit.',
+  ],
+};
+
+const KRISE_BANK_TITEL: Readonly<Record<string, string>> = {
+  MAHNUNG: 'Mahnung der Bank',
+  NACHFRIST: 'Die Bank wartet noch',
+  KUENDIGUNG: 'Kündigung des Darlehens',
+  VERWERTUNG: 'Verwertung der Objekte',
+  ENTSPANNUNG: 'Die Bank nimmt den Druck zurück',
+};
+
+const KRISE_BANK_TEXT: Readonly<Record<string, string[]>> = {
+  MAHNUNG: [
+    'Die Bank mahnt die offene Zahlung an. Nach der Frist kann sie das Darlehen kündigen, wenn die Lage so bleibt.',
+  ],
+  NACHFRIST: [
+    'Die Bank setzt eine Nachfrist, bis du über deine Optionen entschieden hast. Entscheide oder lehne sie ausdrücklich ab.',
+  ],
+  KUENDIGUNG: [
+    'Die Bank kündigt das Darlehen. Danach folgt die Verwertung, wenn die Schuld nicht anders beglichen wird.',
+  ],
+  VERWERTUNG: [
+    'Die Bank lässt die beliehenen Objekte versteigern. Der Erlös liegt meist unter dem Marktwert, die Abwicklung dauert mehrere Monate.',
+  ],
+  ENTSPANNUNG: ['Dein Konto ist wieder im grünen Bereich. Die Bank stellt die Schritte ein.'],
+};
+
 export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   WILLKOMMEN: {
     titel: () => 'Dein Spiel beginnt',
@@ -281,7 +338,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Dein Konto ist im Minus',
     text: (n) => [
       `Nach dem Monatsabschluss ${monatLang(zahl(n.params, 'monat') as MonthIndex)} steht dein Konto bei ${euro(zahl(n.params, 'saldoCent'))}.`,
-      'Deine Lebenshaltung ist höher als dein Netto. Einen Dispokredit gibt es im Spiel noch nicht, das Minus wächst also jeden Monat weiter.',
+      'Deine Lebenshaltung ist höher als dein Netto, das Minus wächst jeden Monat weiter. Die Bank gewährt dir nur einen begrenzten Rahmen. Auf der Seite Krise siehst du, wie weit er reicht und was du tun kannst.',
     ],
   },
   BESICHTIGUNG_ERGEBNIS: {
@@ -582,6 +639,21 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       `Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
     ],
   },
+  KRISE_STUFE: {
+    titel: (n) => KRISE_STUFE_TITEL[zahl(n.params, 'stufeNr')] ?? 'Deine Liquidität',
+    text: (n) => KRISE_STUFE_TEXT[zahl(n.params, 'stufeNr')] ?? [],
+  },
+  KRISE_BANK: {
+    titel: (n) => KRISE_BANK_TITEL[String(n.params.schritt)] ?? 'Nachricht der Bank',
+    text: (n) => KRISE_BANK_TEXT[String(n.params.schritt)] ?? [],
+  },
+  KRISE_ENDE: {
+    titel: () => 'Dein Lauf endet hier',
+    text: () => [
+      'Die Verwertung ist durch und die Schulden sind größer als dein Vermögen. In diesem Spiel endet der Lauf damit in einer Privatinsolvenz.',
+      'Das ist keine Strafe, sondern ein Ergebnis. In der Krisenanalyse siehst du Monat für Monat, wie es dazu kam, welche Warnungen du hattest und was an welcher Stelle möglich gewesen wäre.',
+    ],
+  },
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
     text: (n) => [
@@ -841,6 +913,13 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
   VERKAUF_UNBEKANNT: 'Diesen Verkauf gibt es nicht.',
   VERKAUF_LAEUFT: 'Für dieses Objekt läuft schon ein Verkauf. Brich ihn ab, wenn du neu anfangen willst.',
+  KRISE_VORBEI: 'Der Lauf ist beendet. Die Krisenanalyse zeigt dir, wie es dazu kam.',
+  KRISE_NICHT_AKTIV:
+    'Im Moment gibt es keine Krise. Die Optionen stehen nur zur Verfügung, solange deine Liquidität angespannt ist.',
+  PRIORITAET_UNGUELTIG: 'Die Reihenfolge muss alle sechs Zahlungen genau einmal enthalten.',
+  OPTION_ENTSCHIEDEN: 'Über diese Option hast du schon entschieden.',
+  OPTION_BRAUCHT_ZIEL: 'Diese Option braucht ein Darlehen oder ein Objekt. Wähle es in der Optionskarte aus.',
+  STUNDUNG_LAEUFT: 'Für dieses Darlehen läuft schon eine Stundung.',
   VERKAUF_PHASE:
     'In diesem Stand des Verkaufs geht das nicht mehr. Nach der Beurkundung beim Notar bleibt der Vertrag bestehen.',
   VERKAUF_KANAL: 'Diesen Vertriebsweg gibt es für dein Objekt nicht.',
@@ -899,6 +978,10 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   preisAendern: { tat: 'Listenpreis geändert', knopf: 'Listenpreis ändern' },
   angebotAnnehmen: { tat: 'Gebot angenommen', knopf: 'Gebot annehmen' },
   verkaufAbbrechen: { tat: 'Verkauf abgebrochen', knopf: 'Verkauf abbrechen' },
+  prioritaetSetzen: { tat: 'Zahlungsreihenfolge geändert', knopf: 'Zahlungsreihenfolge ändern' },
+  optionWaehlen: { tat: 'Option entschieden', knopf: 'Option entscheiden' },
+  stundungBeantragen: { tat: 'Stundung beantragt', knopf: 'Stundung beantragen' },
+  freihandverkauf: { tat: 'Freihandverkauf gestartet', knopf: 'Freihandverkauf starten' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

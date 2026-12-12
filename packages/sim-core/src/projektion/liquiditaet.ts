@@ -42,7 +42,7 @@ function abflussImMonat(s: Spielstand, monat: MonthIndex): number {
 export function liquiditaet(s: Spielstand): Liquiditaet {
   const monat = s.uhr.monat;
   const kapitaldienst = Object.values(s.darlehen)
-    .filter((d) => d.status === 'AUSGEZAHLT')
+    .filter((d) => d.status === 'AUSGEZAHLT' && (d.stundungBis === undefined || d.stundungBis < monat))
     .reduce((a, d) => a + d.rateCent, 0);
   let summe = 0;
   let n = 0;

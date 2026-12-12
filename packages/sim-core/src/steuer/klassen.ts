@@ -53,6 +53,10 @@ export const STEUER_KLASSE: Readonly<Record<BuchungsArt, SteuerKlasse>> = {
   VERKAUF_MAKLER: 'NIE',
   VERKAUF_NOTAR: 'NIE',
   SPEK_STEUER: 'NIE',
+  /** Krise (Z17): Nebenjob und Familiendarlehen berühren V+V nicht (der Nebenjob bleibt als Vereinfachung außerhalb der Steuer). */
+  NEBENJOB: 'NIE',
+  FAMILIENDARLEHEN: 'NIE',
+  FAMILIENDARLEHEN_RATE: 'NIE',
 };
 
 /** Arten, die für V+V zählen (Einnahme oder Werbungskosten, auch Erhaltung). */

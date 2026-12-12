@@ -114,4 +114,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   VERKAUF_ABSPRUNG: 'Käufer abgesprungen',
   VERKAUF_FINANZIERUNG_GESCHEITERT: 'Finanzierung des Käufers gescheitert',
   VERKAUF_VOLLZOGEN: 'Verkauf vollzogen',
+  KRISE_STUFE: 'Stufe der Liquidität',
+  KRISE_BANK: 'Schritt der Bank',
+  KRISE_ENDE: 'Ende des Laufs',
 };

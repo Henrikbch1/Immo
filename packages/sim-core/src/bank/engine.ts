@@ -162,6 +162,11 @@ export const bankEngine: Engine = {
             });
           } else if (d.restschuldCent > 0 && d.auszahlung !== undefined && monat > d.auszahlung) {
             const zins = monatszins(d.restschuldCent, bp(d.sollzinsBp));
+            if (d.stundungBis !== undefined && monat <= d.stundungBis) {
+              // Stundung (Z17): keine Rate, die Zinsen werden auf die Restschuld geschlagen.
+              geaendert.push({ ...d, restschuldCent: cents(d.restschuldCent + zins) });
+              continue;
+            }
             const tilgung = cents(Math.min(Math.max(d.rateCent - zins, 0), d.restschuldCent));
             if (zins > 0)
               buche({ art: 'ZINS_DARLEHEN', betragCent: -zins, darlehenId: d.id, dealId: d.dealId });
@@ -385,7 +390,9 @@ export const bankEngine: Engine = {
       pruefe: (s) => {
         for (const d of Object.values(s.darlehen) as Darlehen[]) {
           if (!Object.hasOwn(s.deals, d.dealId)) return `${d.id}: Darlehen ohne Kauf`;
-          if (d.restschuldCent < 0 || d.restschuldCent > d.ursprungCent)
+          // Eine Stundung (Z17) schlägt die Zinsen auf die Restschuld: sie darf dann den Ursprungsbetrag übersteigen.
+          const obergrenze = d.stundungBis === undefined ? d.ursprungCent : d.ursprungCent * 2;
+          if (d.restschuldCent < 0 || d.restschuldCent > obergrenze)
             return `${d.id}: Restschuld ${d.restschuldCent} außerhalb von 0 bis ${d.ursprungCent}`;
           if (d.status === 'AUSGEZAHLT' && d.auszahlung === undefined)
             return `${d.id}: ausgezahlt ohne Monat`;

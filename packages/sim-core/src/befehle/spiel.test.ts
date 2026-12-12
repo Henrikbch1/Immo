@@ -268,7 +268,8 @@ describe('Konto negativ und Entscheidungen', () => {
     expect(r1.simulierteMonate).toBe(2);
     expect(r1.stoppGrund).toBe('ENTSCHEIDUNG');
     const offen = offeneEntscheidungen(r1.stand);
-    expect(offen.map((n) => n.code)).toEqual(['KONTO_NEGATIV']);
+    // Z17: Zugleich meldet die Krise Stufe ORANGE (Konto im Minus) und hält an.
+    expect(offen.map((n) => n.code).sort()).toEqual(['KONTO_NEGATIV', 'KRISE_STUFE']);
     expect(r1.stand.konten.giroCent).toBe(eur(-200));
 
     const blockiert = weiter(r1.stand, { typ: 'MONAT' });
@@ -276,20 +277,32 @@ describe('Konto negativ und Entscheidungen', () => {
     expect(blockiert.stoppGrund).toBe('ENTSCHEIDUNG');
     expect(blockiert.stand).toBe(r1.stand);
 
-    const id = (offen[0] as { id: string }).id;
-    const entschieden = anwenden(
-      r1.stand,
-      befehl(r1.stand, { typ: 'ereignisEntscheiden', nachrichtId: id, optionId: 'verstanden' }),
-    );
-    expect(entschieden.posteingang[id]?.status).toBe('ENTSCHIEDEN');
-    expect(entschieden.posteingang[id]?.gewaehlt).toBe('verstanden');
-
-    const weiterhin = weiter(entschieden, { typ: 'BIS_EREIGNIS' });
-    expect(weiterhin.simulierteMonate).toBe(24);
+    // Alle offenen Hinweise mit „verstanden“ bestätigen; die Krise hält bei jeder höheren Stufe erneut an.
+    let x = r1.stand;
+    const quittiere = (st: typeof x): typeof x => {
+      let y = st;
+      for (const n of offeneEntscheidungen(y)) {
+        y = anwenden(y, befehl(y, { typ: 'ereignisEntscheiden', nachrichtId: n.id, optionId: 'verstanden' }));
+      }
+      return y;
+    };
+    x = quittiere(x);
+    expect(
+      Object.values(x.posteingang).filter((n) => n.status === 'ENTSCHIEDEN').length,
+    ).toBeGreaterThanOrEqual(2);
+    let monate = 0;
+    while (monate < 24) {
+      const w = weiter(x, { typ: 'BIS_EREIGNIS' });
+      monate += w.simulierteMonate;
+      x = quittiere(w.stand);
+      if (w.simulierteMonate === 0) break;
+    }
+    const weiterhin = { stand: x, simulierteMonate: monate };
+    expect(weiterhin.simulierteMonate).toBeGreaterThanOrEqual(24);
     expect(Object.values(weiterhin.stand.posteingang).filter((n) => n.code === 'KONTO_NEGATIV')).toHaveLength(
       1,
     );
-    expect(weiterhin.stand.konten.giroCent).toBe(eur(1_000) - 26 * eur(600));
+    expect(weiterhin.stand.konten.giroCent).toBe(eur(1_000) - (2 + weiterhin.simulierteMonate) * eur(600));
   });
 
   it('Befehle: validieren, anwenden, Log und Befehlsnummer', () => {

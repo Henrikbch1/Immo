@@ -11,6 +11,7 @@ import { betriebskostenEngine } from '../betriebskosten/engine.ts';
 import { dienstleisterEngine } from '../dienstleister/engine.ts';
 import { ereignisEngine } from '../ereignisse/engine.ts';
 import { gebaeudeEngine } from '../gebaeude/engine.ts';
+import { krisenEngine } from '../krise/engine.ts';
 import { makroEngine } from '../makro/engine.ts';
 import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
@@ -41,6 +42,7 @@ export const ENGINES: readonly Engine[] = [
   jahresabschlussEngine,
   ereignisEngine,
   standardfolgeEngine,
+  krisenEngine,
 ];
 
 export interface PipelineSchritt {

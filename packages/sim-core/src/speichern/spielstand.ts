@@ -18,6 +18,7 @@ import type { Bauprojekt, Gebaeude } from '../gebaeude/typen.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
+import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
@@ -131,6 +132,10 @@ export type NachrichtCode =
   | 'VERKAUF_ABSPRUNG'
   | 'VERKAUF_FINANZIERUNG_GESCHEITERT'
   | 'VERKAUF_VOLLZOGEN'
+  /** Z17: Krise: Stufenwechsel, Schritte der Bank (Mahnung, Kündigung, Verwertung) und das Lauf-Ende (O-08). */
+  | 'KRISE_STUFE'
+  | 'KRISE_BANK'
+  | 'KRISE_ENDE'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
   | 'KAUF_REVIEW';
 
@@ -259,6 +264,8 @@ export interface Spielstand {
   /** Z13: Zeitbudget (freie Aktionspunkte) und beauftragte Dienstleister je Objekt. */
   zeit: ZeitZustand;
   jahresabschluss: Record<string, JahresabschlussZustand>;
+  /** Z17: Krisenautomat (02 §2.17). Fehlt in Ständen, in denen noch nie ein Krisenschritt lief: gilt als GRÜN. */
+  krise?: KrisenZustand;
   /** Z16: Gutachten, Verkaufsvorgänge und die Abschlüsse vollzogener Verkäufe. */
   verkauf: VerkaufZustand;
   /** Merkliste nach `Angebot.id`. */

@@ -67,7 +67,31 @@ function regimeWert(
 }
 
 /** Z17 T1: Übergangswahrscheinlichkeiten je Monat, Regimeabweichungen, Zins-Preis-Kopplung und Korrelationen. */
-function regimeParameter() {
+type RegimeParameterId =
+  | 'macro.regime.p.normalBoom'
+  | 'macro.regime.p.normalStress'
+  | 'macro.regime.p.boomNormal'
+  | 'macro.regime.p.boomStress'
+  | 'macro.regime.p.stressNormal'
+  | 'macro.regime.p.stressBoom'
+  | 'macro.regime.bauzins.boomBp'
+  | 'macro.spread.stress_aufschlag'
+  | 'macro.regime.vpi.boomBp'
+  | 'macro.regime.vpi.stressBp'
+  | 'macro.regime.preis.boomBp'
+  | 'macro.regime.preis.stressBp'
+  | 'macro.regime.miete.stressBp'
+  | 'macro.regime.sigmaBoomBp'
+  | 'macro.regime.sigmaStressBp'
+  | 'macro.preis.beta_zins'
+  | 'macro.corr.zinsVpi'
+  | 'macro.corr.zinsPreis'
+  | 'macro.corr.vpiMiete'
+  | 'macro.schock.zins.bp'
+  | 'macro.schock.preis.bp'
+  | 'macro.schock.inflation.bp';
+
+function regimeParameter(): Record<RegimeParameterId, Parameter> {
   const r = (id: string, titel: string, wert: number, luecke: string, hinweis?: string) =>
     [id, regimeWert(id, titel, wert, 'GESCHÄTZT', luecke, hinweis)] as const;
   const d = (id: string, titel: string, wert: number, hinweis?: string) =>
@@ -140,7 +164,7 @@ function regimeParameter() {
       300,
       'Katalog `schockOverrides`, Dauer 6 Monate',
     ),
-  ]);
+  ]) as Record<RegimeParameterId, Parameter>;
 }
 
 export const MAKRO_PARAMETER = {
@@ -211,6 +235,8 @@ export const MAKRO_PARAMETER = {
   ...regimeParameter(),
 } satisfies Record<string, Parameter>;
 
+export type MakroParameterId = keyof typeof MAKRO_PARAMETER;
+
 /** Zahlen des Makromodells, entkoppelt von der Registry (Tests können sie überschreiben). */
 export interface MakroParameter {
   start: {
@@ -253,12 +279,7 @@ export interface RegimeParameter {
 
 /** Die Parameter aus der Registry. */
 export function makroParameter(): MakroParameter {
-  const alle: Record<string, Parameter> = MAKRO_PARAMETER;
-  const w = (id: string): number => {
-    const x = alle[id];
-    if (!x) throw new Error(`Makro-Parameter fehlt: ${id}`);
-    return x.wert;
-  };
+  const w = (id: MakroParameterId) => MAKRO_PARAMETER[id].wert;
   return {
     start: {
       bauzins10Bp: w('macro.start.bauzins10Bp'),

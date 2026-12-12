@@ -18,6 +18,8 @@ import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
 import type { UmlageVerfahren } from '../gebaeude/umlage559.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { krisenFehler, wendeKrisenBefehlAn } from '../krise/befehle.ts';
+import type { Glaeubiger, OptionId } from '../krise/typen.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import type { Rolle } from '../spieler/delegation.ts';
@@ -176,6 +178,14 @@ export type Befehl =
   | (BefehlBasis & { typ: 'preisAendern'; vorgangId: string; listenpreisCent: number })
   | (BefehlBasis & { typ: 'angebotAnnehmen'; vorgangId: string; geboteId: string })
   | (BefehlBasis & { typ: 'verkaufAbbrechen'; vorgangId: string })
+  /**
+   * Krise (02 §2.17, Z17): Zahlungspriorität setzen, Option annehmen oder ablehnen (`NICHTS` lehnt alle offenen ab), ein Darlehen
+   * stunden, ein Objekt freihändig verkaufen (Notverkauf mit Abschlag).
+   */
+  | (BefehlBasis & { typ: 'prioritaetSetzen'; reihenfolge: Glaeubiger[] })
+  | (BefehlBasis & { typ: 'optionWaehlen'; optionId: OptionId | 'NICHTS'; annehmen: boolean })
+  | (BefehlBasis & { typ: 'stundungBeantragen'; darlehenId: string })
+  | (BefehlBasis & { typ: 'freihandverkauf'; objektId: string })
   | (BefehlBasis & { typ: 'wegAbstimmen'; wegId: string; beschlussId: string; stimme: Stimme })
   | (BefehlBasis & {
       typ: 'mietvertragSchliessen';
@@ -219,6 +229,12 @@ export type FehlerCode =
   | 'OBJEKT_UNBEKANNT'
   | 'VERKAUF_UNBEKANNT'
   | 'VERKAUF_LAEUFT'
+  | 'KRISE_VORBEI'
+  | 'KRISE_NICHT_AKTIV'
+  | 'PRIORITAET_UNGUELTIG'
+  | 'OPTION_ENTSCHIEDEN'
+  | 'OPTION_BRAUCHT_ZIEL'
+  | 'STUNDUNG_LAEUFT'
   | 'VERKAUF_PHASE'
   | 'VERKAUF_KANAL'
   | 'GEBOT_UNBEKANNT'
@@ -501,6 +517,11 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'angebotAnnehmen':
     case 'verkaufAbbrechen':
       return verkaufsFehler(stand, b);
+    case 'prioritaetSetzen':
+    case 'optionWaehlen':
+    case 'stundungBeantragen':
+    case 'freihandverkauf':
+      return krisenFehler(stand, b, welt);
     case 'delegieren':
     case 'delegationKuendigen':
       return delegationsFehler(stand, b);
@@ -718,6 +739,13 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'angebotAnnehmen':
     case 'verkaufAbbrechen': {
       neu = wendeVerkaufsBefehlAn(stand, b);
+      break;
+    }
+    case 'prioritaetSetzen':
+    case 'optionWaehlen':
+    case 'stundungBeantragen':
+    case 'freihandverkauf': {
+      neu = wendeKrisenBefehlAn(stand, b, welt);
       break;
     }
     case 'delegieren':

@@ -148,8 +148,32 @@ describe('Texte zum Spielzustand', () => {
       'VERKAUF_ABSPRUNG',
       'VERKAUF_FINANZIERUNG_GESCHEITERT',
       'VERKAUF_VOLLZOGEN',
+      // Z17: Krise, Stufenwechsel kommen im Teststand vor, Bank und Ende prüft „Krisentexte“ unten.
+      'KRISE_BANK',
+      'KRISE_ENDE',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
+  });
+
+  it('Krisentexte: jede Stufe, jeder Schritt der Bank und das Ende sind sachlich und ohne verbotene Zeichen', () => {
+    const [s] = staende();
+    if (!s) throw new Error('kein Stand');
+    const basis = { id: 'x', monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+    for (const stufeNr of [0, 1, 2, 3, 4]) {
+      const n = { ...basis, code: 'KRISE_STUFE' as const, params: { stufeNr } };
+      sauber(NACHRICHT_TEXTE.KRISE_STUFE.titel(n));
+      const t = NACHRICHT_TEXTE.KRISE_STUFE.text(n, s);
+      expect(t.length).toBeGreaterThan(0);
+      for (const a of t) sauber(a);
+    }
+    for (const schritt of ['MAHNUNG', 'NACHFRIST', 'KUENDIGUNG', 'VERWERTUNG', 'ENTSPANNUNG']) {
+      const n = { ...basis, code: 'KRISE_BANK' as const, params: { schritt } };
+      sauber(NACHRICHT_TEXTE.KRISE_BANK.titel(n));
+      for (const a of NACHRICHT_TEXTE.KRISE_BANK.text(n, s)) sauber(a);
+    }
+    const ende = { ...basis, code: 'KRISE_ENDE' as const, params: {} };
+    sauber(NACHRICHT_TEXTE.KRISE_ENDE.titel(ende));
+    for (const a of NACHRICHT_TEXTE.KRISE_ENDE.text(ende, s)) sauber(a);
   });
 
   it('Prüfnachrichten nennen Unterschiede zum Exposé mit Einheit', () => {

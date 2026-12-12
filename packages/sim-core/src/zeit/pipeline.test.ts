@@ -38,6 +38,7 @@ describe('Pipeline-Registrierung', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
       'A01',
       'A02',
+      'A02',
       'A03',
       'A03',
       'A03',
@@ -53,6 +54,7 @@ describe('Pipeline-Registrierung', () => {
       'A09',
       'A10',
       'A11',
+      'A13',
       'A13',
       'A14',
       'A15',

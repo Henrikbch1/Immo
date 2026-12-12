@@ -17,12 +17,15 @@ describe('Buchungsarten (02 §1.3)', () => {
       'DARLEHEN_AUSZAHLUNG',
       // Z12: Erstattung des Finanzamts (Nachzahlungen sind Abflüsse).
       'EST_BESCHEID',
+      // Z17: Familiendarlehen und Nebenjob (weiter unten) als Optionen der Krise.
+      'FAMILIENDARLEHEN',
       // Z11: Zuschuss zu einer Maßnahme (BEG).
       'FOERDERZUSCHUSS',
       'GEHALT',
       // Z10: Guthaben der WEG-Jahresabrechnung und Nachzahlung des Mieters aus der Nebenkostenabrechnung.
       'HAUSGELD_SPITZE',
       'MIETE_KALT',
+      'NEBENJOB',
       'NKA_SALDO',
       'START',
       // Z16: Kaufpreis des Verkaufs beim Vollzug.

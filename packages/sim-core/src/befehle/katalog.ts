@@ -35,6 +35,11 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   /** Z16: Verkaufen und Preis ändern verraten nichts bis „Weiter“ (die Käufer würfeln erst im Monatswechsel); die Annahme löst die Gegenreaktion des Käufers aus. */
   verkaufStarten: { irreversibel: false },
   preisAendern: { irreversibel: false },
+  /** Z17: Alle Folgen der Krisenbefehle stehen vorab in `krisenOptionen` (INV-08); die Bank würfelt dabei nicht. Der Freihandverkauf legt wie ein Verkauf einen Vorgang an, den „Rückgängig“ wieder entfernt. */
+  prioritaetSetzen: { irreversibel: false },
+  optionWaehlen: { irreversibel: false },
+  stundungBeantragen: { irreversibel: false },
+  freihandverkauf: { irreversibel: false },
   angebotAnnehmen: { irreversibel: true },
   verkaufAbbrechen: { irreversibel: true },
   merken: { irreversibel: false },
