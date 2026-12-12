@@ -24,3 +24,12 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   stoppen“ entfällt (Sondertilgung ist sofort, nicht vorgemerkt); der „Großschaden“-Sprung über Stufen und die Stress-Cashflow-Bedingung
   für GELB kommen mit T5; `krise/{prioritaet,lauflende}.ts` stecken in `eskalation.ts`; `speichern/migration.ts` unverändert (optionales Feld).
   `KONTO_NEGATIV` bleibt als erster Hinweis, ORANGE hält zusätzlich an. Texte der Nachrichten in `spiel/texte.ts`.
+- T5 (`Z17: Stresstest und Liquiditätsprognose`): `projektion/{stresstest,liquiditaetsprognose,stressParameter}.ts` + 12 Tests. Der Stresstest
+  rechnet Kopien des Spielstands (abgeleiteter Seed `<seed>~stress<n>`, Overrides und Wertschock im Marktpfad, Mietausfall und
+  Sonderlast als Abzug auf dem Konto) und liefert Konto-Band (P10/P50/P90), Reichweite, Unterschreitung, betroffene Objekte und Treiber
+  (Lauf je Annahme gegen die Basis). AK-S32-1: Hash vorher gleich nachher (Test). Abschnittsweise Variante `stresstestInAbschnitten`
+  (nach jedem Pfad `pause`), Ergebnis bitgleich. **Laufzeitmessung** (Node, ein Objekt mit Darlehen): 12 Pfade × 36 Monate, sechs
+  Annahmen (8 Läufe je Pfad): 2,6 s; nur Zins: 1,0 s; ein Spielmonat kostet 2,5 ms. Worker-Entscheidung: kein Worker, Abschnitte
+  im Hauptthread; bei 10 Einheiten erwartet etwa das Fünf- bis Zehnfache, das bleibt über `stress.pfade` regelbar.
+  Abweichung: Leerstand und Mietausfall wirken als Abzug auf die gemessenen Kaltmieten der letzten drei Monate, nicht je Einheit.
+  `liquiditaetsprognose` (S-27) nutzt denselben Kern ohne Annahmen: 9 Pfade, 12 Monate.
