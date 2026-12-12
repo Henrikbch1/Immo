@@ -42,6 +42,107 @@ function platzhalter(id: string, titel: string, wert: number, luecke: string): P
   };
 }
 
+const REGIME_QUELLE =
+  '02 §2.1 Regime-Modell (Markov, regimeabhängiges AR(1)), Platzhalter bis zur Kalibrierung in Z19';
+
+function regimeWert(
+  id: string,
+  titel: string,
+  wert: number,
+  status: Parameter['status'],
+  luecke: string,
+  hinweis?: string,
+): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit: 'bp',
+    status,
+    quelle: REGIME_QUELLE,
+    stand: STAND,
+    luecke,
+    ...(hinweis ? { hinweis } : {}),
+  };
+}
+
+/** Z17 T1: Übergangswahrscheinlichkeiten je Monat, Regimeabweichungen, Zins-Preis-Kopplung und Korrelationen. */
+function regimeParameter() {
+  const r = (id: string, titel: string, wert: number, luecke: string, hinweis?: string) =>
+    [id, regimeWert(id, titel, wert, 'GESCHÄTZT', luecke, hinweis)] as const;
+  const d = (id: string, titel: string, wert: number, hinweis?: string) =>
+    [id, regimeWert(id, titel, wert, 'DESIGN', 'LR-01', hinweis)] as const;
+  return Object.fromEntries([
+    r(
+      'macro.regime.p.normalBoom',
+      'Regime: NORMAL nach BOOM je Monat',
+      50,
+      'LR-03',
+      'Verweildauer NORMAL etwa 7 Jahre',
+    ),
+    r('macro.regime.p.normalStress', 'Regime: NORMAL nach STRESS je Monat', 70, 'LR-03'),
+    r(
+      'macro.regime.p.boomNormal',
+      'Regime: BOOM nach NORMAL je Monat',
+      230,
+      'LR-03',
+      'Verweildauer BOOM etwa 3 Jahre',
+    ),
+    r('macro.regime.p.boomStress', 'Regime: BOOM nach STRESS je Monat', 50, 'LR-03'),
+    r(
+      'macro.regime.p.stressNormal',
+      'Regime: STRESS nach NORMAL je Monat',
+      450,
+      'LR-03',
+      'Verweildauer STRESS 1 bis 3 Jahre',
+    ),
+    r('macro.regime.p.stressBoom', 'Regime: STRESS nach BOOM je Monat', 50, 'LR-03'),
+    r('macro.regime.bauzins.boomBp', 'Bauzins-Mittelwert in BOOM, Abweichung', -30, 'LR-01'),
+    r(
+      'macro.spread.stress_aufschlag',
+      'Bank-Aufschlag in STRESS auf den Bauzins-Mittelwert',
+      60,
+      'LR-01',
+      'Spanne 30 bis 120 bp (02 §2.1)',
+    ),
+    r('macro.regime.vpi.boomBp', 'Inflations-Mittelwert in BOOM, Abweichung', 20, 'LR-02'),
+    r('macro.regime.vpi.stressBp', 'Inflations-Mittelwert in STRESS, Abweichung', 60, 'LR-02'),
+    r('macro.regime.preis.boomBp', 'Preiswachstum je Monat in BOOM, Abweichung', 30, 'LR-03'),
+    r('macro.regime.preis.stressBp', 'Preiswachstum je Monat in STRESS, Abweichung', -55, 'LR-03'),
+    r('macro.regime.miete.stressBp', 'Mietwachstum je Monat in STRESS, Abweichung', -5, 'LR-02'),
+    r('macro.regime.sigmaBoomBp', 'Streuungsfaktor in BOOM (10 000 = 1,0)', 12_000, 'LR-03'),
+    r('macro.regime.sigmaStressBp', 'Streuungsfaktor in STRESS (10 000 = 1,0)', 15_000, 'LR-03'),
+    r(
+      'macro.preis.beta_zins',
+      'Preisindex: Δln P in bp je 100 bp Zinsänderung',
+      500,
+      'LR-03',
+      'Spanne −3 bis −8 % je 100 bp, Modus −5 % (02 §2.1), Vorzeichen negativ im Modell',
+    ),
+    r('macro.corr.zinsVpi', 'Korrelation der Innovationen Bauzins und Inflation (bp von 1)', 3000, 'LR-01'),
+    r('macro.corr.zinsPreis', 'Korrelation der Innovationen Bauzins und Preis (bp von 1)', -4000, 'LR-03'),
+    r('macro.corr.vpiMiete', 'Korrelation der Innovationen Inflation und Miete (bp von 1)', 4000, 'LR-02'),
+    d(
+      'macro.schock.zins.bp',
+      'Schock-Katalog: Zinsschock, Stärke',
+      200,
+      'Katalog `schockOverrides`, Dauer 12 Monate',
+    ),
+    d(
+      'macro.schock.preis.bp',
+      'Schock-Katalog: Preiskorrektur in Indexpunkten',
+      -1500,
+      'Katalog `schockOverrides`, Dauer 12 Monate',
+    ),
+    d(
+      'macro.schock.inflation.bp',
+      'Schock-Katalog: Inflationsschub, Stärke',
+      300,
+      'Katalog `schockOverrides`, Dauer 6 Monate',
+    ),
+  ]);
+}
+
 export const MAKRO_PARAMETER = {
   'macro.start.bauzins10Bp': start(
     'macro.start.bauzins10Bp',
@@ -107,9 +208,8 @@ export const MAKRO_PARAMETER = {
   'macro.preis.sigmaBp': platzhalter('macro.preis.sigmaBp', 'Preisindex: Streuung je Monat', 40, 'LR-03'),
   'macro.miete.muBp': platzhalter('macro.miete.muBp', 'Mietindex: Wachstum je Monat', 15, 'LR-02'),
   'macro.miete.sigmaBp': platzhalter('macro.miete.sigmaBp', 'Mietindex: Streuung je Monat', 10, 'LR-02'),
+  ...regimeParameter(),
 } satisfies Record<string, Parameter>;
-
-export type MakroParameterId = keyof typeof MAKRO_PARAMETER;
 
 /** Zahlen des Makromodells, entkoppelt von der Registry (Tests können sie überschreiben). */
 export interface MakroParameter {
@@ -124,11 +224,41 @@ export interface MakroParameter {
   vpi: { kappaBp: number; muBp: number; sigmaBp: number };
   preis: { muBp: number; sigmaBp: number };
   miete: { muBp: number; sigmaBp: number };
+  regime: RegimeParameter;
+}
+
+/** Z17: Regime-Modell. Alle Abweichungen in bp je Monat zum Basismittelwert, `p` je Monat in bp. */
+export interface RegimeParameter {
+  p: {
+    normalBoom: number;
+    normalStress: number;
+    boomNormal: number;
+    boomStress: number;
+    stressNormal: number;
+    stressBoom: number;
+  };
+  bauzinsBoomBp: number;
+  spreadStressBp: number;
+  vpiBoomBp: number;
+  vpiStressBp: number;
+  preisBoomBp: number;
+  preisStressBp: number;
+  mieteStressBp: number;
+  sigmaBoomBp: number;
+  sigmaStressBp: number;
+  betaZinsBp: number;
+  corr: { zinsVpi: number; zinsPreis: number; vpiMiete: number };
+  schock: { zinsBp: number; preisBp: number; inflationBp: number };
 }
 
 /** Die Parameter aus der Registry. */
 export function makroParameter(): MakroParameter {
-  const w = (id: MakroParameterId) => MAKRO_PARAMETER[id].wert;
+  const alle: Record<string, Parameter> = MAKRO_PARAMETER;
+  const w = (id: string): number => {
+    const x = alle[id];
+    if (!x) throw new Error(`Makro-Parameter fehlt: ${id}`);
+    return x.wert;
+  };
   return {
     start: {
       bauzins10Bp: w('macro.start.bauzins10Bp'),
@@ -145,5 +275,35 @@ export function makroParameter(): MakroParameter {
     vpi: { kappaBp: w('macro.vpi.kappaBp'), muBp: w('macro.vpi.muBp'), sigmaBp: w('macro.vpi.sigmaBp') },
     preis: { muBp: w('macro.preis.muBp'), sigmaBp: w('macro.preis.sigmaBp') },
     miete: { muBp: w('macro.miete.muBp'), sigmaBp: w('macro.miete.sigmaBp') },
+    regime: {
+      p: {
+        normalBoom: w('macro.regime.p.normalBoom'),
+        normalStress: w('macro.regime.p.normalStress'),
+        boomNormal: w('macro.regime.p.boomNormal'),
+        boomStress: w('macro.regime.p.boomStress'),
+        stressNormal: w('macro.regime.p.stressNormal'),
+        stressBoom: w('macro.regime.p.stressBoom'),
+      },
+      bauzinsBoomBp: w('macro.regime.bauzins.boomBp'),
+      spreadStressBp: w('macro.spread.stress_aufschlag'),
+      vpiBoomBp: w('macro.regime.vpi.boomBp'),
+      vpiStressBp: w('macro.regime.vpi.stressBp'),
+      preisBoomBp: w('macro.regime.preis.boomBp'),
+      preisStressBp: w('macro.regime.preis.stressBp'),
+      mieteStressBp: w('macro.regime.miete.stressBp'),
+      sigmaBoomBp: w('macro.regime.sigmaBoomBp'),
+      sigmaStressBp: w('macro.regime.sigmaStressBp'),
+      betaZinsBp: w('macro.preis.beta_zins'),
+      corr: {
+        zinsVpi: w('macro.corr.zinsVpi'),
+        zinsPreis: w('macro.corr.zinsPreis'),
+        vpiMiete: w('macro.corr.vpiMiete'),
+      },
+      schock: {
+        zinsBp: w('macro.schock.zins.bp'),
+        preisBp: w('macro.schock.preis.bp'),
+        inflationBp: w('macro.schock.inflation.bp'),
+      },
+    },
   };
 }

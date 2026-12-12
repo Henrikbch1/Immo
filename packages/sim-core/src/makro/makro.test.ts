@@ -30,6 +30,8 @@ describe('Makro (02 §2.1)', () => {
       preisIdxNat: 10_000,
       mietIdxNat: 10_000,
       vpiIdx: 1_000_000,
+      regime: 'NORMAL',
+      regimeDauer: 0,
     });
   });
 
@@ -37,7 +39,9 @@ describe('Makro (02 §2.1)', () => {
     expect(pfad('ab12', 120)).toEqual(pfad('ab12', 120));
     expect(pfad('ab12', 120)).not.toEqual(pfad('cd34', 120));
     for (const z of pfad('ab12', 120)) {
-      for (const v of Object.values(z)) expect(Number.isInteger(v)).toBe(true);
+      for (const [k, v] of Object.entries(z)) {
+        if (k !== 'regime') expect(Number.isInteger(v)).toBe(true);
+      }
     }
   });
 

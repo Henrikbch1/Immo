@@ -10,7 +10,7 @@ export const makroEngine: Engine = {
       id: 'B02',
       lauf: ({ s, monat, rng, aendere }) => {
         const p = makroParameter();
-        const neu = makroSchritt(s.makro ?? makroStart(p), p, rng('MACRO', monat));
+        const neu = makroSchritt(s.makro ?? makroStart(p), p, rng('MACRO', monat), monat);
         aendere((e) => {
           e.makro = neu;
         });

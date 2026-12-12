@@ -196,7 +196,10 @@ describe('Migration auf Schema 10', () => {
   });
 
   it('v1 und v2 (aus v1 gehoben) führen zum selben v4', () => {
-    expect(spielstandHash(migriere(V1))).toBe(spielstandHash(migriere(V2)));
+    // Bis auf den Makropfad: V2 trägt den gespeicherten Pfad des P3-Modells, V1 wird mit dem Regime-Modell nachgerechnet (Z17 T1).
+    expect(spielstandHash({ ...migriere(V1), makro: null })).toBe(
+      spielstandHash({ ...migriere(V2), makro: null }),
+    );
   });
 
   it('v4 → v5: VPI-Niveau wird nachgerechnet und gleicht dem neu gespielten Spiel', () => {
@@ -327,8 +330,10 @@ describe('Migration auf Schema 10', () => {
     const neu = startMitObjekt(weltMit(MPB_GILT));
     const m = migriere(V3);
     // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH (Ursache der
-    // Hash-Änderung beim Neuspielen). Alles andere, vor allem das Objekt mit Einheit und Vertrag, bleibt bitgleich.
-    expect(spielstandHash(m)).toBe(spielstandHash({ ...neu, zeit: m.zeit, angebote: m.angebote }));
+    // Hash-Änderung beim Neuspielen). Seit Z17 T1 trägt V3 den gespeicherten Pfad des P3-Modells (Makro und Regionen). Alles andere, vor allem das Objekt mit Einheit und Vertrag, bleibt bitgleich.
+    expect(spielstandHash(m)).toBe(
+      spielstandHash({ ...neu, zeit: m.zeit, angebote: m.angebote, makro: m.makro, regionen: m.regionen }),
+    );
     expect(spielstandHash(migriere(klon(V3)))).toBe(spielstandHash(migriere(klon(V3))));
   });
 });

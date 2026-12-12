@@ -77,12 +77,16 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // keine Dienstleister) und `meta.schemaVersion` 9; sonst unverändert.
     // Schema 10 (Z16): neu durch die Migration v9 → v10 (vorher 4e2e4292…). Ursache: das neue Feld `verkauf` (Gutachten, Verkaufsvorgänge,
     // Abschlüsse; alle leer) und `meta.schemaVersion` 10; sonst unverändert.
+    // Z17 T1: neu durch das Regime-Modell im Makropfad (vorher d034ef0a…). Ursache: `makroBis` rechnet den Pfad mit dem
+    // neuen Schritt nach (Würfe 1 bis 48 statt 0 bis 47, Regime, korrelierte Innovationen, Zins-Preis-Kopplung); der Stand
+    // trägt jetzt `regime` und `regimeDauer`. Sonst unverändert.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      'd034ef0aa49ddfa667a08cf7194d6cfb85d309a39852682cf799f418b7647fc9',
+      '38222523fa393f58b6b15397c55bdb0e8d8b2091f010e01ff2a632291189eab2',
     );
-    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → … → v10 denselben Stand.
+    // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → … → v10 denselben Stand, bis auf den Makropfad:
+    // die Fixture trägt den gespeicherten Pfad des P3-Modells (ohne Regime), die Migration rechnet ihn nicht neu (Z17 T1).
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      'd034ef0aa49ddfa667a08cf7194d6cfb85d309a39852682cf799f418b7647fc9',
+      '4e3ca42a15aacfff9d50e1640e16a769c5642e76531a86726ed4ca39a14a08e7',
     );
   });
 

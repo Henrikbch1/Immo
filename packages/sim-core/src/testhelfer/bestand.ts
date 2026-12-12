@@ -53,16 +53,26 @@ export function reichesSpiel(welt: Welt | null, seed = SEED): Spielstand {
 /** Spielstand mit Objekt O1 (Wohnung oder MFH) im Bestand (Kauf zum Angebotspreis ohne Darlehen, Nutzen-Lasten-Wechsel erreicht). */
 export function startMitObjekt(welt: Welt, seed = SEED, art: 'ETW' | 'MFH' = 'ETW'): Spielstand {
   let x = reichesSpiel(welt, seed);
-  const a = x.angebote[
-    aktiveAngebotIds(x, 'R01').find((id) => (x.angebote[id] as Angebot).objektart === art) as string
-  ] as Angebot;
-  if (!a) throw new Error(`Testhelfer: kein Angebot der Art ${art}`);
-  x = tue(x, welt, { typ: 'dealStarten', angebotId: a.id });
-  x = tue(x, welt, { typ: 'kaufangebot', dealId: 'D1', preisCent: a.preisCent });
-  x = monate(x, welt, 1);
-  for (let i = 0; i < 8 && x.deals.D1?.unter !== 'TERMIN'; i++) x = monate(x, welt, 1);
-  x = tue(x, welt, { typ: 'beurkunden', dealId: 'D1' });
-  for (let i = 0; i < 8 && !x.objekte.O1; i++) x = monate(x, welt, 1);
-  if (!x.objekte.O1) throw new Error('Testhelfer: Objekt wurde nicht übergeben');
-  return x;
+  // Ein Verkäufer kann an einen anderen Bieter verkaufen (Deal VERLOREN, hängt vom Marktpfad ab): dann das nächste Angebot.
+  const kandidaten = aktiveAngebotIds(x, 'R01')
+    .map((id) => x.angebote[id] as Angebot)
+    .filter((a) => a.objektart === art);
+  if (kandidaten.length === 0) throw new Error(`Testhelfer: kein Angebot der Art ${art}`);
+  for (const a of kandidaten) {
+    const dealId = `D${Object.keys(x.deals).length + 1}`;
+    x = tue(x, welt, { typ: 'dealStarten', angebotId: a.id });
+    x = tue(x, welt, { typ: 'kaufangebot', dealId, preisCent: a.preisCent });
+    x = monate(x, welt, 1);
+    for (
+      let i = 0;
+      i < 8 && x.deals[dealId]?.unter !== 'TERMIN' && x.deals[dealId]?.status !== 'VERLOREN';
+      i++
+    )
+      x = monate(x, welt, 1);
+    if (x.deals[dealId]?.unter !== 'TERMIN') continue;
+    x = tue(x, welt, { typ: 'beurkunden', dealId });
+    for (let i = 0; i < 8 && !x.objekte.O1; i++) x = monate(x, welt, 1);
+    if (x.objekte.O1) return x;
+  }
+  throw new Error('Testhelfer: Objekt wurde nicht übergeben');
 }
