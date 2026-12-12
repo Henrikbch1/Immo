@@ -9,13 +9,27 @@ import type { SimApi, SimSicht } from '../api/simApi.ts';
 import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
 import { bp, cents } from '../kern/geld.ts';
 
-export type StrategieId = 'nichtstun' | 'buy-hold-etw' | 'flip' | 'hochhebel' | 'nichtstun-dann-kaufen';
+export type StrategieId =
+  | 'nichtstun'
+  | 'buy-hold-etw'
+  | 'flip'
+  | 'hochhebel'
+  | 'nichtstun-dann-kaufen'
+  | 'vorsichtig'
+  | 'streuung'
+  | 'mfh-klumpen'
+  | 'zufall';
+/** Die Strategien des P4-Gates (`--gate`); die P5-Bots (Z17) laufen im Nightly und über `--strategie`. */
 export const STRATEGIEN: readonly StrategieId[] = [
   'nichtstun',
   'buy-hold-etw',
   'flip',
   'hochhebel',
   'nichtstun-dann-kaufen',
+  'vorsichtig',
+  'streuung',
+  'mfh-klumpen',
+  'zufall',
 ];
 
 export type Bot = (api: SimApi) => void;
@@ -27,6 +41,8 @@ interface KaufOptionen {
   /** Anteil des Kaufpreises, der über ein Darlehen läuft (Basispunkte); 0 = ohne Darlehen. */
   kreditBp: number;
   maxObjekte: number;
+  /** Objektart der Käufe; Standard ETW. */
+  art?: 'ETW' | 'MFH';
 }
 
 interface KaufZustand {
@@ -80,7 +96,8 @@ function kaufSchritt(api: SimApi, opt: KaufOptionen, z: KaufZustand): void {
   const grenze =
     opt.kreditBp > 0 ? Number.POSITIVE_INFINITY : (s.giroCent * 10_000) / (10_000 + KNK_PUFFER_BP);
   const wahl = s.angebote
-    .filter((a) => a.objektart === 'ETW' && a.status === 'AKTIV' && a.preisCent <= grenze)
+
+    .filter((a) => a.objektart === (opt.art ?? 'ETW') && a.status === 'AKTIV' && a.preisCent <= grenze)
     .sort((a, b) => a.preisCent - b.preisCent || (a.id < b.id ? -1 : 1))[0];
   if (wahl) api.tue({ typ: 'dealStarten', angebotId: wahl.id });
 }
@@ -124,6 +141,28 @@ export function erzeugeBot(id: StrategieId): Bot {
       };
     case 'hochhebel':
       return (api) => kaufSchritt(api, { kreditBp: 10_000, maxObjekte: 40 }, z);
+    case 'vorsichtig':
+      // Hälfte Eigenkapital, höchstens zwei Objekte: das Gegenstück zu `hochhebel` (02 §4.2, INV-30).
+      return (api) => kaufSchritt(api, { kreditBp: 5_000, maxObjekte: 2 }, z);
+    case 'streuung':
+      return (api) => kaufSchritt(api, { kreditBp: 8_000, maxObjekte: 5 }, z);
+    case 'mfh-klumpen':
+      // Wenige große Objekte mit hohem Hebel: das Klumpenrisiko gegenüber `streuung` (02 §4.2, S3).
+      return (api) => kaufSchritt(api, { kreditBp: 8_000, maxObjekte: 2, art: 'MFH' }, z);
+    case 'zufall': {
+      // Fuzz (02 §4.4): wechselnde, aber deterministische Aktionen aus einem eigenen linearen Generator. Er nutzt weder
+      // Spielzufall noch Uhr; der Zustand liegt im Bot, also ist ein Lauf mit gleichem Seed gleich.
+      let x = 12_345;
+      const naechste = () => {
+        x = (x * 1_103_515_245 + 12_345) % 2_147_483_648;
+        return x;
+      };
+      return (api) => {
+        const r = naechste() % 10;
+        if (r < 4) kaufSchritt(api, { kreditBp: 5_000 + (naechste() % 5_000), maxObjekte: 6 }, z);
+        else if (r < 6) flipVerkaufSchritt(api);
+      };
+    }
     case 'nichtstun-dann-kaufen': {
       let start: number | null = null;
       return (api) => {

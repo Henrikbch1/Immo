@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { erzeugeSimApi, type SimSicht } from '../api/simApi.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { bucheSofort } from '../buch/konto.ts';
-import { BAENDER, pruefeBaender } from './baender.ts';
+import { BAENDER, pruefeBaender, pruefeKlumpen } from './baender.ts';
 import { aggregiere, harnessWelt, lauf, quantile, seedHex } from './harness.ts';
 import { erzeugeBot, STRATEGIEN } from './strategien.ts';
 
@@ -77,5 +77,46 @@ describe('Harness mit Strategie-Bots (02 §4.1, Z16)', () => {
     const r = pruefeBaender(schlecht, BAENDER);
     expect(r.filter((x) => !x.ok).map((x) => x.band.id)).toEqual(['R-01 Median', 'R-01 P90']);
     expect(pruefeBaender({ ...basis, strategie: 'nichtstun' }).length).toBe(0);
+  });
+});
+
+describe('P5-Strategien und Bänder (Z17 T6)', () => {
+  it('vorsichtig kauft höchstens zwei, streuung höchstens fünf Objekte', () => {
+    expect(aggregiere('vorsichtig', 2, 4, welt).objekte.p90).toBeLessThanOrEqual(2);
+    expect(aggregiere('streuung', 2, 4, welt).objekte.p90).toBeLessThanOrEqual(5);
+  });
+
+  it('zufall ist deterministisch (gleicher Seed, gleiche Prüfsumme) und verletzt keine Invariante', () => {
+    const a = lauf(7, 'zufall', 4, welt);
+    const b = lauf(7, 'zufall', 4, welt);
+    expect(a.pruefsumme).toBe(b.pruefsumme);
+    expect(a.invariantenVerletzt).toBe(0);
+  });
+
+  it('Bandprüfung R-03 und INV-30: Verletzung erkannt, Warnband blockiert nicht', () => {
+    const basis = aggregiere('buy-hold-etw', 1, 1, welt);
+    const schlecht = { ...basis, mehrwertBp: { p10: -12_000, p50: -100, p90: 0 } };
+    const r = pruefeBaender(schlecht).filter((x) => !x.ok);
+    expect(r.map((x) => x.band.id).sort()).toEqual([
+      'R-03 Halten ist kein Selbstmord (Median)',
+      'R-03 Halten ist kein Selbstmord (P10)',
+    ]);
+    expect(r.every((x) => x.band.blockiert)).toBe(true);
+    const warn = pruefeBaender({
+      ...basis,
+      strategie: 'vorsichtig',
+      mehrwertBp: { p10: -20_000, p50: 0, p90: 0 },
+    });
+    expect(warn.filter((x) => !x.ok).every((x) => !x.band.blockiert)).toBe(true);
+  });
+
+  it('Vergleich S3: Klumpen unter Streuung wird als ok erkannt, das Gegenteil als Warnung', () => {
+    const k = aggregiere('mfh-klumpen', 1, 1, welt);
+    const st = aggregiere('streuung', 1, 1, welt);
+    const q = (p10: number) => ({ p10, p50: 0, p90: 0 });
+    expect(pruefeKlumpen({ ...k, mehrwertBp: q(-500) }, { ...st, mehrwertBp: q(100) }).ok).toBe(true);
+    const v = pruefeKlumpen({ ...k, mehrwertBp: q(500) }, { ...st, mehrwertBp: q(100) });
+    expect(v.ok).toBe(false);
+    expect(v.blockiert).toBe(false);
   });
 });

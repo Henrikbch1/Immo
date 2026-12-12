@@ -55,3 +55,12 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   den nationalen Index und damit auf die Phase; ein eigener Zins-Eingang im Automaten ist nicht gebaut. Tests `region/phase.test.ts`
   (Wechsel nur aus Eingängen, Rutsch führt in KORREKTUR, Angebotsdruck, Verzug der Meldung). Nicht umgesetzt: Prognosen als Nachricht (laut
   Plan streichbar, dann Z19), Σ-Konsistenz Kreis zu Bund (v1 mit zwei Testregionen, Toleranz erst mit dem Vollpaket prüfbar).
+- **T6 P5-Bänder im Harness erledigt (ohne Sensitivität).** Neue Bots `vorsichtig` (50 % Kredit, höchstens 2 Objekte), `streuung` (80 %, 5 ETW),
+  `mfh-klumpen` (80 %, 2 MFH), `zufall` (Fuzz mit eigenem LCG im Bot, deterministisch). Bänder in `balance/baender.ts`: R-03 (Median ≥ 0 und P10
+  ≥ −10 000 bp für buy-hold-etw, blockierend), INV-30 (P10 ≥ −10 000 bp für vorsichtig und streuung, Warnung), Invarianten für alle Bots
+  (blockierend), Vergleich S3 `pruefeKlumpen` (Warnung). `pnpm balance run --nightly` (15 Jahre) und Workflow `balance-nightly.yml`
+  (täglich 2:17 UTC, 60 Seeds); Warnungen färben den Lauf nicht rot, nur blockierende Bänder. **Bandbericht** (8 Seeds, 15 Jahre, Mehrwert ggü.
+  Nichtstun P10/P50/P90 in bp des EK): buy-hold −1449/2150/7782; vorsichtig −2266/5382/16206; streuung −9808/12039/24953; mfh-klumpen
+  −25347/0/33748; zufall −5376/−378/147. Alle Bänder grün. Beobachtungen, keine Tickets: streuung liegt mit P10 knapp an der Warngrenze (DESIGN, nicht
+  angepasst, 02 Zeile 1443); mfh-klumpen verliert im P10 mehr als das Eigenkapital (Restschuld bleibt, wie im Spiel vorgesehen).
+  Nicht umgesetzt: S7 Krise und S9 Tempo als eigene Bänder, hochhebel im Nightly (Laufzeit), Sensitivität One-at-a-time (Strang W).

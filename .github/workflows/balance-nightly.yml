@@ -1,0 +1,30 @@
+# Nächtlicher Monte-Carlo-Lauf der P5-Strategien (Z17 T6, 02 §4.1): vorsichtig, Streuung, MFH-Klumpen, Zufall (Fuzz) und
+# Kaufen und Halten über 15 Jahre. Bandverletzungen von R-03 blockieren, die übrigen Bänder warnen nur.
+name: Balance nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  balance-nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm balance run --nightly --seeds 60 --out balance-nightly.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-nightly
+          path: balance-nightly.json
