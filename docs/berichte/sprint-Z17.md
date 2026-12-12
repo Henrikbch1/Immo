@@ -69,3 +69,16 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   Leerzustände mit Grund). CLI `pnpm calibrate-makro <reihe.json>`; ohne Datei der Leerzustand „Das Datenpaket enthält noch keine Zeitreihen.
   Backtest ausstehend, Z19.“ Die Parameter `macro.*` bleiben GESCHÄTZT (LR-02), nichts wurde überschrieben. Ein Band „Markt“ gibt es
   erst mit dem Backtest (Z19).
+- **T9 E2E Krise und Langlauf M-D erledigt.** `e2e/krise.spec.ts` (Szenario-Labor mit Zins plus 2 Prozentpunkten bis zum Ergebnis, Tabelle,
+  Krise auf Stufe 3 mit Banner, Optionskarten mit Wirkungsbeginn und Reichweite, Familiendarlehen wählen, axe für Labor und Krise in hell
+  und dunkel), `e2e/m-d-langlauf.spec.ts` (zwei Mehrfamilienhäuser, 18 Monate, Neuladen in der Mitte ohne Monatsänderung, Prognose und Krise
+  erreichbar, keine Konsolenfehler), Fixture `e2e/krisenStand.ts`. 10 Läufe grün (Desktop und Handy). `docs/qa/usability-check-M-D.md` mit A10
+  und A11 und Startlinks. Abweichung: Das Zinsschock-Override im laufenden Spiel und der Weg über „Weiter“ sind im Kern getestet, nicht per Oberfläche;
+  der E2E rechnet die Monate im Fixture, weil Entscheidungsereignisse „Weiter“ sonst anhalten. Die Stufe 2 wird dort nicht über das Anhalten
+  geprüft (Kerntest AK-O08-2).
+- **T10 Meilenstein M-D: Abdeckung (Teilumfang), Mutationstest nicht abgeschlossen.** Abdeckung (volle Suite): Web 73,0 % Zeilen und 61,8 % Zweige
+  (M-C: 72,0 und 61,2), sim-core 96,7 % und 85,6 % (M-C: 96,6 und 85,3). Schwelle Web auf 72 und 61 nachgezogen; das Ziel „5 Punkte über M-C“
+  ist nicht erreicht (Router, Karten und Seiten sind nur im E2E abgedeckt). **Mutationstest:** Stryker über `krise`, `makro`, `stresstest`
+  (1766 Mutanten) wurde nach 1307 geprüften Mutanten von einem Absturz des Läufers beendet (454 überlebt, 8 Timeouts, geschätzte Gesamtdauer über
+  eine Stunde); das ist ein Zwischenstand und kein Mutationswert, daher kein Vergleich mit M-C (74,7 % auf `dienstleister`). Überlebende Mutanten in den
+  P5-Engines sind nicht gezielt getötet. Nachholen als eigener Lauf je Engine (`pnpm mutation` mit `--mutate` auf einen Ordner), Vorschlag für Z18 oder die Opus-Review.
