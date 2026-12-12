@@ -22,7 +22,7 @@ test.describe('Szenario-Labor und Krise (Z17)', () => {
     ).toBeVisible();
     await expect(page.getByRole('img', { name: /Girokonto über \d+ Monate als Band/ })).toBeVisible();
     await axePruefen(page, 'labor');
-    await page.getByRole('button', { name: 'Als Tabelle zeigen' }).click();
+    await page.getByRole('button', { name: 'Konto als Tabelle zeigen' }).click();
     await expect(page.getByRole('table')).toBeVisible();
     await expect(page.locator('main')).not.toContainText(/[–—]/);
     // Der Stand ist nach dem Lauf derselbe: der Monat im Kopf der App hat sich nicht bewegt.

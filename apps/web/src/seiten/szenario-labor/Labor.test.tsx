@@ -61,7 +61,7 @@ describe('Szenario-Labor (S-32)', () => {
       timeout: 20_000,
     });
     expect(screen.getByText(/Im ungünstigen Fall/, { selector: 'li' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle zeigen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Konto als Tabelle zeigen' }));
     expect(screen.getByRole('table')).toBeTruthy();
     expect(spielstandHash(holder.store.get().stand as never)).toBe(vorher);
   }, 30_000);

@@ -193,7 +193,7 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
                   <button
                     type="button"
                     className={knopfUmriss}
-                    aria-label={`${GLAEUBIGER_NAME[g]} nach oben`}
+                    aria-label={`${GLAEUBIGER_NAME[g]} hoch`}
                     disabled={i === 0}
                     onClick={() => verschiebe(i, -1)}
                   >
@@ -202,7 +202,7 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
                   <button
                     type="button"
                     className={knopfUmriss}
-                    aria-label={`${GLAEUBIGER_NAME[g]} nach unten`}
+                    aria-label={`${GLAEUBIGER_NAME[g]} runter`}
                     disabled={i === a.prioritaet.length - 1}
                     onClick={() => verschiebe(i, 1)}
                   >

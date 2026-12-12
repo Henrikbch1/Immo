@@ -61,7 +61,7 @@ describe('Krisen-Flow (O-08)', () => {
     expect(screen.getByText(/Stufe \d von 4/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Was die Bank tut' })).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /Das prüfen und wählen/ }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Darlehen nach oben' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Darlehen hoch' })).toBeTruthy();
   });
 
   it('Option ablehnen schreibt die Entscheidung in den Spielstand', async () => {
@@ -75,7 +75,7 @@ describe('Krisen-Flow (O-08)', () => {
   it('Zahlungsreihenfolge lässt sich ändern', async () => {
     holder.store = await store();
     render(<Krise />);
-    fireEvent.click(screen.getByRole('button', { name: 'Darlehen nach oben' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Darlehen hoch' }));
     expect(aktuell().krise?.prioritaet[0]).not.toBe(undefined);
   });
 });

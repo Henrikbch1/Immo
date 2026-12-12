@@ -39,9 +39,11 @@ export function Prognose({ stand }: { stand: Spielstand }) {
   }));
   const letzte = punkte.at(-1);
   const text =
-    p.reserveUnterschrittenAb !== undefined
-      ? `Im ungünstigen Fall liegt dein Konto ab ${monatLang(p.reserveUnterschrittenAb)} unter deiner Reserve-Schwelle.`
-      : 'Im ungünstigen Fall bleibt dein Konto über deiner Reserve-Schwelle.';
+    stand.konten.giroCent < p.reserveCent
+      ? 'Dein Konto liegt schon jetzt unter deiner Reserve-Schwelle.'
+      : p.reserveUnterschrittenAb !== undefined
+        ? `Im ungünstigen Fall liegt dein Konto ab ${monatLang(p.reserveUnterschrittenAb)} unter deiner Reserve-Schwelle.`
+        : 'Im ungünstigen Fall bleibt dein Konto über deiner Reserve-Schwelle.';
   return (
     <section aria-labelledby="prognose-titel" className="mt-8">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -54,7 +56,7 @@ export function Prognose({ stand }: { stand: Spielstand }) {
           aria-pressed={tabelle}
           onClick={() => setTabelle(!tabelle)}
         >
-          {tabelle ? 'Als Diagramm anzeigen' : 'Als Tabelle anzeigen'}
+          {tabelle ? 'Prognose als Diagramm anzeigen' : 'Prognose als Tabelle anzeigen'}
         </button>
       </div>
       <p className="mt-0 mb-3 max-w-prose text-muted">

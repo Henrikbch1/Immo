@@ -169,10 +169,6 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
             beschreibung={beschreibung}
           />
         )}
-        <p className="mt-2 mb-0 text-sm text-muted">
-          Die Prognose als Band mit Unterschreitungswarnung kommt ab Sprint Z15. Bis dahin siehst du nur, was
-          schon passiert ist.
-        </p>
       </section>
 
       <section aria-labelledby="auszug-titel" className="mt-10">

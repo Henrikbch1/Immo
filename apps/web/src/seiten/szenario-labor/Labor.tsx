@@ -34,6 +34,10 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
   const [ergebnis, setErgebnis] = useState<StressErgebnis | null>(null);
   const [tabelle, setTabelle] = useState(false);
   const lauf = useRef(0);
+  const ergebnisRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (ergebnis) ergebnisRef.current?.focus();
+  }, [ergebnis]);
   useEffect(
     () => () => {
       lauf.current += 1;
@@ -90,7 +94,7 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
                 type="checkbox"
                 checked={gewaehlt.has(x.id)}
                 onChange={() => wechsle(x.id)}
-                className="size-5"
+                className="size-5 shrink-0"
               />
               <span>{x.titel}</span>
             </label>
@@ -100,14 +104,20 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
           <button
             type="button"
             className={knopfPrimaer}
-            onClick={() => void starte()}
-            disabled={laeuft !== null}
+            onClick={() => {
+              if (laeuft === null) void starte();
+            }}
+            aria-disabled={laeuft !== null}
           >
             {ergebnis ? 'Noch einmal rechnen' : 'Simulation starten'}
           </button>
           {laeuft ? (
             <p role="status" className="m-0">
-              <progress value={laeuft.fertig} max={laeuft.gesamt} className="mr-2 align-middle" />
+              <progress
+                value={laeuft.fertig}
+                max={laeuft.gesamt}
+                className="mr-2 align-middle accent-primary"
+              />
               Rechne {laeuft.fertig} von {laeuft.gesamt} Läufen.
             </p>
           ) : null}
@@ -120,12 +130,14 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
       </section>
 
       {ergebnis && a ? (
-        <section aria-labelledby="lab-ergebnis" aria-live="polite">
-          <h2 id="lab-ergebnis" className="mt-0 mb-2 text-xl">
+        <section aria-labelledby="lab-ergebnis">
+          <h2 id="lab-ergebnis" ref={ergebnisRef} tabIndex={-1} className="mt-0 mb-2 text-xl">
             Ergebnis
           </h2>
           <ul className="m-0 mb-4 max-w-prose list-none p-0">
-            <li className="py-1">{a.reichweite}</li>
+            <li className="py-1" aria-live="polite">
+              {a.reichweite}
+            </li>
             <li className="py-1">{a.unterschreitung}</li>
             <li className="py-1">{a.reserve}</li>
           </ul>
@@ -140,7 +152,7 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
             aria-pressed={tabelle}
             onClick={() => setTabelle(!tabelle)}
           >
-            {tabelle ? 'Diagramm zeigen' : 'Als Tabelle zeigen'}
+            {tabelle ? 'Diagramm zeigen' : 'Konto als Tabelle zeigen'}
           </button>
           {tabelle ? (
             <div className="max-h-96 overflow-auto">

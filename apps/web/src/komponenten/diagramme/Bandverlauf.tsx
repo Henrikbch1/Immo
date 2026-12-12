@@ -48,7 +48,6 @@ export function Bandverlauf({
   const innenH = HOEHE - RAND.oben - RAND.unten;
   const werte = [
     ...punkte.flatMap((p) => [p.p10Cent, p.p90Cent]),
-    0,
     ...(referenzCent !== undefined ? [referenzCent] : []),
   ];
   const [min, max] = extent(werte) as [number, number];
@@ -61,6 +60,10 @@ export function Bandverlauf({
     .x((p) => x(p.monat))
     .y0((p) => y(p.p10Cent))
     .y1((p) => y(p.p90Cent))(punkte as BandPunkt[]);
+  const kante = (f: (p: BandPunkt) => number) =>
+    line<BandPunkt>()
+      .x((p) => x(p.monat))
+      .y((p) => y(f(p)))(punkte as BandPunkt[]);
   const median = line<BandPunkt>()
     .x((p) => x(p.monat))
     .y((p) => y(p.p50Cent))(punkte as BandPunkt[]);
@@ -83,6 +86,16 @@ export function Bandverlauf({
         aria-valuetext={gewaehlt ? text(gewaehlt) : 'Kein Monat gewählt'}
         className="rounded-bedien"
         onBlur={() => setAktiv(null)}
+        onPointerDown={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const px = ((e.clientX - r.left) / r.width) * breite - RAND.links;
+          const monat = x.invert(Math.min(innenB, Math.max(0, px)));
+          let best = 0;
+          punkte.forEach((p, i) => {
+            if (Math.abs(p.monat - monat) < Math.abs((punkte[best] as BandPunkt).monat - monat)) best = i;
+          });
+          setAktiv(best);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') setAktiv((a) => Math.min((a ?? -1) + 1, punkte.length - 1));
           else if (e.key === 'ArrowLeft') setAktiv((a) => Math.max((a ?? 1) - 1, 0));
@@ -111,7 +124,9 @@ export function Bandverlauf({
                 </text>
               </g>
             ))}
-            <line x1={0} x2={innenB} y1={y(0)} y2={y(0)} stroke="var(--text-muted)" />
+            {y(0) >= 0 && y(0) <= innenH ? (
+              <line x1={0} x2={innenB} y1={y(0)} y2={y(0)} stroke="var(--text-muted)" />
+            ) : null}
             {referenzCent !== undefined ? (
               <g>
                 <line
@@ -135,6 +150,40 @@ export function Bandverlauf({
               </g>
             ) : null}
             <path d={band ?? ''} fill="var(--series-1)" fillOpacity={0.2} stroke="none" />
+            <path
+              d={kante((p) => p.p10Cent) ?? ''}
+              fill="none"
+              stroke="var(--series-1)"
+              strokeWidth={1}
+              strokeDasharray="2 3"
+            />
+            <path
+              d={kante((p) => p.p90Cent) ?? ''}
+              fill="none"
+              stroke="var(--series-1)"
+              strokeWidth={1}
+              strokeDasharray="2 3"
+            />
+            {(() => {
+              const l = punkte[punkte.length - 1] as BandPunkt;
+              const marken: Array<[string, number, number]> = [
+                ['günstig', l.p90Cent, -5],
+                ['Mitte', l.p50Cent, -5],
+                ['ungünstig', l.p10Cent, 13],
+              ];
+              return marken.map(([name, wert, dy]) => (
+                <text
+                  key={name}
+                  x={innenB - 4}
+                  y={y(wert) + dy}
+                  textAnchor="end"
+                  fontSize="12"
+                  fill="var(--text-default)"
+                >
+                  {name}
+                </text>
+              ));
+            })()}
             <path
               d={median ?? ''}
               fill="none"
@@ -176,9 +225,7 @@ export function Bandverlauf({
           </g>
         </svg>
       </div>
-      <p aria-hidden className="mt-1 mb-0 min-h-5 text-sm text-muted">
-        {gewaehlt ? text(gewaehlt) : ''}
-      </p>
+      <p className="mt-1 mb-0 min-h-5 text-sm text-muted">{gewaehlt ? text(gewaehlt) : ''}</p>
     </div>
   );
 }

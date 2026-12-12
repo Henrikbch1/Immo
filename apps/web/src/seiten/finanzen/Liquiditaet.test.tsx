@@ -30,10 +30,10 @@ describe('Liquidität (S-27)', () => {
     expect(screen.getByText(/ein Abgleich mit dem Kontostand entfällt/)).toBeTruthy();
   });
 
-  it('Verlauf lässt sich als Tabelle anzeigen, Prognose ist ausdrücklich ein Leerzustand mit Sprint', () => {
+  it('Verlauf lässt sich als Tabelle anzeigen, die Prognose hat ihren eigenen Abschnitt', () => {
     render(<Liquiditaet stand={stand} />);
     fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle anzeigen' }));
     expect(screen.getByRole('table', { name: /Kontostand am Monatsende/ })).toBeTruthy();
-    expect(screen.getByText(/ab Sprint Z15/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Prognose für die nächsten zwölf Monate/ })).toBeTruthy();
   });
 });

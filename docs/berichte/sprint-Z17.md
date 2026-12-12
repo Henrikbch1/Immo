@@ -1,6 +1,6 @@
 # Sprint Z17 – Skalierung IV: Marktpfad v2, Stresstest, Krisen-Flow und Meilenstein M-D
 
-Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic-euler-miunk5`, Start auf dem Stand
+Status: **bereit für Review** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic-euler-miunk5`, Start auf dem Stand
 `claude/zealous-hopper-pgzavb` mit Opus-Review Z16).
 
 ## Stand (je Block: Commit, Abweichung)
@@ -82,3 +82,40 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   (1766 Mutanten) wurde nach 1307 geprüften Mutanten von einem Absturz des Läufers beendet (454 überlebt, 8 Timeouts, geschätzte Gesamtdauer über
   eine Stunde); das ist ein Zwischenstand und kein Mutationswert, daher kein Vergleich mit M-C (74,7 % auf `dienstleister`). Überlebende Mutanten in den
   P5-Engines sind nicht gezielt getötet. Nachholen als eigener Lauf je Engine (`pnpm mutation` mit `--mutate` auf einen Ordner), Vorschlag für Z18 oder die Opus-Review.
+
+## Prüfung am Sprint-Ende
+- **Fachprüfer** (`fach-pruefer`, Sonnet): kein Parameter ohne Status. Eingearbeitet: falscher Lücken-Verweis `crisis.dispo.nettoFaktor` (LR-51 statt LR-54),
+  Krisentexte (Rechtslage und Erlös auf das Spiel bezogen statt als Tatsache, Privatinsolvenz als vereinfachtes Spielende ohne Rechtsauskunft,
+  Konjunktive über Vergangenes entfernt, Wirkungsaussage der Lehren korrigiert, dritte Lehre nur mit Darlehen), Titel des Preisschocks.
+  Offen: `macro.schock.*` tragen LR-01 als Lücke, obwohl DESIGN (Preis gehört zu LR-03, Inflation zu LR-02); Quelle „Kalibrierung in Z19“ gegen
+  Plan „P5“; `region.kippt.verzug` nennt Z17 nicht als Stand. Der Vault enthält keine Zahlen zu Regimen, Bankfristen, Zwangsversteigerung oder
+  Insolvenz: alle `crisis.*` bleiben GESCHÄTZT oder DESIGN, Normbezug (BGB-Kündigung, ZVG) bleibt Lücke LR-54.
+- **UX-Review** (`ux-reviewer`, Sonnet): kein blockierender Befund; 320 px ohne Seitenscroll, Ziele 44 px, keine Gedankenstriche. Behoben: veralteter
+  Z15-Hinweis unter dem Verlauf, Prognose-Text bei bereits unterschrittener Schwelle, Fokus im Labor (Ergebnis-Überschrift, `aria-disabled`
+  statt `disabled`), Namen „Hoch“ und „Runter“ gleich im Namen und sichtbar, Live-Region nur für den Reichweitensatz, `accent-color` am Fortschritt,
+  Kantenlinien und Direktlabels am Band (Kontrast 1.4.11), Auswahl per Zeigen und Tippen, Skala ohne erzwungene Null, eindeutige Knopfnamen der
+  Tabellen, Sprintzähler Z17. **Offen (für Z18 oder Review):** Erklär-Karten für Reichweite und Überziehungsrahmen (G1); Optionswahl als Inline-Doppelklick
+  mit „Ja“-Knopftext, Freihandverkauf sollte über O-05 laufen, Knöpfe je Karte mit Optionsnamen; Fokus nach „Ablehnen“; Banner auf der Krisenseite in
+  Kurzform; Toast über der Tab-Leiste auf dem Handy; Shell-Ziele „Immo, Startseite“ (29 px) und „Weiter bis …“ (35 px breit).
+
+## Meilensteinbericht M-D (Vorher M-C, Nachher Z17)
+| Kennzahl | M-C (Z13) | M-D (Z17) |
+|---|---|---|
+| Tests (Vitest) | nicht nachgemessen | 1 726 in 198 Dateien |
+| Abdeckung Web Zeilen / Zweige | 72,0 % / 61,2 % | 73,0 % / 61,8 % (Schwelle 72 / 61, Ziel +5 Punkte nicht erreicht) |
+| Abdeckung sim-core Zeilen / Zweige | 96,6 % / 85,3 % | 96,7 % / 85,6 % |
+| Mutationswert | 74,7 % (`dienstleister`) | nicht ermittelt: Läufer stürzte bei 1307 von 1766 Mutanten ab (454 überlebt); Nachholen je Engine |
+| E2E (Playwright, Desktop und Handy) | nicht nachgemessen | 198 grün (dazu `krise.spec.ts`, `m-d-langlauf.spec.ts`, axe hell und dunkel) |
+| axe | nicht nachgemessen | 0 schwere Befunde für `/labor`, `/krise` und Banner |
+| Bänder P5 (8 Seeds, 15 J.) | nur P4-Gate | alle grün (R-03, INV-30, S3), Nightly-Workflow angelegt |
+| Laufzeit Stresstest | n. a. | 12 Pfade × 36 Monate, sechs Annahmen: 2,6 s (Node, ein Objekt); ein Spielmonat 2,5 ms |
+| Worker-Entscheidung | n. a. | kein Worker: Hauptthread in Abschnitten, Pfadzahl über `stress.pfade` regelbar |
+
+Die M-C-Werte für Abdeckung stammen aus dem Kommentar in `vitest.config.ts` (Z13), der Mutationswert aus `sprint-Z13.md`; Tests, E2E und axe wurden für M-C hier nicht nachgemessen.
+
+## Offene Punkte und Übergabe
+- **Mutationstest M-D** je Engine nachholen (`pnpm mutation` mit `--mutate` auf einen Ordner), überlebende Mutanten in `krise`, `makro`, `stresstest` töten.
+- **Marktmodell:** Kalibrierung und Backtest warten auf Zeitreihen (Z19); Zinsschock-Eingang des Phasenautomaten und Prognosen als Nachricht fehlen (Plan: Z19).
+- **Krise:** „Zurück zum Entscheidungspunkt“ ist ein Leerzustand (Checkpoints, Z18); Sondertilgung stoppen, Großschaden-Sprung und Stress-Bedingung für GELB nicht gebaut.
+- **Umgebung:** Der Mutationstest läuft im Arbeitsverzeichnis (`inPlace`); ein abgestürzter Lauf kann `stryker-setup-*.js` hinterlassen, die gelöscht gehören.
+- Hinweis an Henrik: Laut `11` §4 werden Z22 und folgende jetzt im gleichen Format detailliert (eigene Planungssitzung). Usability-Check: `docs/qa/usability-check-M-D.md`.
