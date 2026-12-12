@@ -1,6 +1,7 @@
 import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
 import { Link, Outlet } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { KrisenBanner } from '../komponenten/KrisenBanner.tsx';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
 import { Coachmark } from '../onboarding/Coachmark.tsx';
@@ -157,6 +158,7 @@ export function AppShell() {
         <div className="hidden mittel:block">
           <WeiterMeldungLeiste />
         </div>
+        <KrisenBanner />
         <SpielHinweise />
       </div>
 

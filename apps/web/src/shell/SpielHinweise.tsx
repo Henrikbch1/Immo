@@ -17,6 +17,9 @@ const UNERWARTET: ReadonlySet<NachrichtCode> = new Set<NachrichtCode>([
   'KONTO_NEGATIV',
   'DEAL_VERLOREN',
   'ZUSAGE_LAEUFT_AB',
+  'KRISE_STUFE',
+  'KRISE_BANK',
+  'KRISE_ENDE',
 ]);
 
 const knopfUmriss =

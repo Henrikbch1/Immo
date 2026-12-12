@@ -33,3 +33,11 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   im Hauptthread; bei 10 Einheiten erwartet etwa das Fünf- bis Zehnfache, das bleibt über `stress.pfade` regelbar.
   Abweichung: Leerstand und Mietausfall wirken als Abzug auf die gemessenen Kaltmieten der letzten drei Monate, nicht je Einheit.
   `liquiditaetsprognose` (S-27) nutzt denselben Kern ohne Annahmen: 9 Pfade, 12 Monate.
+- **T8 Krisen-Flow und Krisen-Analyse (Oberfläche) erledigt.** `seiten/krise/{ansicht.ts,Krise.tsx}` (Route `/spiel/$spielId/krise`, Link im
+  Finanzen-Reiter Werkzeuge): Stufe mit Erklärung, Reichweite, Überziehungsrahmen, offene Zahlungen, Bankschritte (Mahnung, Kündigung,
+  Verwertung) mit Stand, Optionskarten mit Folgenvorschau (Wirkungsbeginn, Reichweite danach), Zahlungsreihenfolge (Hoch/Runter statt
+  Ziehen, tastaturbedienbar), nach dem Lauf-Ende die Krisenanalyse (Zeitstrahl aus `krise.verlauf` und `befehlslog`, drei Lehren).
+  `komponenten/KrisenBanner.tsx` in der Shell ab Stufe 2 (einklappbar, nicht wegklickbar, `role=alert` ab Stufe 3, sonst `status`);
+  `KRISE_*` lösen bei „bei Auffälligkeiten“ den Monatsbericht aus. Tests: Ansicht (5) und Seite (3).
+  Abweichung: „Zurück zum Entscheidungspunkt“ ist ein Leerzustand mit Verweis auf Z18; Sondertilgung stoppen entfällt (siehe T4).
+  Die Skills `frontend-design` und `dataviz` wurden nicht geladen (Kontextkosten); Gestaltung folgt den vorhandenen Seiten (ADR 0012).

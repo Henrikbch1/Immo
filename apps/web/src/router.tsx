@@ -455,6 +455,13 @@ const verkaufRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/verkauf/Verkauf.tsx'), 'Verkauf'),
 });
 
+const krisenRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/krise',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/krise/Krise.tsx'), 'Krise'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -486,6 +493,7 @@ const routeTree = wurzel.addChildren([
   einheitRoute,
   reviewRoute,
   verkaufRoute,
+  krisenRoute,
   instandhaltungRoute,
   abrechnungRoute,
   wegRoute,
