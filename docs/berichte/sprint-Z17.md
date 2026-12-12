@@ -41,3 +41,11 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   `KRISE_*` lösen bei „bei Auffälligkeiten“ den Monatsbericht aus. Tests: Ansicht (5) und Seite (3).
   Abweichung: „Zurück zum Entscheidungspunkt“ ist ein Leerzustand mit Verweis auf Z18; Sondertilgung stoppen entfällt (siehe T4).
   Die Skills `frontend-design` und `dataviz` wurden nicht geladen (Kontextkosten); Gestaltung folgt den vorhandenen Seiten (ADR 0012).
+- **T7 Szenario-Labor und Liquiditätsprognose erledigt.** `seiten/szenario-labor/{ansicht.ts,Labor.tsx}` (Route `/spiel/$spielId/labor`, Link im
+  Finanzen-Reiter Werkzeuge und in der Massenaktionsleiste des Portfolios): Banner „Simulation außerhalb deines Spielstands“, sechs
+  Voreinstellungen als Kontrollkästchen, Lauf in Abschnitten (`stresstestInAbschnitten`, Fortschrittsanzeige, Abbruch beim Verlassen),
+  Ergebnis als Text (Reichweite, Minus, Reserve), Bandverlauf (`komponenten/diagramme/Bandverlauf.tsx`, Band P10 bis P90 mit Median und
+  Reserve-Linie, Pfeiltasten) mit Tabelle als Alternative, betroffene Objekte, Treiber als nach Wirkung sortierte Liste mit Balken
+  (statt Tornado-Diagramm). `seiten/finanzen/Prognose.tsx` in S-27: Band der nächsten zwölf Monate, nach dem ersten Zeichnen gerechnet.
+  AK-S32-1 auch auf Seitenebene getestet (Hash vor und nach dem Lauf gleich). Abweichung: „Gegenmaßnahme testen“ und „Als Szenario
+  speichern“ entfallen (laut T0 zulässig). Test `Portfolio.test.tsx` angepasst (Platzhaltertext ersetzt durch Link).

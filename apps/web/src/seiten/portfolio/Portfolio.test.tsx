@@ -84,7 +84,7 @@ describe('Portfolio-Übersicht (S-20)', () => {
     expect(within(leiste).getByText('2 Objekte ausgewählt')).toBeTruthy();
     fireEvent.click(within(leiste).getByRole('button', { name: 'Verwaltung beauftragen' }));
     expect(screen.getByText(/wechseln zur Hausverwaltung|haben diese Verwaltung schon/)).toBeTruthy();
-    expect(screen.getByText(/Z16/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Stresstest im Szenario-Labor/ })).toBeTruthy();
   });
 
   it('leerer Bestand: Leerzustand mit Weg zum Markt', async () => {

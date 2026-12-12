@@ -16,6 +16,7 @@ import {
   monatLang,
 } from '../../spiel/texte.ts';
 import { filtereAuszug } from './ansicht.ts';
+import { Prognose } from './Prognose.tsx';
 
 const SEITE = 200;
 const STUFEN = [
@@ -118,6 +119,8 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
           {fehler}
         </p>
       ) : null}
+
+      <Prognose stand={stand} />
 
       <section aria-labelledby="verlauf-titel" className="mt-8">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">

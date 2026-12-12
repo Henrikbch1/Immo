@@ -57,6 +57,12 @@ export function Finanzen({ suche }: { suche: FinanzenSuche }) {
               <span className="font-medium">Jahresabschluss</span>
               <span className="text-muted">Pflichten des Jahres, Steuererklärung und Rückblick</span>
             </Link>
+            <Link to="/spiel/$spielId/labor" params={{ spielId: SPIEL_ID }} className={werkzeug}>
+              <span className="font-medium">Szenario-Labor</span>
+              <span className="text-muted">
+                Zins, Leerstand, Ausfälle und Sonderlasten durchspielen, ohne dein Spiel zu verändern
+              </span>
+            </Link>
             <Link to="/spiel/$spielId/krise" params={{ spielId: SPIEL_ID }} className={werkzeug}>
               <span className="font-medium">Krise</span>
               <span className="text-muted">

@@ -14,7 +14,7 @@ type Aktion = 'erhoehung' | 'verwaltung' | null;
 
 /**
  * Massenaktionsleiste (S-20): erscheint mit der Auswahl als `toolbar` mit Anzahl. Jede Aktion zeigt erst ihre Folgen.
- * „Bewertung anfordern“ und „Stresstest auf Portfolio“ sind noch nicht gebaut und sagen, wann sie kommen.
+ * „Stresstest auf Portfolio“ führt ins Szenario-Labor.
  */
 export function Massenaktionen({
   stand,
@@ -72,12 +72,15 @@ export function Massenaktionen({
         <button type="button" className={knopfUmriss} onClick={() => setAktion('verwaltung')}>
           Verwaltung beauftragen
         </button>
+        <Link to="/spiel/$spielId/labor" params={{ spielId: SPIEL_ID }} className={knopfUmriss}>
+          Stresstest im Szenario-Labor
+        </Link>
         <button type="button" className={textLink} onClick={onLeeren}>
           Auswahl aufheben
         </button>
       </div>
       <p className="mt-2 mb-0 text-sm text-muted">
-        Bewertung anfordern kommt mit Sprint Z16, der Stresstest auf das Portfolio mit Sprint Z17.
+        Der Stresstest rechnet dein ganzes Portfolio auf einer Kopie, ohne dein Spiel zu verändern.
       </p>
       {meldung ? (
         <p role="status" className="mt-2 mb-0">
