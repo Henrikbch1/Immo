@@ -23,6 +23,7 @@
     "coverage": "vitest run --coverage",
     "mutation": "pnpm --filter @immo/sim-core exec ../../node_modules/.bin/stryker run",
     "balance": "node tools/balance/balance.ts",
+    "calibrate-makro": "node tools/calibrate-makro/run.ts",
     "messung": "node tools/messung-weiter.ts"
   },
   "devDependencies": {

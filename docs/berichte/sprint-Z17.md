@@ -64,3 +64,8 @@ Status: **in Arbeit** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic
   −25347/0/33748; zufall −5376/−378/147. Alle Bänder grün. Beobachtungen, keine Tickets: streuung liegt mit P10 knapp an der Warngrenze (DESIGN, nicht
   angepasst, 02 Zeile 1443); mfh-klumpen verliert im P10 mehr als das Eigenkapital (Restschuld bleibt, wie im Spiel vorgesehen).
   Nicht umgesetzt: S7 Krise und S9 Tempo als eigene Bänder, hochhebel im Nightly (Laufzeit), Sensitivität One-at-a-time (Strang W).
+- **T2 Kalibrierung Marktmodell erledigt (nur Werkzeug).** `makro/kalibrierung.ts` (`schaetzeAr1`: OLS auf `x(t+1) = a + b·x(t)`, daraus κ, μ, σ als
+  ABGELEITET mit Rechenweg und Hash der Eingangsreihe) mit Test auf synthetischer Reihe (Parameter werden wiedergefunden, reproduzierbar,
+  Leerzustände mit Grund). CLI `pnpm calibrate-makro <reihe.json>`; ohne Datei der Leerzustand „Das Datenpaket enthält noch keine Zeitreihen.
+  Backtest ausstehend, Z19.“ Die Parameter `macro.*` bleiben GESCHÄTZT (LR-02), nichts wurde überschrieben. Ein Band „Markt“ gibt es
+  erst mit dem Backtest (Z19).
