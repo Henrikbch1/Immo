@@ -9,7 +9,7 @@ test('Start, Lernpfad und Kapitel-Start per Tastatur, K1 beginnen', async ({ pag
   await page.getByRole('link', { name: 'Zum Lernpfad' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Lernpfad' })).toBeVisible();
   const liste = page.getByRole('list', { name: 'Kapitel' });
-  await expect(liste.getByRole('listitem')).toHaveCount(9);
+  await expect(liste.locator('> li')).toHaveCount(9);
   await expect(liste.getByText(/Dieses Kapitel kommt in Sprint Z19/)).toHaveCount(2);
 
   // Gesperrte Kapitel bleiben sichtbar und nennen ihre Voraussetzung.

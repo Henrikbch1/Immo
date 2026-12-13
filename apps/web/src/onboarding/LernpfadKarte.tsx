@@ -31,7 +31,7 @@ export function LernpfadKarte() {
         </Link>
         {laeuft ? (
           <Link to="/spiel/$spielId/cockpit" params={{ spielId: SPIEL_ID }} className={textLink}>
-            Kapitel {laeuft.nummer} läuft: weiterspielen
+            Zum laufenden Kapitel {laeuft.nummer}
           </Link>
         ) : null}
       </div>
