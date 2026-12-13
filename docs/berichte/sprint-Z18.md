@@ -25,3 +25,11 @@ Status: **in Arbeit** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-ca
   `CheckpointListe` in S-03 und im Krisen-Flow (S-43). Abweichungen: kein Befehl `checkpointZurueck` im Log (der Sprung ersetzt den
   Spielstand und nimmt den Befehlslog mit zurück, deshalb gleicher Hash wie damals); Tagebuch und Analyse bleiben als `Rueckblick` neben dem
   Spielstand erhalten; einen Ironman-Modus gibt es noch nicht (nur Hilfestufe 1 bekommt Checkpoints).
+- T5, T6, T7 (`Z18: Modell-Progression, Lernpfad-Seite, Musterlösung`): `lernpfad/modellStufe.ts` (Tabelle gegen 03 §3.11, `gruppeVon`, Kennzeichnung
+  „pauschal geschätzt, wird in Kapitel Kn erklärt“ mit Link, nur im Lernmodus Hilfestufe 1 im Kapitel-Spiel), `Kennzahl` mit `gruppe`,
+  Banner „Neu: …“ (`KapitelBanner`, auch Hinweis „Kapitel geschafft“ mit Weg zum Abschluss), Fortschritt auf dem Gerät (`lernpfad/fortschritt.ts`,
+  nicht im Spielstand). Seiten: `/lernpfad`, `/lernpfad/$kapitel` (Start), `/lernpfad/$kapitel/ende`, `/lernpfad/$kapitel/loesung`; die
+  Akademie-Route zeigt den Lernpfad. Gesperrte Kapitel sind sichtbar mit Voraussetzung, der Start bleibt trotzdem möglich (Hinweis statt Sperre).
+  Musterlösung: Zahlen aus dem Replay im Kern, jede Zahl öffnet die Erklär-Karte; Fading aus früher abgeschlossenen Kapiteln abgeleitet
+  (gleiche Aktion: erste Begegnung vorgerechnet, zweite verkürzt, danach eingeklappt), nach dem Abschluss immer alles. Abweichung: Das
+  Kapitel-Ende nutzt die Rückblick-Fragen des Kapitels statt des Jahres-Debriefs (S-36), weil ein Kapitel kürzer als ein Jahr ist.

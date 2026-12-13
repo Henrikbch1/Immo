@@ -774,12 +774,22 @@ export const KONST_TEXTE: Record<string, string> = {
   nachforderungEntfaellt: 'Nachzahlung entfällt, Frist verpasst',
 };
 
+/** Titel der Zahlen aus Musterlösungen (`muster.<kapitel>.<schritt>.<zahl>`), von der Musterlösungsseite eingetragen. */
+export const MUSTER_TITEL = new Map<string, string>();
+
 const HAUSGELD_POSITION = 'weg.hausgeld.pos.';
 
 /** Text zu einer Kennzahl; Hausgeld-Positionen tragen den Namen ihrer Kostenart. */
 export function kennzahlText(schluessel: string): { titel: string; satz: Satz } | undefined {
   const fest = KENNZAHL_TEXTE[schluessel];
   if (fest) return fest;
+  const muster = schluessel.startsWith('muster.') ? MUSTER_TITEL.get(schluessel) : undefined;
+  if (muster)
+    return {
+      titel: muster,
+      satz: (k) =>
+        `Der Kern hat ${w(k)} im Beispielverlauf dieses Kapitels berechnet, unter den Annahmen des Kapitels. Es ist ein Beispiel, keine Empfehlung.`,
+    };
   if (schluessel.startsWith(HAUSGELD_POSITION)) {
     const name = KOSTENART_TEXT[schluessel.slice(HAUSGELD_POSITION.length) as keyof typeof KOSTENART_TEXT];
     if (!name) return undefined;

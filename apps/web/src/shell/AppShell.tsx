@@ -1,6 +1,7 @@
 import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
 import { Link, Outlet } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { KapitelBanner } from '../komponenten/KapitelBanner.tsx';
 import { KrisenBanner } from '../komponenten/KrisenBanner.tsx';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
@@ -159,6 +160,7 @@ export function AppShell() {
           <WeiterMeldungLeiste />
         </div>
         <KrisenBanner />
+        <KapitelBanner />
         <SpielHinweise />
       </div>
 

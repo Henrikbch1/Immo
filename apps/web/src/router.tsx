@@ -115,7 +115,8 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
 
 // Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
 const bereichsRouten = BEREICHE.filter(
-  (b) => b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
+  (b) =>
+    b.id !== 'akademie' && b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
 ).map((b) =>
   createRoute({
     getParentRoute: () => wurzel,
@@ -124,6 +125,12 @@ const bereichsRouten = BEREICHE.filter(
     component: b.id === 'cockpit' ? Cockpit : () => <Platzhalter bereich={b} />,
   }),
 );
+const akademie = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/akademie',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/lernpfad/Lernpfad.tsx'), 'Lernpfad'),
+});
 const post = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/post',
@@ -469,11 +476,55 @@ const laborRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/szenario-labor/Labor.tsx'), 'Labor'),
 });
 
+const lernpfadRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/lernpfad',
+  component: lazyRouteComponent(() => import('./seiten/lernpfad/Lernpfad.tsx'), 'Lernpfad'),
+});
+const KapitelStartSeite = lazyRouteComponent(
+  () => import('./seiten/lernpfad/KapitelStart.tsx'),
+  'KapitelStart',
+);
+function KapitelStartRoute() {
+  return <KapitelStartSeite kapitelId={kapitelStartRoute.useParams().kapitel} />;
+}
+const kapitelStartRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/lernpfad/$kapitel',
+  component: KapitelStartRoute,
+});
+const KapitelEndeSeite = lazyRouteComponent(() => import('./seiten/lernpfad/KapitelEnde.tsx'), 'KapitelEnde');
+function KapitelEndeRoute() {
+  return <KapitelEndeSeite kapitelId={kapitelEndeRoute.useParams().kapitel} />;
+}
+const kapitelEndeRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/lernpfad/$kapitel/ende',
+  component: KapitelEndeRoute,
+});
+const MusterloesungSeite = lazyRouteComponent(
+  () => import('./seiten/musterloesung/Musterloesung.tsx'),
+  'Musterloesung',
+);
+function MusterloesungRoute() {
+  return <MusterloesungSeite kapitelId={musterloesungRoute.useParams().kapitel} />;
+}
+const musterloesungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/lernpfad/$kapitel/loesung',
+  component: MusterloesungRoute,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
   einstellungen,
   spielstaende,
+  lernpfadRoute,
+  akademie,
+  kapitelStartRoute,
+  kapitelEndeRoute,
+  musterloesungRoute,
   quellen,
   daten,
   regionen,

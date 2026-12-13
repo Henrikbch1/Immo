@@ -1,5 +1,9 @@
 import type { ParameterStatus } from '@immo/sim-core';
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { istVereinfacht, type KennzahlGruppe, vereinfachtText } from '../lernpfad/modellStufe.ts';
+import { useModellStufe } from '../lernpfad/useModellStufe.ts';
+import { textLink } from './knopf.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 
 /**
@@ -14,6 +18,7 @@ export function Kennzahl({
   quelle,
   zusatz,
   onErklaeren,
+  gruppe,
 }: {
   titel: string;
   wert: string;
@@ -21,7 +26,12 @@ export function Kennzahl({
   quelle?: string;
   zusatz?: ReactNode;
   onErklaeren?: () => void;
+  /** Gruppe der Modell-Progression (Z18): im Lernpfad steht bei noch nicht erklärten Gruppen „geschätzt“ mit Hinweis. */
+  gruppe?: KennzahlGruppe;
 }) {
+  const stufe = useModellStufe();
+  const vereinfacht = gruppe !== undefined && istVereinfacht(stufe, gruppe);
+  const hinweis = vereinfacht ? vereinfachtText(gruppe) : null;
   return (
     <div className="border-t border-border-decor pt-3 pb-1">
       <dt className="text-sm font-medium text-muted">{titel}</dt>
@@ -43,9 +53,17 @@ export function Kennzahl({
           <span className="tabular block font-display text-2xl font-semibold">{wert}</span>
         )}
         <span className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <StatusBadge status={status} {...(quelle ? { quelle } : {})} />
+          <StatusBadge status={vereinfacht ? 'GESCHÄTZT' : status} {...(quelle ? { quelle } : {})} />
           {zusatz}
         </span>
+        {hinweis ? (
+          <span className="block text-sm text-muted">
+            {hinweis.text}.{' '}
+            <Link to="/lernpfad/$kapitel" params={{ kapitel: hinweis.kapitel }} className={textLink}>
+              Zum Kapitel {hinweis.kapitel}
+            </Link>
+          </span>
+        ) : null}
       </dd>
     </div>
   );

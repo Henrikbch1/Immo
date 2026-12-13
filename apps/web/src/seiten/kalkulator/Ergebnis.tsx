@@ -2,6 +2,7 @@ import { ALLE_PARAMETER, type Kennzahl as KennzahlDaten } from '@immo/sim-core';
 import { CircleAlert, CircleCheck, CircleX, Info, type LucideIcon } from 'lucide-react';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
+import { gruppeVon } from '../../lernpfad/modellStufe.ts';
 import { formatWert, KENNZAHL_TEXTE } from '../../texte/kennzahlen.ts';
 import type { ErgebnisAnsicht, Ton } from './ansicht.ts';
 
@@ -29,6 +30,7 @@ export function KennzahlKachel({
       wert={formatWert(k.wert, k.einheit)}
       status={k.status}
       onErklaeren={erklaere(k)}
+      gruppe={gruppeVon(k.schluessel)}
       zusatz={
         <>
           {k.enthaeltSchaetzung ? <span>enthält Schätzung</span> : null}
