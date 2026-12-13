@@ -153,6 +153,8 @@ export * from './steuer/spekulation.ts';
 export * from './steuer/tarif.ts';
 export * from './steuer/typen.ts';
 export * from './szenarien/k2.ts';
+export * from './szenario/start.ts';
+export * from './szenario/typen.ts';
 export * from './verkauf/befehle.ts';
 export * from './verkauf/engine.ts';
 export * from './verkauf/logik.ts';
