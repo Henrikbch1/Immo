@@ -48,6 +48,18 @@ export function frueherGesehen(
   return zaehler;
 }
 
+const ZEIT_ZUSATZ = { MONAT: ' je Monat', JAHR: ' pro Jahr', EINMALIG: '' } as const;
+
+/** Zahl mit Einheit und Zeitbezug („3 Monate“, „599,87 € je Monat“, „4,50 % pro Jahr“). */
+export function zahlText(
+  wert: number,
+  einheit: keyof typeof EINHEIT,
+  zeit: keyof typeof ZEIT_ZUSATZ = 'EINMALIG',
+): string {
+  if (einheit === 'MONATE') return `${wert} ${wert === 1 ? 'Monat' : 'Monate'}`;
+  return `${formatWert(wert, EINHEIT[einheit])}${ZEIT_ZUSATZ[zeit]}`;
+}
+
 export function musterloesungAnsicht(
   kapitel: Kapitel,
   welt: Welt,

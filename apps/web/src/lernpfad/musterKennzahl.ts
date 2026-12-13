@@ -22,7 +22,7 @@ export function musterKennzahl(kapitel: string, schritt: Schritt, index: number,
   return abgeleitet({
     schluessel,
     einheit,
-    zeitbezug: 'EINMALIG',
+    zeitbezug: z.zeit ?? 'EINMALIG',
     rechenart: 'summe',
     herleitung: [eingabe(z.titel, wert, einheit)],
   });

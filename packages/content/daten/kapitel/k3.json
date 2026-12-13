@@ -46,17 +46,20 @@
           {
             "schluessel": "vergleichsmieteCent",
             "titel": "Vergleichsmiete",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "mietgrenzeCent",
             "titel": "Obergrenze",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "kaltmieteCent",
             "titel": "Kaltmiete",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           }
         ]
       },
@@ -90,7 +93,8 @@
           {
             "schluessel": "angabenEinkommenCent",
             "titel": "Angegebenes Einkommen",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           }
         ]
       },
@@ -124,12 +128,14 @@
           {
             "schluessel": "kaltmieteCent",
             "titel": "Kaltmiete",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "bkCent",
             "titel": "Betriebskosten, Vorauszahlung",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "kautionCent",

@@ -27,7 +27,7 @@ export function Schritt({
                 aria-haspopup="dialog"
                 aria-label={`${z.titel}: ${z.text}. Wie wurde das berechnet?`}
                 onClick={() => onZahl(musterKennzahl(kapitel, s, z.index, z.wert))}
-                className="tabular rounded-bedien text-left font-display text-xl font-semibold text-primary underline hover:no-underline"
+                className="tabular -ml-2 inline-flex min-h-11 min-w-11 items-center rounded-bedien px-2 text-left font-display text-xl font-semibold text-primary underline hover:no-underline"
               >
                 {z.text}
               </button>
@@ -52,9 +52,9 @@ export function Schritt({
         </details>
       ) : (
         <>
-          <h3 className="m-0 text-lg">
+          <h2 className="m-0 text-lg">
             Schritt {nr}: {s.titel}
-          </h3>
+          </h2>
           <p className="mt-1 mb-0 max-w-prose">{a.text}</p>
           {zahlen}
         </>

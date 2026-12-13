@@ -32,7 +32,7 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: BASE,
-        name: 'Immo – Immobilien-Trainingsspiel',
+        name: 'Immo, Immobilien-Trainingsspiel',
         short_name: 'Immo',
         description: 'Realistisches Trainingsspiel für Immobilieninvestments in Deutschland. Keine Beratung.',
         lang: 'de',

@@ -36,7 +36,7 @@ describe('Lernpfad-Ansicht', () => {
     const a = lernpfadAnsicht(KAPITEL, leer, null);
     const gesperrt = a.filter((x) => x.status === 'gesperrt');
     expect(gesperrt.length).toBeGreaterThan(0);
-    for (const x of gesperrt) expect(x.voraussetzung).toMatch(/^Schließe zuerst K\d/);
+    for (const x of gesperrt) expect(x.voraussetzung).toMatch(/^Baut auf K\d/);
   });
 
   it('Status folgt dem Fortschritt', () => {

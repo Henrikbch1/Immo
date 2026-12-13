@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
+import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { frueherGesehen, musterloesungAnsicht } from './ansicht.ts';
 import { Schritt } from './Schritt.tsx';
@@ -16,19 +17,22 @@ import { Schritt } from './Schritt.tsx';
 export function Musterloesung({ kapitelId }: { kapitelId: string }) {
   const k = kapitelPerId(kapitelId);
   const f = useLernpfadFortschritt();
-  const [alle, setAlle] = useState(false);
+  const [gewaehlt, setAlle] = useState<boolean | null>(null);
   const [erkl, setErkl] = useState<Record<string, Kennzahl>>({});
   const [offen, setOffen] = useState<string | null>(null);
   const fertig = Boolean(k && f.kapitel[k.id]?.abgeschlossen);
+  // Nach dem Abschluss ist alles ausführlich da; der Schalter bleibt trotzdem bedienbar.
+  const alle = gewaehlt ?? fertig;
+  useSeitentitel(k ? `Musterlösung ${k.nummer}` : 'Musterlösung');
   const ansicht = useMemo(() => {
     if (!k) return null;
     const abgeschlossen = new Set(Object.keys(f.kapitel).filter((id) => f.kapitel[id]?.abgeschlossen));
     try {
-      return musterloesungAnsicht(k, weltDerApp(), frueherGesehen(k, KAPITEL, abgeschlossen), alle || fertig);
+      return musterloesungAnsicht(k, weltDerApp(), frueherGesehen(k, KAPITEL, abgeschlossen), alle);
     } catch (e) {
       return e instanceof Error ? e : new Error(String(e));
     }
-  }, [k, f, alle, fertig]);
+  }, [k, f, alle]);
 
   if (!k) {
     return (
@@ -44,11 +48,18 @@ export function Musterloesung({ kapitelId }: { kapitelId: string }) {
   return (
     <div className="max-w-3xl">
       <nav aria-label="Brotkrume" className="text-sm">
-        <Link to="/lernpfad" className={textLink}>
+        <Link
+          to="/lernpfad"
+          className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+        >
           Lernpfad
         </Link>{' '}
         /{' '}
-        <Link to="/lernpfad/$kapitel" params={{ kapitel: k.id }} className={textLink}>
+        <Link
+          to="/lernpfad/$kapitel"
+          params={{ kapitel: k.id }}
+          className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+        >
           {k.nummer}
         </Link>
       </nav>
@@ -62,13 +73,8 @@ export function Musterloesung({ kapitelId }: { kapitelId: string }) {
         <>
           <p className="max-w-prose border-l-3 border-info bg-info-tint p-3">{ansicht.annahmen}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className={knopfUmriss}
-              aria-pressed={alle || fertig}
-              onClick={() => setAlle(!alle)}
-            >
-              {alle || fertig ? 'Verkürzte Ansicht' : 'Alle Schritte ausführlich zeigen'}
+            <button type="button" className={knopfUmriss} aria-pressed={alle} onClick={() => setAlle(!alle)}>
+              Alle Schritte ausführlich zeigen
             </button>
             <span className="text-sm text-muted">
               Die Zahlen hat der Kern für den festen Start dieses Kapitels berechnet. Tippe eine Zahl an, um

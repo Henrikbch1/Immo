@@ -85,10 +85,10 @@ describe('Lernpfad S-33', () => {
     render(<Lernpfad />);
     expect(screen.getByRole('heading', { level: 1, name: 'Lernpfad' })).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Kapitel' }).children).toHaveLength(9);
-    expect(screen.getAllByText('Noch leer')).toHaveLength(6);
+    expect(screen.getAllByText('Geplant')).toHaveLength(6);
     expect(screen.getAllByText(/Dieses Kapitel kommt in Sprint Z19/)).toHaveLength(2);
     expect(screen.getByText('Bankfähig werden')).toBeTruthy();
-    expect(screen.getAllByText('Noch gesperrt').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Empfohlen nach der Voraussetzung').length).toBeGreaterThan(0);
   });
 });
 

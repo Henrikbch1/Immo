@@ -142,12 +142,14 @@
           {
             "schluessel": "sollzinsBp",
             "titel": "Sollzins",
-            "einheit": "BP"
+            "einheit": "BP",
+            "zeit": "JAHR"
           },
           {
             "schluessel": "rateCent",
             "titel": "Rate je Monat",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "zinsbindungJahre",

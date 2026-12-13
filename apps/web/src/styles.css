@@ -4,6 +4,9 @@
 @source "../../../packages/ui/src";
 
 html {
+  /* Fokus und Sprungziele verdecken weder die feste Zeitleiste noch die Tab-Leiste (WCAG 2.4.11). */
+  scroll-padding-top: 6rem;
+  scroll-padding-bottom: 7rem;
   background: var(--bg-page);
   color: var(--text-default);
   font-family: var(--font-sans);

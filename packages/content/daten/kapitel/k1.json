@@ -42,12 +42,14 @@
           {
             "schluessel": "nettoCent",
             "titel": "Netto je Monat",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           },
           {
             "schluessel": "lebenshaltungCent",
             "titel": "Lebenshaltung je Monat",
-            "einheit": "EURO"
+            "einheit": "EURO",
+            "zeit": "MONAT"
           }
         ]
       },

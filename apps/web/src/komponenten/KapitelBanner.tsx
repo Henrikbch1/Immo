@@ -1,6 +1,6 @@
 import { KAPITEL, kernLernziel } from '@immo/content';
 import { kapitelAbgeschlossen } from '@immo/sim-core';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { setzeGesehenStufe, useLernpfadFortschritt } from '../lernpfad/fortschritt.ts';
 import { stufenBanner } from '../lernpfad/modellStufe.ts';
 import { useModellStufe } from '../lernpfad/useModellStufe.ts';
@@ -13,6 +13,7 @@ import { knopfUmriss } from './knopf.ts';
  */
 export function KapitelBanner() {
   const { stand } = useSpiel();
+  const pfad = useRouterState({ select: (s) => s.location.pathname });
   const f = useLernpfadFortschritt();
   const stufe = useModellStufe();
   const id = stand?.meta.szenario?.id;
@@ -22,11 +23,14 @@ export function KapitelBanner() {
   );
   const neu = stufenBanner(f.gesehenStufe, stufe);
   if (!kapitel) return null;
+  if (fertig && pfad.endsWith('/ende')) return null;
   if (fertig) {
     return (
       <section aria-label="Kapitel" role="status" className="border-b border-positive bg-surface px-4 py-2">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="m-0 font-medium">Kapitel {kapitel.id} ist geschafft oder zu Ende.</p>
+          <p className="m-0 font-medium">
+            Kapitel {kapitel.id}: Alle Lernziele sind erreicht oder die Zeit des Kapitels ist um.
+          </p>
           <Link to="/lernpfad/$kapitel/ende" params={{ kapitel: kapitel.id }} className={knopfUmriss}>
             Zum Abschluss
           </Link>

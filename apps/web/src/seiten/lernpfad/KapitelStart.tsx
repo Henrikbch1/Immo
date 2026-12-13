@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
+import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { schalteHinweise } from '../../onboarding/fortschritt.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
@@ -13,6 +14,7 @@ import { dauerText, GEPLANTE_KAPITEL, kapitelStatus } from './ansicht.ts';
 /** Kapitel-Start (S-33): nennt vorher die Lernziele, die Dauer und was dich erwartet, dann beginnt das Spiel. */
 export function KapitelStart({ kapitelId }: { kapitelId: string }) {
   const k = kapitelPerId(kapitelId);
+  useSeitentitel(k ? `${k.nummer}: ${k.titel}` : `Kapitel ${kapitelId}`);
   const { stand, ladezustand } = useSpiel();
   const f = useLernpfadFortschritt();
   const navigate = useNavigate();
@@ -22,7 +24,9 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
     const geplant = GEPLANTE_KAPITEL.find((g) => g.id === kapitelId);
     return (
       <div className="max-w-2xl">
-        <h1 className="mt-0 text-3xl">Kapitel {kapitelId}</h1>
+        <h1 className="mt-0 text-3xl">
+          {geplant ? `${kapitelId}: ${geplant.titel}` : `Kapitel ${kapitelId}`}
+        </h1>
         <p className="text-muted">
           {geplant
             ? `${geplant.titel}: ${geplant.beschreibung} Dieses Kapitel kommt in ${geplant.sprint}.`
@@ -54,7 +58,10 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
   return (
     <div className="max-w-3xl">
       <nav aria-label="Brotkrume" className="text-sm">
-        <Link to="/lernpfad" className={textLink}>
+        <Link
+          to="/lernpfad"
+          className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+        >
           Lernpfad
         </Link>
       </nav>
@@ -94,20 +101,19 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
             Weiterspielen
           </Link>
         ) : null}
-        {!frage ? (
-          <button
-            type="button"
-            className={laeuftHier ? knopfUmriss : knopfPrimaer}
-            disabled={ladezustand === 'laedt'}
-            onClick={() => (stand ? setFrage(true) : starte())}
-          >
-            {laeuftHier
-              ? 'Kapitel neu beginnen'
-              : status === 'abgeschlossen'
-                ? 'Kapitel wiederholen'
-                : 'Kapitel beginnen'}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className={laeuftHier ? knopfUmriss : knopfPrimaer}
+          disabled={ladezustand === 'laedt'}
+          aria-expanded={stand ? frage : undefined}
+          onClick={() => (stand ? setFrage(!frage) : starte())}
+        >
+          {laeuftHier
+            ? 'Kapitel neu beginnen'
+            : status === 'abgeschlossen'
+              ? 'Kapitel wiederholen'
+              : 'Kapitel beginnen'}
+        </button>
         <Link to="/lernpfad/$kapitel/loesung" params={{ kapitel: k.id }} className={knopfUmriss}>
           Musterlösung ansehen
         </Link>
@@ -123,7 +129,7 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" className={knopfKritisch} onClick={starte}>
-              Kapitel beginnen
+              Laufendes Spiel ersetzen und beginnen
             </button>
             <button type="button" className={knopfUmriss} onClick={() => setFrage(false)}>
               Abbrechen

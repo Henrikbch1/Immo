@@ -31,6 +31,10 @@ const tab =
   'flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs text-muted no-underline ' +
   'hover:text-fg data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-fg';
 
+/** Ziel eines Bereichs in der Navigation; die Akademie führt in den Lernpfad (S-33), der unter `/lernpfad` liegt. */
+const bereichsZiel = (b: { id: string; pfad: string }) =>
+  (b.id === 'akademie' ? '/lernpfad' : `/spiel/$spielId/${b.pfad}`) as never;
+
 /** Ohne Spiel: leeres Kalenderblatt, „Neues Spiel“. */
 const OHNE_SPIEL: ZeitleisteProps = { monat: null, kontostandCent: null, offeneEntscheidungen: 0 };
 
@@ -171,8 +175,8 @@ export function AppShell() {
         {BEREICHE.map((b) => (
           <Link
             key={b.id}
-            to={`/spiel/$spielId/${b.pfad}`}
-            params={{ spielId }}
+            to={bereichsZiel(b)}
+            params={{ spielId } as never}
             className={`${register} flex-col justify-center gap-1 px-1 py-2 text-xs gross:flex-row gross:justify-start gross:gap-3 gross:px-4 gross:text-base ${b.id === 'akademie' ? 'mt-6' : ''}`}
           >
             <b.icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0" />
@@ -213,7 +217,7 @@ export function AppShell() {
         </div>
         <nav aria-label="Hauptnavigation" className="grid h-14 grid-cols-5 border-t border-border-decor">
           {BEREICHE.filter((b) => !b.nurMenueMobil).map((b) => (
-            <Link key={b.id} to={`/spiel/$spielId/${b.pfad}`} params={{ spielId }} className={tab}>
+            <Link key={b.id} to={bereichsZiel(b)} params={{ spielId } as never} className={tab}>
               <b.icon aria-hidden size={20} strokeWidth={1.75} />
               <span>
                 {b.kurz}

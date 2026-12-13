@@ -99,7 +99,8 @@ export function lernpfadAnsicht(
       lernziele: k.lernziele.map((z) => ({ id: z.id, titel: z.titel })),
       dauer: dauerText(k.dauerMinuten),
       status,
-      voraussetzung: status === 'gesperrt' ? `Schließe zuerst ${offen.join(' und ')} ab.` : null,
+      voraussetzung:
+        status === 'gesperrt' ? `Baut auf ${offen.join(' und ')} auf. Du kannst trotzdem beginnen.` : null,
       ergebnis: ergebnisText(k, f),
       sprint: null,
     };
@@ -123,8 +124,8 @@ export const STATUS_TEXT: Record<KapitelStatus, string> = {
   abgeschlossen: 'Abgeschlossen',
   laeuft: 'Läuft gerade',
   offen: 'Bereit',
-  gesperrt: 'Noch gesperrt',
-  geplant: 'Noch leer',
+  gesperrt: 'Empfohlen nach der Voraussetzung',
+  geplant: 'Geplant',
 };
 
 /** Fading der Musterlösung (03 §3.8.3): erste Begegnung mit einer Aktion vorgerechnet, zweite verkürzt, danach ausgeblendet. */

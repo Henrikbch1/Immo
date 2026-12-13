@@ -35,6 +35,8 @@ export const SchrittZahl = z.object({
   schluessel: z.string().regex(/^[a-zA-Z]+$/),
   titel: z.string().min(2),
   einheit: z.enum(['EURO', 'BP', 'MONATE', 'JAHRE']),
+  /** Worauf sich der Wert bezieht; ohne Angabe einmalig. */
+  zeit: z.enum(['MONAT', 'JAHR', 'EINMALIG']).optional(),
 });
 
 export const Schritt = z.object({

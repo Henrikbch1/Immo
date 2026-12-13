@@ -5,6 +5,7 @@ import { Check, Minus } from 'lucide-react';
 import { useEffect } from 'react';
 import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { meldeKapitelEnde } from '../../lernpfad/fortschritt.ts';
+import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro } from '../../spiel/texte.ts';
 
@@ -17,13 +18,13 @@ export function begruendungText(z: LernzielStand): string {
     case 'LEBENSHALTUNG_OFFEN':
       return 'Deine Lebenshaltung ist noch eine Schätzung. Bestätige sie im Haushalt.';
     case 'ANTRAG_BEANTWORTET':
-      return `Du hast ${w.gestellt ?? 0} Anfrage(n) gestellt, ${w.beantwortet ?? 0} sind beantwortet.`;
+      return `Du hast ${w.gestellt ?? 0} ${w.gestellt === 1 ? 'Anfrage' : 'Anfragen'} gestellt, davon ${w.beantwortet === 1 ? 'ist eine' : `sind ${w.beantwortet ?? 0}`} beantwortet.`;
     case 'ANTRAG_OFFEN':
       return 'Es liegt noch keine beantwortete Kreditanfrage vor.';
     case 'OBJEKT_GEKAUFT':
-      return `Du besitzt ${w.objekte ?? 0} Objekt(e).`;
+      return w.objekte === 1 ? 'Du besitzt ein Objekt.' : `Du besitzt ${w.objekte ?? 0} Objekte.`;
     case 'OBJEKT_OFFEN':
-      return `Du besitzt ${w.objekte ?? 0} Objekt(e), gebraucht werden ${w.ziel ?? 1}.`;
+      return `Du besitzt noch kein Objekt, gebraucht wird mindestens ${w.ziel ?? 1}.`;
     case 'DARLEHEN_LAEUFT':
       return 'Ein Darlehen ist ausgezahlt und läuft.';
     case 'DARLEHEN_OFFEN':
@@ -50,6 +51,7 @@ const gemeldet = new Set<string>();
 /** Kapitel-Ende (S-33): Lernziele mit Begründung, Rückblick-Fragen, Musterlösung und „Wiederholen“. */
 export function KapitelEnde({ kapitelId }: { kapitelId: string }) {
   const k = kapitelPerId(kapitelId);
+  useSeitentitel(k ? `${k.nummer}: Abschluss` : 'Abschluss');
   const { stand } = useSpiel();
   const laeuftHier = Boolean(k && stand?.meta.szenario?.id === k.szenario);
   const ziele = k ? k.lernziele.map(kernLernziel) : [];
@@ -101,7 +103,10 @@ export function KapitelEnde({ kapitelId }: { kapitelId: string }) {
   return (
     <div className="max-w-3xl">
       <nav aria-label="Brotkrume" className="text-sm">
-        <Link to="/lernpfad" className={textLink}>
+        <Link
+          to="/lernpfad"
+          className="inline-flex min-h-11 items-center text-primary underline hover:no-underline"
+        >
           Lernpfad
         </Link>
       </nav>
@@ -147,7 +152,7 @@ export function KapitelEnde({ kapitelId }: { kapitelId: string }) {
             Rückblick
           </h2>
           <p className="mt-0 text-muted">Drei Minuten für dich, ohne Wertung:</p>
-          <ol className="m-0 max-w-prose pl-5">
+          <ol className="m-0 max-w-prose list-decimal pl-5">
             {k.debriefFragen.map((q) => (
               <li key={q} className="py-1">
                 {q}

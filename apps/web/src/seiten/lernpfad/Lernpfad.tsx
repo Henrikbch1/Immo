@@ -2,6 +2,7 @@ import { KAPITEL } from '@immo/content';
 import { Link } from '@tanstack/react-router';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
+import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { type KarteAnsicht, lernpfadAnsicht, STATUS_TEXT } from './ansicht.ts';
 
@@ -56,6 +57,7 @@ function Karte({ k }: { k: KarteAnsicht }) {
 
 /** S-33 Lernpfad: die Kapitel als Register mit Status, Lernzielen und Dauer. Gesperrte Kapitel bleiben sichtbar. */
 export function Lernpfad() {
+  useSeitentitel('Lernpfad');
   const { stand } = useSpiel();
   const f = useLernpfadFortschritt();
   const laeuft = stand?.meta.szenario
