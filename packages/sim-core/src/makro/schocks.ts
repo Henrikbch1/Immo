@@ -20,11 +20,38 @@ export function schockOverrides(
 ): MakroOverride[] {
   switch (typ) {
     case 'ZINSSCHOCK':
-      return [{ var: 'bauzins10', op: 'ADD', wert: staerke ?? p.zinsBp, ab, dauer: 12, abklingBp: 1500 }];
+      return [
+        {
+          var: 'bauzins10',
+          op: 'ADD',
+          wert: staerke ?? p.zinsBp,
+          ab,
+          dauer: p.dauer.zins,
+          abklingBp: p.abklingBp.zins,
+        },
+      ];
     case 'PREISKORREKTUR':
-      return [{ var: 'preisIdx', op: 'ADD', wert: staerke ?? p.preisBp, ab, dauer: 12, abklingBp: 500 }];
+      return [
+        {
+          var: 'preisIdx',
+          op: 'ADD',
+          wert: staerke ?? p.preisBp,
+          ab,
+          dauer: p.dauer.preis,
+          abklingBp: p.abklingBp.preis,
+        },
+      ];
     case 'INFLATIONSSCHUB':
-      return [{ var: 'vpiRate', op: 'ADD', wert: staerke ?? p.inflationBp, ab, dauer: 6, abklingBp: 2500 }];
+      return [
+        {
+          var: 'vpiRate',
+          op: 'ADD',
+          wert: staerke ?? p.inflationBp,
+          ab,
+          dauer: p.dauer.inflation,
+          abklingBp: p.abklingBp.inflation,
+        },
+      ];
   }
 }
 

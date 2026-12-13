@@ -50,18 +50,19 @@ function regimeWert(
   titel: string,
   wert: number,
   status: Parameter['status'],
-  luecke: string,
+  luecke: string | undefined,
   hinweis?: string,
+  einheit: Parameter['einheit'] = 'bp',
 ): Parameter {
   return {
     id,
     titel,
     wert,
-    einheit: 'bp',
+    einheit,
     status,
     quelle: REGIME_QUELLE,
     stand: STAND,
-    luecke,
+    ...(luecke ? { luecke } : {}),
     ...(hinweis ? { hinweis } : {}),
   };
 }
@@ -89,13 +90,21 @@ type RegimeParameterId =
   | 'macro.corr.vpiMiete'
   | 'macro.schock.zins.bp'
   | 'macro.schock.preis.bp'
-  | 'macro.schock.inflation.bp';
+  | 'macro.schock.inflation.bp'
+  | 'macro.schock.zins.dauer'
+  | 'macro.schock.preis.dauer'
+  | 'macro.schock.inflation.dauer'
+  | 'macro.schock.zins.abklingBp'
+  | 'macro.schock.preis.abklingBp'
+  | 'macro.schock.inflation.abklingBp';
 
 function regimeParameter(): Record<RegimeParameterId, Parameter> {
   const r = (id: string, titel: string, wert: number, luecke: string, hinweis?: string) =>
     [id, regimeWert(id, titel, wert, 'GESCHÄTZT', luecke, hinweis)] as const;
   const d = (id: string, titel: string, wert: number, hinweis?: string) =>
-    [id, regimeWert(id, titel, wert, 'DESIGN', 'LR-01', hinweis)] as const;
+    [id, regimeWert(id, titel, wert, 'DESIGN', undefined, hinweis)] as const;
+  const m = (id: string, titel: string, wert: number) =>
+    [id, regimeWert(id, titel, wert, 'DESIGN', undefined, undefined, 'monate')] as const;
   return Object.fromEntries([
     r(
       'macro.regime.p.normalBoom',
@@ -163,6 +172,20 @@ function regimeParameter(): Record<RegimeParameterId, Parameter> {
       'Schock-Katalog: Inflationsschub, Stärke',
       300,
       'Katalog `schockOverrides`, Dauer 6 Monate',
+    ),
+    m('macro.schock.zins.dauer', 'Schock-Katalog: Zinsschock, Dauer in Monaten', 12),
+    m('macro.schock.preis.dauer', 'Schock-Katalog: Preiskorrektur, Dauer in Monaten', 12),
+    m('macro.schock.inflation.dauer', 'Schock-Katalog: Inflationsschub, Dauer in Monaten', 6),
+    d('macro.schock.zins.abklingBp', 'Schock-Katalog: Zinsschock, Abklingen je Monat nach der Dauer', 1500),
+    d(
+      'macro.schock.preis.abklingBp',
+      'Schock-Katalog: Preiskorrektur, Abklingen je Monat nach der Dauer',
+      500,
+    ),
+    d(
+      'macro.schock.inflation.abklingBp',
+      'Schock-Katalog: Inflationsschub, Abklingen je Monat nach der Dauer',
+      2500,
     ),
   ]) as Record<RegimeParameterId, Parameter>;
 }
@@ -274,7 +297,13 @@ export interface RegimeParameter {
   sigmaStressBp: number;
   betaZinsBp: number;
   corr: { zinsVpi: number; zinsPreis: number; vpiMiete: number };
-  schock: { zinsBp: number; preisBp: number; inflationBp: number };
+  schock: {
+    zinsBp: number;
+    preisBp: number;
+    inflationBp: number;
+    dauer: { zins: number; preis: number; inflation: number };
+    abklingBp: { zins: number; preis: number; inflation: number };
+  };
 }
 
 /** Die Parameter aus der Registry. */
@@ -324,6 +353,16 @@ export function makroParameter(): MakroParameter {
         zinsBp: w('macro.schock.zins.bp'),
         preisBp: w('macro.schock.preis.bp'),
         inflationBp: w('macro.schock.inflation.bp'),
+        dauer: {
+          zins: w('macro.schock.zins.dauer'),
+          preis: w('macro.schock.preis.dauer'),
+          inflation: w('macro.schock.inflation.dauer'),
+        },
+        abklingBp: {
+          zins: w('macro.schock.zins.abklingBp'),
+          preis: w('macro.schock.preis.abklingBp'),
+          inflation: w('macro.schock.inflation.abklingBp'),
+        },
       },
     },
   };
