@@ -1,10 +1,12 @@
 import 'fake-indexeddb/auto';
 import {
   migriere,
+  mitCheckpoint,
   mitKeyframe,
   neuesSpiel,
   pruefsumme,
   RULES_VERSION,
+  rueckblickAuf,
   SCHEMA_VERSION,
   type Spielstand,
   type SpielstandV1,
@@ -206,6 +208,26 @@ describe('Slots, Keyframes und weiches Löschen (Z8)', () => {
     if (!r.ok) throw new Error(r.grund);
     expect(r.keyframes?.map((k) => k.monat)).toEqual([k0[0]?.monat]);
     expect(spielstandHash(r.keyframes?.[0]?.stand as never)).toBe(spielstandHash(k0[0]?.stand as never));
+  });
+
+  it('Checkpoints behalten ihren Anlass, Rückblicke werden mitgespeichert (Z18)', async () => {
+    const s = neuesSpiel({ profilId: 'S1', seed: SEED, hilfestufe: 1 });
+    const kf = mitCheckpoint(mitKeyframe([], s), s, {
+      art: 'ENTSCHEIDUNG',
+      befehlTyp: 'beurkunden',
+      angebotId: 'A1',
+    });
+    const rueck = [
+      rueckblickAuf(weiter(s, { typ: 'MONAT' }).stand, kf[1] as NonNullable<(typeof kf)[number]>),
+    ];
+    await speichereSpiel('auto', s, db, null, { keyframes: kf, rueckblicke: rueck });
+    const r = await ladeSpiel('auto', db);
+    if (!r.ok) throw new Error(r.grund);
+    expect(r.keyframes?.map((k) => k.anlass)).toEqual([
+      undefined,
+      { art: 'ENTSCHEIDUNG', befehlTyp: 'beurkunden', angebotId: 'A1' },
+    ]);
+    expect(r.rueckblicke).toEqual(rueck);
   });
 
   it('manuelle Slots mit Name, Liste jüngster zuerst, weiches Löschen und Wiederherstellen', async () => {

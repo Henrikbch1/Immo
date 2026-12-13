@@ -6,16 +6,22 @@
  * Speichern und Löschen laufen nacheinander in einer Kette; nach dem Löschen schreibt kein älterer Stand mehr.
  */
 import {
+  anlassJahresbeginn,
+  anlassVorBefehl,
   anwenden,
   type BefehlDaten,
   befehl,
+  checkpointZurueck,
   type EigeneAngaben,
   type Fehler,
   type Hilfestufe,
   type Keyframe,
   type MonthIndex,
+  mitCheckpoint,
   mitKeyframe,
   neuesSpiel,
+  type Rueckblick,
+  rueckblickAuf,
   rueckgaengig as rueckgaengigImKern,
   type Spielstand,
   type StartprofilId,
@@ -52,6 +58,8 @@ export interface SpielZustand {
   monatsanfang: Spielstand | null;
   /** Jährliche Keyframes (Start und je zwölf Monate); liegen in der Datei, nicht im Spielstand. */
   keyframes: readonly Keyframe[];
+  /** Rückblicke auf verworfene Läufe (Lernmodus, „Zurück zum Entscheidungspunkt“); liegen neben dem Spielstand. */
+  rueckblicke: readonly Rueckblick[];
   ladezustand: Ladezustand;
   /** Gesetzt bei `ladezustand === 'fehler'`. */
   ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | null;
@@ -69,6 +77,7 @@ export interface Speicher {
     stand: Spielstand,
     monatsanfang: Spielstand | null,
     keyframes: readonly Keyframe[],
+    rueckblicke: readonly Rueckblick[],
   ) => Promise<void>;
   loeschen: () => Promise<void>;
 }
@@ -85,6 +94,11 @@ export interface SpielStore {
     optionen?: { seed?: string; hilfestufe?: Hilfestufe },
   ) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
+  /**
+   * Lernmodus: springt zum Checkpoint mit der Nummer `nr` (Index unter den Checkpoints, alt zuerst). Der Stand ist danach
+   * genau der damalige; was du danach getan hast, bleibt als Rückblick erhalten. Liefert false ohne Checkpoint.
+   */
+  zurueckZuCheckpoint: (nr: number) => boolean;
   /** Wendet einen Spielerbefehl an. Liefert den Fehler des Kerns, wenn er ungültig ist. */
   fuehreAus: (daten: BefehlDaten) => Fehler | null;
   /** Folgen eines Befehls, ohne ihn anzuwenden. `null` ohne Spiel. */
@@ -106,6 +120,7 @@ export interface SpielStore {
     stand: Spielstand,
     monatsanfang: Spielstand | null,
     keyframes: readonly Keyframe[],
+    rueckblicke?: readonly Rueckblick[],
   ) => boolean;
   /** Nach einem Speicherfehler erneut versuchen. */
   speichereErneut: () => void;
@@ -123,6 +138,7 @@ const ANFANG: SpielZustand = {
   stand: null,
   monatsanfang: null,
   keyframes: [],
+  rueckblicke: [],
   ladezustand: 'laedt',
   ladefehler: null,
   speicherstatus: 'ruhe',
@@ -149,14 +165,19 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   }
 
   /** Speichern in Reihe: der zuletzt angestoßene Stand landet zuletzt in der Datenbank. */
-  function autosave(stand: Spielstand, monatsanfang: Spielstand | null, keyframes: readonly Keyframe[]) {
+  function autosave(
+    stand: Spielstand,
+    monatsanfang: Spielstand | null,
+    keyframes: readonly Keyframe[],
+    rueckblicke: readonly Rueckblick[],
+  ) {
     const gen = generation;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
       // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
       if (gen !== generation) return;
       try {
-        await speicher.speichern(stand, monatsanfang, keyframes);
+        await speicher.speichern(stand, monatsanfang, keyframes, rueckblicke);
         if (zustand.stand === stand)
           setze({ speicherstatus: 'gespeichert', speicherfehler: null, loeschfehler: null });
       } catch (e) {
@@ -168,7 +189,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   function neuerStand(stand: Spielstand, monatsanfang: Spielstand | null, teil: Partial<SpielZustand> = {}) {
     const keyframes = mitKeyframe(teil.keyframes ?? zustand.keyframes, stand);
     setze({ ...teil, stand, monatsanfang, keyframes, ladezustand: 'bereit', ladefehler: null });
-    autosave(stand, monatsanfang, keyframes);
+    autosave(stand, monatsanfang, keyframes, teil.rueckblicke ?? zustand.rueckblicke);
   }
 
   return {
@@ -198,16 +219,25 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
           stand: ergebnis.stand,
           monatsanfang: ergebnis.monatsanfang ?? (hatBefehle ? null : ergebnis.stand),
           keyframes: ergebnis.keyframes ?? [],
+          rueckblicke: ergebnis.rueckblicke ?? [],
           ladezustand: 'bereit',
           ladefehler: null,
         });
       } else if (ergebnis.grund === 'KEIN_SPIEL')
-        setze({ stand: null, monatsanfang: null, keyframes: [], ladezustand: 'bereit', ladefehler: null });
+        setze({
+          stand: null,
+          monatsanfang: null,
+          keyframes: [],
+          rueckblicke: [],
+          ladezustand: 'bereit',
+          ladefehler: null,
+        });
       else
         setze({
           stand: null,
           monatsanfang: null,
           keyframes: [],
+          rueckblicke: [],
           ladezustand: 'fehler',
           ladefehler: ergebnis.grund,
         });
@@ -221,7 +251,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });
-      neuerStand(stand, stand, { meldung: null, keyframes: [] });
+      neuerStand(stand, stand, { meldung: null, keyframes: [], rueckblicke: [] });
       return stand;
     },
     weiter(modus) {
@@ -231,6 +261,9 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       let keyframes = zustand.keyframes;
       const ergebnis = weiterImKern(alt, modus, weltDerApp(), (s) => {
         keyframes = mitKeyframe(keyframes, s);
+        // Lernmodus: zu Jahresbeginn ein Checkpoint (O-08).
+        const jahr = anlassJahresbeginn(s, keyframes);
+        if (jahr) keyframes = mitCheckpoint(keyframes, s, jahr);
       });
       const offen = Object.values(ergebnis.stand.posteingang)
         .filter((n) => n.stoppt && n.status === 'OFFEN')
@@ -256,7 +289,11 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const welt = weltDerApp();
       const fehler = validieren(alt, b, welt);
       if (fehler) return fehler;
-      neuerStand(anwenden(alt, b, welt), zustand.monatsanfang);
+      // Lernmodus: vor jeder unumkehrbaren Entscheidung ein Checkpoint auf dem Stand davor (O-05, O-08).
+      const anlass = anlassVorBefehl(alt, b);
+      neuerStand(anwenden(alt, b, welt), zustand.monatsanfang, {
+        ...(anlass ? { keyframes: mitCheckpoint(zustand.keyframes, alt, anlass) } : {}),
+      });
       return null;
     },
     vorschau(daten) {
@@ -271,6 +308,19 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       neuerStand(neu, monatsanfang);
       return true;
     },
+    zurueckZuCheckpoint(nr) {
+      const alt = zustand.stand;
+      if (!alt) return false;
+      const z = checkpointZurueck(zustand.keyframes, nr);
+      if (!z) return false;
+      // Der Stand ist exakt der damalige (gleicher Hash); der verworfene Lauf bleibt als Rückblick (Tagebuch und Analyse).
+      neuerStand(z.stand, z.stand, {
+        keyframes: z.keyframes,
+        rueckblicke: [...zustand.rueckblicke, rueckblickAuf(alt, z.ziel)],
+        meldung: null,
+      });
+      return true;
+    },
     async loesche() {
       // Erst im Speicher verwerfen (vor jedem await), damit kein Weiter mehr auf dem alten Stand läuft.
       generation += 1;
@@ -278,6 +328,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         stand: null,
         monatsanfang: null,
         keyframes: [],
+        rueckblicke: [],
         ladezustand: 'bereit',
         ladefehler: null,
         meldung: null,
@@ -300,13 +351,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       }
     },
     gespeichert: () => kette,
-    ersetzeSpiel(stand, monatsanfang, keyframes) {
+    ersetzeSpiel(stand, monatsanfang, keyframes, rueckblicke = []) {
       if (zustand.ladezustand === 'laedt') return false;
-      neuerStand(stand, monatsanfang, { meldung: null, keyframes });
+      neuerStand(stand, monatsanfang, { meldung: null, keyframes, rueckblicke });
       return true;
     },
     speichereErneut() {
-      if (zustand.stand) autosave(zustand.stand, zustand.monatsanfang, zustand.keyframes);
+      if (zustand.stand)
+        autosave(zustand.stand, zustand.monatsanfang, zustand.keyframes, zustand.rueckblicke);
     },
     meldungSchliessen() {
       setze({ meldung: null });

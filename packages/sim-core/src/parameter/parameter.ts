@@ -15,6 +15,7 @@ import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/po
 import { STRESS_PARAMETER, type StressParameterId } from '../projektion/stressParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
+import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/checkpointParameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
 import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter.ts';
@@ -746,6 +747,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...VERKAUF_PARAMETER,
   ...KRISE_PARAMETER,
   ...STRESS_PARAMETER,
+  ...CHECKPOINT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
   ...PORTFOLIO_PARAMETER,
 };
@@ -776,6 +778,7 @@ export type ParameterId =
   | VerkaufParameterId
   | KriseParameterId
   | StressParameterId
+  | CheckpointParameterId
   | DienstleisterParameterId
   | PortfolioParameterId;
 

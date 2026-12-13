@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto';
 import {
+  aktiveAngebotIds,
+  checkpointsVon,
   monthIndex,
   neuesSpiel,
   type Spielstand,
@@ -17,7 +19,8 @@ const offen: ImmoDb[] = [];
 function speicherMit(db: ImmoDb): Speicher {
   return {
     laden: () => ladeSpiel('auto', db),
-    speichern: (s, anfang, keyframes) => speichereSpiel('auto', s, db, anfang, { keyframes }),
+    speichern: (s, anfang, keyframes, rueckblicke) =>
+      speichereSpiel('auto', s, db, anfang, { keyframes, rueckblicke }),
     loeschen: () => loescheSpiel('auto', db),
   };
 }
@@ -356,5 +359,56 @@ describe('Undo im Monat (Z7 T6)', () => {
     await b.initialisiere();
     expect(b.get().monatsanfang).toBeNull();
     expect(b.rueckgaengig()).toBe(false);
+  });
+});
+
+describe('Checkpoints im Lernmodus (Z18)', () => {
+  it('vor einer Besichtigung entsteht ein Checkpoint, Zurück ergibt denselben Hash und einen Rückblick', async () => {
+    const db = neueDb();
+    const store = erzeugeSpielStore(speicherMit(db), () => SEED);
+    await store.initialisiere();
+    const start = store.starte('S1', undefined, { hilfestufe: 1 }) as Spielstand;
+    const hash0 = spielstandHash(start);
+    const angebotId = aktiveAngebotIds(start, start.spieler.regionId)[0] as string;
+    expect(store.fuehreAus({ typ: 'besichtigungBuchen', angebotId })).toBeNull();
+    const cps = checkpointsVon(store.get().keyframes);
+    expect(cps).toHaveLength(1);
+    expect(cps[0]?.anlass).toMatchObject({ art: 'ENTSCHEIDUNG', befehlTyp: 'besichtigungBuchen', angebotId });
+    store.weiter({ typ: 'MONAT' });
+    expect(store.zurueckZuCheckpoint(0)).toBe(true);
+    const z = store.get();
+    expect(spielstandHash(z.stand as Spielstand)).toBe(hash0);
+    expect(checkpointsVon(z.keyframes)).toHaveLength(0);
+    expect(z.rueckblicke).toHaveLength(1);
+    expect(z.rueckblicke[0]).toMatchObject({
+      verworfenBisMonat: start.uhr.monat + 1,
+      befehle: { besichtigungBuchen: 1 },
+    });
+    // Rückblick und Checkpoints überstehen Speichern und Laden
+    await store.gespeichert();
+    const geladen = await ladeSpiel('auto', db);
+    if (!geladen.ok) throw new Error(geladen.grund);
+    expect(geladen.rueckblicke).toHaveLength(1);
+    expect(store.zurueckZuCheckpoint(0)).toBe(false);
+  });
+
+  it('ohne Lernmodus gibt es keine Checkpoints und kein Zurück', async () => {
+    const store = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await store.initialisiere();
+    const start = store.starte('S1') as Spielstand;
+    const angebotId = aktiveAngebotIds(start, start.spieler.regionId)[0] as string;
+    store.fuehreAus({ typ: 'besichtigungBuchen', angebotId });
+    expect(checkpointsVon(store.get().keyframes)).toHaveLength(0);
+    expect(store.zurueckZuCheckpoint(0)).toBe(false);
+  });
+
+  it('zu Jahresbeginn legt „Weiter“ im Lernmodus einen Checkpoint an', async () => {
+    const store = erzeugeSpielStore(speicherMit(neueDb()), () => SEED);
+    await store.initialisiere();
+    store.starte('S1', undefined, { hilfestufe: 1 });
+    store.weiter({ typ: 'MONAT' });
+    store.weiter({ typ: 'MONAT' });
+    const cps = checkpointsVon(store.get().keyframes);
+    expect(cps.map((c) => c.anlass?.art)).toEqual(['JAHRESBEGINN']);
   });
 });

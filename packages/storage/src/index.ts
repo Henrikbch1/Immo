@@ -9,6 +9,7 @@ import {
   migriere,
   pruefsumme,
   RULES_VERSION,
+  type Rueckblick,
   type Spielstand,
   type SpielstandV1,
   spielstandHash,
@@ -43,7 +44,9 @@ export interface SpeicherEnvelope {
   /** Anzeigename des Slots (frei wählbar bei manuellen Slots). */
   name?: string;
   /** Jährliche Keyframes (Schema wie `snapshot`; je Keyframe wird beim Laden migriert). */
-  keyframes?: Array<{ monat: number; stand: Spielstand | SpielstandV1 }>;
+  keyframes?: Array<{ monat: number; stand: Spielstand | SpielstandV1; anlass?: Keyframe['anlass'] }>;
+  /** Rückblicke auf verworfene Läufe nach „Zurück zum Entscheidungspunkt“ (Lernmodus, Z18). */
+  rueckblicke?: Rueckblick[];
   /** Weich gelöscht (ISO 8601); der Slot erscheint nicht mehr in der Liste, bis er wiederhergestellt wird. */
   geloeschtAm?: string | null;
 }
@@ -54,7 +57,13 @@ export interface SpeicherEnvelope {
  */
 export type LadeGrund = 'PRUEFSUMME' | 'SCHEMA' | 'REGELSTAND' | 'KEIN_SPIEL';
 export type LadeErgebnis =
-  | { ok: true; stand: Spielstand; monatsanfang?: Spielstand; keyframes?: Keyframe[] }
+  | {
+      ok: true;
+      stand: Spielstand;
+      monatsanfang?: Spielstand;
+      keyframes?: Keyframe[];
+      rueckblicke?: Rueckblick[];
+    }
   | { ok: false; grund: LadeGrund };
 
 export const DB_NAME = 'immo';
@@ -93,7 +102,7 @@ export function envelope(
   stand: Spielstand,
   gespeichertAm: string,
   monatsanfang?: Spielstand | null,
-  extra: { name?: string; keyframes?: readonly Keyframe[] } = {},
+  extra: { name?: string; keyframes?: readonly Keyframe[]; rueckblicke?: readonly Rueckblick[] } = {},
 ): SpeicherEnvelope {
   return {
     slot,
@@ -107,8 +116,15 @@ export function envelope(
     name: extra.name ?? (slot === 'auto' ? 'Autosave' : slot),
     geloeschtAm: null,
     ...(extra.keyframes && extra.keyframes.length > 0
-      ? { keyframes: extra.keyframes.map((k) => ({ monat: k.monat as number, stand: k.stand })) }
+      ? {
+          keyframes: extra.keyframes.map((k) => ({
+            monat: k.monat as number,
+            stand: k.stand,
+            ...(k.anlass ? { anlass: k.anlass } : {}),
+          })),
+        }
       : {}),
+    ...(extra.rueckblicke && extra.rueckblicke.length > 0 ? { rueckblicke: [...extra.rueckblicke] } : {}),
     ...(monatsanfang && monatsanfang !== stand
       ? { monatsanfang, monatsanfangPruefsumme: spielstandHash(monatsanfang) }
       : {}),
@@ -120,7 +136,7 @@ export async function speichereSpiel(
   stand: Spielstand,
   db: ImmoDb = standardDatenbank(),
   monatsanfang: Spielstand | null = null,
-  extra: { name?: string; keyframes?: readonly Keyframe[] } = {},
+  extra: { name?: string; keyframes?: readonly Keyframe[]; rueckblicke?: readonly Rueckblick[] } = {},
 ): Promise<void> {
   await db.spielstaende.put(envelope(slot, stand, new Date().toISOString(), monatsanfang, extra));
 }
@@ -154,6 +170,7 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
       stand,
       ...(anfang ? { monatsanfang: anfang } : {}),
       ...(keyframes.length > 0 ? { keyframes } : {}),
+      ...(e.rueckblicke && e.rueckblicke.length > 0 ? { rueckblicke: e.rueckblicke } : {}),
     };
   } catch {
     return { ok: false, grund: 'SCHEMA' };
@@ -179,7 +196,7 @@ function ladeKeyframes(e: SpeicherEnvelope, stand: Spielstand): Keyframe[] {
     try {
       const s = migriere(k.stand);
       if (s.meta.seed === stand.meta.seed && s.uhr.monat === k.monat)
-        aus.push({ monat: s.uhr.monat, stand: s });
+        aus.push({ monat: s.uhr.monat, stand: s, ...(k.anlass ? { anlass: k.anlass } : {}) });
     } catch {
       // Zusatzdaten: ein unlesbarer Keyframe macht den Spielstand nicht unbrauchbar.
     }

@@ -3,7 +3,14 @@
  * Umbenennen, Export und Import als `.immosave`, weiches Löschen mit Papierkorb. Der laufende Autosave bleibt
  * unberührt, bis ein Slot bewusst geladen wird.
  */
-import { type Keyframe, nettovermoegen, pw, type Spielstand, spielstandHash } from '@immo/sim-core';
+import {
+  type Keyframe,
+  nettovermoegen,
+  pw,
+  type Rueckblick,
+  type Spielstand,
+  spielstandHash,
+} from '@immo/sim-core';
 import {
   baueEnvelope,
   benenneSlot,
@@ -83,9 +90,10 @@ export async function speichereAls(
   monatsanfang: Spielstand | null,
   keyframes: readonly Keyframe[],
   db: ImmoDb = standardDatenbank(),
+  rueckblicke: readonly Rueckblick[] = [],
 ): Promise<Slot> {
   const slot = await naechsterManuellerSlot(db);
-  await speichereSpiel(slot, stand, db, monatsanfang, { name, keyframes });
+  await speichereSpiel(slot, stand, db, monatsanfang, { name, keyframes, rueckblicke });
   return slot;
 }
 
@@ -100,6 +108,7 @@ export async function dupliziere(
   await speichereSpiel(neu, r.stand, db, r.monatsanfang ?? null, {
     name: neuerName,
     keyframes: r.keyframes ?? [],
+    rueckblicke: r.rueckblicke ?? [],
   });
   return neu;
 }
@@ -156,7 +165,11 @@ export async function importiereDatei(
   const slot = await naechsterManuellerSlot(db);
   await speichereSpiel(slot, stand, db, (r.e.monatsanfang as Spielstand | undefined) ?? null, {
     name,
-    keyframes: r.e.keyframes.map((k) => ({ monat: k.monat, stand: k.stand as Spielstand })),
+    keyframes: r.e.keyframes.map((k) => ({
+      monat: k.monat,
+      stand: k.stand as Spielstand,
+      ...(k.anlass ? { anlass: k.anlass } : {}),
+    })),
   });
   return { ok: true, slot };
 }

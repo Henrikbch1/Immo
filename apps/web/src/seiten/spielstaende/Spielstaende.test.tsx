@@ -47,7 +47,7 @@ async function storeMitSpiel(): Promise<SpielStore> {
   const store = erzeugeSpielStore(
     {
       laden: () => ladeSpiel('auto', db),
-      speichern: (s, a, k) => speichereSpiel('auto', s, db, a, { keyframes: k }),
+      speichern: (s, a, k, r) => speichereSpiel('auto', s, db, a, { keyframes: k, rueckblicke: r }),
       loeschen: () => loescheSpiel('auto', db),
     },
     () => SEED,

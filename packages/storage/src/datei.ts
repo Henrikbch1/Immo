@@ -70,7 +70,11 @@ export async function importiere(datei: Blob): Promise<ImportErgebnis> {
   try {
     const snapshot = hebe(roh.snapshot);
     const keyframes = roh.keyframes.map(
-      (k): Keyframe => ({ monat: k.monat as Keyframe['monat'], stand: hebe(k.stand) }),
+      (k): Keyframe => ({
+        monat: k.monat as Keyframe['monat'],
+        stand: hebe(k.stand),
+        ...(k.anlass ? { anlass: k.anlass as NonNullable<Keyframe['anlass']> } : {}),
+      }),
     );
     const monatsanfang = roh.monatsanfang ? hebe(roh.monatsanfang) : undefined;
     const ohnePruefsumme = {

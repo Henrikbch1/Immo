@@ -2,6 +2,7 @@ import { pw, spielstandHash } from '@immo/sim-core';
 import type { Slot } from '@immo/storage';
 import { Link } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { CheckpointListe } from '../../komponenten/CheckpointListe.tsx';
 import { Dialog } from '../../komponenten/Dialog.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { setzePruefsumme } from '../../shell/pruefsumme.ts';
@@ -51,7 +52,7 @@ type Frage = { art: 'laden' | 'loeschen'; zeile: SlotZeile } | null;
 
 /** S-03 Spielstände: laden, speichern, umbenennen, duplizieren, exportieren, importieren, löschen mit Papierkorb. */
 export function Spielstaende() {
-  const { stand, monatsanfang, keyframes } = useSpiel();
+  const { stand, monatsanfang, keyframes, rueckblicke } = useSpiel();
   const [zeilen, setZeilen] = useState<SlotZeile[] | null>(null);
   const [meldung, setMeldung] = useState<{ text: string; fehler: boolean }>({ text: '', fehler: false });
   const [neuerName, setNeuerName] = useState('');
@@ -84,7 +85,7 @@ export function Spielstaende() {
     const name =
       neuerName.trim() || `${PROFIL_TEXTE[stand.meta.profilId].name}, ${monatLang(stand.uhr.monat)}`;
     await spielStore.gespeichert();
-    await speichereAls(name, stand, monatsanfang, keyframes);
+    await speichereAls(name, stand, monatsanfang, keyframes, undefined, rueckblicke);
     setNeuerName('');
     sage(`Gespeichert als „${name}“.`);
     await neuLaden();
@@ -98,9 +99,16 @@ export function Spielstaende() {
     }
     if (stand && z.stand?.hash !== spielstandHash(stand)) {
       await spielStore.gespeichert();
-      await speichereAls(`Vor dem Laden: ${monatLang(stand.uhr.monat)}`, stand, monatsanfang, keyframes);
+      await speichereAls(
+        `Vor dem Laden: ${monatLang(stand.uhr.monat)}`,
+        stand,
+        monatsanfang,
+        keyframes,
+        undefined,
+        rueckblicke,
+      );
     }
-    if (!spielStore.ersetzeSpiel(r.stand, r.monatsanfang ?? null, r.keyframes ?? [])) {
+    if (!spielStore.ersetzeSpiel(r.stand, r.monatsanfang ?? null, r.keyframes ?? [], r.rueckblicke ?? [])) {
       return sage('Der Stand ließ sich gerade nicht laden. Versuche es gleich noch einmal.', true);
     }
     sage(`„${z.name}“ ist geladen. Dein bisheriges Spiel liegt als eigener Stand bereit.`);
@@ -196,6 +204,8 @@ export function Spielstaende() {
           <p className="m-0 text-muted">Es läuft kein Spiel, das du speichern könntest.</p>
         )}
       </section>
+
+      <CheckpointListe ueberschriftId="checkpoint-titel" />
 
       <section aria-labelledby="liste-titel" className="mb-8">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">

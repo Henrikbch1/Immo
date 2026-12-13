@@ -25,6 +25,13 @@ const StandHuelle = z
   })
   .passthrough();
 
+/** Anlass eines Checkpoints (Z18); jährliche Keyframes haben keinen. */
+const AnlassHuelle = z.object({
+  art: z.enum(['ENTSCHEIDUNG', 'JAHRESBEGINN']),
+  befehlTyp: z.string().optional(),
+  angebotId: z.string().optional(),
+});
+
 export const SaveEnvelopeSchema = z.object({
   format: z.literal(SAVE_FORMAT),
   schemaVersion: z.number().int().positive(),
@@ -33,7 +40,9 @@ export const SaveEnvelopeSchema = z.object({
   appVersion: z.string(),
   seed: z.string().min(1),
   snapshot: StandHuelle,
-  keyframes: z.array(z.object({ monat: z.number().int(), stand: StandHuelle })),
+  keyframes: z.array(
+    z.object({ monat: z.number().int(), stand: StandHuelle, anlass: AnlassHuelle.optional() }),
+  ),
   monatsanfang: StandHuelle.optional(),
   checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
 });
@@ -50,7 +59,7 @@ export interface SaveEnvelope {
   appVersion: string;
   seed: string;
   snapshot: Spielstand | SpielstandV1;
-  keyframes: Array<{ monat: MonthIndex; stand: Spielstand | SpielstandV1 }>;
+  keyframes: Array<{ monat: MonthIndex; stand: Spielstand | SpielstandV1; anlass?: Keyframe['anlass'] }>;
   monatsanfang?: Spielstand | SpielstandV1;
   checksum: `sha256:${string}`;
 }
@@ -90,7 +99,11 @@ export function baueEnvelope(a: {
     appVersion: a.appVersion,
     seed: a.stand.meta.seed,
     snapshot: a.stand,
-    keyframes: (a.keyframes ?? []).map((k) => ({ monat: k.monat, stand: k.stand })),
+    keyframes: (a.keyframes ?? []).map((k) => ({
+      monat: k.monat,
+      stand: k.stand,
+      ...(k.anlass ? { anlass: k.anlass } : {}),
+    })),
     ...(a.monatsanfang && a.monatsanfang !== a.stand ? { monatsanfang: a.monatsanfang } : {}),
   } satisfies Omit<SaveEnvelope, 'checksum'>;
   return { ...rest, checksum: pruefsummeVon(rest) };

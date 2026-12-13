@@ -1,7 +1,9 @@
 import type { BefehlDaten, Glaeubiger, Spielstand } from '@immo/sim-core';
 import { useMemo, useState } from 'react';
+import { CheckpointListe } from '../../komponenten/CheckpointListe.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
+import { zeigeCheckpoints } from '../../lernpfad/checkpoints.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
@@ -217,15 +219,19 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
         </ol>
       </section>
 
-      <section aria-labelledby="krise-zurueck" className="mb-4">
-        <h2 id="krise-zurueck" className="mt-0 mb-1 text-xl">
-          Zurück zum Entscheidungspunkt
-        </h2>
-        <p className="mt-0 max-w-prose text-muted">
-          Das Zurückspringen vor die Krise kommt mit den Checkpoints in Sprint Z18. Bis dahin hilft dir die
-          Rückgängig-Funktion für den letzten Schritt.
-        </p>
-      </section>
+      {zeigeCheckpoints(stand) ? (
+        <CheckpointListe max={3} ueberschriftId="krise-zurueck" />
+      ) : (
+        <section aria-labelledby="krise-zurueck" className="mb-4">
+          <h2 id="krise-zurueck" className="mt-0 mb-1 text-xl">
+            Zurück zum Entscheidungspunkt
+          </h2>
+          <p className="mt-0 max-w-prose text-muted">
+            Checkpoints gibt es nur im Lernmodus (Hilfestufe 1). In dieser Hilfestufe hilft dir die
+            Rückgängig-Funktion für den letzten Schritt.
+          </p>
+        </section>
+      )}
     </div>
   );
 }
