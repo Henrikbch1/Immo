@@ -154,7 +154,8 @@ export function erzeugeBot(id: StrategieId): Bot {
       // Spielzufall noch Uhr; der Zustand liegt im Bot, also ist ein Lauf mit gleichem Seed gleich.
       let x = 12_345;
       const naechste = () => {
-        x = (x * 1_103_515_245 + 12_345) % 2_147_483_648;
+        // 32-Bit-Arithmetik über Math.imul: ein Produkt als Double verliert über 2^53 die unteren Bits (dann nur gerade Werte).
+        x = (Math.imul(x, 1_103_515_245) + 12_345) & 0x7fff_ffff;
         return x;
       };
       return (api) => {
