@@ -28,7 +28,7 @@
   "voraussetzungen": [],
   "modellStufe": 1,
   "musterloesung": {
-    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels mit seinem Einkommen und Eigenkapital und für das günstigste Angebot einer Eigentumswohnung am Markt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels mit seinem Einkommen und Eigenkapital und für das günstigste Angebot einer Eigentumswohnung am Markt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung. Die Anfrage geht auf einen hohen Anteil des Kaufpreises, mit langer Zinsbindung und üblicher Anfangstilgung; diese Werte sind Annahmen des Beispiels.",
     "schritte": [
       {
         "id": "haushalt",
@@ -70,7 +70,7 @@
       {
         "id": "anfrage",
         "titel": "Bei allen Banken anfragen",
-        "text": "Frage bei allen Banken gleichzeitig an. Jede Bank rechnet deinen Haushalt anders, mit eigenem Stresszins, eigener Anrechnung der Miete und eigenem Puffer. Darum fallen die Antworten verschieden aus.",
+        "text": "Frage bei allen Banken gleichzeitig an. Jede Bank rechnet deinen Haushalt anders, mit eigenem Stresszins, eigener Anrechnung der Miete und eigenen Anforderungen an deinen Puffer. Darum fallen die Antworten verschieden aus.",
         "kurz": "Bei allen Banken anfragen.",
         "aktion": {
           "aktion": "KREDIT_ANFRAGEN",
@@ -94,7 +94,7 @@
       {
         "id": "antwort",
         "titel": "Antworten lesen",
-        "text": "Die Banken brauchen einige Wochen. Lies danach jede Antwort bis zum Grund. Eine Absage sagt, woran es fehlt, zum Beispiel am Liquiditätspuffer. Das ist dein Kreditrahmen in Worten.",
+        "text": "Die Banken brauchen einige Wochen. Lies danach jede Antwort bis zum Grund. Eine Absage nennt in der Regel den Grund, zum Beispiel einen zu kleinen Liquiditätspuffer. Alle Antworten zusammen zeigen dir, wie viel Kredit für dich möglich ist.",
         "kurz": "Antworten bis zum Grund lesen.",
         "aktion": {
           "aktion": "WARTEN",
@@ -121,7 +121,8 @@
       "[[Prozess-Haushaltsplan-und-Vermoegensaufstellung]]",
       "[[Kreditrahmen]]",
       "[[Liquiditaetspuffer]]",
-      "[[Kalkulatorischer-Stresszins]]"
+      "[[Kalkulatorischer-Stresszins]]",
+      "[[Prozess-Finanzierungsdossier-Bank]]"
     ],
     "stand": "2026-12-13"
   }

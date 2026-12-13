@@ -32,7 +32,7 @@
   },
   "modellStufe": 2,
   "musterloesung": {
-    "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2, die leer übergeben wurde, zur höchsten Miete, die das Spiel erlaubt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2, die leer übergeben wurde, zur höchsten Miete, die das Spiel erlaubt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung. Die Mietpreisbremse gilt nur in ausgewiesenen Gebieten, Neubau und Vormiete sind ausgenommen; die Höhe der Grenze ist im Spiel geschätzt.",
     "schritte": [
       {
         "id": "inserieren",
@@ -81,8 +81,8 @@
       {
         "id": "pruefen",
         "titel": "Bewerber prüfen",
-        "text": "Prüfe Gehalt, Schufa und Vorvermieter. Die Prüfung kostet Zeit und deckt auf, was der Bewerber nicht von sich aus sagt.",
-        "kurz": "Gehalt, Schufa und Vorvermieter prüfen.",
+        "text": "Prüfe Gehalt und Schufa. Die Prüfung kostet Zeit und deckt auf, was der Bewerber nicht von sich aus sagt.",
+        "kurz": "Gehalt und Schufa prüfen.",
         "aktion": {
           "aktion": "BEWERBER_PRUEFEN"
         },
@@ -115,7 +115,7 @@
       {
         "id": "vertrag",
         "titel": "Mietvertrag schließen",
-        "text": "Mit dem Vertrag legst du Miete, Betriebskostenvorauszahlung und Kaution fest. Die Kaution darf höchstens drei Nettokaltmieten betragen und liegt auf einem Treuhandkonto, nicht auf deinem Girokonto.",
+        "text": "Mit dem Vertrag legst du Miete, Betriebskostenvorauszahlung und Kaution fest. Die Kaution darf höchstens drei Nettokaltmieten betragen nach dem Bürgerlichen Gesetzbuch. Im Spiel liegt sie getrennt auf einem Treuhandkonto, nicht auf deinem Girokonto.",
         "kurz": "Mietvertrag mit Kaution schließen.",
         "aktion": {
           "aktion": "MIETVERTRAG_SCHLIESSEN"
@@ -160,11 +160,17 @@
   },
   "debriefFragen": [
     "Warum hast du diesen Bewerber gewählt, und was hat die Prüfung gezeigt?",
-    "Wie weit lag deine Miete unter der Grenze der Mietpreisbremse?",
-    "Wo liegt die Kaution, und warum zählt sie nicht zu deinem Geld?"
+    "Wie nah lag deine Miete an der Grenze der Mietpreisbremse, und was spräche für eine niedrigere Miete?",
+    "Wo liegt die Kaution, und warum zählt sie im Spiel nicht zu deinem Geld?"
   ],
   "quelle": {
-    "vault": ["[[Mietkaution]]", "LR-41 Mietpreisbremse (geschätzt, Wortlaut im Vault-Backlog)"],
+    "vault": [
+      "[[Mietkaution]]",
+      "[[Mieterhoehung]]",
+      "[[Regionale-Rechtsmatrix]]",
+      "[[Prozess-Mietausfall-bearbeiten]]",
+      "LR-41: Höhe der Mietpreisbremse geschätzt, Wortlaut § 556d noch nicht im Vault; LR-39: Anlage der Kaution (§ 551 Abs. 3 BGB) noch nicht ausgewertet"
+    ],
     "stand": "2026-12-13"
   }
 }

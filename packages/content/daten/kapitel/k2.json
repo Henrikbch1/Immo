@@ -29,12 +29,12 @@
   "voraussetzungen": ["K1"],
   "modellStufe": 1,
   "musterloesung": {
-    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels und für das günstigste Angebot einer Eigentumswohnung am Markt, zum Angebotspreis. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels und für das günstigste Angebot einer Eigentumswohnung am Markt, zum Angebotspreis. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung. Die Anfrage geht auf einen hohen Anteil des Kaufpreises, mit langer Zinsbindung und üblicher Anfangstilgung; diese Werte sind Annahmen des Beispiels.",
     "schritte": [
       {
         "id": "angebot",
         "titel": "Das Angebot wählen",
-        "text": "Beginne mit dem Bierdeckel: Kaufpreis, Miete, grobe Rendite. Als Beispiel nehmen wir das günstigste Angebot einer Eigentumswohnung und starten den Kauf.",
+        "text": "Beginne mit dem Bierdeckel: Kaufpreis, Miete, grobe Rendite. Als Beispiel nimmst du das günstigste Angebot einer Eigentumswohnung und starten den Kauf.",
         "kurz": "Günstigstes Angebot wählen.",
         "aktion": {
           "aktion": "ANGEBOT_WAEHLEN"
@@ -86,7 +86,7 @@
       {
         "id": "anfrage",
         "titel": "Finanzierung anfragen",
-        "text": "Frage bei allen Banken an. Zum Kaufpreis kommen Nebenkosten für Notar, Grundbuch, Steuer und gegebenenfalls Makler; die Bank prüft, ob du sie aus eigenem Geld zahlen kannst und danach noch Puffer hast.",
+        "text": "Frage bei allen Banken an. Zum Kaufpreis kommen Nebenkosten für Notar, Grundbuch, Grunderwerbsteuer und gegebenenfalls Makler; die Bank prüft, ob du sie aus eigenem Geld zahlen kannst und danach noch Puffer hast.",
         "kurz": "Bei allen Banken anfragen.",
         "aktion": {
           "aktion": "KREDIT_ANFRAGEN",
@@ -171,7 +171,7 @@
       {
         "id": "beurkunden",
         "titel": "Beurkunden",
-        "text": "Mit der Beurkundung ist der Kauf bindend. Danach lässt sich nichts mehr zurücknehmen.",
+        "text": "Im Spiel ist der Kauf mit der Beurkundung bindend: Danach lässt sich nichts mehr zurücknehmen. Darum steht vor dieser Entscheidung ein Rücksprungpunkt.",
         "kurz": "Beurkunden.",
         "aktion": {
           "aktion": "BEURKUNDEN"
@@ -187,7 +187,7 @@
       {
         "id": "uebergabe",
         "titel": "Übergabe abwarten",
-        "text": "Der Kaufpreis wird fällig, dann geht die Wohnung auf dich über. Ab der Übergabe trägst du Nutzen und Lasten.",
+        "text": "Im Spiel wird der Kaufpreis fällig, dann geht die Wohnung auf dich über. Ab der Übergabe stehen dir die Mieten zu und du trägst die laufenden Kosten (Nutzen-Lasten-Wechsel).",
         "kurz": "Übergabe abwarten.",
         "aktion": {
           "aktion": "WARTEN",
@@ -215,7 +215,8 @@
       "[[Kaufnebenkosten]]",
       "[[Prozess-Unterlagen-beim-Objektkauf]]",
       "[[Detailpruefung]]",
-      "[[Liquiditaetspuffer]]"
+      "[[Liquiditaetspuffer]]",
+      "[[Nutzen-Lasten-Wechsel]]"
     ],
     "stand": "2026-12-13"
   }
