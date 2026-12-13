@@ -195,6 +195,8 @@ export * from './weg/parameter.ts';
 export * from './weg/typen.ts';
 export * from './weg/versammlung.ts';
 export * from './welt/typen.ts';
+export * from './wertung/lernziele.ts';
+export * from './wertung/musterloesung.ts';
 export * from './zeit/debrief.ts';
 export * from './zeit/engine.ts';
 export * from './zeit/jahresabschluss.ts';
