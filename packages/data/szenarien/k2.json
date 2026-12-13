@@ -1,0 +1,28 @@
+{
+  "id": "k2-erste-wohnung",
+  "schema": 1,
+  "titel": "K2 Die erste Wohnung",
+  "lernziele": ["PRUEFEN_VOR_KAUF", "ERSTER_KAUF"],
+  "start": "2026-11",
+  "ende": "2027-11",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 1,
+  "seedFix": "c2c2c2c2000000000000000000000102"
+}

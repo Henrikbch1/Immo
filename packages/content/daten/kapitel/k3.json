@@ -1,0 +1,170 @@
+{
+  "id": "K3",
+  "nummer": "K3",
+  "titel": "Vermieten",
+  "beschreibung": "Deine Wohnung ist leer. Du inserierst sie, prüfst Bewerber, schließt einen Mietvertrag und legst die Kaution an. Das Spiel zeigt dir dabei die Grenze der Mietpreisbremse.",
+  "lernziele": [
+    {
+      "id": "MIETER_WAEHLEN",
+      "titel": "Mieter auswählen",
+      "text": "Du hast einen Bewerber geprüft und einen Mietvertrag geschlossen.",
+      "bedingung": {
+        "typ": "MIETVERTRAG_AKTIV"
+      },
+      "sorgfalt": false
+    },
+    {
+      "id": "KAUTION_ANLEGEN",
+      "titel": "Kaution anlegen",
+      "text": "Die Kaution des neuen Mieters liegt auf dem Treuhandkonto und zählt nicht zu deinem Geld.",
+      "bedingung": {
+        "typ": "KAUTION_HINTERLEGT"
+      },
+      "sorgfalt": false
+    }
+  ],
+  "szenario": "k3-vermieten",
+  "dauerMinuten": [20, 40],
+  "voraussetzungen": ["K2"],
+  "vorlauf": {
+    "kapitel": "K2",
+    "wohnungLeer": true
+  },
+  "modellStufe": 2,
+  "musterloesung": {
+    "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2, die leer übergeben wurde, zur höchsten Miete, die das Spiel erlaubt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "schritte": [
+      {
+        "id": "inserieren",
+        "titel": "Inserieren",
+        "text": "Setze die Kaltmiete. In einem Gebiet mit Mietpreisbremse darf sie bei Neuvermietung nur begrenzt über der ortsüblichen Vergleichsmiete liegen. Das Spiel prüft die Grenze für dich; die Erklär-Karte nennt Quelle und Stand.",
+        "kurz": "Zur Grenze der Mietpreisbremse inserieren.",
+        "aktion": {
+          "aktion": "INSERIEREN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "vergleichsmieteCent",
+            "titel": "Vergleichsmiete",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "mietgrenzeCent",
+            "titel": "Obergrenze",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "kaltmieteCent",
+            "titel": "Kaltmiete",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "bewerber",
+        "titel": "Auf Bewerber warten",
+        "text": "Nach dem Inserat melden sich Bewerber. Jeder nennt sein Einkommen selbst; ob es stimmt, weißt du erst nach der Prüfung.",
+        "kurz": "Bewerber abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "BEWERBER",
+          "hoechstensMonate": 8
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "pruefen",
+        "titel": "Bewerber prüfen",
+        "text": "Prüfe Gehalt, Schufa und Vorvermieter. Die Prüfung kostet Zeit und deckt auf, was der Bewerber nicht von sich aus sagt.",
+        "kurz": "Gehalt, Schufa und Vorvermieter prüfen.",
+        "aktion": {
+          "aktion": "BEWERBER_PRUEFEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "angabenEinkommenCent",
+            "titel": "Angegebenes Einkommen",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "ergebnis",
+        "titel": "Ergebnis abwarten",
+        "text": "Die Prüfungen laufen einige Wochen. Erst danach entscheidest du.",
+        "kurz": "Ergebnis abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "PRUEFUNG",
+          "hoechstensMonate": 4
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "vertrag",
+        "titel": "Mietvertrag schließen",
+        "text": "Mit dem Vertrag legst du Miete, Betriebskostenvorauszahlung und Kaution fest. Die Kaution darf höchstens drei Nettokaltmieten betragen und liegt auf einem Treuhandkonto, nicht auf deinem Girokonto.",
+        "kurz": "Mietvertrag mit Kaution schließen.",
+        "aktion": {
+          "aktion": "MIETVERTRAG_SCHLIESSEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaltmieteCent",
+            "titel": "Kaltmiete",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "bkCent",
+            "titel": "Betriebskosten, Vorauszahlung",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "kautionCent",
+            "titel": "Kaution",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "beginn",
+        "titel": "Mietbeginn abwarten",
+        "text": "Mit dem Einzug beginnt die Miete zu fließen. Ab jetzt gehören Mahnwesen, Betriebskostenabrechnung und Mieterhöhung zu deinen Aufgaben.",
+        "kurz": "Mietbeginn abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "MIETBEGINN",
+          "hoechstensMonate": 4
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "debriefFragen": [
+    "Warum hast du diesen Bewerber gewählt, und was hat die Prüfung gezeigt?",
+    "Wie weit lag deine Miete unter der Grenze der Mietpreisbremse?",
+    "Wo liegt die Kaution, und warum zählt sie nicht zu deinem Geld?"
+  ],
+  "quelle": {
+    "vault": ["[[Mietkaution]]", "LR-41 Mietpreisbremse (geschätzt, Wortlaut im Vault-Backlog)"],
+    "stand": "2026-12-13"
+  }
+}

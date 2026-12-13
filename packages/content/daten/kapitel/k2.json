@@ -1,0 +1,222 @@
+{
+  "id": "K2",
+  "nummer": "K2",
+  "titel": "Die erste Wohnung",
+  "beschreibung": "Vom Bierdeckel zum Kauf: Du prüfst ein Angebot, rechnest es durch, holst die Finanzierung und kaufst. Dabei lernst du, was zum Kaufpreis dazukommt.",
+  "lernziele": [
+    {
+      "id": "PRUEFEN_VOR_KAUF",
+      "titel": "Vor dem Kauf prüfen",
+      "text": "Du hast das Angebot besichtigt und die Unterlagen angefordert, bevor du ein Kaufangebot gemacht hast.",
+      "bedingung": {
+        "typ": "PRUEFSCHRITTE_VOR_KAUF"
+      },
+      "sorgfalt": true
+    },
+    {
+      "id": "ERSTER_KAUF",
+      "titel": "Die Wohnung kaufen",
+      "text": "Die Wohnung gehört dir: Der Notartermin ist durch und das Objekt ist übergeben.",
+      "bedingung": {
+        "typ": "OBJEKT_ERWORBEN",
+        "min": 1
+      },
+      "sorgfalt": false
+    }
+  ],
+  "szenario": "k2-erste-wohnung",
+  "dauerMinuten": [30, 60],
+  "voraussetzungen": ["K1"],
+  "modellStufe": 1,
+  "musterloesung": {
+    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels und für das günstigste Angebot einer Eigentumswohnung am Markt, zum Angebotspreis. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "schritte": [
+      {
+        "id": "angebot",
+        "titel": "Das Angebot wählen",
+        "text": "Beginne mit dem Bierdeckel: Kaufpreis, Miete, grobe Rendite. Als Beispiel nehmen wir das günstigste Angebot einer Eigentumswohnung und starten den Kauf.",
+        "kurz": "Günstigstes Angebot wählen.",
+        "aktion": {
+          "aktion": "ANGEBOT_WAEHLEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "besichtigen",
+        "titel": "Besichtigen",
+        "text": "Eine Besichtigung zeigt Mängel, die das Exposé nicht nennt. Das kostet Zeit, aber kein Risiko, und es gehört vor das Kaufangebot.",
+        "kurz": "Besichtigung buchen.",
+        "aktion": {
+          "aktion": "BESICHTIGEN"
+        },
+        "zahlen": []
+      },
+      {
+        "id": "unterlagen",
+        "titel": "Unterlagen anfordern",
+        "text": "Die Unterlagen verraten, was der Verkäufer nicht von selbst erzählt, etwa den Stand der Rücklage und die Beschlüsse der Eigentümer. Fordere sie an, bevor du bietest.",
+        "kurz": "Unterlagen anfordern.",
+        "aktion": {
+          "aktion": "UNTERLAGEN_ANFORDERN"
+        },
+        "zahlen": []
+      },
+      {
+        "id": "angebotabgeben",
+        "titel": "Kaufangebot abgeben",
+        "text": "Mit dem Kaufangebot nimmst du die Verhandlung auf. Im Beispiel bietest du den Angebotspreis. Ob ein niedrigeres Gebot besser wäre, zeigt dir der Kalkulator.",
+        "kurz": "Zum Angebotspreis bieten.",
+        "aktion": {
+          "aktion": "KAUFANGEBOT"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Gebot",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "anfrage",
+        "titel": "Finanzierung anfragen",
+        "text": "Frage bei allen Banken an. Zum Kaufpreis kommen Nebenkosten für Notar, Grundbuch, Steuer und gegebenenfalls Makler; die Bank prüft, ob du sie aus eigenem Geld zahlen kannst und danach noch Puffer hast.",
+        "kurz": "Bei allen Banken anfragen.",
+        "aktion": {
+          "aktion": "KREDIT_ANFRAGEN",
+          "beleihungBp": 7800,
+          "zinsbindungJahre": 10,
+          "tilgungBp": 200
+        },
+        "zahlen": [
+          {
+            "schluessel": "darlehenCent",
+            "titel": "Gewünschtes Darlehen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "beleihungBp",
+            "titel": "Anteil am Kaufpreis",
+            "einheit": "BP"
+          }
+        ]
+      },
+      {
+        "id": "antwort",
+        "titel": "Antworten abwarten",
+        "text": "Die Banken antworten nach einigen Wochen. Vergleiche Zins und Rate, nicht nur die Zusage.",
+        "kurz": "Antworten abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "KREDITANTWORT",
+          "hoechstensMonate": 6
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "annehmen",
+        "titel": "Das beste Angebot annehmen",
+        "text": "Im Beispiel nimmst du die Zusage mit dem niedrigsten Sollzins. Die Rate entsteht aus Zins und Anfangstilgung.",
+        "kurz": "Zusage mit dem niedrigsten Zins annehmen.",
+        "aktion": {
+          "aktion": "KREDIT_ANNEHMEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "darlehenCent",
+            "titel": "Darlehen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "sollzinsBp",
+            "titel": "Sollzins",
+            "einheit": "BP"
+          },
+          {
+            "schluessel": "rateCent",
+            "titel": "Rate je Monat",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "zinsbindungJahre",
+            "titel": "Zinsbindung",
+            "einheit": "JAHRE"
+          }
+        ]
+      },
+      {
+        "id": "termin",
+        "titel": "Auf den Notartermin warten",
+        "text": "Der Notar bereitet den Vertrag vor. Lies den Entwurf, bevor du beurkundest.",
+        "kurz": "Notartermin abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "NOTARTERMIN",
+          "hoechstensMonate": 10
+        },
+        "zahlen": []
+      },
+      {
+        "id": "beurkunden",
+        "titel": "Beurkunden",
+        "text": "Mit der Beurkundung ist der Kauf bindend. Danach lässt sich nichts mehr zurücknehmen.",
+        "kurz": "Beurkunden.",
+        "aktion": {
+          "aktion": "BEURKUNDEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "uebergabe",
+        "titel": "Übergabe abwarten",
+        "text": "Der Kaufpreis wird fällig, dann geht die Wohnung auf dich über. Ab der Übergabe trägst du Nutzen und Lasten.",
+        "kurz": "Übergabe abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "UEBERGABE",
+          "hoechstensMonate": 10
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "debriefFragen": [
+    "Was hat dir die Besichtigung oder die Unterlagen gezeigt, das im Exposé fehlte?",
+    "Welche Kosten sind zum Kaufpreis dazugekommen, und wie hoch war ihr Anteil?",
+    "Wie viel Rate und Puffer bleiben dir jetzt je Monat?"
+  ],
+  "quelle": {
+    "vault": [
+      "[[Bierdeckelrechnung]]",
+      "[[Kaufnebenkosten]]",
+      "[[Prozess-Unterlagen-beim-Objektkauf]]",
+      "[[Detailpruefung]]",
+      "[[Liquiditaetspuffer]]"
+    ],
+    "stand": "2026-12-13"
+  }
+}

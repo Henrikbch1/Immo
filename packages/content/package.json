@@ -1,0 +1,23 @@
+{
+  "name": "@immo/content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@immo/data": "workspace:*",
+    "@immo/sim-core": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@immo/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

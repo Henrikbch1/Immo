@@ -1,0 +1,128 @@
+{
+  "id": "K1",
+  "nummer": "K1",
+  "titel": "Bankfähig werden",
+  "beschreibung": "Du lernst, wie eine Bank deinen Haushalt liest: was netto hereinkommt, was du zum Leben brauchst und welche Schulden du tragen kannst. Du stellst eine erste Anfrage und liest die Antworten.",
+  "lernziele": [
+    {
+      "id": "HAUSHALTSPLAN",
+      "titel": "Haushaltsplan verstehen",
+      "text": "Du hast deine monatliche Lebenshaltung geprüft und bestätigt, damit sie nicht nur eine Schätzung bleibt.",
+      "bedingung": {
+        "typ": "LEBENSHALTUNG_GESETZT"
+      },
+      "sorgfalt": false
+    },
+    {
+      "id": "KREDITRAHMEN",
+      "titel": "Kreditrahmen verstehen",
+      "text": "Du hast eine Kreditanfrage gestellt und die Antworten der Banken gelesen, auch die Absagen.",
+      "bedingung": {
+        "typ": "KREDITANTRAG_BEANTWORTET"
+      },
+      "sorgfalt": false
+    }
+  ],
+  "szenario": "k1-bankfaehig",
+  "dauerMinuten": [20, 30],
+  "voraussetzungen": [],
+  "modellStufe": 1,
+  "musterloesung": {
+    "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels mit seinem Einkommen und Eigenkapital und für das günstigste Angebot einer Eigentumswohnung am Markt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung.",
+    "schritte": [
+      {
+        "id": "haushalt",
+        "titel": "Haushaltsplan prüfen",
+        "text": "Die Bank beginnt nicht beim Objekt, sondern bei dir: Was kommt netto herein, was geht für das Leben weg? Der Rest ist dein Überschuss. Prüfe die Lebenshaltung und bestätige sie.",
+        "kurz": "Lebenshaltung prüfen und bestätigen.",
+        "aktion": {
+          "aktion": "HAUSHALT_BESTAETIGEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "nettoCent",
+            "titel": "Netto je Monat",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "lebenshaltungCent",
+            "titel": "Lebenshaltung je Monat",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "angebot",
+        "titel": "Ein Angebot als Maßstab wählen",
+        "text": "Eine Anfrage braucht ein Objekt. Wähle als Beispiel das günstigste Angebot einer Eigentumswohnung und starte den Kauf. Damit bindest du dich noch nicht.",
+        "kurz": "Günstigstes Angebot wählen.",
+        "aktion": {
+          "aktion": "ANGEBOT_WAEHLEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "anfrage",
+        "titel": "Bei allen Banken anfragen",
+        "text": "Frage bei allen Banken gleichzeitig an. Jede Bank rechnet deinen Haushalt anders, mit eigenem Stresszins, eigener Anrechnung der Miete und eigenem Puffer. Darum fallen die Antworten verschieden aus.",
+        "kurz": "Bei allen Banken anfragen.",
+        "aktion": {
+          "aktion": "KREDIT_ANFRAGEN",
+          "beleihungBp": 7800,
+          "zinsbindungJahre": 10,
+          "tilgungBp": 200
+        },
+        "zahlen": [
+          {
+            "schluessel": "darlehenCent",
+            "titel": "Gewünschtes Darlehen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "beleihungBp",
+            "titel": "Anteil am Kaufpreis",
+            "einheit": "BP"
+          }
+        ]
+      },
+      {
+        "id": "antwort",
+        "titel": "Antworten lesen",
+        "text": "Die Banken brauchen einige Wochen. Lies danach jede Antwort bis zum Grund. Eine Absage sagt, woran es fehlt, zum Beispiel am Liquiditätspuffer. Das ist dein Kreditrahmen in Worten.",
+        "kurz": "Antworten bis zum Grund lesen.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "KREDITANTWORT",
+          "hoechstensMonate": 6
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Bearbeitungsdauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "debriefFragen": [
+    "Welche Bank hat zugesagt, und woran lag der Unterschied zu den Absagen?",
+    "Wie viel Liquidität bleibt dir nach Kaufpreis und Nebenkosten?",
+    "Was würdest du ändern, bevor du eine zweite Anfrage stellst?"
+  ],
+  "quelle": {
+    "vault": [
+      "[[Prozess-Haushaltsplan-und-Vermoegensaufstellung]]",
+      "[[Kreditrahmen]]",
+      "[[Liquiditaetspuffer]]",
+      "[[Kalkulatorischer-Stresszins]]"
+    ],
+    "stand": "2026-12-13"
+  }
+}

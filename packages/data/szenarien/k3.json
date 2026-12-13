@@ -1,0 +1,28 @@
+{
+  "id": "k3-vermieten",
+  "schema": 1,
+  "titel": "K3 Vermieten",
+  "lernziele": ["MIETER_WAEHLEN", "KAUTION_ANLEGEN"],
+  "start": "2026-11",
+  "ende": "2027-12",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 1,
+  "seedFix": "c2c2c2c2000000000000000000000102"
+}

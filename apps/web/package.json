@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/fira-sans": "catalog:",
     "@fontsource/fira-sans-condensed": "catalog:",
+    "@immo/content": "workspace:*",
     "@immo/data": "workspace:*",
     "@immo/geo": "workspace:*",
     "@immo/sim-core": "workspace:*",

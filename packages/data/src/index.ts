@@ -5,4 +5,5 @@ export * from './qualitaet.ts';
 export * from './regeln.ts';
 export * from './regional/index.ts';
 export * from './schema.ts';
+export * from './szenarien.ts';
 export * from './szenario.ts';
