@@ -6,7 +6,7 @@
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { stresstest } from './stresstest.ts';
+import { type StressErgebnis, stresstest, stresstestInAbschnitten } from './stresstest.ts';
 
 export interface Liquiditaetsprognose {
   monate: MonthIndex[];
@@ -27,7 +27,21 @@ export function liquiditaetsprognose(
   monate: number = PROGNOSE_MONATE,
   pfade: number = PROGNOSE_PFADE,
 ): Liquiditaetsprognose {
-  const r = stresstest(s, welt, [], pfade, monate);
+  return ausStresstest(s, stresstest(s, welt, [], pfade, monate));
+}
+
+/** Dasselbe in Abschnitten für die Oberfläche (nach jedem Pfad `pause`), Ergebnis bitgleich. */
+export async function liquiditaetsprognoseInAbschnitten(
+  s: Spielstand,
+  welt: Welt | null,
+  pause: () => Promise<void>,
+  monate: number = PROGNOSE_MONATE,
+  pfade: number = PROGNOSE_PFADE,
+): Promise<Liquiditaetsprognose> {
+  return ausStresstest(s, await stresstestInAbschnitten(s, welt, [], pause, undefined, pfade, monate));
+}
+
+function ausStresstest(s: Spielstand, r: StressErgebnis): Liquiditaetsprognose {
   return {
     monate: r.monate,
     pessimistischCent: r.konto.map((b) => b.p10),

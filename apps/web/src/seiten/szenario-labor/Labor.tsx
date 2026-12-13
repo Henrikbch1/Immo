@@ -51,6 +51,9 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
     if (n.has(id)) n.delete(id);
     else n.add(id);
     setGewaehlt(n);
+    // Ein laufender Test gehört zur alten Auswahl: verwerfen, damit kein fremdes Ergebnis unter der neuen Auswahl steht.
+    lauf.current += 1;
+    setLaeuft(null);
     setErgebnis(null);
   };
   const starte = async () => {

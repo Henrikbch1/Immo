@@ -1,4 +1,8 @@
-import { type Liquiditaetsprognose, liquiditaetsprognose, type Spielstand } from '@immo/sim-core';
+import {
+  type Liquiditaetsprognose,
+  liquiditaetsprognoseInAbschnitten,
+  type Spielstand,
+} from '@immo/sim-core';
 import { useEffect, useMemo, useState } from 'react';
 import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
@@ -7,16 +11,24 @@ import { weltDerApp } from '../../spiel/welt.ts';
 
 /**
  * Prognose als Band (S-27): die nächsten zwölf Monate über mehrere Marktverläufe, mit der Reserve-Schwelle als Linie.
- * Die Rechnung läuft nach dem ersten Zeichnen der Seite (kurz zurückgestellt), damit die Seite nicht wartet.
+ * Die Rechnung läuft nach dem ersten Zeichnen in Abschnitten (nach jedem Pfad eine Pause), damit die Seite bedienbar bleibt;
+ * ein neuer Stand verwirft die laufende Rechnung.
  */
+const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
+
 export function Prognose({ stand }: { stand: Spielstand }) {
   const welt = useMemo(() => weltDerApp(), []);
   const [p, setP] = useState<Liquiditaetsprognose | null>(null);
   const [tabelle, setTabelle] = useState(false);
   useEffect(() => {
+    let aktuell = true;
     setP(null);
-    const t = setTimeout(() => setP(liquiditaetsprognose(stand, welt)), 0);
-    return () => clearTimeout(t);
+    void liquiditaetsprognoseInAbschnitten(stand, welt, pause).then((x) => {
+      if (aktuell) setP(x);
+    });
+    return () => {
+      aktuell = false;
+    };
   }, [stand, welt]);
 
   if (!p) {
