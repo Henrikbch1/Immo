@@ -40,10 +40,11 @@ export function krisenStufeVon(e: KrisenEingang): KrisenStufe {
   if (e.rueckstand || e.giroCent < -e.dispoRahmenCent) return 'ROT';
   const genutzt = Math.max(0, -e.giroCent);
   if (genutzt > 0 && genutzt * BP > e.dispoRahmenCent * pw('crisis.dispo.orangeAnteilBp')) return 'ORANGE';
-  if (genutzt > 0) return 'ORANGE';
   const r = e.reichweiteHundert;
   if (r !== null && r < pw('crisis.schwelle.gelbMonate') * 100) return 'ORANGE';
-  if ((r !== null && r < pw('crisis.schwelle.gruenMonate') * 100) || e.unterReserve) return 'GELB';
+  // Ein kleiner Teil des Dispos (bis zur ORANGE-Grenze) ist eine Warnung, kein Halt.
+  if ((r !== null && r < pw('crisis.schwelle.gruenMonate') * 100) || e.unterReserve || genutzt > 0)
+    return 'GELB';
   return 'GRUEN';
 }
 
@@ -354,5 +355,7 @@ export function krisenSchritt(
   }
   if (neuRotSeit === undefined) delete (neu as { rotSeit?: MonthIndex }).rotSeit;
   if (bankSeit === undefined) delete (neu as { bankSeit?: MonthIndex }).bankSeit;
+  // Die Zwangsversteigerung gilt für eine Verwertung; nach der Entspannung löst eine neue Verwertung sie wieder aus.
+  if (bankStatus !== 'VERWERTUNG') delete (neu as { zwangAusgeloest?: boolean }).zwangAusgeloest;
   return { neu, ereignisse };
 }

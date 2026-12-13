@@ -393,7 +393,7 @@ export const bankEngine: Engine = {
           // Eine Stundung (Z17) schlägt die Zinsen auf die Restschuld: sie darf dann den Ursprungsbetrag übersteigen.
           const obergrenze = d.stundungBis === undefined ? d.ursprungCent : d.ursprungCent * 2;
           if (d.restschuldCent < 0 || d.restschuldCent > obergrenze)
-            return `${d.id}: Restschuld ${d.restschuldCent} außerhalb von 0 bis ${d.ursprungCent}`;
+            return `${d.id}: Restschuld ${d.restschuldCent} außerhalb von 0 bis ${obergrenze}`;
           if (d.status === 'AUSGEZAHLT' && d.auszahlung === undefined)
             return `${d.id}: ausgezahlt ohne Monat`;
         }

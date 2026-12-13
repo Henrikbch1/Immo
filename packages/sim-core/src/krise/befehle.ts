@@ -66,6 +66,9 @@ export function krisenFehler(s: Spielstand, b: KrisenBefehl, welt: Welt | null):
         return { code: 'DARLEHEN_UNBEKANNT', params: { darlehenId: b.darlehenId } };
       if (d.stundungBis !== undefined && d.stundungBis >= s.uhr.monat)
         return { code: 'STUNDUNG_LAEUFT', params: { darlehenId: d.id } };
+      // Eine Stundung je Krise: nach Ablauf oder Ablehnung erst wieder in einer neuen Krise (Optionen gelten je Kette).
+      if ((k.optionen.STUNDUNG ?? 'VERFUEGBAR') !== 'VERFUEGBAR')
+        return { code: 'OPTION_ENTSCHIEDEN', params: { optionId: 'STUNDUNG' } };
       return null;
     }
     case 'freihandverkauf': {
@@ -110,16 +113,15 @@ export function wendeKrisenBefehlAn(s: Spielstand, b: KrisenBefehl, welt: Welt |
       });
     }
     case 'stundungBeantragen': {
-      const d = s.darlehen[b.darlehenId];
-      if (!d) return s;
-      const x: Spielstand = {
-        ...s,
-        darlehen: {
-          ...s.darlehen,
-          [d.id]: { ...d, stundungBis: plusMonate(monat, pw('crisis.stundung.monate') - 1) },
-        },
-      };
-      return mitKrise(x, markiere(k, 'STUNDUNG', 'GEWAEHLT'));
+      // Die Bank stundet alle laufenden Raten zusammen (eine Entscheidung, wie die Folgenvorschau sie zeigt, INV-08).
+      // `darlehenId` nennt das Darlehen, mit dem der Antrag gestellt wird.
+      if (!s.darlehen[b.darlehenId]) return s;
+      const bis = plusMonate(monat, pw('crisis.stundung.monate') - 1);
+      const darlehen = { ...s.darlehen };
+      for (const d of Object.values(s.darlehen))
+        if (d.status === 'AUSGEZAHLT' && (d.stundungBis === undefined || d.stundungBis < monat))
+          darlehen[d.id] = { ...d, stundungBis: bis };
+      return mitKrise({ ...s, darlehen }, markiere(k, 'STUNDUNG', 'GEWAEHLT'));
     }
     case 'freihandverkauf': {
       if (!welt) return s;

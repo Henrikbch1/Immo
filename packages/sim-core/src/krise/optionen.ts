@@ -73,7 +73,8 @@ export function krisenOptionen(s: Spielstand, welt: Welt | null): KrisenOption[]
             monatseffektCent: rate,
             wirkungAb,
             reichweiteDanachHundert: danach(giro + einmal, netto - rate),
-            status: st,
+            // Ein Freihandverkauf entscheidet die Option, die übrigen Objekte bleiben verkäuflich; „Ablehnen“ gilt für alle.
+            status: st === 'GEWAEHLT' ? 'VERFUEGBAR' : st,
           });
         }
         break;

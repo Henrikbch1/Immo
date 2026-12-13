@@ -161,7 +161,9 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
                       className={knopfUmriss}
                       onClick={() => ausfuehren({ typ: 'optionWaehlen', optionId: o.id, annehmen: false })}
                     >
-                      Ablehnen
+                      {o.art === 'VERKAUF' && a.optionen.filter((x) => x.art === 'VERKAUF').length > 1
+                        ? 'Ablehnen für alle Objekte'
+                        : 'Ablehnen'}
                     </button>
                   </>
                 ) : (

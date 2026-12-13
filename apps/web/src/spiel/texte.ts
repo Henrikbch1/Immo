@@ -272,7 +272,7 @@ const KRISE_STUFE_TEXT: Readonly<Record<number, string[]>> = {
     'Sieh dir auf der Seite Liquidität an, welche Zahlungen kommen, und überlege, was du jetzt in Ruhe ändern kannst.',
   ],
   2: [
-    'Dein Konto ist im Minus oder deine Reserve reicht für weniger als drei Monate. „Weiter“ hält an, damit du die Lage ansiehst.',
+    'Du nutzt mehr als die Hälfte deines Dispos oder deine Reserve reicht für weniger als drei Monate. „Weiter“ hält an, damit du die Lage ansiehst.',
     'Auf der Krisenseite stehen deine Möglichkeiten mit Wirkungsbeginn und der Reichweite, die danach bleibt.',
   ],
   3: [

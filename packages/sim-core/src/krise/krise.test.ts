@@ -2,11 +2,13 @@ import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
+import { cents } from '../kern/geld.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
+import { krisenFehler } from './befehle.ts';
 import {
   alleOptionenEntschieden,
   dispoRahmen,
@@ -53,7 +55,11 @@ describe('Stufen (02 §2.17, 03 O-08)', () => {
     expect(krisenStufeVon(eingang({ reichweiteHundert: 599 }))).toBe('GELB');
     expect(krisenStufeVon(eingang({ reichweiteHundert: 300 }))).toBe('GELB');
     expect(krisenStufeVon(eingang({ reichweiteHundert: 299 }))).toBe('ORANGE');
-    expect(krisenStufeVon(eingang({ giroCent: -1 }))).toBe('ORANGE');
+    // Dispo (Rahmen im Eingang): ein kleiner Teil ist GELB, über der Hälfte ORANGE (02 §2.17).
+    expect(krisenStufeVon(eingang({ giroCent: -1 }))).toBe('GELB');
+    const halbe = Math.floor((eingang({}).dispoRahmenCent * 5_000) / 10_000);
+    expect(krisenStufeVon(eingang({ giroCent: -halbe }))).toBe('GELB');
+    expect(krisenStufeVon(eingang({ giroCent: -(halbe + 1) }))).toBe('ORANGE');
     expect(krisenStufeVon(eingang({ giroCent: -700_000 }))).toBe('ROT');
     expect(krisenStufeVon(eingang({ rueckstand: true }))).toBe('ROT');
     expect(krisenStufeVon(eingang({ bankStatus: 'KUENDIGUNG' }))).toBe('SCHWARZ');
@@ -172,8 +178,8 @@ describe('Krisenautomat im Spiel', () => {
     expect(k.every((n) => !n.stoppt)).toBe(true);
   });
 
-  it('Konto im Minus ist ORANGE, über dem Dispo ROT mit Rückstand (R-04, INV-29), je Monat eine Stufe', () => {
-    const minus = mitKonto(basis, -50_000);
+  it('Dispo über der Hälfte ist ORANGE, über dem Dispo ROT mit Rückstand (R-04, INV-29), je Monat eine Stufe', () => {
+    const minus = mitKonto(basis, -(Math.floor(dispoRahmen(basis) / 2) + 100));
     const m = minus.uhr.monat;
     const erste = krisenSchritt(minus, m).neu;
     expect(erste.stufe).toBe('GELB');
@@ -254,6 +260,28 @@ describe('Optionen und Befehle', () => {
     expect(() => anwenden(s, befehl(s, { typ: 'stundungBeantragen', darlehenId: 'L1' }), welt)).toThrow();
   });
 
+  it('Stundung gilt für alle laufenden Raten (wie die Vorschau) und einmal je Krise', () => {
+    const s0 = inKrise();
+    const l1 = s0.darlehen.L1 as NonNullable<Spielstand['darlehen'][string]>;
+    const s: Spielstand = {
+      ...s0,
+      darlehen: { ...s0.darlehen, L2: { ...l1, id: 'L2', rateCent: cents(30_000) } },
+    };
+    const vorschau = krisenOptionen(s, welt).find((x) => x.id === 'STUNDUNG');
+    expect(vorschau?.monatseffektCent).toBe(l1.rateCent + 30_000);
+    const neu = tue(s, welt, { typ: 'stundungBeantragen', darlehenId: 'L1' });
+    expect(neu.darlehen.L1?.stundungBis).toBeDefined();
+    expect(neu.darlehen.L2?.stundungBis).toBe(neu.darlehen.L1?.stundungBis);
+    // Nach Ablauf derselben Krise keine zweite Stundung (die Restschuld wüchse sonst ohne Grenze).
+    const abgelaufen: Spielstand = {
+      ...neu,
+      darlehen: { ...neu.darlehen, L1: { ...l1, stundungBis: neu.uhr.monat - 1 } as typeof l1 },
+    };
+    expect(
+      krisenFehler(abgelaufen, { typ: 'stundungBeantragen', darlehenId: 'L1' } as never, welt)?.code,
+    ).toBe('OPTION_ENTSCHIEDEN');
+  });
+
   it('Nebenjob: Zufluss je Monat über die Dauer, danach nicht mehr', () => {
     let s = inKrise();
     s = tue(s, welt, { typ: 'optionWaehlen', optionId: 'NEBENJOB', annehmen: true });
@@ -271,6 +299,14 @@ describe('Optionen und Befehle', () => {
     s = monate(s, welt, 3);
     expect(s.journal.filter((b) => b.art === 'FAMILIENDARLEHEN_RATE').length).toBe(3);
     expect(pruefeInvarianten(s)).toEqual([]);
+  });
+
+  it('Familiendarlehen: die Raten ergeben auf den Cent den Betrag (letzte Rate mit Rest)', () => {
+    let s = tue(inKrise(), welt, { typ: 'optionWaehlen', optionId: 'FAMILIENDARLEHEN', annehmen: true });
+    s = monate(s, welt, pw('crisis.familie.monate') + 1);
+    const raten = s.journal.filter((b) => b.art === 'FAMILIENDARLEHEN_RATE');
+    expect(raten.length).toBe(pw('crisis.familie.monate'));
+    expect(-raten.reduce((a, b) => a + b.betragCent, 0)).toBe(pw('crisis.familie.betragCent'));
   });
 
   it('Freihandverkauf legt einen Notverkauf an, Ablehnen und „Nichts tun“ entscheiden Optionen', () => {
@@ -343,6 +379,21 @@ describe('Eskalation der Bank bis zum definierten Ende (AK-O08-2)', () => {
     expect(k.zwangAusgeloest).toBe(true);
     expect(Object.values(s.verkauf.vorgaenge).some((v) => v.notlage === 'ZWANG')).toBe(true);
     expect(k.bankStatus).toBe('VERWERTUNG');
+  });
+
+  it('nach der Entspannung aus der Verwertung löst eine neue Verwertung wieder eine Zwangsversteigerung aus', () => {
+    const gesund = mitKonto({ ...basis, darlehen: {} }, 20_000_000);
+    const m = gesund.uhr.monat;
+    const alt = {
+      ...krisenZustand(gesund),
+      bankStatus: 'VERWERTUNG' as const,
+      bankSeit: m,
+      zwangAusgeloest: true,
+    };
+    const { neu, ereignisse } = krisenSchritt({ ...gesund, krise: alt }, (m + 1) as never);
+    expect(ereignisse.map((e) => e.code)).toContain('ENTSPANNUNG');
+    expect(neu.bankStatus).toBe('NORMAL');
+    expect(neu.zwangAusgeloest).toBeUndefined();
   });
 
   it('ohne Entscheidung über die Optionen wartet die Bank (Nachfrist), es gibt kein SCHWARZ', () => {

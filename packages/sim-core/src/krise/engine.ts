@@ -43,8 +43,15 @@ export const krisenEngine: Engine = {
         if (!k) return;
         if (k.nebenjobBis !== undefined && monat <= k.nebenjobBis)
           buche({ art: 'NEBENJOB', betragCent: pw('crisis.nebenjob.monatCent') });
-        if (k.familienBis !== undefined && k.familienRateCent !== undefined && monat <= k.familienBis)
-          buche({ art: 'FAMILIENDARLEHEN_RATE', betragCent: -k.familienRateCent });
+        if (k.familienBis !== undefined && k.familienRateCent !== undefined && monat <= k.familienBis) {
+          // Die letzte Rate trägt den Rundungsrest, damit das Familiendarlehen auf den Cent zurückgezahlt ist.
+          const rest =
+            pw('crisis.familie.betragCent') - k.familienRateCent * (pw('crisis.familie.monate') - 1);
+          buche({
+            art: 'FAMILIENDARLEHEN_RATE',
+            betragCent: -(monat === k.familienBis ? rest : k.familienRateCent),
+          });
+        }
       },
     },
     {

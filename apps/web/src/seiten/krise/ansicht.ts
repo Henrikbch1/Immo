@@ -31,8 +31,8 @@ export const STUFE_NAME: Readonly<Record<KrisenStufe, string>> = {
 
 export const STUFE_ERKLAERUNG: Readonly<Record<KrisenStufe, string>> = {
   GRUEN: 'Deine Reserve reicht für mindestens sechs Monate.',
-  GELB: 'Deine Reserve reicht für drei bis sechs Monate oder liegt unter deiner Schwelle. Noch ist Zeit.',
-  ORANGE: 'Dein Konto ist im Minus oder deine Reserve reicht für weniger als drei Monate.',
+  GELB: 'Deine Reserve reicht für drei bis sechs Monate, liegt unter deiner Schwelle oder du nutzt einen kleinen Teil deines Dispos. Noch ist Zeit.',
+  ORANGE: 'Du nutzt mehr als die Hälfte deines Dispos oder deine Reserve reicht für weniger als drei Monate.',
   ROT: 'Dein Konto liegt über dem Rahmen der Bank. Was fehlt, bleibt bei Gläubigern offen.',
   SCHWARZ: 'Die Bank hat gekündigt. Es folgt die Verwertung, wenn die Schuld nicht anders beglichen wird.',
 };
