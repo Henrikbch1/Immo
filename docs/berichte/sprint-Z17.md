@@ -1,6 +1,6 @@
 # Sprint Z17 – Skalierung IV: Marktpfad v2, Stresstest, Krisen-Flow und Meilenstein M-D
 
-Status: **bereit für Review** (Umsetzungssitzung Sonnet, 12.12.2026, Branch `claude/epic-euler-miunk5`, Start auf dem Stand
+Status: **abgeschlossen mit Opus-Abschlussreview** (13.12.2026, Branch `claude/youthful-hopper-smxmz3`). Umsetzung: Sonnet, 12.12.2026, Branch `claude/epic-euler-miunk5`, Start auf dem Stand
 `claude/zealous-hopper-pgzavb` mit Opus-Review Z16).
 
 ## Stand (je Block: Commit, Abweichung)
@@ -119,3 +119,32 @@ Die M-C-Werte für Abdeckung stammen aus dem Kommentar in `vitest.config.ts` (Z1
 - **Krise:** „Zurück zum Entscheidungspunkt“ ist ein Leerzustand (Checkpoints, Z18); Sondertilgung stoppen, Großschaden-Sprung und Stress-Bedingung für GELB nicht gebaut.
 - **Umgebung:** Der Mutationstest läuft im Arbeitsverzeichnis (`inPlace`); ein abgestürzter Lauf kann `stryker-setup-*.js` hinterlassen, die gelöscht gehören.
 - Hinweis an Henrik: Laut `11` §4 werden Z22 und folgende jetzt im gleichen Format detailliert (eigene Planungssitzung). Usability-Check: `docs/qa/usability-check-M-D.md`.
+
+## Opus-Abschlussreview (13.12.2026, Branch `claude/youthful-hopper-smxmz3`)
+`code-review` (medium) über `e656bf1~1..fde2c33` ergab sieben wichtige und drei kleine Befunde. Alle behoben:
+- **Dispo-Schwelle:** Jede Nutzung des Dispos war ORANGE und hielt „Weiter“ an; die Grenze `crisis.dispo.orangeAnteilBp` wirkte nicht.
+  Jetzt gilt 02 §2.17: ORANGE erst über der Hälfte, ein kleiner Teil ist GELB. Texte der Stufen 1 und 2 angepasst.
+- **Zweite Verwertung:** `zwangAusgeloest` blieb nach der Entspannung stehen, eine spätere Verwertung startete keine
+  Zwangsversteigerung. Das Feld fällt jetzt weg, sobald die Bank nicht mehr verwertet (Test).
+- **Stundung:** Die Vorschau zeigte die Summe aller Raten, der Befehl stundete nur ein Darlehen (INV-08). Jetzt stundet die
+  Bank alle laufenden Raten zusammen; eine zweite Stundung in derselben Krise ist abgelehnt (`OPTION_ENTSCHIEDEN`), sonst wüchse die
+  Restschuld ohne Grenze. Die Meldung der Invariante nennt die richtige Obergrenze.
+- **Verkaufskarten:** Ein Freihandverkauf setzte die Karten aller anderen Objekte auf „Gewählt“. Sie bleiben jetzt wählbar;
+  „Ablehnen“ gilt für alle Objekte und heißt bei mehreren Objekten so.
+- **Szenario-Labor:** Eine neue Auswahl während eines Laufs zeigte das Ergebnis der alten Auswahl. Der Lauf wird jetzt verworfen.
+- **Fuzz-Bot `zufall`:** Der Generator rechnete über 2^53 und lieferte nur gerade Werte. Jetzt 32-Bit über `Math.imul`.
+- Klein: Prognose (S-27) rechnet in Abschnitten (`liquiditaetsprognoseInAbschnitten`), das Familiendarlehen ist auf den Cent
+  zurückgezahlt (letzte Rate mit Rest), Dauer und Abklingen der Schocks stehen als DESIGN in der Registry
+  (`macro.schock.*.dauer`, `.abklingBp`); DESIGN-Werte des Schock-Katalogs tragen keinen Lücken-Verweis mehr (Fachprüfer-Punkt).
+
+Hashes: Golden-Hashes unverändert (ein gesundes Spiel berührt die geänderten Pfade nicht). Prüfung: `pnpm verify:kurz` grün
+(198 Dateien, 1729 Tests, drei neue Kerntests), `pnpm e2e:kurz` grün (198 bestanden, 2 übersprungen; ein Lauf zeigte
+`markt.spec.ts` Hilfestufe einmal rot, im Wiederholungslauf grün, ohne Bezug zu den Änderungen). `ux-reviewer` nicht erneut
+gestartet: keine neuen Screens, nur Texte und ein Knopfname.
+
+**Rest mit Zielsprint:**
+- Mutationstest M-D je Engine (`krise`, `makro`, `projektion/stresstest`) nachholen: **Z18**.
+- UX-Rest aus der Umsetzung (Erklär-Karten Reichweite und Dispo, Inline-Doppelklick, Fokus nach „Ablehnen“, Banner-Kurzform auf
+  der Krisenseite, Toast über der Tab-Leiste, Shell-Ziele unter 44 px): **Z18**.
+- Fachprüfer-Rest: Quelle „Kalibrierung in Z19“ gegen Plan „P5“, Stand von `region.kippt.verzug`: **Z19** mit dem Backtest.
+- `markt.spec.ts` Hilfestufe flackert gelegentlich: beobachten, bei Wiederholung in **ZQ** stabilisieren.
