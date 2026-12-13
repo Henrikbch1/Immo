@@ -1,6 +1,6 @@
 # Sprint Z18 – Lernen I: Lernpfad-Format und Kapitel K1 bis K3
 
-Status: **in Arbeit** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-carson-3mm2ge`, Start auf dem Stand
+Status: **bereit für Review** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-carson-3mm2ge`, Start auf dem Stand
 `claude/youthful-hopper-smxmz3` mit Opus-Review Z17).
 
 ## Stand (je Block: Commit, Abweichung)
@@ -33,3 +33,45 @@ Status: **in Arbeit** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-ca
   Musterlösung: Zahlen aus dem Replay im Kern, jede Zahl öffnet die Erklär-Karte; Fading aus früher abgeschlossenen Kapiteln abgeleitet
   (gleiche Aktion: erste Begegnung vorgerechnet, zweite verkürzt, danach eingeklappt), nach dem Abschluss immer alles. Abweichung: Das
   Kapitel-Ende nutzt die Rückblick-Fragen des Kapitels statt des Jahres-Debriefs (S-36), weil ein Kapitel kürzer als ein Jahr ist.
+- E2E und Einstieg (`Z18: E2E Lernpfad K1 bis K3`, `Z18: Einstieg über den Lernpfad`): `szenarioK2` entfällt (Test-Helfer `onboarding/k2Start.ts` nutzt
+  `kapitelSpiel`), `K2_SEED` und `K2_SZENARIO` bleiben als Kennung für die Coachmarks. Startseite: Karte „Lernpfad“ statt der K2-Karte; die
+  Akademie in der Navigation führt in den Lernpfad. `Steuern` zeigt im Kapitel-Spiel den Hinweis „pauschal geschätzt“ mit Link.
+- Fachprüfung und UX-Review: siehe unten.
+
+## Prüfung am Sprint-Ende
+- `pnpm verify:kurz`: grün, 208 Testdateien, 1810 Tests (Start des Sprints: 198 Dateien, 1729 Tests).
+- `pnpm e2e:kurz`: grün, 220 bestanden, 2 übersprungen, 4,9 Minuten (Desktop und Handy). Neu: `e2e/lernpfad.spec.ts` (22 Läufe): Start über Lernpfad
+  und Tastatur, K1 bis K3 mit Kapitel-Ende und Musterlösung, Checkpoint vor der Beurkundung und Rücksprung, „pauschal geschätzt“ in K2, Navigation
+  nach K3 unverändert, axe (hell und dunkel) für Lernpfad, Kapitel-Start, geplantes Kapitel, Kapitel-Ende, Musterlösung. Der bestehende
+  `onboarding.spec.ts` läuft über den Lernpfad.
+- Coverage: nicht neu gemessen (Lauf in der Sitzung nicht ausgewertet).
+- **`fach-pruefer`** (Sonnet) über K1 bis K3. Befunde „hoch“ und was daraus wurde:
+  - `[[Mietkaution]]` war im geprüften Vault-Stand nicht auffindbar. Die Notiz liegt auf dem Branch `claude/epic-dijkstra-4yftbi` des IC-Repos
+    (`vault/30-Wissen/Vermietung/Mietkaution.md`, Stand 2026-12, § 551 Abs. 1 und 2 BGB: höchstens drei Nettokaltmieten). Die Höhe ist damit belegt;
+    die getrennte Anlage (Abs. 3) ist dort noch „offen“ und im Text jetzt als Spielregel formuliert („Im Spiel liegt sie …“).
+  - Der Quellenverweis „Wortlaut im Vault-Backlog“ stimmte nicht. K3 verweist jetzt auf `[[Mieterhoehung]]`, `[[Regionale-Rechtsmatrix]]`,
+    `[[Prozess-Mietausfall-bearbeiten]]` und nennt LR-41 und LR-39 offen als Lücke (Höhe der Mietpreisbremse geschätzt, Wortlaut § 556d fehlt).
+  - Mittel, behoben: Bindung der Beurkundung als Spielregel, Nutzen-Lasten-Wechsel mit Quelle, Absagen nicht mehr als „Kreditrahmen in Worten“,
+    „Grunderwerbsteuer“ statt „Steuer“, Vorvermieter entfernt (unbelegt), Finanzierungsannahmen (hoher Beleihungsanteil, lange Zinsbindung, übliche
+    Tilgung) und Gebietsannahme der Mietpreisbremse in `annahmen`, „nehmen wir“ zu „nimmst du“.
+  - Bestätigt: alle `annahmen` nennen „unter diesen Annahmen“, keine Musterlösung ist eine Anlageempfehlung, keine Steuer- oder Rechtsberatung,
+    Textregeln eingehalten. Offen als Backlog im IC-Repo: Mietkaution (Anlage, Abrechnung), Mietpreisbremse im Wortlaut, Vorvermieterauskunft,
+    Beurkundung und Bindung.
+- **`ux-reviewer`** (Sonnet), Befunde „hoch“, alle behoben: Fokus verdeckt von Zeit- und Tab-Leiste (`scroll-padding`), Schalter „Alle Schritte“
+  nach Abschluss wirkungslos, Zahlen in der Musterlösung zu klein und ohne Einheit (jetzt 44 px, „3 Monate“, „je Monat“, „pro Jahr“, Zeitbezug in
+  der Erklär-Karte), Dokumenttitel je Seite (Lernpfad, Kapitel, Abschluss, Musterlösung; Gedankenstrich im Titel entfernt). Mittel behoben:
+  Navigation markiert den Lernpfad, Fokus bleibt beim Auslöser der Rückfrage, Rückfrage-Knopf „Laufendes Spiel ersetzen und beginnen“, Status
+  „Empfohlen nach der Voraussetzung“ und „Geplant“ statt „Noch gesperrt“ und „Noch leer“, Überschriftenebenen, Brotkrume 44 px, geplantes Kapitel
+  mit Titel in der Überschrift, „Objekt(e)“, nummerierte Rückblickfragen, Banner nicht auf der Abschlussseite.
+
+## Offene Punkte und Übergabe
+- Kapitelstatus „Läuft gerade“ trotz erreichter Ziele in der Liste (UX-Befund 7): die Liste kennt das Ergebnis des laufenden Spiels noch nicht;
+  das Banner und die Abschlussseite zeigen es.
+- UX niedrig, nicht umgesetzt: Spielstände zeigen „Modus“ nicht, der Checkpoint-Dialog zeigt kein Vorher und Nachher, `role="note"` ohne Landmark
+  (axe moderat), „Werbungskosten −0 €“ auf der Steuerseite, Lernfortschritt auf der Startseite, Entwickler-Sprintangaben in „Bereiche“, die
+  Zeile für `MONATE` zeigt in der Erklär-Karte „einmalig“ ohne Einheit.
+- Z17-Übertrag nicht erledigt: Mutationstest M-D je Engine (`krise`, `makro`, `projektion/stresstest`) und der UX-Rest (Erklär-Karten Reichweite
+  und Dispo, Inline-Doppelklick, Fokus nach „Ablehnen“, Banner-Kurzform auf der Krisenseite, Toast über der Tab-Leiste, Shell-Ziele unter 44 px).
+- Der Szenario-Start kennt nur Szenarien ab November 2026 (`AB_Z19`: historische und gemischte Starts, andere Rechtsstände, Ereignisfilter).
+- Vault: `Mietkaution` und weitere Notizen liegen im IC-Repo auf `claude/epic-dijkstra-4yftbi`; der Fachprüfer sah einen älteren Checkout.
+- Nicht geprüft: hoher Kontrast, Screenreader-Stichprobe, Fenster 600 bis 839 px.
