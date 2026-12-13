@@ -1,4 +1,4 @@
-import { K2_SEED } from '@immo/sim-core';
+import { K2_SEED, K2_SZENARIO } from '@immo/sim-core';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { knopfUmriss, textLink } from '../komponenten/knopf.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
@@ -15,7 +15,9 @@ import { aktuellerSchritt, hinweisErlaubt } from './skript.ts';
 export function Coachmark() {
   const { stand } = useSpiel();
   const pfad = useRouterState({ select: (s) => s.location.pathname });
-  const seed = stand && stand.meta.seed === K2_SEED ? stand.meta.seed : null;
+  const istK2 =
+    stand?.meta.seed === K2_SEED && (!stand.meta.szenario || stand.meta.szenario.id === K2_SZENARIO);
+  const seed = stand && istK2 ? stand.meta.seed : null;
   const f = useFortschritt(seed);
   if (!stand || !seed || !f || f.aus) return null;
   const screen = bildschirmVon(pfad);

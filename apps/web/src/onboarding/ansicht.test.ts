@@ -1,15 +1,16 @@
-import { aktiveAngebotIds, kalkuliere, neuesSpiel, spielerSicht, szenarioK2, weiter } from '@immo/sim-core';
+import { aktiveAngebotIds, kalkuliere, spielerSicht, weiter } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { kalkulationsEingabeAus } from '../seiten/kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../seiten/kalkulator/vorbelegung.ts';
 import { weltDerApp } from '../spiel/welt.ts';
 import { musterSchritte, PRUEFLISTE, pruefeAntwort, SELBST_SCHRITTE } from './ansicht.ts';
+import { k2Start } from './k2Start.ts';
 import { aktuellerSchritt, SKRIPT } from './skript.ts';
 
 const WELT = weltDerApp();
 
 function k2Stand(monate: number) {
-  let s = neuesSpiel(szenarioK2(WELT));
+  let s = k2Start(WELT);
   for (let i = 0; i < monate; i++) s = weiter(s, { typ: 'MONAT' }, WELT).stand;
   return s;
 }

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { aktiveAngebotIds, neuesSpiel, type Spielstand, szenarioK2, weiter } from '@immo/sim-core';
+import { aktiveAngebotIds, type Spielstand, weiter } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { weltDerApp } from '../spiel/welt.ts';
+import { k2Start } from './k2Start.ts';
 
 const zustand = vi.hoisted(() => ({ stand: null as Spielstand | null, angebotId: '' }));
 vi.mock('@tanstack/react-router', async (orig) => ({
@@ -27,7 +28,7 @@ beforeAll(() => {
 beforeEach(() => {
   localStorage.clear();
   const welt = weltDerApp();
-  let s = neuesSpiel(szenarioK2(welt));
+  let s = k2Start(welt);
   for (let i = 0; i < 3; i++) s = weiter(s, { typ: 'MONAT' }, welt).stand;
   zustand.stand = s;
   zustand.angebotId = aktiveAngebotIds(s, Object.keys(s.regionen)[0] as string)[0] as string;

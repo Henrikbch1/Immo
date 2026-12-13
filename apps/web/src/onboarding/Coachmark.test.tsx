@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { K2_SEED, neuesSpiel, type Spielstand, szenarioK2 } from '@immo/sim-core';
+import { K2_SEED, neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { k2Start } from './k2Start.ts';
 
 const zustand = vi.hoisted(() => ({ stand: null as Spielstand | null, pfad: '/spiel/aktuell/cockpit' }));
 vi.mock('@tanstack/react-router', async (orig) => ({
@@ -17,7 +18,7 @@ const { Coachmark } = await import('./Coachmark.tsx');
 
 beforeEach(() => {
   localStorage.clear();
-  zustand.stand = neuesSpiel(szenarioK2());
+  zustand.stand = k2Start();
   zustand.pfad = '/spiel/aktuell/cockpit';
 });
 afterEach(cleanup);
