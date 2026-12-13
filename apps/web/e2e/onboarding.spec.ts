@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { naechsterMonat } from './hilfen.ts';
 
 async function starteGefuehrt(page: import('@playwright/test').Page) {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Die erste Wohnung, geführt' }).click();
+  await page.goto('./#/lernpfad/K2');
+  await page.getByRole('button', { name: 'Kapitel beginnen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
 }
 

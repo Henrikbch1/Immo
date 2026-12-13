@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
+import { VereinfachtHinweis } from '../../lernpfad/VereinfachtHinweis.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro } from '../../spiel/texte.ts';
@@ -53,6 +54,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
   return (
     <div className="max-w-6xl">
       <h1 className="mt-0 mb-1 text-3xl">Steuern{a ? ` ${a.jahr}` : ''}</h1>
+      <VereinfachtHinweis gruppe="STEUERN" />
       {!stand ? (
         ladezustand === 'laedt' ? (
           <p className="text-muted">Dein Spielstand wird geladen.</p>
