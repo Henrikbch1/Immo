@@ -1,6 +1,7 @@
-import { hebesatzBandbreiten, regionaleQuellen } from '@immo/data';
+import { hebesatzBandbreiten, MARKTREIHEN, regionaleQuellen } from '@immo/data';
 import { DESTATIS_FUER, DESTATIS_LIZENZ, DESTATIS_VERMERK, VG250_DATENSATZ } from '@immo/geo';
-import { formatProzentAusBp, formatZahl } from '@immo/ui';
+import { abdeckung, jahrVon, monatVon } from '@immo/sim-core';
+import { formatMonat, formatProzentAusBp, formatZahl } from '@immo/ui';
 import type { ReactNode } from 'react';
 import { formatDatum } from '../daten/aufbereitung.ts';
 import { BkgVermerk } from '../komponenten/BkgVermerk.tsx';
@@ -128,6 +129,51 @@ export function Quellen() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="q-reihen" className="mt-4 rounded-blatt border border-border-decor p-4">
+        <h3 id="q-reihen" className="mt-0 text-lg font-semibold">
+          Marktreihen der historischen Szenarien
+        </h3>
+        <p className="mt-0 text-sm text-muted">
+          Monats- und Quartalswerte, abgerufen über die Zeitreihen-Schnittstelle der Deutschen Bundesbank.
+        </p>
+        <ul className="m-0 list-none space-y-3 p-0">
+          {Object.values(MARKTREIHEN).map((r) => (
+            <li key={r.id} className="border-t border-border-decor pt-3 first:border-t-0 first:pt-0">
+              <p className="m-0 font-medium">
+                <a href={r.quelle.url} className={link} rel="noopener" target="_blank">
+                  {r.titel}
+                </a>
+              </p>
+              <p className="m-0 text-sm text-muted">
+                {r.quelle.herausgeber}, Reihe {r.quelle.reihe}, {r.punkte[0]?.[0]} bis {r.punkte.at(-1)?.[0]},
+                Stand {formatDatum(r.quelle.stand)}, abgerufen {formatDatum(r.quelle.abgerufen_am)}. Lizenz:{' '}
+                {r.quelle.lizenz}
+              </p>
+              {r.hinweis ? <p className="m-0 text-sm text-muted">{r.hinweis}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="q-jahrgang" className="mt-4 rounded-blatt border border-border-decor p-4">
+        <h3 id="q-jahrgang" className="mt-0 text-lg font-semibold">
+          Rechtsstände nach Jahrgang
+        </h3>
+        <p className="mt-0 text-sm text-muted">
+          Ab wann das Spiel die damals geltenden Regeln kennt. Davor startet ein Szenario nur mit einem
+          erklärten Ersatz.
+        </p>
+        <dl className="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-2">
+          {abdeckung().map((b) => (
+            <Zeile key={b.bereich} titel={`ab ${formatMonat(jahrVon(b.ab), monatVon(b.ab))}`}>
+              {b.text}
+              {b.status === 'GESCHÄTZT' ? ', geschätzt' : ''}. Quelle: {b.quelle}
+              {b.luecke ? ` (Lücke ${b.luecke})` : ''}
+            </Zeile>
+          ))}
+        </dl>
       </section>
 
       <section aria-labelledby="q-schaetzung" className="mt-4 rounded-blatt border border-border-decor p-4">

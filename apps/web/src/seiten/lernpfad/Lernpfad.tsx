@@ -5,6 +5,7 @@ import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { SzenarioRegister } from '../szenarien/Szenarien.tsx';
 import { type KarteAnsicht, lernpfadAnsicht, STATUS_TEXT } from './ansicht.ts';
 
 function Karte({ k }: { k: KarteAnsicht }) {
@@ -88,6 +89,7 @@ export function Lernpfad() {
           <Karte key={k.id} k={k} />
         ))}
       </ol>
+      <SzenarioRegister />
     </div>
   );
 }

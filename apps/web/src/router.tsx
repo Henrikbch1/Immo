@@ -515,6 +515,36 @@ const musterloesungRoute = createRoute({
   component: MusterloesungRoute,
 });
 
+const szenarienRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/szenarien',
+  component: lazyRouteComponent(() => import('./seiten/szenarien/Szenarien.tsx'), 'Szenarien'),
+});
+const SzenarioStartSeite = lazyRouteComponent(
+  () => import('./seiten/szenarien/SzenarioStart.tsx'),
+  'SzenarioStart',
+);
+function SzenarioStartRoute() {
+  return <SzenarioStartSeite szenarioId={szenarioStartRoute.useParams().id} />;
+}
+const szenarioStartRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/szenarien/$id',
+  component: SzenarioStartRoute,
+});
+const SzenarioEndeSeite = lazyRouteComponent(
+  () => import('./seiten/szenarien/SzenarioEnde.tsx'),
+  'SzenarioEnde',
+);
+function SzenarioEndeRoute() {
+  return <SzenarioEndeSeite szenarioId={szenarioEndeRoute.useParams().id} />;
+}
+const szenarioEndeRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/szenarien/$id/ende',
+  component: SzenarioEndeRoute,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -525,6 +555,9 @@ const routeTree = wurzel.addChildren([
   kapitelStartRoute,
   kapitelEndeRoute,
   musterloesungRoute,
+  szenarienRoute,
+  szenarioStartRoute,
+  szenarioEndeRoute,
   quellen,
   daten,
   regionen,
