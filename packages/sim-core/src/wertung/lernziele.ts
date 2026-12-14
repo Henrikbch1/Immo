@@ -20,7 +20,9 @@ export type LernzielBedingung =
   /** Die Kaution eines laufenden Vertrags liegt auf dem Treuhandkonto (INV-24). */
   | { typ: 'KAUTION_HINTERLEGT' }
   /** Sorgfalt: vor dem Kaufangebot gab es Besichtigung und Unterlagenprüfung für dasselbe Angebot. */
-  | { typ: 'PRUEFSCHRITTE_VOR_KAUF' };
+  | { typ: 'PRUEFSCHRITTE_VOR_KAUF' }
+  /** Z19: mindestens ein ausgezahltes Darlehen hat eine Zinsbindung von wenigstens `jahre` Jahren. */
+  | { typ: 'ZINSBINDUNG_MIN'; jahre: number };
 
 export interface Lernziel {
   id: string;
@@ -125,7 +127,19 @@ function auswerten(s: Spielstand, b: LernzielBedingung): { erreicht: boolean; be
         },
       };
     }
+    case 'ZINSBINDUNG_MIN':
+      return zinsbindungMin(s, b.jahre);
   }
+}
+
+function zinsbindungMin(s: Spielstand, jahre: number): { erreicht: boolean; begruendung: Begruendung } {
+  const laufend = Object.values(s.darlehen).filter((d) => d.status !== 'ZUGESAGT');
+  const laengste = laufend.reduce((a, d) => Math.max(a, d.bindungJahre ?? 0), 0);
+  const ok = laengste >= jahre;
+  return {
+    erreicht: ok,
+    begruendung: { code: ok ? 'ZINS_LANG_FEST' : 'ZINS_KURZ_FEST', werte: { laengste, ziel: jahre } },
+  };
 }
 
 /** Stand der Lernziele; liest nur Zustand und Befehlslog, ändert nichts. */

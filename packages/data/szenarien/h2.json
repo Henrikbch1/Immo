@@ -1,0 +1,47 @@
+{
+  "id": "h2-niedrigzins",
+  "schema": 1,
+  "titel": "Niedrigzinsjahrzehnt 2012 bis 2021",
+  "lernziele": ["ZINSBINDUNG_LANG", "HEBEL_NUTZEN"],
+  "start": "2012-01",
+  "ende": "2021-12",
+  "modus": "HISTORISCH",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2012",
+    "politik": ["grest-nw-2015"],
+    "ersatz": [
+      {
+        "bereich": "EST_TARIF",
+        "durch": "DE-2026",
+        "luecke": "LR-22",
+        "text": "Die Einkommensteuer rechnet mit dem Tarif 2026, weil die Tarife 2012 bis 2021 noch nicht erfasst sind."
+      },
+      {
+        "bereich": "MIETRECHT",
+        "durch": "DE-2026",
+        "luecke": "LR-40",
+        "text": "Mietrecht: Bundesregeln und die heute erfassten Landesverordnungen ab ihrem Geltungsbeginn; frühere Fassungen fehlen."
+      },
+      {
+        "bereich": "BANKPROFIL",
+        "durch": "DE-2021",
+        "luecke": "LR-17",
+        "text": "Banken rechnen wie 2021 (Profil A), ein eigenes Profil für 2012 fehlt."
+      }
+    ]
+  },
+  "startprofil": "S3",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2
+}

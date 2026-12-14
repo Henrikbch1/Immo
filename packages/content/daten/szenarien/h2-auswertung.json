@@ -1,0 +1,67 @@
+{
+  "szenario": "h2-niedrigzins",
+  "phase": "Von 2012 bis 2021 fiel der Bauzins bei zehn Jahren Zinsbindung von 3,59 % auf ein Tief von 1,11 % im Dezember 2020. Gleichzeitig wuchs die Nachfrage durch Zuwanderung, während zuvor rund 15 Jahre lang wenig gebaut worden war. Billiges Geld traf auf Knappheit: Die Preise für bestehende Wohnimmobilien stiegen vom ersten Quartal 2012 bis zum vierten Quartal 2021 um 88 %.",
+  "lernziele": [
+    {
+      "id": "ZINSBINDUNG_LANG",
+      "titel": "Zins lange festschreiben",
+      "text": "Du hast mindestens ein Darlehen mit 15 Jahren Zinsbindung oder länger abgeschlossen.",
+      "bedingung": { "typ": "ZINSBINDUNG_MIN", "jahre": 15 },
+      "sorgfalt": false
+    },
+    {
+      "id": "HEBEL_NUTZEN",
+      "titel": "Mit Fremdkapital wachsen",
+      "text": "Du besitzt am Ende mindestens zwei Objekte.",
+      "bedingung": { "typ": "OBJEKT_ERWORBEN", "min": 2 },
+      "sorgfalt": false
+    }
+  ],
+  "lehren": [
+    {
+      "titel": "Billiges Geld und Knappheit zusammen",
+      "text": "Sinkende Zinsen allein reichten in den Jahren davor nicht für steigende Preise, weil genug gebaut war. Erst als der Zins Richtung 1 % fiel und zugleich Wohnraum knapp wurde, zogen die Preise kräftig an. Profis lesen deshalb beides: Zinsniveau und Knappheit am Standort.",
+      "art": "DATEN_UND_FALLSTUDIE",
+      "quellen": [
+        "Deutsche Bundesbank, SUD119 (Bauzins über 10 Jahre), Stand 02.12.2026",
+        "Destatis Häuserpreisindex bestehende Wohnimmobilien über die Deutsche Bundesbank, Stand 19.05.2026",
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Phase 5: Nullzins Boomphase“ ab 9:32"
+      ]
+    },
+    {
+      "titel": "Nicht auf Zinsen wetten",
+      "text": "Wer im Tief kaufte und den Zins für 15 oder 20 Jahre festschrieb, hatte seine Rate bei der Zinswende 2022 gesichert. Marco beschreibt das als festen Grundsatz: Beim Kauf wird der Zins festgeschrieben, eine Wette auf weiter fallende Zinsen ist nicht Teil des Plans.",
+      "art": "FALLSTUDIE",
+      "quellen": [
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 18:27"
+      ]
+    },
+    {
+      "titel": "Wertsteigerung war ein Zusatz",
+      "text": "Vor 2010 liefen die Preise rund 15 Jahre seitwärts oder leicht abwärts. Ein Plan, der nur mit steigenden Preisen aufgeht, hätte damals nicht getragen. Profis rechnen den Kauf aus Miete und Rate und sehen Wertsteigerung als Zugabe.",
+      "art": "FALLSTUDIE",
+      "quellen": [
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Phase 4: Euro und Stillstand“ ab 8:08"
+      ]
+    },
+    {
+      "titel": "Bestandsmieten steigen langsam und stetig",
+      "text": "Die Bestandsmieten im Verbraucherpreisindex stiegen von Januar 2012 bis Dezember 2021 um 14 %, die Verbraucherpreise insgesamt um 16 %. Mieten sind kein Boom, aber eine verlässliche Größe: Die feste Rate bleibt, die Miete wächst, der Abstand wird mit den Jahren größer.",
+      "art": "DATEN_UND_FALLSTUDIE",
+      "quellen": [
+        "Destatis VPI 04.1 Tatsächliche Wohnungsmiete und VPI insgesamt über die Deutsche Bundesbank, Stand 10.12.2026",
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 17:55"
+      ]
+    }
+  ],
+  "vereinfachungen": [
+    "Regionalpreise der Spielwelt folgen dem nationalen Häuserpreisindex; der Boom war in Städten und Speckgürteln stärker als auf dem Land.",
+    "Quartalswerte des Preisindex stehen in der Quartalsmitte und sind dazwischen log-linear verbunden.",
+    "Einkommensteuer mit dem Tarif 2026, Banken rechnen wie 2021, Mietrecht nur in den heute erfassten Fassungen."
+  ],
+  "debriefFragen": [
+    "Wie lange hast du den Zins festgeschrieben, und was hätte das bei der Zinswende 2022 bedeutet?",
+    "Welcher Teil deines Ergebnisses kam aus der Miete, welcher aus der Preissteigerung?"
+  ],
+  "quelle": { "stand": "2026-12-14" }
+}

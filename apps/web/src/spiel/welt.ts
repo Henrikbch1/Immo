@@ -3,6 +3,7 @@
  * ETW-Preis und Angebotsmiete je m². Fehlende Werte über die Schätzkaskade (02 §2.2, 05 §3):
  * Wert der Gemeinde → Kreis × Strukturfaktor → Bund × Faktor der Lageklasse, geschätzt mit Status GESCHÄTZT.
  */
+
 import {
   type Marktwert,
   malFaktorBp,
@@ -23,6 +24,7 @@ import {
 } from '@immo/sim-core';
 import { statusAusDaten } from '../regionen/land.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
+import { marktreihenFuerKern } from './marktreihen.ts';
 import { bundesregelnAusDaten, gemeindeArsFuerRegel, regionaleRegelnAusDaten } from './regeln.ts';
 
 type Kennzahl = Marktwert['kennzahl'];
@@ -159,8 +161,15 @@ export function baueWeltAusDaten(
 
 let welt: Welt | null = null;
 
-/** Die Welt der App (einmal gebaut, danach aus dem Speicher). */
+/**
+ * Die Welt der App (einmal gebaut, danach aus dem Speicher). Z19: mit den Marktreihen für historische Szenarien; sie
+ * stehen nicht im Welt-Hash, freie Spiele bleiben unverändert.
+ */
 export function weltDerApp(): Welt {
-  welt ??= baueWeltAusDaten();
+  if (!welt) {
+    const basis = baueWeltAusDaten();
+    const reihen = marktreihenFuerKern();
+    welt = reihen ? { ...basis, marktreihen: reihen } : basis;
+  }
   return welt;
 }

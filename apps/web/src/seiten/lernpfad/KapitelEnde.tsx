@@ -41,6 +41,12 @@ export function begruendungText(z: LernzielStand): string {
       return 'Vor deinem Kaufangebot hast du das Objekt besichtigt und Unterlagen angefordert.';
     case 'PRUEFUNG_OFFEN':
       return `Vor dem Kaufangebot fehlt noch: ${w.besichtigt ? '' : 'Besichtigung'}${!w.besichtigt && !w.unterlagen ? ' und ' : ''}${w.unterlagen ? '' : 'Unterlagen anfordern'}.`;
+    case 'ZINS_LANG_FEST':
+      return `Dein längstes Darlehen hat ${w.laengste ?? 0} Jahre Zinsbindung, gebraucht waren mindestens ${w.ziel ?? 0}.`;
+    case 'ZINS_KURZ_FEST':
+      return (w.laengste ?? 0) === 0
+        ? `Es läuft noch kein Darlehen. Gebraucht wird eines mit mindestens ${w.ziel ?? 0} Jahren Zinsbindung.`
+        : `Dein längstes Darlehen hat ${w.laengste} Jahre Zinsbindung, gebraucht werden mindestens ${w.ziel ?? 0}.`;
     default:
       return z.erreicht ? 'Erreicht.' : 'Noch nicht erreicht.';
   }

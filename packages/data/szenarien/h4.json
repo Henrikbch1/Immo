@@ -1,0 +1,41 @@
+{
+  "id": "h4-zinswende",
+  "schema": 1,
+  "titel": "Zinswende 2021 bis 2025",
+  "lernziele": ["ZINS_LANG_FEST", "ERWERB_IN_DER_WENDE"],
+  "start": "2021-07",
+  "ende": "2025-10",
+  "modus": "HISTORISCH",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2021",
+    "politik": ["geg-2024", "grest-hb-2025"],
+    "ersatz": [
+      {
+        "bereich": "EST_TARIF",
+        "durch": "DE-2026",
+        "luecke": "LR-22",
+        "text": "Die Einkommensteuer rechnet mit dem Tarif 2026, weil die Tarife 2021 bis 2025 noch nicht erfasst sind."
+      },
+      {
+        "bereich": "MIETRECHT",
+        "durch": "DE-2026",
+        "luecke": "LR-40",
+        "text": "Mietrecht: Bundesregeln und die heute erfassten Landesverordnungen ab ihrem Geltungsbeginn; frühere Fassungen fehlen."
+      }
+    ]
+  },
+  "startprofil": "S2",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2
+}

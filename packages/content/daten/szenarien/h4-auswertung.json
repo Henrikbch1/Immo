@@ -1,0 +1,75 @@
+{
+  "szenario": "h4-zinswende",
+  "phase": "Ab 2022 trieben Energiepreise die Inflation auf bis zu 8,8 % im November 2022. Der Bauzins bei zehn Jahren Zinsbindung stieg von 1,34 % im Juli 2021 auf 3,92 % im November 2023, so schnell wie nie zuvor. Obwohl Wohnraum knapp blieb, fielen die Preise für bestehende Wohnimmobilien vom zweiten Quartal 2022 bis zum ersten Quartal 2024 um 14 %, weil sich viele die höhere Rate nicht mehr leisten konnten.",
+  "lernziele": [
+    {
+      "id": "ZINS_LANG_FEST",
+      "titel": "Zins lange festschreiben",
+      "text": "Du hast mindestens ein Darlehen mit zehn Jahren Zinsbindung oder länger abgeschlossen.",
+      "bedingung": { "typ": "ZINSBINDUNG_MIN", "jahre": 10 },
+      "sorgfalt": false
+    },
+    {
+      "id": "ERWERB_IN_DER_WENDE",
+      "titel": "In der Wende kaufen",
+      "text": "Du besitzt am Ende mindestens ein Objekt.",
+      "bedingung": { "typ": "OBJEKT_ERWORBEN", "min": 1 },
+      "sorgfalt": false
+    }
+  ],
+  "lehren": [
+    {
+      "titel": "Die Rate entscheidet über den Preis",
+      "text": "Mit dem Zins von rund 1 % auf rund 4 % verdoppelte sich die Rate für denselben Kredit ungefähr. Trotz Knappheit konnten die Preise das nicht halten. Wer kaufte, rechnete mit dem neuen Zins und verhandelte den Preis entsprechend.",
+      "art": "DATEN_UND_FALLSTUDIE",
+      "quellen": [
+        "Deutsche Bundesbank, SUD119 (Bauzins über 10 Jahre), Stand 02.12.2026",
+        "Destatis Häuserpreisindex bestehende Wohnimmobilien über die Deutsche Bundesbank, Stand 19.05.2026",
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Phase 6: Zinswende bis heute“ ab 12:03"
+      ]
+    },
+    {
+      "titel": "Nicht auf fallende Zinsen wetten",
+      "text": "Variabel finanzieren und später günstiger festschreiben wollen, nennt Marco ein gefährliches Spiel: Eine kleine Verschärfung der Lage, und die Rate ist viel höher. Profis schreiben beim Kauf den Zins möglichst lange fest und planen den Anschluss früh.",
+      "art": "FALLSTUDIE",
+      "quellen": [
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 18:31"
+      ]
+    },
+    {
+      "titel": "Kurzfristig verkaufen braucht echte Arbeit",
+      "text": "In Phasen mit seitwärts oder leicht fallenden Preisen trägt der Markt keinen schnellen Weiterverkauf. Wer kaufen und bald teurer verkaufen will, muss den Wert selbst heben, etwa durch Sanierung oder neue Mietverträge.",
+      "art": "FALLSTUDIE",
+      "quellen": [
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 18:57"
+      ]
+    },
+    {
+      "titel": "Mieten stiegen weiter, aber langsamer als die Preise",
+      "text": "Die Bestandsmieten im Verbraucherpreisindex stiegen von Juli 2021 bis Oktober 2025 um 8,9 %, die Verbraucherpreise insgesamt um 19 %. Die Daten zeigen also: Bestandsmieten hielten mit der Inflation dieser Jahre nicht Schritt. Der Abstand zwischen fester Rate und Miete wächst trotzdem, nur langsamer, und erst über viele Jahre.",
+      "art": "DATEN_UND_FALLSTUDIE",
+      "quellen": [
+        "Destatis VPI 04.1 Tatsächliche Wohnungsmiete und VPI insgesamt über die Deutsche Bundesbank, Stand 10.12.2026",
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 19:33 (Rate eingefroren, Miete steigt)"
+      ]
+    },
+    {
+      "titel": "Standort mit bleibender Nachfrage",
+      "text": "Der Bestand trägt nur, wenn die Wohnung vermietet bleibt. Sehr gute Lagen starten mit einer Miete deutlich unter der Rate, schwache Lagen darüber, aber mit Leerstandsrisiko. Marco sieht die Mitte in B-Städten und Speckgürteln, mit frühem Blick auf den Cashflow.",
+      "art": "FALLSTUDIE",
+      "quellen": [
+        "immocation Podcast Folge 701 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026), Marco von immocation, Kapitel „Hidden Champion und Handlung“ ab 20:49"
+      ]
+    }
+  ],
+  "vereinfachungen": [
+    "Regionalpreise der Spielwelt folgen dem nationalen Häuserpreisindex; regional lagen Rückgang und Erholung verschieden.",
+    "Quartalswerte des Preisindex stehen in der Quartalsmitte und sind dazwischen log-linear verbunden.",
+    "Einkommensteuer mit dem Tarif 2026, Mietrecht nur in den heute erfassten Fassungen."
+  ],
+  "debriefFragen": [
+    "Wann hast du gekauft, und wie hat sich die Rate für denselben Kredit in dieser Zeit verändert?",
+    "Wie wäre dein Ergebnis mit fünf statt zehn Jahren Zinsbindung ausgefallen?"
+  ],
+  "quelle": { "stand": "2026-12-14" }
+}

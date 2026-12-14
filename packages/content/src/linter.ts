@@ -11,6 +11,16 @@ const MITTELPUNKT = / · /;
 const SIE_ANREDE = /\b(Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres|Ihnen)\b/;
 const FLOSKEL = /\b(spannende Reise|tauche ein|eintauchen|Abenteuer)\b/i;
 
+/** Textregeln (CLAUDE.md „Text und Gestaltung“): liefert je Verstoß eine kurze Meldung. */
+export function lintText(text: string): string[] {
+  const m: string[] = [];
+  if (GEDANKENSTRICH.test(text)) m.push('Gedankenstrich');
+  if (MITTELPUNKT.test(text)) m.push('Mittelpunkt als Trenner');
+  if (SIE_ANREDE.test(text)) m.push('Sie-Anrede statt du');
+  if (FLOSKEL.test(text)) m.push('Floskel');
+  return m;
+}
+
 /** Alle Texte eines Kapitels mit Pfad, für die Textregeln. */
 export function texteVon(k: Kapitel): Array<{ pfad: string; text: string }> {
   const t: Array<{ pfad: string; text: string }> = [
@@ -83,12 +93,7 @@ export function lintKapitel(kapitel: readonly Kapitel[], szenarioIds: ReadonlySe
     if (k.vorlauf && !k.voraussetzungen.includes(k.vorlauf.kapitel))
       p(`Vorlauf ${k.vorlauf.kapitel} ist keine Voraussetzung`);
     if (new Set(k.voraussetzungen).size !== k.voraussetzungen.length) p('Voraussetzung doppelt');
-    for (const t of texteVon(k)) {
-      if (GEDANKENSTRICH.test(t.text)) p(`${t.pfad}: Gedankenstrich`);
-      if (MITTELPUNKT.test(t.text)) p(`${t.pfad}: Mittelpunkt als Trenner`);
-      if (SIE_ANREDE.test(t.text)) p(`${t.pfad}: Sie-Anrede statt du`);
-      if (FLOSKEL.test(t.text)) p(`${t.pfad}: Floskel`);
-    }
+    for (const t of texteVon(k)) for (const f of lintText(t.text)) p(`${t.pfad}: ${f}`);
   }
   for (const k of kapitel) {
     for (const v of k.voraussetzungen) {
