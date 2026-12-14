@@ -87,6 +87,9 @@ export async function importiere(datei: Blob): Promise<ImportErgebnis> {
       snapshot,
       keyframes,
       ...(monatsanfang ? { monatsanfang } : {}),
+      ...(roh.rueckblicke && roh.rueckblicke.length > 0
+        ? { rueckblicke: roh.rueckblicke as NonNullable<SaveEnvelope['rueckblicke']> }
+        : {}),
     } satisfies Omit<SaveEnvelope, 'checksum'>;
     // Die Prüfsumme gehört zum (migrierten) Inhalt; die der Datei hat oben schon ihren Zweck erfüllt.
     const e: SaveEnvelope = { ...ohnePruefsumme, checksum: pruefsummeVon(ohnePruefsumme) };

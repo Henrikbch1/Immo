@@ -44,6 +44,27 @@ describe('.immosave (INV-23)', () => {
     expect(r.e.checksum).toBe(envelope.checksum);
   });
 
+  it('Rückblicke verworfener Läufe überstehen Export und Import (Z18)', async () => {
+    const { stand } = spiel(2);
+    const rueckblicke = [
+      {
+        anlass: { art: 'JAHRESBEGINN' as const },
+        zielMonat: stand.meta.startMonat,
+        verworfenBisMonat: stand.uhr.monat,
+        kontoCent: 123_45,
+        befehle: { kaufangebot: 1 },
+      },
+    ];
+    const envelope = baueEnvelope({ stand, rueckblicke, appVersion: 'test' });
+    const r = await importiere(await exportiere(envelope));
+    if (!r.ok) throw new Error(r.grund);
+    expect(r.e.rueckblicke).toEqual(rueckblicke);
+    // ohne Rückblicke bleibt die Prüfsumme wie bei älteren Dateien
+    expect(baueEnvelope({ stand, appVersion: 'test' }).checksum).toBe(
+      baueEnvelope({ stand, rueckblicke: [], appVersion: 'test' }).checksum,
+    );
+  });
+
   it('die Datei ist gzip (Magic Bytes) und kleiner als das JSON', async () => {
     const { envelope } = spiel(1);
     const blob = await exportiere(envelope);

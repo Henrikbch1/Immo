@@ -102,8 +102,10 @@ export function mitCheckpoint(
 
 /**
  * „Zurück zum Entscheidungspunkt“: der Stand des Checkpoints mit der Nummer `nr` (Index in `checkpointsVon`) und die Liste,
- * die danach gilt (der Checkpoint selbst und alle späteren Checkpoints fallen weg, jährliche Keyframes ab dem Zielmonat
- * ebenfalls). `null` bei unbekannter Nummer oder ohne Lernmodus.
+ * die danach gilt (alle späteren Checkpoints fallen weg, jährliche Keyframes nach dem Zielmonat ebenfalls). Ein
+ * Entscheidungs-Checkpoint fällt selbst weg, denn er entsteht neu, sobald du die Aktion wieder auslöst. Ein
+ * Jahresbeginn-Checkpoint bleibt: der Stand steht schon im Januar, `anlassJahresbeginn` liefe dort nicht noch einmal.
+ * `null` bei unbekannter Nummer oder ohne Lernmodus.
  */
 export function checkpointZurueck(
   keyframes: readonly Keyframe[],
@@ -111,8 +113,9 @@ export function checkpointZurueck(
 ): { stand: Spielstand; keyframes: readonly Keyframe[]; ziel: Keyframe } | null {
   const ziel = checkpointsVon(keyframes)[nr];
   if (!ziel || !checkpointsAktiv(ziel.stand)) return null;
-  const rest = keyframes.filter((k) =>
-    k.anlass ? keyframes.indexOf(k) < keyframes.indexOf(ziel) : k.monat <= ziel.monat,
+  const zielIndex = keyframes.indexOf(ziel);
+  const rest = keyframes.filter((k, i) =>
+    k.anlass ? i < zielIndex || (i === zielIndex && k.anlass.art === 'JAHRESBEGINN') : k.monat <= ziel.monat,
   );
   return { stand: ziel.stand, keyframes: rest, ziel };
 }
@@ -127,7 +130,7 @@ export interface Rueckblick {
   zielMonat: MonthIndex;
   /** Monat, bis zu dem du gespielt hattest. */
   verworfenBisMonat: MonthIndex;
-  /** Nettovermögen und Konto am Ende des verworfenen Laufs (Cent). */
+  /** Girokonto am Ende des verworfenen Laufs (Cent). */
   kontoCent: number;
   /** Anzahl der Befehle des verworfenen Laufs nach dem Checkpoint, nach Typ. */
   befehle: Record<string, number>;

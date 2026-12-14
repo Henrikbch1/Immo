@@ -146,6 +146,7 @@ export async function exportiereSlot(slot: Slot, db: ImmoDb = standardDatenbank(
       stand: r.stand,
       keyframes: r.keyframes ?? [],
       monatsanfang: r.monatsanfang ?? null,
+      ...(r.rueckblicke ? { rueckblicke: r.rueckblicke } : {}),
       appVersion: `${BUILD_INFO.sprint}+${BUILD_INFO.commit}`,
     }),
   );
@@ -170,6 +171,7 @@ export async function importiereDatei(
       stand: k.stand as Spielstand,
       ...(k.anlass ? { anlass: k.anlass } : {}),
     })),
+    ...(r.e.rueckblicke ? { rueckblicke: r.e.rueckblicke } : {}),
   });
   return { ok: true, slot };
 }

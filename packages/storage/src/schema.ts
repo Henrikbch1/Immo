@@ -6,6 +6,7 @@ import {
   type Keyframe,
   type MonthIndex,
   pruefsumme,
+  type Rueckblick,
   type Spielstand,
   type SpielstandV1,
 } from '@immo/sim-core';
@@ -32,6 +33,15 @@ const AnlassHuelle = z.object({
   angebotId: z.string().optional(),
 });
 
+/** Rückblick auf einen verworfenen Lauf (Z18), liegt neben dem Spielstand. */
+const RueckblickHuelle = z.object({
+  anlass: AnlassHuelle,
+  zielMonat: z.number().int(),
+  verworfenBisMonat: z.number().int(),
+  kontoCent: z.number().int(),
+  befehle: z.record(z.string(), z.number().int()),
+});
+
 export const SaveEnvelopeSchema = z.object({
   format: z.literal(SAVE_FORMAT),
   schemaVersion: z.number().int().positive(),
@@ -44,6 +54,7 @@ export const SaveEnvelopeSchema = z.object({
     z.object({ monat: z.number().int(), stand: StandHuelle, anlass: AnlassHuelle.optional() }),
   ),
   monatsanfang: StandHuelle.optional(),
+  rueckblicke: z.array(RueckblickHuelle).optional(),
   checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
 });
 
@@ -61,6 +72,8 @@ export interface SaveEnvelope {
   snapshot: Spielstand | SpielstandV1;
   keyframes: Array<{ monat: MonthIndex; stand: Spielstand | SpielstandV1; anlass?: Keyframe['anlass'] }>;
   monatsanfang?: Spielstand | SpielstandV1;
+  /** Nur im Lernmodus nach einem Rücksprung; fehlt sonst, damit ältere Dateien ihre Prüfsumme behalten. */
+  rueckblicke?: Rueckblick[];
   checksum: `sha256:${string}`;
 }
 
@@ -80,8 +93,9 @@ export function pruefsummeVon(
     snapshot,
     keyframes,
     monatsanfang,
+    rueckblicke,
   } = e;
-  return `sha256:${pruefsumme({ format, schemaVersion, rulesVersion, dataVersion, appVersion, seed, snapshot, keyframes, monatsanfang: monatsanfang ?? null })}`;
+  return `sha256:${pruefsumme({ format, schemaVersion, rulesVersion, dataVersion, appVersion, seed, snapshot, keyframes, monatsanfang: monatsanfang ?? null, ...(rueckblicke && rueckblicke.length > 0 ? { rueckblicke } : {}) })}`;
 }
 
 /** Baut den Envelope zu einem Stand (aktuelle Schema-Version) samt Keyframes und Monatsanfang. */
@@ -89,6 +103,7 @@ export function baueEnvelope(a: {
   stand: Spielstand;
   keyframes?: readonly Keyframe[];
   monatsanfang?: Spielstand | null;
+  rueckblicke?: readonly Rueckblick[];
   appVersion: string;
 }): SaveEnvelope {
   const rest = {
@@ -105,6 +120,7 @@ export function baueEnvelope(a: {
       ...(k.anlass ? { anlass: k.anlass } : {}),
     })),
     ...(a.monatsanfang && a.monatsanfang !== a.stand ? { monatsanfang: a.monatsanfang } : {}),
+    ...(a.rueckblicke && a.rueckblicke.length > 0 ? { rueckblicke: [...a.rueckblicke] } : {}),
   } satisfies Omit<SaveEnvelope, 'checksum'>;
   return { ...rest, checksum: pruefsummeVon(rest) };
 }

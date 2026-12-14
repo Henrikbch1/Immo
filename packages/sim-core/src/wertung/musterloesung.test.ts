@@ -95,4 +95,29 @@ describe('Musterlösung im Kern (Testwelt)', () => {
     expect(lernzielStand(start, ziele).map((z) => z.erreicht)).toEqual([false, false]);
     expect(lernzielStand(s, ziele).map((z) => z.erreicht)).toEqual([true, true]);
   });
+
+  it('Prüfschritte zählen für das gekaufte Objekt, auch wenn vorher ein anderes Angebot abgegeben wurde', () => {
+    const a = lauf(reichesSpiel(WELT), KAUF);
+    const echt = a.befehlslog.find((b) => b.typ === 'kaufangebot');
+    if (echt?.typ !== 'kaufangebot') throw new Error('Kaufangebot fehlt');
+    // ein früheres, schnelles Angebot für ein anderes Objekt ohne Prüfschritte
+    const frueher = { ...echt, id: 'frueher', dealId: 'ANDERER_DEAL' };
+    const mit: Spielstand = { ...a, befehlslog: [frueher, ...a.befehlslog] };
+    const ziele: Lernziel[] = [{ id: 'B', bedingung: { typ: 'PRUEFSCHRITTE_VOR_KAUF' }, sorgfalt: true }];
+    expect(lernzielStand(mit, ziele)[0]?.erreicht).toBe(true);
+  });
+
+  it('ein Kreditantrag, der ohne Antwort der Bank abläuft, gilt nicht als beantwortet', () => {
+    const s = lauf(reichesSpiel(WELT), [
+      { aktion: 'ANGEBOT_WAEHLEN' },
+      { aktion: 'KREDIT_ANFRAGEN', beleihungBp: 5_000, zinsbindungJahre: 10, tilgungBp: 200 },
+    ]);
+    const antraege = Object.fromEntries(
+      Object.entries(s.bank.antraege).map(([id, k]) => [id, { ...k, status: 'ABGELAUFEN' as const }]),
+    );
+    const abgelaufen: Spielstand = { ...s, bank: { ...s.bank, antraege } };
+    const ziele: Lernziel[] = [{ id: 'B', bedingung: { typ: 'KREDITANTRAG_BEANTWORTET' }, sorgfalt: false }];
+    expect(Object.keys(antraege)).not.toHaveLength(0);
+    expect(lernzielStand(abgelaufen, ziele)[0]?.erreicht).toBe(false);
+  });
 });

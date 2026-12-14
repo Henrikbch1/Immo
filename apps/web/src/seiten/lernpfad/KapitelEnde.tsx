@@ -59,8 +59,9 @@ export function KapitelEnde({ kapitelId }: { kapitelId: string }) {
   const fertig = stand && stande ? kapitelAbgeschlossen(stand, ziele) : false;
 
   useEffect(() => {
-    if (!k || !stande || !stand) return;
-    const schluessel = `${k.id}|${stand.uhr.monat}|${stande.map((z) => `${z.id}${z.erreicht}`).join()}`;
+    // Nur ein beendeter Lauf zählt (alle Ziele erreicht oder Szenario-Ende); ein Blick mitten im Kapitel meldet nichts.
+    if (!k || !stande || !fertig) return;
+    const schluessel = `${k.id}|${stande.map((z) => `${z.id}${z.erreicht}`).join()}`;
     if (gemeldet.has(schluessel)) return;
     gemeldet.add(schluessel);
     meldeKapitelEnde(
@@ -68,7 +69,7 @@ export function KapitelEnde({ kapitelId }: { kapitelId: string }) {
       stande.filter((z) => z.erreicht).map((z) => z.id),
       stande.every((z) => z.erreicht),
     );
-  }, [k, stande, stand]);
+  }, [k, stande, fertig]);
 
   if (!k) {
     return (

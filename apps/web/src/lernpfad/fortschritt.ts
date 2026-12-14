@@ -55,7 +55,27 @@ function schreibe(wert: LernpfadFortschritt) {
   for (const h of hoerer) h();
 }
 
-/** Trägt das Ergebnis eines Laufs ein. Ein früher abgeschlossenes Kapitel bleibt abgeschlossen; das beste Ergebnis zählt. */
+/** Zählt einen Versuch: jeder Start eines Kapitels ist ein Lauf. */
+export function meldeKapitelStart(kapitel: string) {
+  const f = leseLernpfad();
+  const alt = f.kapitel[kapitel];
+  schreibe({
+    ...f,
+    kapitel: {
+      ...f.kapitel,
+      [kapitel]: {
+        abgeschlossen: Boolean(alt?.abgeschlossen),
+        erreicht: alt?.erreicht ?? [],
+        versuche: (alt?.versuche ?? 0) + 1,
+      },
+    },
+  });
+}
+
+/**
+ * Trägt das Ergebnis eines beendeten Laufs ein. Ein früher abgeschlossenes Kapitel bleibt abgeschlossen; das beste
+ * Ergebnis zählt. Idempotent: mehrfaches Melden desselben Laufs zählt keinen weiteren Versuch (die zählt der Start).
+ */
 export function meldeKapitelEnde(kapitel: string, erreicht: readonly string[], alleErreicht: boolean) {
   const f = leseLernpfad();
   const alt = f.kapitel[kapitel];
@@ -67,7 +87,7 @@ export function meldeKapitelEnde(kapitel: string, erreicht: readonly string[], a
       [kapitel]: {
         abgeschlossen: Boolean(alt?.abgeschlossen) || alleErreicht,
         erreicht: besser ? [...erreicht] : alt.erreicht,
-        versuche: (alt?.versuche ?? 0) + 1,
+        versuche: Math.max(1, alt?.versuche ?? 0),
       },
     },
   });

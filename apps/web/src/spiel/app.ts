@@ -12,7 +12,7 @@ export const E2E_SEED_SCHLUESSEL = 'immo.e2e.seed';
  * der Zweig weg; dort kommt der Seed immer aus dem Zufall des Geräts. Kein URL-Parameter, damit kein Link und kein
  * Router-Parameter den Seed berührt.
  */
-function seedFuerNeuesSpiel(): string {
+export function seedFuerNeuesSpiel(): string {
   if (import.meta.env.MODE === 'e2e') {
     const fest = localStorage.getItem(E2E_SEED_SCHLUESSEL);
     if (fest && /^[0-9a-f]{32}$/.test(fest)) return fest;

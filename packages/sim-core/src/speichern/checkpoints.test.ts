@@ -95,6 +95,16 @@ describe('Checkpoints im Lernmodus', () => {
     expect(zurueck.keyframes.filter((k) => !k.anlass)).toHaveLength(1);
   });
 
+  it('ein Jahresbeginn-Checkpoint bleibt nach dem Rücksprung erhalten, damit du erneut dorthin kannst', () => {
+    const s = lern();
+    const kf = mitCheckpoint(mitKeyframe([], s), s, { art: 'JAHRESBEGINN' });
+    const z = checkpointZurueck(kf, 0);
+    expect(z).not.toBeNull();
+    const nochmal = checkpointZurueck((z as NonNullable<typeof z>).keyframes, 0);
+    expect(nochmal?.ziel.anlass?.art).toBe('JAHRESBEGINN');
+    expect(spielstandHash(nochmal?.stand as typeof s)).toBe(spielstandHash(s));
+  });
+
   it('ohne Lernmodus oder mit unbekannter Nummer gibt es kein Zurück', () => {
     const frei = neuesSpiel({ profilId: 'S1', seed: SEED, welt: WELT });
     expect(

@@ -55,7 +55,8 @@ function auswerten(s: Spielstand, b: LernzielBedingung): { erreicht: boolean; be
     }
     case 'KREDITANTRAG_BEANTWORTET': {
       const antraege = Object.values(s.bank.antraege);
-      const beantwortet = antraege.filter((a) => a.status !== 'LAEUFT');
+      // Beantwortet heißt: die Bank hat entschieden. Ein Antrag kann auch ohne Antwort ablaufen (Finanzierungsfrist vorbei).
+      const beantwortet = antraege.filter((a) => a.entscheidung !== undefined);
       return {
         erreicht: beantwortet.length > 0,
         begruendung: {
@@ -107,7 +108,10 @@ function auswerten(s: Spielstand, b: LernzielBedingung): { erreicht: boolean; be
     case 'PRUEFSCHRITTE_VOR_KAUF': {
       const log = s.befehlslog;
       const dealAngebot = (dealId: string) => s.deals[dealId]?.angebotId;
-      const kauf = log.find((x) => x.typ === 'kaufangebot');
+      // Maßgeblich ist das erste Angebot für das Objekt, das du beurkundet hast; vor dem Kauf das zuletzt abgegebene.
+      const angebote = log.filter((x) => x.typ === 'kaufangebot');
+      const kauf =
+        angebote.find((x) => s.deals[x.dealId]?.termine.beurkundet !== undefined) ?? angebote.at(-1);
       const angebotId = kauf && kauf.typ === 'kaufangebot' ? dealAngebot(kauf.dealId) : undefined;
       const vorher = kauf ? log.slice(0, log.indexOf(kauf)) : [];
       const besichtigt = vorher.some((x) => x.typ === 'besichtigungBuchen' && x.angebotId === angebotId);

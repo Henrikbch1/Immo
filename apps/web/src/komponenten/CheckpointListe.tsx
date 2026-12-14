@@ -67,16 +67,17 @@ export function CheckpointListe({ max, ueberschriftId }: { max?: number; uebersc
         <div className="mt-4">
           <h3 className="mt-0 mb-1 text-lg">Verworfene Läufe</h3>
           <ul className="m-0 list-none p-0 text-sm">
-            {[...rueckblicke].reverse().map((r) => (
-              <li
-                key={`${r.zielMonat}-${r.verworfenBisMonat}-${r.anlass.befehlTyp ?? r.anlass.art}`}
-                className="py-1"
-              >
-                Zurück in den {monatLang(r.zielMonat)} ({anlassText(r.anlass)}), gespielt bis{' '}
-                {monatLang(r.verworfenBisMonat)}, Konto dann {euro(r.kontoCent, true)},{' '}
-                {Object.values(r.befehle).reduce((a, b) => a + b, 0)} Befehle.
-              </li>
-            ))}
+            {rueckblicke
+              .map((r, i) => ({ r, nr: i }))
+              .reverse()
+              .map(({ r, nr }) => (
+                // Die Liste wächst nur hinten; die laufende Nummer ist eindeutig und stabil.
+                <li key={nr} className="py-1">
+                  Zurück in den {monatLang(r.zielMonat)} ({anlassText(r.anlass)}), gespielt bis{' '}
+                  {monatLang(r.verworfenBisMonat)}, Konto dann {euro(r.kontoCent, true)},{' '}
+                  {Object.values(r.befehle).reduce((a, b) => a + b, 0)} Befehle.
+                </li>
+              ))}
           </ul>
         </div>
       ) : null}

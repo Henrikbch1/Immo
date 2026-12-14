@@ -3,11 +3,11 @@ import { szenarioPerId } from '@immo/data';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
-import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
+import { meldeKapitelStart, useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { schalteHinweise } from '../../onboarding/fortschritt.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { spielStore, useSpiel } from '../../spiel/app.ts';
+import { seedFuerNeuesSpiel, spielStore, useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { dauerText, GEPLANTE_KAPITEL, kapitelStatus } from './ansicht.ts';
 
@@ -46,8 +46,9 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
   const starte = () => {
     try {
       const sz = szenarioPerId(k.szenario);
-      const neu = kapitelSpiel(k, weltDerApp(), sz?.seedFix ?? '00000000000000000000000000000000');
+      const neu = kapitelSpiel(k, weltDerApp(), sz?.seedFix ?? seedFuerNeuesSpiel());
       if (!spielStore.ersetzeSpiel(neu, neu, [], [])) return;
+      meldeKapitelStart(k.id);
       if (k.id === 'K2') schalteHinweise(neu.meta.seed, false);
       void navigate({ to: '/spiel/$spielId/cockpit', params: { spielId: SPIEL_ID } });
     } catch (e) {
