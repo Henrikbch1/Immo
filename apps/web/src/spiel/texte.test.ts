@@ -1,3 +1,4 @@
+import { szenarioPerId } from '@immo/data';
 import {
   aktiveAngebotIds,
   anwenden,
@@ -14,6 +15,7 @@ import {
 } from '@immo/sim-core';
 import type { LadeGrund } from '@immo/storage';
 import { describe, expect, it } from 'vitest';
+import { historischesSpiel } from './marktreihen.ts';
 import type { WeiterMeldung } from './store.ts';
 import {
   FEHLER_TEXTE,
@@ -153,8 +155,33 @@ describe('Texte zum Spielzustand', () => {
       'KRISE_ENDE',
       // Z17: „Region kippt“ erscheint nur nach einem Phasenwechsel, Text prüft „Krisentexte“ unten.
       'REGION_KIPPT',
+      // Z19: nur in historischen Szenarien, Texte prüft „Szenariotexte“ unten.
+      'MARKTLAGE',
+      'POLITIK',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
+  });
+
+  it('Szenariotexte (Z19): Marktlage mit Quelle und Werten bis heute, Politik je Phase ohne verbotene Zeichen', () => {
+    const sz = szenarioPerId('h4-zinswende');
+    if (!sz) throw new Error('H4 fehlt');
+    let s = historischesSpiel(sz, weltDerApp(), '0123456789abcdef0123456789abcdef');
+    for (let i = 0; i < 6; i++) s = monatsSchritt(s, weltDerApp());
+    const markt = Object.values(s.posteingang).filter((n) => n.code === 'MARKTLAGE');
+    expect(markt.length).toBeGreaterThanOrEqual(2);
+    for (const n of markt) {
+      const t = NACHRICHT_TEXTE.MARKTLAGE.text(n, s);
+      for (const a of [NACHRICHT_TEXTE.MARKTLAGE.titel(n), ...t]) sauber(a);
+      expect(t.at(-1)).toContain('Quelle: Deutsche Bundesbank');
+      expect(t[0]).toContain('Bauzins');
+    }
+    const politik = Object.values(s.posteingang).filter((n) => n.code === 'POLITIK');
+    expect(politik.map((n) => n.params.id)).toEqual(['geg-2024']);
+    for (const n of politik) {
+      const t = NACHRICHT_TEXTE.POLITIK.text(n, s);
+      for (const a of [NACHRICHT_TEXTE.POLITIK.titel(n), ...t]) sauber(a);
+      expect(t[0]).toMatch(/^Angekündigt, nicht beschlossen/);
+    }
   });
 
   it('Krisentexte: jede Stufe, jeder Schritt der Bank und das Ende sind sachlich und ohne verbotene Zeichen', () => {
