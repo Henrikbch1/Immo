@@ -1,0 +1,28 @@
+{
+  "id": "k4-erstes-jahr",
+  "schema": 1,
+  "titel": "K4 Das erste Jahr",
+  "lernziele": ["NKA_FRISTGERECHT", "STEUER_ERKLAERT"],
+  "start": "2026-11",
+  "ende": "2029-06",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 1,
+  "seedFix": "c2c2c2c2000000000000000000000102"
+}

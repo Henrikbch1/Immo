@@ -11,21 +11,19 @@ const k = (id: string) => {
 };
 
 describe('Lernpfad-Ansicht', () => {
-  it('zeigt K1 bis K9 in dieser Reihenfolge, K4 bis K9 als geplant mit Sprint-Hinweis', () => {
+  it('zeigt K1 bis K9 in dieser Reihenfolge, K6 bis K9 als geplant mit Sprint-Hinweis', () => {
     const a = lernpfadAnsicht(KAPITEL, leer, null);
     expect(a.map((x) => x.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9']);
-    for (const x of a.slice(3)) {
+    for (const x of a.slice(3, 5)) expect(x.status).not.toBe('geplant');
+    for (const x of a.slice(5)) {
       expect(x.status).toBe('geplant');
       expect(x.sprint).toMatch(/^Dieses Kapitel kommt in /);
     }
-    expect(a[3]?.sprint).toContain('Z19');
-    expect(a[4]?.sprint).toContain('Z19');
-    expect(a[5]?.sprint).not.toContain('Z19');
   });
 
   it('nennt Lernziele und Dauer je aktivem Kapitel', () => {
     const a = lernpfadAnsicht(KAPITEL, leer, null);
-    for (const x of a.slice(0, 3)) {
+    for (const x of a.slice(0, 5)) {
       expect(x.lernziele.length).toBeGreaterThanOrEqual(1);
       expect(x.lernziele.length).toBeLessThanOrEqual(2);
       expect(x.dauer).toMatch(/^\d+ bis \d+ Minuten$/);

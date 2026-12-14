@@ -1,0 +1,178 @@
+{
+  "id": "K4",
+  "nummer": "K4",
+  "titel": "Das erste Jahr",
+  "beschreibung": "Deine vermietete Wohnung läuft seit einigen Monaten. Nach dem Jahreswechsel rechnest du die Betriebskosten mit deinem Mieter ab und gibst die Steuererklärung mit der Anlage V ab. Am Ende steht der Bescheid.",
+  "lernziele": [
+    {
+      "id": "NKA_FRISTGERECHT",
+      "titel": "Betriebskosten fristgerecht abrechnen",
+      "text": "Deine Abrechnung ist dem Mieter innerhalb der Frist zugegangen.",
+      "bedingung": {
+        "typ": "NKA_ZUGEGANGEN"
+      },
+      "sorgfalt": false
+    },
+    {
+      "id": "STEUER_ERKLAERT",
+      "titel": "Anlage V abgeben",
+      "text": "Du hast die Steuererklärung selbst abgegeben und den Bescheid dazu erhalten.",
+      "bedingung": {
+        "typ": "STEUERBESCHEID_ERHALTEN"
+      },
+      "sorgfalt": false
+    }
+  ],
+  "szenario": "k4-erstes-jahr",
+  "dauerMinuten": [20, 40],
+  "voraussetzungen": ["K2", "K3"],
+  "vorlauf": {
+    "kapitel": "K2",
+    "wohnungLeer": false
+  },
+  "modellStufe": 3,
+  "musterloesung": {
+    "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2 und dem Mieter, der schon vor dem Kauf dort wohnte. Es zeigt einen Weg unter diesen Annahmen, keine Steuer- oder Rechtsberatung. Das Spiel rechnet die Steuer vereinfacht mit dem Tarif 2026; Fristen und Bearbeitungszeiten des Finanzamts sind geschätzt.",
+    "schritte": [
+      {
+        "id": "jahreswechsel",
+        "titel": "Bis zum Jahreswechsel",
+        "text": "Im ersten Jahr zahlst du jeden Monat Hausgeld an die Eigentümergemeinschaft, dein Mieter zahlt dir eine Vorauszahlung auf die Betriebskosten. Beides ist nicht dasselbe: Die Erhaltungsrücklage im Hausgeld darfst du nicht auf den Mieter umlegen. Nach dem Jahresende kommt die Aufgabe, abzurechnen.",
+        "kurz": "Bis zur fälligen Abrechnung spielen.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "NKA_FAELLIG",
+          "hoechstensMonate": 12
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "abrechnung",
+        "titel": "Abrechnung erstellen",
+        "text": "Prüfe jede Position, statt die Abrechnung der Gemeinschaft eins zu eins zu übernehmen. Umlagefähig ist nur, was im Mietvertrag vereinbart ist und zu den Betriebskosten zählt. Gegen die Vorauszahlungen gerechnet ergibt sich eine Nachzahlung oder ein Guthaben.",
+        "kurz": "Abrechnung mit Prüfung erstellen.",
+        "aktion": {
+          "aktion": "NKA_ERSTELLEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kostenCent",
+            "titel": "Kosten im Abrechnungsjahr",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "umlageCent",
+            "titel": "Davon gefordert",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "vorauszahlungCent",
+            "titel": "Vorauszahlungen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "saldoCent",
+            "titel": "Nachzahlung, negativ Guthaben",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "versand",
+        "titel": "Abrechnung versenden",
+        "text": "Die Abrechnung muss dem Mieter spätestens zwölf Monate nach Ende des Abrechnungszeitraums zugehen. Kommt sie später, kannst du keine Nachzahlung mehr verlangen; ein Guthaben steht dem Mieter trotzdem zu.",
+        "kurz": "Abrechnung versenden.",
+        "aktion": {
+          "aktion": "NKA_VERSENDEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "fristMonate",
+            "titel": "Zeit bis zum Fristende",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "zugang",
+        "titel": "Zugang abwarten",
+        "text": "Mit dem Monatswechsel geht die Abrechnung zu. Ab dann hat dein Mieter zwölf Monate Zeit für Einwendungen.",
+        "kurz": "Zugang abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "NKA_ZUGANG",
+          "hoechstensMonate": 2
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "steuer",
+        "titel": "Steuererklärung mit Anlage V",
+        "text": "In der Anlage V stehen deine Mieteinnahmen und die Werbungskosten: Schuldzinsen, Abschreibung des Gebäudes und die Kosten, die du nicht umlegen kannst. Ein Verlust senkt im Spiel deine Steuer, ein Überschuss erhöht sie.",
+        "kurz": "Erklärung abgeben.",
+        "aktion": {
+          "aktion": "STEUER_ABGEBEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "summeVvCent",
+            "titel": "Ergebnis Vermietung",
+            "einheit": "EURO",
+            "zeit": "JAHR"
+          },
+          {
+            "schluessel": "wirkungCent",
+            "titel": "Steuerwirkung, negativ Erstattung",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "bescheid",
+        "titel": "Bescheid abwarten",
+        "text": "Das Finanzamt braucht einige Monate. Mit dem Bescheid wird die Erstattung oder Nachzahlung gebucht. Ohne Erklärung hätte das Finanzamt geschätzt, meist zu deinem Nachteil.",
+        "kurz": "Bescheid abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "STEUERBESCHEID",
+          "hoechstensMonate": 12
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "debriefFragen": [
+    "Welche Positionen aus dem Hausgeld hast du nicht auf den Mieter umgelegt, und warum?",
+    "Was wäre passiert, wenn die Abrechnung erst nach der Frist angekommen wäre?",
+    "Woraus bestand dein Ergebnis aus Vermietung, und welcher Posten war am größten?"
+  ],
+  "quelle": {
+    "vault": [
+      "[[Nebenkostenabrechnung]]",
+      "[[Hausgeld-und-Nebenkosten]]",
+      "[[Betriebskosten]]",
+      "[[Anlage-V]]",
+      "[[Werbungskosten-bei-Vermietung]]",
+      "LR-22: Einkommensteuertarif nur für 2026 erfasst"
+    ],
+    "stand": "2026-12-14"
+  }
+}

@@ -31,18 +31,6 @@ export const GEPLANTE_KAPITEL: readonly {
   sprint: string;
 }[] = [
   {
-    id: 'K4',
-    titel: 'Das erste Jahr',
-    beschreibung: 'Hausgeld, Nebenkostenabrechnung, Anlage V und Steuererstattung.',
-    sprint: 'Sprint Z19',
-  },
-  {
-    id: 'K5',
-    titel: 'Mieterhöhung rechtssicher',
-    beschreibung: 'Vergleichsmiete, Kappungsgrenze, Fristen und Begründungsmittel.',
-    sprint: 'Sprint Z19',
-  },
-  {
     id: 'K6',
     titel: 'Sanierungsstau im Mehrfamilienhaus',
     beschreibung: 'Bauteile, Modernisierung und was sich umlegen lässt.',

@@ -1,0 +1,125 @@
+{
+  "id": "K5",
+  "nummer": "K5",
+  "titel": "Mieterhöhung rechtssicher",
+  "beschreibung": "Dein Mieter zahlt weniger als die ortsübliche Vergleichsmiete. Du prüfst, ob und wie weit du die Miete erhöhen darfst, verlangst die Zustimmung und wartest auf die Antwort.",
+  "lernziele": [
+    {
+      "id": "ERHOEHUNG_VERLANGT",
+      "titel": "Erhöhung begründet verlangen",
+      "text": "Du hast eine Erhöhung bis zur Vergleichsmiete in Textform mit Begründung verlangt, innerhalb der Kappungsgrenze.",
+      "bedingung": {
+        "typ": "MIETERHOEHUNG",
+        "stand": "VERLANGT"
+      },
+      "sorgfalt": false
+    },
+    {
+      "id": "ERHOEHUNG_WIRKSAM",
+      "titel": "Neue Miete wirkt",
+      "text": "Dein Mieter hat zugestimmt, und die höhere Miete gilt.",
+      "bedingung": {
+        "typ": "MIETERHOEHUNG",
+        "stand": "WIRKSAM"
+      },
+      "sorgfalt": false
+    }
+  ],
+  "szenario": "k5-mieterhoehung",
+  "dauerMinuten": [15, 30],
+  "voraussetzungen": ["K2", "K3"],
+  "vorlauf": {
+    "kapitel": "K2",
+    "wohnungLeer": false
+  },
+  "modellStufe": 3,
+  "musterloesung": {
+    "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2 und dem Mieter, der schon vor dem Kauf dort wohnte; seine Miete wurde lange nicht erhöht. Es zeigt einen Weg unter diesen Annahmen, keine Rechtsberatung. Ob der Mieter zustimmt, entscheidet im Spiel eine geschätzte Quote.",
+    "schritte": [
+      {
+        "id": "verlangen",
+        "titel": "Grenzen prüfen und verlangen",
+        "text": "Zwei Grenzen gelten zugleich: die ortsübliche Vergleichsmiete und die Kappungsgrenze. In drei Jahren darf die Miete höchstens um einen festen Anteil steigen, in ausgewiesenen Gebieten um weniger. Die kleinere Grenze zählt. Außerdem muss die Miete bei Wirksamkeit seit fünfzehn Monaten unverändert sein. Das Verlangen braucht Textform und eine Begründung, zum Beispiel mit dem Mietspiegel.",
+        "kurz": "Bis zur kleineren Grenze verlangen.",
+        "aktion": {
+          "aktion": "MIETERHOEHUNG_VERLANGEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "aktuellCent",
+            "titel": "Miete bisher",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "vergleichsmieteCent",
+            "titel": "Vergleichsmiete",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "kappungCent",
+            "titel": "Kappungsgrenze",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "neuCent",
+            "titel": "Verlangte Miete",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          }
+        ]
+      },
+      {
+        "id": "antwort",
+        "titel": "Antwort abwarten",
+        "text": "Dein Mieter hat bis zum Ende des zweiten Monats nach Zugang Zeit, zuzustimmen. Lehnt er ab, bleibt dir nur die Klage auf Zustimmung.",
+        "kurz": "Antwort abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "ERHOEHUNG_ANTWORT",
+          "hoechstensMonate": 3
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "wirksam",
+        "titel": "Wirksamkeit abwarten",
+        "text": "Nach der Zustimmung schuldet dein Mieter die neue Miete ab Beginn des dritten Kalendermonats nach Zugang. Die nächste Erhöhung nach diesem Weg ist frühestens ein Jahr danach möglich.",
+        "kurz": "Wirksamkeit abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "ERHOEHUNG_WIRKSAM",
+          "hoechstensMonate": 4
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "debriefFragen": [
+    "Welche Grenze war bei dir die kleinere, Vergleichsmiete oder Kappungsgrenze?",
+    "Wann darfst du nach dieser Erhöhung frühestens wieder erhöhen?",
+    "Was hättest du getan, wenn dein Mieter abgelehnt hätte?"
+  ],
+  "quelle": {
+    "vault": [
+      "[[Mieterhoehung]]",
+      "[[Regionale-Rechtsmatrix]]",
+      "LR-39: Zustimmungsquote des Mieters geschätzt"
+    ],
+    "stand": "2026-12-14"
+  }
+}

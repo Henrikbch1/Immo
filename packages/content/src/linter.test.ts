@@ -18,7 +18,7 @@ const mit = (id: string, f: (k: Kapitel) => void): Kapitel[] =>
 describe('Kapitel der Daten', () => {
   it('sind gültig, linterfrei und nach Nummer sortiert', () => {
     expect(lintKapitel(KAPITEL, IDS)).toEqual([]);
-    expect(KAPITEL.map((k) => k.id)).toEqual(['K1', 'K2', 'K3']);
+    expect(KAPITEL.map((k) => k.id)).toEqual(['K1', 'K2', 'K3', 'K4', 'K5']);
   });
 
   it('jedes Kapitel hat ein bis zwei Lernziele, höchstens drei Debrief-Fragen und eine Quelle mit Stand (AK-S33-1)', () => {

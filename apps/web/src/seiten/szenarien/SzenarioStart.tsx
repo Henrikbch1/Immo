@@ -63,7 +63,7 @@ export function SzenarioStart({ szenarioId }: { szenarioId: string }) {
       <p className="tabular mt-0 text-lg text-muted">
         {z.von} bis {z.bis}
       </p>
-      {a ? <p className="max-w-prose text-lg">{a.phase}</p> : null}
+      {a ? <p className="mt-3 max-w-prose text-lg">{a.phase}</p> : null}
 
       {a ? (
         <section aria-labelledby="ziele" className="mt-6 border-t border-border-decor pt-3">
@@ -89,7 +89,7 @@ export function SzenarioStart({ szenarioId }: { szenarioId: string }) {
           Bauzins, Inflation, Bestandsmieten und Häuserpreise folgen den echten Monats- und Quartalswerten.{' '}
           {datenstandText()}. Du siehst immer nur Werte bis zum aktuellen Spielmonat.
         </p>
-        <ul className="mt-2 mb-0 max-w-prose pl-5">
+        <ul className="mt-2 mb-0 max-w-prose list-disc pl-5">
           {ersatzTexte(sz).map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -157,7 +157,7 @@ export function SzenarioStart({ szenarioId }: { szenarioId: string }) {
             {pruef.grund}
           </h2>
           <p className="m-0">Das Szenario startet erst, wenn diese Lücken geschlossen sind:</p>
-          <ul className="mt-1 mb-0 pl-5">
+          <ul className="mt-1 mb-0 list-disc pl-5">
             {pruef.details.map((d) => (
               <li key={d}>{d}</li>
             ))}

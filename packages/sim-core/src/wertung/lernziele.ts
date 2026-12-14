@@ -22,7 +22,13 @@ export type LernzielBedingung =
   /** Sorgfalt: vor dem Kaufangebot gab es Besichtigung und Unterlagenprüfung für dasselbe Angebot. */
   | { typ: 'PRUEFSCHRITTE_VOR_KAUF' }
   /** Z19: mindestens ein ausgezahltes Darlehen hat eine Zinsbindung von wenigstens `jahre` Jahren. */
-  | { typ: 'ZINSBINDUNG_MIN'; jahre: number };
+  | { typ: 'ZINSBINDUNG_MIN'; jahre: number }
+  /** Z19 (K4): eine Betriebskostenabrechnung ist dem Mieter fristgerecht zugegangen (§ 556 Abs. 3 BGB). */
+  | { typ: 'NKA_ZUGEGANGEN' }
+  /** Z19 (K4): du hast die Steuererklärung abgegeben und den Bescheid dazu erhalten (keine Schätzung). */
+  | { typ: 'STEUERBESCHEID_ERHALTEN' }
+  /** Z19 (K5): eine Mieterhöhung ist verlangt (versandt) oder wirkt bereits. */
+  | { typ: 'MIETERHOEHUNG'; stand: 'VERLANGT' | 'WIRKSAM' };
 
 export interface Lernziel {
   id: string;
@@ -129,7 +135,75 @@ function auswerten(s: Spielstand, b: LernzielBedingung): { erreicht: boolean; be
     }
     case 'ZINSBINDUNG_MIN':
       return zinsbindungMin(s, b.jahre);
+    case 'NKA_ZUGEGANGEN': {
+      const zu = Object.values(s.abrechnungen)
+        .filter((a) => a.status === 'ZUGEGANGEN')
+        .sort((a, b) => a.jahr - b.jahr)[0];
+      return {
+        erreicht: zu !== undefined,
+        begruendung: zu
+          ? {
+              code: 'NKA_ZUGEGANGEN',
+              werte: { jahr: zu.jahr, saldoCent: zu.gefordertCent - zu.vorauszahlungCent },
+            }
+          : { code: 'NKA_OFFEN', werte: { offen: Object.keys(s.abrechnungen).length } },
+      };
+    }
+    case 'STEUERBESCHEID_ERHALTEN': {
+      const jahr = Object.values(s.steuer.jahre)
+        .filter((j) => j.status === 'BESCHEID' && j.abgegebenMonat !== undefined)
+        .sort((a, b) => a.jahr - b.jahr)[0];
+      const bescheid = jahr
+        ? Object.values(s.steuer.bescheide).find((x) => x.jahr === jahr.jahr && x.art === 'ERST' && x.gebucht)
+        : undefined;
+      return {
+        erreicht: bescheid !== undefined,
+        begruendung: bescheid
+          ? { code: 'STEUER_BESCHEID', werte: { jahr: bescheid.jahr, saldoCent: bescheid.saldoCent } }
+          : {
+              code: 'STEUER_OFFEN',
+              werte: {
+                erklaert: Object.values(s.steuer.jahre).filter((j) => j.abgegebenMonat !== undefined).length,
+              },
+            },
+      };
+    }
+    case 'MIETERHOEHUNG':
+      return mieterhoehung(s, b.stand);
   }
+}
+
+function mieterhoehung(
+  s: Spielstand,
+  stand: 'VERLANGT' | 'WIRKSAM',
+): { erreicht: boolean; begruendung: Begruendung } {
+  // Nur deine eigenen Verlangen nach § 558 zählen, nicht eine Erhöhung des Verkäufers vor dem Kauf.
+  const verlangen = s.befehlslog.filter(
+    (x) => x.typ === 'mieterhoehungVormerken' && x.grundlage === 'VERGLEICHSMIETE_558',
+  );
+  const laufend = (id: string) => s.mietvertraege[id]?.ende === undefined;
+  for (const x of verlangen) {
+    if (x.typ !== 'mieterhoehungVormerken' || !laufend(x.mvId)) continue;
+    const mv = s.mietvertraege[x.mvId];
+    if (mv?.letzteErhoehung !== undefined && mv.letzteErhoehung > x.monat)
+      return {
+        erreicht: true,
+        begruendung: { code: 'ERHOEHUNG_WIRKT', werte: { mieteCent: mv.kaltmieteCent } },
+      };
+  }
+  const letztes = verlangen.at(-1);
+  if (letztes && letztes.typ === 'mieterhoehungVormerken') {
+    const v = s.mietvertraege[letztes.mvId]?.vormerkung;
+    return {
+      erreicht: stand === 'VERLANGT',
+      begruendung: {
+        code: v?.stand === 'ABGELEHNT' ? 'ERHOEHUNG_ABGELEHNT' : 'ERHOEHUNG_VERLANGT',
+        werte: { betragCent: letztes.betragCent, wirksamAb: v?.wirksamAb ?? 0 },
+      },
+    };
+  }
+  const n = Object.values(s.mietvertraege).filter((m) => m.ende === undefined).length;
+  return { erreicht: false, begruendung: { code: 'ERHOEHUNG_OFFEN', werte: { vertraege: n } } };
 }
 
 function zinsbindungMin(s: Spielstand, jahre: number): { erreicht: boolean; begruendung: Begruendung } {

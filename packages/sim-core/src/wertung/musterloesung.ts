@@ -11,6 +11,7 @@ import { bp, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { pruefeErhoehung } from '../vermietung/mieterhoehung.ts';
 import { mietgrenze } from '../vermietung/select.ts';
 import type { Welt } from '../welt/typen.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
@@ -21,7 +22,12 @@ export type WarteZiel =
   | 'UEBERGABE'
   | 'BEWERBER'
   | 'PRUEFUNG'
-  | 'MIETBEGINN';
+  | 'MIETBEGINN'
+  | 'NKA_FAELLIG'
+  | 'NKA_ZUGANG'
+  | 'STEUERBESCHEID'
+  | 'ERHOEHUNG_ANTWORT'
+  | 'ERHOEHUNG_WIRKSAM';
 
 export type MusterAktion =
   | { aktion: 'HAUSHALT_BESTAETIGEN' }
@@ -35,6 +41,10 @@ export type MusterAktion =
   | { aktion: 'INSERIEREN' }
   | { aktion: 'BEWERBER_PRUEFEN' }
   | { aktion: 'MIETVERTRAG_SCHLIESSEN' }
+  | { aktion: 'NKA_ERSTELLEN' }
+  | { aktion: 'NKA_VERSENDEN' }
+  | { aktion: 'STEUER_ABGEBEN' }
+  | { aktion: 'MIETERHOEHUNG_VERLANGEN' }
   | { aktion: 'WARTEN'; bis: WarteZiel; hoechstensMonate: number };
 
 export class MusterFehler extends Error {
@@ -102,7 +112,37 @@ function erreicht(s: Spielstand, ziel: WarteZiel): boolean {
     }
     case 'MIETBEGINN':
       return Object.values(s.mietvertraege).some((m) => m.ende === undefined && m.beginn <= s.uhr.monat);
+    case 'NKA_FAELLIG':
+      return offeneAbrechnung(s) !== undefined;
+    case 'NKA_ZUGANG':
+      return Object.values(s.abrechnungen).some((a) => a.status === 'ZUGEGANGEN');
+    case 'STEUERBESCHEID':
+      return Object.values(s.steuer.bescheide).some((b) => b.art === 'ERST' && b.gebucht);
+    case 'ERHOEHUNG_ANTWORT':
+      return (
+        laufendeVertraege(s).some((m) => m.vormerkung !== undefined && m.vormerkung.stand !== 'VORGEMERKT') ||
+        erreicht(s, 'ERHOEHUNG_WIRKSAM')
+      );
+    case 'ERHOEHUNG_WIRKSAM': {
+      // Erst eine Erhöhung nach deinem Verlangen zählt, nicht die letzte Erhöhung des Verkäufers.
+      const x = s.befehlslog.findLast((b) => b.typ === 'mieterhoehungVormerken');
+      const mv = x && x.typ === 'mieterhoehungVormerken' ? s.mietvertraege[x.mvId] : undefined;
+      return x !== undefined && mv?.letzteErhoehung !== undefined && mv.letzteErhoehung > x.monat;
+    }
   }
+}
+
+function laufendeVertraege(s: Spielstand) {
+  return Object.values(s.mietvertraege)
+    .filter((m) => m.ende === undefined)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+/** Älteste Abrechnung, die noch zu erstellen oder zu versenden ist. */
+function offeneAbrechnung(s: Spielstand) {
+  return Object.values(s.abrechnungen)
+    .filter((a) => a.status === 'OFFEN' || a.status === 'ERSTELLT')
+    .sort((a, b) => a.jahr - b.jahr || (a.id < b.id ? -1 : 1))[0];
 }
 
 function einBefehl(
@@ -280,6 +320,64 @@ export function fuehreMusterAktionAus(s: Spielstand, welt: Welt | null, m: Muste
         stand: r.stand,
         befehle: [r.b],
         zahlen: { kaltmieteCent: miete, bkCent: bk, kautionCent: kaution, mietgrenzeCent: g.grenzeCent ?? 0 },
+      };
+    }
+    case 'NKA_ERSTELLEN': {
+      const abr = offeneAbrechnung(s);
+      if (abr?.status !== 'OFFEN') throw new MusterFehler(a, 'keine offene Abrechnung');
+      const r = einBefehl(s, welt, a, { typ: 'nkaErstellen', abrechnungId: abr.id, modus: 'PRUEFEN' });
+      const neu = r.stand.abrechnungen[abr.id] ?? abr;
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: {
+          kostenCent: neu.kostenCent,
+          umlageCent: neu.gefordertCent,
+          vorauszahlungCent: neu.vorauszahlungCent,
+          saldoCent: neu.gefordertCent - neu.vorauszahlungCent,
+        },
+      };
+    }
+    case 'NKA_VERSENDEN': {
+      const abr = offeneAbrechnung(s);
+      if (abr?.status !== 'ERSTELLT') throw new MusterFehler(a, 'keine erstellte Abrechnung');
+      const r = einBefehl(s, welt, a, { typ: 'nkaVersenden', abrechnungId: abr.id });
+      return { stand: r.stand, befehle: [r.b], zahlen: { fristMonate: abr.frist - s.uhr.monat } };
+    }
+    case 'STEUER_ABGEBEN': {
+      const jahr = Object.values(s.steuer.jahre)
+        .filter((j) => j.status === 'ERKLAERUNG_OFFEN')
+        .sort((x, y) => x.jahr - y.jahr)[0];
+      if (!jahr) throw new MusterFehler(a, 'keine offene Steuererklärung');
+      const r = einBefehl(s, welt, a, { typ: 'steuererklaerungAbgeben', jahr: jahr.jahr });
+      const neu = r.stand.steuer.jahre[String(jahr.jahr)] ?? jahr;
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: { summeVvCent: neu.summeVvCent, wirkungCent: neu.wirkungCent },
+      };
+    }
+    case 'MIETERHOEHUNG_VERLANGEN': {
+      const mv = laufendeVertraege(s)[0];
+      if (!mv || !welt) throw new MusterFehler(a, 'kein laufender Mietvertrag');
+      const p = pruefeErhoehung(s, welt, mv.id, s.uhr.monat);
+      if (!p.grenzen || p.fruehesterVersand > s.uhr.monat)
+        throw new MusterFehler(a, 'Erhöhung nach § 558 jetzt nicht möglich');
+      const r = einBefehl(s, welt, a, {
+        typ: 'mieterhoehungVormerken',
+        mvId: mv.id,
+        betragCent: p.grenzen.maximumCent,
+        grundlage: 'VERGLEICHSMIETE_558',
+      });
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: {
+          aktuellCent: p.aktuelleMieteCent,
+          vergleichsmieteCent: p.grenzen.vergleichsmieteCent,
+          kappungCent: p.grenzen.kappungCent,
+          neuCent: p.grenzen.maximumCent,
+        },
       };
     }
     case 'WARTEN': {

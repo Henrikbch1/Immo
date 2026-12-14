@@ -11,6 +11,9 @@ export const Bedingung = z.discriminatedUnion('typ', [
   z.object({ typ: z.literal('KAUTION_HINTERLEGT') }),
   z.object({ typ: z.literal('PRUEFSCHRITTE_VOR_KAUF') }),
   z.object({ typ: z.literal('ZINSBINDUNG_MIN'), jahre: z.number().int().min(5).max(30) }),
+  z.object({ typ: z.literal('NKA_ZUGEGANGEN') }),
+  z.object({ typ: z.literal('STEUERBESCHEID_ERHALTEN') }),
+  z.object({ typ: z.literal('MIETERHOEHUNG'), stand: z.enum(['VERLANGT', 'WIRKSAM']) }),
 ]) satisfies z.ZodType<LernzielBedingung>;
 
 export const Lernziel = z.object({

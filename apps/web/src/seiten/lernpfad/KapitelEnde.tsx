@@ -47,6 +47,28 @@ export function begruendungText(z: LernzielStand): string {
       return (w.laengste ?? 0) === 0
         ? `Es läuft noch kein Darlehen. Gebraucht wird eines mit mindestens ${w.ziel ?? 0} Jahren Zinsbindung.`
         : `Dein längstes Darlehen hat ${w.laengste} Jahre Zinsbindung, gebraucht werden mindestens ${w.ziel ?? 0}.`;
+    case 'NKA_ZUGEGANGEN':
+      return (w.saldoCent ?? 0) >= 0
+        ? `Deine Abrechnung für ${w.jahr} ist rechtzeitig zugegangen, mit einer Nachzahlung von ${euro(w.saldoCent ?? 0, true)}.`
+        : `Deine Abrechnung für ${w.jahr} ist rechtzeitig zugegangen, mit einem Guthaben von ${euro(-(w.saldoCent ?? 0), true)} für deinen Mieter.`;
+    case 'NKA_OFFEN':
+      return 'Es ist noch keine Abrechnung bei deinem Mieter angekommen.';
+    case 'STEUER_BESCHEID':
+      return (w.saldoCent ?? 0) <= 0
+        ? `Der Bescheid für ${w.jahr} ist da, mit einer Erstattung von ${euro(-(w.saldoCent ?? 0), true)}.`
+        : `Der Bescheid für ${w.jahr} ist da, mit einer Nachzahlung von ${euro(w.saldoCent ?? 0, true)}.`;
+    case 'STEUER_OFFEN':
+      return (w.erklaert ?? 0) > 0
+        ? 'Deine Erklärung ist abgegeben, der Bescheid steht noch aus.'
+        : 'Du hast noch keine Steuererklärung abgegeben.';
+    case 'ERHOEHUNG_WIRKT':
+      return `Die neue Kaltmiete von ${euro(w.mieteCent ?? 0)} gilt.`;
+    case 'ERHOEHUNG_VERLANGT':
+      return `Du hast ${euro(w.betragCent ?? 0)} Kaltmiete verlangt. Die Antwort deines Mieters steht noch aus.`;
+    case 'ERHOEHUNG_ABGELEHNT':
+      return `Dein Mieter hat die Erhöhung auf ${euro(w.betragCent ?? 0)} abgelehnt. Es bleibt die Klage auf Zustimmung.`;
+    case 'ERHOEHUNG_OFFEN':
+      return 'Du hast noch keine Mieterhöhung nach der Vergleichsmiete verlangt.';
     default:
       return z.erreicht ? 'Erreicht.' : 'Noch nicht erreicht.';
   }

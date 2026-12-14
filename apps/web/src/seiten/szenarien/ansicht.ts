@@ -14,7 +14,6 @@ import {
   type Spielstand,
   SzenarioFehler,
   sichtbareWerte,
-  type Welt,
 } from '@immo/sim-core';
 import { formatMonat } from '@immo/ui';
 import { formatDatum } from '../../daten/aufbereitung.ts';
@@ -31,7 +30,7 @@ const FEHLER_TITEL: Readonly<Record<string, string>> = {
 };
 
 /** Prüft, ob das Szenario mit den Reihen der Welt startet; sonst Grund und Lücken für den Leerzustand. */
-export function startbarkeit(sz: Szenario, welt: Pick<Welt, 'marktreihen'>): Startbarkeit {
+export function startbarkeit(sz: Szenario, welt: { marktreihen?: MakroReihen | undefined }): Startbarkeit {
   try {
     pruefeSzenario(sz, welt.marktreihen ?? null);
     return { startbar: true };
@@ -69,7 +68,7 @@ export function datenstandText(): string {
 
 export function szenarioKarten(
   szenarien: readonly Szenario[],
-  welt: Pick<Welt, 'marktreihen'>,
+  welt: { marktreihen?: MakroReihen | undefined },
   laufendId: string | null,
 ): SzenarioKarte[] {
   return szenarien.map((sz) => {

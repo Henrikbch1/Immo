@@ -193,7 +193,7 @@ export function SzenarioEnde({ szenarioId }: { szenarioId: string }) {
               <h2 id="fragen" className="mt-0 mb-2 text-xl">
                 Zum Nachdenken
               </h2>
-              <ul className="m-0 max-w-prose pl-5">
+              <ul className="m-0 max-w-prose list-disc pl-5">
                 {a.debriefFragen.map((f) => (
                   <li key={f}>{f}</li>
                 ))}

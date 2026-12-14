@@ -10,7 +10,7 @@ test('Start, Lernpfad und Kapitel-Start per Tastatur, K1 beginnen', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'Lernpfad' })).toBeVisible();
   const liste = page.getByRole('list', { name: 'Kapitel' });
   await expect(liste.locator('> li')).toHaveCount(9);
-  await expect(liste.getByText(/Dieses Kapitel kommt in Sprint Z19/)).toHaveCount(2);
+  await expect(liste.getByText(/Dieses Kapitel kommt in einem späteren Sprint/)).toHaveCount(4);
 
   // Gesperrte Kapitel bleiben sichtbar und nennen ihre Voraussetzung.
   await expect(liste.getByText('Baut auf K1 auf. Du kannst trotzdem beginnen.')).toBeVisible();
@@ -33,7 +33,7 @@ test('Start, Lernpfad und Kapitel-Start per Tastatur, K1 beginnen', async ({ pag
 for (const thema of THEMEN) {
   test(`axe: Lernpfad, Kapitel-Start und geplantes Kapitel (${thema})`, async ({ page }) => {
     await setzeThema(page, thema);
-    for (const route of ['#/lernpfad', '#/lernpfad/K1', '#/lernpfad/K3', '#/lernpfad/K4']) {
+    for (const route of ['#/lernpfad', '#/lernpfad/K1', '#/lernpfad/K3', '#/lernpfad/K6']) {
       await page.goto(`./${route}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await axePruefen(page, `${route} (${thema})`);

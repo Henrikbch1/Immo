@@ -25,14 +25,15 @@ describe('Szenario-Ansicht (Z19 T6, T7)', () => {
     expect(karten.map((k) => k.id)).toEqual(['h2-niedrigzins', 'h4-zinswende']);
     expect(karten[0]?.zeitraum).toEqual({ von: '2012', bis: '2021' });
     expect(karten[1]?.zeitraum.von).toContain('2021');
-    expect(karten.every((k) => k.startbar.startbar && k.lernziele.length > 0 && k.phase.length > 0)).toBe(true);
+    expect(karten.every((k) => k.startbar.startbar && k.lernziele.length > 0 && k.phase.length > 0)).toBe(
+      true,
+    );
     expect(karten.map((k) => k.laeuft)).toEqual([false, true]);
     expect(karten[0]?.datenstand).toMatch(/^Reihen der Deutschen Bundesbank, Stand \d\d\.\d\d\.\d{4}$/);
   });
 
   it('Leerzustand ohne Reihen: Grund und Lücken je Reihe', () => {
-    const { marktreihen: _, ...ohne } = weltDerApp();
-    const s = startbarkeit(h4(), ohne);
+    const s = startbarkeit(h4(), {});
     expect(s.startbar).toBe(false);
     if (s.startbar) return;
     expect(s.grund).toBe('Es fehlen Marktdaten für den Zeitraum.');
