@@ -55,7 +55,7 @@
       {
         "id": "abrechnung",
         "titel": "Abrechnung erstellen",
-        "text": "Prüfe jede Position, statt die Abrechnung der Gemeinschaft eins zu eins zu übernehmen. Umlagefähig ist nur, was im Mietvertrag vereinbart ist und zu den Betriebskosten zählt. Gegen die Vorauszahlungen gerechnet ergibt sich eine Nachzahlung oder ein Guthaben.",
+        "text": "Prüfe jede Position, statt die Abrechnung der Gemeinschaft eins zu eins zu übernehmen. Umlegen darfst du nur, was zu den Betriebskosten zählt; Verwaltung und Rücklage gehören nicht dazu. Gegen die Vorauszahlungen gerechnet ergibt sich eine Nachzahlung oder ein Guthaben.",
         "kurz": "Abrechnung mit Prüfung erstellen.",
         "aktion": {
           "aktion": "NKA_ERSTELLEN"
@@ -86,7 +86,7 @@
       {
         "id": "versand",
         "titel": "Abrechnung versenden",
-        "text": "Die Abrechnung muss dem Mieter spätestens zwölf Monate nach Ende des Abrechnungszeitraums zugehen. Kommt sie später, kannst du keine Nachzahlung mehr verlangen; ein Guthaben steht dem Mieter trotzdem zu.",
+        "text": "Die Abrechnung muss dem Mieter spätestens zwölf Monate nach Ende des Abrechnungszeitraums zugehen. Kommt sie später, kannst du in der Regel keine Nachzahlung mehr verlangen; ein Guthaben steht dem Mieter trotzdem zu.",
         "kurz": "Abrechnung versenden.",
         "aktion": {
           "aktion": "NKA_VERSENDEN"
@@ -102,7 +102,7 @@
       {
         "id": "zugang",
         "titel": "Zugang abwarten",
-        "text": "Mit dem Monatswechsel geht die Abrechnung zu. Ab dann hat dein Mieter zwölf Monate Zeit für Einwendungen.",
+        "text": "Im Spiel geht die Abrechnung mit dem Monatswechsel zu. In Wirklichkeit zählt der Tag, an dem sie beim Mieter ankommt, und den musst du belegen können. Ab dem Zugang hat dein Mieter zwölf Monate Zeit für Einwendungen.",
         "kurz": "Zugang abwarten.",
         "aktion": {
           "aktion": "WARTEN",
@@ -142,7 +142,7 @@
       {
         "id": "bescheid",
         "titel": "Bescheid abwarten",
-        "text": "Das Finanzamt braucht einige Monate. Mit dem Bescheid wird die Erstattung oder Nachzahlung gebucht. Ohne Erklärung hätte das Finanzamt geschätzt, meist zu deinem Nachteil.",
+        "text": "Das Finanzamt braucht einige Monate. Mit dem Bescheid wird die Erstattung oder Nachzahlung gebucht. Gibst du keine Erklärung ab, setzt das Spiel nach der Frist einen geschätzten Bescheid fest.",
         "kurz": "Bescheid abwarten.",
         "aktion": {
           "aktion": "WARTEN",

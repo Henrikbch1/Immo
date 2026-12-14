@@ -9,15 +9,15 @@
         "phase": "BESCHLUSS",
         "monat": "2014-12",
         "text": "Der Landtag hat die Anhebung der Grunderwerbsteuer von 5,0 % auf 6,5 % beschlossen. Sie gilt für Käufe ab dem 1. Januar 2015.",
-        "quelle": "Gesetz vom 18.12.2014, GV. NRW. 2014 S. 954 (research/25 §6)",
-        "status": "BELEGT"
+        "quelle": "Gesetz vom 18.12.2014, GV. NRW. 2014 S. 954 (research/25 §6; Satz 6,5 % in [[Regionale-Rechtsmatrix]])",
+        "status": "ABGELEITET"
       },
       {
         "phase": "INKRAFT",
         "monat": "2015-01",
         "text": "Ab heute gilt in Nordrhein-Westfalen ein Grunderwerbsteuersatz von 6,5 %.",
-        "quelle": "Gesetz über die Festsetzung des Steuersatzes für die Grunderwerbsteuer NRW, § 1 Abs. 1 (research/25 §6)",
-        "status": "BELEGT"
+        "quelle": "Gesetz über die Festsetzung des Steuersatzes für die Grunderwerbsteuer NRW, § 1 Abs. 1 (research/25 §6; Satz 6,5 % in [[Regionale-Rechtsmatrix]])",
+        "status": "ABGELEITET"
       }
     ]
   },
@@ -60,8 +60,8 @@
         "phase": "INKRAFT",
         "monat": "2025-07",
         "text": "Ab heute gilt in Bremen ein Grunderwerbsteuersatz von 5,5 %.",
-        "quelle": "Brem.GBl. 2025 Nr. 9 (research/25 §6, Sicherheit B)",
-        "status": "GESCHAETZT"
+        "quelle": "[[Regionale-Rechtsmatrix]]: 5,5 % seit 01.07.2025 (Vault); Brem.GBl. 2025 Nr. 9 (research/25 §6)",
+        "status": "BELEGT"
       }
     ]
   }

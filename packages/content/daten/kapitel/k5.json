@@ -39,7 +39,7 @@
       {
         "id": "verlangen",
         "titel": "Grenzen prüfen und verlangen",
-        "text": "Zwei Grenzen gelten zugleich: die ortsübliche Vergleichsmiete und die Kappungsgrenze. In drei Jahren darf die Miete höchstens um einen festen Anteil steigen, in ausgewiesenen Gebieten um weniger. Die kleinere Grenze zählt. Außerdem muss die Miete bei Wirksamkeit seit fünfzehn Monaten unverändert sein. Das Verlangen braucht Textform und eine Begründung, zum Beispiel mit dem Mietspiegel.",
+        "text": "Zwei Grenzen gelten zugleich: die ortsübliche Vergleichsmiete und die Kappungsgrenze. In drei Jahren darf die Miete höchstens um einen festen Anteil steigen, in ausgewiesenen Gebieten um weniger. Die kleinere Grenze zählt. Außerdem muss die Miete bei Wirksamkeit seit fünfzehn Monaten unverändert sein. Das Verlangen braucht Textform und eine Begründung, zum Beispiel mit den Angaben des Mietspiegels für die Wohnung.",
         "kurz": "Bis zur kleineren Grenze verlangen.",
         "aktion": {
           "aktion": "MIETERHOEHUNG_VERLANGEN"
@@ -74,7 +74,7 @@
       {
         "id": "antwort",
         "titel": "Antwort abwarten",
-        "text": "Dein Mieter hat bis zum Ende des zweiten Monats nach Zugang Zeit, zuzustimmen. Lehnt er ab, bleibt dir nur die Klage auf Zustimmung.",
+        "text": "Dein Mieter hat eine gesetzliche Frist, um zuzustimmen; im Spiel antwortet er im Monat nach dem Zugang. Lehnt er ab, bleibt dir nur die Klage auf Zustimmung.",
         "kurz": "Antwort abwarten.",
         "aktion": {
           "aktion": "WARTEN",
@@ -118,7 +118,8 @@
     "vault": [
       "[[Mieterhoehung]]",
       "[[Regionale-Rechtsmatrix]]",
-      "LR-39: Zustimmungsquote des Mieters geschätzt"
+      "LR-39: Zustimmungsquote des Mieters geschätzt",
+      "LR-39: Zustimmungs- und Klagefrist nach § 558b noch nicht im Vault, im Spiel vereinfacht"
     ],
     "stand": "2026-12-14"
   }
