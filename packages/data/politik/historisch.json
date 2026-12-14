@@ -1,0 +1,68 @@
+[
+  {
+    "id": "grest-nw-2015",
+    "titel": "Grunderwerbsteuer in Nordrhein-Westfalen steigt auf 6,5 %",
+    "bereich": "GREST",
+    "gebiet": "NW",
+    "phasen": [
+      {
+        "phase": "BESCHLUSS",
+        "monat": "2014-12",
+        "text": "Der Landtag hat die Anhebung der Grunderwerbsteuer von 5,0 % auf 6,5 % beschlossen. Sie gilt für Käufe ab dem 1. Januar 2015.",
+        "quelle": "Gesetz vom 18.12.2014, GV. NRW. 2014 S. 954 (research/25 §6)",
+        "status": "BELEGT"
+      },
+      {
+        "phase": "INKRAFT",
+        "monat": "2015-01",
+        "text": "Ab heute gilt in Nordrhein-Westfalen ein Grunderwerbsteuersatz von 6,5 %.",
+        "quelle": "Gesetz über die Festsetzung des Steuersatzes für die Grunderwerbsteuer NRW, § 1 Abs. 1 (research/25 §6)",
+        "status": "BELEGT"
+      }
+    ]
+  },
+  {
+    "id": "geg-2024",
+    "titel": "Gebäudeenergiegesetz: Vorgaben für neu eingebaute Heizungen",
+    "bereich": "GEG",
+    "gebiet": "DE",
+    "phasen": [
+      {
+        "phase": "ANKUENDIGUNG",
+        "monat": "2021-12",
+        "text": "Der Koalitionsvertrag kündigt an, dass neu eingebaute Heizungen künftig einen festen Anteil erneuerbarer Energie nutzen sollen. Beschlossen ist noch nichts.",
+        "quelle": "[[Heizungsregel-65-Prozent-EE]] (Vault, Quelle Q-immocation-News-Koalitionsvertrag-2021)",
+        "status": "BELEGT"
+      },
+      {
+        "phase": "INKRAFT",
+        "monat": "2024-01",
+        "text": "Die Novelle des Gebäudeenergiegesetzes ist in Kraft. Die Vorgabe knüpft an den Einbau einer neuen Heizung an, bestehende Heizungen dürfen weiterlaufen.",
+        "quelle": "[[Gebaeudeenergiegesetz]], [[Heizungsregel-65-Prozent-EE]] (Vault, Stand 2024-07)",
+        "status": "BELEGT"
+      }
+    ]
+  },
+  {
+    "id": "grest-hb-2025",
+    "titel": "Grunderwerbsteuer in Bremen steigt auf 5,5 %",
+    "bereich": "GREST",
+    "gebiet": "HB",
+    "phasen": [
+      {
+        "phase": "BESCHLUSS",
+        "monat": "2025-01",
+        "text": "Bremen hebt die Grunderwerbsteuer von 5,0 % auf 5,5 % an. Sie gilt für Käufe ab dem 1. Juli 2025.",
+        "quelle": "Gesetz vom 22.01.2025, Brem.GBl. 2025 Nr. 9 (research/25 §6, Sicherheit B)",
+        "status": "GESCHAETZT"
+      },
+      {
+        "phase": "INKRAFT",
+        "monat": "2025-07",
+        "text": "Ab heute gilt in Bremen ein Grunderwerbsteuersatz von 5,5 %.",
+        "quelle": "Brem.GBl. 2025 Nr. 9 (research/25 §6, Sicherheit B)",
+        "status": "GESCHAETZT"
+      }
+    ]
+  }
+]

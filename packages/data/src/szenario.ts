@@ -30,6 +30,20 @@ export const SzenarioSchock = z.object({
   staerkeBp: z.number().int().optional(),
 });
 
+/** Rechtsbereiche, für die ein historisches Szenario einen Jahrgang braucht (02 §2.14, Z19 T3). */
+export const RegelBereich = z.enum(['GREST', 'EST_TARIF', 'AFA', 'MIETRECHT', 'BANKPROFIL']);
+
+/**
+ * Ausdrücklich erklärter Ersatz für einen fehlenden historischen Rechtsstand (Z19): nie still, immer mit Lücke und Text.
+ * Ohne Eintrag startet ein historisches Szenario mit Lücke nicht.
+ */
+export const RegelErsatz = z.object({
+  bereich: RegelBereich,
+  durch: z.string().regex(/^DE-\d{4}$/),
+  luecke: z.string().regex(/^LR-\d{2,3}$/),
+  text: z.string().min(10),
+});
+
 export const Szenario = z.object({
   id: SzenarioId,
   schema: z.literal(1),
@@ -47,6 +61,7 @@ export const Szenario = z.object({
   regeln: z.object({
     jahrgangStart: z.string().regex(/^DE-\d{4}$/),
     politik: z.array(z.string()).default([]),
+    ersatz: z.array(RegelErsatz).default([]),
   }),
   startprofil: z.enum(['S1', 'S2', 'S3', 'S4', 'S5', 'S6']),
   bank: z.enum(['A', 'B', 'AUTO']),
