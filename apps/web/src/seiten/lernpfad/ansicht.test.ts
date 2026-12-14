@@ -46,6 +46,7 @@ describe('Lernpfad-Ansicht', () => {
     };
     expect(kapitelStatus(k('K1'), f, null)).toBe('abgeschlossen');
     expect(kapitelStatus(k('K1'), f, 'K1')).toBe('laeuft');
+    expect(kapitelStatus(k('K1'), f, 'K1', true)).toBe('geschafft');
     expect(kapitelStatus(k('K2'), f, null)).toBe('offen');
     const a = lernpfadAnsicht(KAPITEL, f, null);
     expect(a[0]?.ergebnis).toBe('2 von 2 Lernzielen, 2 Versuche');

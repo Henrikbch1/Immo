@@ -28,6 +28,8 @@ export function formatWert(wert: number, einheit: KennzahlEinheit): string {
       return `${formatZahl(wert, Number.isInteger(wert) ? 0 : 1)}${NBSP}m²`;
     case 'JAHRE':
       return `${formatZahl(wert)}${NBSP}Jahre`;
+    case 'MONATE':
+      return `${formatZahl(wert)}${NBSP}${wert === 1 ? 'Monat' : 'Monate'}`;
     case 'ANZAHL':
       return formatZahl(wert);
   }

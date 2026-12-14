@@ -6,7 +6,7 @@ import { roundHalfAwayFromZero } from '../kern/geld.ts';
 import { ALLE_PARAMETER, type ParameterId, type ParameterStatus } from '../parameter/parameter.ts';
 
 /** EUR in Cent · BP Basispunkte (darf Nachkommastellen haben) · FAKTOR dimensionslos · ANZAHL z. B. 12 Monate. */
-export type KennzahlEinheit = 'EUR' | 'BP' | 'FAKTOR' | 'EUR_JE_M2' | 'M2' | 'JAHRE' | 'ANZAHL';
+export type KennzahlEinheit = 'EUR' | 'BP' | 'FAKTOR' | 'EUR_JE_M2' | 'M2' | 'JAHRE' | 'MONATE' | 'ANZAHL';
 export type Zeitbezug = 'MONAT' | 'JAHR' | 'EINMALIG';
 
 /**

@@ -5,7 +5,7 @@ import { MUSTER_TITEL } from '../texte/kennzahlen.ts';
 const EINHEIT: Record<Schritt['zahlen'][number]['einheit'], KennzahlEinheit> = {
   EURO: 'EUR',
   BP: 'BP',
-  MONATE: 'ANZAHL',
+  MONATE: 'MONATE',
   JAHRE: 'JAHRE',
 };
 

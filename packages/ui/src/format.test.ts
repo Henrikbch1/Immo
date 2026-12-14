@@ -17,6 +17,9 @@ describe('Formatter de-DE (K-01)', () => {
   it('formatiert Euro aus Cent mit geschütztem Leerzeichen', () => {
     expect(formatEuro(123456)).toBe(`1.234,56${NBSP}€`);
     expect(formatEuro(-5000)).toBe(`\u221250,00${NBSP}€`);
+    // keine negative Null („Werbungskosten −0 €“)
+    expect(formatEuro(-0)).toBe(`0,00${NBSP}€`);
+    expect(formatEuro(-30, { ganz: true })).toBe(`0${NBSP}€`);
     expect(formatEuro(30000000, { ganz: true })).toBe(`300.000${NBSP}€`);
   });
 

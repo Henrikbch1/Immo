@@ -6,12 +6,18 @@ const NBSP = ' ';
 /** Echtes Minuszeichen (U+2212) statt Bindestrich vor negativen Zahlen. */
 const MINUS = '\u2212';
 
-const euroFmt = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+// `signDisplay: 'negative'`: kein „−0 €“ für eine negative Null oder einen Betrag, der auf null rundet.
+const euroFmt = new Intl.NumberFormat('de-DE', {
+  style: 'currency',
+  currency: 'EUR',
+  signDisplay: 'negative',
+});
 const euroGanzFmt = new Intl.NumberFormat('de-DE', {
   style: 'currency',
   currency: 'EUR',
   maximumFractionDigits: 0,
   minimumFractionDigits: 0,
+  signDisplay: 'negative',
 });
 const monatFmt = new Intl.DateTimeFormat('de-DE', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const monatLangFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });

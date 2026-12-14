@@ -99,9 +99,10 @@ Spielverlauf). Prüfung: `pnpm verify:kurz` grün (209 Dateien, 1815 Tests, fün
 ändern keine Oberfläche außer der Zählung der Versuche.
 
 **Rest mit Zielsprint:**
-- Kapitelstatus „Läuft gerade“ trotz erreichter Ziele in der Liste, UX niedrig (Modus in Spielständen, Vorher und Nachher im
-  Checkpoint-Dialog, `role="note"`, „Werbungskosten −0 €“, Lernfortschritt auf der Startseite, Sprintangaben in „Bereiche“, Einheit für
-  `MONATE` in der Erklär-Karte): **Z19**.
+- Nachgezogen am 14.12.2026 (nach dem Merge auf `main`): Kapitelstatus „Läuft, Ziele erreicht“ mit Link zum Abschluss statt „Läuft
+  gerade“, kein „−0 €“ mehr (`formatEuro` mit `signDisplay: 'negative'`), Einheit „Monate“ in der Erklär-Karte ohne „einmalig“.
+- UX niedrig (Modus in Spielständen, Vorher und Nachher im Checkpoint-Dialog, `role="note"`, Lernfortschritt auf der Startseite,
+  Sprintangaben in „Bereiche“): **Z19**.
 - Z17-Übertrag (Mutationstest M-D für `krise`, `makro`, `projektion/stresstest`; UX-Rest Erklär-Karten Reichweite und Dispo,
   Inline-Doppelklick, Fokus nach „Ablehnen“, Banner-Kurzform, Toast über der Tab-Leiste, Shell-Ziele unter 44 px): **ZQ**, da Z18 ihn
   nicht aufnahm.

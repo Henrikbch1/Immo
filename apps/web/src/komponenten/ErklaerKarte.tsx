@@ -122,7 +122,10 @@ function Inhalt({
       {/* Ebene 1 */}
       <p className="mt-2 mb-1">
         <span className="tabular font-display text-2xl font-semibold">{formatWert(k.wert, k.einheit)}</span>{' '}
-        <span className="text-sm text-muted">{ZEITBEZUG[k.zeitbezug]}</span>
+        {/* Eine Dauer ist kein einmaliger Betrag: „3 Monate einmalig“ wäre irreführend. */}
+        {k.zeitbezug === 'EINMALIG' && (k.einheit === 'MONATE' || k.einheit === 'JAHRE') ? null : (
+          <span className="text-sm text-muted">{ZEITBEZUG[k.zeitbezug]}</span>
+        )}
       </p>
       <p className="mt-0 flex flex-wrap items-center gap-2 text-sm">
         <StatusBadge status={k.status} />

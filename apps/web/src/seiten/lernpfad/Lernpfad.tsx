@@ -1,4 +1,5 @@
-import { KAPITEL } from '@immo/content';
+import { KAPITEL, kernLernziel } from '@immo/content';
+import { kapitelAbgeschlossen } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
@@ -41,12 +42,18 @@ function Karte({ k }: { k: KarteAnsicht }) {
         {k.dauer ? <p className="mt-0.5 mb-0 text-sm text-muted">{k.dauer}</p> : null}
         {k.ergebnis ? <p className="mt-0.5 mb-0 text-sm text-muted">Bisher: {k.ergebnis}</p> : null}
         {!geplant ? (
-          <Link to="/lernpfad/$kapitel" params={{ kapitel: k.id }} className={`${textLinkZiel} mt-1`}>
-            {k.status === 'laeuft'
-              ? 'Zum Kapitel'
-              : k.status === 'abgeschlossen'
-                ? 'Noch einmal ansehen'
-                : 'Kapitel ansehen'}
+          <Link
+            to={k.status === 'geschafft' ? '/lernpfad/$kapitel/ende' : '/lernpfad/$kapitel'}
+            params={{ kapitel: k.id }}
+            className={`${textLinkZiel} mt-1`}
+          >
+            {k.status === 'geschafft'
+              ? 'Zum Abschluss'
+              : k.status === 'laeuft'
+                ? 'Zum Kapitel'
+                : k.status === 'abgeschlossen'
+                  ? 'Noch einmal ansehen'
+                  : 'Kapitel ansehen'}
             <span className="sr-only">: {k.titel}</span>
           </Link>
         ) : null}
@@ -60,10 +67,14 @@ export function Lernpfad() {
   useSeitentitel('Lernpfad');
   const { stand } = useSpiel();
   const f = useLernpfadFortschritt();
-  const laeuft = stand?.meta.szenario
-    ? (KAPITEL.find((k) => k.szenario === stand.meta.szenario?.id)?.id ?? null)
-    : null;
-  const karten = lernpfadAnsicht(KAPITEL, f, laeuft);
+  const laufend = stand?.meta.szenario
+    ? KAPITEL.find((k) => k.szenario === stand.meta.szenario?.id)
+    : undefined;
+  // Die Liste kennt das Ergebnis des laufenden Spiels: sind die Ziele erreicht, führt sie zum Abschluss.
+  const fertig = Boolean(
+    stand && laufend && kapitelAbgeschlossen(stand, laufend.lernziele.map(kernLernziel)),
+  );
+  const karten = lernpfadAnsicht(KAPITEL, f, laufend?.id ?? null, fertig);
   return (
     <div className="max-w-4xl">
       <h1 className="mt-0 text-3xl">Lernpfad</h1>

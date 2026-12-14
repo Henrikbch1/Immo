@@ -5,7 +5,8 @@
 import type { Kapitel } from '@immo/content';
 import type { LernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 
-export type KapitelStatus = 'abgeschlossen' | 'laeuft' | 'offen' | 'gesperrt' | 'geplant';
+/** `geschafft`: das Kapitel läuft noch, die Lernziele sind aber schon erreicht (oder das Szenario-Ende). */
+export type KapitelStatus = 'abgeschlossen' | 'laeuft' | 'geschafft' | 'offen' | 'gesperrt' | 'geplant';
 
 export interface KarteAnsicht {
   id: string;
@@ -77,8 +78,13 @@ function ergebnisText(k: Kapitel, f: LernpfadFortschritt): string | null {
   return `${e.erreicht.length} von ${k.lernziele.length} Lernzielen${e.versuche > 1 ? `, ${e.versuche} Versuche` : ''}`;
 }
 
-export function kapitelStatus(k: Kapitel, f: LernpfadFortschritt, laeuft: string | null): KapitelStatus {
-  if (laeuft === k.id) return 'laeuft';
+export function kapitelStatus(
+  k: Kapitel,
+  f: LernpfadFortschritt,
+  laeuft: string | null,
+  laufFertig = false,
+): KapitelStatus {
+  if (laeuft === k.id) return laufFertig ? 'geschafft' : 'laeuft';
   if (f.kapitel[k.id]?.abgeschlossen) return 'abgeschlossen';
   const offen = k.voraussetzungen.filter((v) => !f.kapitel[v]?.abgeschlossen);
   return offen.length > 0 ? 'gesperrt' : 'offen';
@@ -88,9 +94,10 @@ export function lernpfadAnsicht(
   kapitel: readonly Kapitel[],
   f: LernpfadFortschritt,
   laeuft: string | null,
+  laufFertig = false,
 ): KarteAnsicht[] {
   const aktiv: KarteAnsicht[] = kapitel.map((k) => {
-    const status = kapitelStatus(k, f, laeuft);
+    const status = kapitelStatus(k, f, laeuft, laufFertig);
     const offen = k.voraussetzungen.filter((v) => !f.kapitel[v]?.abgeschlossen);
     return {
       id: k.id,
@@ -123,6 +130,7 @@ export function lernpfadAnsicht(
 export const STATUS_TEXT: Record<KapitelStatus, string> = {
   abgeschlossen: 'Abgeschlossen',
   laeuft: 'Läuft gerade',
+  geschafft: 'Läuft, Ziele erreicht',
   offen: 'Bereit',
   gesperrt: 'Empfohlen nach der Voraussetzung',
   geplant: 'Geplant',
