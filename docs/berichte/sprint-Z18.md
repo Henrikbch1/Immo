@@ -1,7 +1,7 @@
 # Sprint Z18 – Lernen I: Lernpfad-Format und Kapitel K1 bis K3
 
-Status: **bereit für Review** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-carson-3mm2ge`, Start auf dem Stand
-`claude/youthful-hopper-smxmz3` mit Opus-Review Z17).
+Status: **abgeschlossen mit Opus-Abschlussreview** (14.12.2026, Branch `claude/gallant-heisenberg-225bjp`). Umsetzung: Sonnet, 13.12.2026, Branch `claude/laughing-carson-3mm2ge`, Start auf dem Stand
+`claude/youthful-hopper-smxmz3` mit Opus-Review Z17.
 
 ## Stand (je Block: Commit, Abweichung)
 - T0 (`docs(Z18): Plan verfeinert`): Entscheidungen in `docs/plan/sprints/Z18.md` „T0 – Ergebnis“. `knip` und `dependency-cruiser`
@@ -75,3 +75,35 @@ Status: **bereit für Review** (Umsetzung: Sonnet, 13.12.2026, Branch `claude/la
 - Der Szenario-Start kennt nur Szenarien ab November 2026 (`AB_Z19`: historische und gemischte Starts, andere Rechtsstände, Ereignisfilter).
 - Vault: `Mietkaution` und weitere Notizen liegen im IC-Repo auf `claude/epic-dijkstra-4yftbi`; der Fachprüfer sah einen älteren Checkout.
 - Nicht geprüft: hoher Kontrast, Screenreader-Stichprobe, Fenster 600 bis 839 px.
+
+## Opus-Abschlussreview (14.12.2026, Branch `claude/gallant-heisenberg-225bjp`)
+`code-review` (medium) über `claude/youthful-hopper-smxmz3..d683cc3` ergab fünf wichtige und drei kleine Befunde. Alle behoben
+(Commit `Z18 Review: …`):
+- **Versuche im Lernpfad:** Jeder Blick auf `/lernpfad/$kapitel/ende` mitten im Kapitel zählte als beendeter Lauf, in jedem neuen
+  Monat noch einmal („3 Versuche“ bei einem Lauf), und ein halber Stand wurde als bester Lauf gespeichert. Jetzt zählt der Start
+  (`meldeKapitelStart`) einen Versuch, und `meldeKapitelEnde` meldet nur einen beendeten Lauf (`kapitelAbgeschlossen`), idempotent (Test).
+- **Jahresbeginn-Checkpoint:** Nach „Zurück“ zu einem Januar-Checkpoint war dieser weg und entstand nie wieder (der Stand steht schon
+  im Januar). Jetzt bleibt ein Jahresbeginn-Checkpoint beim Rücksprung stehen; Entscheidungs-Checkpoints entstehen weiter neu mit der Aktion (Test).
+- **Rückblicke im Export:** Der Dialog verspricht „Tagebuch und Analyse gehen nicht verloren“, `.immosave` trug die Rückblicke aber
+  nicht. Jetzt optional im Envelope, im zod-Schema, beim Export und Import; ohne Rückblicke bleibt die Prüfsumme wie bei älteren Dateien (Test).
+- **Lernziel Kreditrahmen:** Ein Antrag, der ohne Antwort ablief (`ABGELAUFEN` nach der Finanzierungsfrist), galt als beantwortet.
+  Jetzt zählt nur ein Antrag mit Entscheidung der Bank (Test).
+- **Lernziel Prüfschritte:** Bewertet wurde das erste Kaufangebot im Log, nicht das gekaufte Objekt. Jetzt zählt das erste Angebot für
+  den beurkundeten Deal, vor dem Kauf das zuletzt abgegebene (Test).
+- Klein: Ein Kapitel ohne `seedFix` startete immer mit dem Null-Seed, jetzt mit einem frischen Seed wie ein freies Spiel; die Liste
+  „Verworfene Läufe“ hat eindeutige Keys; der Kommentar zu `Rueckblick.kontoCent` nennt das Girokonto statt des Nettovermögens.
+
+Hashes: Golden-Hashes unverändert (die Änderungen im Kern betreffen nur Lernziel-Auswertung und Checkpoint-Liste, nicht den
+Spielverlauf). Prüfung: `pnpm verify:kurz` grün (209 Dateien, 1815 Tests, fünf neue Tests), `pnpm e2e:kurz` grün (220 bestanden).
+`ux-reviewer` nicht erneut gestartet: er lief in der Umsetzung über alle neuen Screens, die Befunde „hoch“ sind behoben, die Review-Fixes
+ändern keine Oberfläche außer der Zählung der Versuche.
+
+**Rest mit Zielsprint:**
+- Kapitelstatus „Läuft gerade“ trotz erreichter Ziele in der Liste, UX niedrig (Modus in Spielständen, Vorher und Nachher im
+  Checkpoint-Dialog, `role="note"`, „Werbungskosten −0 €“, Lernfortschritt auf der Startseite, Sprintangaben in „Bereiche“, Einheit für
+  `MONATE` in der Erklär-Karte): **Z19**.
+- Z17-Übertrag (Mutationstest M-D für `krise`, `makro`, `projektion/stresstest`; UX-Rest Erklär-Karten Reichweite und Dispo,
+  Inline-Doppelklick, Fokus nach „Ablehnen“, Banner-Kurzform, Toast über der Tab-Leiste, Shell-Ziele unter 44 px): **ZQ**, da Z18 ihn
+  nicht aufnahm.
+- Szenarien vor November 2026, andere Rechtsstände und Ereignisfilter (`AB_Z19`): **Z19**.
+- Nicht geprüft: hoher Kontrast, Screenreader-Stichprobe, Fenster 600 bis 839 px: im Design-Durchgang nach dem letzten Sprint.
