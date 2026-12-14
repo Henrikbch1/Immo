@@ -71,4 +71,7 @@ Methodenbruch (Hinweis in der Datei); die Szenarien beginnen 2012 und 2021.
 ## Prüfungen
 - `pnpm verify:kurz`: grün (218 Testdateien, 1868 Tests), Determinismus-Verbote eingehalten.
 - Golden-Hashes des Freien Spiels unverändert. Neu: Golden H4 mit echten Reihen (12 Monate) und GEMISCHT-Testszenario.
-- `pnpm e2e:kurz`: siehe STATUS.
+- `pnpm e2e:kurz`: 227 grün, 2 übersprungen, 1 rot: `markt.spec.ts:185` (Hilfestufe im Exposé, Desktop). Der Test ist
+  unbeständig (bei drei Wiederholungen 2 grün, 1 rot). Er wechselt in den Einstellungen in den Lernmodus und öffnet sofort das
+  Exposé. Z19 ändert weder den Test noch Exposé, Markt oder Einstellungen. Für das Opus-Review: Wartebedingung nach dem
+  Umschalten der Hilfestufe prüfen. Neu: `historisch.spec.ts` grün (8 Läufe), `lernpfad.spec.ts` grün.
