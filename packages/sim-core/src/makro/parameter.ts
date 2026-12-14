@@ -256,6 +256,26 @@ export const MAKRO_PARAMETER = {
   'macro.miete.muBp': platzhalter('macro.miete.muBp', 'Mietindex: Wachstum je Monat', 15, 'LR-02'),
   'macro.miete.sigmaBp': platzhalter('macro.miete.sigmaBp', 'Mietindex: Streuung je Monat', 10, 'LR-02'),
   ...regimeParameter(),
+  'macro.replay.stressAnstiegBp': {
+    id: 'macro.replay.stressAnstiegBp',
+    titel: 'Replay: Zinsanstieg in 12 Monaten, ab dem das Regime STRESS gilt',
+    wert: 100,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle:
+      'Z19 T2: Regime im Replay aus den Reihen abgeleitet (nie sichtbar, INV-37); Schwelle gesetzt, keine Statistik',
+    stand: '2026-12-14',
+  },
+  'macro.replay.boomPreisBp': {
+    id: 'macro.replay.boomPreisBp',
+    titel: 'Replay: Preisanstieg in 12 Monaten, ab dem das Regime BOOM gilt',
+    wert: 800,
+    einheit: 'bp',
+    status: 'DESIGN',
+    quelle:
+      'Z19 T2: Regime im Replay aus den Reihen abgeleitet (nie sichtbar, INV-37); Schwelle gesetzt, keine Statistik',
+    stand: '2026-12-14',
+  },
 } satisfies Record<string, Parameter>;
 
 export type MakroParameterId = keyof typeof MAKRO_PARAMETER;
@@ -273,6 +293,8 @@ export interface MakroParameter {
   vpi: { kappaBp: number; muBp: number; sigmaBp: number };
   preis: { muBp: number; sigmaBp: number };
   miete: { muBp: number; sigmaBp: number };
+  /** Z19: Schwellen für das Regime im Replay. */
+  replay: { stressAnstiegBp: number; boomPreisBp: number };
   regime: RegimeParameter;
 }
 
@@ -325,6 +347,10 @@ export function makroParameter(): MakroParameter {
     vpi: { kappaBp: w('macro.vpi.kappaBp'), muBp: w('macro.vpi.muBp'), sigmaBp: w('macro.vpi.sigmaBp') },
     preis: { muBp: w('macro.preis.muBp'), sigmaBp: w('macro.preis.sigmaBp') },
     miete: { muBp: w('macro.miete.muBp'), sigmaBp: w('macro.miete.sigmaBp') },
+    replay: {
+      stressAnstiegBp: w('macro.replay.stressAnstiegBp'),
+      boomPreisBp: w('macro.replay.boomPreisBp'),
+    },
     regime: {
       p: {
         normalBoom: w('macro.regime.p.normalBoom'),

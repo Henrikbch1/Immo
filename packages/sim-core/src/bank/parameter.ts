@@ -52,7 +52,8 @@ export type BankParameterId =
   | 'bank.angebot.gueltigMonate'
   | 'bank.rueckfrage.verzugMonate'
   | Z15ParameterId
-  | 'weg.umlagequote';
+  | 'weg.umlagequote'
+  | 'bank.profil.auto.wechselJahr';
 
 /** Parameter der Skalierung II (Z15): PS7, Sondertilgung, VFE, Anschluss, Beziehung (02 §2.6, LR-17 bis LR-20). */
 export type Z15ParameterId =
@@ -676,4 +677,20 @@ export const BANK_PARAMETER = Object.fromEntries([
     'LR-42',
     'Je Baujahr und Ausstattung verschieden; hier ein Mittelwert, bis LR-42 ausgewertet ist. Der Anteil enthält Heizung und Warmwasser; als kalte Betriebskosten (Profil A) überschätzt er sie daher.',
   ),
+  [
+    'bank.profil.auto.wechselJahr',
+    {
+      id: 'bank.profil.auto.wechselJahr',
+      titel:
+        'Bankprofil AUTO: ab diesem Startjahr rechnen Banken wie 2026 (Profil B), davor wie 2021 (Profil A)',
+      wert: 2023,
+      einheit: 'jahr',
+      status: 'DESIGN',
+      quelle:
+        'Z19 T3: Zinswende 2022 als Grenze (Bundesbank SUD119: 1,34 % im Juli 2021, 3,55 % im Dezember 2022)',
+      stand: '2026-12-14',
+      hinweis:
+        'Vereinfachung: kein gleitender Übergang zwischen den Profilen, das Profil gilt für das ganze Szenario.',
+    },
+  ],
 ]) as Record<BankParameterId, Parameter>;

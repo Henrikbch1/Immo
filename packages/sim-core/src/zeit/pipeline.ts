@@ -17,6 +17,7 @@ import { regionEngine } from '../region/engine.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { spielerEngine } from '../spieler/engine.ts';
 import { steuerEngine } from '../steuer/engine.ts';
+import { szenarioEngine } from '../szenario/engine.ts';
 import { verkaufEngine } from '../verkauf/engine.ts';
 import { vermietungEngine } from '../vermietung/engine.ts';
 import { versicherungEngine } from '../versicherung/engine.ts';
@@ -43,6 +44,7 @@ export const ENGINES: readonly Engine[] = [
   ereignisEngine,
   standardfolgeEngine,
   krisenEngine,
+  szenarioEngine,
 ];
 
 export interface PipelineSchritt {

@@ -34,12 +34,20 @@ export function normalZahl(wurf: Zufall): number {
   return s;
 }
 
-/** Startzustand einer Region im Nov. 2026: Indizes 10 000 (Basis = Welt), Leerstand und Phase aus Lageklasse. */
-export function regionStart(statisch: RegionStatisch, p: RegionParameter, natPreisIdx = EINS): RegionZustand {
+/**
+ * Startzustand einer Region: Indizes auf dem nationalen Startindex (freies Spiel: 10 000 = Welt), Leerstand und Phase aus
+ * Lageklasse. Z19: Im historischen Szenario liegt der nationale Index unter 10 000, die Region startet entsprechend tiefer.
+ */
+export function regionStart(
+  statisch: RegionStatisch,
+  p: RegionParameter,
+  natPreisIdx = EINS,
+  natMietIdx = EINS,
+): RegionZustand {
   const phase: MarktPhase = 'ERHOLUNG';
   return {
-    preisIdx: EINS,
-    mietIdx: EINS,
+    preisIdx: natPreisIdx,
+    mietIdx: natMietIdx,
     leerstandBp: bp(p.startLeerstandBp[statisch.lageklasse]),
     phase,
     angebotsdruckBp: bp(p.druckBp[phase]),
@@ -52,8 +60,9 @@ export function regionenStart(
   welt: Welt,
   p: RegionParameter,
   natPreisIdx = EINS,
+  natMietIdx = EINS,
 ): Record<string, RegionZustand> {
-  return Object.fromEntries(welt.regionen.map((r) => [r.id, regionStart(r, p, natPreisIdx)]));
+  return Object.fromEntries(welt.regionen.map((r) => [r.id, regionStart(r, p, natPreisIdx, natMietIdx)]));
 }
 
 /** Phasenautomat v1 aus dem Preistrend (Basispunkte je Jahr, ohne Schock). Mit Hysterese gegen Springen. */

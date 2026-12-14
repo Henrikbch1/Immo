@@ -98,12 +98,18 @@ export function antwortNachrichtId(dealId: string, runde: number): string {
 }
 
 /** Kaufnebenkosten zu einem Preis in der Region des Angebots (Makleranteil nur beim Kanal Makler). Null ohne Welt. */
-export function knkFuer(a: Angebot, preisCent: Cents, welt: Welt | null): Kaufnebenkosten | null {
+export function knkFuer(
+  a: Angebot,
+  preisCent: Cents,
+  welt: Welt | null,
+  monat?: MonthIndex,
+): Kaufnebenkosten | null {
   const region = welt?.regionen.find((r) => r.id === a.regionId);
   if (!region) return null;
   return kaufnebenkosten({
     kaufpreis: preisCent,
     bundesland: BUNDESLAND[region.land],
+    ...(monat !== undefined ? { monat } : {}),
     maklerSatz: maklerSatzKaeufer(a),
   });
 }
@@ -166,7 +172,7 @@ export function dealFehler(s: Spielstand, b: DealBefehl, welt: Welt | null): Feh
           params: { dealId: d.id, entwurfFertig: d.termine.entwurfFertig ?? 0 },
         };
       const a = s.angebote[d.angebotId] as Angebot;
-      const knk = knkFuer(a, d.einigungCent, welt);
+      const knk = knkFuer(a, d.einigungCent, welt, s.uhr.monat);
       if (!knk) return { code: 'WELT_FEHLT', params: {} };
       if (s.konten.giroCent < knk.summe.wert) {
         return {
@@ -484,7 +490,7 @@ export function dealsA07(ctx: SchrittKontext): void {
 function zahlungen(ctx: SchrittKontext, d: Deal, a: Angebot, monat: MonthIndex): Deal {
   const preis = d.einigungCent as Cents;
   if (monat === d.termine.knkFaellig) {
-    const knk = knkFuer(a, preis, ctx.welt);
+    const knk = knkFuer(a, preis, ctx.welt, d.termine.beurkundet ?? monat);
     if (knk) {
       for (const [art, k] of [
         ['GREST', knk.grest],

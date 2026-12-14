@@ -4,7 +4,8 @@
  */
 
 import { type Bp, type Cents, cents } from '../kern/geld.ts';
-import { type Bundesland, type ParameterId, pw } from '../parameter/parameter.ts';
+import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
+import { type Bundesland, GREST_HISTORIE, type ParameterId, pw } from '../parameter/parameter.ts';
 import { berechneDarlehen, type Darlehensergebnis } from './darlehen.ts';
 import { abgeleitet, aus, ausParameter, eingabe, type Kennzahl, type Posten } from './kennzahl.ts';
 
@@ -21,6 +22,8 @@ export interface KnkEingabe {
   inventarSeparat?: Cents;
   /** Käuferanteil der Maklerprovision; null/undefiniert = kein Makler. */
   maklerSatz?: Bp | null;
+  /** Z19: Monat des Erwerbsvorgangs; bestimmt den Grunderwerbsteuersatz (sonst der aktuelle). */
+  monat?: MonthIndex;
   /** Abweichender Notar-/Grundbuchsatz (sonst Parameter `knk.notarGrundbuch`). */
   notarSatz?: Bp;
 }
@@ -32,8 +35,28 @@ export interface Kaufnebenkosten {
   summe: Kennzahl;
 }
 
-export function grestParameter(land: Bundesland): ParameterId {
+/**
+ * Parameter des Grunderwerbsteuersatzes im Land, im Monat des Erwerbsvorgangs (Z19): ein früherer Satz aus
+ * `GREST_HISTORIE`, wenn seine Spanne den Monat enthält, sonst der aktuelle Satz. Ohne Monat der aktuelle Satz.
+ */
+export function grestParameter(land: Bundesland, monat?: MonthIndex): ParameterId {
+  if (monat !== undefined) {
+    const tag = isoMonat(monat);
+    for (const [id, p] of Object.entries(GREST_HISTORIE))
+      if (
+        id.startsWith(`knk.grest.${land}.`) &&
+        (p.gueltigAb ?? '') <= tag &&
+        tag <= (p.gueltigBis ?? '9999')
+      )
+        return id as ParameterId;
+  }
   return `knk.grest.${land}`;
+}
+
+/** Erster Tag des Monats als ISO-Datum (für den Vergleich mit `gueltigAb`/`gueltigBis`). */
+function isoMonat(m: MonthIndex): string {
+  const monat = monatVon(m);
+  return `${jahrVon(m)}-${monat < 10 ? '0' : ''}${monat}-01`;
 }
 
 export function kaufnebenkosten(e: KnkEingabe): Kaufnebenkosten {
@@ -56,7 +79,7 @@ export function kaufnebenkosten(e: KnkEingabe): Kaufnebenkosten {
     zeitbezug: 'EINMALIG',
     rechenart: 'produkt',
     rundung: 'euroAb',
-    herleitung: [basis ? aus(basis) : kp, ausParameter(grestParameter(e.bundesland))],
+    herleitung: [basis ? aus(basis) : kp, ausParameter(grestParameter(e.bundesland, e.monat))],
     ...(basis ? { aus: [basis] } : {}),
   });
   const notarGrundbuch = abgeleitet({

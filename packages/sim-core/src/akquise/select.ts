@@ -141,7 +141,7 @@ export function zahlungsplan(s: Spielstand, dealId: string, welt: Welt | null = 
     d.termine.beurkundet ?? plusMonate(s.uhr.monat, Math.max(0, entwurf - s.uhr.monat));
   const beurkundetSpaetest = d.termine.beurkundet ?? plusMonate(beurkundetFruehest, p.fristBeurkundung);
   const plan: Zahlung[] = [];
-  const knk = knkFuer(a, preis, welt);
+  const knk = knkFuer(a, preis, welt, d.termine.beurkundet ?? beurkundetFruehest);
   if (knk) {
     const von = d.termine.knkFaellig ?? plusMonate(beurkundetFruehest, p.dauerKnkNachBeurkundung);
     const bis = d.termine.knkFaellig ?? plusMonate(beurkundetSpaetest, p.dauerKnkNachBeurkundung);

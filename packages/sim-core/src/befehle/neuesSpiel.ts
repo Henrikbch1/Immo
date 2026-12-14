@@ -8,10 +8,11 @@ import { bankenErzeugen } from '../bank/profile.ts';
 import type { BankProfilId } from '../bank/typen.ts';
 import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { cents } from '../kern/geld.ts';
-import { monthIndex } from '../kern/kalender.ts';
+import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
+import type { MakroZustand } from '../makro/typen.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
 import { regionenStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
@@ -63,6 +64,10 @@ export interface NeuesSpielEingabe {
   welt?: Welt;
   hilfestufe?: Hilfestufe;
   bankProfil?: BankProfilId;
+  /** Z19: Startmonat eines historischen Szenarios; ohne Angabe der Spielstart (Nov. 2026). */
+  startMonat?: MonthIndex;
+  /** Z19: Makrozustand im Startmonat (aus dem Replay); ohne Angabe der Startzustand des Modells. */
+  makro?: MakroZustand;
 }
 
 function pruefeAngaben(a: EigeneAngaben): void {
@@ -88,7 +93,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const { profilId, eigeneAngaben } = eingabe;
   seedZahl(eingabe.seed); // prüft das Format
   const seed = eingabe.seed.toLowerCase();
-  const makro = makroStart(makroParameter());
+  const makro = eingabe.makro ?? makroStart(makroParameter());
   if (eigeneAngaben && !STARTPROFILE[profilId].eigeneAngaben) {
     throw new RangeError(`Eigene Angaben sind nur für S6 vorgesehen, nicht für ${profilId}`);
   }
@@ -97,7 +102,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const w = startwerte(profilId);
   const haushalt = eigeneAngaben?.haushalt ?? w.haushalt;
   const eigenkapitalCent = eigeneAngaben?.eigenkapitalCent ?? w.eigenkapitalCent;
-  const monat = startMonat();
+  const monat = eingabe.startMonat ?? startMonat();
   const bankProfil = eingabe.bankProfil ?? BANK_PROFIL_VORGABE;
 
   const posteingang: Record<string, Nachricht> = {};
@@ -125,7 +130,9 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   }
 
   // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
-  const regionen = eingabe.welt ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat) : {};
+  const regionen = eingabe.welt
+    ? regionenStart(eingabe.welt, regionParameter(), makro.preisIdxNat, makro.mietIdxNat)
+    : {};
   // Anfangsbestand über denselben Generator wie Schritt B07 (Vorlauf bis zum Startmonat), damit der Markt nicht leer ist.
   const angebote = eingabe.welt
     ? angeboteVorlauf(eingabe.welt, regionen, (name, ...k) => strom(seed, name, ...k), monat)

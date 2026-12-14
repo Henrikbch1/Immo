@@ -68,6 +68,10 @@ export interface Buchung {
 export type NachrichtCode =
   | 'WILLKOMMEN'
   | 'ERBE_ETW_FOLGT'
+  /** Z19: Marktlage im historischen Szenario (Werte des Monats aus den Reihen mit Quelle). */
+  | 'MARKTLAGE'
+  /** Z19: Politik-Ereignis in einer Phase (`params.id`, `params.phase`; Text aus `@immo/data`). */
+  | 'POLITIK'
   | 'MONATSABSCHLUSS'
   | 'NEUES_JAHR'
   | 'KONTO_NEGATIV'
@@ -224,7 +228,17 @@ export interface Spielstand {
      * Z18: Das Spiel startete aus einem Szenario (Kapitel des Lernpfads). `hash` ist die Prüfsumme der Szenario-Datei,
      * `endeMonat` das Szenario-Ende. Freie Spiele haben kein Feld, ihr Hash bleibt unverändert (INV-23).
      */
-    szenario?: { id: string; hash: string; endeMonat: MonthIndex };
+    szenario?: {
+      id: string;
+      hash: string;
+      endeMonat: MonthIndex;
+      /** Z19: letzter Monat aus den historischen Reihen (HISTORISCH: Ende, GEMISCHT: `replayBis`); danach Modell. */
+      replayBis?: MonthIndex;
+      /** Z19: Prüfsumme der Reihen, mit denen der Replay läuft (Reproduzierbarkeit, INV-23). */
+      reihenHash?: string;
+      /** Z19: Phasen der Politik-Ereignisse des Szenarios (Abfolge aus den Daten); Nachricht im jeweiligen Monat. */
+      politik?: { id: string; phase: string; monat: MonthIndex }[];
+    };
   };
   uhr: { monat: MonthIndex; befehlNr: number };
   spieler: Spieler;

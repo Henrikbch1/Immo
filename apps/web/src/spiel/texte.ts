@@ -2,6 +2,8 @@
  * Texte zum Spielzustand (03 §3.1: der Rechenkern liefert Codes und Zahlen, die UI formuliert).
  * Du-Form, keine Gedankenstriche, keine Mittelpunkte als Trenner. Beträge nur über `@immo/ui`.
  */
+
+import { politikPerId } from '@immo/data';
 import {
   type BefehlTyp,
   type Beschaeftigung,
@@ -309,6 +311,42 @@ const KRISE_BANK_TEXT: Readonly<Record<string, string[]>> = {
   ENTSPANNUNG: ['Dein Konto ist wieder im grünen Bereich. Die Bank stellt die Schritte ein.'],
 };
 
+const POLITIK_PHASE_TEXT: Readonly<Record<string, string>> = {
+  ANKUENDIGUNG: 'Angekündigt, nicht beschlossen',
+  BESCHLUSS: 'Beschlossen',
+  INKRAFT: 'In Kraft',
+  UEBERGANG: 'Übergang',
+  AUSLAUF: 'Läuft aus',
+};
+
+function quartalText(m: MonthIndex): string {
+  return `${Math.ceil(monatVon(m) / 3)}. Quartal ${jahrVon(m)}`;
+}
+
+/** Marktlage im historischen Szenario: nur Werte bis zum laufenden Monat (INV-37), mit Quelle. */
+export function marktlageText(p: Param): string[] {
+  const zeilen: string[] = [];
+  if (hat(p, 'bauzinsBp')) {
+    const vorjahr = hat(p, 'bauzinsVorjahrBp')
+      ? ` (vor einem Jahr ${formatProzentAusBp(zahl(p, 'bauzinsVorjahrBp'))})`
+      : '';
+    zeilen.push(
+      `Bauzins bei 10 Jahren Zinsbindung: ${formatProzentAusBp(zahl(p, 'bauzinsBp'))} im ${monatLang(zahl(p, 'bauzinsMonat') as MonthIndex)}${vorjahr}.`,
+    );
+  }
+  const veraenderung = (bp: number) => `${bp >= 0 ? 'plus' : 'minus'} ${formatProzentAusBp(Math.abs(bp), 1)}`;
+  if (hat(p, 'vpiBp'))
+    zeilen.push(`Verbraucherpreise gegenüber dem Vorjahr: ${veraenderung(zahl(p, 'vpiBp'))}.`);
+  if (hat(p, 'mieteBp'))
+    zeilen.push(`Bestandsmieten gegenüber dem Vorjahr: ${veraenderung(zahl(p, 'mieteBp'))}.`);
+  if (hat(p, 'preisBp'))
+    zeilen.push(
+      `Preise für bestehende Wohnimmobilien im ${quartalText(zahl(p, 'preisMonat') as MonthIndex)} gegenüber dem Vorjahresquartal: ${veraenderung(zahl(p, 'preisBp'))}.`,
+    );
+  zeilen.push(`Quelle: ${String(p.quelle ?? 'Deutsche Bundesbank')}.`);
+  return zeilen;
+}
+
 export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   WILLKOMMEN: {
     titel: () => 'Dein Spiel beginnt',
@@ -317,6 +355,19 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Jeden Monat geht dein Gehalt ein und die Lebenshaltung ab. Mit „Weiter“ schließt du einen Monat ab, das Kalenderblatt oben zeigt, wo du stehst.',
       'Im Markt findest du Angebote in 23 Regionen. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
     ],
+  },
+  MARKTLAGE: {
+    titel: (n) => `Marktlage ${monatLang(n.monat)}`,
+    text: (n) => marktlageText(n.params),
+  },
+  POLITIK: {
+    titel: (n) => politikPerId(String(n.params.id))?.titel ?? 'Politik',
+    text: (n) => {
+      const pol = politikPerId(String(n.params.id));
+      const phase = pol?.phasen.find((p) => p.phase === n.params.phase);
+      if (!pol || !phase) return ['Zu diesem Ereignis fehlen die Daten.'];
+      return [`${POLITIK_PHASE_TEXT[phase.phase]}: ${phase.text}`, `Quelle: ${phase.quelle}.`];
+    },
   },
   ERBE_ETW_FOLGT: {
     titel: () => 'Eure geerbte Wohnung',

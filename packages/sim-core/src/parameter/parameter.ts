@@ -184,6 +184,46 @@ export const GREST_PARAMETER: Record<`knk.grest.${Bundesland}`, Parameter> = {
   'knk.grest.TH': grest('TH', 500, { gueltigAb: '2024-01-01' }),
 };
 
+/**
+ * Z19: frühere Grunderwerbsteuersätze der Spielländer für historische Szenarien (02 §2.14 Rechtsjahrgang). Gilt im
+ * Monat des Erwerbsvorgangs; außerhalb der Spannen gilt der aktuelle Satz ab seinem `gueltigAb`, davor ist es eine Lücke.
+ */
+export const GREST_HISTORIE = {
+  'knk.grest.NW.2012': grest('NW', 500, {
+    status: 'BELEGT',
+    quelle:
+      'research/25 §6: Gesetz über die Festsetzung des Steuersatzes für die Grunderwerbsteuer NRW vom 25.07.2011 (GV. NRW. S. 389), Satz bis 31.12.2014 („zuvor 5,0 %“), Sicherheit A',
+    stand: '2026-11-27',
+    gueltigAb: '2012-01-01',
+    gueltigBis: '2014-12-31',
+    hinweis: 'Im Spiel ab 2012 genutzt; der Beginn des Satzes 2011 ist nicht Teil des Spiels.',
+  }),
+  'knk.grest.NI.2011': grest('NI', 450, {
+    quelle: 'research/25 §6: Gesetz vom 17.12.2010 (4,5 % ab 01.01.2011), lt. PwC, Sicherheit B/C',
+    stand: '2026-11-27',
+    gueltigAb: '2011-01-01',
+    gueltigBis: '2013-12-31',
+    luecke: 'LR-09',
+    hinweis: 'Gesetzestext nicht gefunden (LR-09).',
+  }),
+  'knk.grest.HB.2012': grest('HB', 450, {
+    quelle: 'research/25 §6: „zuvor 5,0 % seit 2014, vorher 4,5 %“, Sicherheit B',
+    stand: '2026-11-27',
+    gueltigAb: '2012-01-01',
+    gueltigBis: '2013-12-31',
+    luecke: 'LR-09',
+    hinweis: 'Beginn des Satzes nicht geprüft; im Spiel ab 2012 genutzt (LR-09).',
+  }),
+  'knk.grest.HB.2014': grest('HB', 500, {
+    quelle: 'research/25 §6: 5,0 % seit 2014 bis zur Anhebung zum 01.07.2025, Sicherheit B',
+    stand: '2026-11-27',
+    gueltigAb: '2014-01-01',
+    gueltigBis: '2025-06-30',
+    luecke: 'LR-09',
+    hinweis: 'Gesetzblatt nicht im Wortlaut geöffnet (LR-09).',
+  }),
+} satisfies Record<string, Parameter>;
+
 /** Kaufnebenkosten, laufende Kosten, Reserven und Bierdeckel (research/10 K05–K14, 02 §2.5). */
 export const KALKULATION_PARAMETER = {
   'knk.notarGrundbuch': {
@@ -724,6 +764,7 @@ export const WELT_PARAMETER = {
 export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...PARAMETER,
   ...GREST_PARAMETER,
+  ...GREST_HISTORIE,
   ...KALKULATION_PARAMETER,
   ...SPIELER_PARAMETER,
   ...WELT_PARAMETER,
@@ -755,6 +796,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
 export type ParameterId =
   | keyof typeof PARAMETER
   | keyof typeof GREST_PARAMETER
+  | keyof typeof GREST_HISTORIE
   | keyof typeof KALKULATION_PARAMETER
   | keyof typeof SPIELER_PARAMETER
   | keyof typeof WELT_PARAMETER

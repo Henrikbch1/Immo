@@ -5,6 +5,7 @@
 
 import type { SchockTyp } from '../makro/schocks.ts';
 import type { MakroVar, Regime } from '../makro/typen.ts';
+import type { Ersatz } from '../regeln/jahrgang.ts';
 import type { Hilfestufe } from '../speichern/spielstand.ts';
 import type { StartprofilId } from '../spieler/startprofile.ts';
 
@@ -38,7 +39,7 @@ export interface SzenarioDaten {
     overrides: readonly SzenarioOverrideDatei[];
     schocks: readonly SzenarioSchockDatei[];
   };
-  regeln: { jahrgangStart: string; politik: readonly string[] };
+  regeln: { jahrgangStart: string; politik: readonly string[]; ersatz?: readonly Ersatz[] | undefined };
   startprofil: StartprofilId;
   bank: 'A' | 'B' | 'AUTO';
   ereignisse: { filter: readonly string[]; dichte: 'NIEDRIG' | 'NORMAL' | 'HOCH' };
@@ -48,16 +49,20 @@ export interface SzenarioDaten {
 }
 
 /**
- * AB_Z19: historischer Replay ist erst ab Z19 möglich. START: der Kern startet nur im Spielstart (Nov. 2026).
- * REGELSTAND: nur der aktuelle Rechtsstand. EREIGNISSE: Filter und Dichte sind noch nicht steuerbar.
+ * START: ein Modell-Szenario startet nur im Spielstart (Nov. 2026). DATEN: historische Reihen fehlen für den Zeitraum.
+ * REGELSTAND: Rechtsjahrgang passt nicht oder ein Bereich fehlt ohne erklärten Ersatz. EREIGNISSE: Filter und Dichte sind
+ * noch nicht steuerbar.
  */
-export type SzenarioFehlerCode = 'AB_Z19' | 'START' | 'REGELSTAND' | 'EREIGNISSE';
+export type SzenarioFehlerCode = 'START' | 'DATEN' | 'REGELSTAND' | 'EREIGNISSE';
 
 export class SzenarioFehler extends Error {
   readonly code: SzenarioFehlerCode;
-  constructor(code: SzenarioFehlerCode, text: string) {
+  /** Je Lücke ein Satz für den Leerzustand (Z19: was fehlt und seit wann). */
+  readonly details: readonly string[];
+  constructor(code: SzenarioFehlerCode, text: string, details: readonly string[] = []) {
     super(text);
     this.name = 'SzenarioFehler';
     this.code = code;
+    this.details = details;
   }
 }

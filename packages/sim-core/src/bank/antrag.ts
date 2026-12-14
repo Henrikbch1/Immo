@@ -75,7 +75,7 @@ export function antragEingabe(
   const region = s.regionen[a.regionId];
   if (!statisch || !region) return null;
   const preis = kaufpreisFuerBank(d, a);
-  const knk = knkFuer(a, preis, welt);
+  const knk = knkFuer(a, preis, welt, s.uhr.monat);
   if (!knk) return null;
   return {
     objekt: {

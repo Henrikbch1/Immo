@@ -4,6 +4,7 @@
  */
 import type { EreignisKatalogEintrag } from '../ereignisse/typen.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
+import type { MakroReihen } from '../makro/replay.ts';
 import type { ParameterStatus } from '../parameter/parameter.ts';
 import type { RegelStatisch } from '../regeln/typen.ts';
 
@@ -58,6 +59,11 @@ export interface Welt {
   bundesregeln?: readonly RegelStatisch[];
   /** Ereigniskatalog (Z11, 02 §2.15), nach Id sortiert; sein Inhalt steckt im Hash. */
   ereignisse?: readonly EreignisKatalogEintrag[];
+  /**
+   * Z19: historische Marktreihen für den Replay. Nicht im `hash` (freie Spiele behalten ihren Welt-Hash); ein Szenario mit
+   * Replay hält stattdessen `meta.szenario.reihenHash`.
+   */
+  marktreihen?: MakroReihen;
   /** `pruefsumme(regionen)` (mit Regeln: `pruefsumme({regionen, regeln, bundesregeln})`); landet in `meta.weltHash`. */
   hash: string;
 }
