@@ -1,0 +1,44 @@
+{
+  "stand": "2026-12-15",
+  "quelle": "01 §9 Ziele (Vorlagen), Recherche 14 §4.3 (M5, M14, M15)",
+  "vorlagen": [
+    {
+      "id": "CASHFLOW_1000",
+      "art": "CASHFLOW_MONAT",
+      "titel": "1.000 € Cashflow im Monat",
+      "text": "Deine Objekte bringen nach Zins, Tilgung und Rücklage im Durchschnitt der letzten zwölf Monate so viel ein, vor Steuern.",
+      "wertCent": 100000,
+      "jahre": 9
+    },
+    {
+      "id": "VERMOEGEN_300K",
+      "art": "NETTOVERMOEGEN",
+      "titel": "Nettovermögen 300.000 €",
+      "text": "Marktwerte deiner Objekte minus Restschulden plus Geld auf dem Konto, in Euro des Spieljahres.",
+      "wertCent": 30000000,
+      "jahre": 10
+    },
+    {
+      "id": "DAVON_LEBEN",
+      "art": "DAVON_LEBEN",
+      "titel": "Davon leben",
+      "text": "Der Cashflow deiner Objekte nach Steuern deckt deine Lebenshaltung, im Durchschnitt der letzten zwölf Monate.",
+      "wertCent": 0,
+      "jahre": 15
+    },
+    {
+      "id": "PRUEFUNGEN_3",
+      "art": "PRUEFUNGEN",
+      "titel": "Drei vollständige Prüfungen",
+      "text": "Du hast bei drei Angeboten besichtigt und die Unterlagen angefordert, bevor du entscheidest.",
+      "anzahl": 3
+    },
+    {
+      "id": "STRESSTEST",
+      "art": "STRESSTEST",
+      "titel": "Stresstest bestanden",
+      "text": "Dein Bestand übersteht einen Zinsanstieg um zwei Prozentpunkte, ohne dass dein Konto ins Minus fällt.",
+      "anzahl": 0
+    }
+  ]
+}

@@ -13,3 +13,4 @@ export * from './schema/lektion.ts';
 export * from './schema/lernziel.ts';
 export * from './schema/mentor.ts';
 export * from './schema/musterloesung.ts';
+export * from './ziele.ts';

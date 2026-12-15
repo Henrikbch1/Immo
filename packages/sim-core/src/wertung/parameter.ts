@@ -95,10 +95,19 @@ export const WERTUNG_PARAMETER = {
   'ziele.prognose.monateMax': {
     id: 'ziele.prognose.monateMax',
     titel: 'Längster Horizont der Ziel-Prognose',
-    wert: 60,
+    wert: 36,
     einheit: 'monate',
     status: 'DESIGN',
     quelle: '01 §9; Spielwelt ab Nov. 2026 simuliert, längere Prognosen sagen wenig',
+    stand: STAND,
+  } satisfies Parameter,
+  'ziele.max': {
+    id: 'ziele.max',
+    titel: 'Höchstzahl gleichzeitig aktiver Ziele',
+    wert: 5,
+    einheit: 'anzahl',
+    status: 'DESIGN',
+    quelle: '03 S-37 (wenige, selbst gewählte Ziele); Übersicht der Seite',
     stand: STAND,
   } satisfies Parameter,
 } as const;

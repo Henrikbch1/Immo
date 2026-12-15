@@ -206,6 +206,7 @@ export * from './wertung/nettovermoegen.ts';
 export * from './wertung/parameter.ts';
 export * from './wertung/raster.ts';
 export * from './wertung/typen.ts';
+export * from './wertung/ziele.ts';
 export * from './zeit/debrief.ts';
 export * from './zeit/engine.ts';
 export * from './zeit/jahresabschluss.ts';

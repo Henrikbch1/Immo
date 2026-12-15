@@ -43,6 +43,8 @@ import type { PoliceArt } from '../versicherung/typen.ts';
 import { wegFehler, wendeWegBefehlAn } from '../weg/beschluss.ts';
 import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
+import type { ZielArt } from '../wertung/typen.ts';
+import { wendeZielBefehlAn, zielFehler } from '../wertung/ziele.ts';
 import { debriefFehler, wendeDebriefBefehlAn } from '../zeit/debrief.ts';
 import { katalogBefehl } from './ereignisBefehl.ts';
 
@@ -70,6 +72,15 @@ export type Befehl =
   | (BefehlBasis & { typ: 'tagebuchNotiz'; text: string; objektId?: string })
   /** Z20: eigene Annahmen für künftige Kalkulationen (03 S-42). Wirkt nur auf Vorbelegungen, nie auf den Kern. */
   | (BefehlBasis & { typ: 'annahmenUebernehmen'; annahmen: Annahmen })
+  /** Z21: Ziel aus einer Vorlage setzen oder ändern (Wert, Datum, aufgeben); jede Änderung bleibt im Verlauf (03 S-37). */
+  | (BefehlBasis & { typ: 'zielSetzen'; art: ZielArt; wert: number; bis?: MonthIndex })
+  | (BefehlBasis & {
+      typ: 'zielAendern';
+      zielId: string;
+      wert?: number;
+      bis?: MonthIndex;
+      aufgeben?: boolean;
+    })
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
@@ -238,6 +249,10 @@ export type FehlerCode =
   | 'NOTIZ_ZU_LANG'
   | 'NOTIZ_LEER'
   | 'ANNAHME_UNGUELTIG'
+  | 'ZIEL_UNGUELTIG'
+  | 'ZIEL_UNBEKANNT'
+  | 'ZIEL_DOPPELT'
+  | 'ZIELE_VOLL'
   | 'OBJEKT_UNBEKANNT'
   | 'VERKAUF_UNBEKANNT'
   | 'VERKAUF_LAEUFT'
@@ -535,6 +550,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'debriefUeberspringen':
     case 'vorsatzSpeichern':
       return debriefFehler(stand, b);
+    case 'zielSetzen':
+    case 'zielAendern':
+      return zielFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
     case 'gutachtenBeauftragen':
@@ -764,6 +782,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kaufpreisaufteilungSetzen':
     case 'grenzsteuersatzSetzen': {
       neu = wendeSteuerBefehlAn(stand, b);
+      break;
+    }
+    case 'zielSetzen':
+    case 'zielAendern': {
+      neu = wendeZielBefehlAn(stand, b);
       break;
     }
     case 'debriefPausieren':

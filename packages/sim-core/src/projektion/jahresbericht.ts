@@ -217,6 +217,8 @@ const LEISE: ReadonlySet<BefehlTyp> = new Set<BefehlTyp>([
   'debriefPausieren',
   'debriefUeberspringen',
   'vorsatzSpeichern',
+  'zielSetzen',
+  'zielAendern',
 ]);
 
 /** Entscheidungen, die den Verlauf des Jahres am meisten prägen (für die Kurzliste im Jahresbericht). */
