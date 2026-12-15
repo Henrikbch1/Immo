@@ -5,6 +5,7 @@
  */
 import type { FallFeld, KernFunktion } from '@immo/content';
 import {
+  ALLE_PARAMETER,
   type AngebotSicht,
   anschlussMehrbelastungJahr,
   BEISPIELOBJEKT,
@@ -35,7 +36,7 @@ export type Fall = Record<FallFeld, number> & { bundesland: Bundesland; baujahr:
 const ZINS = PARAMETER['darlehen.sollzins.beispiel2026'].wert;
 const TILGUNG = PARAMETER['darlehen.anfangstilgung.standard'].wert;
 /** Anschlusszins im Beispiel: Zins plus Zinsschock der Stresstest-Voreinstellung (2 Prozentpunkte). */
-const ZINSSCHOCK = PARAMETER['stress.voreinstellung.zinsBp'].wert;
+const ZINSSCHOCK = ALLE_PARAMETER['stress.voreinstellung.zinsBp'].wert as number;
 
 /** Beispielfall der Akademie: das Beispielobjekt des Kalkulators (Bremen, 65 m², 200.000 €). */
 export const BEISPIEL_FALL: Fall = {
