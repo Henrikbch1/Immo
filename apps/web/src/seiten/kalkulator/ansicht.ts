@@ -1,5 +1,6 @@
 import {
   ALLE_PARAMETER,
+  type Annahmen,
   BEISPIELOBJEKT,
   type BierdeckelStufe,
   type Bundesland,
@@ -162,8 +163,11 @@ function kaskadeZeilen(r: Kalkulation): KaskadeZeile[] {
 }
 
 /** Prüft die Texteingaben, baut die Kalkulationseingabe und rechnet. Rein, ohne Zustand. */
-/** `monat`: Spielmonat (Z20), damit die Grunderwerbsteuer zum Stand des Spiels passt; ohne Monat der aktuelle Satz. */
-export function kalkulatorAnsicht(e: KalkulatorEingabe, monat?: MonthIndex): Ansicht {
+/**
+ * `monat`: Spielmonat (Z20), damit die Grunderwerbsteuer zum Stand des Spiels passt; ohne Monat der aktuelle Satz.
+ * `annahmen`: eigene Annahmen aus dem Kauf-Review (Mietausfallquote), sonst die Parameter.
+ */
+export function kalkulatorAnsicht(e: KalkulatorEingabe, monat?: MonthIndex, annahmen?: Annahmen): Ansicht {
   const hg = gueltig(e.hausgeld, 0, 10_000);
   const zins = gueltig(e.zins, 0, 15);
   const werte = {
@@ -199,6 +203,7 @@ export function kalkulatorAnsicht(e: KalkulatorEingabe, monat?: MonthIndex): Ans
     anfangstilgung: prozent(werte.tilgung ?? 0),
     zinsbindungJahre: 10,
     ...(monat === undefined ? {} : { monat }),
+    ...(annahmen?.mietausfallBp === undefined ? {} : { mietausfallQuoteBp: annahmen.mietausfallBp }),
   };
   const r = kalkuliere(eingabe);
   return {

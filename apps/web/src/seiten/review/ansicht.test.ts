@@ -24,3 +24,31 @@ describe('Review-Ansicht', () => {
     if (erstesOhne >= 0) expect(sortiert.slice(erstesOhne).every((z) => !z.ursache)).toBe(true);
   });
 });
+
+describe('Annahmen aus dem Kauf-Review (Z20 T9)', () => {
+  const z = (posten: string, ist: number, ursache?: string) =>
+    ({
+      posten,
+      erwartet: { wert: 0 },
+      ist: { wert: ist },
+      abweichungBp: 0,
+      ...(ursache ? { ursache } : {}),
+    }) as never;
+  const review = (zeilen: never[]) =>
+    ({ objektId: 'O1', monate: 12, zeilen, lernfrage: 'PASST', gesehen: false }) as never;
+
+  it('schlägt Mietausfall aus Leerstandsmonaten und Kosten je m² vor, nur bei Abweichung mit Ursache', async () => {
+    const { annahmenVorschlag } = await import('./ansicht.ts');
+    const v = annahmenVorschlag(
+      review([z('LEERSTAND', 2, 'LEERSTAND'), z('HAUSGELD', 13_000, 'HAUSGELD_ABWEICHEND')]),
+      65,
+      undefined,
+    );
+    expect(v.map((x) => [x.feld, x.wert])).toEqual([
+      ['mietausfallBp', 1_667],
+      ['nichtUmlagefJeM2Cent', 200],
+    ]);
+    expect(v[0]?.kuenftig).toBe('16,7 %');
+    expect(annahmenVorschlag(review([z('LEERSTAND', 0), z('HAUSGELD', 13_000)]), 65, undefined)).toEqual([]);
+  });
+});

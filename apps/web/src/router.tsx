@@ -390,6 +390,13 @@ const debriefRoute = createRoute({
   component: DebriefRoute,
 });
 
+const archivRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/debrief/archiv',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/archiv/Archiv.tsx'), 'Archiv'),
+});
+
 const wegRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/weg',
@@ -594,6 +601,7 @@ const routeTree = wurzel.addChildren([
   begriffRoute,
   akademieRoute,
   lektionRoute,
+  archivRoute,
   kapitelStartRoute,
   kapitelEndeRoute,
   musterloesungRoute,

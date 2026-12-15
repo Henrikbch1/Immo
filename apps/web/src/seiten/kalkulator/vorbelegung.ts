@@ -5,6 +5,7 @@
  */
 import {
   type AngebotSicht,
+  type Annahmen,
   BEISPIELOBJEKT,
   type Bundesland,
   besteSchaetzung,
@@ -69,7 +70,11 @@ function wert(sicht: AngebotSicht, m: Merkmal, rueck: number): number {
 }
 
 /** Formularstand und Herkunft je Feld für ein Angebot aus der Spielersicht. */
-export function vorbelegungAusSicht(sicht: AngebotSicht, region: RegionStatisch | undefined): Vorbelegung {
+export function vorbelegungAusSicht(
+  sicht: AngebotSicht,
+  region: RegionStatisch | undefined,
+  annahmen?: Annahmen,
+): Vorbelegung {
   const flaecheM2 = wert(sicht, 'WOHNFLAECHE', sicht.expose.flaecheM2x100) / 100;
   const miete = wert(sicht, 'IST_MIETE', sicht.expose.istMieteCent);
   const eingabe: KalkulatorEingabe = {
@@ -85,6 +90,9 @@ export function vorbelegungAusSicht(sicht: AngebotSicht, region: RegionStatisch 
     zins: BEISPIEL_EINGABE.zins,
     tilgung: BEISPIEL_EINGABE.tilgung,
   };
+  // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
+  const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
+  if (nuJeM2 !== undefined) eingabe.nichtUmlagefaehig = euroText(cents(Math.round(nuJeM2 * flaecheM2)));
   const herkunft: Herkunft = {
     kaufpreis: 'Angebotspreis',
     flaeche: herkunftText(sicht.wissen.WOHNFLAECHE, (n) => `${formatZahl(n / 100, 0)} m²`),
@@ -92,7 +100,7 @@ export function vorbelegungAusSicht(sicht: AngebotSicht, region: RegionStatisch 
     baujahr: 'aus Exposé',
     land: region ? `aus der Region ${region.name}` : 'Annahme',
     hausgeld: HAUSGELD_TEXT,
-    nichtUmlagefaehig: HAUSGELD_TEXT,
+    nichtUmlagefaehig: nuJeM2 === undefined ? HAUSGELD_TEXT : 'deine Annahme aus dem Kauf-Review',
     eigenkapital: 'Annahme',
     tilgung: 'Annahme',
   };

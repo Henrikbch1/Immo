@@ -35,7 +35,7 @@ export function KalkulatorSeite({ suche }: { suche: KalkulatorSuche }) {
     if (!angebotId || !stand || !Object.hasOwn(stand.angebote, angebotId)) return null;
     const sicht = spielerSicht(stand, angebotId);
     const region = weltDerApp().regionen.find((r) => r.id === sicht.regionId);
-    return vorbelegungAusSicht(sicht, region);
+    return vorbelegungAusSicht(sicht, region, stand.einstellungen.annahmen);
   }, [stand, angebotId]);
 
   if (suche.spiel && suche.spiel !== SPIEL_ID) {
@@ -79,6 +79,7 @@ export function KalkulatorSeite({ suche }: { suche: KalkulatorSuche }) {
       herkunft={belegt.herkunft}
       hilfe={hilfe}
       monat={stand?.uhr.monat}
+      eigeneAnnahmen={stand?.einstellungen.annahmen}
     />
   ) : (
     <Kalkulator hilfe={hilfe} />

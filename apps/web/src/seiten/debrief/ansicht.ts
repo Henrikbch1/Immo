@@ -3,7 +3,13 @@
  * hier steht, welche Karten die Sequenz hat, wo sie fortsetzt und was auf Karte 2 (geplant) und 5 (Vorsatz) steht.
  * Nicht Teil von Z12: Schattenrechnung (AK-O09-3: ohne Informationsstand-Snapshot zeigt das Spiel sie nicht, statt zu raten).
  */
-import { jahresabschlussOrNull, jahrVon, type Spielstand } from '@immo/sim-core';
+import {
+  jahresabschlussOrNull,
+  jahrVon,
+  type Schattenrechnung,
+  type Spielstand,
+  schattenrechnungenImJahr,
+} from '@immo/sim-core';
 import { euro } from '../../spiel/texte.ts';
 import {
   berichtAnsicht,
@@ -37,6 +43,8 @@ export interface DebriefAnsicht {
   vorsatz: string;
   naechstesJahr: number;
   fristen: FristKurz[];
+  /** Z20: Schattenrechnungen der Entscheidungen dieses Jahres, höchstens zwei; leer ohne Snapshot. */
+  schatten: Schattenrechnung[];
 }
 
 function erwartungen(s: Spielstand, jahr: number): string[] {
@@ -75,5 +83,6 @@ export function debriefAnsicht(s: Spielstand, jahr: number): DebriefAnsicht | nu
     vorsatz: z.vorsatz ?? '',
     naechstesJahr: jahr + 1,
     fristen: fristenImJahr(s, jahr + 1).slice(0, 3),
+    schatten: schattenrechnungenImJahr(s, jahr),
   };
 }

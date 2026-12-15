@@ -14,6 +14,7 @@ import { FehlerZeile } from '../instandhaltung/befehlMitFehler.tsx';
 import { debriefAnsicht } from './ansicht.ts';
 import { KarteGeplant, KartePassiert, KarteRaster } from './Karten.tsx';
 import { KarteVorsatz } from './KarteVorsatz.tsx';
+import { SchattenKarten } from './Schattenrechnung.tsx';
 
 type Ende = null | 'pausiert' | 'uebersprungen' | 'gespeichert';
 
@@ -148,12 +149,25 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
               >
                 Den ganzen Jahresbericht lesen
               </Link>
+              {', '}
+              <Link
+                to="/spiel/$spielId/debrief/archiv"
+                params={{ spielId: SPIEL_ID }}
+                className={textLinkZiel}
+              >
+                frühere Rückblicke und Notizen im Archiv
+              </Link>
             </p>
           </div>
         ) : null}
         {karte === 1 ? <KarteGeplant g={a.geplant} jahr={a.jahr} /> : null}
         {karte === 2 ? <KartePassiert chronik={a.chronik} /> : null}
-        {karte === 3 ? <KarteRaster raster={a.bericht.raster} /> : null}
+        {karte === 3 ? (
+          <>
+            <KarteRaster raster={a.bericht.raster} />
+            <SchattenKarten liste={a.schatten} />
+          </>
+        ) : null}
         {karte === 4 ? (
           <KarteVorsatz
             a={a}

@@ -1,4 +1,4 @@
-import type { Hilfestufe, MonthIndex } from '@immo/sim-core';
+import type { Annahmen as EigeneAnnahmen, Hilfestufe, MonthIndex } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
@@ -22,6 +22,7 @@ export function Kalkulator({
   herkunft = {},
   hilfe = 2,
   monat,
+  eigeneAnnahmen,
 }: {
   vorbelegung?: KalkulatorEingabe;
   /** Herkunft vorbelegter Felder (Spielobjekt), als Text unter dem Feld. */
@@ -30,10 +31,15 @@ export function Kalkulator({
   hilfe?: Hilfestufe;
   /** Spielmonat (Z20): Grunderwerbsteuer zum Stand des Spiels. */
   monat?: MonthIndex | undefined;
+  /** Eigene Annahmen aus dem Kauf-Review (Z20). */
+  eigeneAnnahmen?: EigeneAnnahmen | undefined;
 }) {
   const [eingabe, setEingabe] = useState(vorbelegung);
   const [offen, setOffen] = useState<string | null>(null);
-  const ansicht = useMemo(() => kalkulatorAnsicht(eingabe, monat), [eingabe, monat]);
+  const ansicht = useMemo(
+    () => kalkulatorAnsicht(eingabe, monat, eigeneAnnahmen),
+    [eingabe, monat, eigeneAnnahmen],
+  );
   const ergebnis = ansicht.ergebnis;
 
   const setze: Setze = (feld) => (wert) => setEingabe((alt) => ({ ...alt, [feld]: wert }));
