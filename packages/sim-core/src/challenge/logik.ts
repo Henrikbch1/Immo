@@ -4,7 +4,7 @@
  */
 
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
-import { plusMonate } from '../kern/kalender.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -48,7 +48,8 @@ export function challengeStarten(
   const lauf: ChallengeLauf = {
     id: c.id,
     start: s.uhr.monat,
-    ende: plusMonate(s.uhr.monat, c.fristMonate),
+    // Der Startmonat zählt mit: eine Frist von 12 Monaten endet mit dem elften Monat danach.
+    ende: plusMonate(s.uhr.monat, c.fristMonate - 1),
     befehleAb: s.befehlslog.length,
     objekte: Object.keys(s.objekte).sort(),
     ironman: optionen.ironman,
@@ -68,8 +69,12 @@ function kontoNieNegativ(s: Spielstand, lauf: ChallengeLauf): boolean {
   return s.historie.every((h) => h.monat < lauf.start || h.kontostandCent >= 0) && s.konten.giroCent >= 0;
 }
 
-function bedingung(s: Spielstand, lauf: ChallengeLauf, b: AbschlussBedingung): BedingungStand {
-  const fristErreicht = s.uhr.monat > lauf.ende;
+function bedingung(
+  s: Spielstand,
+  lauf: ChallengeLauf,
+  b: AbschlussBedingung,
+  fristErreicht: boolean,
+): BedingungStand {
   switch (b.typ) {
     case 'ANSCHLUSS_VEREINBART': {
       const ok =
@@ -144,16 +149,19 @@ export function challengeKennzahlen(s: Spielstand, welt: Welt | null): Kennzahl[
 /**
  * Status aus den Bedingungen des Laufs. Ohne Haltebedingung ist die Aufgabe erledigt, sobald alles erfüllt ist; mit ihr
  * erst nach dem Ende der Frist. Steht der Ausgang fest (`ausgang`), gilt er, auch wenn sich der Stand danach ändert.
+ * `monatsende`: Auswertung in A14 dieses Monats (nach allen Buchungen); mit dem letzten Monat der Frist ist sie vorbei,
+ * sonst bliebe nach dem Ende noch ein Monat, in dem Befehle den Ausgang ändern.
  */
 export function challengeStatus(
   s: Spielstand,
   lauf: ChallengeLauf,
+  monatsende?: MonthIndex,
 ): { status: ChallengeStatus; bedingungen: BedingungStand[] } {
-  const bedingungen = lauf.abschluss.map((b) => bedingung(s, lauf, b));
+  const vorbei = s.uhr.monat > lauf.ende || (monatsende !== undefined && monatsende >= lauf.ende);
+  const bedingungen = lauf.abschluss.map((b) => bedingung(s, lauf, b, vorbei));
   if (lauf.ausgang) return { status: lauf.ausgang.status, bedingungen };
   const verletzt = bedingungen.some((b) => b.verletzt);
   const alle = bedingungen.every((b) => b.erfuellt);
-  const vorbei = s.uhr.monat > lauf.ende;
   const status: ChallengeStatus = !verletzt && alle ? 'ERREICHT' : verletzt || vorbei ? 'VERFEHLT' : 'LAEUFT';
   return { status, bedingungen };
 }

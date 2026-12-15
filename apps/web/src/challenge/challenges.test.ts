@@ -25,7 +25,7 @@ describe.each(CHALLENGES)('Challenge $id', (c) => {
     const e = challengeErgebnis(start, welt, kern);
     expect(e?.status).toBe('LAEUFT');
     expect(challengeEntscheidungen(start)).toEqual([]);
-    expect(start.meta.challenge?.ende).toBe(start.uhr.monat + c.fristMonate);
+    expect(start.meta.challenge?.ende).toBe(start.uhr.monat + c.fristMonate - 1);
   });
 
   it('die Musterlösung erreicht den Abschluss und hält die Invarianten', () => {

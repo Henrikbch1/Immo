@@ -147,7 +147,7 @@ export const wertungEngine: Engine = {
         // Ausgang einer Challenge festhalten, sobald er feststeht (Frist, Haltebedingung, alles erfüllt).
         const lauf = s.meta.challenge;
         if (lauf && !lauf.ausgang) {
-          const { status } = challengeStatus(s as Spielstand, lauf);
+          const { status } = challengeStatus(s as Spielstand, lauf, monat);
           if (status !== 'LAEUFT')
             aendere((d) => {
               if (d.meta.challenge) d.meta.challenge.ausgang = { status, monat };

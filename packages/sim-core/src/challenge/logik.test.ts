@@ -85,6 +85,18 @@ describe('Challenge-Format (Z21 T5)', () => {
     expect(zuSpaet.meta.challenge?.ausgang?.status).toBe('VERFEHLT');
   });
 
+  it('der Ausgang steht mit dem letzten Monat der Frist fest; danach ändert kein Befehl mehr etwas', () => {
+    const c: ChallengeKern = { ...AUFGABE, id: 'CF' };
+    const s = start(c, reichesSpiel(WELT));
+    const lauf = s.meta.challenge;
+    if (!lauf) throw new Error('Lauf');
+    expect(challengeErgebnis(s, WELT, c)?.restMonate).toBe(c.fristMonate);
+    const nachFrist = monate(s, WELT, c.fristMonate);
+    expect(nachFrist.meta.challenge?.ausgang).toEqual({ status: 'VERFEHLT', monat: lauf.ende });
+    const spaet = tue(nachFrist, WELT, { typ: 'lebenshaltungAnpassen', neuCent: 150_000 });
+    expect(challengeErgebnis(spaet, WELT, c)?.status).toBe('VERFEHLT');
+  });
+
   it('Entscheidungen zählen erst ab dem Start; gleiche Befehle ergeben denselben Hash', () => {
     const s = start(HALTEN);
     expect(challengeEntscheidungen(s)).toEqual([]);

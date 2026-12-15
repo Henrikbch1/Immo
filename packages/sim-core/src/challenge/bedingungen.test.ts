@@ -36,7 +36,7 @@ describe('Start', () => {
     expect(s.meta.challenge).toEqual({
       id: 'CB',
       start: s0.uhr.monat,
-      ende: s0.uhr.monat + 4,
+      ende: s0.uhr.monat + 3,
       befehleAb: s0.befehlslog.length,
       objekte: Object.keys(s0.objekte).sort(),
       ironman: false,
@@ -116,8 +116,8 @@ describe('Bedingungen', () => {
     const c = kern({ typ: 'OBJEKT_GEHALTEN' });
     const s = start(startMitObjekt(WELT), c);
     expect(bedingung(s)).toEqual({ typ: 'OBJEKT_GEHALTEN', erfuellt: false, verletzt: false });
-    expect(bedingung(plus(s, 4))?.erfuellt).toBe(false);
-    expect(bedingung(plus(s, 5))?.erfuellt).toBe(true);
+    expect(bedingung(plus(s, 3))?.erfuellt).toBe(false);
+    expect(bedingung(plus(s, 4))?.erfuellt).toBe(true);
     expect(bedingung({ ...s, objekte: {} })).toEqual({
       typ: 'OBJEKT_GEHALTEN',
       erfuellt: false,
@@ -135,13 +135,13 @@ describe('Status und Ergebnis', () => {
   it('Frist: LAEUFT bis einschließlich Ende, danach VERFEHLT; Restmonate zählen den laufenden mit', () => {
     const c = kern({ typ: 'NKA_ZUGEGANGEN' });
     const s = start(startMitObjekt(WELT), c);
-    expect(challengeErgebnis(s, WELT, c)?.restMonate).toBe(5);
-    expect(challengeErgebnis(plus(s, 4), WELT, c)).toMatchObject({
+    expect(challengeErgebnis(s, WELT, c)?.restMonate).toBe(4);
+    expect(challengeErgebnis(plus(s, 3), WELT, c)).toMatchObject({
       status: 'LAEUFT',
       restMonate: 1,
       erreicht: false,
     });
-    expect(challengeErgebnis(plus(s, 5), WELT, c)).toMatchObject({ status: 'VERFEHLT', restMonate: 0 });
+    expect(challengeErgebnis(plus(s, 4), WELT, c)).toMatchObject({ status: 'VERFEHLT', restMonate: 0 });
     expect(challengeErgebnis(plus(s, 9), WELT, c)?.restMonate).toBe(0);
   });
 
