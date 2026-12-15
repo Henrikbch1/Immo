@@ -70,6 +70,14 @@ function ZielKarte({ z, stand }: { z: ZielZeile; stand: Spielstand }) {
     setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
     if (r.ok) setPrognose(null);
   };
+  // Zieldatum ein Jahr später, gerechnet ab dem alten Datum oder, wenn es vorbei ist, ab heute.
+  const verschiebe = () => {
+    if (ziel?.bis === undefined) return;
+    const bis = (Math.max(ziel.bis, stand.uhr.monat) + 12) as MonthIndex;
+    const r = befehl({ typ: 'zielAendern', zielId: z.id, bis });
+    setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
+    if (r.ok) setPrognose(null);
+  };
   const aufgeben = () => {
     const r = befehl({ typ: 'zielAendern', zielId: z.id, aufgeben: true });
     setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
@@ -112,6 +120,11 @@ function ZielKarte({ z, stand }: { z: ZielZeile; stand: Spielstand }) {
         {mitWert ? (
           <button type="button" className={knopfUmriss} onClick={aendere}>
             Ziel ändern
+          </button>
+        ) : null}
+        {ziel?.bis !== undefined ? (
+          <button type="button" className={knopfUmriss} onClick={verschiebe}>
+            Ein Jahr mehr Zeit
           </button>
         ) : null}
         <button type="button" className={knopfUmriss} onClick={aufgeben}>

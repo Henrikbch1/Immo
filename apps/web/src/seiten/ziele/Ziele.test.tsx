@@ -97,4 +97,17 @@ describe('Seite S-37', () => {
     expect(screen.getByText('Noch kein Ziel.', { exact: false })).toBeTruthy();
     expect(screen.getAllByText(/Was folgt daraus\?/)).toHaveLength(4);
   });
+
+  it('ein vorbeigegangenes Zieldatum lässt sich verschieben', async () => {
+    const v = ZIEL_VORLAGEN.find((x) => x.art === 'NETTOVERMOEGEN');
+    if (!v) throw new Error('Vorlage');
+    const s0 = gekauft;
+    const z = { id: 'Z1', art: v.art, wert: v.wertCent ?? 1, bis: s0.uhr.monat - 1, gesetzt: s0.uhr.monat - 13 };
+    const store = await storeMit({ ...s0, wertung: { meilensteine: {}, ziele: [z as never] } });
+    render(<Ziele />);
+    expect(screen.getByText('Datum vorbei')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ein Jahr mehr Zeit' }));
+    expect(store.get().stand?.wertung?.ziele?.[0]?.bis).toBe(s0.uhr.monat + 12);
+    expect(screen.queryByText('Datum vorbei')).toBeNull();
+  });
 });
