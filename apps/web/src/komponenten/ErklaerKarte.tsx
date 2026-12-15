@@ -1,7 +1,9 @@
 import { ALLE_PARAMETER, type Kennzahl, type ParameterId } from '@immo/sim-core';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { BEGRIFF_ZU_SCHLUESSEL } from '../texte/begriffe.ts';
 import { formatWert, kennzahlText, titelVon, VEREINFACHUNG_TEXTE, ZEITBEZUG } from '../texte/kennzahlen.ts';
+import { Begriff } from './Begriff.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 
 const MAX_PFAD = 5;
@@ -127,6 +129,11 @@ function Inhalt({
           <span className="text-sm text-muted">{ZEITBEZUG[k.zeitbezug]}</span>
         )}
       </p>
+      {BEGRIFF_ZU_SCHLUESSEL[k.schluessel] ? (
+        <p className="mt-0 mb-1 text-sm">
+          Im Glossar: <Begriff id={BEGRIFF_ZU_SCHLUESSEL[k.schluessel] ?? ''} />
+        </p>
+      ) : null}
       <p className="mt-0 flex flex-wrap items-center gap-2 text-sm">
         <StatusBadge status={k.status} />
         {k.enthaeltSchaetzung ? (

@@ -545,6 +545,28 @@ const szenarioEndeRoute = createRoute({
   component: SzenarioEndeRoute,
 });
 
+const GlossarSeite = lazyRouteComponent(() => import('./seiten/glossar/Glossar.tsx'), 'Glossar');
+function GlossarRoute() {
+  const { suche } = glossarRoute.useSearch();
+  return <GlossarSeite {...(suche ? { suche } : {})} />;
+}
+const glossarRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/glossar',
+  validateSearch: (s: Record<string, unknown>): { suche?: string } =>
+    typeof s.suche === 'string' && s.suche ? { suche: s.suche } : {},
+  component: GlossarRoute,
+});
+const BegriffSeite = lazyRouteComponent(() => import('./seiten/glossar/BegriffDetail.tsx'), 'BegriffDetail');
+function BegriffRoute() {
+  return <BegriffSeite id={begriffRoute.useParams().begriff} />;
+}
+const begriffRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/glossar/$begriff',
+  component: BegriffRoute,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -552,6 +574,8 @@ const routeTree = wurzel.addChildren([
   spielstaende,
   lernpfadRoute,
   akademie,
+  glossarRoute,
+  begriffRoute,
   kapitelStartRoute,
   kapitelEndeRoute,
   musterloesungRoute,

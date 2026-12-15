@@ -9,3 +9,4 @@ Status: **in Umsetzung** (15.12.2026, Branch `claude/vigilant-albattani-fbrggf`,
 | T0 Plan verfeinert | `docs(Z20): Plan verfeinert` | Entscheidungen in `docs/plan/sprints/Z20.md` „T0 Verfeinerung“ |
 | Offen aus Z19 | `Z20: Grunderwerbsteuer im Kalkulator zum Spielmonat` | nur mit Spielobjekt; der freie Rechner nimmt den aktuellen Satz |
 | T1 Glossar als Daten | `Z20: Glossar als Daten` | 67 Begriffe, Quelle je Eintrag aus dem lokalen Vault (`../IC/vault`, Mietkaution aus Branch `epic-dijkstra`); Prüfung durch `fach-pruefer` am Sprint-Ende |
+| T2 Glossar und verlinkte Begriffe | `Z20: Glossar und verlinkte Begriffe` | Verlinkung über `<Begriff>` auf 13 Seiten und über Kennzahl→Begriff in jeder Erklär-Karte; 9 Begriffe ohne Seite (`texte/fachbegriffe.ts` `OFFEN`), 12 nur in Lektionen; „In Erklär-Karte öffnen“ rechnet am Beispielobjekt |

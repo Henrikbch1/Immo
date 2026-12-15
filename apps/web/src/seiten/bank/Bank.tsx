@@ -2,6 +2,7 @@ import { formatProzentAusBp } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
@@ -42,7 +43,7 @@ function BankMitAnsicht({ a }: { a: BankAnsicht }) {
 
       <section aria-labelledby="rahmen-titel">
         <h2 id="rahmen-titel" className="mt-0 mb-2 text-xl">
-          Kreditrahmen je Bank
+          <Begriff id="kreditrahmen">Kreditrahmen</Begriff> je Bank
         </h2>
         <ul className="m-0 list-none space-y-4 p-0">
           {a.banken.map((b) => (
@@ -179,7 +180,8 @@ function BankMitAnsicht({ a }: { a: BankAnsicht }) {
         {a.kriterien ? (
           <>
             <p className="mt-0 mb-2 max-w-prose text-muted">
-              Reicht dein Haushalt allein für einen neuen Kauf nicht, schaut die Bank auf den ganzen Bestand.
+              Reicht dein Haushalt allein für einen neuen Kauf nicht, schaut die Bank auf den{' '}
+              <Begriff id="portfoliobetrachtung">ganzen Bestand</Begriff>.
               {a.portfolioTraegt
                 ? ' Heute trägt dein Bestand einen weiteren Kauf.'
                 : ' Heute trägt dein Bestand einen weiteren Kauf nicht, mindestens eine Bedingung ist offen.'}

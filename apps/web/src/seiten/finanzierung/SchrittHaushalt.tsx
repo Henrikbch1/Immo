@@ -1,5 +1,6 @@
 import type { Kennzahl } from '@immo/sim-core';
 import { useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { euroMitVorzeichen } from '../../spiel/texte.ts';
 import { formatWert, ZEITBEZUG } from '../../texte/kennzahlen.ts';
@@ -38,9 +39,10 @@ export function SchrittHaushalt({ ansicht }: { ansicht: AnfrageAnsicht }) {
   return (
     <div>
       <p className="mt-0 text-muted">
-        Prüfzins ist nicht dein Zins: Die Bank testet, ob du die Rate auch nach der Zinsbindung trägst. Werte
-        stammen aus deinem Profil. Einzelposten und das Ändern einzelner Werte folgen später; bis dahin
-        erklärt jede Zahl ihre Herleitung.
+        <Begriff id="stresszins">Prüfzins</Begriff> ist nicht dein Zins: Die Bank testet, ob du die Rate auch
+        nach der <Begriff id="zinsbindung">Zinsbindung</Begriff> trägst. Werte stammen aus deinem Profil.
+        Einzelposten und das Ändern einzelner Werte folgen später; bis dahin erklärt jede Zahl ihre
+        Herleitung.
       </p>
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">

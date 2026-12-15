@@ -2,6 +2,7 @@ import type { AnschlussOption, BefehlDaten, Spielstand } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { Begriff } from '../../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, textLinkZiel } from '../../../komponenten/knopf.ts';
@@ -175,8 +176,8 @@ function AnschlussMitSpiel({ stand, darlehenId }: { stand: Spielstand; darlehenI
         </>
       )}
       <p className="mt-6 mb-0 text-sm text-muted">
-        Die Zinsen für den Anschluss sind geschätzt: Sie folgen dem Bauzins von heute, jede Bank liegt etwas
-        darüber oder darunter.{' '}
+        Die Zinsen für die <Begriff id="anschlussfinanzierung">Anschlussfinanzierung</Begriff> sind geschätzt:
+        Sie folgen dem Bauzins von heute, jede Bank liegt etwas darüber oder darunter.{' '}
         <Link
           to="/spiel/$spielId/finanzen"
           params={{ spielId: SPIEL_ID }}

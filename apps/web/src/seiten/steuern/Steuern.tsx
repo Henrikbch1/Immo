@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
@@ -19,7 +20,8 @@ function Leer() {
     <div className="rounded-blatt border border-dashed border-border-control p-6">
       <p className="m-0 text-lg font-medium">Noch keine Steuern aus Vermietung</p>
       <p className="mt-1 mb-3 max-w-prose text-muted">
-        Sobald dir ein Objekt gehört, siehst du hier jedes Jahr Einnahmen, Werbungskosten und Abschreibung,
+        Sobald dir ein Objekt gehört, siehst du hier jedes Jahr Einnahmen,{' '}
+        <Begriff id="werbungskosten">Werbungskosten</Begriff> und <Begriff id="afa">Abschreibung</Begriff>,
         was davon die Steuer ändert und warum dein Konto etwas anderes zeigt als die Steuererklärung.
       </p>
       <Link to="/spiel/$spielId/markt" params={{ spielId: SPIEL_ID }} className={knopfPrimaer}>
@@ -118,7 +120,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
             <div className="min-w-0">
               <section aria-labelledby="anlage-titel">
                 <h2 id="anlage-titel" className="mt-0 mb-2 text-xl">
-                  Anlage V, vereinfacht
+                  <Begriff id="anlage-v">Anlage V</Begriff>, vereinfacht
                 </h2>
                 <AnlageV a={a} onErklaerung={(was, objektId) => setErkl({ was, objektId })} />
                 {a.hkCent > 0 ? (
@@ -170,13 +172,17 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                 <h2 id="fristen-titel" className="mt-0 mb-1 text-xl">
                   Fristen und Grenzen
                 </h2>
-                <h3 className="mt-2 mb-0 text-base">15-Prozent-Grenze</h3>
+                <h3 className="mt-2 mb-0 text-base">
+                  <Begriff id="fuenfzehn-prozent-grenze">15-Prozent-Grenze</Begriff>
+                </h3>
                 <p className="mt-0 mb-1 max-w-prose text-sm text-muted">
                   Arbeiten in den ersten drei Jahren, die 15 Prozent der Gebäudekosten übersteigen, zählen als
                   Herstellungskosten.
                 </p>
                 <Fristen fenster={a.fenster} />
-                <h3 className="mt-4 mb-1 text-base">Spekulationsfrist</h3>
+                <h3 className="mt-4 mb-1 text-base">
+                  <Begriff id="spekulationsfrist">Spekulationsfrist</Begriff>
+                </h3>
                 <ul className="m-0 list-none p-0">
                   {a.spekulation.map((s) => (
                     <li key={s.objektId} className="border-b border-border-decor py-2 text-sm">

@@ -1,5 +1,6 @@
 import type { Mietgrenze, MietPruefung } from '@immo/sim-core';
 import { TriangleAlert } from 'lucide-react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { StrahlZeile } from '../../komponenten/StrahlZeile.tsx';
 import { euro } from '../../spiel/texte.ts';
 
@@ -147,8 +148,8 @@ export function MietWarnung({ p }: { p: MietPruefung }) {
     </p>
   ) : p.ueberWistrG ? (
     <p className="mt-3 max-w-prose border-l-3 border-info bg-info-tint p-3 text-sm">
-      Diese Miete liegt deutlich über der ortsüblichen Vergleichsmiete. Wer so viel verlangt, riskiert Ärger,
-      und es melden sich weniger Bewerber.
+      Diese Miete liegt deutlich über der <Begriff id="mieterhoehung">ortsüblichen Vergleichsmiete</Begriff>.
+      Wer so viel verlangt, riskiert Ärger, und es melden sich weniger Bewerber.
     </p>
   ) : null;
 }

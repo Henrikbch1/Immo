@@ -1,4 +1,5 @@
 import { TriangleAlert } from 'lucide-react';
+import { Begriff } from '../../../komponenten/Begriff.tsx';
 import { knopfPrimaer } from '../../../komponenten/knopf.ts';
 import { Zahlenfeld } from '../../../komponenten/Zahlenfeld.tsx';
 import { euro, monatLang } from '../../../spiel/texte.ts';
@@ -95,7 +96,12 @@ export function SchrittBetrag(p: {
           {index ? 'übernächsten' : 'dritten'} Monats nach Zugang.
         </li>
         <li>{p.a.zustimmungText}</li>
-        {index ? null : <li>Die neue Miete zählt drei Jahre lang bei der Kappungsgrenze mit.</li>}
+        {index ? null : (
+          <li>
+            Die neue Miete zählt drei Jahre lang bei der <Begriff id="kappungsgrenze">Kappungsgrenze</Begriff>{' '}
+            mit.
+          </li>
+        )}
       </ul>
     </div>
   );

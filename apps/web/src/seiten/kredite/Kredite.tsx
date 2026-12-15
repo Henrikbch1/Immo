@@ -2,6 +2,7 @@ import type { Spielstand } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -18,7 +19,8 @@ export function Kredite({ stand }: { stand: Spielstand }) {
         <p className="m-0 text-lg font-medium">Noch kein Darlehen</p>
         <p className="mt-1 mb-0 text-muted">
           Kredite entstehen über Finanzierungsanfragen. Sobald eine Bank ausgezahlt hat, steht das Darlehen
-          hier mit Zins, Rate, Restschuld und Sondertilgungsrecht.
+          hier mit <Begriff id="zins">Zins</Begriff>, <Begriff id="annuitaet">Rate</Begriff>,{' '}
+          <Begriff id="restschuld">Restschuld</Begriff> und Sondertilgungsrecht.
         </p>
         <Link
           to="/spiel/$spielId/finanzen/anfrage"

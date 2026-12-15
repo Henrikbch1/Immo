@@ -1,5 +1,6 @@
 import { formatProzentAusBp } from '@immo/ui';
 import { useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
@@ -34,7 +35,8 @@ export function Versammlung({ a, onFertig }: { a: WegAnsicht; onFertig: (t: stri
       <h3 className="mt-8 mb-2 text-lg">Beschlusssammlung</h3>
       {a.beschluesse.length === 0 ? (
         <p className="m-0 max-w-prose text-muted">
-          Es gibt noch keine Beschlüsse. Anträge zu Sonderumlagen kommen als Einladung in deinen Posteingang.
+          Es gibt noch keine Beschlüsse. Anträge zu <Begriff id="sonderumlage">Sonderumlagen</Begriff> kommen
+          als Einladung in deinen Posteingang.
         </p>
       ) : (
         <Scrollbereich name="Beschlüsse der Eigentümerversammlungen">

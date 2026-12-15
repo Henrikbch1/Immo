@@ -1,6 +1,7 @@
 import { aufteilungHinweis, bp, pw, type Variante } from '@immo/sim-core';
 import { formatProzentAusBp, parseDeZahl } from '@immo/ui';
 import { useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { euro } from '../../spiel/texte.ts';
@@ -148,7 +149,7 @@ export function Annahmen({ a, onFertig }: { a: SteuernAnsicht; onFertig: (t: str
     <div className="grid gap-x-10 gap-y-6 erweitert:grid-cols-2">
       <section aria-labelledby="aufteilung-titel">
         <h3 id="aufteilung-titel" className="mt-0 mb-1 text-lg">
-          Kaufpreisaufteilung
+          <Begriff id="kaufpreisaufteilung">Kaufpreisaufteilung</Begriff>
         </h3>
         <ul className="m-0 list-none p-0">
           {a.aufteilung.map((x) => (

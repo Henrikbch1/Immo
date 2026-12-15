@@ -1,6 +1,7 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
@@ -76,8 +77,9 @@ export function WegLeer() {
       <p className="m-0 text-lg font-medium">Noch keine Gemeinschaft</p>
       <p className="mt-1 mb-0 max-w-prose text-muted">
         Der WEG-Bereich wird wichtig, sobald du eine Eigentumswohnung besitzt. Dann siehst du hier dein
-        Hausgeld, die Rücklage und die Beschlüsse der Eigentümerversammlung. Die Gemeinschaft entsteht mit dem
-        Übergang von Nutzen und Lasten.
+        <Begriff id="hausgeld">Hausgeld</Begriff>, die <Begriff id="erhaltungsruecklage">Rücklage</Begriff>{' '}
+        und die Beschlüsse der Eigentümerversammlung. Die Gemeinschaft entsteht mit dem
+        <Begriff id="nutzen-lasten-wechsel">Übergang von Nutzen und Lasten</Begriff>.
       </p>
     </div>
   );

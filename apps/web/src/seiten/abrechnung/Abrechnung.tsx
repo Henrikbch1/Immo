@@ -2,6 +2,7 @@ import { cents } from '@immo/sim-core';
 import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
@@ -56,9 +57,10 @@ export function Abrechnung() {
       </p>
       <h1 className="mt-0 mb-1 text-3xl wrap-anywhere">Nebenkostenabrechnung {a.jahr}</h1>
       <p className="mt-0 mb-2 max-w-prose text-lg">
-        Du rechnest die Betriebskosten des Jahres mit deinem Mieter ab. Er hat dafür Vorauszahlungen
-        geleistet. Spielvereinfachung: Die Kosten kommen aus dem Hausgeld deiner Wohnung, die Regeln stammen
-        aus § 2 BetrKV und § 556 BGB. Das ist keine Rechtsberatung.
+        Du rechnest die <Begriff id="betriebskosten">Betriebskosten</Begriff> des Jahres mit deinem Mieter ab,
+        verteilt nach dem <Begriff id="umlageschluessel">Umlageschlüssel</Begriff>. Er hat dafür
+        Vorauszahlungen geleistet. Spielvereinfachung: Die Kosten kommen aus dem Hausgeld deiner Wohnung, die
+        Regeln stammen aus § 2 BetrKV und § 556 BGB. Das ist keine Rechtsberatung.
       </p>
       <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
         {meldung}

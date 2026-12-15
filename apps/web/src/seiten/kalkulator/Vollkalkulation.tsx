@@ -6,6 +6,7 @@ import {
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import type { ReactNode } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
 import { formatWert, KENNZAHL_TEXTE } from '../../texte/kennzahlen.ts';
 import { type ErgebnisAnsicht, LAENDER } from './ansicht.ts';
@@ -153,8 +154,10 @@ function KaskadeTabelle({ e, erklaere }: { e: ErgebnisAnsicht; erklaere: Erklaer
         </tbody>
       </table>
       <p className="max-w-prose text-sm text-muted">
-        Rücklagen sind kein bezahlter Aufwand, sondern Geld, das du für Reparaturen und Leerstand
-        beiseitelegst (Liquiditätssicht). Die Tilgung mindert den Cashflow, baut aber dein Vermögen auf.
+        Rücklagen sind kein bezahlter Aufwand, sondern Geld, das du für Reparaturen und{' '}
+        <Begriff id="leerstand">Leerstand</Begriff>
+        beiseitelegst (Liquiditätssicht). Die <Begriff id="tilgung">Tilgung</Begriff> mindert den Cashflow,
+        baut aber dein Vermögen auf.
       </p>
       <div className="mt-4 rounded-blatt border border-dashed border-border-control p-4 text-muted">
         <p className="m-0 font-semibold">Cashflow nach Steuern</p>

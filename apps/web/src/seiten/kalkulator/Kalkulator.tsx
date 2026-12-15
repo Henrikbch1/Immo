@@ -1,6 +1,7 @@
 import type { Hilfestufe, MonthIndex } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { setzePruefsumme } from '../../shell/pruefsumme.ts';
 import { BEISPIEL_EINGABE, type KalkulatorEingabe, kalkulatorAnsicht } from './ansicht.ts';
@@ -52,9 +53,10 @@ export function Kalkulator({
       <h1 className="mt-0 text-3xl font-semibold">Bierdeckel &amp; Kalkulator</h1>
       {hilfe === 3 ? null : (
         <p className="max-w-prose text-muted">
-          Rechne eine Wohnung in zwei Stufen durch: erst der schnelle Bierdeckel-Filter, dann die
-          Vollkalkulation mit Kaufnebenkosten, Rücklagen und Cashflow. Jede Zahl zeigt dir per Klick, wie sie
-          entsteht.
+          Rechne eine Wohnung in zwei Stufen durch: erst der schnelle{' '}
+          <Begriff id="bierdeckelrechnung">Bierdeckel</Begriff>-Filter, dann die Vollkalkulation mit{' '}
+          <Begriff id="kaufnebenkosten">Kaufnebenkosten</Begriff>, Rücklagen und{' '}
+          <Begriff id="cashflow">Cashflow</Begriff>. Jede Zahl zeigt dir per Klick, wie sie entsteht.
         </p>
       )}
 
