@@ -10,6 +10,8 @@ const MITTELPUNKT = / · /;
 /** Einfache Prüfung auf die Sie-Anrede: großes „Sie“ als Wort und „Ihr“ in allen Formen. */
 const SIE_ANREDE = /\b(Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres|Ihnen)\b/;
 const FLOSKEL = /\b(spannende Reise|tauche ein|eintauchen|Abenteuer)\b/i;
+/** Zahl und Einheit mit normalem statt geschütztem Leerzeichen (CLAUDE.md „UX-Regeln“). */
+const EINHEIT_OHNE_NBSP = /\d (%|€|Euro|m²|Prozent\b)/;
 
 /** Textregeln (CLAUDE.md „Text und Gestaltung“): liefert je Verstoß eine kurze Meldung. */
 export function lintText(text: string): string[] {
@@ -18,6 +20,13 @@ export function lintText(text: string): string[] {
   if (MITTELPUNKT.test(text)) m.push('Mittelpunkt als Trenner');
   if (SIE_ANREDE.test(text)) m.push('Sie-Anrede statt du');
   if (FLOSKEL.test(text)) m.push('Floskel');
+  return m;
+}
+
+/** Textregeln für neue Inhalte (Glossar, Lektionen, Mentor, Z20): zusätzlich geschütztes Leerzeichen vor Einheiten. */
+export function lintInhalt(text: string): string[] {
+  const m = lintText(text);
+  if (EINHEIT_OHNE_NBSP.test(text)) m.push('Leerzeichen vor Einheit nicht geschützt');
   return m;
 }
 
