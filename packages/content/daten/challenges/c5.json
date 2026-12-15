@@ -1,0 +1,92 @@
+{
+  "id": "C5",
+  "titel": "Verkauf in der Spekulationsfrist prüfen",
+  "aufgabe": "Lass den Wert deiner Wohnung schätzen, prüfe einen Verkauf mit Steuer und Kosten, und entscheide bis zum Ende der Frist.",
+  "lage": "Du besitzt die Wohnung erst kurz. Ein Bekannter meint, jetzt wäre ein guter Zeitpunkt zum Verkaufen. Innerhalb der Spekulationsfrist ist ein Gewinn aus dem Verkauf steuerpflichtig.",
+  "szenario": "c5-spekulationsfrist",
+  "dauerMinuten": [10, 20],
+  "fristMonate": 6,
+  "vorlauf": {
+    "kapitel": "K2",
+    "aktionen": []
+  },
+  "abschluss": [
+    {
+      "text": "Für die Wohnung liegt ein Verkehrswertgutachten vor.",
+      "bedingung": {
+        "typ": "GUTACHTEN_VORHANDEN"
+      }
+    },
+    {
+      "text": "Du hast dich bis zum Ende der Frist entschieden; die Wohnung gehört dir dann noch.",
+      "bedingung": {
+        "typ": "OBJEKT_GEHALTEN"
+      }
+    }
+  ],
+  "ironmanErlaubt": false,
+  "raster": ["ERTRAG", "FINANZIERUNG"],
+  "musterloesung": {
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung und keine Steuerberatung. Nach so kurzer Zeit decken Kaufnebenkosten, Verkaufskosten und Steuer meist mehr als den Wertzuwachs; ob das gilt, zeigt die Verkaufsvorschau mit deinen Zahlen.",
+    "schritte": [
+      {
+        "id": "gutachten",
+        "titel": "Gutachten beauftragen",
+        "text": "Ein Gutachten kostet Honorar und zeigt, was ein Gutachter für den Wert sieht. Es ändert den Wert nicht, nur dein Wissen darüber.",
+        "kurz": "Gutachten beauftragen.",
+        "aktion": {
+          "aktion": "GUTACHTEN_BEAUFTRAGEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "honorarCent",
+            "titel": "Honorar",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "ergebnis",
+        "titel": "Gutachten abwarten",
+        "text": "Das Ergebnis kommt nach einigen Wochen. Danach rechnet die Verkaufsvorschau Erlös, Vorfälligkeitsentschädigung und Steuer.",
+        "kurz": "Gutachten abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "GUTACHTEN",
+          "hoechstensMonate": 4
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "halten",
+        "titel": "Halten bis zum Ende der Frist",
+        "text": "Das Beispiel verkauft nicht: der Erlös nach Kosten und Steuer läge unter dem, was du eingesetzt hast.",
+        "kurz": "Halten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "CHALLENGE_ENDE",
+          "hoechstensMonate": 7
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "lektionen": ["l16", "l12"],
+  "begriffe": ["spekulationsfrist", "kaufnebenkosten", "restschuld"],
+  "quelle": {
+    "vault": ["[[Spekulationsfrist]]", "[[Kaufnebenkosten]]", "[[Investition-ohne-Wertsteigerung]]"],
+    "stand": "2026-12-15"
+  }
+}

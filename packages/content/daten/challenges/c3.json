@@ -1,0 +1,106 @@
+{
+  "id": "C3",
+  "titel": "Mieterhöhung bis zur Grenze",
+  "aufgabe": "Erhöhe die Miete deiner vermieteten Wohnung so weit, wie es das Gesetz erlaubt, und sorge dafür, dass die Erhöhung wirkt.",
+  "lage": "Du hast eine vermietete Wohnung gekauft. Die Miete liegt unter der ortsüblichen Vergleichsmiete. Wie weit du gehen darfst, begrenzen Vergleichsmiete, Kappungsgrenze und Fristen.",
+  "szenario": "c3-mieterhoehung",
+  "dauerMinuten": [10, 20],
+  "fristMonate": 12,
+  "vorlauf": {
+    "kapitel": "K2",
+    "aktionen": []
+  },
+  "abschluss": [
+    {
+      "text": "Die Erhöhung nach deinem Verlangen wirkt.",
+      "bedingung": {
+        "typ": "MIETERHOEHUNG",
+        "stand": "WIRKSAM"
+      }
+    }
+  ],
+  "ironmanErlaubt": true,
+  "raster": ["ERTRAG", "LIQUIDITAET"],
+  "musterloesung": {
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Die Vergleichsmiete ist im Spiel ein Modellwert; die Zustimmung des Mieters ist vereinfacht.",
+    "schritte": [
+      {
+        "id": "verlangen",
+        "titel": "Erhöhung verlangen",
+        "text": "Der Assistent rechnet die Grenze aus Vergleichsmiete und Kappungsgrenze. Das Beispiel verlangt genau diese Grenze, mit Begründung.",
+        "kurz": "Bis zur Grenze verlangen.",
+        "aktion": {
+          "aktion": "MIETERHOEHUNG_VERLANGEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "aktuellCent",
+            "titel": "Miete bisher",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "vergleichsmieteCent",
+            "titel": "Vergleichsmiete",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "kappungCent",
+            "titel": "Kappungsgrenze",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "neuCent",
+            "titel": "Verlangte Miete",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          }
+        ]
+      },
+      {
+        "id": "antwort",
+        "titel": "Antwort abwarten",
+        "text": "Der Mieter hat eine Überlegungsfrist. Stimmt er zu, gilt die neue Miete ab dem dritten Monat nach Zugang.",
+        "kurz": "Antwort abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "ERHOEHUNG_ANTWORT",
+          "hoechstensMonate": 4
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "wirksam",
+        "titel": "Wirksamkeit abwarten",
+        "text": "Ab jetzt fließt die höhere Miete.",
+        "kurz": "Wirksamkeit abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "ERHOEHUNG_WIRKSAM",
+          "hoechstensMonate": 5
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "lektionen": ["l04", "l21"],
+  "begriffe": ["mieterhoehung", "kappungsgrenze", "nettokaltmiete"],
+  "quelle": {
+    "vault": ["[[Mieterhoehung]]", "[[Regionale-Rechtsmatrix]]"],
+    "stand": "2026-12-15"
+  }
+}

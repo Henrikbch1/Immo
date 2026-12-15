@@ -1,0 +1,31 @@
+{
+  "id": "c1-bankabsage",
+  "schema": 1,
+  "titel": "C1 Bankabsage verstehen und beheben",
+  "lernziele": ["BANK_ABSAGE", "FINANZIERUNG_NACH_ABSAGE"],
+  "start": "2026-11",
+  "ende": "2027-12",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2,
+  "seedFix": "c4a11e00000000000000000000000001",
+  "bewertung": {
+    "raster": ["FINANZIERUNG", "LIQUIDITAET"]
+  }
+}

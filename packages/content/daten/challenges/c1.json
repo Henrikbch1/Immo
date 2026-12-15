@@ -1,0 +1,219 @@
+{
+  "id": "C1",
+  "titel": "Bankabsage verstehen und beheben",
+  "aufgabe": "Finanziere die Wohnung, auch wenn die erste Bank ablehnt, und kaufe sie innerhalb eines Jahres.",
+  "lage": "Du hast eine Wohnung gefunden und möchtest sie ganz mit Darlehen bezahlen. Die Bank prüft dein Einkommen, deine Rücklagen und den Wert der Wohnung.",
+  "szenario": "c1-bankabsage",
+  "dauerMinuten": [10, 20],
+  "fristMonate": 12,
+  "abschluss": [
+    {
+      "text": "Eine Bank hat abgelehnt, und du hast trotzdem eine Finanzierung angenommen.",
+      "bedingung": {
+        "typ": "ZUSAGE_NACH_ABSAGE"
+      }
+    },
+    {
+      "text": "Die Wohnung gehört dir.",
+      "bedingung": {
+        "typ": "OBJEKT_ERWORBEN",
+        "min": 1
+      }
+    }
+  ],
+  "ironmanErlaubt": true,
+  "raster": ["FINANZIERUNG", "LIQUIDITAET", "PRUEFUNG"],
+  "musterloesung": {
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Ob eine Bank ein Gegenangebot macht, hängt von ihren eigenen Regeln ab; im Spiel sind diese Regeln vereinfacht.",
+    "schritte": [
+      {
+        "id": "angebot",
+        "titel": "Angebot wählen",
+        "text": "Die günstigste Eigentumswohnung in deiner Region ist das Beispiel. Bevor du ein Angebot abgibst, prüfst du sie.",
+        "kurz": "Günstigste Wohnung wählen.",
+        "aktion": {
+          "aktion": "ANGEBOT_WAEHLEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "besichtigen",
+        "titel": "Besichtigen",
+        "text": "Die Besichtigung zeigt den Zustand, den das Exposé nicht nennt.",
+        "kurz": "Besichtigen.",
+        "aktion": {
+          "aktion": "BESICHTIGEN"
+        },
+        "zahlen": []
+      },
+      {
+        "id": "unterlagen",
+        "titel": "Unterlagen anfordern",
+        "text": "Teilungserklärung, Protokolle und Wirtschaftsplan zeigen, was auf dich zukommt.",
+        "kurz": "Unterlagen anfordern.",
+        "aktion": {
+          "aktion": "UNTERLAGEN_ANFORDERN"
+        },
+        "zahlen": []
+      },
+      {
+        "id": "angebot-abgeben",
+        "titel": "Kaufangebot abgeben",
+        "text": "Das Angebot liegt beim Angebotspreis. Der Verkäufer antwortet innerhalb weniger Wochen.",
+        "kurz": "Angebot zum Angebotspreis.",
+        "aktion": {
+          "aktion": "KAUFANGEBOT"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "voll",
+        "titel": "Vollfinanzierung anfragen",
+        "text": "Die Anfrage geht an alle Banken, ohne eigenes Geld im Kauf. Die Antworten nennen Gründe mit Zahlen: Darlehen über dem Beleihungswert, keine Eigenkapitalquote, Kaufpreis über dem Marktwert.",
+        "kurz": "Ganz mit Darlehen anfragen.",
+        "aktion": {
+          "aktion": "KREDIT_ANFRAGEN",
+          "beleihungBp": 10000,
+          "zinsbindungJahre": 10,
+          "tilgungBp": 200
+        },
+        "zahlen": [
+          {
+            "schluessel": "darlehenCent",
+            "titel": "Gewünschtes Darlehen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "antwort",
+        "titel": "Antworten abwarten",
+        "text": "Eine Bank lehnt ab, andere machen ein Gegenangebot: ein kleineres Darlehen, wenn du mehr Eigenkapital einbringst.",
+        "kurz": "Antworten abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "KREDITANTWORT",
+          "hoechstensMonate": 6
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "gegenangebot",
+        "titel": "Gegenangebot annehmen",
+        "text": "Das Gegenangebot mit dem geringsten zusätzlichen Eigenkapital passt zu deinem Konto. Die Ablehnung war kein Urteil über dich, sondern über das Verhältnis von Darlehen und Wert.",
+        "kurz": "Gegenangebot mit mehr Eigenkapital annehmen.",
+        "aktion": {
+          "aktion": "GEGENANGEBOT_ANNEHMEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "darlehenCent",
+            "titel": "Darlehen",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "zusaetzlichesEkCent",
+            "titel": "Zusätzliches Eigenkapital",
+            "einheit": "EURO"
+          },
+          {
+            "schluessel": "sollzinsBp",
+            "titel": "Sollzins",
+            "einheit": "BP"
+          },
+          {
+            "schluessel": "rateCent",
+            "titel": "Rate",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          }
+        ]
+      },
+      {
+        "id": "notar",
+        "titel": "Notartermin abwarten",
+        "text": "Mit der Finanzierung kommt der Notarentwurf. Lies ihn, bevor du beurkundest.",
+        "kurz": "Notartermin abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "NOTARTERMIN",
+          "hoechstensMonate": 10
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "beurkunden",
+        "titel": "Beurkunden",
+        "text": "Mit der Beurkundung ist der Kauf bindend. Kaufpreis und Nebenkosten werden fällig.",
+        "kurz": "Beurkunden.",
+        "aktion": {
+          "aktion": "BEURKUNDEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "kaufpreisCent",
+            "titel": "Kaufpreis",
+            "einheit": "EURO"
+          }
+        ]
+      },
+      {
+        "id": "uebergabe",
+        "titel": "Übergabe abwarten",
+        "text": "Mit dem Nutzen-Lasten-Wechsel gehört dir die Wohnung.",
+        "kurz": "Übergabe abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "UEBERGABE",
+          "hoechstensMonate": 10
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "lektionen": ["l09", "l13", "l10"],
+  "begriffe": ["beleihungswert", "beleihungsauslauf", "eigenkapital", "kreditrahmen"],
+  "quelle": {
+    "vault": [
+      "[[Beleihungswert]]",
+      "[[Beleihungsauslauf]]",
+      "[[Q-immocation-Blog-Wie-lange-macht-die-Bank-mit]]"
+    ],
+    "stand": "2026-12-15"
+  }
+}

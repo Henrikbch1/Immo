@@ -1,0 +1,153 @@
+{
+  "id": "C2",
+  "titel": "Anschluss nach Zinsanstieg",
+  "aufgabe": "Wähle einen Anschluss für dein Darlehen, bevor die Zinsbindung endet, und halte dein Konto dabei im Plus.",
+  "lage": "Du hast vor gut vier Jahren gekauft, mit fünf Jahren Zinsbindung. Inzwischen sind die Bauzinsen deutlich gestiegen. Ohne Entscheidung greift am Bindungsende eine variable Kondition deiner Bank.",
+  "szenario": "c2-anschluss",
+  "dauerMinuten": [10, 25],
+  "fristMonate": 14,
+  "vorlauf": {
+    "aktionen": [
+      {
+        "aktion": "ANGEBOT_WAEHLEN"
+      },
+      {
+        "aktion": "BESICHTIGEN"
+      },
+      {
+        "aktion": "UNTERLAGEN_ANFORDERN"
+      },
+      {
+        "aktion": "KAUFANGEBOT"
+      },
+      {
+        "aktion": "KREDIT_ANFRAGEN",
+        "beleihungBp": 7800,
+        "zinsbindungJahre": 5,
+        "tilgungBp": 200
+      },
+      {
+        "aktion": "WARTEN",
+        "bis": "KREDITANTWORT",
+        "hoechstensMonate": 6
+      },
+      {
+        "aktion": "KREDIT_ANNEHMEN"
+      },
+      {
+        "aktion": "WARTEN",
+        "bis": "NOTARTERMIN",
+        "hoechstensMonate": 10
+      },
+      {
+        "aktion": "BEURKUNDEN"
+      },
+      {
+        "aktion": "WARTEN",
+        "bis": "UEBERGABE",
+        "hoechstensMonate": 10
+      },
+      {
+        "aktion": "WARTEN",
+        "bis": "ANSCHLUSS_FENSTER",
+        "hoechstensMonate": 80
+      }
+    ]
+  },
+  "abschluss": [
+    {
+      "text": "Für dein Darlehen ist ein Anschluss vereinbart.",
+      "bedingung": {
+        "typ": "ANSCHLUSS_VEREINBART"
+      }
+    },
+    {
+      "text": "Dein Konto stand bis zum Ende der Frist an keinem Monatsende im Minus.",
+      "bedingung": {
+        "typ": "KONTO_NIE_NEGATIV"
+      }
+    }
+  ],
+  "ironmanErlaubt": true,
+  "raster": ["FINANZIERUNG", "LIQUIDITAET"],
+  "musterloesung": {
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Der Zinsanstieg ist im Szenario vorgegeben; welche Option die robusteste ist, rechnet das Spiel mit einem Zinsaufschlag für die Zeit nach der neuen Bindung.",
+    "schritte": [
+      {
+        "id": "anschluss",
+        "titel": "Anschluss wählen",
+        "text": "Die Übersicht vergleicht Prolongation, Umschuldung und Forward mit Rate, Restschuld und einer Rate unter Stress. Das Beispiel nimmt die Option, die unter Stress am wenigsten kostet.",
+        "kurz": "Robusteste Option wählen.",
+        "aktion": {
+          "aktion": "ANSCHLUSS_WAEHLEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "rateAltCent",
+            "titel": "Rate bisher",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "rateNeuCent",
+            "titel": "Rate neu",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "zinsNeuBp",
+            "titel": "Neuer Sollzins",
+            "einheit": "BP"
+          },
+          {
+            "schluessel": "bindungJahre",
+            "titel": "Neue Bindung",
+            "einheit": "JAHRE"
+          }
+        ]
+      },
+      {
+        "id": "wirkt",
+        "titel": "Bindungsende abwarten",
+        "text": "Am Ende der alten Bindung gilt die neue Kondition. Die höhere Rate zahlst du aus Miete und Einkommen.",
+        "kurz": "Bindungsende abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "ANSCHLUSS_WIRKT",
+          "hoechstensMonate": 14
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      },
+      {
+        "id": "frist",
+        "titel": "Frist abwarten",
+        "text": "Bis zum Ende der Frist zeigt sich, ob dein Konto die höhere Rate trägt.",
+        "kurz": "Frist abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "CHALLENGE_ENDE",
+          "hoechstensMonate": 14
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "lektionen": ["l07", "l15", "l11"],
+  "begriffe": ["anschlussfinanzierung", "zinsbindung", "stresszins", "restschuld"],
+  "quelle": {
+    "vault": ["[[Anschlussfinanzierung]]", "[[Q-immocation-Blog-Optimale-Tilgung]]", "[[Zinsbindung]]"],
+    "stand": "2026-12-15"
+  }
+}

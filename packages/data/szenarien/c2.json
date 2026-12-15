@@ -1,0 +1,40 @@
+{
+  "id": "c2-anschluss",
+  "schema": 1,
+  "titel": "C2 Anschluss nach Zinsanstieg",
+  "lernziele": ["ANSCHLUSS_WAEHLEN", "LIQUIDITAET_HALTEN"],
+  "start": "2026-11",
+  "ende": "2032-12",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [
+      {
+        "var": "bauzins10",
+        "op": "SET",
+        "wert": 650,
+        "ab": "2030-06",
+        "dauer": 36,
+        "abklingBp": 0
+      }
+    ],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2,
+  "seedFix": "c4a11e00000000000000000000000002",
+  "bewertung": {
+    "raster": ["FINANZIERUNG", "LIQUIDITAET"]
+  }
+}

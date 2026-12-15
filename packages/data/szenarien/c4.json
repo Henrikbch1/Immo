@@ -1,0 +1,31 @@
+{
+  "id": "c4-liquiditaet",
+  "schema": 1,
+  "titel": "C4 Liquiditätslücke schließen",
+  "lernziele": ["LUECKE_SCHLIESSEN", "OBJEKT_HALTEN"],
+  "start": "2026-11",
+  "ende": "2029-06",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2,
+  "seedFix": "c2c2c2c2000000000000000000000504",
+  "bewertung": {
+    "raster": ["LIQUIDITAET", "ERTRAG"]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "c5-spekulationsfrist",
+  "schema": 1,
+  "titel": "C5 Verkauf in der Spekulationsfrist prüfen",
+  "lernziele": ["WERT_PRUEFEN", "OBJEKT_HALTEN"],
+  "start": "2026-11",
+  "ende": "2028-12",
+  "modus": "MODELL",
+  "makro": {
+    "overrides": [],
+    "schocks": []
+  },
+  "regeln": {
+    "jahrgangStart": "DE-2026",
+    "politik": []
+  },
+  "startprofil": "S1",
+  "bank": "AUTO",
+  "ereignisse": {
+    "filter": [],
+    "dichte": "NORMAL"
+  },
+  "sichtbarkeit": {
+    "blindmodus": false
+  },
+  "hilfestufe": 2,
+  "seedFix": "c2c2c2c2000000000000000000000102",
+  "bewertung": {
+    "raster": ["ERTRAG", "FINANZIERUNG"]
+  }
+}

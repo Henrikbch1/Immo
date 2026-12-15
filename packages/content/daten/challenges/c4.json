@@ -1,0 +1,116 @@
+{
+  "id": "C4",
+  "titel": "Liquiditätslücke schließen",
+  "aufgabe": "Halte dein Konto ein Jahr lang im Plus, obwohl deine Ausgaben gestiegen sind, und behalte dabei die Wohnung.",
+  "lage": "Kurz nach dem Kauf sind deine privaten Ausgaben stark gestiegen. Die Liquiditätsprognose zeigt: so wie bisher rutscht dein Konto vor Ablauf eines Jahres ins Minus.",
+  "szenario": "c4-liquiditaet",
+  "dauerMinuten": [10, 25],
+  "fristMonate": 12,
+  "vorlauf": {
+    "kapitel": "K2",
+    "aktionen": [
+      {
+        "aktion": "LEBENSHALTUNG_AENDERN",
+        "faktorBp": 25000
+      }
+    ]
+  },
+  "abschluss": [
+    {
+      "text": "Dein Konto stand bis zum Ende der Frist an keinem Monatsende im Minus.",
+      "bedingung": {
+        "typ": "KONTO_NIE_NEGATIV"
+      }
+    },
+    {
+      "text": "Die Wohnung gehört dir am Ende noch.",
+      "bedingung": {
+        "typ": "OBJEKT_GEHALTEN"
+      }
+    }
+  ],
+  "ironmanErlaubt": true,
+  "raster": ["LIQUIDITAET", "ERTRAG"],
+  "musterloesung": {
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Wie stark du Ausgaben im echten Leben senken kannst, hängt von deinem Haushalt ab; im Spiel ist es eine einzige Zahl.",
+    "schritte": [
+      {
+        "id": "haushalt",
+        "titel": "Haushaltsplan prüfen",
+        "text": "Der erste Hebel sind die eigenen Ausgaben, nicht der Verkauf. Das Beispiel senkt die Lebenshaltung so weit, dass Einkommen und Miete die Rate wieder tragen.",
+        "kurz": "Ausgaben senken.",
+        "aktion": {
+          "aktion": "LEBENSHALTUNG_AENDERN",
+          "faktorBp": 16000
+        },
+        "zahlen": [
+          {
+            "schluessel": "vorherCent",
+            "titel": "Lebenshaltung bisher",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "lebenshaltungCent",
+            "titel": "Lebenshaltung neu",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "nettoCent",
+            "titel": "Dein Netto",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          }
+        ]
+      },
+      {
+        "id": "miete",
+        "titel": "Miete prüfen",
+        "text": "Liegt die Miete unter der Vergleichsmiete, ist eine Erhöhung der zweite Hebel. Die höhere Miete wirkt erst nach einigen Monaten.",
+        "kurz": "Mieterhöhung verlangen.",
+        "aktion": {
+          "aktion": "MIETERHOEHUNG_VERLANGEN"
+        },
+        "zahlen": [
+          {
+            "schluessel": "aktuellCent",
+            "titel": "Miete bisher",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          },
+          {
+            "schluessel": "neuCent",
+            "titel": "Verlangte Miete",
+            "einheit": "EURO",
+            "zeit": "MONAT"
+          }
+        ]
+      },
+      {
+        "id": "frist",
+        "titel": "Frist abwarten",
+        "text": "Bis zum Ende der Frist zeigt der Kontoauszug, ob die Lücke geschlossen ist.",
+        "kurz": "Frist abwarten.",
+        "aktion": {
+          "aktion": "WARTEN",
+          "bis": "CHALLENGE_ENDE",
+          "hoechstensMonate": 13
+        },
+        "zahlen": [
+          {
+            "schluessel": "monate",
+            "titel": "Dauer",
+            "einheit": "MONATE"
+          }
+        ]
+      }
+    ]
+  },
+  "lektionen": ["l11", "l08", "l04"],
+  "begriffe": ["liquiditaetspuffer", "negativer-cashflow", "haushaltsrechnung"],
+  "quelle": {
+    "vault": ["[[Liquiditaetspuffer]]", "[[Prozess-Haushaltsplan-und-Vermoegensaufstellung]]"],
+    "stand": "2026-12-15"
+  }
+}
