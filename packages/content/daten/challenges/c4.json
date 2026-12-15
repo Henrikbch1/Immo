@@ -4,10 +4,7 @@
   "aufgabe": "Halte dein Konto ein Jahr lang im Plus, obwohl deine Ausgaben gestiegen sind, und behalte dabei die Wohnung.",
   "lage": "Kurz nach dem Kauf sind deine privaten Ausgaben stark gestiegen. Die Liquiditätsprognose zeigt: so wie bisher rutscht dein Konto vor Ablauf eines Jahres ins Minus.",
   "szenario": "c4-liquiditaet",
-  "dauerMinuten": [
-    10,
-    25
-  ],
+  "dauerMinuten": [10, 25],
   "fristMonate": 12,
   "vorlauf": {
     "kapitel": "K2",
@@ -33,10 +30,7 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": [
-    "LIQUIDITAET",
-    "ERTRAG"
-  ],
+  "raster": ["LIQUIDITAET", "ERTRAG"],
   "musterloesung": {
     "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Wie stark du Ausgaben im echten Leben senken kannst, hängt von deinem Haushalt ab; im Spiel ist es eine einzige Zahl.",
     "schritte": [
@@ -113,16 +107,8 @@
       }
     ]
   },
-  "lektionen": [
-    "l11",
-    "l08",
-    "l04"
-  ],
-  "begriffe": [
-    "liquiditaetspuffer",
-    "negativer-cashflow",
-    "haushaltsrechnung"
-  ],
+  "lektionen": ["l11", "l08", "l04"],
+  "begriffe": ["liquiditaetspuffer", "negativer-cashflow", "haushaltsrechnung"],
   "quelle": {
     "vault": [
       "[[Liquiditaetspuffer]]",

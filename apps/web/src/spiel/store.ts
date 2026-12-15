@@ -15,6 +15,7 @@ import {
   type EigeneAngaben,
   type Fehler,
   type Hilfestufe,
+  istIronman,
   type Keyframe,
   type MonthIndex,
   mitCheckpoint,
@@ -310,7 +311,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     },
     zurueckZuCheckpoint(nr) {
       const alt = zustand.stand;
-      if (!alt) return false;
+      // Ironman (Z21): keine Rückkehr zu Checkpoints, auch nicht über einen alten Link.
+      if (!alt || istIronman(alt)) return false;
       const z = checkpointZurueck(zustand.keyframes, nr);
       if (!z) return false;
       // Der Stand ist exakt der damalige (gleicher Hash); der verworfene Lauf bleibt als Rückblick (Tagebuch und Analyse).

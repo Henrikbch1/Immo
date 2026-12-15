@@ -4,10 +4,7 @@
   "aufgabe": "Finanziere die Wohnung, auch wenn die erste Bank ablehnt, und kaufe sie innerhalb eines Jahres.",
   "lage": "Du hast eine Wohnung gefunden und möchtest sie ganz mit Darlehen bezahlen. Die Bank prüft dein Einkommen, deine Rücklagen und den Wert der Wohnung.",
   "szenario": "c1-bankabsage",
-  "dauerMinuten": [
-    10,
-    20
-  ],
+  "dauerMinuten": [10, 20],
   "fristMonate": 12,
   "abschluss": [
     {
@@ -25,11 +22,7 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": [
-    "FINANZIERUNG",
-    "LIQUIDITAET",
-    "PRUEFUNG"
-  ],
+  "raster": ["FINANZIERUNG", "LIQUIDITAET", "PRUEFUNG"],
   "musterloesung": {
     "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Ob und wie eine Bank ein Gegenangebot macht, hängt von ihren eigenen Regeln ab; im Spiel sind diese Regeln vereinfacht.",
     "schritte": [
@@ -213,17 +206,8 @@
       }
     ]
   },
-  "lektionen": [
-    "l09",
-    "l13",
-    "l10"
-  ],
-  "begriffe": [
-    "beleihungswert",
-    "beleihungsauslauf",
-    "eigenkapital",
-    "kreditrahmen"
-  ],
+  "lektionen": ["l09", "l13", "l10"],
+  "begriffe": ["beleihungswert", "beleihungsauslauf", "eigenkapital", "kreditrahmen"],
   "quelle": {
     "vault": [
       "[[Beleihungswert]]",

@@ -522,6 +522,34 @@ const musterloesungRoute = createRoute({
   component: MusterloesungRoute,
 });
 
+const challengesRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/challenges',
+  component: lazyRouteComponent(() => import('./seiten/challenges/Challenges.tsx'), 'Challenges'),
+});
+const ChallengeStartSeite = lazyRouteComponent(
+  () => import('./seiten/challenges/ChallengeStart.tsx'),
+  'ChallengeStart',
+);
+function ChallengeStartRoute() {
+  const { id } = challengeStartRoute.useParams();
+  return <ChallengeStartSeite key={id} challengeId={id} />;
+}
+const challengeStartRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/challenges/$id',
+  component: ChallengeStartRoute,
+});
+const VergleichSeite = lazyRouteComponent(() => import('./seiten/challenges/Vergleich.tsx'), 'Vergleich');
+function VergleichRoute() {
+  return <VergleichSeite challengeId={vergleichRoute.useParams().id} />;
+}
+const vergleichRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/challenges/$id/ergebnis',
+  component: VergleichRoute,
+});
+
 const szenarienRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/szenarien',
@@ -607,6 +635,9 @@ const routeTree = wurzel.addChildren([
   musterloesungRoute,
   szenarienRoute,
   szenarioStartRoute,
+  challengesRoute,
+  challengeStartRoute,
+  vergleichRoute,
   szenarioEndeRoute,
   quellen,
   daten,

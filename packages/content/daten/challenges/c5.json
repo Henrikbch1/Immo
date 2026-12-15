@@ -4,10 +4,7 @@
   "aufgabe": "Lass den Wert deiner Wohnung schätzen, prüfe einen Verkauf mit Steuer und Kosten, und entscheide bis zum Ende der Frist.",
   "lage": "Du besitzt die vermietete Wohnung erst kurz. Ein Bekannter meint, jetzt wäre ein guter Zeitpunkt zum Verkaufen. Ein Gewinn aus dem Verkauf innerhalb der Spekulationsfrist von zehn Jahren kann steuerbar sein (§ 23 EStG); Ausnahmen und Einzelfall sind nicht Teil des Spiels.",
   "szenario": "c5-spekulationsfrist",
-  "dauerMinuten": [
-    10,
-    20
-  ],
+  "dauerMinuten": [10, 20],
   "fristMonate": 6,
   "vorlauf": {
     "kapitel": "K2",
@@ -28,10 +25,7 @@
     }
   ],
   "ironmanErlaubt": false,
-  "raster": [
-    "ERTRAG",
-    "FINANZIERUNG"
-  ],
+  "raster": ["ERTRAG", "FINANZIERUNG"],
   "musterloesung": {
     "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung und keine Steuerberatung. Im Szenario übersteigen Kaufnebenkosten, Verkaufskosten und Steuer den Wertzuwachs; ob das bei dir gilt, zeigt die Verkaufsvorschau mit deinen Zahlen. Gutachterhonorar und Verkaufskosten sind geschätzt.",
     "schritte": [
@@ -89,21 +83,10 @@
       }
     ]
   },
-  "lektionen": [
-    "l16",
-    "l12"
-  ],
-  "begriffe": [
-    "spekulationsfrist",
-    "kaufnebenkosten",
-    "restschuld"
-  ],
+  "lektionen": ["l16", "l12"],
+  "begriffe": ["spekulationsfrist", "kaufnebenkosten", "restschuld"],
   "quelle": {
-    "vault": [
-      "[[Spekulationsfrist]]",
-      "[[Kaufnebenkosten]]",
-      "[[Investition-ohne-Wertsteigerung]]"
-    ],
+    "vault": ["[[Spekulationsfrist]]", "[[Kaufnebenkosten]]", "[[Investition-ohne-Wertsteigerung]]"],
     "stand": "2026-12-15"
   }
 }

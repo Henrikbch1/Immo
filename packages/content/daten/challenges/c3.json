@@ -4,10 +4,7 @@
   "aufgabe": "Erhöhe die Miete deiner vermieteten Wohnung so weit, wie es das Gesetz erlaubt, und sorge dafür, dass die Erhöhung wirkt.",
   "lage": "Du hast eine vermietete Wohnung gekauft. Die Miete liegt unter der ortsüblichen Vergleichsmiete. Wie weit du gehen darfst, begrenzen Vergleichsmiete, Kappungsgrenze, Sperrfristen und die Textform des Verlangens.",
   "szenario": "c3-mieterhoehung",
-  "dauerMinuten": [
-    10,
-    20
-  ],
+  "dauerMinuten": [10, 20],
   "fristMonate": 12,
   "vorlauf": {
     "kapitel": "K2",
@@ -23,10 +20,7 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": [
-    "ERTRAG",
-    "LIQUIDITAET"
-  ],
+  "raster": ["ERTRAG", "LIQUIDITAET"],
   "musterloesung": {
     "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Es gilt eine normale Bestandsmiete ohne Staffel oder Index. Die Vergleichsmiete ist im Spiel ein Modellwert; die Zustimmung des Mieters ist vereinfacht.",
     "schritte": [
@@ -103,20 +97,10 @@
       }
     ]
   },
-  "lektionen": [
-    "l04",
-    "l21"
-  ],
-  "begriffe": [
-    "mieterhoehung",
-    "kappungsgrenze",
-    "nettokaltmiete"
-  ],
+  "lektionen": ["l04", "l21"],
+  "begriffe": ["mieterhoehung", "kappungsgrenze", "nettokaltmiete"],
   "quelle": {
-    "vault": [
-      "[[Mieterhoehung]]",
-      "[[Regionale-Rechtsmatrix]]"
-    ],
+    "vault": ["[[Mieterhoehung]]", "[[Regionale-Rechtsmatrix]]"],
     "stand": "2026-12-15"
   }
 }

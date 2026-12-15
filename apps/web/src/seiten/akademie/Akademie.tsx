@@ -1,5 +1,6 @@
-import { KAPITEL, LEKTIONEN } from '@immo/content';
+import { CHALLENGES, KAPITEL, LEKTIONEN } from '@immo/content';
 import { Link } from '@tanstack/react-router';
+import { challengeSpeicher } from '../../challenge/fortschritt.ts';
 import { GlossarSuche } from '../../komponenten/GlossarSuche.tsx';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { lektionSpeicher } from '../../lektion/fortschritt.ts';
@@ -16,13 +17,15 @@ export function Akademie() {
   const lernpfad = useLernpfadFortschritt();
   const lektionen = lektionSpeicher.use();
   const kapitelFertig = KAPITEL.filter((k) => lernpfad.kapitel[k.id]?.abgeschlossen).length;
+  const challenges = challengeSpeicher.use();
+  const challengesFertig = CHALLENGES.filter((c) => challenges.challenges[c.id]?.erreicht).length;
   const lektionenFertig = LEKTIONEN.filter((l) => lektionen.lektionen[l.id]?.abgeschlossen).length;
   return (
     <div className="max-w-4xl">
       <h1 className="mt-0 text-3xl">Akademie</h1>
       <p className="max-w-prose text-lg text-muted">
-        Hier lernst du die Werkzeuge, mit denen du im Spiel entscheidest: in Kapiteln, in kurzen Lektionen und
-        im Glossar.
+        Hier lernst du die Werkzeuge, mit denen du im Spiel entscheidest: in Kapiteln, Challenges, kurzen
+        Lektionen und im Glossar.
       </p>
 
       <section aria-labelledby="akademie-lernpfad" className="mt-6 border-t border-border-decor pt-4">
@@ -35,6 +38,19 @@ export function Akademie() {
         </p>
         <Link to="/lernpfad" className={knopfUmriss}>
           Zum Lernpfad
+        </Link>
+      </section>
+
+      <section aria-labelledby="akademie-challenges" className="mt-8 border-t border-border-decor pt-4">
+        <h2 id="akademie-challenges" className="m-0 text-2xl">
+          Challenges
+        </h2>
+        <p className="mt-1 max-w-prose">
+          Kurze Aufgaben mit festem Markt und Frist, etwa eine Bankabsage beheben oder eine Liquiditätslücke
+          schließen. Erreicht: {challengesFertig} von {CHALLENGES.length}.
+        </p>
+        <Link to="/challenges" className={knopfUmriss}>
+          Zu den Challenges
         </Link>
       </section>
 

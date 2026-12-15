@@ -6,12 +6,14 @@ import { setzeGesehenStufe, useLernpfadFortschritt } from '../lernpfad/fortschri
 import { stufenBanner } from '../lernpfad/modellStufe.ts';
 import { useModellStufe } from '../lernpfad/useModellStufe.ts';
 import { useSpiel } from '../spiel/app.ts';
+import { ChallengeBanner } from './ChallengeBanner.tsx';
 import { knopfUmriss } from './knopf.ts';
 
 /**
  * Banner im Lernpfad: meldet, wenn das Kapitel geschafft ist (mit Weg zum Abschluss), und nennt beim Stufenwechsel der
  * Modell-Progression, was neu aufgeschlüsselt ist („Neu: …“, 03 §3.11). Die Navigation bleibt gleich. Z19: Im
- * historischen Szenario meldet es das Ende des Zeitraums mit Weg zur Auswertung.
+ * historischen Szenario meldet es das Ende des Zeitraums mit Weg zur Auswertung. Z21: In einer Challenge nennt es Aufgabe
+ * und Frist.
  */
 export function KapitelBanner() {
   const { stand } = useSpiel();
@@ -24,6 +26,7 @@ export function KapitelBanner() {
     stand && kapitel && kapitelAbgeschlossen(stand, kapitel.lernziele.map(kernLernziel)),
   );
   const neu = stufenBanner(f.gesehenStufe, stufe);
+  if (stand?.meta.challenge) return <ChallengeBanner stand={stand} pfad={pfad} />;
   if (!kapitel) {
     const sz = id ? szenarioPerId(id) : undefined;
     const ende = stand?.meta.szenario?.endeMonat;

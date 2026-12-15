@@ -4,10 +4,7 @@
   "aufgabe": "Wähle einen Anschluss für dein Darlehen, bevor die Zinsbindung endet, und halte dein Konto dabei im Plus.",
   "lage": "Du hast vor gut vier Jahren gekauft, mit fünf Jahren Zinsbindung. Inzwischen sind die Bauzinsen deutlich gestiegen. Am Ende der Zinsbindung ist für die Restschuld eine neue Kondition zu vereinbaren; im Spiel gilt ohne Entscheidung eine variable Kondition deiner Bank.",
   "szenario": "c2-anschluss",
-  "dauerMinuten": [
-    10,
-    25
-  ],
+  "dauerMinuten": [10, 25],
   "fristMonate": 14,
   "vorlauf": {
     "aktionen": [
@@ -72,10 +69,7 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": [
-    "FINANZIERUNG",
-    "LIQUIDITAET"
-  ],
+  "raster": ["FINANZIERUNG", "LIQUIDITAET"],
   "musterloesung": {
     "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Der Zinsanstieg ist im Szenario vorgegeben; der Stresszins für die Zeit nach der neuen Bindung ist geschätzt, die Namen der Optionen sind vereinfacht.",
     "schritte": [
@@ -150,17 +144,8 @@
       }
     ]
   },
-  "lektionen": [
-    "l07",
-    "l15",
-    "l11"
-  ],
-  "begriffe": [
-    "anschlussfinanzierung",
-    "zinsbindung",
-    "stresszins",
-    "restschuld"
-  ],
+  "lektionen": ["l07", "l15", "l11"],
+  "begriffe": ["anschlussfinanzierung", "zinsbindung", "stresszins", "restschuld"],
   "quelle": {
     "vault": [
       "[[Anschlussfinanzierung]]",

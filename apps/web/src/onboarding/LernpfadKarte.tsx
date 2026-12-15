@@ -23,11 +23,15 @@ export function LernpfadKarte() {
       </h2>
       <p className="mt-0 mb-3 text-muted">
         Kurze Kapitel mit festem Start und ein bis zwei Lernzielen: Bankfähig werden, die erste Wohnung
-        kaufen, vermieten. Dazu eine Musterlösung unter klar genannten Annahmen.
+        kaufen, vermieten. Dazu eine Musterlösung unter klar genannten Annahmen. Wer schon sicherer ist, übt
+        in Challenges mit Frist.
       </p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link to="/lernpfad" className={knopfUmriss}>
           Zum Lernpfad
+        </Link>
+        <Link to="/challenges" className={textLink}>
+          Challenges
         </Link>
         {laeuft ? (
           <Link to="/spiel/$spielId/cockpit" params={{ spielId: SPIEL_ID }} className={textLink}>
