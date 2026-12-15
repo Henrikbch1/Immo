@@ -32,7 +32,7 @@ export function KapitelBanner() {
     return (
       <section aria-label="Szenario" role="status" className="border-b border-positive bg-surface px-4 py-2">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="m-0 font-medium">{sz.titel}: Der Zeitraum des Szenarios ist zu Ende.</p>
+          <p className="m-0 font-medium">{sz.titel}: Du bist im letzten Monat des Zeitraums angekommen.</p>
           <Link to="/szenarien/$id/ende" params={{ id: sz.id }} className={knopfUmriss}>
             Zur Auswertung
           </Link>

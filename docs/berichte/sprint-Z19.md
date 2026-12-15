@@ -1,7 +1,7 @@
 # Sprint Z19 – Lernen II: Historische Szenarien H2 und H4, Kapitel K4 und K5
 
-Status: **Umsetzung abgeschlossen** (14.12.2026, Branch `claude/quirky-knuth-szoihf`, Start auf dem Stand von `main` mit
-Z18 und Opus-Review). Opus-Abschlussreview (Code-Review, `simplify`, UX-Review) steht aus (`sprints/README.md` §3).
+Status: **abgeschlossen mit Opus-Abschlussreview** (15.12.2026, Branch `claude/serene-ritchie-05u0mt`, auf `main` gemergt). Umsetzung:
+Sonnet, 14.12.2026, Branch `claude/quirky-knuth-szoihf`, Start auf dem Stand von `main` mit Z18 und Opus-Review.
 
 Vorgabe des Nutzers: echte Reihen über `api.statistiken.bundesbank.de` und die Inhalte der immocation-Folge 701
 „60 Jahre Immobilienmarkt in unter 20 Minuten“ (12.12.2026). Die Umgebung „Immo“ wurde dafür um die Hosts
@@ -75,3 +75,34 @@ Methodenbruch (Hinweis in der Datei); die Szenarien beginnen 2012 und 2021.
   unbeständig (bei drei Wiederholungen 2 grün, 1 rot). Er wechselt in den Einstellungen in den Lernmodus und öffnet sofort das
   Exposé. Z19 ändert weder den Test noch Exposé, Markt oder Einstellungen. Für das Opus-Review: Wartebedingung nach dem
   Umschalten der Hilfestufe prüfen. Neu: `historisch.spec.ts` grün (8 Läufe), `lernpfad.spec.ts` grün.
+
+## Opus-Abschlussreview (15.12.2026, Branch `claude/serene-ritchie-05u0mt`)
+Geprüft: der ganze Diff `main..fa16c63` (Kern, Daten, Inhalte, Web), Plan Z19 gegen Umsetzung, Zahlen der Auswertungen gegen die
+Reihen im Datenpaket (alle Angaben stimmen), H2 über 10 Jahre und H4 über den ganzen Zeitraum plus sechs Monate Modell im Kern
+durchgerechnet (keine Fehler, Werte plausibel: Bauzins 2,96 % Jan. 2013, Häuserpreise 2013 bei 59 % des Stands Ende 2025),
+Screenshots von Szenario-Start und Auswertung nach 51 gespielten Monaten. Behoben:
+- **Grunderwerbsteuer der Bank:** Kauf und Zahlungsplan nutzten den damaligen Satz, die Bankrechnung (`bankrechnung`, Prüfung „Eigenkapital
+  deckt die Nebenkosten“) aber den heutigen (NRW 2012 bis 2014: 6,5 % statt 5,0 %). Jetzt trägt der Antrag `objekt.grestMonat`, nur
+  wenn der Satz vom aktuellen abweicht; freie Spiele unverändert, Golden-Hashes gleich (Test HB 2013).
+- **Ende im Spiel nicht sichtbar:** Für Kapitel meldet ein Banner das Ende, für historische Szenarien nicht; die Auswertung war nur über
+  Lernpfad und Szenario-Seite erreichbar. Jetzt meldet das Banner im letzten Monat des Zeitraums „Zur Auswertung“ (Test). Dazu ein
+  Komponententest für die vollständige Auswertung am Ende (Lernziele, Lehren).
+- **Unbeständiger E2E-Test `markt.spec.ts` (Hilfestufe):** kein Wartefehler; ist das erste Angebot je nach Seed ein Mehrfamilienhaus, heißt
+  die Tabelle „Was du über das Haus weißt“. Der Test akzeptiert jetzt beide (20 Wiederholungen grün).
+- Klein: Musterlösung `ERHOEHUNG_WIRKSAM` zählt wie das Lernziel nur Verlangen nach § 558; H4-Auswertung nennt die Inflationsspitze
+  8,8 % für Oktober und November 2022 (Oktober lag knapp höher).
+
+Prüfungen nach dem Review: `pnpm verify:kurz` grün (218 Dateien, 1871 Tests), `pnpm e2e:kurz` 227 grün, 2 übersprungen, rot nur der
+oben behobene Test (danach einzeln 20 von 20 grün). `ux-reviewer` und `fach-pruefer` nicht erneut gestartet: der Fachprüfer lief in der
+Umsetzung, die Oberfläche ist per Screenshot geprüft.
+
+**Rest mit Zielsprint:**
+- Kalkulator und Höchstpreis (`kalkuliere`, Web-Kalkulator) rechnen immer mit dem heutigen Grunderwerbsteuersatz, auch wenn du sie im
+  historischen Szenario aus einem Angebot öffnest: **Z20** (Monat als Eingabe durchreichen).
+- Quartalswerte des Preisindex wirken im Spiel schon zwischen zwei Stützstellen (Interpolation zur nächsten, wie im Plan vorgesehen);
+  sichtbar sind Reihenwerte erst ab der Stützstelle (INV-37). Bewusst so, im Bericht genannt.
+- `meta.szenario.reihenHash` wird beim Laden nicht gegen die Reihen der App geprüft (wie `meta.weltHash`): **ZQ**.
+- UX-Rest aus Z18 für Z19 (Modus in Spielständen, Vorher und Nachher im Checkpoint-Dialog, `role="note"`, Lernfortschritt auf der
+  Startseite, Sprintangaben in „Bereiche“) nicht aufgenommen: **ZQ**.
+- T10 Kalibrierung mit echten Reihen (Strang W) und Politik im Freien Spiel (P7) wie oben.
+

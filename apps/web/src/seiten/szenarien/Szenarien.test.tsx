@@ -119,19 +119,35 @@ describe('Historische Szenarien (Z19)', () => {
     expect(screen.getByRole('table').querySelectorAll('tbody tr').length).toBe(2);
   });
 
+  it('Ende erreicht: Auswertung mit Lernzielen und Lehren, Verlauf vollständig', async () => {
+    const sz = szenarioPerId('h4-zinswende');
+    if (!sz) throw new Error('H4 fehlt');
+    const s = historischesSpiel(sz, weltDerApp(), '00112233445566778899aabbccddeeff');
+    const ende = s.meta.szenario?.endeMonat;
+    if (ende === undefined) throw new Error('H4 ohne Ende');
+    await storeMit({ ...s, uhr: { ...s.uhr, monat: ende } });
+    render(<SzenarioEnde szenarioId="h4-zinswende" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Auswertung' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Deine Lernziele' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Die Rate entscheidet über den Preis' })).toBeTruthy();
+    expect(screen.getByText('Zins lange festschreiben: nicht erreicht')).toBeTruthy();
+  });
+
   it('Banner: am Ende des Zeitraums führt es zur Auswertung, vorher nicht', async () => {
     const sz = szenarioPerId('h4-zinswende');
     if (!sz) throw new Error('H4 fehlt');
     const s = historischesSpiel(sz, weltDerApp(), '00112233445566778899aabbccddeeff');
     await storeMit(s);
     render(<KapitelBanner />);
-    expect(screen.queryByText(/Der Zeitraum des Szenarios ist zu Ende/)).toBeNull();
+    expect(screen.queryByText(/im letzten Monat des Zeitraums/)).toBeNull();
     cleanup();
     const ende = s.meta.szenario?.endeMonat;
     if (ende === undefined) throw new Error('H4 ohne Ende');
     await storeMit({ ...s, uhr: { ...s.uhr, monat: ende } });
     render(<KapitelBanner />);
-    expect(screen.getByText('Zinswende 2021 bis 2025: Der Zeitraum des Szenarios ist zu Ende.')).toBeTruthy();
+    expect(
+      screen.getByText('Zinswende 2021 bis 2025: Du bist im letzten Monat des Zeitraums angekommen.'),
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Zur Auswertung' }).getAttribute('href')).toBe(
       '/szenarien/$id/ende',
     );
