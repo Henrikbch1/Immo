@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Check } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
@@ -6,6 +7,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { berichtAnsicht, type JahresberichtSuche, neuestesAbschlussJahr } from './ansicht.ts';
 import { Kernzahlen } from './Kernzahlen.tsx';
+import { Lernfortschritt } from './Lernfortschritt.tsx';
 import { VermoegensWasserfall } from './VermoegensWasserfall.tsx';
 
 function Leer() {
@@ -23,7 +25,10 @@ function Leer() {
   );
 }
 
-/** Jahresbericht (S-31, O-09 Phase D): Vermögens-Wasserfall, Kernkennzahlen, wichtige Entscheidungen, Fristen, eine Frage. */
+/**
+ * Dein Investmentjahr (S-31, O-09 Phase D, Z21 T8): Vermögens-Wasserfall, Kernkennzahlen, wichtige Entscheidungen,
+ * erreichte Meilensteine, Lernfortschritt, Fristen und eine Frage. Keine Rangliste, kein Vergleich mit anderen.
+ */
 export function Jahresbericht({ suche }: { suche: JahresberichtSuche }) {
   const { stand, ladezustand } = useSpiel();
   const [erkl, setErkl] = useState<string | null>(null);
@@ -110,6 +115,30 @@ export function Jahresbericht({ suche }: { suche: JahresberichtSuche }) {
               </ol>
             )}
           </section>
+          <section aria-labelledby="meilen-titel" className="mb-8">
+            <h2 id="meilen-titel" className="mt-0 mb-2 text-xl">
+              Meilensteine
+            </h2>
+            {a.meilensteine.length === 0 ? (
+              <p className="m-0 text-muted">In diesem Jahr kam kein neuer Meilenstein dazu.</p>
+            ) : (
+              <ul className="m-0 list-none p-0">
+                {a.meilensteine.map((m) => (
+                  <li key={m.id} className="flex items-center gap-2 border-b border-border-decor py-2">
+                    <Check aria-hidden size={16} className="shrink-0" />
+                    <span className="font-medium">{m.titel}</span>
+                    <span className="text-muted">{m.monatText}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 mb-0">
+              <Link to="/spiel/$spielId/ziele" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+                Ziele und alle Meilensteine
+              </Link>
+            </p>
+          </section>
+          <Lernfortschritt />
           <section aria-labelledby="fristen-titel" className="mb-8">
             <h2 id="fristen-titel" className="mt-0 mb-2 text-xl">
               Fristen im Jahr {a.jahr + 1}

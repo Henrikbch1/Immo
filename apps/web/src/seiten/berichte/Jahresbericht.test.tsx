@@ -63,6 +63,15 @@ describe('Jahresbericht: Ansicht', () => {
     expect(anfang + deltas).toBe(ende);
   });
 
+  it('Summe des Wasserfalls gleich Veränderung des Vermögens; Meilensteine nur aus dem Jahr', () => {
+    const a = berichtAnsicht(januar, jahr);
+    const anfang = a?.wasserfall.find((z) => z.schluessel === 'anfang')?.wertCent ?? 0;
+    const ende = a?.wasserfall.find((z) => z.schluessel === 'ende')?.wertCent ?? 0;
+    const deltas = a?.wasserfall.filter((z) => z.art === 'delta').reduce((x, z) => x + z.wertCent, 0) ?? 0;
+    expect(deltas).toBe(ende - anfang);
+    for (const m of a?.meilensteine ?? []) expect(m.monatText).toContain(String(jahr));
+  });
+
   it('vier Kennzahlen, eine Frage, keine Gedankenstriche', () => {
     const a = berichtAnsicht(januar, jahr);
     expect(a?.kennzahlen).toHaveLength(4);
@@ -89,6 +98,8 @@ describe('Jahresbericht-Seite', () => {
     expect(within(t).getByText('Vermögen am Jahresende')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Die vier Zahlen des Jahres' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Eine Frage zum Mitnehmen' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Meilensteine' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Lernfortschritt' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Rückblick starten' })).toBeTruthy();
     expect(container.textContent).not.toMatch(/[–—]| · /);
   });

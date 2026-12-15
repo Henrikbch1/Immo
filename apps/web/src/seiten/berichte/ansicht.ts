@@ -14,7 +14,9 @@ import {
   jahrVon,
   type Kennzahl,
   kernkennzahlen,
+  MEILENSTEIN_IDS,
   type MonthIndex,
+  meilensteinStand,
   type Nachricht,
   RASTER_IDS,
   raster,
@@ -33,6 +35,7 @@ import {
 } from '../../spiel/texte.ts';
 import { ereignisOptionText } from '../../texte/ereignisse.ts';
 import { FRIST_TEXT } from '../kalender/texte.ts';
+import { MEILENSTEIN_TEXT } from '../ziele/texte.ts';
 import {
   KERN_TITEL,
   RASTER_TITEL,
@@ -100,6 +103,8 @@ export interface JahresberichtAnsicht {
   /** Ohne Objekt im Bestand: kürzere Sequenz, keine Pflichten. */
   ohneObjekt: boolean;
   raster: RasterAnsicht[];
+  /** Meilensteine, die in diesem Jahr erreicht wurden (Z21 T8). */
+  meilensteine: Array<{ id: string; titel: string; monatText: string }>;
 }
 
 const MAX_ENTSCHEIDUNGEN = 6;
@@ -238,7 +243,24 @@ export function berichtAnsicht(s: Spielstand, jahr: number): JahresberichtAnsich
     reflexion: reflexionsFrage(r),
     ohneObjekt: z.schnappschuss.objekte === 0,
     raster: r,
+    meilensteine: meilensteineImJahr(s, jahr),
   };
+}
+
+/** Meilensteine mit Monat im Jahr `jahr`, in der Reihenfolge des Erreichens. */
+export function meilensteineImJahr(
+  s: Spielstand,
+  jahr: number,
+): Array<{ id: string; titel: string; monatText: string }> {
+  const stand = meilensteinStand(s);
+  return MEILENSTEIN_IDS.flatMap((id) => {
+    const m = stand[id];
+    return m !== 'OFFEN' && jahrVon(m.erreicht) === jahr
+      ? [{ id, titel: MEILENSTEIN_TEXT[id].titel, monat: m.erreicht, monatText: monatLang(m.erreicht) }]
+      : [];
+  })
+    .sort((a, b) => a.monat - b.monat)
+    .map(({ id, titel, monatText }) => ({ id, titel, monatText }));
 }
 
 /** Jahr, das Bericht und Debrief ohne Angabe zeigen: das neueste bereite Jahr. */
