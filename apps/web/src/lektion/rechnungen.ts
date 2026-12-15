@@ -34,6 +34,8 @@ export type Fall = Record<FallFeld, number> & { bundesland: Bundesland; baujahr:
 
 const ZINS = PARAMETER['darlehen.sollzins.beispiel2026'].wert;
 const TILGUNG = PARAMETER['darlehen.anfangstilgung.standard'].wert;
+/** Anschlusszins im Beispiel: Zins plus Zinsschock der Stresstest-Voreinstellung (2 Prozentpunkte). */
+const ZINSSCHOCK = PARAMETER['stress.voreinstellung.zinsBp'].wert;
 
 /** Beispielfall der Akademie: das Beispielobjekt des Kalkulators (Bremen, 65 m², 200.000 €). */
 export const BEISPIEL_FALL: Fall = {
@@ -44,7 +46,7 @@ export const BEISPIEL_FALL: Fall = {
   eigenkapital: BEISPIELOBJEKT.eigenkapital / 100,
   zinsBp: ZINS,
   tilgungBp: TILGUNG,
-  anschlusszinsBp: ZINS + 200,
+  anschlusszinsBp: ZINS + ZINSSCHOCK,
   leerstandMonate: 0,
   bundesland: BEISPIELOBJEKT.bundesland,
   baujahr: BEISPIELOBJEKT.baujahr,
