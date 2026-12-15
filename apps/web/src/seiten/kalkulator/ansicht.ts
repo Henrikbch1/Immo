@@ -8,6 +8,7 @@ import {
   type KalkulationsEingabe,
   type Kennzahl as KennzahlDaten,
   kalkuliere,
+  type MonthIndex,
   PARAMETER,
   prozent,
   pruefsumme,
@@ -161,7 +162,8 @@ function kaskadeZeilen(r: Kalkulation): KaskadeZeile[] {
 }
 
 /** Prüft die Texteingaben, baut die Kalkulationseingabe und rechnet. Rein, ohne Zustand. */
-export function kalkulatorAnsicht(e: KalkulatorEingabe): Ansicht {
+/** `monat`: Spielmonat (Z20), damit die Grunderwerbsteuer zum Stand des Spiels passt; ohne Monat der aktuelle Satz. */
+export function kalkulatorAnsicht(e: KalkulatorEingabe, monat?: MonthIndex): Ansicht {
   const hg = gueltig(e.hausgeld, 0, 10_000);
   const zins = gueltig(e.zins, 0, 15);
   const werte = {
@@ -196,6 +198,7 @@ export function kalkulatorAnsicht(e: KalkulatorEingabe): Ansicht {
     sollzins: prozent(werte.zins ?? 0),
     anfangstilgung: prozent(werte.tilgung ?? 0),
     zinsbindungJahre: 10,
+    ...(monat === undefined ? {} : { monat }),
   };
   const r = kalkuliere(eingabe);
   return {

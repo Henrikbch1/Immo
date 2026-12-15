@@ -1,4 +1,4 @@
-import type { Hilfestufe } from '@immo/sim-core';
+import type { Hilfestufe, MonthIndex } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
@@ -20,16 +20,19 @@ export function Kalkulator({
   vorbelegung = BEISPIEL_EINGABE,
   herkunft = {},
   hilfe = 2,
+  monat,
 }: {
   vorbelegung?: KalkulatorEingabe;
   /** Herkunft vorbelegter Felder (Spielobjekt), als Text unter dem Feld. */
   herkunft?: Herkunft;
   /** Hilfestufe aus den Einstellungen: 1 Lernmodus, 2 Standard, 3 Profi. */
   hilfe?: Hilfestufe;
+  /** Spielmonat (Z20): Grunderwerbsteuer zum Stand des Spiels. */
+  monat?: MonthIndex | undefined;
 }) {
   const [eingabe, setEingabe] = useState(vorbelegung);
   const [offen, setOffen] = useState<string | null>(null);
-  const ansicht = useMemo(() => kalkulatorAnsicht(eingabe), [eingabe]);
+  const ansicht = useMemo(() => kalkulatorAnsicht(eingabe, monat), [eingabe, monat]);
   const ergebnis = ansicht.ergebnis;
 
   const setze: Setze = (feld) => (wert) => setEingabe((alt) => ({ ...alt, [feld]: wert }));

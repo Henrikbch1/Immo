@@ -73,7 +73,13 @@ export function KalkulatorSeite({ suche }: { suche: KalkulatorSuche }) {
     );
   }
   return belegt ? (
-    <Kalkulator key={angebotId} vorbelegung={belegt.eingabe} herkunft={belegt.herkunft} hilfe={hilfe} />
+    <Kalkulator
+      key={angebotId}
+      vorbelegung={belegt.eingabe}
+      herkunft={belegt.herkunft}
+      hilfe={hilfe}
+      monat={stand?.uhr.monat}
+    />
   ) : (
     <Kalkulator hilfe={hilfe} />
   );

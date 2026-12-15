@@ -454,6 +454,8 @@ export interface KalkulationsEingabe {
   sollzins: Bp;
   anfangstilgung: Bp;
   zinsbindungJahre: number;
+  /** Z20: Spielmonat des Erwerbs; bestimmt den Grunderwerbsteuersatz (sonst der aktuelle). */
+  monat?: MonthIndex;
 }
 
 export interface Kalkulation {
@@ -479,6 +481,7 @@ export function kalkuliere(e: KalkulationsEingabe): Kalkulation {
     kaufpreis: e.kaufpreis,
     bundesland: e.bundesland,
     maklerSatz: e.maklerSatz ?? null,
+    ...(e.monat === undefined ? {} : { monat: e.monat }),
   });
   const bd = bierdeckel({ kaufpreis: e.kaufpreis, mieteMonat: e.mieteMonat, flaeche: e.flaeche });
   const gesamtkosten = gesamtkaufkosten(e.kaufpreis, knk.summe);

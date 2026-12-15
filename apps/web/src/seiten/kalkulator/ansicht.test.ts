@@ -1,4 +1,4 @@
-import { BEISPIELOBJEKT } from '@immo/sim-core';
+import { BEISPIELOBJEKT, monthIndex } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { BEISPIEL_EINGABE, eingabeAusObjekt, type KalkulatorEingabe, kalkulatorAnsicht } from './ansicht.ts';
 
@@ -44,6 +44,13 @@ describe('kalkulatorAnsicht', () => {
     const a = kalkulatorAnsicht(mit(teil));
     expect(a.ergebnis !== null).toBe(erwartet.gueltig);
     if (erwartet.stufe) expect(a.ergebnis?.r.bierdeckel.stufe).toBe(erwartet.stufe);
+  });
+
+  it('nimmt die Grunderwerbsteuer zum Spielmonat (Z20)', () => {
+    const nrw = mit({ land: 'NW' });
+    const heute = kalkulatorAnsicht(nrw).ergebnis?.r.knk.grest.wert ?? 0;
+    const damals = kalkulatorAnsicht(nrw, monthIndex(2013, 6)).ergebnis?.r.knk.grest.wert ?? 0;
+    expect(damals).toBeLessThan(heute);
   });
 
   it('erkennt eigenen Zins', () => {
