@@ -5,6 +5,7 @@
  * aus `wertKern`, ein Gutachten ändert nichts (INV-16). M11, M13 und M16 folgen mit P7.
  */
 
+import { challengeStatus } from '../challenge/logik.ts';
 import { roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -137,12 +138,21 @@ export const wertungEngine: Engine = {
       id: 'A14',
       lauf: ({ s, monat, welt, aendere }) => {
         const neu = neueMeilensteine(s as Spielstand, welt);
-        if (neu.length === 0) return;
-        aendere((d) => {
-          const w = d.wertung ?? { meilensteine: {} };
-          for (const id of neu) w.meilensteine[id] = monat;
-          d.wertung = w;
-        });
+        if (neu.length > 0)
+          aendere((d) => {
+            const w = d.wertung ?? { meilensteine: {} };
+            for (const id of neu) w.meilensteine[id] = monat;
+            d.wertung = w;
+          });
+        // Ausgang einer Challenge festhalten, sobald er feststeht (Frist, Haltebedingung, alles erfüllt).
+        const lauf = s.meta.challenge;
+        if (lauf && !lauf.ausgang) {
+          const { status } = challengeStatus(s as Spielstand, lauf);
+          if (status !== 'LAEUFT')
+            aendere((d) => {
+              if (d.meta.challenge) d.meta.challenge.ausgang = { status, monat };
+            });
+        }
       },
     },
   ],

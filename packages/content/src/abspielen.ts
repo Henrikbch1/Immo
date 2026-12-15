@@ -14,7 +14,7 @@ import {
 } from '@immo/sim-core';
 import { kapitelPerId } from './kapitel.ts';
 import type { Kapitel } from './schema/kapitel.ts';
-import type { Schritt } from './schema/musterloesung.ts';
+import type { Musterloesung, Schritt } from './schema/musterloesung.ts';
 
 export interface SchrittLauf {
   schritt: Schritt;
@@ -38,7 +38,7 @@ export class MusterloesungFehler extends Error {
 export function spieleMusterloesung(
   start: Spielstand,
   welt: Welt | null,
-  k: Kapitel,
+  k: { id: string; musterloesung: Musterloesung },
 ): { stand: Spielstand; schritte: SchrittLauf[] } {
   let x = start;
   const schritte: SchrittLauf[] = [];

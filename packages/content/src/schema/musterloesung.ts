@@ -27,6 +27,10 @@ export const Aktion = z.discriminatedUnion('aktion', [
   z.object({ aktion: z.literal('NKA_VERSENDEN') }),
   z.object({ aktion: z.literal('STEUER_ABGEBEN') }),
   z.object({ aktion: z.literal('MIETERHOEHUNG_VERLANGEN') }),
+  z.object({ aktion: z.literal('ANSCHLUSS_WAEHLEN') }),
+  z.object({ aktion: z.literal('GEGENANGEBOT_ANNEHMEN') }),
+  z.object({ aktion: z.literal('GUTACHTEN_BEAUFTRAGEN') }),
+  z.object({ aktion: z.literal('LEBENSHALTUNG_AENDERN'), faktorBp: z.number().int().min(5_000).max(30_000) }),
   z.object({
     aktion: z.literal('WARTEN'),
     bis: z.enum([
@@ -41,8 +45,12 @@ export const Aktion = z.discriminatedUnion('aktion', [
       'STEUERBESCHEID',
       'ERHOEHUNG_ANTWORT',
       'ERHOEHUNG_WIRKSAM',
+      'ANSCHLUSS_FENSTER',
+      'ANSCHLUSS_WIRKT',
+      'GUTACHTEN',
+      'CHALLENGE_ENDE',
     ]),
-    hoechstensMonate: z.number().int().min(1).max(24),
+    hoechstensMonate: z.number().int().min(1).max(84),
   }),
 ]) satisfies z.ZodType<MusterAktion>;
 

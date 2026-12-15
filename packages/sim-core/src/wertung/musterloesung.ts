@@ -5,11 +5,12 @@
  * beweist, dass es die Lernziele des Kapitels erreicht. Es ist keine Empfehlung, sondern ein Beispiel „unter diesen Annahmen“.
  */
 import { aktiveAngebotIds } from '../angebote/select.ts';
+import { anschlussUebersicht } from '../bank/anschluss.ts';
 import { anwenden, type Befehl, type BefehlDaten, befehl, validieren } from '../befehle/befehle.ts';
 import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
 import { bp, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
-import { pw } from '../parameter/parameter.ts';
+import { type ParameterId, pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { pruefeErhoehung } from '../vermietung/mieterhoehung.ts';
 import { mietgrenze } from '../vermietung/select.ts';
@@ -27,7 +28,15 @@ export type WarteZiel =
   | 'NKA_ZUGANG'
   | 'STEUERBESCHEID'
   | 'ERHOEHUNG_ANTWORT'
-  | 'ERHOEHUNG_WIRKSAM';
+  | 'ERHOEHUNG_WIRKSAM'
+  /** Z21: das Anschlussfenster eines Darlehens ist offen (Anschluss wählbar). */
+  | 'ANSCHLUSS_FENSTER'
+  /** Z21: der Anschluss wirkt (Bindungsende erreicht, neue Kondition gebucht). */
+  | 'ANSCHLUSS_WIRKT'
+  /** Z21: ein beauftragtes Gutachten liegt vor. */
+  | 'GUTACHTEN'
+  /** Z21: die Frist der laufenden Challenge ist vorbei. */
+  | 'CHALLENGE_ENDE';
 
 export type MusterAktion =
   | { aktion: 'HAUSHALT_BESTAETIGEN' }
@@ -45,6 +54,14 @@ export type MusterAktion =
   | { aktion: 'NKA_VERSENDEN' }
   | { aktion: 'STEUER_ABGEBEN' }
   | { aktion: 'MIETERHOEHUNG_VERLANGEN' }
+  /** Z21: Anschluss für das erste laufende Darlehen wählen (die robusteste verfügbare Option der Übersicht). */
+  | { aktion: 'ANSCHLUSS_WAEHLEN' }
+  /** Z21: das Gegenangebot einer Bank annehmen (kleineres Darlehen, mehr Eigenkapital; das mit dem geringsten Mehrbedarf). */
+  | { aktion: 'GEGENANGEBOT_ANNEHMEN' }
+  /** Z21: Verkehrswertgutachten für das erste Objekt beauftragen. */
+  | { aktion: 'GUTACHTEN_BEAUFTRAGEN' }
+  /** Z21: Lebenshaltung auf `faktorBp` des Startprofils setzen (Vorlauf einer Challenge oder Haushaltsplan prüfen). */
+  | { aktion: 'LEBENSHALTUNG_AENDERN'; faktorBp: number }
   | { aktion: 'WARTEN'; bis: WarteZiel; hoechstensMonate: number };
 
 export class MusterFehler extends Error {
@@ -91,7 +108,7 @@ function einheitLeer(s: Spielstand) {
 }
 
 /** Wartebedingung erfüllt? */
-function erreicht(s: Spielstand, ziel: WarteZiel): boolean {
+function erreicht(s: Spielstand, ziel: WarteZiel, welt: Welt | null): boolean {
   switch (ziel) {
     case 'KREDITANTWORT':
       return (
@@ -121,8 +138,18 @@ function erreicht(s: Spielstand, ziel: WarteZiel): boolean {
     case 'ERHOEHUNG_ANTWORT':
       return (
         laufendeVertraege(s).some((m) => m.vormerkung !== undefined && m.vormerkung.stand !== 'VORGEMERKT') ||
-        erreicht(s, 'ERHOEHUNG_WIRKSAM')
+        erreicht(s, 'ERHOEHUNG_WIRKSAM', welt)
       );
+    case 'ANSCHLUSS_FENSTER': {
+      const d = erstesDarlehen(s);
+      return d !== undefined && anschlussUebersicht(s, d.id, welt)?.imFenster === true;
+    }
+    case 'ANSCHLUSS_WIRKT':
+      return Object.values(s.posteingang).some((n) => n.code === 'ANSCHLUSS_WIRKT');
+    case 'GUTACHTEN':
+      return Object.values(s.verkauf.gutachten).some((g) => g.fertig <= s.uhr.monat);
+    case 'CHALLENGE_ENDE':
+      return s.meta.challenge !== undefined && s.uhr.monat > s.meta.challenge.ende;
     case 'ERHOEHUNG_WIRKSAM': {
       // Erst eine Erhöhung nach deinem Verlangen zählt, nicht die letzte Erhöhung des Verkäufers.
       const x = s.befehlslog.findLast(
@@ -132,6 +159,12 @@ function erreicht(s: Spielstand, ziel: WarteZiel): boolean {
       return x !== undefined && mv?.letzteErhoehung !== undefined && mv.letzteErhoehung > x.monat;
     }
   }
+}
+
+function erstesDarlehen(s: Spielstand) {
+  return Object.values(s.darlehen)
+    .filter((d) => d.status === 'AUSGEZAHLT')
+    .sort((a, b) => (a.id < b.id ? -1 : 1))[0];
 }
 
 function laufendeVertraege(s: Spielstand) {
@@ -382,14 +415,83 @@ export function fuehreMusterAktionAus(s: Spielstand, welt: Welt | null, m: Muste
         },
       };
     }
+    case 'GEGENANGEBOT_ANNEHMEN': {
+      const kandidaten = Object.values(s.bank.antraege)
+        .filter((k) => k.status === 'BEANTWORTET' && k.entscheidung?.typ === 'GEGENANGEBOT')
+        .map((k) => ({ k, e: k.entscheidung as Extract<typeof k.entscheidung, { typ: 'GEGENANGEBOT' }> }))
+        .sort(
+          (x, y) =>
+            x.e.zusaetzlichesEkCent - y.e.zusaetzlichesEkCent ||
+            x.e.sollzinsBp - y.e.sollzinsBp ||
+            (x.k.id < y.k.id ? -1 : 1),
+        );
+      const g = kandidaten[0];
+      if (!g) throw new MusterFehler(a, 'kein Gegenangebot einer Bank');
+      const r = einBefehl(s, welt, a, { typ: 'kreditangebotAnnehmen', antragId: g.k.id });
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: {
+          darlehenCent: g.e.maxDarlehenCent,
+          zusaetzlichesEkCent: g.e.zusaetzlichesEkCent,
+          sollzinsBp: g.e.sollzinsBp,
+          rateCent: g.e.rateCent,
+        },
+      };
+    }
+    case 'ANSCHLUSS_WAEHLEN': {
+      const d = erstesDarlehen(s);
+      if (!d) throw new MusterFehler(a, 'kein laufendes Darlehen');
+      const u = anschlussUebersicht(s, d.id, welt);
+      const v = u?.optionen.find((o) => o.option === u.robusteste);
+      if (!u?.imFenster || !v) throw new MusterFehler(a, 'kein Anschluss verfügbar');
+      const r = einBefehl(s, welt, a, {
+        typ: 'anschlussWaehlen',
+        darlehenId: d.id,
+        option: v.option as 'PROLONGATION' | 'UMSCHULDUNG' | 'FORWARD',
+        bindungJahre: v.bindungJahre,
+      });
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: {
+          rateAltCent: d.rateCent,
+          rateNeuCent: v.rateNeuCent,
+          zinsAltBp: d.sollzinsBp,
+          zinsNeuBp: v.zinsBp,
+          bindungJahre: v.bindungJahre,
+        },
+      };
+    }
+    case 'GUTACHTEN_BEAUFTRAGEN': {
+      const o = Object.keys(s.objekte).sort()[0];
+      if (!o) throw new MusterFehler(a, 'kein Objekt');
+      const giro = s.konten.giroCent;
+      const r = einBefehl(s, welt, a, { typ: 'gutachtenBeauftragen', objektId: o });
+      return { stand: r.stand, befehle: [r.b], zahlen: { honorarCent: giro - r.stand.konten.giroCent } };
+    }
+    case 'LEBENSHALTUNG_AENDERN': {
+      const basis = pw(`spieler.${s.spieler.profilId}.lebenshaltung` as ParameterId);
+      const neu = cents(Math.round((basis * m.faktorBp) / 10_000));
+      const r = einBefehl(s, welt, a, { typ: 'lebenshaltungAnpassen', neuCent: neu });
+      return {
+        stand: r.stand,
+        befehle: [r.b],
+        zahlen: {
+          vorherCent: s.spieler.lebenshaltungMonatCent,
+          lebenshaltungCent: neu,
+          nettoCent: s.spieler.nettoMonatCent,
+        },
+      };
+    }
     case 'WARTEN': {
       let x = s;
       let n = 0;
-      while (!erreicht(x, m.bis) && n < m.hoechstensMonate) {
+      while (!erreicht(x, m.bis, welt) && n < m.hoechstensMonate) {
         x = monatsSchritt(x, welt);
         n += 1;
       }
-      if (!erreicht(x, m.bis))
+      if (!erreicht(x, m.bis, welt))
         throw new MusterFehler(a, `${m.bis} nach ${m.hoechstensMonate} Monaten nicht erreicht`);
       return { stand: x, befehle: [], zahlen: { monate: n } };
     }

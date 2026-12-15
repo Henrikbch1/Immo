@@ -56,7 +56,11 @@ export function letzterKeyframe(keyframes: readonly Keyframe[], bisMonat: MonthI
 
 /** Nur im Lernmodus gibt es Checkpoints (Hilfestufe 1, freies Spiel). Ein Ironman-Modus bekommt keine. */
 export function checkpointsAktiv(stand: Spielstand): boolean {
-  return stand.meta.modus === 'FREI' && stand.einstellungen.hilfestufe === 1;
+  return (
+    stand.meta.modus === 'FREI' &&
+    stand.einstellungen.hilfestufe === 1 &&
+    stand.meta.challenge?.ironman !== true
+  );
 }
 
 /** Anlass für einen Checkpoint vor dem Befehl, oder `null` (kein Lernmodus oder umkehrbarer Befehl). */

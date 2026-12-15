@@ -13,6 +13,7 @@ import type { Befehl } from '../befehle/befehle.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import type { Nebenkostenabrechnung } from '../betriebskosten/typen.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
+import type { ChallengeLauf } from '../challenge/typen.ts';
 import type { EreignisZustand } from '../ereignisse/typen.ts';
 import type { Bauprojekt, Gebaeude } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
@@ -241,6 +242,8 @@ export interface Spielstand {
       /** Z19: Phasen der Politik-Ereignisse des Szenarios (Abfolge aus den Daten); Nachricht im jeweiligen Monat. */
       politik?: { id: string; phase: string; monat: MonthIndex }[];
     };
+    /** Z21: laufende Challenge (01 §4) mit Frist und Ironman-Wahl; fehlt außerhalb einer Challenge. */
+    challenge?: ChallengeLauf;
   };
   uhr: { monat: MonthIndex; befehlNr: number };
   spieler: Spieler;
