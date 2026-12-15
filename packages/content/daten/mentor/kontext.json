@@ -1,0 +1,66 @@
+[
+  {
+    "bereich": "cockpit",
+    "punkte": [
+      {
+        "text": "Den Stand deines Spiels auf einen Blick sehen: Konto, Bestand und was als Nächstes ansteht."
+      },
+      {
+        "text": "Offene Entscheidungen im Posteingang ansehen, bevor du den Monat weiterschaltest.",
+        "ziel": "post"
+      },
+      { "text": "Im Markt nach Angeboten suchen, die zu deinem Budget passen.", "ziel": "markt" }
+    ],
+    "lektion": "l01"
+  },
+  {
+    "bereich": "post",
+    "punkte": [
+      { "text": "Nachrichten lesen und Entscheidungen mit Frist treffen." },
+      { "text": "Bei jeder Entscheidung die Folgen ansehen, bevor du bestätigst." },
+      { "text": "Ältere Ereignisse in der Chronik nachlesen.", "ziel": "chronik" }
+    ]
+  },
+  {
+    "bereich": "markt",
+    "punkte": [
+      { "text": "Angebote mit der Bierdeckelrechnung vorsortieren und vormerken." },
+      { "text": "Ein Angebot öffnen und im Kalkulator voll durchrechnen." },
+      { "text": "Laufende Käufe mit ihren Prüfpunkten verfolgen.", "ziel": "markt/kaeufe" },
+      {
+        "text": "Vor dem Kauf prüfen, was nach Eigenkapital und Kaufnebenkosten auf dem Konto bleibt.",
+        "ziel": "finanzen"
+      }
+    ],
+    "lektion": "l02"
+  },
+  {
+    "bereich": "bestand",
+    "punkte": [
+      { "text": "Deine Objekte und Einheiten mit Miete, Hausgeld und Zustand ansehen." },
+      { "text": "Leere Einheiten vermieten und Mieterhöhungen prüfen." },
+      {
+        "text": "Ein Jahr nach dem Kauf im Kauf-Review vergleichen, was du erwartet hast und was eingetreten ist."
+      }
+    ],
+    "lektion": "l04"
+  },
+  {
+    "bereich": "finanzen",
+    "punkte": [
+      { "text": "Konto, Reserve und Reichweite im Blick behalten." },
+      { "text": "Darlehen mit Restschuld und Bindungsende ansehen, Anschluss rechtzeitig wählen." },
+      { "text": "Steuern und Jahresabschluss vorbereiten.", "ziel": "steuern" },
+      { "text": "Den Kreditrahmen der Bank für den nächsten Kauf prüfen.", "ziel": "bank" }
+    ],
+    "lektion": "l11"
+  },
+  {
+    "bereich": "allgemein",
+    "punkte": [
+      { "text": "In der Akademie Kapitel spielen, kurze Lektionen machen und Begriffe nachschlagen." },
+      { "text": "Ein neues Spiel starten oder ein gespeichertes fortsetzen." },
+      { "text": "In den Einstellungen Hilfestufe, Darstellung und Mentor einstellen." }
+    ]
+  }
+]

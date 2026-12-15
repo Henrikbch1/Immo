@@ -1,0 +1,87 @@
+[
+  {
+    "id": "KAUF_OHNE_RESERVE",
+    "titel": "Wenig Reserve nach dem Kauf",
+    "hinweis": "Nach dem Kauf liegt dein Konto unter deiner Reserveschwelle. Ein [[liquiditaetspuffer|Liquiditätspuffer]] fängt Mietausfall und Reparaturen ab; ohne ihn kommt die Rate bei der ersten Überraschung aus deinem Gehalt.",
+    "warum": "Du hast in den letzten Monaten eine Wohnung übernommen, und dein Kontostand liegt jetzt unter der Reserve, die du in den Finanzen eingestellt hast.",
+    "pruefFragen": [
+      {
+        "frage": "Wie viele Monate reicht dein Geld, wenn keine Miete eingeht?",
+        "antwort": "Die Reichweite steht in den Finanzen unter Liquidität und rechnet alle laufenden Kosten ohne Mieteingang.",
+        "ziel": { "pfad": "finanzen", "beschriftung": "Finanzen öffnen" }
+      },
+      {
+        "frage": "Was kostet ein Mieterwechsel mit drei Monaten Leerstand?",
+        "antwort": "Drei Monate ohne Miete, dazu das volle Hausgeld. Die Zahlen deines Objekts stehen im Bestand.",
+        "ziel": { "pfad": "bestand", "beschriftung": "Bestand öffnen" }
+      }
+    ],
+    "lektion": "l11",
+    "reaktion": { "lernmodus": "HINWEIS_PRUEFFRAGEN", "standard": "HINWEIS", "profi": "AUS" },
+    "quelle": { "vault": ["[[Liquiditaetspuffer]]"], "stand": "2026-09", "geprueft": "2026-12-15" }
+  },
+  {
+    "id": "BINDUNG_OHNE_ANSCHLUSS",
+    "titel": "Zinsbindung endet bald",
+    "hinweis": "Bei einem deiner Darlehen endet die [[zinsbindung|Zinsbindung]] in den nächsten zwölf Monaten, und es ist noch keine [[anschlussfinanzierung|Anschlussfinanzierung]] gewählt. Ab dann gilt für die [[restschuld|Restschuld]] ein neuer Zins.",
+    "warum": "Das Bindungsende liegt höchstens zwölf Monate vor dir, und im Darlehen ist kein Anschluss eingetragen.",
+    "pruefFragen": [
+      {
+        "frage": "Wie hoch ist die Restschuld zum Bindungsende?",
+        "antwort": "Die Restschuld steht bei deinen Krediten in den Finanzen. Von ihr hängt ab, wie stark ein anderer Zins deine Rate verändert.",
+        "ziel": { "pfad": "finanzen", "beschriftung": "Finanzen öffnen" }
+      },
+      {
+        "frage": "Was ändert ein Prozentpunkt mehr Zins an deiner Jahresrate?",
+        "antwort": "Ungefähr Restschuld mal ein Prozent mehr im Jahr, bei gleicher Tilgung. Die Anschlussseite rechnet es für dein Darlehen aus."
+      }
+    ],
+    "lektion": "l15",
+    "reaktion": { "lernmodus": "HINWEIS", "standard": "HINWEIS", "profi": "AUS" },
+    "quelle": { "vault": ["[[Anschlussfinanzierung]]"], "stand": "2020-11", "geprueft": "2026-12-15" }
+  },
+  {
+    "id": "FRUEHWARNUNG",
+    "titel": "Frühwarnung bei der Liquidität",
+    "hinweis": "Deine Reserve reicht nur noch für wenige Monate oder du nutzt schon den Dispo. Noch ist Zeit: Je früher du die Lage ansiehst, desto mehr Wege stehen offen.",
+    "warum": "Die Krisenstufe steht auf Frühwarnung oder höher. Das prüft das Spiel jeden Monat aus Kontostand, Dispo und laufenden Kosten.",
+    "pruefFragen": [
+      {
+        "frage": "Welche Zahlungen kommen in den nächsten sechs Monaten auf dich zu?",
+        "antwort": "Die Liquiditätsprognose in den Finanzen zeigt das Konto als Band mit allen bekannten Zahlungen.",
+        "ziel": { "pfad": "finanzen", "beschriftung": "Finanzen öffnen" }
+      },
+      {
+        "frage": "Welche Wege aus der Krise sind noch offen?",
+        "antwort": "Die Krisenseite listet alle Wege mit ihren Folgen, von Stundung bis Verkauf.",
+        "ziel": { "pfad": "krise", "beschriftung": "Krise öffnen" }
+      }
+    ],
+    "lektion": "l08",
+    "reaktion": { "lernmodus": "HINWEIS", "standard": "HINWEIS", "profi": "AUS" },
+    "quelle": {
+      "vault": ["[[Negativer-Cashflow]]", "[[Liquiditaetspuffer]]"],
+      "stand": "2026-09",
+      "geprueft": "2026-12-15"
+    }
+  },
+  {
+    "id": "MIETERHOEHUNG_ZULAESSIG",
+    "titel": "Eine Mieterhöhung ist möglich",
+    "hinweis": "Bei einem deiner Mietverträge sind die Fristen für eine [[mieterhoehung|Mieterhöhung]] bis zur Vergleichsmiete erfüllt. Ob und wie viel, entscheidest du; die [[kappungsgrenze|Kappungsgrenze]] setzt die Obergrenze.",
+    "warum": "Die Miete ist zum möglichen Wirksamkeitstag seit 15 Monaten unverändert, und die letzte Erhöhung liegt mindestens ein Jahr zurück.",
+    "pruefFragen": [
+      {
+        "frage": "Wie weit liegt deine Miete unter der ortsüblichen Vergleichsmiete?",
+        "antwort": "Das Mietband der Einheit zeigt deine Miete neben der Spanne der Region.",
+        "ziel": { "pfad": "bestand", "beschriftung": "Bestand öffnen" }
+      },
+      {
+        "frage": "Was bedeutet ein Mieterwechsel für deinen Cashflow?",
+        "antwort": "Leerstand und Vermietungskosten können mehr kosten, als eine Erhöhung bringt. Die Vollkalkulation rechnet beides."
+      }
+    ],
+    "reaktion": { "lernmodus": "HINWEIS", "standard": "AUS", "profi": "AUS" },
+    "quelle": { "vault": ["[[Mieterhoehung]]"], "stand": "2026-09-30", "geprueft": "2026-12-15" }
+  }
+]

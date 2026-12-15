@@ -1,0 +1,9 @@
+{
+  "status": "DESIGN",
+  "quelle": "03 O-03 Dämpfung, Z20 T0",
+  "jeBesuch": 1,
+  "jeMonat": 3,
+  "kompetenz": 3,
+  "kaufFensterMonate": 3,
+  "bindungVorlaufMonate": 12
+}
