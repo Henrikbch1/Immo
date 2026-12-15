@@ -29,6 +29,7 @@ import type { VerkaufZustand } from '../verkauf/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
+import type { WertungZustand } from '../wertung/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
 export const SCHEMA_VERSION = 10;
@@ -308,6 +309,8 @@ export interface Spielstand {
   review: Record<string, { faellig: MonthIndex; gesehen: boolean; notiz?: string }>;
   /** Z20: Tagebuch (03 S-36 Archiv, S-42): Notizen mit Spielmonat, optional zu einem Objekt. Fehlt in älteren Ständen. */
   tagebuch?: TagebuchEintrag[];
+  /** Z21: Meilensteine (A14) und Ziele mit Verlauf (02 §2.18). Fehlt, solange nichts erreicht oder gesetzt ist. */
+  wertung?: WertungZustand;
 }
 
 export interface TagebuchEintrag {

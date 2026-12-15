@@ -22,6 +22,7 @@ import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
+import { WERTUNG_PARAMETER, type WertungParameterId } from '../wertung/parameter.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
@@ -791,6 +792,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...CHECKPOINT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
   ...PORTFOLIO_PARAMETER,
+  ...WERTUNG_PARAMETER,
 };
 
 export type ParameterId =
@@ -822,7 +824,8 @@ export type ParameterId =
   | StressParameterId
   | CheckpointParameterId
   | DienstleisterParameterId
-  | PortfolioParameterId;
+  | PortfolioParameterId
+  | WertungParameterId;
 
 export function parameter(id: ParameterId): Parameter {
   return ALLE_PARAMETER[id];
