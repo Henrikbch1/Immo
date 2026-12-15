@@ -1,10 +1,14 @@
 import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
 import { Link, Outlet } from '@tanstack/react-router';
+import { CircleHelp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { KapitelBanner } from '../komponenten/KapitelBanner.tsx';
 import { KrisenBanner } from '../komponenten/KrisenBanner.tsx';
+import { MentorKarte } from '../komponenten/MentorKarte.tsx';
+import { MentorPanel } from '../komponenten/MentorPanel.tsx';
 import { RueckgaengigToast } from '../komponenten/RueckgaengigToast.tsx';
 import { Signet } from '../komponenten/Signet.tsx';
+import { useMentor } from '../mentor/useMentor.ts';
 import { Coachmark } from '../onboarding/Coachmark.tsx';
 import { abschlussHinweis } from '../seiten/jahresabschluss/ansicht.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
@@ -119,9 +123,17 @@ export function AppShell() {
     : OHNE_SPIEL;
   useWeiterTaste(stand !== null);
   useRueckgaengigTaste(stand !== null);
+  const mentor = useMentor();
+  const [mentorOffen, setMentorOffen] = useState(false);
+  const mentorKnopf = useRef<HTMLButtonElement>(null);
+  const fakt = mentor.hinweis
+    ? (mentor.aktiv.find((a) => a.thema === mentor.hinweis?.thema)?.fakt ?? null)
+    : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-page text-fg mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]">
+    <div
+      className={`flex min-h-dvh flex-col bg-page text-fg ${mentorOffen ? 'mittel:pr-[22rem]' : ''} mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]`}
+    >
       {/* biome-ignore lint/a11y/useValidAnchor: Sprunglink; der Klick setzt nur den Fokus, damit die Hash-Route bleibt. */}
       <a
         href="#inhalt"
@@ -148,6 +160,21 @@ export function AppShell() {
           <div className="hidden mittel:block">
             <Zeitleiste {...zeit} />
           </div>
+          <button
+            ref={mentorKnopf}
+            type="button"
+            aria-expanded={mentorOffen}
+            aria-controls="mentor-panel"
+            title={mentor.hinweis ? 'Mentor: ein Hinweis' : 'Mentor'}
+            onClick={() => setMentorOffen((o) => !o)}
+            className="relative flex size-11 items-center justify-center rounded-bedien text-muted hover:bg-raised hover:text-fg aria-expanded:text-primary"
+          >
+            <CircleHelp aria-hidden size={22} strokeWidth={1.75} />
+            {mentor.hinweis ? (
+              <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary" />
+            ) : null}
+            <span className="sr-only">{mentor.hinweis ? 'Mentor, ein Hinweis' : 'Mentor'}</span>
+          </button>
           <Menue spielId={spielId} />
         </div>
       </header>
@@ -167,6 +194,15 @@ export function AppShell() {
         <KapitelBanner />
         <SpielHinweise />
       </div>
+
+      {mentorOffen ? (
+        <MentorPanel
+          mentor={mentor}
+          hilfestufe={stand?.einstellungen.hilfestufe ?? null}
+          onClose={() => setMentorOffen(false)}
+          ausloeser={mentorKnopf}
+        />
+      ) : null}
 
       <nav
         aria-label="Hauptnavigation"
@@ -198,6 +234,7 @@ export function AppShell() {
         className="col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10"
       >
         <Coachmark />
+        <MentorKarte key={mentor.pfad} hinweis={mentor.hinweis} fakt={fakt} monat={mentor.monat} />
         <Outlet />
       </main>
 

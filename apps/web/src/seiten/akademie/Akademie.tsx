@@ -1,6 +1,6 @@
 import { KAPITEL, LEKTIONEN } from '@immo/content';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { GlossarSuche } from '../../komponenten/GlossarSuche.tsx';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { lektionSpeicher } from '../../lektion/fortschritt.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
@@ -15,8 +15,6 @@ export function Akademie() {
   useSeitentitel('Akademie');
   const lernpfad = useLernpfadFortschritt();
   const lektionen = lektionSpeicher.use();
-  const navigate = useNavigate();
-  const [suche, setSuche] = useState('');
   const kapitelFertig = KAPITEL.filter((k) => lernpfad.kapitel[k.id]?.abgeschlossen).length;
   const lektionenFertig = LEKTIONEN.filter((l) => lektionen.lektionen[l.id]?.abgeschlossen).length;
   return (
@@ -44,27 +42,7 @@ export function Akademie() {
         <h2 id="akademie-glossar" className="m-0 text-2xl">
           Glossar
         </h2>
-        <form
-          className="mt-2 flex max-w-md flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void navigate({ to: '/glossar', search: suche.trim() ? { suche: suche.trim() } : {} });
-          }}
-        >
-          <label htmlFor="akademie-suche" className="w-full font-medium">
-            Begriff oder Abkürzung suchen
-          </label>
-          <input
-            id="akademie-suche"
-            type="search"
-            value={suche}
-            onChange={(e) => setSuche(e.target.value)}
-            className="min-h-11 flex-1 rounded-bedien border border-border-control bg-raised px-3"
-          />
-          <button type="submit" className={knopfUmriss}>
-            Suchen
-          </button>
-        </form>
+        <GlossarSuche />
         <Link to="/glossar" className={`${textLinkZiel} mt-2`}>
           Alle Begriffe von A bis Z
         </Link>

@@ -1,8 +1,11 @@
+import { MENTOR } from '@immo/content';
 import type { Hilfestufe } from '@immo/sim-core';
 import { gespeichertesThema, type Thema, wendeThemaAn } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { knopfKritisch, knopfUmriss, textLink } from '../komponenten/knopf.ts';
+import { einblenden } from '../mentor/daempfung.ts';
+import { mentorSpeicher } from '../mentor/verlauf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useBefehl } from '../spiel/hooks.ts';
 import { type AbschlussAnzeige, setzeAbschlussAnzeige, useAbschlussAnzeige } from '../spiel/postAnzeige.ts';
@@ -51,6 +54,7 @@ export function Einstellungen() {
         </div>
       </fieldset>
       <Hilfe />
+      <Mentor />
       <Bericht />
       <PostAbschluss />
       <Spielstand />
@@ -125,6 +129,56 @@ function Hilfe() {
             ? `Folge: ${folge}`
             : 'Die Hilfestufe gehört zu deinem Spiel. Starte ein Spiel, um sie zu wählen.')}
       </p>
+    </fieldset>
+  );
+}
+
+/**
+ * Mentor (03 O-03, Z20 T7): proaktive Hinweise an oder aus, ausgeblendete Themen wieder einschalten. Gilt für dieses
+ * Gerät, nicht für den Spielstand; das Panel hinter dem Fragezeichen bleibt immer erreichbar.
+ */
+function Mentor() {
+  const v = mentorSpeicher.use();
+  return (
+    <fieldset className="mt-6 rounded-blatt border border-border-decor p-4">
+      <legend className="px-1 text-lg font-semibold">Mentor</legend>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface">
+        <input
+          type="checkbox"
+          checked={v.an}
+          onChange={(e) => mentorSpeicher.aendere((alt) => ({ ...alt, an: e.target.checked }))}
+          className="mt-1 size-4 accent-[var(--action-primary)]"
+        />
+        <span>
+          <span className="block font-medium">Hinweise vom Mentor zeigen</span>
+          <span className="block text-sm text-muted">
+            Kurze Hinweise oben im Inhalt, höchstens einer je Seite. Das Fragezeichen oben rechts öffnet den
+            Mentor immer.
+          </span>
+        </span>
+      </label>
+      {v.aus.length > 0 ? (
+        <>
+          <p className="mt-3 mb-1 px-1 font-medium">Ausgeblendete Themen</p>
+          <ul className="m-0 list-none p-0">
+            {v.aus.map((t) => (
+              <li key={t} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
+                <span>{MENTOR.themen[t].titel}</span>
+                <button
+                  type="button"
+                  className={knopfUmriss}
+                  onClick={() => mentorSpeicher.aendere((alt) => einblenden(alt, t))}
+                >
+                  Wieder einschalten
+                  <span className="sr-only">: {MENTOR.themen[t].titel}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-2 mb-0 px-1 text-sm text-muted">Kein Thema ausgeblendet.</p>
+      )}
     </fieldset>
   );
 }
