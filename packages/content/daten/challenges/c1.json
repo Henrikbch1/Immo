@@ -4,7 +4,10 @@
   "aufgabe": "Finanziere die Wohnung, auch wenn die erste Bank ablehnt, und kaufe sie innerhalb eines Jahres.",
   "lage": "Du hast eine Wohnung gefunden und möchtest sie ganz mit Darlehen bezahlen. Die Bank prüft dein Einkommen, deine Rücklagen und den Wert der Wohnung.",
   "szenario": "c1-bankabsage",
-  "dauerMinuten": [10, 20],
+  "dauerMinuten": [
+    10,
+    20
+  ],
   "fristMonate": 12,
   "abschluss": [
     {
@@ -14,7 +17,7 @@
       }
     },
     {
-      "text": "Die Wohnung gehört dir.",
+      "text": "Du hast die Wohnung übernommen.",
       "bedingung": {
         "typ": "OBJEKT_ERWORBEN",
         "min": 1
@@ -22,9 +25,13 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": ["FINANZIERUNG", "LIQUIDITAET", "PRUEFUNG"],
+  "raster": [
+    "FINANZIERUNG",
+    "LIQUIDITAET",
+    "PRUEFUNG"
+  ],
   "musterloesung": {
-    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Ob eine Bank ein Gegenangebot macht, hängt von ihren eigenen Regeln ab; im Spiel sind diese Regeln vereinfacht.",
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Ob und wie eine Bank ein Gegenangebot macht, hängt von ihren eigenen Regeln ab; im Spiel sind diese Regeln vereinfacht.",
     "schritte": [
       {
         "id": "angebot",
@@ -81,7 +88,7 @@
       {
         "id": "voll",
         "titel": "Vollfinanzierung anfragen",
-        "text": "Die Anfrage geht an alle Banken, ohne eigenes Geld im Kauf. Die Antworten nennen Gründe mit Zahlen: Darlehen über dem Beleihungswert, keine Eigenkapitalquote, Kaufpreis über dem Marktwert.",
+        "text": "Die Anfrage geht an alle Banken, ohne eigenes Geld im Kauf. Die Bank setzt einen Beleihungswert unter dem Kaufpreis an. Liegt das Darlehen darüber, fehlt die Differenz als Eigenkapital, und die Antworten nennen diesen Grund mit Zahlen.",
         "kurz": "Ganz mit Darlehen anfragen.",
         "aktion": {
           "aktion": "KREDIT_ANFRAGEN",
@@ -123,7 +130,7 @@
       {
         "id": "gegenangebot",
         "titel": "Gegenangebot annehmen",
-        "text": "Das Gegenangebot mit dem geringsten zusätzlichen Eigenkapital passt zu deinem Konto. Die Ablehnung war kein Urteil über dich, sondern über das Verhältnis von Darlehen und Wert.",
+        "text": "Das Gegenangebot mit dem geringsten zusätzlichen Eigenkapital passt zu deinem Konto. Im Szenario hängt die Ablehnung am Verhältnis von Darlehen und Beleihungswert; in der Praxis prüft die Bank zusätzlich Einkommen und Haushaltsrechnung.",
         "kurz": "Gegenangebot mit mehr Eigenkapital annehmen.",
         "aktion": {
           "aktion": "GEGENANGEBOT_ANNEHMEN"
@@ -189,7 +196,7 @@
       {
         "id": "uebergabe",
         "titel": "Übergabe abwarten",
-        "text": "Mit dem Nutzen-Lasten-Wechsel gehört dir die Wohnung.",
+        "text": "Mit dem Nutzen-Lasten-Wechsel übernimmst du Besitz, Nutzen und Lasten. Im Spiel gilt die Wohnung ab dann als deine; das Eigentum geht mit der Eintragung im Grundbuch über.",
         "kurz": "Übergabe abwarten.",
         "aktion": {
           "aktion": "WARTEN",
@@ -206,12 +213,22 @@
       }
     ]
   },
-  "lektionen": ["l09", "l13", "l10"],
-  "begriffe": ["beleihungswert", "beleihungsauslauf", "eigenkapital", "kreditrahmen"],
+  "lektionen": [
+    "l09",
+    "l13",
+    "l10"
+  ],
+  "begriffe": [
+    "beleihungswert",
+    "beleihungsauslauf",
+    "eigenkapital",
+    "kreditrahmen"
+  ],
   "quelle": {
     "vault": [
       "[[Beleihungswert]]",
-      "[[Beleihungsauslauf]]",
+      "[[Beleihungsgrenze]]",
+      "[[Haushaltsrechnung]]",
       "[[Q-immocation-Blog-Wie-lange-macht-die-Bank-mit]]"
     ],
     "stand": "2026-12-15"

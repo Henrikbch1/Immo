@@ -2,9 +2,12 @@
   "id": "C3",
   "titel": "Mieterhöhung bis zur Grenze",
   "aufgabe": "Erhöhe die Miete deiner vermieteten Wohnung so weit, wie es das Gesetz erlaubt, und sorge dafür, dass die Erhöhung wirkt.",
-  "lage": "Du hast eine vermietete Wohnung gekauft. Die Miete liegt unter der ortsüblichen Vergleichsmiete. Wie weit du gehen darfst, begrenzen Vergleichsmiete, Kappungsgrenze und Fristen.",
+  "lage": "Du hast eine vermietete Wohnung gekauft. Die Miete liegt unter der ortsüblichen Vergleichsmiete. Wie weit du gehen darfst, begrenzen Vergleichsmiete, Kappungsgrenze, Sperrfristen und die Textform des Verlangens.",
   "szenario": "c3-mieterhoehung",
-  "dauerMinuten": [10, 20],
+  "dauerMinuten": [
+    10,
+    20
+  ],
   "fristMonate": 12,
   "vorlauf": {
     "kapitel": "K2",
@@ -20,14 +23,17 @@
     }
   ],
   "ironmanErlaubt": true,
-  "raster": ["ERTRAG", "LIQUIDITAET"],
+  "raster": [
+    "ERTRAG",
+    "LIQUIDITAET"
+  ],
   "musterloesung": {
-    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Die Vergleichsmiete ist im Spiel ein Modellwert; die Zustimmung des Mieters ist vereinfacht.",
+    "annahmen": "Das Beispiel zeigt einen Weg unter den Annahmen dieses Szenarios, keine Empfehlung. Es gilt eine normale Bestandsmiete ohne Staffel oder Index. Die Vergleichsmiete ist im Spiel ein Modellwert; die Zustimmung des Mieters ist vereinfacht.",
     "schritte": [
       {
         "id": "verlangen",
         "titel": "Erhöhung verlangen",
-        "text": "Der Assistent rechnet die Grenze aus Vergleichsmiete und Kappungsgrenze. Das Beispiel verlangt genau diese Grenze, mit Begründung.",
+        "text": "Der Assistent rechnet die Grenze aus Vergleichsmiete und Kappungsgrenze. Das Beispiel verlangt die Miete, die sich im Spiel daraus ergibt, in Textform und mit Begründung. Die Vergleichsmiete ist ein Modellwert, kein Wert aus einem Mietspiegel.",
         "kurz": "Bis zur Grenze verlangen.",
         "aktion": {
           "aktion": "MIETERHOEHUNG_VERLANGEN"
@@ -62,7 +68,7 @@
       {
         "id": "antwort",
         "titel": "Antwort abwarten",
-        "text": "Der Mieter hat eine Überlegungsfrist. Stimmt er zu, gilt die neue Miete ab dem dritten Monat nach Zugang.",
+        "text": "Der Mieter hat eine gesetzliche Überlegungsfrist, im Spiel vereinfacht. Stimmt er wirksam zu, schuldet er die erhöhte Miete grundsätzlich ab Beginn des dritten Kalendermonats nach Zugang.",
         "kurz": "Antwort abwarten.",
         "aktion": {
           "aktion": "WARTEN",
@@ -97,10 +103,20 @@
       }
     ]
   },
-  "lektionen": ["l04", "l21"],
-  "begriffe": ["mieterhoehung", "kappungsgrenze", "nettokaltmiete"],
+  "lektionen": [
+    "l04",
+    "l21"
+  ],
+  "begriffe": [
+    "mieterhoehung",
+    "kappungsgrenze",
+    "nettokaltmiete"
+  ],
   "quelle": {
-    "vault": ["[[Mieterhoehung]]", "[[Regionale-Rechtsmatrix]]"],
+    "vault": [
+      "[[Mieterhoehung]]",
+      "[[Regionale-Rechtsmatrix]]"
+    ],
     "stand": "2026-12-15"
   }
 }
