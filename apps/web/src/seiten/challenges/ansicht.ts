@@ -129,6 +129,8 @@ export interface Vergleich {
   entscheidungen: Array<{ du: Entscheidung | null; muster: Entscheidung | null }>;
   /** Satz, der den Vergleich einordnet (Beispiel, keine Note). */
   satz: string;
+  /** Du bist der Musterlösung gefolgt: gleiche Zahl an Entscheidungen, gleiche Kennzahlen. */
+  gleich: boolean;
 }
 
 function differenz(cent: number): string {
@@ -188,8 +190,10 @@ export function vergleich(c: Challenge, du: Spielstand, welt: Welt): Vergleich |
     du: deine[i] ?? null,
     muster: m.schritte[i] ?? null,
   }));
+  const gleich = deine.length === m.schritte.length && kennzahlen.every((k) => k.unterschied === 'gleich');
   return {
     status: e.status,
+    gleich,
     bedingungen: bedingungZeilen(c, e.bedingungen),
     kennzahlen,
     raster,

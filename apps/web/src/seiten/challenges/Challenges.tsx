@@ -55,7 +55,7 @@ export function Challenges() {
                 <Link
                   to="/challenges/$id"
                   params={{ id: z.id }}
-                  className="font-display text-lg font-semibold text-fg no-underline hover:text-primary hover:underline"
+                  className="inline-flex min-h-6 items-center font-display text-lg font-semibold text-fg no-underline hover:text-primary hover:underline"
                 >
                   {z.titel}
                 </Link>

@@ -105,7 +105,7 @@ export function prognoseText(art: ZielArt, p: ZielPrognose, zielwert: number): P
     ? `Im mittleren Pfad erreichst du das Ziel im ${monatLang(p.erreichtAb)}.`
     : 'Im mittleren Pfad erreichst du das Ziel bis dahin nicht.';
   return {
-    satz: `Im ${monatLang(p.monat)} liegt der Wert in ${p.pfade} Marktpfaden zwischen ${spanne}, wenn du nichts weiter tust. ${wann}`,
+    satz: `Im ${monatLang(p.monat)} liegt der Wert in ${p.pfade} Marktpfaden bei ${spanne}, wenn du nichts weiter tust. ${wann}`,
     vonBp: anteil(p.band.p10),
     mitteBp: anteil(p.band.p50),
     bisBp: anteil(p.band.p90),

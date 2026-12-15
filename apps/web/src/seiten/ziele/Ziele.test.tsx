@@ -92,7 +92,7 @@ describe('Seite S-37', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Ziel anlegen' })[1] as HTMLElement);
     expect(store.get().stand?.wertung?.ziele).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Prognose rechnen' }));
-    expect(screen.getByText(/Marktpfaden zwischen/)).toBeTruthy();
+    expect(screen.getByText(/Marktpfaden bei /)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ziel aufgeben' }));
     expect(screen.getByText('Noch kein Ziel.', { exact: false })).toBeTruthy();
     expect(screen.getAllByText(/Was folgt daraus\?/)).toHaveLength(4);

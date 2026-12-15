@@ -58,7 +58,7 @@ test('Ziel anlegen, Prognose rechnen, Ziel im Cockpit', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Ziele und Meilensteine' })).toBeVisible();
   await page.getByRole('button', { name: 'Ziel anlegen' }).nth(1).click();
   await page.getByRole('button', { name: 'Prognose rechnen' }).click();
-  await expect(page.getByText(/Marktpfaden zwischen/)).toBeVisible();
+  await expect(page.getByText(/Marktpfaden bei /)).toBeVisible();
   await expect(page.getByText(/Was folgt daraus\?/)).toHaveCount(4);
   await axePruefen(page, 'Ziele');
   await page.goto('./#/spiel/aktuell/cockpit');

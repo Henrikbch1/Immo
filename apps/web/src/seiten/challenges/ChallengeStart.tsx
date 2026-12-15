@@ -55,7 +55,7 @@ export function ChallengeStart({ challengeId }: { challengeId: string }) {
         </Link>
       </nav>
       <h1 className="mt-2 mb-1 text-3xl">{c.titel}</h1>
-      <p className="mt-0 max-w-prose text-lg">{c.aufgabe}</p>
+      <p className="mt-0 mb-3 max-w-prose text-lg">{c.aufgabe}</p>
       <p className="max-w-prose text-muted">{c.lage}</p>
 
       <section aria-labelledby="abschluss" className="mt-6 border-t border-border-decor pt-3">
@@ -98,11 +98,12 @@ export function ChallengeStart({ challengeId }: { challengeId: string }) {
             className="mt-1.5"
             checked={ironman}
             disabled={!c.ironmanErlaubt}
+            aria-describedby="ironman-text"
             onChange={() => setIronman(true)}
           />
           <span>
             <span className="font-medium">Ironman</span>
-            <span className="block text-muted">
+            <span id="ironman-text" className="block text-muted">
               {c.ironmanErlaubt
                 ? 'Jede Entscheidung zählt sofort: kein Rückgängig, keine Checkpoints. So wie bei echten Verträgen.'
                 : 'Für diese Challenge nicht vorgesehen.'}

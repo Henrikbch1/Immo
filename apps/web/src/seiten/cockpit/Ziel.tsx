@@ -21,7 +21,7 @@ export function Ziel({ stand }: { stand: Spielstand }) {
               Dein Vorsatz aus dem Rückblick auf {z.vorsatz.jahr}.
             </p>
           </>
-        ) : (
+        ) : z.ziel ? null : (
           <p className="m-0 max-w-prose">
             Noch kein Vorsatz. Nach dem ersten Jahresabschluss kannst du dir im Rückblick einen vornehmen.{' '}
             <Link to="/spiel/$spielId/jahresabschluss" params={{ spielId: SPIEL_ID }} className={textLink}>
@@ -30,7 +30,7 @@ export function Ziel({ stand }: { stand: Spielstand }) {
           </p>
         )}
         {z.ziel ? (
-          <p className="mt-3 mb-0">
+          <p className={z.vorsatz ? 'mt-3 mb-0' : 'm-0'}>
             {z.ziel.titel}: {z.ziel.istText} von {z.ziel.zielText}
             {z.ziel.bisText ? ` bis ${z.ziel.bisText}` : ''}.
           </p>

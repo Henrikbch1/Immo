@@ -82,7 +82,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
         </Link>
       </nav>
       <h1 className="mt-2 mb-1 text-3xl">{c.titel}</h1>
-      <p className="mt-0 max-w-prose text-lg">{c.aufgabe}</p>
+      <p className="mt-0 mb-3 max-w-prose text-lg">{c.aufgabe}</p>
       <p
         role="status"
         className="mt-2 mb-0 inline-flex items-center gap-2 font-display text-xl font-semibold"
@@ -135,7 +135,10 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
             <h2 id="entscheidungen" className="mt-0 mb-1 text-2xl">
               Deine Entscheidungen und die Musterlösung
             </h2>
-            <p className="mt-0 max-w-prose text-muted">{v.satz}</p>
+            <p className="mt-0 max-w-prose text-muted">
+              {v.gleich ? 'Du bist der Musterlösung Schritt für Schritt gefolgt. ' : ''}
+              {v.satz}
+            </p>
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="entscheidungen">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">

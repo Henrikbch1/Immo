@@ -159,6 +159,9 @@ export function Ziele() {
     setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
   };
   const mitStress = ziele.some((z) => z.art === 'STRESSTEST');
+  const meilensteine = meilensteinZeilen(stand);
+  const erreicht = meilensteine.filter((m) => m.erreichtText);
+  const offen = meilensteine.filter((m) => !m.erreichtText);
   return (
     <div className="max-w-4xl">
       <h1 className="mt-0 mb-1 text-3xl">Ziele und Meilensteine</h1>
@@ -240,37 +243,81 @@ export function Ziele() {
         <h2 id="meilensteine" className="mt-0 mb-2 text-2xl">
           Meilensteine
         </h2>
-        <ul className="m-0 list-none p-0">
-          {meilensteinZeilen(stand).map((m) => (
-            <li
-              key={m.id}
-              className="grid gap-x-6 gap-y-1 border-b border-border-decor py-3 erweitert:grid-cols-[minmax(0,1fr)_12rem]"
-            >
-              <div>
-                <p className="m-0 font-medium">{m.titel}</p>
-                <p className="m-0 max-w-prose text-muted">{m.text}</p>
-                {m.begriff || m.lektion ? (
-                  <p className="mt-1 mb-0 flex flex-wrap gap-x-4 text-sm">
-                    {m.begriff ? (
-                      <Link to="/glossar/$begriff" params={{ begriff: m.begriff }} className={textLinkZiel}>
-                        Im Glossar
-                      </Link>
-                    ) : null}
-                    {m.lektion ? (
-                      <Link to="/lektion/$id" params={{ id: m.lektion.id }} className={textLinkZiel}>
-                        Lektion: {m.lektion.titel}
-                      </Link>
-                    ) : null}
-                  </p>
-                ) : null}
-              </div>
-              <p className="m-0 inline-flex items-start gap-1.5 text-sm erweitert:justify-end">
-                {m.erreichtText ? <Check aria-hidden size={16} className="mt-0.5 shrink-0" /> : null}
-                {m.erreichtText ?? 'offen'}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {erreicht.length === 0 ? (
+          <p className="mt-0 max-w-prose text-muted">
+            Noch keiner erreicht. Jeder misst etwas, das im echten Bestand zählt.
+          </p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {erreicht.map((m) => (
+              <li
+                key={m.id}
+                className="grid gap-x-6 gap-y-1 border-b border-border-decor py-3 erweitert:grid-cols-[minmax(0,1fr)_12rem]"
+              >
+                <div>
+                  <p className="m-0 font-medium">{m.titel}</p>
+                  <p className="m-0 max-w-prose text-muted">{m.text}</p>
+                  {m.begriff || m.lektion ? (
+                    <p className="mt-1 mb-0 flex flex-wrap gap-x-4 text-sm">
+                      {m.begriff ? (
+                        <Link to="/glossar/$begriff" params={{ begriff: m.begriff }} className={textLinkZiel}>
+                          Im Glossar
+                        </Link>
+                      ) : null}
+                      {m.lektion ? (
+                        <Link to="/lektion/$id" params={{ id: m.lektion.id }} className={textLinkZiel}>
+                          Lektion: {m.lektion.titel}
+                        </Link>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="m-0 inline-flex items-start gap-1.5 text-sm erweitert:justify-end">
+                  {m.erreichtText ? <Check aria-hidden size={16} className="mt-0.5 shrink-0" /> : null}
+                  {m.erreichtText ?? 'offen'}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <details className="mt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium">
+            {offen.length === 1
+              ? '1 weiterer Meilenstein offen'
+              : `${offen.length} weitere Meilensteine offen`}
+          </summary>
+          <ul className="m-0 list-none p-0">
+            {offen.map((m) => (
+              <li
+                key={m.id}
+                className="grid gap-x-6 gap-y-1 border-b border-border-decor py-3 erweitert:grid-cols-[minmax(0,1fr)_12rem]"
+              >
+                <div>
+                  <p className="m-0 font-medium">{m.titel}</p>
+                  <p className="m-0 max-w-prose text-muted">{m.text}</p>
+                  {m.begriff || m.lektion ? (
+                    <p className="mt-1 mb-0 flex flex-wrap gap-x-4 text-sm">
+                      {m.begriff ? (
+                        <Link to="/glossar/$begriff" params={{ begriff: m.begriff }} className={textLinkZiel}>
+                          Im Glossar
+                        </Link>
+                      ) : null}
+                      {m.lektion ? (
+                        <Link to="/lektion/$id" params={{ id: m.lektion.id }} className={textLinkZiel}>
+                          Lektion: {m.lektion.titel}
+                        </Link>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="m-0 inline-flex items-start gap-1.5 text-sm erweitert:justify-end">
+                  {m.erreichtText ? <Check aria-hidden size={16} className="mt-0.5 shrink-0" /> : null}
+                  {m.erreichtText ?? 'offen'}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
       <section aria-labelledby="sorgfalt" className="mt-8 border-t border-border-decor pt-3">

@@ -45,6 +45,12 @@ export function Lernfortschritt() {
           </div>
         ))}
       </dl>
+      {zeilen.every((z) => z.wert === 0) ? (
+        <p className="mt-2 mb-0 max-w-prose text-muted">
+          Noch nichts abgeschlossen. Ein Kapitel oder eine Lektion dauert zwischen wenigen Minuten und einer
+          halben Stunde.
+        </p>
+      ) : null}
       <p className="mt-2 mb-0">
         <Link to="/akademie" className={textLinkZiel}>
           Zur Akademie
