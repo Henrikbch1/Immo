@@ -1,0 +1,44 @@
+{
+  "id": "l14",
+  "nummer": 14,
+  "titel": "Wachstum braucht Bonität",
+  "kernaussage": "Ist der Kreditrahmen ausgeschöpft, zählt der Bestand; ein niedriger Beleihungsauslauf durch Tilgung macht weitere Käufe möglich.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Dein [[kreditrahmen|Kreditrahmen]] ist endlich. Danach schaut die Bank auf den Bestand, das ist die [[portfoliobetrachtung|Portfoliobetrachtung]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BELEIHUNG",
+      "titel": "Beleihungsauslauf beim Kauf"
+    },
+    {
+      "art": "REGLER",
+      "feld": "eigenkapital",
+      "beschriftung": "Eingesetztes Eigenkapital",
+      "spanne": [0, 80000],
+      "schritt": 2000,
+      "text": "Mehr Eigenkapital oder jahrelange Tilgung senken den [[beleihungsauslauf|Beleihungsauslauf]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BELEIHUNG",
+      "titel": "Beleihungsauslauf mit deinem Eigenkapital"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was macht weitere Käufe leichter, wenn dein Einkommen ausgeschöpft ist?",
+      "antworten": ["Ein niedrig beliehener Bestand", "Ein höherer Kaufpreis", "Ein Konto ohne Reserve"],
+      "richtig": 0,
+      "erklaerung": "Niedrig beliehene Wohnungen geben der Bank Sicherheit. Deshalb stärkt Tilgung über die Jahre deine Bonität."
+    }
+  ],
+  "begriffe": ["kreditrahmen", "portfoliobetrachtung", "beleihungsauslauf"],
+  "quelle": {
+    "vault": ["[[Portfoliobetrachtung-der-Bank]]", "[[Kreditrahmen]]", "[[Beleihungsgrenze]]"],
+    "recherche": "Recherche 14 §6 Nr. 14",
+    "stand": "2021-04"
+  }
+}

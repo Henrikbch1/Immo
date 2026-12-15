@@ -1,0 +1,47 @@
+{
+  "id": "l15",
+  "nummer": 15,
+  "titel": "Tilgungshöhe ist ein Zielkonflikt",
+  "kernaussage": "Hohe Tilgung senkt das Anschlussrisiko, niedrige lässt Liquidität für Rücklagen und Wachstum.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Je höher die [[tilgung|Tilgung]], desto kleiner die [[restschuld|Restschuld]] am Ende der [[zinsbindung|Zinsbindung]]. Dafür steigt die [[annuitaet|Rate]] und dein Cashflow sinkt."
+    },
+    {
+      "art": "REGLER",
+      "feld": "tilgungBp",
+      "beschriftung": "Anfängliche Tilgung",
+      "spanne": [100, 500],
+      "schritt": 25
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "RESTSCHULD",
+      "titel": "Restschuld und Laufzeit"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "ANSCHLUSS",
+      "titel": "Was das für die Anschlussfinanzierung heißt"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was gewinnst du mit einer niedrigeren Tilgung, und was verlierst du?",
+      "antworten": [
+        "Mehr Liquidität heute, mehr Restschuld bei der Anschlussfinanzierung",
+        "Nur Vorteile",
+        "Weniger Zinsen insgesamt"
+      ],
+      "richtig": 0,
+      "erklaerung": "Niedrige Tilgung schont das Konto, lässt aber mehr Schuld für den unbekannten Zins nach der Bindung übrig."
+    }
+  ],
+  "begriffe": ["tilgung", "restschuld", "zinsbindung", "anschlussfinanzierung", "annuitaet"],
+  "quelle": {
+    "vault": ["[[Tilgung]]", "[[Anschlussfinanzierung]]"],
+    "recherche": "Recherche 14 §6 Nr. 15",
+    "stand": "2020-11"
+  }
+}

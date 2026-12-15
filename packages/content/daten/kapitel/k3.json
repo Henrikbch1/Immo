@@ -31,6 +31,7 @@
     "wohnungLeer": true
   },
   "modellStufe": 2,
+  "lektionen": ["l18"],
   "musterloesung": {
     "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2, die leer übergeben wurde, zur höchsten Miete, die das Spiel erlaubt. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung. Die Mietpreisbremse gilt nur in ausgewiesenen Gebieten, Neubau und Vormiete sind ausgenommen; die Höhe der Grenze ist im Spiel geschätzt.",
     "schritte": [

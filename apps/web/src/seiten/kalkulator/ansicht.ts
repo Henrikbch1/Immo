@@ -87,7 +87,7 @@ export const BEISPIEL_EINGABE: KalkulatorEingabe = {
 
 export type Ton = 'critical' | 'warning' | 'positive' | 'info';
 
-const AMPEL: Record<BierdeckelStufe, { titel: string; text: string; ton: Ton; schwelle: string }> = {
+export const AMPEL: Record<BierdeckelStufe, { titel: string; text: string; ton: Ton; schwelle: string }> = {
   unter: {
     titel: 'Unter 5 %',
     text: 'Laut Faustregel lohnt ein genauerer Blick meist erst ab etwa 5 % Bruttorendite.',

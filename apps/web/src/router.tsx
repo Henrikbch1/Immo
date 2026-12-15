@@ -129,7 +129,7 @@ const akademie = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/akademie',
   beforeLoad: nurAktuellesSpiel,
-  component: lazyRouteComponent(() => import('./seiten/lernpfad/Lernpfad.tsx'), 'Lernpfad'),
+  component: lazyRouteComponent(() => import('./seiten/akademie/Akademie.tsx'), 'Akademie'),
 });
 const post = createRoute({
   getParentRoute: () => wurzel,
@@ -567,6 +567,22 @@ const begriffRoute = createRoute({
   component: BegriffRoute,
 });
 
+const akademieRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/akademie',
+  component: lazyRouteComponent(() => import('./seiten/akademie/Akademie.tsx'), 'Akademie'),
+});
+const LektionSeite = lazyRouteComponent(() => import('./seiten/lektion/Lektion.tsx'), 'Lektion');
+function LektionRoute() {
+  const { id } = lektionRoute.useParams();
+  return <LektionSeite key={id} id={id} />;
+}
+const lektionRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/lektion/$id',
+  component: LektionRoute,
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -576,6 +592,8 @@ const routeTree = wurzel.addChildren([
   akademie,
   glossarRoute,
   begriffRoute,
+  akademieRoute,
+  lektionRoute,
   kapitelStartRoute,
   kapitelEndeRoute,
   musterloesungRoute,

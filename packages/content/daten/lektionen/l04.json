@@ -1,0 +1,44 @@
+{
+  "id": "l04",
+  "nummer": 4,
+  "titel": "Cashflow in drei Stufen",
+  "kernaussage": "Der Cashflow wird operativ, nach Finanzierung und nach Steuern gerechnet; Rücklagen stehen getrennt, Monat und Jahr werden nie gemischt.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Der [[operativer-cashflow|operative Cashflow]] zeigt, was die Wohnung selbst erwirtschaftet. Nach Zins und Tilgung bleibt der [[cashflow-vor-steuern|Cashflow vor Steuern]]. Rücklagen sind kein bezahlter Aufwand, sie stehen deshalb in einer eigenen Zeile."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Die drei Stufen im ersten Jahr",
+      "text": "Alle Werte gelten für ein Jahr. Für den Monat teilst du durch zwölf, mischst aber nie beides in einer Rechnung."
+    },
+    {
+      "art": "REGLER",
+      "feld": "tilgungBp",
+      "beschriftung": "Anfängliche Tilgung",
+      "spanne": [100, 400],
+      "schritt": 25
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Kaskade mit deiner Tilgung"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was mindert den Cashflow vor Steuern, aber nicht den operativen Cashflow?",
+      "antworten": ["Das Hausgeld", "Zins und Tilgung", "Die Miete"],
+      "richtig": 1,
+      "erklaerung": "Der operative Cashflow endet vor der Bank. Zins und Tilgung kommen in der zweiten Stufe dazu."
+    }
+  ],
+  "begriffe": ["cashflow", "operativer-cashflow", "cashflow-vor-steuern"],
+  "quelle": {
+    "vault": ["[[Cashflow]]", "[[Operativer-Cashflow]]", "[[Cashflow-nach-Finanzierung]]"],
+    "recherche": "Recherche 14 §6 Nr. 4",
+    "stand": "2026-09-27"
+  }
+}

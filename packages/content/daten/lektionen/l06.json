@@ -1,0 +1,48 @@
+{
+  "id": "l06",
+  "nummer": 6,
+  "titel": "Selbst abzahlend heißt: Miete deckt alles",
+  "kernaussage": "Eine Wohnung trägt sich selbst, wenn die Miete Bankrate, Kosten und Rücklagen deckt, und das muss auch nach der Zinsbindung noch gelten.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine [[selbst-abzahlend|selbst abzahlende]] Wohnung braucht keinen Zuschuss von dir. Entscheidend ist der Cashflow nach Rücklagen, nicht nur der vor Steuern."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Trägt sich die Wohnung heute?"
+    },
+    {
+      "art": "REGLER",
+      "feld": "anschlusszinsBp",
+      "beschriftung": "Zins nach der Bindung",
+      "spanne": [200, 800],
+      "schritt": 25,
+      "text": "Nach zehn Jahren endet die [[zinsbindung|Zinsbindung]]. Wie hoch der Zins dann ist, weiß heute niemand."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "ANSCHLUSS",
+      "titel": "Was nach der Bindung passiert"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Die Wohnung trägt sich heute knapp. Was prüfst du zusätzlich?",
+      "antworten": [
+        "Ob sie sich auch mit einem höheren Zins nach der Bindung trägt",
+        "Ob der Mieter ein Haustier hat",
+        "Nichts, knapp reicht"
+      ],
+      "richtig": 0,
+      "erklaerung": "Selbst abzahlend muss auch nach der Bindung gelten. Ein höherer Anschlusszins kann einen knappen Überschuss in eine Zuzahlung drehen."
+    }
+  ],
+  "begriffe": ["selbst-abzahlend", "zinsbindung", "anschlussfinanzierung"],
+  "quelle": {
+    "vault": ["[[Selbst-abzahlende-Immobilie]]", "[[Anschlussfinanzierung]]"],
+    "recherche": "Recherche 14 §6 Nr. 6",
+    "stand": "2026-09"
+  }
+}

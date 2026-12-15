@@ -1,0 +1,47 @@
+{
+  "id": "l19",
+  "nummer": 19,
+  "titel": "Auch komplett saniert heißt nicht kostenfrei",
+  "kernaussage": "Sonderumlagen am Gemeinschaftseigentum und Übersanierung kosten Geld.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "In einer Eigentümergemeinschaft zahlst du über das [[hausgeld|Hausgeld]] in die [[erhaltungsruecklage|Erhaltungsrücklage]]. Reicht sie nicht, kommt eine [[sonderumlage|Sonderumlage]], auch bei einer frisch sanierten Wohnung."
+    },
+    {
+      "art": "REGLER",
+      "feld": "nichtUmlagefaehigMonat",
+      "beschriftung": "Nicht umlagefähige Kosten im Monat",
+      "spanne": [50, 300],
+      "schritt": 10,
+      "text": "Eine höhere Rücklage oder eine Umlage auf Raten drückt die Kosten nach oben."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Cashflow mit diesen Kosten"
+    },
+    {
+      "art": "TEXT",
+      "text": "Auch [[uebersanierung|Übersanierung]] kostet: Maßnahmen, die sich nicht bezahlt machen oder Schäden verursachen."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was liest du vor dem Kauf einer Eigentumswohnung?",
+      "antworten": [
+        "Protokolle der Versammlungen und den Stand der Rücklage",
+        "Nur das Exposé",
+        "Den Grundriss der Nachbarwohnung"
+      ],
+      "richtig": 0,
+      "erklaerung": "Protokolle zeigen geplante Maßnahmen, die Rücklage zeigt, ob dafür Geld da ist."
+    }
+  ],
+  "begriffe": ["sonderumlage", "erhaltungsruecklage", "hausgeld", "uebersanierung"],
+  "quelle": {
+    "vault": ["[[Sonderumlage]]", "[[Uebersanierung]]"],
+    "recherche": "Recherche 14 §6 Nr. 19",
+    "stand": "2026-09"
+  }
+}

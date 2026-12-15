@@ -1,0 +1,43 @@
+{
+  "id": "l09",
+  "nummer": 9,
+  "titel": "Eine Absage ist eine Entscheidung",
+  "kernaussage": "Ein Angebot abzulehnen, das sich nicht rechnet, ist ein richtiger Schritt, auch wenn ein persönlicher Bezug lockt.",
+  "minuten": 2,
+  "fall": {
+    "kaufpreis": 300000
+  },
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Nicht jede Wohnung, die dir gefällt, ist eine Anlage. Eine Wohnung mit persönlichem Bezug und 3 % [[bruttomietrendite|Bruttorendite]] abzulehnen, war in einer Fallstudie der erste richtige Schritt."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Der Bierdeckel für dieses Angebot"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Und so sieht der Cashflow aus"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Der Bierdeckel liegt deutlich unter deiner Grenze. Was ist eine gute Reaktion?",
+      "antworten": [
+        "Weiterrechnen, bis es passt",
+        "Absagen und das nächste Angebot prüfen",
+        "Den Kaufpreis ignorieren"
+      ],
+      "richtig": 1,
+      "erklaerung": "Eine Absage spart Zeit und Geld. Wer Zahlen schönrechnet, kauft sich Probleme."
+    }
+  ],
+  "begriffe": ["bierdeckelrechnung"],
+  "quelle": {
+    "vault": ["[[Bierdeckelrechnung]]"],
+    "recherche": "Recherche 14 §6 Nr. 9",
+    "stand": "2026-09"
+  }
+}

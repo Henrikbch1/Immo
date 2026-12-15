@@ -6,6 +6,7 @@ export const BEGRIFF_ZU_SCHLUESSEL: Readonly<Record<string, string>> = {
   'rendite.brutto': 'bruttomietrendite',
   'rendite.netto': 'nettomietrendite',
   'rendite.faktor': 'kaufpreisfaktor',
+  'rendite.eigenkapital': 'eigenkapitalrendite',
   'knk.summe': 'kaufnebenkosten',
   'knk.grest': 'grunderwerbsteuer',
   'kauf.gesamtkosten': 'gesamtkaufkosten',

@@ -1,0 +1,35 @@
+{
+  "id": "l22",
+  "nummer": 22,
+  "titel": "Struktur kommt nach dem Cashflow",
+  "kernaussage": "Eine vermögensverwaltende GmbH lohnt sich erst ab Portfoliogröße und Cashflow-Stärke; die private Bürgschaft bleibt oft.",
+  "minuten": 2,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine [[vvgmbh|vermögensverwaltende GmbH]] ändert, wie der Gewinn besteuert wird. Die Rechtsform ändert nicht, ob eine Wohnung Geld bringt. Ob sie im Einzelfall passt, klärst du mit einer Steuerberatung."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Erst der Cashflow"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was prüfst du vor jeder Frage nach der Rechtsform?",
+      "antworten": [
+        "Ob die Wohnungen selbst einen tragfähigen Cashflow bringen",
+        "Welcher Firmenname gut klingt",
+        "Nichts, die GmbH lohnt sich immer"
+      ],
+      "richtig": 0,
+      "erklaerung": "Eine Struktur verteilt Ergebnisse anders, sie schafft keine. Und die Bank verlangt oft trotzdem eine private Bürgschaft."
+    }
+  ],
+  "begriffe": ["vvgmbh", "cashflow"],
+  "quelle": {
+    "vault": ["[[Vermoegensverwaltende-GmbH]]"],
+    "recherche": "Recherche 14 §6 Nr. 22",
+    "stand": "2026-09-27"
+  }
+}

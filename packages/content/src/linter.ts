@@ -10,6 +10,8 @@ const MITTELPUNKT = / · /;
 /** Einfache Prüfung auf die Sie-Anrede: großes „Sie“ als Wort und „Ihr“ in allen Formen. */
 const SIE_ANREDE = /\b(Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres|Ihnen)\b/;
 const FLOSKEL = /\b(spannende Reise|tauche ein|eintauchen|Abenteuer)\b/i;
+/** Ratschlag oder Vorauswahl statt Frage (AK-O03-1, 03 S-35): Mentor und Lektionen beraten nicht. */
+const RATSCHLAG = /\b(du solltest|solltest du|wir empfehlen|ich empfehle|empfehlenswert|am besten kaufst)\b/i;
 /** Zahl und Einheit mit normalem statt geschütztem Leerzeichen (CLAUDE.md „UX-Regeln“). */
 const EINHEIT_OHNE_NBSP = /\d (%|€|Euro|m²|Prozent\b)/;
 
@@ -27,6 +29,7 @@ export function lintText(text: string): string[] {
 export function lintInhalt(text: string): string[] {
   const m = lintText(text);
   if (EINHEIT_OHNE_NBSP.test(text)) m.push('Leerzeichen vor Einheit nicht geschützt');
+  if (RATSCHLAG.test(text)) m.push('Ratschlag statt Frage');
   return m;
 }
 

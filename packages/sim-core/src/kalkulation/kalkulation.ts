@@ -279,6 +279,27 @@ export function nettomietrendite(jahresmiete: Kennzahl, nuKostenJahr: Kennzahl, 
   });
 }
 
+/**
+ * Z20 (Hebeleffekt, research/14 §6 Nr. 12): Eigenkapitalrendite vor Steuern im ersten Jahr =
+ * (JNKM − nicht umlagefähige Kosten − Zinsen Jahr 1) ÷ eingesetztes Eigenkapital. Die Tilgung ist Vermögensaufbau und
+ * mindert die Rendite nicht. Vergleichsgröße ist die Nettomietrendite (Rendite ohne Kredit).
+ */
+export function eigenkapitalrendite(k: Kalkulation, eigenkapital: Cents): Kennzahl {
+  return abgeleitet({
+    schluessel: 'rendite.eigenkapital',
+    einheit: 'BP',
+    zeitbezug: 'JAHR',
+    rechenart: 'quotient',
+    herleitung: [
+      aus(k.bierdeckel.jahresmiete),
+      aus(k.nuKostenJahr, '−'),
+      aus(k.zinsJahr1, '−'),
+      eingabe('eigenkapital', Math.max(1, eigenkapital), 'EUR', '÷'),
+    ],
+    aus: [k.bierdeckel.jahresmiete, k.nuKostenJahr, k.zinsJahr1],
+  });
+}
+
 /** K08 Definition B: eigene Mittel = KNK + (Kaufpreis − Darlehen) + Anfangsrenovierung + Liquiditätspuffer. */
 export function eigeneMittelBedarf(e: {
   kaufpreis: Cents;

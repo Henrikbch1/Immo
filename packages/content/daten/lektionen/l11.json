@@ -1,0 +1,43 @@
+{
+  "id": "l11",
+  "nummer": 11,
+  "titel": "Kein Kauf ohne Puffer",
+  "kernaussage": "Nach dem Kauf muss eine Liquiditätsreserve bleiben; sie ist die praktische Grenze des Hebels.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine Heizung, ein Leerstand oder eine Nachzahlung kommen ohne Vorwarnung. Die [[liquiditaetspuffer|Liquiditätsreserve]] fängt sie ab. In den Quellen werden 10.000 bis 20.000 € für den Anfang genannt."
+    },
+    {
+      "art": "REGLER",
+      "feld": "leerstandMonate",
+      "beschriftung": "Monate ohne Miete",
+      "spanne": [0, 6],
+      "schritt": 1,
+      "text": "Stell dir vor, die Wohnung steht einige Monate leer."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "LEERSTAND",
+      "titel": "Was ein Leerstand kostet"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wie viele Monate reicht deine Reserve nach dem Kauf?",
+      "antworten": [
+        "Das rechnest du aus Reserve, Rate und Kosten",
+        "Das weiß nur die Bank",
+        "Eine Reserve ist nach dem Kauf nicht nötig"
+      ],
+      "richtig": 0,
+      "erklaerung": "Teile deine Reserve durch die Kosten, die ohne Miete weiterlaufen. So siehst du, wie lange du durchhältst."
+    }
+  ],
+  "begriffe": ["liquiditaetspuffer", "leerstand", "mietausfallreserve"],
+  "quelle": {
+    "vault": ["[[Liquiditaetspuffer]]", "[[Mietausfallreserve]]"],
+    "recherche": "Recherche 14 §6 Nr. 11",
+    "stand": "2026-09"
+  }
+}

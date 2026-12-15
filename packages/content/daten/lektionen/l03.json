@@ -1,0 +1,48 @@
+{
+  "id": "l03",
+  "nummer": 3,
+  "titel": "Brutto ist nicht netto",
+  "kernaussage": "Die Nettomietrendite berücksichtigt Kaufnebenkosten und nicht umlagefähige Kosten; viele Angaben sagen nicht, welche Rendite gemeint ist.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Die [[bruttomietrendite|Bruttorendite]] rechnet nur mit Kaufpreis und Miete. Die [[nettomietrendite|Nettorendite]] zieht die [[nicht-umlagefaehige-kosten|nicht umlagefähigen Kosten]] ab und teilt durch die [[gesamtkaufkosten|Gesamtkaufkosten]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "NETTORENDITE",
+      "titel": "Brutto und netto im Vergleich"
+    },
+    {
+      "art": "REGLER",
+      "feld": "nichtUmlagefaehigMonat",
+      "beschriftung": "Nicht umlagefähige Kosten im Monat",
+      "spanne": [30, 250],
+      "schritt": 10,
+      "text": "Verwaltung und Rücklage trägst du selbst. Schieb den Betrag und sieh, was mit der Nettorendite passiert."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "NETTORENDITE",
+      "titel": "Nettorendite mit deinen Kosten"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Ein Inserat wirbt mit „5 % Rendite“. Was fragst du zuerst?",
+      "antworten": [
+        "Ob brutto oder netto gemeint ist",
+        "Wie groß der Balkon ist",
+        "Ob die Wohnung möbliert ist"
+      ],
+      "richtig": 0,
+      "erklaerung": "Ohne Angabe ist meist die Bruttorendite gemeint. Die Bruttorendite liegt über der Nettorendite, weil sie Nebenkosten und laufende Kosten weglässt."
+    }
+  ],
+  "begriffe": ["bruttomietrendite", "nettomietrendite", "nicht-umlagefaehige-kosten"],
+  "quelle": {
+    "vault": ["[[Nettomietrendite]]", "[[Bruttomietrendite]]"],
+    "recherche": "Recherche 14 §6 Nr. 3",
+    "stand": "2026-09-27"
+  }
+}

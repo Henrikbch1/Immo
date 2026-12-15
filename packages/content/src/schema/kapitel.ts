@@ -1,6 +1,7 @@
 /** Kapitel des Lernpfads (01 §4.1, 03 S-33): Inhalt, kein Code. Das Szenario liegt in `@immo/data`. */
 import { SzenarioId } from '@immo/data';
 import { z } from 'zod';
+import { LektionId } from './glossar.ts';
 import { Lernziel } from './lernziel.ts';
 import { Musterloesung } from './musterloesung.ts';
 
@@ -24,6 +25,8 @@ export const Kapitel = z.object({
   vorlauf: z.object({ kapitel: KapitelId, wohnungLeer: z.boolean() }).optional(),
   /** Stufe der Modell-Progression (03 §3.11), 1 bis 5. */
   modellStufe: z.number().int().min(1).max(5),
+  /** Passende Mikro-Lektionen (Z20, 03 S-35), höchstens vier. */
+  lektionen: z.array(LektionId).max(4).optional(),
   musterloesung: Musterloesung,
   debriefFragen: z.array(z.string().min(10)).max(3),
   quelle: z.object({

@@ -1,11 +1,11 @@
 /**
  * Build-Test „keine toten Glossar-Links“ (AK-S34-1) und „alle Fachbegriffe verlinkt“ (06 6.4, Z20 T2): sucht im
  * Quelltext alle `<Begriff id="…">` und prüft sie gegen das Glossar; jeder Begriff aus `PFLICHT_BEGRIFFE` muss
- * mindestens einmal außerhalb des Glossars verlinkt sein.
+ * mindestens einmal außerhalb des Glossars verlinkt sein, im Spiel oder in einer Lektion.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { begriffPerId, GLOSSAR } from '@immo/content';
+import { begriffPerId, GLOSSAR, LEKTIONEN, verlinkteBegriffe } from '@immo/content';
 import { describe, expect, it } from 'vitest';
 import { BEGRIFF_ZU_SCHLUESSEL } from './begriffe.ts';
 import { PFLICHT_BEGRIFFE } from './fachbegriffe.ts';
@@ -38,12 +38,16 @@ describe('Glossar-Links im Quelltext', () => {
   });
 
   it('jeder Pflichtbegriff ist mindestens einmal im Spiel verlinkt (06 6.4)', () => {
-    const verlinkt = new Set([...VERWENDET.keys(), ...Object.values(BEGRIFF_ZU_SCHLUESSEL)]);
+    const verlinkt = new Set([
+      ...VERWENDET.keys(),
+      ...Object.values(BEGRIFF_ZU_SCHLUESSEL),
+      ...LEKTIONEN.flatMap(verlinkteBegriffe),
+    ]);
     expect(PFLICHT_BEGRIFFE.filter((id) => !verlinkt.has(id))).toEqual([]);
     expect(PFLICHT_BEGRIFFE.filter((id) => !begriffPerId(id))).toEqual([]);
   });
 
   it('die Pflichtliste umfasst alle Begriffe außer den ausdrücklich ausgenommenen', () => {
-    expect(PFLICHT_BEGRIFFE.length).toBeGreaterThanOrEqual(GLOSSAR.length - 25);
+    expect(PFLICHT_BEGRIFFE.length).toBeGreaterThanOrEqual(GLOSSAR.length - 10);
   });
 });

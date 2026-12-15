@@ -9,6 +9,7 @@ import {
   bierdeckelStufe,
   cashflowKaskade,
   eigeneMittelBedarf,
+  eigenkapitalrendite,
   gesamtkaufkosten,
   instandhaltungIiBv,
   jahresnettokaltmiete,
@@ -231,6 +232,25 @@ describe('Vollkalkulation Beispielobjekt (HB, 200.000 €)', () => {
     expect(r.knk.grest.enthaeltSchaetzung).toBe(true);
     expect(r.nettorendite.enthaeltSchaetzung).toBe(true);
     expect(r.bierdeckel.bruttorendite.enthaeltSchaetzung).toBe(false);
+  });
+});
+
+describe('Eigenkapitalrendite (Z20, Hebel)', () => {
+  const basis = { ...BEISPIELOBJEKT, sollzins: prozent(3.5), anfangstilgung: prozent(2) };
+  it('rechnet (JNKM − nu. Kosten − Zins Jahr 1) ÷ Eigenkapital', () => {
+    const k = kalkuliere(basis);
+    const r = eigenkapitalrendite(k, basis.eigenkapital);
+    const zaehler = k.bierdeckel.jahresmiete.wert - k.nuKostenJahr.wert - k.zinsJahr1.wert;
+    expect(r.wert).toBeCloseTo((zaehler * 10_000) / basis.eigenkapital, 6);
+    expect(r.herleitung).toHaveLength(4);
+    expect(explain({ [r.schluessel]: r }, 'rendite.eigenkapital')).toBe(r);
+  });
+  it('der Hebel wirkt in beide Richtungen: über der Objektrendite bei günstigem Zins, darunter bei teurem', () => {
+    const ek = eur(40_000) as Cents;
+    const billig = kalkuliere({ ...basis, eigenkapital: ek, sollzins: prozent(1.5) });
+    const teuer = kalkuliere({ ...basis, eigenkapital: ek, sollzins: prozent(7) });
+    expect(eigenkapitalrendite(billig, ek).wert).toBeGreaterThan(billig.nettorendite.wert);
+    expect(eigenkapitalrendite(teuer, ek).wert).toBeLessThan(teuer.nettorendite.wert);
   });
 });
 

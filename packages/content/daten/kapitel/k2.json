@@ -28,6 +28,7 @@
   "dauerMinuten": [30, 60],
   "voraussetzungen": ["K1"],
   "modellStufe": 1,
+  "lektionen": ["l01", "l02", "l10", "l11"],
   "musterloesung": {
     "annahmen": "Das Beispiel gilt für das Startprofil dieses Kapitels und für das günstigste Angebot einer Eigentumswohnung am Markt, zum Angebotspreis. Es zeigt einen Weg unter diesen Annahmen, keine Empfehlung. Die Anfrage geht auf einen hohen Anteil des Kaufpreises, mit langer Zinsbindung und üblicher Anfangstilgung; diese Werte sind Annahmen des Beispiels.",
     "schritte": [

@@ -1,0 +1,46 @@
+{
+  "id": "l08",
+  "nummer": 8,
+  "titel": "Ein negativer Cashflow ist eine Zuzahlung",
+  "kernaussage": "Ein negativer Cashflow ist kein Tabu, aber eine Zuzahlung, die dauerhaft tragbar sein muss und den Spielraum bei der Bank schmälert.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Ein [[negativer-cashflow|negativer Cashflow]] heißt: Du zahlst jeden Monat aus deinem Einkommen dazu. Das kann eine bewusste Entscheidung sein, solange du es dauerhaft tragen kannst."
+    },
+    {
+      "art": "REGLER",
+      "feld": "kaufpreis",
+      "beschriftung": "Kaufpreis",
+      "spanne": [150000, 300000],
+      "schritt": 5000
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Cashflow mit diesem Preis"
+    },
+    {
+      "art": "TEXT",
+      "text": "Die Zuzahlung fehlt auch in deiner [[haushaltsrechnung|Haushaltsrechnung]]. Die Bank sieht weniger Spielraum für den nächsten Kauf."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wie viele Monate kannst du eine Zuzahlung von 100 € aus deiner Reserve tragen?",
+      "antworten": [
+        "Das hängt von deiner Reserve und deinem Einkommen ab",
+        "Immer zwölf Monate",
+        "Gar nicht, das ist verboten"
+      ],
+      "richtig": 0,
+      "erklaerung": "Eine Zuzahlung ist eine Frage der Tragfähigkeit. Rechne sie gegen dein Einkommen und deine Reserve, nicht gegen eine feste Regel."
+    }
+  ],
+  "begriffe": ["negativer-cashflow", "haushaltsrechnung"],
+  "quelle": {
+    "vault": ["[[Negativer-Cashflow]]"],
+    "recherche": "Recherche 14 §6 Nr. 8",
+    "stand": "2026-09"
+  }
+}

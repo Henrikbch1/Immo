@@ -1,3 +1,4 @@
+import { lektionPerId } from '@immo/content';
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
@@ -35,6 +36,7 @@ export function BegriffDetail({ id }: { id: string }) {
     );
   }
   const b = d.begriff;
+  const lektion = b.lektion ? lektionPerId(b.lektion) : undefined;
   return (
     <article className="max-w-3xl" aria-labelledby="begriff-titel">
       <nav aria-label="Brotkrume" className="mb-2 text-sm">
@@ -82,6 +84,11 @@ export function BegriffDetail({ id }: { id: string }) {
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">
+        {lektion ? (
+          <Link to="/lektion/$id" params={{ id: lektion.id }} className={knopfUmriss}>
+            Lektion: {lektion.titel}
+          </Link>
+        ) : null}
         {schluessel && kennzahlen[schluessel] ? (
           <button type="button" className={knopfUmriss} onClick={() => setOffen(schluessel)}>
             In Erklär-Karte öffnen

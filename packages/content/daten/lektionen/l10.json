@@ -1,0 +1,44 @@
+{
+  "id": "l10",
+  "nummer": 10,
+  "titel": "Kaufnebenkosten kommen aus dem Eigenkapital",
+  "kernaussage": "Auch eine Vollfinanzierung des Kaufpreises braucht Geld für Grunderwerbsteuer, Notar, Grundbuch und gegebenenfalls Makler.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "[[kaufnebenkosten|Kaufnebenkosten]] finanzieren viele Banken nicht mit. Die [[grunderwerbsteuer|Grunderwerbsteuer]] hängt vom Bundesland ab, Notar und Grundbuch kommen dazu."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KAUFNEBENKOSTEN",
+      "titel": "Was beim Kauf zusätzlich fällig wird"
+    },
+    {
+      "art": "REGLER",
+      "feld": "eigenkapital",
+      "beschriftung": "Dein Eigenkapital",
+      "spanne": [0, 60000],
+      "schritt": 1000,
+      "text": "Reicht dein [[eigenkapital|Eigenkapital]] für die Nebenkosten?"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KAUFNEBENKOSTEN",
+      "titel": "Nebenkosten und Eigenkapital"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Du willst den Kaufpreis voll finanzieren. Was brauchst du trotzdem?",
+      "antworten": ["Nichts, die Bank zahlt alles", "Geld für die Kaufnebenkosten", "Einen Bausparvertrag"],
+      "richtig": 1,
+      "erklaerung": "Die Kaufnebenkosten kommen in der Regel aus eigenem Geld, auch wenn der Kaufpreis voll finanziert ist."
+    }
+  ],
+  "begriffe": ["kaufnebenkosten", "grunderwerbsteuer", "eigenkapital"],
+  "quelle": {
+    "vault": ["[[Kaufnebenkosten]]", "[[Eigenkapital]]"],
+    "recherche": "Recherche 14 §6 Nr. 10",
+    "stand": "2026-09-30"
+  }
+}

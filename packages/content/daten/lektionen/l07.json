@@ -1,0 +1,52 @@
+{
+  "id": "l07",
+  "nummer": 7,
+  "titel": "Faustregeln hängen am Zins",
+  "kernaussage": "Eine Bruttorendite von 5 bis 6 % passte zu etwa 2 % Zins; bei einem höheren Zinsniveau braucht dieselbe Logik deutlich mehr.",
+  "minuten": 3,
+  "fall": {
+    "zinsBp": 200
+  },
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Faustregeln wie „ab 5 % Bruttorendite genauer hinsehen“ stammen aus einer Zeit niedriger Zinsen. Solche Regeln gelten nur unter der Bedingung, unter der sie entstanden sind."
+    },
+    {
+      "art": "REGLER",
+      "feld": "zinsBp",
+      "beschriftung": "Sollzins",
+      "spanne": [100, 600],
+      "schritt": 25,
+      "text": "Schieb den [[zins|Sollzins]] von einer Niedrigzinsphase bis zu einem höheren Niveau."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Cashflow bei diesem Zins"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Die Rendite bleibt gleich",
+      "text": "Die [[bruttomietrendite|Bruttorendite]] ändert sich nicht, der Cashflow schon."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was folgt, wenn der Zins steigt und Preis und Miete gleich bleiben?",
+      "antworten": [
+        "Dieselbe Bruttorendite trägt weniger Cashflow",
+        "Die Bruttorendite steigt",
+        "Nichts, Faustregeln gelten immer"
+      ],
+      "richtig": 0,
+      "erklaerung": "Die Bruttorendite hängt nur an Preis und Miete. Der Zins frisst einen größeren Teil davon, also passt die alte Faustregel nicht mehr."
+    }
+  ],
+  "begriffe": ["zins", "bruttomietrendite"],
+  "quelle": {
+    "vault": ["[[Bruttomietrendite]]", "[[Zins]]"],
+    "recherche": "Recherche 14 §6 Nr. 7",
+    "stand": "2026-09"
+  }
+}

@@ -2,7 +2,7 @@
  * Ansicht des Lernpfads (S-33, Z18): Karten für K1 bis K9 mit Lernzielen, Dauer, Status und bestem Ergebnis. Gesperrte
  * Kapitel bleiben sichtbar und nennen ihre Voraussetzung (keine versteckten Inhalte). K4 bis K9 sind Leerzustände mit Sprint-Hinweis.
  */
-import type { Kapitel } from '@immo/content';
+import { type Kapitel, lektionPerId } from '@immo/content';
 import type { LernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 
 /** `geschafft`: das Kapitel läuft noch, die Lernziele sind aber schon erreicht (oder das Szenario-Ende). */
@@ -13,6 +13,8 @@ export interface KarteAnsicht {
   titel: string;
   beschreibung: string;
   lernziele: { id: string; titel: string }[];
+  /** Passende Mikro-Lektionen (Z20). */
+  lektionen: { id: string; titel: string }[];
   dauer: string | null;
   status: KapitelStatus;
   /** Text der Voraussetzung bei gesperrten Kapiteln. */
@@ -92,6 +94,10 @@ export function lernpfadAnsicht(
       titel: k.titel,
       beschreibung: k.beschreibung,
       lernziele: k.lernziele.map((z) => ({ id: z.id, titel: z.titel })),
+      lektionen: (k.lektionen ?? []).flatMap((id) => {
+        const l = lektionPerId(id);
+        return l ? [{ id: l.id, titel: l.titel }] : [];
+      }),
       dauer: dauerText(k.dauerMinuten),
       status,
       voraussetzung:
@@ -106,6 +112,7 @@ export function lernpfadAnsicht(
     titel: g.titel,
     beschreibung: g.beschreibung,
     lernziele: [],
+    lektionen: [],
     dauer: null,
     status: 'geplant',
     voraussetzung: null,

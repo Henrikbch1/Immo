@@ -1,0 +1,39 @@
+{
+  "id": "l05",
+  "nummer": 5,
+  "titel": "Tilgung baut Vermögen, kostet aber Liquidität",
+  "kernaussage": "Die Tilgung mindert den Cashflow, nicht das steuerliche Ergebnis; bei der AfA ist es umgekehrt.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Die [[tilgung|Tilgung]] zahlt deine Schuld ab. Das Geld ist weg vom Konto, steckt aber als Vermögen in der Wohnung. Für das [[steuerliches-ergebnis|steuerliche Ergebnis]] zählt sie nicht."
+    },
+    {
+      "art": "TEXT",
+      "text": "Die [[afa|AfA]] ist das Gegenstück: Es fließt kein Geld, aber sie mindert das steuerliche Ergebnis. Deshalb können Konto und Steuererklärung in verschiedene Richtungen zeigen."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "RATE",
+      "titel": "Wie sich deine Rate aufteilt"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Welche Aussage stimmt?",
+      "antworten": [
+        "Tilgung mindert die Steuer",
+        "AfA mindert den Cashflow",
+        "Tilgung mindert den Cashflow, AfA mindert das steuerliche Ergebnis"
+      ],
+      "richtig": 2,
+      "erklaerung": "Tilgung ist Geldabfluss ohne Steuerwirkung, AfA ist Steuerwirkung ohne Geldabfluss."
+    }
+  ],
+  "begriffe": ["tilgung", "afa", "steuerliches-ergebnis", "cashflow-nach-steuern"],
+  "quelle": {
+    "vault": ["[[Cashflow-vor-und-nach-Steuern]]", "[[Tilgung]]", "[[AfA]]"],
+    "recherche": "Recherche 14 §6 Nr. 5",
+    "stand": "2026-09"
+  }
+}

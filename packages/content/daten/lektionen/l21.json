@@ -1,0 +1,42 @@
+{
+  "id": "l21",
+  "nummer": 21,
+  "titel": "Regulierung ist ein Kostenrisiko",
+  "kernaussage": "Heizung, Solarpflicht und CO₂-Kosten gehören in die Objektprüfung, auch wenn klassische Kalkulationen sie nicht enthalten.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Neue Pflichten können Investitionen auslösen, die die normale Instandhaltung nicht abdeckt. Das ist das [[regulatorisches-risiko|regulatorische Bestandsrisiko]]."
+    },
+    {
+      "art": "TEXT",
+      "text": "Seit 2023 trägst du je nach Gebäude einen Teil der CO₂-Kosten der Heizung, siehe [[co2-kostenaufteilung|CO₂-Kostenaufteilung]]. Das ist ein Kostenposten, den du nicht umlegen kannst."
+    },
+    {
+      "art": "REGLER",
+      "feld": "nichtUmlagefaehigMonat",
+      "beschriftung": "Nicht umlagefähige Kosten im Monat",
+      "spanne": [50, 300],
+      "schritt": 10
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "NETTORENDITE",
+      "titel": "Nettorendite mit diesen Kosten"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was gehört deshalb in die Objektprüfung?",
+      "antworten": ["Zustand und Alter der Heizung", "Die Farbe der Haustür", "Die Zahl der Briefkästen"],
+      "richtig": 0,
+      "erklaerung": "Eine alte Heizung kann eine große Investition auslösen. Das gehört in die Rechnung vor dem Kauf."
+    }
+  ],
+  "begriffe": ["regulatorisches-risiko", "co2-kostenaufteilung"],
+  "quelle": {
+    "vault": ["[[Regulatorisches-Bestandsrisiko]]", "[[CO2-Kostenaufteilung]]"],
+    "recherche": "Recherche 14 §6 Nr. 21",
+    "stand": "2026-09-27"
+  }
+}

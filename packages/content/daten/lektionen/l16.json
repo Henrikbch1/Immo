@@ -1,0 +1,35 @@
+{
+  "id": "l16",
+  "nummer": 16,
+  "titel": "Ohne Wertsteigerung rechnen",
+  "kernaussage": "Wertzuwachs ist ein Bonus, kein Kaufgrund.",
+  "minuten": 2,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine Wohnung sollte sich auch dann rechnen, wenn ihr Wert nicht steigt. Das ist ein Prüfkriterium, siehe [[investition-ohne-wertsteigerung|Rechnen ohne Wertsteigerung]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Trägt sich die Wohnung aus Miete und Kosten?"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Ein Verkäufer sagt: „Die Preise steigen hier jedes Jahr.“ Was prüfst du?",
+      "antworten": [
+        "Ob die Wohnung sich auch ohne Wertsteigerung trägt",
+        "Nichts, steigende Preise reichen",
+        "Ob du schneller kaufen kannst"
+      ],
+      "richtig": 0,
+      "erklaerung": "Ob Preise steigen, weiß niemand sicher. Was die Wohnung aus Miete und Kosten bringt, kannst du dagegen rechnen."
+    }
+  ],
+  "begriffe": ["investition-ohne-wertsteigerung", "cashflow"],
+  "quelle": {
+    "vault": ["[[Investition-ohne-Wertsteigerung]]"],
+    "recherche": "Recherche 14 §6 Nr. 16",
+    "stand": "2021-11"
+  }
+}

@@ -33,6 +33,7 @@
     "wohnungLeer": false
   },
   "modellStufe": 3,
+  "lektionen": ["l06", "l07"],
   "musterloesung": {
     "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2 und dem Mieter, der schon vor dem Kauf dort wohnte; seine Miete wurde lange nicht erhöht. Es zeigt einen Weg unter diesen Annahmen, keine Rechtsberatung. Ob der Mieter zustimmt, entscheidet im Spiel eine geschätzte Quote.",
     "schritte": [

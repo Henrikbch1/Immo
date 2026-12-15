@@ -1,0 +1,43 @@
+{
+  "id": "l17",
+  "nummer": 17,
+  "titel": "Ein Mehrfamilienhaus streut kein Standortrisiko",
+  "kernaussage": "Echte Streuung entsteht über mehrere Standorte; zuerst vergleichen, dann fokussieren.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Zehn Wohnungen in einem Haus hängen an einem Ort. Verliert der Ort Nachfrage, trifft es alle zugleich. [[risikostreuung|Risikostreuung]] heißt, Standorte zu mischen."
+    },
+    {
+      "art": "REGLER",
+      "feld": "leerstandMonate",
+      "beschriftung": "Monate ohne Miete am Standort",
+      "spanne": [0, 12],
+      "schritt": 1,
+      "text": "Stell dir vor, ein Standort schwächelt und eine Wohnung steht länger leer."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "LEERSTAND",
+      "titel": "Was der Leerstand an einem Standort kostet"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was streut das Standortrisiko besser?",
+      "antworten": [
+        "Zwei Wohnungen in zwei Städten",
+        "Zwei Wohnungen im selben Haus",
+        "Eine größere Wohnung"
+      ],
+      "richtig": 0,
+      "erklaerung": "Nur verschiedene Orte reagieren unterschiedlich auf eine schwache Nachfrage."
+    }
+  ],
+  "begriffe": ["risikostreuung", "leerstand"],
+  "quelle": {
+    "vault": ["[[Risikostreuung-ueber-Standorte]]"],
+    "recherche": "Recherche 14 §6 Nr. 17",
+    "stand": "2020-11"
+  }
+}

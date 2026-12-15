@@ -1,0 +1,48 @@
+{
+  "id": "l20",
+  "nummer": 20,
+  "titel": "Bauträgerpreise drücken den Cashflow",
+  "kernaussage": "Den Preis je m² vom Bauträger vergleichst du mit Bestandswohnungen am Ort, denn der Aufschlag belastet den Cashflow über Jahre.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Der [[bautraegeraufschlag|Bauträgeraufschlag]] steckt im Preis je m². Bei gleicher Miete sinken Rendite und Cashflow."
+    },
+    {
+      "art": "REGLER",
+      "feld": "kaufpreis",
+      "beschriftung": "Kaufpreis",
+      "spanne": [180000, 320000],
+      "schritt": 5000,
+      "text": "Schieb den Preis vom Bestandsniveau auf ein Bauträgerniveau."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Rendite bei diesem Preis"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "KASKADE",
+      "titel": "Cashflow bei diesem Preis"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Womit vergleichst du einen Bauträgerpreis?",
+      "antworten": [
+        "Mit dem Preis je m² für Bestandswohnungen am Ort",
+        "Mit dem Preis eines Neuwagens",
+        "Mit dem Preis im Nachbarland"
+      ],
+      "richtig": 0,
+      "erklaerung": "Der Vergleich am Ort zeigt, wie groß der Aufschlag ist."
+    }
+  ],
+  "begriffe": ["bautraegeraufschlag", "kaufpreisfaktor"],
+  "quelle": {
+    "vault": ["[[Bautraegeraufschlag]]"],
+    "recherche": "Recherche 14 §6 Nr. 20",
+    "stand": "2026-09"
+  }
+}

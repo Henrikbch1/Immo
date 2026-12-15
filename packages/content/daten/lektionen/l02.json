@@ -1,0 +1,48 @@
+{
+  "id": "l02",
+  "nummer": 2,
+  "titel": "Zweimal Bierdeckel",
+  "kernaussage": "Nach dem ersten Gespräch rechnest du mit der erzielbaren Miete und den Renovierungskosten neu, denn Exposé-Mieten können geschönt oder zu niedrig sein.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Das Exposé nennt eine Miete. Ob sie stimmt, weißt du erst nach Unterlagen, Besichtigung und Mietvergleich. Die [[ist-miete|Ist-Miete]] im Vertrag kann von der [[sollmiete|erzielbaren Miete]] abweichen, nach oben wie nach unten."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Bierdeckel mit der Miete aus dem Exposé"
+    },
+    {
+      "art": "REGLER",
+      "feld": "mieteMonat",
+      "beschriftung": "Miete nach deiner Prüfung im Monat",
+      "spanne": [400, 1100],
+      "schritt": 10,
+      "text": "Setz die Miete, die du nach der Prüfung für realistisch hältst."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Zweiter Bierdeckel"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Warum rechnest du nach dem Erstgespräch ein zweites Mal?",
+      "antworten": [
+        "Weil die Bank zwei Rechnungen verlangt",
+        "Weil sich Miete und Renovierungsbedarf erst mit besseren Angaben zeigen",
+        "Weil der Kaufpreis sich nie ändert"
+      ],
+      "richtig": 1,
+      "erklaerung": "Die erste Rechnung beruht auf dem Exposé. Mit erzielbarer Miete und Renovierungskosten wird die zweite belastbarer."
+    }
+  ],
+  "begriffe": ["ist-miete", "sollmiete", "bierdeckelrechnung"],
+  "quelle": {
+    "vault": ["[[Ist-Miete]]", "[[Sollmiete]]", "[[Bierdeckelrechnung]]"],
+    "recherche": "Recherche 14 §6 Nr. 2",
+    "stand": "2026-09"
+  }
+}

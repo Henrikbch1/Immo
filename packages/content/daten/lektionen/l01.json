@@ -1,0 +1,48 @@
+{
+  "id": "l01",
+  "nummer": 1,
+  "titel": "Erst rechnen, dann anrufen",
+  "kernaussage": "Die Bierdeckelrechnung sortiert Angebote in Sekunden aus, ersetzt aber keine Vollkalkulation.",
+  "minuten": 2,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Bevor du einen Makler anrufst, teilst du die Jahresmiete durch den Kaufpreis. Das ist die [[bierdeckelrechnung|Bierdeckelrechnung]]: Heraus kommen die [[bruttomietrendite|Bruttomietrendite]] und, umgekehrt gerechnet, der [[kaufpreisfaktor|Kaufpreisfaktor]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Der Bierdeckel für diese Wohnung"
+    },
+    {
+      "art": "REGLER",
+      "feld": "kaufpreis",
+      "beschriftung": "Kaufpreis",
+      "spanne": [120000, 300000],
+      "schritt": 5000,
+      "text": "Schieb den Kaufpreis und sieh, wie Rendite und Faktor sich bewegen."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Der Bierdeckel mit deinem Preis"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was sagt dir der Bierdeckel nicht?",
+      "antworten": [
+        "Wie hoch die Bruttomietrendite ist",
+        "Was nach Kaufnebenkosten, Hausgeld und Bankrate übrig bleibt",
+        "Wie viele Jahresmieten der Preis kostet"
+      ],
+      "richtig": 1,
+      "erklaerung": "Der Bierdeckel kennt nur Miete und Preis. Kaufnebenkosten, laufende Kosten und die Finanzierung kommen erst in der Vollkalkulation."
+    }
+  ],
+  "begriffe": ["bierdeckelrechnung", "bruttomietrendite", "kaufpreisfaktor"],
+  "quelle": {
+    "vault": ["[[Bierdeckelrechnung]]", "[[Bruttomietrendite]]"],
+    "recherche": "Recherche 14 §6 Nr. 1",
+    "stand": "2026-09"
+  }
+}

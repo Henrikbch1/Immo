@@ -495,6 +495,11 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     satz: (k) =>
       `Nach nicht umlagefähigen Kosten und bezogen auf die Gesamtkaufkosten bringt das Objekt ${w(k)} im Jahr.`,
   },
+  'rendite.eigenkapital': {
+    titel: 'Eigenkapitalrendite',
+    satz: (k) =>
+      `Nach nicht umlagefähigen Kosten und Zinsen bringt dein eingesetztes Eigenkapital ${w(k)} im Jahr, vor Steuern und ohne Tilgung.`,
+  },
   'darlehen.zinsJahr1': {
     titel: 'Zinsen im ersten Jahr',
     satz: (k) => `In den ersten zwölf Raten zahlst du ${w(k)} Zinsen an die Bank.`,

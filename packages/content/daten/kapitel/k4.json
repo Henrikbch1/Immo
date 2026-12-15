@@ -31,6 +31,7 @@
     "wohnungLeer": false
   },
   "modellStufe": 3,
+  "lektionen": ["l04", "l05"],
   "musterloesung": {
     "annahmen": "Das Beispiel beginnt mit der Wohnung aus K2 und dem Mieter, der schon vor dem Kauf dort wohnte. Es zeigt einen Weg unter diesen Annahmen, keine Steuer- oder Rechtsberatung. Das Spiel rechnet die Steuer vereinfacht mit dem Tarif 2026; Fristen und Bearbeitungszeiten des Finanzamts sind geschätzt.",
     "schritte": [

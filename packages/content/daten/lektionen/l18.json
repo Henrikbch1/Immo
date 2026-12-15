@@ -1,0 +1,47 @@
+{
+  "id": "l18",
+  "nummer": 18,
+  "titel": "Lohnenswert und zukunftssicher",
+  "kernaussage": "Ein günstiger Preis ohne Nachfrage führt zu Leerstand; entscheidend ist das Verhältnis von Kaufpreis und Miete.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Ein [[standort|lohnenswerter Standort]] hat Preise, die zur Miete passen, und eine Nachfrage, die bleibt. Ein billiger Preis hilft nicht, wenn niemand einzieht."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Preis und Miete im Verhältnis"
+    },
+    {
+      "art": "REGLER",
+      "feld": "leerstandMonate",
+      "beschriftung": "Monate ohne Miete im Jahr",
+      "spanne": [0, 6],
+      "schritt": 1
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "LEERSTAND",
+      "titel": "Was fehlende Nachfrage kostet"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Welcher Hinweis spricht für einen Standort?",
+      "antworten": [
+        "Wohnungen werden schnell wieder vermietet",
+        "Der Preis je m² ist der niedrigste im Land",
+        "Es gibt viele leere Wohnungen"
+      ],
+      "richtig": 0,
+      "erklaerung": "Schnelle Wiedervermietung zeigt Nachfrage. Ein sehr niedriger Preis kann auch fehlende Nachfrage spiegeln."
+    }
+  ],
+  "begriffe": ["standort", "leerstand", "bruttomietrendite"],
+  "quelle": {
+    "vault": ["[[Lohnenswerter-Standort]]", "[[Mikrolage]]"],
+    "recherche": "Recherche 14 §6 Nr. 18",
+    "stand": "2026-09"
+  }
+}

@@ -35,6 +35,19 @@ function Karte({ k }: { k: KarteAnsicht }) {
             ))}
           </ul>
         ) : null}
+        {k.lektionen.length > 0 ? (
+          <p className="mt-2 mb-0 text-sm">
+            Zum Nachlesen:{' '}
+            {k.lektionen.map((l, i) => (
+              <span key={l.id}>
+                {i > 0 ? ', ' : null}
+                <Link to="/lektion/$id" params={{ id: l.id }}>
+                  {l.titel}
+                </Link>
+              </span>
+            ))}
+          </p>
+        ) : null}
         {k.voraussetzung ? <p className="mt-2 mb-0">{k.voraussetzung}</p> : null}
         {k.sprint ? <p className="mt-2 mb-0 text-muted">{k.sprint}</p> : null}
       </div>

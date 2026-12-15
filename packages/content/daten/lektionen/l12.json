@@ -1,0 +1,48 @@
+{
+  "id": "l12",
+  "nummer": 12,
+  "titel": "Der Hebel wirkt in beide Richtungen",
+  "kernaussage": "Fremdkapital steigert die Eigenkapitalrendite nur, solange die Objektrendite über den Kreditkosten liegt.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Mit weniger Eigenkapital und mehr Kredit kann die [[eigenkapitalrendite|Eigenkapitalrendite]] steigen. Das ist der [[hebeleffekt|Hebeleffekt]]."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "HEBEL",
+      "titel": "Hebel mit dem Zins von heute"
+    },
+    {
+      "art": "REGLER",
+      "feld": "zinsBp",
+      "beschriftung": "Sollzins",
+      "spanne": [100, 700],
+      "schritt": 25,
+      "text": "Schieb den Zins über die Rendite ohne Kredit und beobachte die Eigenkapitalrendite."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "HEBEL",
+      "titel": "Hebel mit deinem Zins"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wann wirkt der Hebel gegen dich?",
+      "antworten": [
+        "Wenn der Zins über der Rendite ohne Kredit liegt",
+        "Wenn du mehr Eigenkapital einsetzt",
+        "Nie"
+      ],
+      "richtig": 0,
+      "erklaerung": "Kostet der Kredit mehr, als die Wohnung abwirft, senkt jeder geliehene Euro deine Eigenkapitalrendite."
+    }
+  ],
+  "begriffe": ["hebeleffekt", "eigenkapitalrendite", "zins"],
+  "quelle": {
+    "vault": ["[[Hebeleffekt]]", "[[Eigenkapitalrendite]]"],
+    "recherche": "Recherche 14 §6 Nr. 12",
+    "stand": "2021-01"
+  }
+}

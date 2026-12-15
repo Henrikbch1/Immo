@@ -31,9 +31,9 @@ const tab =
   'flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs text-muted no-underline ' +
   'hover:text-fg data-[status=active]:border-primary data-[status=active]:font-medium data-[status=active]:text-fg';
 
-/** Ziel eines Bereichs in der Navigation; die Akademie führt in den Lernpfad (S-33), der unter `/lernpfad` liegt. */
+/** Ziel eines Bereichs in der Navigation; die Akademie (Z20) liegt außerhalb des Spiels unter `/akademie`. */
 const bereichsZiel = (b: { id: string; pfad: string }) =>
-  (b.id === 'akademie' ? '/lernpfad' : `/spiel/$spielId/${b.pfad}`) as never;
+  (b.id === 'akademie' ? '/akademie' : `/spiel/$spielId/${b.pfad}`) as never;
 
 /** Ohne Spiel: leeres Kalenderblatt, „Neues Spiel“. */
 const OHNE_SPIEL: ZeitleisteProps = { monat: null, kontostandCent: null, offeneEntscheidungen: 0 };

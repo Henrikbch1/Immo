@@ -1,0 +1,45 @@
+{
+  "id": "l13",
+  "nummer": 13,
+  "titel": "Die Bank rechnet vorsichtiger als du",
+  "kernaussage": "Mietabschlag, Stresszins und Beleihungswert bestimmen, was finanzierbar ist; die Werte ändern sich mit der Zinsphase.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "In der [[haushaltsrechnung|Haushaltsrechnung]] rechnet die Bank nur einen Teil der Miete an, den [[sicherheitsabschlag|Sicherheitsabschlag]] zieht sie ab. Dazu prüft sie mit einem [[stresszins|Prüfzins]], der über deinem Zins liegt."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BANK_MINDESTRENDITE",
+      "titel": "Was eine typische Bank mindestens sehen will"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BELEIHUNG",
+      "titel": "Beleihungswert und Auslauf",
+      "text": "Der [[beleihungswert|Beleihungswert]] liegt unter dem Kaufpreis."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Warum rechnet die Bank mit einem Zins über deinem Sollzins?",
+      "antworten": [
+        "Um zu prüfen, ob du die Rate auch nach der Bindung trägst",
+        "Weil sie dir mehr berechnen will",
+        "Das tut sie nicht"
+      ],
+      "richtig": 0,
+      "erklaerung": "Der Prüfzins ist eine Probe für später. Du zahlst ihn nicht, aber er entscheidet mit, ob die Bank finanziert."
+    }
+  ],
+  "begriffe": ["haushaltsrechnung", "sicherheitsabschlag", "stresszins", "beleihungswert"],
+  "quelle": {
+    "vault": [
+      "[[Haushaltsrechnung]]",
+      "[[Kalkulatorischer-Stresszins]]",
+      "[[Sicherheitsabschlag-auf-Mieteinnahmen]]"
+    ],
+    "recherche": "Recherche 14 §6 Nr. 13",
+    "stand": "2021-04"
+  }
+}
