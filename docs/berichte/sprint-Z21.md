@@ -65,3 +65,44 @@ möglich, und den übertrifft `challenge/` deutlich. Für einen Gesamtwert brauc
 ## Nächster Sprint
 
 ZD: Design-Durchgang über die ganze Oberfläche (Inventar aus T9).
+
+## Opus-Abschlussreview (Z20 und Z21)
+
+Umfang: `git diff origin/main...HEAD` (Z20 und Z21, 204 Dateien), Schwerpunkt Kern (Challenge, Wertung, Befehle,
+Musterlösung), Inhalte und die neuen Seiten. Mechanisch geprüft: keine Gedankenstriche und keine „ · “ in neuen
+Oberflächentexten oder Inhalts-JSON, keine Badge-Pillen, Determinismus-Verbote eingehalten.
+
+Behoben:
+
+| Befund | Datei | Schwere | Commit |
+|---|---|---|---|
+| Frist einen Monat zu lang („Noch 13 Monate“ bei 12 Monaten Frist), Ausgang erst in A14 des Folgemonats festgehalten: zwischen Fristende und Einfrieren zeigte das Banner „verfehlt“, ein Befehl konnte das Ergebnis noch auf „erreicht“ drehen | `sim-core/src/challenge/logik.ts:51`, `wertung/meilensteine.ts` | hoch | Z21: Review Challenge-Frist |
+| Mentor-Abgleich lief ohne Spielstand (beim Laden) mit leerer Themenliste und zählte jedes offene Thema als erledigt; nach drei Starts blieb ein Hinweis im Standard aus | `apps/web/src/mentor/useMentor.ts` | mittel | Z21: Review Mentor-Abgleich ohne Spielstand |
+| Zwischenspeicher der Musterläufe nie gelesen: jede Standänderung rechnete im Vergleich Vorlauf und Musterlösung neu (C2: über 80 Monate) | `apps/web/src/seiten/challenges/ansicht.ts` | mittel | Z21: Review Musterlauf je Sitzung merken |
+| Zieldatum nicht änderbar, obwohl die Seite es anbietet; Ziel mit vergangenem Datum ließ sich nur aufgeben | `apps/web/src/seiten/ziele/Ziele.tsx` | mittel | Z21: Review Zieldatum verschieben |
+| Literal 200 bp als Anschlusszins der Lektion | `apps/web/src/lektion/rechnungen.ts` | niedrig | Z21: Review Anschlusszins … |
+
+Determinismus: kein Golden-Hash geändert. Die Frist-Korrektur ändert nur Stände mit laufender Challenge
+(`meta.challenge.ende`, Monat des Ausgangs); dafür gibt es keinen gespeicherten Hash.
+
+Nicht behoben (bewusst, mit Grund):
+
+- Ironman lässt sich über Spielstände (Slot speichern, später laden) umgehen. Der Plan (04 §4) verlangt nur kein
+  Rückgängig und keine Checkpoints; beides ist gesperrt. Slot-Sperre wäre eine Designentscheidung für ZD oder später.
+- Nur der Status wird in A14 eingefroren; Raster und Kennzahlen im Vergleich lesen den aktuellen Stand. Wer nach dem
+  Ende weiterspielt, sieht spätere Zahlen. Vertretbar, solange der Vergleich direkt nach dem Ende gelesen wird; Kandidat
+  für einen Schnappschuss beim Einfrieren.
+- Bei Aufgaben ohne Haltebedingung zeigt das Banner „erreicht“ schon im laufenden Monat; `meldeChallengeEnde` trägt das
+  im Gerät ein, auch wenn der Befehl danach (ohne Ironman) zurückgenommen wird. Geringe Wirkung (nur Gerätefortschritt).
+- Bedingungen `ANSCHLUSS_VEREINBART`, `ZUSAGE_NACH_ABSAGE`, `GUTACHTEN_VORHANDEN` zählen auch Ereignisse aus dem Vorlauf.
+  Für C1 bis C5 geprüft (Test „startet mit laufender Frist“); neue Challenges müssen das beachten.
+- Doppelung: `projektion/nettovermoegen.ts` (Z16) und `wertung/nettovermoegen.ts` (Z21) rechnen Nettovermögen getrennt
+  (Restschuld je Objekt gegen Summe der ausgezahlten Darlehen). Zusammenführen im Aufräumen, kein Fehler im Spiel.
+- Eingabegrenzen in `befehle.ts` (Notiz 500 Zeichen, Annahmen 5 000 bp und 2 000 Cent je m²) und `BINDUNGEN` in der
+  Schattenrechnung sind Plausibilitäts- bzw. Kategoriewerte, keine Fachzahlen; bleiben als Literal.
+- `Math.round` in der Musterlösung (`LEBENSHALTUNG_AENDERN`) wie die bestehenden Aktionen dort; Werte sind positiv,
+  das Ergebnis gleicht `roundHalfAwayFromZero`.
+
+Prüfung: `pnpm verify:kurz` grün (244 Dateien, 2035 Tests), `pnpm e2e:kurz` grün (264).
+
+Urteil: mergebar.
