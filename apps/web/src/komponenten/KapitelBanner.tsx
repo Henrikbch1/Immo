@@ -1,4 +1,5 @@
 import { KAPITEL, kernLernziel } from '@immo/content';
+import { szenarioPerId } from '@immo/data';
 import { kapitelAbgeschlossen } from '@immo/sim-core';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { setzeGesehenStufe, useLernpfadFortschritt } from '../lernpfad/fortschritt.ts';
@@ -9,7 +10,8 @@ import { knopfUmriss } from './knopf.ts';
 
 /**
  * Banner im Lernpfad: meldet, wenn das Kapitel geschafft ist (mit Weg zum Abschluss), und nennt beim Stufenwechsel der
- * Modell-Progression, was neu aufgeschlüsselt ist („Neu: …“, 03 §3.11). Die Navigation bleibt gleich.
+ * Modell-Progression, was neu aufgeschlüsselt ist („Neu: …“, 03 §3.11). Die Navigation bleibt gleich. Z19: Im
+ * historischen Szenario meldet es das Ende des Zeitraums mit Weg zur Auswertung.
  */
 export function KapitelBanner() {
   const { stand } = useSpiel();
@@ -22,7 +24,22 @@ export function KapitelBanner() {
     stand && kapitel && kapitelAbgeschlossen(stand, kapitel.lernziele.map(kernLernziel)),
   );
   const neu = stufenBanner(f.gesehenStufe, stufe);
-  if (!kapitel) return null;
+  if (!kapitel) {
+    const sz = id ? szenarioPerId(id) : undefined;
+    const ende = stand?.meta.szenario?.endeMonat;
+    if (!sz || sz.modus === 'MODELL' || ende === undefined || !stand || stand.uhr.monat < ende) return null;
+    if (pfad.endsWith('/ende')) return null;
+    return (
+      <section aria-label="Szenario" role="status" className="border-b border-positive bg-surface px-4 py-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="m-0 font-medium">{sz.titel}: Der Zeitraum des Szenarios ist zu Ende.</p>
+          <Link to="/szenarien/$id/ende" params={{ id: sz.id }} className={knopfUmriss}>
+            Zur Auswertung
+          </Link>
+        </div>
+      </section>
+    );
+  }
   if (fertig && pfad.endsWith('/ende')) return null;
   if (fertig) {
     return (

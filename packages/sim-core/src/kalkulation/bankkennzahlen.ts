@@ -4,6 +4,7 @@
  * den Ansatz der Bank, nie `bank/` oder den Spielstand. Die Entscheidung trifft `bank/pruefe.ts`.
  */
 import { type Bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import type { Bundesland, ParameterId } from '../parameter/parameter.ts';
 import { kaufnebenkosten } from './kalkulation.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl, type Posten } from './kennzahl.ts';
@@ -31,6 +32,11 @@ export interface AntragEingabe {
     kalteBkMonatCent: Cents;
     mietvertragVorhanden: boolean;
     maklerSatzBp: Bp | null;
+    /**
+     * Z19: Monat des Erwerbs, wenn dort ein früherer Grunderwerbsteuersatz gilt (historisches Szenario). Fehlt das Feld,
+     * gilt der aktuelle Satz; freie Spiele setzen es nie, ihr Hash bleibt gleich.
+     */
+    grestMonat?: MonthIndex;
   };
   darlehenWunschCent: Cents;
   zinsbindungJahre: 5 | 10 | 15 | 20;
@@ -172,6 +178,7 @@ export function bankrechnung(a: AntragEingabe, b: BankAnsatz): Bankrechnung {
     kaufpreis: a.objekt.kaufpreisCent,
     bundesland: a.objekt.bundesland,
     maklerSatz: a.objekt.maklerSatzBp,
+    ...(a.objekt.grestMonat !== undefined ? { monat: a.objekt.grestMonat } : {}),
   }).summe;
 
   // K33 anrechenbare Miete des neuen Objekts (je Monat)

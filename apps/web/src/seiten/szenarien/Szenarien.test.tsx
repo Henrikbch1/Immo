@@ -16,6 +16,7 @@ const holder = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  useRouterState: () => '/spiel/aktuell/cockpit',
   useNavigate: () => (a: unknown) => {
     holder.navigiert.push(a);
     return Promise.resolve();
@@ -52,6 +53,7 @@ const { Szenarien } = await import('./Szenarien.tsx');
 const { SzenarioStart } = await import('./SzenarioStart.tsx');
 const { SzenarioEnde } = await import('./SzenarioEnde.tsx');
 const { weltDerApp } = await import('../../spiel/welt.ts');
+const { KapitelBanner } = await import('../../komponenten/KapitelBanner.tsx');
 
 beforeEach(() => {
   holder.navigiert.length = 0;
@@ -115,5 +117,23 @@ describe('Historische Szenarien (Z19)', () => {
     expect(screen.queryByText('Was dieser Zeitraum zeigt')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle zeigen' }));
     expect(screen.getByRole('table').querySelectorAll('tbody tr').length).toBe(2);
+  });
+
+  it('Banner: am Ende des Zeitraums führt es zur Auswertung, vorher nicht', async () => {
+    const sz = szenarioPerId('h4-zinswende');
+    if (!sz) throw new Error('H4 fehlt');
+    const s = historischesSpiel(sz, weltDerApp(), '00112233445566778899aabbccddeeff');
+    await storeMit(s);
+    render(<KapitelBanner />);
+    expect(screen.queryByText(/Der Zeitraum des Szenarios ist zu Ende/)).toBeNull();
+    cleanup();
+    const ende = s.meta.szenario?.endeMonat;
+    if (ende === undefined) throw new Error('H4 ohne Ende');
+    await storeMit({ ...s, uhr: { ...s.uhr, monat: ende } });
+    render(<KapitelBanner />);
+    expect(screen.getByText('Zinswende 2021 bis 2025: Der Zeitraum des Szenarios ist zu Ende.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Zur Auswertung' }).getAttribute('href')).toBe(
+      '/szenarien/$id/ende',
+    );
   });
 });

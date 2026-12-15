@@ -125,7 +125,9 @@ function erreicht(s: Spielstand, ziel: WarteZiel): boolean {
       );
     case 'ERHOEHUNG_WIRKSAM': {
       // Erst eine Erhöhung nach deinem Verlangen zählt, nicht die letzte Erhöhung des Verkäufers.
-      const x = s.befehlslog.findLast((b) => b.typ === 'mieterhoehungVormerken');
+      const x = s.befehlslog.findLast(
+        (b) => b.typ === 'mieterhoehungVormerken' && b.grundlage === 'VERGLEICHSMIETE_558',
+      );
       const mv = x && x.typ === 'mieterhoehungVormerken' ? s.mietvertraege[x.mvId] : undefined;
       return x !== undefined && mv?.letzteErhoehung !== undefined && mv.letzteErhoehung > x.monat;
     }

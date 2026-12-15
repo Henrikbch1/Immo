@@ -14,6 +14,7 @@ import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
 import { berechneDarlehen } from '../kalkulation/darlehen.ts';
+import { grestParameter } from '../kalkulation/kalkulation.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
@@ -77,11 +78,15 @@ export function antragEingabe(
   const preis = kaufpreisFuerBank(d, a);
   const knk = knkFuer(a, preis, welt, s.uhr.monat);
   if (!knk) return null;
+  const land = BUNDESLAND[statisch.land];
+  // Historischer Satz nur, wo er vom aktuellen abweicht: die Bank rechnet dann dieselben Nebenkosten wie der Kauf.
+  const historischerSatz = grestParameter(land, s.uhr.monat) !== grestParameter(land);
   return {
     objekt: {
       kaufpreisCent: preis,
       marktwertCent: wertKern(statisch, region, a.wahr, bewertungParameter()),
-      bundesland: BUNDESLAND[statisch.land],
+      bundesland: land,
+      ...(historischerSatz ? { grestMonat: s.uhr.monat } : {}),
       nkmIstMonatCent: a.wahr.istMieteCent,
       kalteBkMonatCent: cents(roundHalfAwayFromZero((a.wahr.hausgeldCent * pw('weg.umlagequote')) / EINS)),
       mietvertragVorhanden: unterlagen.includes('MIETVERTRAG'),

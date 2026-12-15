@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { bankAnsatz, profilMitte } from '../bank/profile.ts';
 import { cents, eur } from '../kern/geld.ts';
+import { monthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import {
   type AntragEingabe,
@@ -94,6 +95,13 @@ describe('K34 Mindestrendite (research/10 Zeile 567, T9)', () => {
 });
 
 describe('Bankrechnung', () => {
+  it('Z19: mit Erwerbsmonat rechnet die Bank die Grunderwerbsteuer zum damaligen Satz (HB 2013: 4,5 % statt 5,5 %)', () => {
+    const heute = bankrechnung(BASIS, B).knk.wert;
+    const damals = bankrechnung({ ...BASIS, objekt: { ...BASIS.objekt, grestMonat: monthIndex(2013, 6) } }, B)
+      .knk.wert;
+    expect(heute - damals).toBe(eur(1_500));
+  });
+
   it('jede Zahl hat eine Herleitung, die zum Wert führt (explain)', () => {
     const r = bankrechnung(BASIS, B);
     const { zwischen, ...haupt } = r;
