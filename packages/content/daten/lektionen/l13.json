@@ -12,13 +12,13 @@
     {
       "art": "RECHNUNG",
       "funktion": "BANK_MINDESTRENDITE",
-      "titel": "Was eine typische Bank mindestens sehen will"
+      "titel": "Was die Bank laut einer Quelle von 2021 mindestens sehen wollte"
     },
     {
       "art": "RECHNUNG",
       "funktion": "BELEIHUNG",
       "titel": "Beleihungswert und Auslauf",
-      "text": "Der [[beleihungswert|Beleihungswert]] liegt unter dem Kaufpreis."
+      "text": "Der [[beleihungswert|Beleihungswert]] liegt meist unter dem Marktwert."
     },
     {
       "art": "FRAGE",

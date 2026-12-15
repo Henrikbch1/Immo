@@ -43,6 +43,7 @@
   "quelle": {
     "vault": ["[[Ist-Miete]]", "[[Sollmiete]]", "[[Bierdeckelrechnung]]"],
     "recherche": "Recherche 14 §6 Nr. 2",
-    "stand": "2026-09"
+    "stand": "2026-09",
+    "undatiert": true
   }
 }

@@ -2,7 +2,7 @@
   "id": "l19",
   "nummer": 19,
   "titel": "Auch komplett saniert heißt nicht kostenfrei",
-  "kernaussage": "Sonderumlagen am Gemeinschaftseigentum und Übersanierung kosten Geld.",
+  "kernaussage": "Sonderumlagen am Gemeinschaftseigentum kosten Geld, und gut gemeinte Maßnahmen können Schäden verursachen.",
   "minuten": 3,
   "schritte": [
     {
@@ -24,7 +24,7 @@
     },
     {
       "art": "TEXT",
-      "text": "Auch [[uebersanierung|Übersanierung]] kostet: Maßnahmen, die sich nicht bezahlt machen oder Schäden verursachen."
+      "text": "Vorsicht auch bei [[uebersanierung|Übersanierung]]: Maßnahmen, die trotz guter Absicht Schäden verursachen, etwa eine Abdichtung, die Feuchtigkeit einschließt."
     },
     {
       "art": "FRAGE",
@@ -42,6 +42,7 @@
   "quelle": {
     "vault": ["[[Sonderumlage]]", "[[Uebersanierung]]"],
     "recherche": "Recherche 14 §6 Nr. 19",
-    "stand": "2026-09"
+    "stand": "2026-09",
+    "undatiert": true
   }
 }

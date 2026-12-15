@@ -43,6 +43,7 @@
   "quelle": {
     "vault": ["[[Bierdeckelrechnung]]", "[[Bruttomietrendite]]"],
     "recherche": "Recherche 14 §6 Nr. 1",
-    "stand": "2026-09"
+    "stand": "2026-09",
+    "undatiert": true
   }
 }

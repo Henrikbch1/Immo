@@ -2,7 +2,7 @@
   "id": "l22",
   "nummer": 22,
   "titel": "Struktur kommt nach dem Cashflow",
-  "kernaussage": "Eine vermögensverwaltende GmbH lohnt sich erst ab Portfoliogröße und Cashflow-Stärke; die private Bürgschaft bleibt oft.",
+  "kernaussage": "Ob und ab wann sich eine vermögensverwaltende GmbH lohnt, ist offen; zuerst muss der Cashflow der Wohnungen stimmen.",
   "minuten": 2,
   "schritte": [
     {
@@ -23,7 +23,7 @@
         "Nichts, die GmbH lohnt sich immer"
       ],
       "richtig": 0,
-      "erklaerung": "Eine Struktur verteilt Ergebnisse anders, sie schafft keine. Und die Bank verlangt oft trotzdem eine private Bürgschaft."
+      "erklaerung": "Eine Struktur verteilt Ergebnisse anders, sie schafft keine. Im Fallbeispiel der Quelle bürgte der Investor trotzdem privat gegenüber der Bank."
     }
   ],
   "begriffe": ["vvgmbh", "cashflow"],

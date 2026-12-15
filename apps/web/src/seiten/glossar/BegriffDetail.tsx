@@ -75,7 +75,10 @@ export function BegriffDetail({ id }: { id: string }) {
           </>
         ) : null}
         <dt className="text-muted">Stand</dt>
-        <dd className="m-0">{standText(b.stand)}</dd>
+        <dd className="m-0">
+          {b.quelleUndatiert ? `Vault-Eintrag ${standText(b.stand)}, Quelle undatiert` : standText(b.stand)}
+          {b.status === 'GESCHÄTZT' ? ', geschätzt' : ''}
+        </dd>
         <dt className="text-muted">Quelle</dt>
         <dd className="m-0">IC-Wissensvault: {b.vault.map(vaultName).join(', ')}</dd>
       </dl>

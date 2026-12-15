@@ -177,8 +177,11 @@ export function Lektion({ id }: { id: string }) {
       <p className="mt-6 max-w-prose text-sm text-muted">
         Quelle: IC-Wissensvault,{' '}
         {l.quelle.vault.map((v) => v.replace(/^\[\[|\]\]$/g, '').replace(/-/g, ' ')).join(', ')}, Stand{' '}
-        {standText(l.quelle.stand)}. Die Lektion erklärt unter den Annahmen des Beispiels und ist keine
-        Anlage-, Steuer- oder Rechtsberatung.
+        {l.quelle.undatiert
+          ? `des Vault-Eintrags ${standText(l.quelle.stand)}, Quelle undatiert`
+          : standText(l.quelle.stand)}
+        . Die Lektion erklärt unter den Annahmen des Beispiels und ist keine Anlage-, Steuer- oder
+        Rechtsberatung.
       </p>
       <ErklaerKarte
         kennzahlen={erkl?.kennzahlen ?? {}}

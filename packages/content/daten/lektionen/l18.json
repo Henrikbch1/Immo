@@ -30,18 +30,19 @@
       "art": "FRAGE",
       "frage": "Welcher Hinweis spricht für einen Standort?",
       "antworten": [
-        "Wohnungen werden schnell wieder vermietet",
+        "Die Bevölkerung wächst, es gibt Arbeit und eine Hochschule",
         "Der Preis je m² ist der niedrigste im Land",
         "Es gibt viele leere Wohnungen"
       ],
       "richtig": 0,
-      "erklaerung": "Schnelle Wiedervermietung zeigt Nachfrage. Ein sehr niedriger Preis kann auch fehlende Nachfrage spiegeln."
+      "erklaerung": "Bevölkerungsentwicklung, Arbeitsmarkt und Hochschule sind Hinweise auf Nachfrage. Ein sehr niedriger Preis kann auch fehlende Nachfrage spiegeln."
     }
   ],
   "begriffe": ["standort", "leerstand", "bruttomietrendite"],
   "quelle": {
     "vault": ["[[Lohnenswerter-Standort]]", "[[Mikrolage]]"],
     "recherche": "Recherche 14 §6 Nr. 18",
-    "stand": "2026-09"
+    "stand": "2026-09",
+    "undatiert": true
   }
 }

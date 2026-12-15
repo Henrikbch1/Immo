@@ -1,2 +1,2 @@
 /** Aktueller Sprint (docs/plan/11-umsetzung-sprints.md). Am Sprint-Ende hochzählen. */
-export const SPRINT = 'Z19';
+export const SPRINT = 'Z20';

@@ -18,9 +18,9 @@ describe('glossarAnsicht (S-34)', () => {
   });
 
   it('die Suche findet Synonyme und behält die Rangfolge', () => {
-    const a = glossarAnsicht('LTV');
+    const a = glossarAnsicht('NKA');
     expect(a.gruppen).toHaveLength(1);
-    expect(a.gruppen[0]?.begriffe[0]?.id).toBe('beleihungsauslauf');
+    expect(a.gruppen[0]?.begriffe[0]?.id).toBe('nebenkostenabrechnung');
     expect(glossarAnsicht('xyzxyz').treffer).toBe(0);
   });
 });

@@ -60,6 +60,7 @@
     "synonyme": ["Bauträgerpreis"],
     "kurz": "Der höhere Quadratmeterpreis beim Kauf direkt vom Bauträger. Er enthält dessen Gewinn und drückt Rendite und Cashflow über Jahre; vergleiche den Preis je m² mit Bestandswohnungen am Ort.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["kaufpreisfaktor", "bruttomietrendite"],
     "lektion": "l20",
     "vault": ["[[Bautraegeraufschlag]]"]
@@ -67,13 +68,14 @@
   {
     "id": "beleihungsauslauf",
     "wort": "Beleihungsauslauf",
-    "synonyme": ["LTV", "Loan to Value", "Beleihungsquote", "Beleihungsgrenze"],
-    "kurz": "Das Darlehen im Verhältnis zum Beleihungswert. Je höher der Auslauf, desto höher meist der Zinsaufschlag; niedrig beliehener Bestand stärkt die Bonität für weitere Käufe.",
+    "synonyme": ["Beleihungsquote", "Beleihungsgrenze"],
+    "kurz": "Das Darlehen im Verhältnis zum Beleihungswert. Nicht verwechseln mit dem Loan to Value, das sich meist auf den Marktwert bezieht. Ein Kaufpreis über dem Wert der Bank kann die Konditionen verschlechtern.",
     "formel": {
       "text": "Darlehen ÷ Beleihungswert × 100",
       "beispiel": "100.000 € ÷ 110.000 € = 90,9 %"
     },
     "stand": "2021-04",
+    "status": "ABGELEITET",
     "verwandt": ["beleihungswert", "portfoliobetrachtung"],
     "lektion": "l14",
     "vault": ["[[Beleihungsgrenze]]"]
@@ -105,6 +107,7 @@
     "synonyme": ["Bierdeckel", "Schnelltest"],
     "kurz": "Ein Schnelltest für Angebote: Aus Kaufpreis und Miete ergibt sich in Sekunden die Bruttomietrendite. So sortierst du Angebote aus, bevor du Zeit in eine Vollkalkulation steckst.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["bruttomietrendite", "kaufpreisfaktor", "nettomietrendite"],
     "lektion": "l01",
     "vault": ["[[Bierdeckelrechnung]]"]
@@ -113,8 +116,9 @@
     "id": "bruttokaltmiete",
     "wort": "Bruttokaltmiete",
     "synonyme": ["Jahresbruttokaltmiete", "JBKM"],
-    "kurz": "Die Miete ohne Heizkosten, aber mit den übrigen kalten Betriebskosten. Manche Banken legen sie ihrer Haushaltsrechnung zugrunde und rechnen nur einen Teil davon als Einkommen an.",
+    "kurz": "Die Miete ohne Heizkosten. Ob die übrigen kalten Betriebskosten dazugehören, lässt die Quelle offen. Manche Banken legen sie ihrer Haushaltsrechnung zugrunde und rechnen nur einen Teil davon als Einkommen an.",
     "stand": "2021-04",
+    "status": "ABGELEITET",
     "verwandt": ["nettokaltmiete", "haushaltsrechnung", "sicherheitsabschlag"],
     "vault": ["[[Jahresbruttokaltmiete]]"]
   },
@@ -151,8 +155,10 @@
     "id": "cashflow-nach-steuern",
     "wort": "Cashflow nach Steuern",
     "synonyme": ["Nachsteuer-Cashflow"],
-    "kurz": "Der Cashflow vor Steuern plus Steuererstattung oder minus Steuerzahlung aus der Vermietung. Eine Erstattung aus Anfangsverlusten ist kein Ertrag der Wohnung und schrumpft mit der Zeit.",
+    "kurz": "Der Cashflow vor Steuern plus Steuererstattung oder minus Steuerzahlung aus der Vermietung. Eine Erstattung aus Anfangsverlusten verschlechtert sich meist mit der Zeit; rechne nicht dauerhaft mit ihr.",
     "stand": "2026-09",
+    "status": "ABGELEITET",
+    "quelleUndatiert": true,
     "verwandt": ["cashflow-vor-steuern", "steuerliches-ergebnis", "grenzsteuersatz"],
     "lektion": "l05",
     "vault": ["[[Cashflow-vor-und-nach-Steuern]]"]
@@ -188,6 +194,7 @@
     "synonyme": ["EK", "Eigenmittel", "Finanzierungsquote", "Vollfinanzierung"],
     "kurz": "Der Teil des Kaufs, den du aus eigenem Geld bezahlst statt mit Kredit. Oft deckt es die Kaufnebenkosten, während der Kaufpreis finanziert wird.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["kaufnebenkosten", "hebeleffekt", "liquiditaetspuffer"],
     "lektion": "l10",
     "vault": ["[[Eigenkapital]]"]
@@ -202,6 +209,7 @@
       "beispiel": "1.200 € ÷ 15.000 € = 8,0 %"
     },
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["hebeleffekt", "eigenkapital"],
     "lektion": "l12",
     "vault": ["[[Eigenkapitalrendite]]"]
@@ -257,6 +265,7 @@
     "kurz": "Das Sicherungsrecht, das sich die Bank ins Grundbuch eintragen lässt. Die Wohnung haftet damit für den Kredit und kann im Ernstfall verwertet werden.",
     "rechtsgrundlage": "§§ 1191 ff. BGB",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["beleihungswert"],
     "vault": ["[[Grundschuld]]"]
   },
@@ -295,10 +304,9 @@
     "wort": "Instandhaltungsreserve",
     "synonyme": ["Instandhaltungsrücklage"],
     "kurz": "Ein Betrag, den du in deiner Rechnung jedes Jahr für künftige Reparaturen zurücklegst. Er ist deine eigene Planungsgröße und nicht dasselbe wie die Erhaltungsrücklage der Eigentümergemeinschaft.",
-    "rechtsgrundlage": "§ 28 II. BV (Richtwerte)",
     "stand": "2026-09-30",
     "verwandt": ["erhaltungsruecklage", "sonderumlage", "mietausfallreserve"],
-    "vault": ["[[Instandhaltungsreserve]]"]
+    "vault": ["[[Instandhaltungsreserve]]", "[[Instandhaltungsplanung]]"]
   },
   {
     "id": "ist-miete",
@@ -396,6 +404,7 @@
     "synonyme": ["Liquiditätspuffer", "Puffer", "Reserve", "Notgroschen"],
     "kurz": "Das Geld, das nach dem Kauf auf dem Konto bleibt, um Mietausfälle und Reparaturen abzufangen. Ohne Puffer kann schon eine Heizung die Finanzierung ins Wanken bringen.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["negativer-cashflow", "eigenkapital", "mietausfallreserve"],
     "lektion": "l11",
     "vault": ["[[Liquiditaetspuffer]]"]
@@ -406,6 +415,7 @@
     "synonyme": ["Standort", "Lage", "Mikrolage"],
     "kurz": "Ein Ort, an dem der Kaufpreis zur Miete passt und die Nachfrage dauerhaft trägt. Ein günstiger Preis ohne Nachfrage führt zu Leerstand.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["risikostreuung", "leerstand"],
     "lektion": "l18",
     "vault": ["[[Lohnenswerter-Standort]]", "[[Mikrolage]]"]
@@ -455,6 +465,7 @@
     "synonyme": ["Zuzahlung", "Unterdeckung"],
     "kurz": "Wenn Miete minus laufende Ausgaben und Bankrate einen Fehlbetrag ergibt. Das ist kein Tabu, aber eine Zuzahlung aus deinem Einkommen, die dauerhaft tragbar sein muss.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["cashflow-vor-steuern", "liquiditaetspuffer"],
     "lektion": "l08",
     "vault": ["[[Negativer-Cashflow]]"]
@@ -498,6 +509,7 @@
     "synonyme": ["Übergabe", "Besitzübergang", "NLW"],
     "kurz": "Der Tag, ab dem Mieten und Kosten dir gehören. Kaufvertrag, Nutzen-Lasten-Wechsel und Grundbucheintrag sind drei verschiedene Termine.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["kaufnebenkosten"],
     "vault": ["[[Nutzen-Lasten-Wechsel]]"]
   },
@@ -515,7 +527,7 @@
     "id": "portfoliobetrachtung",
     "wort": "Portfoliobetrachtung der Bank",
     "synonyme": ["Portfoliobetrachtung"],
-    "kurz": "Ist dein persönlicher Kreditrahmen ausgeschöpft, beurteilt die Bank dich am Bestand. Niedrig beliehene Wohnungen machen weitere Käufe dann leichter.",
+    "kurz": "Ist dein persönlicher Kreditrahmen ausgeschöpft, kann die Bank laut Quelle auf deinen Bestand schauen. Niedrig beliehene Wohnungen können weitere Finanzierungen dann ermöglichen.",
     "stand": "2021-04",
     "verwandt": ["kreditrahmen", "beleihungsauslauf"],
     "lektion": "l14",
@@ -535,7 +547,7 @@
     "id": "regulatorisches-risiko",
     "wort": "Regulatorisches Bestandsrisiko",
     "synonyme": ["Regulierungsrisiko", "Nachrüstpflicht"],
-    "kurz": "Das Risiko, dass neue gesetzliche Pflichten bei Heizung, Dämmung oder CO₂-Kosten Investitionen auslösen, die die normale Instandhaltungsreserve nicht abdeckt.",
+    "kurz": "Das Risiko, dass neue gesetzliche Pflichten bei Heizung, Solaranlage oder CO₂-Kosten Investitionen auslösen, die die normale Instandhaltungsreserve nicht abdeckt.",
     "stand": "2026-09-27",
     "verwandt": ["co2-kostenaufteilung", "instandhaltungsreserve"],
     "lektion": "l21",
@@ -567,6 +579,7 @@
     "synonyme": ["selbsttragend", "Selbstzahler"],
     "kurz": "Eine vermietete Wohnung, deren Miete alle laufenden Kosten, Rücklagen und die Bankrate deckt. Das muss auch nach der Zinsbindung noch gelten.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["cashflow-vor-steuern", "anschlussfinanzierung"],
     "lektion": "l06",
     "vault": ["[[Selbst-abzahlende-Immobilie]]"]
@@ -607,6 +620,7 @@
     "synonyme": ["WEG-Sonderumlage"],
     "kurz": "Ein einmaliger Zusatzbeitrag aller Eigentümer, wenn eine größere Maßnahme am Gemeinschaftseigentum nicht aus der Rücklage bezahlt werden kann.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["erhaltungsruecklage", "hausgeld", "instandhaltungsreserve"],
     "lektion": "l19",
     "vault": ["[[Sonderumlage]]"]
@@ -687,7 +701,7 @@
     "id": "zinsbindung",
     "wort": "Zinsbindung",
     "synonyme": ["Sollzinsbindung", "Festschreibung"],
-    "kurz": "Der Zeitraum, für den der Sollzins fest vereinbart ist, etwa zehn Jahre. Danach brauchst du eine Anschlussfinanzierung zum dann gültigen Zins.",
+    "kurz": "Der Zeitraum, für den der Sollzins fest vereinbart ist, oft fünf bis zehn Jahre. Danach brauchst du eine Anschlussfinanzierung zum dann gültigen Zins.",
     "stand": "2020-11",
     "verwandt": ["anschlussfinanzierung", "zins", "restschuld"],
     "lektion": "l15",
@@ -697,8 +711,9 @@
     "id": "uebersanierung",
     "wort": "Übersanierung",
     "synonyme": ["zu gut saniert"],
-    "kurz": "Bauliche Maßnahmen, die trotz guter Absicht Schäden verursachen oder sich nicht bezahlt machen, etwa eine vollständige Abdichtung, die Feuchtigkeit einschließt.",
+    "kurz": "Bauliche Maßnahmen, die trotz guter Absicht Schäden verursachen, etwa eine vollständige Abdichtung, die Feuchtigkeit im Gebäude einschließt.",
     "stand": "2026-09",
+    "quelleUndatiert": true,
     "verwandt": ["sonderumlage"],
     "lektion": "l19",
     "vault": ["[[Uebersanierung]]"]

@@ -26,6 +26,8 @@ const MentorQuelle = z.object({
   vault: z.array(VaultLink).min(1),
   /** Stand der Fachaussage laut Vault. */
   stand: Stand,
+  /** Die Vault-Notiz nennt keinen Stand der Quelle; `stand` ist dann der Stand des Vault-Eintrags. */
+  undatiert: z.literal(true).optional(),
   /** Tag der Prüfung des Textes gegen den Vault. */
   geprueft: Pruefdatum,
 });

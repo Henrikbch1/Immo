@@ -75,6 +75,12 @@ export const Lektion = z.object({
   fall: z.partialRecord(FallFeld, z.number().int()).optional(),
   schritte: z.array(LektionSchritt).min(3).max(7),
   begriffe: z.array(BegriffId).min(1),
-  quelle: z.object({ vault: z.array(VaultLink).min(1), recherche: z.string().min(3), stand: Stand }),
+  quelle: z.object({
+    vault: z.array(VaultLink).min(1),
+    recherche: z.string().min(3),
+    stand: Stand,
+    /** Die Vault-Notiz nennt keinen Stand der Quelle; `stand` ist dann der Stand des Vault-Eintrags. */
+    undatiert: z.literal(true).optional(),
+  }),
 });
 export type Lektion = z.infer<typeof Lektion>;

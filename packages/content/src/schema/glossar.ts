@@ -21,6 +21,10 @@ export const Begriff = z.object({
   formel: z.object({ text: z.string().min(3), beispiel: z.string().min(3) }).optional(),
   rechtsgrundlage: z.string().min(3).optional(),
   stand: Stand,
+  /** Fehlt: BELEGT. ABGELEITET oder GESCHÄTZT, wenn die Aussage über die Vault-Notiz hinausgeht (Fachprüfung Z20). */
+  status: z.enum(['ABGELEITET', 'GESCHÄTZT']).optional(),
+  /** Die Vault-Notiz nennt keinen Stand der Quelle; `stand` ist dann der Stand des Vault-Eintrags. */
+  quelleUndatiert: z.literal(true).optional(),
   verwandt: z.array(BegriffId),
   lektion: LektionId.optional(),
   vault: z.array(VaultLink).min(1),

@@ -34,6 +34,7 @@
   "quelle": {
     "vault": ["[[Cashflow-vor-und-nach-Steuern]]", "[[Tilgung]]", "[[AfA]]"],
     "recherche": "Recherche 14 §6 Nr. 5",
-    "stand": "2026-09"
+    "stand": "2026-09",
+    "undatiert": true
   }
 }

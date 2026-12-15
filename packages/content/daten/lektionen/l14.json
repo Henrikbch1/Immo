@@ -2,12 +2,12 @@
   "id": "l14",
   "nummer": 14,
   "titel": "Wachstum braucht Bonität",
-  "kernaussage": "Ist der Kreditrahmen ausgeschöpft, zählt der Bestand; ein niedriger Beleihungsauslauf durch Tilgung macht weitere Käufe möglich.",
+  "kernaussage": "Ist der Kreditrahmen ausgeschöpft, kann die Bank laut Quelle auf den Bestand schauen; ein niedriger Beleihungsauslauf durch Tilgung kann weitere Käufe ermöglichen.",
   "minuten": 3,
   "schritte": [
     {
       "art": "TEXT",
-      "text": "Dein [[kreditrahmen|Kreditrahmen]] ist endlich. Danach schaut die Bank auf den Bestand, das ist die [[portfoliobetrachtung|Portfoliobetrachtung]]."
+      "text": "Dein [[kreditrahmen|Kreditrahmen]] ist endlich. Danach kann die Bank laut Quelle auf den Bestand schauen, das ist die [[portfoliobetrachtung|Portfoliobetrachtung]]."
     },
     {
       "art": "RECHNUNG",
@@ -29,10 +29,10 @@
     },
     {
       "art": "FRAGE",
-      "frage": "Was macht weitere Käufe leichter, wenn dein Einkommen ausgeschöpft ist?",
+      "frage": "Was kann weitere Käufe leichter machen, wenn dein Einkommen ausgeschöpft ist?",
       "antworten": ["Ein niedrig beliehener Bestand", "Ein höherer Kaufpreis", "Ein Konto ohne Reserve"],
       "richtig": 0,
-      "erklaerung": "Niedrig beliehene Wohnungen geben der Bank Sicherheit. Deshalb stärkt Tilgung über die Jahre deine Bonität."
+      "erklaerung": "Niedrig beliehene Wohnungen geben der Bank Sicherheit. Laut Quelle kann Tilgung über die Jahre so weitere Finanzierungen ermöglichen."
     }
   ],
   "begriffe": ["kreditrahmen", "portfoliobetrachtung", "beleihungsauslauf"],

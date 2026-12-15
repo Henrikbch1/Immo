@@ -5,7 +5,7 @@ import { ankerVon, glossarAnsicht, ZIFFERN } from './ansicht.ts';
 
 /**
  * S-34 Glossar (Z20 T2): Begriffe A bis Z wie ein Register im Aktenordner (ADR 0012). Links das Register der
- * Anfangsbuchstaben, rechts die Einträge. Die Suche findet auch Synonyme und Abkürzungen („LTV“).
+ * Anfangsbuchstaben, rechts die Einträge. Die Suche findet auch Synonyme und Abkürzungen („NKA“).
  */
 export function Glossar({ suche: start = '' }: { suche?: string }) {
   useSeitentitel('Glossar');
@@ -85,7 +85,7 @@ export function Glossar({ suche: start = '' }: { suche?: string }) {
         <div>
           {a.treffer === 0 ? (
             <p className="m-0">
-              Kein Begriff passt zu „{suche.trim()}“. Versuch ein kürzeres Wort oder eine Abkürzung wie LTV
+              Kein Begriff passt zu „{suche.trim()}“. Versuch ein kürzeres Wort oder eine Abkürzung wie NKA
               oder AfA.
             </p>
           ) : null}

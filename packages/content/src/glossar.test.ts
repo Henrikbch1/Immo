@@ -15,8 +15,8 @@ describe('Glossar der Daten (Z20 T1)', () => {
     }
   });
 
-  it('findet Synonyme: LTV führt zum Beleihungsauslauf (03 S-34)', () => {
-    expect(sucheBegriffe('LTV')[0]?.id).toBe('beleihungsauslauf');
+  it('findet Synonyme: NKA führt zur Nebenkostenabrechnung (03 S-34)', () => {
+    expect(sucheBegriffe('NKA')[0]?.id).toBe('nebenkostenabrechnung');
     expect(sucheBegriffe('afa')[0]?.id).toBe('afa');
     expect(sucheBegriffe('grest')[0]?.id).toBe('grunderwerbsteuer');
     expect(sucheBegriffe('')).toHaveLength(GLOSSAR.length);

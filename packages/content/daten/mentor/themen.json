@@ -18,7 +18,12 @@
     ],
     "lektion": "l11",
     "reaktion": { "lernmodus": "HINWEIS_PRUEFFRAGEN", "standard": "HINWEIS", "profi": "AUS" },
-    "quelle": { "vault": ["[[Liquiditaetspuffer]]"], "stand": "2026-09", "geprueft": "2026-12-15" }
+    "quelle": {
+      "vault": ["[[Liquiditaetspuffer]]"],
+      "stand": "2026-09",
+      "undatiert": true,
+      "geprueft": "2026-12-15"
+    }
   },
   {
     "id": "BINDUNG_OHNE_ANSCHLUSS",
@@ -62,6 +67,7 @@
     "quelle": {
       "vault": ["[[Negativer-Cashflow]]", "[[Liquiditaetspuffer]]"],
       "stand": "2026-09",
+      "undatiert": true,
       "geprueft": "2026-12-15"
     }
   },
@@ -78,7 +84,7 @@
       },
       {
         "frage": "Was bedeutet ein Mieterwechsel für deinen Cashflow?",
-        "antwort": "Leerstand und Vermietungskosten können mehr kosten, als eine Erhöhung bringt. Die Vollkalkulation rechnet beides."
+        "antwort": "Zieht jemand aus, fehlen Mieten und es entstehen Vermietungskosten. Stell beides in der Vollkalkulation gegen das Plus der Erhöhung."
       }
     ],
     "reaktion": { "lernmodus": "HINWEIS", "standard": "AUS", "profi": "AUS" },

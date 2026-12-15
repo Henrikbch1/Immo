@@ -85,7 +85,7 @@ export function begriffPerId(id: string): Begriff | undefined {
 }
 
 /**
- * Suche über Wort und Synonyme (S-34: „LTV“ findet Beleihungsauslauf). Treffer am Wortanfang zuerst, dann Teiltreffer;
+ * Suche über Wort und Synonyme (S-34: „NKA“ findet die Nebenkostenabrechnung). Treffer am Wortanfang zuerst, dann Teiltreffer;
  * leere Suche liefert alle Begriffe.
  */
 export function sucheBegriffe(suche: string, begriffe: readonly Begriff[] = GLOSSAR): Begriff[] {
