@@ -62,13 +62,15 @@ export function useMentor(): MentorZustand {
   }, [hinweis, imBesuch, monat, pfad]);
 
   useEffect(() => {
+    // Ohne Spielstand (Laden, kein Spiel) gibt es keine Lage; sonst zählten alle offenen Themen als erledigt.
+    if (!lage) return;
     const v = mentorSpeicher.lese();
     const neu = abgleichen(
       v,
       aktiv.map((a) => a.thema),
     );
     if (neu !== v) mentorSpeicher.schreibe(neu);
-  }, [aktiv]);
+  }, [lage, aktiv]);
 
   return { pfad, bereich: bereichAusPfad(pfad), monat, aktiv, hinweis };
 }
