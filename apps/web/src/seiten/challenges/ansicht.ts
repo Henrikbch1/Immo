@@ -138,18 +138,26 @@ function differenz(cent: number): string {
   return cent > 0 ? `${euro(cent, true)} mehr` : `${euro(-cent, true)} weniger`;
 }
 
-const lauefe = new Map<string, Spielstand>();
+interface MusterLauf {
+  stand: Spielstand;
+  schritte: Entscheidung[];
+}
+
+const lauefe = new Map<string, MusterLauf>();
 
 /** Stand nach der Musterlösung derselben Challenge (gleicher Seed, gleicher Vorlauf); einmal je Sitzung gerechnet. */
-export function musterStand(c: Challenge, welt: Welt): { stand: Spielstand; schritte: Entscheidung[] } {
+export function musterStand(c: Challenge, welt: Welt): MusterLauf {
+  const gemerkt = lauefe.get(c.id);
+  if (gemerkt) return gemerkt;
   const lauf = spieleMusterloesung(challengeSpiel(c, welt, { ironman: false }), welt, c);
-  lauefe.set(c.id, lauf.stand);
-  return {
+  const m: MusterLauf = {
     stand: lauf.stand,
     schritte: lauf.schritte
       .filter((s) => s.schritt.aktion.aktion !== 'WARTEN')
       .map((s) => ({ monat: monatLang(s.stand.uhr.monat), text: s.schritt.titel })),
   };
+  lauefe.set(c.id, m);
+  return m;
 }
 
 export function vergleich(c: Challenge, du: Spielstand, welt: Welt): Vergleich | null {
