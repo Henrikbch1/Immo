@@ -42,8 +42,8 @@ für ZD offenen.
 |---|---|---|
 | Ziele | Fortschrittsbalken nennt den Wert nur im Text darüber; Eingabefelder der Vorlagen sind auf dem Handy breiter als nötig | gering |
 | Ziele | Offene Meilensteine stehen eingeklappt in einer Liste; im Design-Durchgang als Register-Seite prüfen | gering |
+| Ziele | „Sorgfalt“: erreichte Auszeichnung zeigt „erreicht“ unter dem Text, offene „0 von 3“ rechts; eine Spalte für beide | gering |
 | Challenges | Titelzeile der Karten hat eine feste Mindesthöhe; bei langen Titeln auf dem Handy prüfen | gering |
-| Fußzeile | Sprintangabe kommt aus dem Build (`BUILD_INFO`); ein alter Build zeigt den alten Sprint | gering |
 
 Weitere Screens wurden in Z21 nicht neu geprüft; ihre Befunde stehen in den Sprintberichten Z5 bis Z20 unter
 „Befunde und offene Punkte“.
