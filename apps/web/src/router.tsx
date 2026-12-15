@@ -131,6 +131,12 @@ const akademie = createRoute({
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/akademie/Akademie.tsx'), 'Akademie'),
 });
+const zieleRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/ziele',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/ziele/Ziele.tsx'), 'Ziele'),
+});
 const post = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/post',
@@ -625,6 +631,7 @@ const routeTree = wurzel.addChildren([
   spielstaende,
   lernpfadRoute,
   akademie,
+  zieleRoute,
   glossarRoute,
   begriffRoute,
   akademieRoute,

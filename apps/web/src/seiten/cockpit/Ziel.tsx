@@ -2,11 +2,12 @@ import type { Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
 import { zielAnsicht } from './ansicht.ts';
 
 /** Dein Ziel: der Vorsatz aus dem Debrief und die freien Aktionspunkte des Monats. */
 export function Ziel({ stand }: { stand: Spielstand }) {
-  const z = zielAnsicht(stand);
+  const z = zielAnsicht(stand, weltDerApp());
   return (
     <section aria-labelledby="ziel-titel">
       <h2 id="ziel-titel" className="m-0 mb-1 text-xl">
@@ -28,6 +29,17 @@ export function Ziel({ stand }: { stand: Spielstand }) {
             </Link>
           </p>
         )}
+        {z.ziel ? (
+          <p className="mt-3 mb-0">
+            {z.ziel.titel}: {z.ziel.istText} von {z.ziel.zielText}
+            {z.ziel.bisText ? ` bis ${z.ziel.bisText}` : ''}.
+          </p>
+        ) : null}
+        <p className="mt-1 mb-0 text-sm">
+          <Link to="/spiel/$spielId/ziele" params={{ spielId: SPIEL_ID }} className={textLink}>
+            {z.ziel ? 'Ziele und Meilensteine' : 'Ziel setzen'}
+          </Link>
+        </p>
         <p className="mt-3 mb-0 text-sm">{z.apText}</p>
       </div>
     </section>

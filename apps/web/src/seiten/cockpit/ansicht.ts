@@ -1,14 +1,17 @@
 /** Sicht des Ziel-Blocks im Cockpit (03 S-06, AK-S36-4): Vorsatz aus dem letzten Debrief und freie Aktionspunkte. */
-import type { MonthIndex, Spielstand } from '@immo/sim-core';
+import type { MonthIndex, Spielstand, Welt } from '@immo/sim-core';
+import { type ZielZeile, zielZeilen } from '../ziele/ansicht.ts';
 
 export interface ZielAnsicht {
   /** Vorsatz des jüngsten Jahres mit Vorsatz; `null`, wenn du noch keinen gesetzt hast. */
   vorsatz: { text: string; jahr: number; monat: MonthIndex | null } | null;
+  /** Erstes aktives Ziel (S-37), falls eines gesetzt ist. */
+  ziel?: ZielZeile;
   apFrei: number;
   apText: string;
 }
 
-export function zielAnsicht(s: Spielstand): ZielAnsicht {
+export function zielAnsicht(s: Spielstand, welt: Welt | null = null): ZielAnsicht {
   const jahre = Object.keys(s.jahresabschluss)
     .map(Number)
     .filter((j) => Number.isFinite(j))
@@ -22,8 +25,10 @@ export function zielAnsicht(s: Spielstand): ZielAnsicht {
     }
   }
   const apFrei = s.zeit.apFrei;
+  const [ziel] = zielZeilen(s, welt, null);
   return {
     vorsatz,
+    ...(ziel ? { ziel } : {}),
     apFrei,
     apText:
       apFrei === 0
