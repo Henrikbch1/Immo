@@ -477,6 +477,8 @@ export interface KalkulationsEingabe {
   zinsbindungJahre: number;
   /** Z20: Spielmonat des Erwerbs; bestimmt den Grunderwerbsteuersatz (sonst der aktuelle). */
   monat?: MonthIndex;
+  /** Z20: eigene Mietausfallquote (Annahmen aus dem Kauf-Review); ohne Angabe der Parameter `kalk.mietausfall.quote`. */
+  mietausfallQuoteBp?: Bp;
 }
 
 export interface Kalkulation {
@@ -547,7 +549,7 @@ export function kalkuliere(e: KalkulationsEingabe): Kalkulation {
     baujahr: e.baujahr,
     ...(e.aufzug ? { aufzug: true } : {}),
   });
-  const mietausfall = mietausfallreserve(bd.jahresmiete);
+  const mietausfall = mietausfallreserve(bd.jahresmiete, e.mietausfallQuoteBp);
   const nettorendite = nettomietrendite(bd.jahresmiete, nuKostenJahr, gesamtkosten);
 
   const darlehensplan =

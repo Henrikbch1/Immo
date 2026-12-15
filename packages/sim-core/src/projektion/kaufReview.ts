@@ -18,6 +18,34 @@ export type ReviewUrsache =
   | 'ZAHLUNGSAUSFALL'
   | 'ZINS_ANDERS';
 export type Lernfrage = 'LEERSTAND' | 'MIETE' | 'KOSTEN' | 'ZINS' | 'PASST';
+/** Art der Ursache (03 S-42, Z20 T8): eigene Entscheidung, Pech, Glück oder Markt. Fehlerkultur: Aufgabe, nicht Person. */
+export type UrsachenArt = 'ENTSCHEIDUNG' | 'PECH' | 'GLUECK' | 'MARKT';
+
+/** Grundart je Ursache: Miete und Zins hast du selbst festgelegt, Hausgeld beschließt die WEG, Ausfall und Leerstand treffen dich. */
+const URSACHEN_ART: Readonly<Record<ReviewUrsache, UrsachenArt>> = {
+  LEERSTAND: 'PECH',
+  ZAHLUNGSAUSFALL: 'PECH',
+  MIETE_NIEDRIGER: 'ENTSCHEIDUNG',
+  MIETE_HOEHER: 'ENTSCHEIDUNG',
+  HAUSGELD_ABWEICHEND: 'MARKT',
+  ZINS_ANDERS: 'ENTSCHEIDUNG',
+};
+
+/** Posten, bei denen mehr Ist besser ist; bei den übrigen ist weniger besser. */
+const MEHR_IST_BESSER: ReadonlySet<ReviewPosten> = new Set(['KALTMIETE', 'CF_VOR_STEUERN', 'TILGUNG']);
+
+/** Art der Ursache einer Zeile: Pech oder Markt zu deinen Gunsten heißt Glück. */
+export function ursachenArt(
+  posten: ReviewPosten,
+  ursache: ReviewUrsache,
+  erwartet: number,
+  ist: number,
+): UrsachenArt {
+  const art = URSACHEN_ART[ursache];
+  if (art === 'ENTSCHEIDUNG') return art;
+  const besser = MEHR_IST_BESSER.has(posten) ? ist > erwartet : ist < erwartet;
+  return besser ? 'GLUECK' : art;
+}
 
 export interface ReviewZeile {
   posten: ReviewPosten;
@@ -26,6 +54,8 @@ export interface ReviewZeile {
   /** Abweichung Ist gegen Erwartung in Basispunkten der Erwartung (bei Erwartung 0: 10 000 bei Abweichung, sonst 0). */
   abweichungBp: Bp;
   ursache?: ReviewUrsache;
+  /** Nur mit Ursache. */
+  art?: UrsachenArt;
 }
 
 export interface KaufReview {
@@ -105,7 +135,9 @@ export function kaufReview(s: Spielstand, objektId: string): KaufReview | null {
       erwartet: kennzahl(`review.${k}.erwartet`, erwartetCent, einheit),
       ist: kennzahl(`review.${k}.ist`, istCent, einheit),
       abweichungBp: a,
-      ...(a > schwelle && ursache ? { ursache } : {}),
+      ...(a > schwelle && ursache
+        ? { ursache, art: ursachenArt(posten, ursache, erwartetCent, istCent) }
+        : {}),
     };
   };
   const mieteUrsache: ReviewUrsache =

@@ -15,6 +15,7 @@ import type { Nebenkostenabrechnung } from '../betriebskosten/typen.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import type { EreignisZustand } from '../ereignisse/typen.ts';
 import type { Bauprojekt, Gebaeude } from '../gebaeude/typen.ts';
+import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
@@ -298,11 +299,29 @@ export interface Spielstand {
     monatsbericht: MonatsberichtModus;
     /** Warnschwelle für das Girokonto (Reserve), Cent. */
     reserveSchwelleCent: number;
+    /** Z20: eigene Annahmen für den Kalkulator; fehlt, solange keine übernommen wurden. */
+    annahmen?: Annahmen;
   };
   /** Einstiegsszenario K2 (03 §K2): Schritt, gezeigte Hinweise und Suchvorschlag. Fehlt im freien Spiel. */
   szenario?: SzenarioZustand;
   /** Kauf-Review je Objekt (03 S-42): fällig 12 Monate nach Übergabe. */
   review: Record<string, { faellig: MonthIndex; gesehen: boolean; notiz?: string }>;
+  /** Z20: Tagebuch (03 S-36 Archiv, S-42): Notizen mit Spielmonat, optional zu einem Objekt. Fehlt in älteren Ständen. */
+  tagebuch?: TagebuchEintrag[];
+}
+
+export interface TagebuchEintrag {
+  monat: MonthIndex;
+  text: string;
+  objektId?: string;
+}
+
+/** Z20: eigene Annahmen für künftige Kalkulationen, übernommen aus dem Kauf-Review (03 S-42). */
+export interface Annahmen {
+  /** Mietausfall als Anteil der Jahresmiete. */
+  mietausfallBp?: Bp;
+  /** Nicht umlagefähige Kosten je m² Wohnfläche und Monat. */
+  nichtUmlagefJeM2Cent?: Cents;
 }
 
 export type MonatsberichtModus = 'IMMER' | 'AUFFAELLIG' | 'NIE';

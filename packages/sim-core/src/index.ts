@@ -124,6 +124,7 @@ export * from './projektion/nettovermoegen.ts';
 export * from './projektion/objektDetail.ts';
 export * from './projektion/portfolio.ts';
 export * from './projektion/portfolioParameter.ts';
+export * from './projektion/schattenrechnung.ts';
 export * from './projektion/spielerSicht.ts';
 export * from './projektion/stressParameter.ts';
 export * from './projektion/stresstest.ts';

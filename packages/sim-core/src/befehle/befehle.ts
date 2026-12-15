@@ -21,7 +21,13 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import { krisenFehler, wendeKrisenBefehlAn } from '../krise/befehle.ts';
 import type { Glaeubiger, OptionId } from '../krise/typen.ts';
 import { pw } from '../parameter/parameter.ts';
-import type { Hilfestufe, MonatsberichtModus, Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import type {
+  Annahmen,
+  Hilfestufe,
+  MonatsberichtModus,
+  Nachricht,
+  Spielstand,
+} from '../speichern/spielstand.ts';
 import type { Rolle } from '../spieler/delegation.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
@@ -60,6 +66,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'monatsberichtSetzen'; modus: MonatsberichtModus })
   | (BefehlBasis & { typ: 'reserveSchwelleSetzen'; betragCent: number })
   | (BefehlBasis & { typ: 'kaufReviewAbschliessen'; objektId: string; notiz?: string })
+  /** Z20: Notiz ins Tagebuch (03 S-42, S-36), optional zu einem Objekt. Wirkt nicht auf Zahlen. */
+  | (BefehlBasis & { typ: 'tagebuchNotiz'; text: string; objektId?: string })
+  /** Z20: eigene Annahmen für künftige Kalkulationen (03 S-42). Wirkt nur auf Vorbelegungen, nie auf den Kern. */
+  | (BefehlBasis & { typ: 'annahmenUebernehmen'; annahmen: Annahmen })
   /** Merkliste (03 S-16, Z7): Angebot mit Stern vormerken, Stern entfernen, Notiz setzen (leer löscht sie). */
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
@@ -226,6 +236,8 @@ export type FehlerCode =
   | 'BEREITS_GEMERKT'
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
+  | 'NOTIZ_LEER'
+  | 'ANNAHME_UNGUELTIG'
   | 'OBJEKT_UNBEKANNT'
   | 'VERKAUF_UNBEKANNT'
   | 'VERKAUF_LAEUFT'
@@ -463,6 +475,21 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       }
       return null;
     }
+    case 'tagebuchNotiz': {
+      if (b.objektId !== undefined && !Object.hasOwn(stand.objekte, b.objektId))
+        return { code: 'OBJEKT_UNBEKANNT', params: { objektId: b.objektId } };
+      if (b.text.trim().length === 0) return { code: 'NOTIZ_LEER', params: {} };
+      if (b.text.length > 500) return { code: 'NOTIZ_ZU_LANG', params: { max: 500 } };
+      return null;
+    }
+    case 'annahmenUebernehmen': {
+      const { mietausfallBp: m, nichtUmlagefJeM2Cent: n } = b.annahmen;
+      if (m !== undefined && !(Number.isInteger(m) && m >= 0 && m <= 5_000))
+        return { code: 'ANNAHME_UNGUELTIG', params: { feld: 'mietausfallBp' } };
+      if (n !== undefined && !(Number.isInteger(n) && n >= 0 && n <= 2_000))
+        return { code: 'ANNAHME_UNGUELTIG', params: { feld: 'nichtUmlagefJeM2Cent' } };
+      return null;
+    }
     case 'kaufReviewAbschliessen': {
       if (!Object.hasOwn(stand.review, b.objektId))
         return { code: 'OBJEKT_UNBEKANNT', params: { objektId: b.objektId } };
@@ -624,6 +651,25 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'reserveSchwelleSetzen': {
       neu = { ...stand, einstellungen: { ...stand.einstellungen, reserveSchwelleCent: b.betragCent } };
+      break;
+    }
+    case 'tagebuchNotiz': {
+      const eintrag = {
+        monat: stand.uhr.monat,
+        text: b.text.trim(),
+        ...(b.objektId !== undefined ? { objektId: b.objektId } : {}),
+      };
+      neu = { ...stand, tagebuch: [...(stand.tagebuch ?? []), eintrag] };
+      break;
+    }
+    case 'annahmenUebernehmen': {
+      neu = {
+        ...stand,
+        einstellungen: {
+          ...stand.einstellungen,
+          annahmen: { ...stand.einstellungen.annahmen, ...b.annahmen },
+        },
+      };
       break;
     }
     case 'kaufReviewAbschliessen': {

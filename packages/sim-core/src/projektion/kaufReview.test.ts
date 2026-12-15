@@ -111,3 +111,26 @@ describe('kaufReview', () => {
     expect(r?.lernfrage).not.toBe('LEERSTAND');
   });
 });
+
+describe('Ursachen-Art (Z20 T8)', () => {
+  it('Miete und Zins sind Entscheidungen, Leerstand Pech, Hausgeld Markt, zu deinen Gunsten Glück', async () => {
+    const { ursachenArt } = await import('./kaufReview.ts');
+    expect(ursachenArt('KALTMIETE', 'MIETE_NIEDRIGER', 100, 80)).toBe('ENTSCHEIDUNG');
+    expect(ursachenArt('ZINS', 'ZINS_ANDERS', 100, 80)).toBe('ENTSCHEIDUNG');
+    expect(ursachenArt('LEERSTAND', 'LEERSTAND', 0, 2)).toBe('PECH');
+    expect(ursachenArt('HAUSGELD', 'HAUSGELD_ABWEICHEND', 100, 130)).toBe('MARKT');
+    expect(ursachenArt('HAUSGELD', 'HAUSGELD_ABWEICHEND', 100, 70)).toBe('GLUECK');
+    expect(ursachenArt('CF_VOR_STEUERN', 'LEERSTAND', -100, 50)).toBe('GLUECK');
+  });
+
+  it('jede Zeile mit Ursache trägt eine Art', () => {
+    const s0 = startMitObjekt(WELT);
+    const s = monate(s0, WELT, faelligIn(s0));
+    for (const z of kaufReview(leerStellen(s), 'O1')?.zeilen ?? [])
+      expect(Boolean(z.art)).toBe(Boolean(z.ursache));
+  });
+});
+
+function faelligIn(s: Spielstand): number {
+  return Math.max(1, (s.review.O1?.faellig ?? s.uhr.monat) - s.uhr.monat);
+}

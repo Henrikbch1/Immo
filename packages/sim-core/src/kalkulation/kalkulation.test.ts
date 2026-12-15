@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import type { Bp } from '../kern/geld.ts';
 import { type Cents, eur, prozent } from '../kern/geld.ts';
 import { ALLE_PARAMETER, BUNDESLAENDER, type Bundesland, pw } from '../parameter/parameter.ts';
 import { BEISPIELOBJEKT } from '../speichern/referenz.ts';
@@ -334,5 +335,14 @@ describe('Kalkulation – Property-Tests', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('Eigene Mietausfallquote (Z20)', () => {
+  it('ersetzt den Parameter und erscheint als Eingabe in der Herleitung', () => {
+    const basis = kalkuliere(BEISPIEL);
+    const eigen = kalkuliere({ ...BEISPIEL, mietausfallQuoteBp: 500 as Bp });
+    expect(eigen.mietausfall.wert).toBe(Math.round((basis.bierdeckel.jahresmiete.wert * 500) / 10_000));
+    expect(eigen.mietausfall.herleitung.some((h) => h.schluessel === 'eingabe.mietausfallQuote')).toBe(true);
   });
 });
