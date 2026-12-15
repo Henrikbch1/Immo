@@ -11,7 +11,7 @@ import { parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { Check, Circle, X } from 'lucide-react';
 import { useState } from 'react';
-import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
@@ -252,12 +252,12 @@ export function Ziele() {
                 {m.begriff || m.lektion ? (
                   <p className="mt-1 mb-0 flex flex-wrap gap-x-4 text-sm">
                     {m.begriff ? (
-                      <Link to="/glossar/$begriff" params={{ begriff: m.begriff }} className={textLink}>
+                      <Link to="/glossar/$begriff" params={{ begriff: m.begriff }} className={textLinkZiel}>
                         Im Glossar
                       </Link>
                     ) : null}
                     {m.lektion ? (
-                      <Link to="/lektion/$id" params={{ id: m.lektion.id }} className={textLink}>
+                      <Link to="/lektion/$id" params={{ id: m.lektion.id }} className={textLinkZiel}>
                         Lektion: {m.lektion.titel}
                       </Link>
                     ) : null}

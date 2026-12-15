@@ -14,6 +14,8 @@ const OFFENE_ROUTEN = [
   '#/rechner/darlehen',
   '#/rechner/kalkulator',
   '#/spielstaende',
+  '#/challenges',
+  '#/challenges/C2',
   '#/gibt-es-nicht',
 ];
 const SPIEL_ROUTEN = [
@@ -50,6 +52,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/debrief',
   '#/spiel/aktuell/bestand/einheiten',
   '#/spiel/aktuell/portfolio',
+  '#/spiel/aktuell/ziele',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 

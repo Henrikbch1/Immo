@@ -136,7 +136,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
               Deine Entscheidungen und die Musterlösung
             </h2>
             <p className="mt-0 max-w-prose text-muted">{v.satz}</p>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="entscheidungen">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">
                   Entscheidungen in der Reihenfolge, links deine, rechts die der Musterlösung
@@ -185,7 +185,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
             <h2 id="kennzahlen" className="mt-0 mb-2 text-2xl">
               Kennzahlen am Ende
             </h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="kennzahlen">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">Kennzahlen am Ende, deine und die der Musterlösung</caption>
                 <thead>
@@ -224,7 +224,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
             <h2 id="raster" className="mt-0 mb-2 text-2xl">
               Raster der Challenge
             </h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="raster">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">Raster je Kategorie, deines und das der Musterlösung</caption>
                 <thead>

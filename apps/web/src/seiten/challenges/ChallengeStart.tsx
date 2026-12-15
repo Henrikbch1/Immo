@@ -75,7 +75,7 @@ export function ChallengeStart({ challengeId }: { challengeId: string }) {
       </section>
 
       <fieldset className="mt-6 border-t border-border-decor p-0 pt-3">
-        <legend className="float-left mb-2 w-full p-0 font-display text-xl font-semibold">Spielweise</legend>
+        <legend className="mb-2 p-0 font-display text-xl font-semibold">Spielweise</legend>
         <label className="flex min-h-11 items-start gap-3 py-1">
           <input
             type="radio"

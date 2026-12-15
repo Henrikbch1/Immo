@@ -2,7 +2,13 @@
  * Spielstände für die E2E des Lernpfads (Z18): Kapitel mit abgespielter Musterlösung, in der echten Welt der App. So entfällt der lange
  * Weg durch die Oberfläche; Kauf und Vermietung selbst prüfen `kauf.spec.ts` und `vermietung.spec.ts`.
  */
-import { kapitelPerId, kapitelSpiel, spieleMusterloesung } from '@immo/content';
+import {
+  challengePerId,
+  challengeSpiel,
+  kapitelPerId,
+  kapitelSpiel,
+  spieleMusterloesung,
+} from '@immo/content';
 import { szenarioPerId } from '@immo/data';
 import { fuehreMusterAktionAus, pruefsumme, type Spielstand } from '@immo/sim-core';
 import { weltDerApp } from '../src/spiel/welt.ts';
@@ -44,4 +50,12 @@ export function k2VorBeurkundung(): Record<string, unknown> {
     s = fuehreMusterAktionAus(s, welt, schritt.aktion).stand;
   }
   return envelope(s);
+}
+
+/** Challenge nach ihrer Musterlösung (Z21): der Ausgang steht fest, der Vergleich ist offen. */
+export function challengeFertig(id: string): Record<string, unknown> {
+  const c = challengePerId(id);
+  if (!c) throw new Error(`Challenge ${id} fehlt`);
+  const welt = weltDerApp();
+  return envelope(spieleMusterloesung(challengeSpiel(c, welt, { ironman: false }), welt, c).stand);
 }

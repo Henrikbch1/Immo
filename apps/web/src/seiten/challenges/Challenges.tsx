@@ -1,10 +1,12 @@
-import { CHALLENGES } from '@immo/content';
+import { CHALLENGES, kernChallenge } from '@immo/content';
+import { challengeErgebnis } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Check, Circle, CircleDot, Play } from 'lucide-react';
 import { challengeSpeicher } from '../../challenge/fortschritt.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
-import { challengeListe, LISTEN_STATUS_TEXT, type ListenStatus } from './ansicht.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
+import { challengeListe, LISTEN_STATUS_TEXT, type ListenStatus, laufendeChallenge } from './ansicht.ts';
 
 const STATUS_ICON: Record<ListenStatus, typeof Check> = {
   offen: Circle,
@@ -21,7 +23,11 @@ export function Challenges() {
   useSeitentitel('Challenges');
   const { stand } = useSpiel();
   const f = challengeSpeicher.use();
-  const zeilen = challengeListe(CHALLENGES, f, stand?.meta.challenge?.id);
+  // „Läuft gerade“ nur, solange die Frist läuft; danach zählt das Ergebnis.
+  const laufend = laufendeChallenge(stand, CHALLENGES);
+  const offen =
+    laufend && stand && challengeErgebnis(stand, weltDerApp(), kernChallenge(laufend))?.status === 'LAEUFT';
+  const zeilen = challengeListe(CHALLENGES, f, offen ? laufend.id : undefined);
   return (
     <div className="max-w-4xl">
       <nav aria-label="Brotkrume" className="text-sm">
