@@ -9,7 +9,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { lernzielStand } from '../wertung/lernziele.ts';
-import { cashflowFenster, nettovermoegenBand, restschuldSumme } from '../wertung/nettovermoegen.ts';
+import { cashflowFenster, jeMonat, nettovermoegenBand, restschuldSumme } from '../wertung/nettovermoegen.ts';
 import { type RasterZeile, szenarioRaster } from '../wertung/raster.ts';
 import {
   type AbschlussBedingung,
@@ -130,13 +130,14 @@ function kennzahl(schluessel: string, wert: number, zeitbezug: Kennzahl['zeitbez
 /** Kennzahlen eines Stands für den Vergleich (gleiche Reihenfolge für dich und die Musterlösung). */
 export function challengeKennzahlen(s: Spielstand, welt: Welt | null): Kennzahl[] {
   const lauf = s.meta.challenge;
-  const monate = lauf ? Math.max(1, Math.min(pw('wertung.fenster.monate'), s.uhr.monat - lauf.start)) : 12;
+  const fenster = pw('wertung.fenster.monate');
+  const monate = lauf ? Math.max(1, Math.min(fenster, s.uhr.monat - lauf.start)) : fenster;
   const cf = cashflowFenster(s, monate);
   return [
     kennzahl('nettovermoegen', nettovermoegenBand(s, welt).nominal.mitteCent),
     kennzahl('girokonto', s.konten.giroCent),
     kennzahl('restschuld', restschuldSumme(s)),
-    kennzahl('cashflowMonat', Math.round(cf.vorSteuernCent / monate), 'MONAT'),
+    kennzahl('cashflowMonat', jeMonat(cf.vorSteuernCent, monate), 'MONAT'),
   ];
 }
 
