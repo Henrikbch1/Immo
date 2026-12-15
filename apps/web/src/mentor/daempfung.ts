@@ -1,6 +1,6 @@
 /**
  * Dämpfung des Mentors (03 O-03, Z20 T6): höchstens ein proaktiver Hinweis je Bildschirmbesuch, höchstens drei
- * Themen je Spielmonat, jedes Thema höchstens einmal im Monat. „Später“ wartet bis zum nächsten Spielmonat,
+ * verschiedene Themen je Spielmonat. „Später“ wartet bis zum nächsten Spielmonat,
  * „Nicht mehr zu diesem Thema“ gilt, bis du es in den Einstellungen wieder einschaltest. Ein Thema, das sich
  * mehrmals von selbst erledigt hat, zeigt im Standard keinen Hinweis mehr (Expertise-Umkehr).
  */
@@ -65,9 +65,9 @@ export function waehleHinweis(
     return { thema: t, reaktion: r };
   };
   if (kontext.besuch !== null) return kandidaten.includes(kontext.besuch) ? zeigbar(kontext.besuch) : null;
-  if (monatThemen.length >= d.jeMonat) return null;
   for (const t of kandidaten) {
-    if (monatThemen.includes(t)) continue;
+    // Höchstens `jeMonat` verschiedene Themen im Monat; schon gezeigte dürfen wiederkommen, bis du „Später“ wählst.
+    if (!monatThemen.includes(t) && monatThemen.length >= d.jeMonat) continue;
     if (kontext.stufe === 2 && (v.erledigt[t] ?? 0) >= d.kompetenz) continue;
     const h = zeigbar(t);
     if (h) return h;

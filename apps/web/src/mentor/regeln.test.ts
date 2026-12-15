@@ -96,17 +96,13 @@ describe('Mentor: Dämpfung (AK-O03-3)', () => {
     expect(waehleHinweis(['FRUEHWARNUNG'], k('KAUF_OHNE_RESERVE'), LEERER_VERLAUF)).toBeNull();
   });
 
-  it('jedes Thema einmal je Spielmonat, höchstens drei Themen je Monat', () => {
+  it('höchstens drei verschiedene Themen je Monat; gezeigte dürfen in neuen Besuchen wiederkommen', () => {
     let v: MentorVerlauf = LEERER_VERLAUF;
-    const folge: (ThemaId | undefined)[] = [];
-    for (let i = 0; i < 5; i++) {
-      const h = waehleHinweis(ALLE, k(null, 1), v);
-      folge.push(h?.thema);
-      if (h) v = gezeigt(v, h.thema, MONAT);
-    }
-    expect(folge.filter(Boolean)).toHaveLength(MENTOR.daempfung.jeMonat);
-    expect(new Set(folge.filter(Boolean)).size).toBe(MENTOR.daempfung.jeMonat);
-    expect(waehleHinweis(ALLE, { ...k(null, 1), monat: MONAT + 1 }, v)).not.toBeNull();
+    for (const t of ALLE.slice(0, MENTOR.daempfung.jeMonat)) v = gezeigt(v, t, MONAT);
+    const vierter = ALLE[MENTOR.daempfung.jeMonat] as ThemaId;
+    expect(waehleHinweis([vierter], k(null, 1), v)).toBeNull();
+    expect(waehleHinweis([vierter, 'KAUF_OHNE_RESERVE'], k(null, 1), v)?.thema).toBe('KAUF_OHNE_RESERVE');
+    expect(waehleHinweis([vierter], { ...k(null, 1), monat: MONAT + 1 }, v)?.thema).toBe(vierter);
   });
 
   it('Hilfestufe: Profi bekommt nichts, Mieterhöhung nur im Lernmodus', () => {
