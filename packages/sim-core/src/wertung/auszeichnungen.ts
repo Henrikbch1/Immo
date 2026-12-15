@@ -25,17 +25,16 @@ function hat(s: Spielstand, code: string): boolean {
   return Object.values(s.posteingang).some((n) => n.code === code);
 }
 
-/** Monate in Folge (bis heute), in denen das Konto am Monatsende über der eigenen Reserve lag, seit dem ersten Objekt. */
+/**
+ * Monate seit dem ersten Objekt, in denen das Konto am Monatsende über der eigenen Reserve lag. Gezählt wird insgesamt,
+ * nicht in Folge: ein Monat darunter nimmt nichts weg (keine Streaks, `06` 6.6).
+ */
 function reserveMonate(s: Spielstand): number {
   const erstes = Math.min(...Object.values(s.objekte).map((o) => o.nlw));
   if (!Number.isFinite(erstes)) return 0;
-  let n = 0;
-  for (let i = s.historie.length - 1; i >= 0; i--) {
-    const h = s.historie[i];
-    if (!h || h.monat < erstes || h.kontostandCent < s.einstellungen.reserveSchwelleCent) break;
-    n += 1;
-  }
-  return n;
+  return s.historie.filter(
+    (h) => h.monat >= erstes && h.kontostandCent >= s.einstellungen.reserveSchwelleCent,
+  ).length;
 }
 
 export function auszeichnungen(s: Spielstand): Auszeichnung[] {

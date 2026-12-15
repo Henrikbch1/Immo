@@ -5,6 +5,7 @@ import { Check, Circle, CircleAlert, CircleDot, X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { meldeChallengeEnde } from '../../challenge/fortschritt.ts';
 import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -139,7 +140,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
               {v.gleich ? 'Du bist der Musterlösung Schritt für Schritt gefolgt. ' : ''}
               {v.satz}
             </p>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="entscheidungen">
+            <Scrollbereich name="Deine Entscheidungen und die Musterlösung">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">
                   Entscheidungen in der Reihenfolge, links deine, rechts die der Musterlösung
@@ -181,14 +182,14 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scrollbereich>
           </section>
 
           <section aria-labelledby="kennzahlen" className="mt-8">
             <h2 id="kennzahlen" className="mt-0 mb-2 text-2xl">
               Kennzahlen am Ende
             </h2>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="kennzahlen">
+            <Scrollbereich name="Kennzahlen im Vergleich">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">Kennzahlen am Ende, deine und die der Musterlösung</caption>
                 <thead>
@@ -220,14 +221,14 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scrollbereich>
           </section>
 
           <section aria-labelledby="raster" className="mt-8">
             <h2 id="raster" className="mt-0 mb-2 text-2xl">
               Raster der Challenge
             </h2>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="raster">
+            <Scrollbereich name="Raster im Vergleich">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">Raster je Kategorie, deines und das der Musterlösung</caption>
                 <thead>
@@ -259,7 +260,7 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scrollbereich>
           </section>
 
           <section aria-labelledby="musterweg" className="mt-8">

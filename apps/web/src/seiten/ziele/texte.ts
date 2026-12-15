@@ -106,7 +106,8 @@ export const AUSZEICHNUNG_TEXT: Readonly<
   },
   RESERVE_GEHALTEN: {
     titel: 'Reserve gehalten',
-    text: (n) => `Dein Konto lag ${n} Monate in Folge über deiner Reserve-Schwelle.`,
+    text: (n) =>
+      `Dein Konto lag seit dem ersten Objekt in ${n} Monaten am Monatsende über deiner Reserve-Schwelle.`,
   },
 };
 
