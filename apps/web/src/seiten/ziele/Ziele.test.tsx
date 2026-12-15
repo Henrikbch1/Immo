@@ -102,7 +102,13 @@ describe('Seite S-37', () => {
     const v = ZIEL_VORLAGEN.find((x) => x.art === 'NETTOVERMOEGEN');
     if (!v) throw new Error('Vorlage');
     const s0 = gekauft;
-    const z = { id: 'Z1', art: v.art, wert: v.wertCent ?? 1, bis: s0.uhr.monat - 1, gesetzt: s0.uhr.monat - 13 };
+    const z = {
+      id: 'Z1',
+      art: v.art,
+      wert: v.wertCent ?? 1,
+      bis: s0.uhr.monat - 1,
+      gesetzt: s0.uhr.monat - 13,
+    };
     const store = await storeMit({ ...s0, wertung: { meilensteine: {}, ziele: [z as never] } });
     render(<Ziele />);
     expect(screen.getByText('Datum vorbei')).toBeTruthy();
