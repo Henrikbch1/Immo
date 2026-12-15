@@ -72,6 +72,15 @@ export const Szenario = z.object({
   sichtbarkeit: z.object({ blindmodus: z.boolean() }),
   /** Hilfestufe des Spiels (03 §0.5): 1 Lernmodus. Ohne Angabe gilt die Vorgabe des Spiels. */
   hilfestufe: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  /** Z21: Szenario-Bewertung (02 §2.18): welche Kategorien des Rasters zählen; ohne Angabe alle fünf. */
+  bewertung: z
+    .object({
+      raster: z
+        .array(z.enum(['LIQUIDITAET', 'PRUEFUNG', 'FINANZIERUNG', 'STREUUNG', 'ERTRAG']))
+        .min(1)
+        .max(5),
+    })
+    .optional(),
   /** Fester Seed (128 Bit, hex) für Kapitel mit festem Markt, etwa K2. */
   seedFix: z
     .string()

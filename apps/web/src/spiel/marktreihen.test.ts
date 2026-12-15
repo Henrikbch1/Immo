@@ -47,7 +47,8 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     if (!sz) throw new Error('H4 fehlt');
     let s = historischesSpiel(sz, weltDerApp(), SEED);
     for (let i = 0; i < 12; i++) s = monatsSchritt(s, weltDerApp());
-    expect(spielstandHash(s)).toBe('7bf6b94a1e80647c3423e70abb786dbfc32571078b64a5fc05a4df8929544f5f');
+    // Z21: neuer Hash, weil die Szenariodatei H4 jetzt `bewertung.raster` trägt (`meta.szenario.hash`); der Lauf ist unverändert.
+    expect(spielstandHash(s)).toBe('86d280830aa01a0714ccf0eb477ae4e060479121d3a38f947db2f9e23887ed22');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

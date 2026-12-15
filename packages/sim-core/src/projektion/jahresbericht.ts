@@ -9,9 +9,9 @@ import type { Befehl, BefehlTyp } from '../befehle/befehle.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
-import { pw } from '../parameter/parameter.ts';
 import type { Buchung, BuchungsArt, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
 import { STEUER_KLASSE } from '../steuer/klassen.ts';
+import { type RasterZeile, rasterFuer } from '../wertung/raster.ts';
 import { jahresabschlussOrNull } from '../zeit/jahresabschluss.ts';
 import type { JahresabschlussZustand, Schnappschuss } from '../zeit/jahresabschlussTypen.ts';
 
@@ -290,100 +290,19 @@ export function chronikDesJahres(s: Spielstand, jahr: number): JahresChronikEint
 // ---------------------------------------------------------------------------------------------------------------------------
 // Raster der Bewertung (S-36 Karte 4): fünf Dimensionen, jede mit Stufe und Zahlen für die Begründung. Keine Gesamtpunktzahl.
 
-export type RasterId = 'LIQUIDITAET' | 'PRUEFUNG' | 'FINANZIERUNG' | 'STREUUNG' | 'ERTRAG';
-export type RasterStufe = 'GUT' | 'MITTEL' | 'SCHWACH' | 'OFFEN';
+export { RASTER_IDS, type RasterId, type RasterStufe, type RasterZeile } from '../wertung/raster.ts';
 
-export interface RasterZeile {
-  id: RasterId;
-  stufe: RasterStufe;
-  /** Zahlen für den Begründungssatz in der Oberfläche (Cent, Basispunkte oder Anzahl). */
-  params: Record<string, number>;
-}
-
-export const RASTER_IDS: readonly RasterId[] = [
-  'LIQUIDITAET',
-  'PRUEFUNG',
-  'FINANZIERUNG',
-  'STREUUNG',
-  'ERTRAG',
-];
-
-function minGiro(s: Pick<Spielstand, 'journal'>, jahr: number, ende: number): number {
-  let m = Number.POSITIVE_INFINITY;
-  for (const b of s.journal) if (imJahr(b, jahr)) m = Math.min(m, b.saldoNachCent);
-  return Number.isFinite(m) ? Math.min(m, ende) : ende;
-}
-
+/** Raster des Jahres (S-36 Karte 4) mit dem Schnappschuss des Jahresabschlusses; `null` ohne Abschluss. */
 export function raster(s: Spielstand, jahr: number): RasterZeile[] | null {
   const z = jahresabschlussOrNull(s, jahr);
   if (!z) return null;
   const e = z.schnappschuss;
-  const schwelle = s.einstellungen.reserveSchwelleCent;
-  const tiefster = minGiro(s, jahr, e.giroCent);
-  const liquiditaet: RasterStufe =
-    tiefster < 0 || e.giroCent < schwelle ? 'SCHWACH' : tiefster < schwelle ? 'MITTEL' : 'GUT';
-
-  const gekauft = Object.keys(s.objekte)
-    .sort()
-    .map((id) => s.objekte[id])
-    .filter((o) => o !== undefined && jahrVon(o.nlw) === jahr);
-  const pruef = gekauft.map((o) => {
-    const angebot = o?.angebotId;
-    const sicht = s.befehlslog.some((b) => b.typ === 'besichtigungBuchen' && b.angebotId === angebot);
-    const unterlagen = s.befehlslog.some((b) => b.typ === 'unterlagenAnfordern' && b.angebotId === angebot);
-    return (sicht ? 1 : 0) + (unterlagen ? 1 : 0);
+  return rasterFuer(s, {
+    von: monthIndex(jahr, 1),
+    bisExklusiv: monthIndex(jahr + 1, 1),
+    giroEndeCent: e.giroCent,
+    marktwertCent: e.marktwertCent,
+    restschuldCent: e.restschuldCent,
+    objekte: e.objekte,
   });
-  const beides = pruef.filter((x) => x === 2).length;
-  const keines = pruef.filter((x) => x === 0).length;
-  const pruefung: RasterStufe =
-    gekauft.length === 0
-      ? 'OFFEN'
-      : beides === gekauft.length
-        ? 'GUT'
-        : keines === gekauft.length
-          ? 'SCHWACH'
-          : 'MITTEL';
-
-  const beleihung =
-    e.marktwertCent > 0 ? roundHalfAwayFromZero((e.restschuldCent * 10_000) / e.marktwertCent) : 0;
-  const finanzierung: RasterStufe =
-    e.objekte === 0
-      ? 'OFFEN'
-      : beleihung <= pw('debrief.beleihung.gut')
-        ? 'GUT'
-        : beleihung <= pw('debrief.beleihung.mittel')
-          ? 'MITTEL'
-          : 'SCHWACH';
-
-  // Nur Objekte, die am Jahresende schon dir gehörten (ein Rückblick auf früher kennt spätere Käufe nicht).
-  const regionen = new Set(
-    Object.values(s.objekte)
-      .filter((o) => jahrVon(o.nlw) <= jahr)
-      .map((o) => o.regionId),
-  ).size;
-  const streuung: RasterStufe =
-    e.objekte === 0
-      ? 'OFFEN'
-      : e.objekte >= pw('debrief.streuung.objekte') && regionen >= pw('debrief.streuung.regionen')
-        ? 'GUT'
-        : 'MITTEL';
-
-  const cf = bewirtschaftungsCashflow(s, jahr);
-  const ertrag: RasterStufe = e.objekte === 0 ? 'OFFEN' : cf > 0 ? 'GUT' : cf === 0 ? 'MITTEL' : 'SCHWACH';
-
-  return [
-    {
-      id: 'LIQUIDITAET',
-      stufe: liquiditaet,
-      params: { tiefsterCent: tiefster, endeCent: e.giroCent, schwelleCent: schwelle },
-    },
-    { id: 'PRUEFUNG', stufe: pruefung, params: { kaeufe: gekauft.length, mitBeidem: beides, ohne: keines } },
-    {
-      id: 'FINANZIERUNG',
-      stufe: finanzierung,
-      params: { beleihungBp: beleihung, grenzeBp: pw('debrief.beleihung.gut') },
-    },
-    { id: 'STREUUNG', stufe: streuung, params: { objekte: e.objekte, regionen } },
-    { id: 'ERTRAG', stufe: ertrag, params: { cashflowCent: cf } },
-  ];
 }

@@ -8,6 +8,7 @@ import type { MakroVar, Regime } from '../makro/typen.ts';
 import type { Ersatz } from '../regeln/jahrgang.ts';
 import type { Hilfestufe } from '../speichern/spielstand.ts';
 import type { StartprofilId } from '../spieler/startprofile.ts';
+import type { RasterId } from '../wertung/raster.ts';
 
 export interface SzenarioOverrideDatei {
   var: MakroVar;
@@ -46,6 +47,8 @@ export interface SzenarioDaten {
   sichtbarkeit: { blindmodus: boolean };
   hilfestufe?: Hilfestufe | undefined;
   seedFix?: string | undefined;
+  /** Z21: Szenario-Bewertung, welche Kategorien des Rasters zählen (02 §2.18). */
+  bewertung?: { raster: readonly RasterId[] } | undefined;
 }
 
 /**

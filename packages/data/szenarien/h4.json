@@ -37,5 +37,8 @@
   "sichtbarkeit": {
     "blindmodus": false
   },
-  "hilfestufe": 2
+  "hilfestufe": 2,
+  "bewertung": {
+    "raster": ["FINANZIERUNG", "LIQUIDITAET", "ERTRAG"]
+  }
 }

@@ -204,6 +204,7 @@ export * from './wertung/meilensteine.ts';
 export * from './wertung/musterloesung.ts';
 export * from './wertung/nettovermoegen.ts';
 export * from './wertung/parameter.ts';
+export * from './wertung/raster.ts';
 export * from './wertung/typen.ts';
 export * from './zeit/debrief.ts';
 export * from './zeit/engine.ts';
