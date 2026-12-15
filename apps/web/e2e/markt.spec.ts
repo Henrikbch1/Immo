@@ -194,7 +194,8 @@ test('Hilfestufe: Lernmodus zeigt Hinweise im Exposé, Profi keine', async ({ pa
   await page.goto('./#/einstellungen');
   await page.getByRole('radio', { name: /Lernmodus/ }).check();
   await page.goto(`./#/spiel/aktuell/markt/${id}`);
-  const wissen = page.getByRole('table', { name: 'Was du über die Wohnung weißt' });
+  // Das erste Angebot kann je nach Seed auch ein Mehrfamilienhaus sein.
+  const wissen = page.getByRole('table', { name: /^Was du über (die Wohnung|das Haus) weißt$/ });
   await expect(wissen.getByText(/^noch nicht geprüft/).first()).toBeVisible();
   await expect(wissen.getByText(/prüfen mit: /).first()).toBeVisible();
   await expect(
