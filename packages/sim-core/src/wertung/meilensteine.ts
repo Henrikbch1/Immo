@@ -1,6 +1,7 @@
 /**
- * Meilensteine (02 §2.18, Recherche 14 §4.3, Z21 T1). Schritt A14 prüft jeden Monat nach allen Buchungen, welche
+ * Meilensteine (02 §2.18, Recherche 14 §4.3, Z21 T1). Schritt A16 prüft jeden Monat nach allen Buchungen, welche
  * Messgrößen erfüllt sind, und hält den ersten Monat fest; ein erreichter Meilenstein bleibt erreicht (idempotent).
+ * A16 statt A14 des Plans: der Jahresabschluss A15 bucht im Dezember noch (WEG-Abrechnungsspitze).
  * Gelesen werden nur Hauptbuch und Zustand (INV-04). Informationsaktionen bringen keinen Meilenstein: Marktwerte kommen
  * aus `wertKern`, ein Gutachten ändert nichts (INV-16). M11, M13 und M16 folgen mit P7.
  */
@@ -22,6 +23,7 @@ import {
   vollstaendigGepruefteKaeufe,
 } from './nettovermoegen.ts';
 import { MEILENSTEIN_IDS, type MeilensteinId } from './typen.ts';
+import { neueZielAusgaenge } from './zielStand.ts';
 
 export { MEILENSTEIN_IDS, type MeilensteinId };
 
@@ -130,18 +132,30 @@ export function neueMeilensteine(s: Spielstand, welt: Welt | null): MeilensteinI
   return MEILENSTEIN_IDS.filter((id) => erfuellt.has(id) && bisher[id] === undefined);
 }
 
-/** A14: Meilensteine nach allen Buchungen des Monats festhalten (Teil A, Monat t). */
+/** A16: Meilensteine, Ziele und Challenge nach allen Buchungen des Monats festhalten (Teil A, Monat t). */
 export const wertungEngine: Engine = {
   id: 'wertung',
   schritte: [
     {
-      id: 'A14',
+      id: 'A16',
       lauf: ({ s, monat, welt, aendere }) => {
         const neu = neueMeilensteine(s as Spielstand, welt);
         if (neu.length > 0)
           aendere((d) => {
             const w = d.wertung ?? { meilensteine: {} };
             for (const id of neu) w.meilensteine[id] = monat;
+            d.wertung = w;
+          });
+        // Ausgang der Ziele festhalten (erreicht oder zum Zieldatum verfehlt), mit Eintrag im Verlauf.
+        const ausgaenge = neueZielAusgaenge(s as Spielstand, welt, monat);
+        if (ausgaenge.length > 0)
+          aendere((d) => {
+            const w = d.wertung ?? { meilensteine: {} };
+            for (const a of ausgaenge) {
+              const z = w.ziele?.find((x) => x.id === a.zielId);
+              if (z) z.ausgang = { status: a.status, monat };
+              w.zielVerlauf = [...(w.zielVerlauf ?? []), { monat, zielId: a.zielId, art: a.status }];
+            }
             d.wertung = w;
           });
         // Ausgang einer Challenge festhalten, sobald er feststeht (Frist, Haltebedingung, alles erfüllt).

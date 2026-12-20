@@ -312,7 +312,7 @@ export interface Spielstand {
   review: Record<string, { faellig: MonthIndex; gesehen: boolean; notiz?: string }>;
   /** Z20: Tagebuch (03 S-36 Archiv, S-42): Notizen mit Spielmonat, optional zu einem Objekt. Fehlt in älteren Ständen. */
   tagebuch?: TagebuchEintrag[];
-  /** Z21: Meilensteine (A14) und Ziele mit Verlauf (02 §2.18). Fehlt, solange nichts erreicht oder gesetzt ist. */
+  /** Z21: Meilensteine (A16) und Ziele mit Verlauf (02 §2.18). Fehlt, solange nichts erreicht oder gesetzt ist. */
   wertung?: WertungZustand;
 }
 

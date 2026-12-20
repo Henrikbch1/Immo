@@ -8,6 +8,7 @@ import {
   ChallengeFehler,
   challengeErgebnis,
   challengeStarten,
+  challengeStatus,
   istIronman,
   mitHaltebedingung,
 } from './logik.ts';
@@ -62,15 +63,29 @@ describe('Challenge-Format (Z21 T5)', () => {
     ]);
   });
 
-  it('ein Minus auf dem Konto verletzt die Haltebedingung sofort', () => {
+  it('ein Minus am Monatsende verletzt die Haltebedingung, mitten im Monat noch nicht', () => {
     const s = start(HALTEN);
     const minus: Spielstand = {
       ...s,
       konten: { ...s.konten, giroCent: cents(-1) },
     };
-    const e = challengeErgebnis(minus, WELT, HALTEN);
-    expect(e?.status).toBe('VERFEHLT');
-    expect(e?.bedingungen.find((b) => b.typ === 'KONTO_NIE_NEGATIV')?.verletzt).toBe(true);
+    // Mitten im Monat (etwa nach einer Abbuchung zu Monatsbeginn) läuft die Challenge weiter.
+    expect(challengeErgebnis(minus, WELT, HALTEN)?.status).toBe('LAEUFT');
+    // Am Monatsende (A16) zählt der Kontostand.
+    const lauf = minus.meta.challenge;
+    if (!lauf) throw new Error('kein Lauf');
+    const amEnde = challengeStatus(minus, lauf, minus.uhr.monat);
+    expect(amEnde.status).toBe('VERFEHLT');
+    expect(amEnde.bedingungen.find((b) => b.typ === 'KONTO_NIE_NEGATIV')?.verletzt).toBe(true);
+    // Steht das Minus in der Historie (abgeschlossener Monat), ist die Bedingung auch danach verletzt.
+    const spaeter: Spielstand = {
+      ...minus,
+      historie: [
+        ...minus.historie,
+        { monat: minus.uhr.monat, einnahmenCent: 0, ausgabenCent: 0, saldoCent: 0, kontostandCent: -1 },
+      ],
+    };
+    expect(challengeErgebnis(spaeter, WELT, HALTEN)?.status).toBe('VERFEHLT');
   });
 
   it('eine Aufgabe ohne Haltebedingung ist erreicht, sobald sie erfüllt ist, und verfehlt nach der Frist', () => {

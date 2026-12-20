@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { befehl, validieren } from '../befehle/befehle.ts';
+import { cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { spielstandHash } from '../speichern/spielstand.ts';
-import { MPB_GILT, reichesSpiel, tue, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, reichesSpiel, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { aktiveZiele, vollstaendigePruefungen, zielFortschritt, zielPrognose } from './ziele.ts';
 
@@ -21,6 +22,29 @@ describe('Ziele mit Vorlagen (01 §9, 03 S-37)', () => {
     expect(aktiveZiele(x)).toEqual([]);
     expect(x.wertung?.zielVerlauf?.map((v) => v.art)).toEqual(['GESETZT', 'GEAENDERT', 'AUFGEGEBEN']);
     expect(x.wertung?.zielVerlauf?.[1]?.alt).toEqual({ wert: 30_000_000, bis });
+  });
+
+  it('hält den Ausgang am Monatsende fest; erst eine Änderung öffnet das Ziel wieder', () => {
+    const s = reichesSpiel(WELT);
+    const bis = (s.uhr.monat + 1) as MonthIndex;
+    let x = tue(s, WELT, { typ: 'zielSetzen', art: 'NETTOVERMOEGEN', wert: 1, bis });
+    x = tue(x, WELT, { typ: 'zielSetzen', art: 'NETTOVERMOEGEN', wert: 10_000_000_000, bis });
+    x = monate(x, WELT, 1);
+    const [leicht, schwer] = aktiveZiele(x);
+    expect(leicht?.ausgang).toEqual({ status: 'ERREICHT', monat: s.uhr.monat });
+    expect(schwer?.ausgang).toBeUndefined();
+    // Später gesunkene Messgröße ändert den festgehaltenen Ausgang nicht.
+    const arm = { ...x, konten: { ...x.konten, giroCent: cents(-1_000_000_000) } };
+    expect(leicht && zielFortschritt(arm, WELT, leicht).erreicht).toBe(true);
+    x = monate(x, WELT, 1);
+    const verfehlt = aktiveZiele(x)[1];
+    expect(verfehlt?.ausgang).toEqual({ status: 'VERFEHLT', monat: bis });
+    expect(verfehlt && zielFortschritt(x, WELT, verfehlt).verfehlt).toBe(true);
+    expect(x.wertung?.zielVerlauf?.map((v) => v.art)).toEqual(['GESETZT', 'GESETZT', 'ERREICHT', 'VERFEHLT']);
+    x = tue(x, WELT, { typ: 'zielAendern', zielId: 'Z2', bis: (x.uhr.monat + 12) as MonthIndex });
+    const offen = aktiveZiele(x)[1];
+    expect(offen?.ausgang).toBeUndefined();
+    expect(offen && zielFortschritt(x, WELT, offen).verfehlt).toBe(false);
   });
 
   it('prüft Wert, Datum, Doppelung und Höchstzahl', () => {

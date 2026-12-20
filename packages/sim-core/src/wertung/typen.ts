@@ -32,12 +32,14 @@ export interface Ziel {
   gesetzt: MonthIndex;
   /** Aufgegeben oder ersetzt: das Ziel bleibt im Verlauf sichtbar. */
   beendet?: MonthIndex;
+  /** Ausgang, sobald er feststeht (Schritt A16): erreicht oder zum Zieldatum verfehlt. Eine Änderung öffnet das Ziel wieder. */
+  ausgang?: { status: 'ERREICHT' | 'VERFEHLT'; monat: MonthIndex };
 }
 
 export interface ZielAenderung {
   monat: MonthIndex;
   zielId: string;
-  art: 'GESETZT' | 'GEAENDERT' | 'AUFGEGEBEN';
+  art: 'GESETZT' | 'GEAENDERT' | 'AUFGEGEBEN' | 'ERREICHT' | 'VERFEHLT';
   /** Vorher (nur GEAENDERT). */
   alt?: { wert: number; bis?: MonthIndex };
 }

@@ -65,8 +65,15 @@ export interface BedingungStand {
   verletzt: boolean;
 }
 
-function kontoNieNegativ(s: Spielstand, lauf: ChallengeLauf): boolean {
-  return s.historie.every((h) => h.monat < lauf.start || h.kontostandCent >= 0) && s.konten.giroCent >= 0;
+/**
+ * Monatsenden seit dem Start aus der Historie; dazu am Monatsende (Schritt A16) der Kontostand des laufenden Monats. Mitten
+ * im Monat zählt der aktuelle Stand nicht: eine Abbuchung zu Monatsbeginn kann bis zum Monatsende wieder gedeckt sein.
+ */
+function kontoNieNegativ(s: Spielstand, lauf: ChallengeLauf, amMonatsende: boolean): boolean {
+  return (
+    s.historie.every((h) => h.monat < lauf.start || h.kontostandCent >= 0) &&
+    (!amMonatsende || s.konten.giroCent >= 0)
+  );
 }
 
 function bedingung(
@@ -74,6 +81,7 @@ function bedingung(
   lauf: ChallengeLauf,
   b: AbschlussBedingung,
   fristErreicht: boolean,
+  amMonatsende: boolean,
 ): BedingungStand {
   switch (b.typ) {
     case 'ANSCHLUSS_VEREINBART': {
@@ -93,7 +101,7 @@ function bedingung(
       return { typ: b.typ, erfuellt: ok, verletzt: false };
     }
     case 'KONTO_NIE_NEGATIV': {
-      const ok = kontoNieNegativ(s, lauf);
+      const ok = kontoNieNegativ(s, lauf, amMonatsende);
       return { typ: b.typ, erfuellt: ok && fristErreicht, verletzt: !ok };
     }
     case 'OBJEKT_GEHALTEN': {
@@ -149,7 +157,7 @@ export function challengeKennzahlen(s: Spielstand, welt: Welt | null): Kennzahl[
 /**
  * Status aus den Bedingungen des Laufs. Ohne Haltebedingung ist die Aufgabe erledigt, sobald alles erfüllt ist; mit ihr
  * erst nach dem Ende der Frist. Steht der Ausgang fest (`ausgang`), gilt er, auch wenn sich der Stand danach ändert.
- * `monatsende`: Auswertung in A14 dieses Monats (nach allen Buchungen); mit dem letzten Monat der Frist ist sie vorbei,
+ * `monatsende`: Auswertung in A16 dieses Monats (nach allen Buchungen); mit dem letzten Monat der Frist ist sie vorbei,
  * sonst bliebe nach dem Ende noch ein Monat, in dem Befehle den Ausgang ändern.
  */
 export function challengeStatus(
@@ -158,7 +166,7 @@ export function challengeStatus(
   monatsende?: MonthIndex,
 ): { status: ChallengeStatus; bedingungen: BedingungStand[] } {
   const vorbei = s.uhr.monat > lauf.ende || (monatsende !== undefined && monatsende >= lauf.ende);
-  const bedingungen = lauf.abschluss.map((b) => bedingung(s, lauf, b, vorbei));
+  const bedingungen = lauf.abschluss.map((b) => bedingung(s, lauf, b, vorbei, monatsende !== undefined));
   if (lauf.ausgang) return { status: lauf.ausgang.status, bedingungen };
   const verletzt = bedingungen.some((b) => b.verletzt);
   const alle = bedingungen.every((b) => b.erfuellt);

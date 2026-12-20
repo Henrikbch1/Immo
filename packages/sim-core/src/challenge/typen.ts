@@ -56,6 +56,6 @@ export interface ChallengeLauf {
   ironman: boolean;
   /** Bedingungen der Challenge (Kopie beim Start, damit der Stand ohne Inhaltsdatei auswertbar bleibt). */
   abschluss: readonly AbschlussBedingung[];
-  /** Ausgang, sobald er feststeht (Schritt A14); danach zählt kein späterer Befehl mehr. */
+  /** Ausgang, sobald er feststeht (Schritt A16); danach zählt kein späterer Befehl mehr. */
   ausgang?: { status: 'ERREICHT' | 'VERFEHLT'; monat: MonthIndex };
 }

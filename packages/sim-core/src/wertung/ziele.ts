@@ -12,8 +12,10 @@ import { type StressBand, stresstest, stressVoreinstellungen } from '../projekti
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
-import { cashflowFenster, jeMonat, nettovermoegenBand } from './nettovermoegen.ts';
 import type { Ziel, ZielAenderung, ZielArt } from './typen.ts';
+import { zielIst, zielWert } from './zielStand.ts';
+
+export { neueZielAusgaenge, vollstaendigePruefungen, zielIst, zielWert } from './zielStand.ts';
 
 export type ZielBefehl = Extract<Befehl, { typ: 'zielSetzen' | 'zielAendern' }>;
 
@@ -93,8 +95,10 @@ export function wendeZielBefehlAn(s: Spielstand, b: ZielBefehl): Spielstand {
   const neueZiele = ziele.map((z) => {
     if (z.id !== b.zielId) return z;
     if (b.aufgeben) return { ...z, beendet: monat };
+    // Eine Änderung öffnet das Ziel wieder: der festgehaltene Ausgang galt für den alten Wert oder das alte Datum.
+    const { ausgang: _, ...offen } = z;
     const bis = b.bis ?? z.bis;
-    return { ...z, wert: b.wert ?? z.wert, ...(bis !== undefined ? { bis } : {}) };
+    return { ...offen, wert: b.wert ?? z.wert, ...(bis !== undefined ? { bis } : {}) };
   });
   const alt = ziele.find((z) => z.id === b.zielId);
   const eintrag: ZielAenderung = b.aufgeben
@@ -108,48 +112,10 @@ export function wendeZielBefehlAn(s: Spielstand, b: ZielBefehl): Spielstand {
   return { ...s, wertung: { ...w, ziele: neueZiele, zielVerlauf: [...verlauf, eintrag] } };
 }
 
-/** Angebote mit vollständiger Prüfung (Besichtigung und Unterlagen), gekauft oder nicht. */
-export function vollstaendigePruefungen(s: Pick<Spielstand, 'befehlslog'>): number {
-  const sicht = new Set<string>();
-  const unterlagen = new Set<string>();
-  for (const b of s.befehlslog) {
-    if (b.typ === 'besichtigungBuchen') sicht.add(b.angebotId);
-    if (b.typ === 'unterlagenAnfordern') unterlagen.add(b.angebotId);
-  }
-  return [...sicht].filter((id) => unterlagen.has(id)).length;
-}
-
 /** Stresstest „Zins plus 2 Prozentpunkte“ (Voreinstellung aus Z17): bestanden, wenn das Konto im schlechten Pfad nie ins Minus fällt. */
 export function stresstestBestanden(s: Spielstand, welt: Welt | null): boolean {
   const zins = stressVoreinstellungen(s).filter((a) => a.id === 'ZINS');
   return Object.keys(s.objekte).length > 0 && stresstest(s, welt, zins).unterschreitungAb === undefined;
-}
-
-/** Messgröße eines Ziels im Stand (Cent je Monat, Cent oder Anzahl). */
-export function zielIst(s: Spielstand, welt: Welt | null, art: ZielArt, stressBestanden = false): number {
-  switch (art) {
-    case 'CASHFLOW_MONAT': {
-      const f = cashflowFenster(s);
-      return jeMonat(f.vorSteuernCent, f.monate);
-    }
-    case 'NETTOVERMOEGEN':
-      return nettovermoegenBand(s, welt).nominal.mitteCent;
-    case 'DAVON_LEBEN': {
-      const f = cashflowFenster(s);
-      return jeMonat(f.nachSteuernCent, f.monate);
-    }
-    case 'PRUEFUNGEN':
-      return vollstaendigePruefungen(s);
-    case 'STRESSTEST':
-      return stressBestanden ? 1 : 0;
-  }
-}
-
-/** Zielwert in der Einheit der Messgröße (DAVON_LEBEN: deine Lebenshaltung je Monat; Stresstest: 1). */
-export function zielWert(s: Spielstand, z: Ziel): number {
-  if (z.art === 'DAVON_LEBEN') return s.spieler.lebenshaltungMonatCent;
-  if (z.art === 'STRESSTEST') return 1;
-  return z.wert;
 }
 
 const EINHEIT: Readonly<Record<ZielArt, KennzahlEinheit>> = {
@@ -180,7 +146,8 @@ export function zielFortschritt(
 ): ZielFortschritt {
   const ist = zielIst(s, welt, z.art, stressBestanden);
   const zielwert = zielWert(s, z);
-  const erreicht = ist >= zielwert;
+  // Steht der Ausgang fest (Schritt A16), gilt er; sonst der aktuelle Stand.
+  const erreicht = z.ausgang ? z.ausgang.status === 'ERREICHT' : ist >= zielwert;
   const anteil = zielwert > 0 ? Math.max(0, Math.min(10_000, Math.trunc((ist * 10_000) / zielwert))) : 0;
   const explain = abgeleitet({
     schluessel: `ziel.${z.art.toLowerCase()}`,
@@ -194,7 +161,9 @@ export function zielFortschritt(
     ist,
     zielwert,
     erreicht,
-    verfehlt: !erreicht && z.bis !== undefined && s.uhr.monat > z.bis,
+    verfehlt: z.ausgang
+      ? z.ausgang.status === 'VERFEHLT'
+      : !erreicht && z.bis !== undefined && s.uhr.monat > z.bis,
     anteilBp: anteil,
     explain,
   };
