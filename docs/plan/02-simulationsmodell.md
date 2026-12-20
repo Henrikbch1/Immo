@@ -457,8 +457,9 @@ Umwelt von *t* bekannt, Entscheidungsfenster offen. Die Reihenfolge ist **verbin
 | A11 | Steuerzahlungen | tax | fällige Bescheide, Vorauszahlungen (Mrz/Jun/Sep/Dez), GmbH-Steuern | – |
 | A12 | Kontozinsen | ledger, bank | Guthabenzins, Dispozins auf Monatsend-Saldo | – |
 | A13 | Liquidität & Krise | crisis | Dispo-Grenze, Rücklastschriften nach Priorität, Mahnstufen, Frühwarnstufe, Verwertungsfolgen | `CRISIS` |
-| A14 | Monatsabschluss | ledger, scoring | Invarianten, Monatsaggregate (Historie), Meilensteine, Monatsbericht | – |
+| A14 | Monatsabschluss | ledger, scoring | Invarianten, Monatsaggregate (Historie), Monatsbericht | – |
 | A15 | **nur Dezember:** Jahresabschluss *j* | tax, opex, weg, building, scoring | Steuerjahr vorläufig schließen (AfA, 15-%-Prüfung, § 23-Freigrenze), NKA-Perioden schließen → Aufgaben, WEG-Jahresabrechnung planen, Bauteilplan, Jahres-Meilensteine, Keyframe | – |
+| A16 | Wertung (Z21 Review) | scoring | Meilensteine, Ausgang der Ziele und der Challenge nach allen Buchungen des Monats (nach A15, weil die WEG-Abrechnungsspitze im Dezember bucht) | – |
 
 **Teil B – Eröffnung Monat t+1**
 
@@ -1314,7 +1315,7 @@ Marktwert_wahr = ω·W_vergleich + (1−ω)·W_ertrag − BarwertStau_wahr − B
 **Zweck.** Ziele selbst wählen, Fortschritt messen, **Bewertungsraster statt Highscore** (→ 14 §4.3; 01-spieldesign §9).
 
 **Zustand.** `ziele { gewaehlt: Ziel[], meilensteine: Record<MeilensteinId, 'OFFEN'|'ERREICHT'|{ monat }>, checkpointsGenutzt }`, `historie` (1.2).
-**Ablauf.** A14 monatlich (Meilensteine, Aggregate), A15 jährlich (Jahresbericht, Raster). Nur Ledger/Zustand lesen (keine Manipulation durch Spielerbefehle möglich).
+**Ablauf.** A14 monatlich (Aggregate), A16 monatlich (Meilensteine, Ziele, Challenge; Z21 Review), A15 jährlich (Jahresbericht, Raster). Nur Ledger/Zustand lesen (keine Manipulation durch Spielerbefehle möglich).
 **Kernlogik.**
 - **Nettovermögen** (verbindlich): `Σ Marktwerte (Spieler-Sicht mit Bandbreite, 2.16) − Σ Restschulden − latente Verkaufskosten (optional) + Liquidität`, in Euro des Spieljahres, zweite Ansicht real (VPI-bereinigt); Treuhand ausgeschlossen (INV-24).
 - **Meilensteine** (Messgrößen aus 14 §4.3):

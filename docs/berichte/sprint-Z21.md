@@ -106,3 +106,29 @@ Nicht behoben (bewusst, mit Grund):
 Prüfung: `pnpm verify:kurz` grün (244 Dateien, 2035 Tests), `pnpm e2e:kurz` grün (264).
 
 Urteil: mergebar.
+
+## Zweiter Review (20.12.2026)
+
+Unabhängiger Durchgang über `d589de4..05f0c1f` (Z21), Schwerpunkt Kern (Challenge, Ziele, Wertungsschritt) und die
+Seiten Ziele, Vergleich und Banner. Alle fünf Musterlösungen mit dem echten Seed geprüft: alle erreichen den Abschluss,
+der Vorlauf bucht nichts im Startmonat und verfälscht das Raster der Challenge nicht.
+
+Behoben:
+
+| Befund | Datei | Schwere | Commit |
+|---|---|---|---|
+| Ausgang eines Ziels nie festgehalten: ein zu spät erreichtes Ziel zeigte „erreicht“, ein pünktlich erreichtes sprang später auf „Datum vorbei“. Jetzt hält der Wertungsschritt den Ausgang fest (`Ziel.ausgang`, Eintrag im Verlauf), eine Änderung öffnet das Ziel wieder; der Stresstest bleibt auf Abruf | `sim-core/src/wertung/zielStand.ts`, `ziele.ts`, `meilensteine.ts` | mittel | Z21: Review Ziel-Ausgang … |
+| Bestwert und Lernfortschritt nur beim Öffnen des Vergleichs gemeldet; der Vergleich schrieb dazu bei jedem Rendern in den Gerätespeicher. Jetzt meldet eine Abonnierung des Stores das Ende (`meldeAusgangImGeraet`), einen festgehaltenen Ausgang genau einmal | `apps/web/src/challenge/fortschritt.ts`, `spiel/app.ts`, `Vergleich.tsx` | mittel | Z21: Review Challenge-Ende … |
+| Banner mit grünem Rand auch bei „Aufgabe nicht erreicht“; jetzt Warnrand | `komponenten/ChallengeBanner.tsx` | niedrig | Z21: Review Challenge-Ende … |
+| Prognose und Stresstest der Ziele-Seite blieben nach „Weiter“ stehen; jetzt gelten sie nur für ihren Monat | `seiten/ziele/Ziele.tsx` | niedrig | Z21: Review Challenge-Ende … |
+| Wertungsschritt lief als A14 vor A15; die WEG-Abrechnungsspitze bucht im Dezember danach. Jetzt A16 (Plan 02 Tabelle Teil A ergänzt); für C1 bis C5 ohne Wirkung (keine Frist endet im Dezember) | `wertung/meilensteine.ts`, `docs/plan/02-simulationsmodell.md` | niedrig | Z21: Review Ziel-Ausgang … |
+| `KONTO_NIE_NEGATIV` las mitten im Monat den aktuellen Kontostand (etwa nach einem Steuerbescheid in Teil B) und zeigte kurz „nicht erreicht“. Jetzt zählen abgeschlossene Monate und am Monatsende (A16) der laufende | `challenge/logik.ts` | niedrig | Z21: Review Ziel-Ausgang … |
+
+Determinismus: kein Golden-Hash geändert. Neu im Spielstand ist nur `wertung.ziele[].ausgang` (optional, keine
+Schema-Version); Stände ohne Ziele sind unverändert. Weiter offen (wie im ersten Review): Raster und Kennzahlen des
+Vergleichs lesen den aktuellen Stand; die Meldung im Gerät nimmt den Stand beim Festhalten, ein später geladener Stand
+mit festgehaltenem Ausgang meldet einmal mit seinem eigenen Stand.
+
+Prüfung: `pnpm verify:kurz` grün (244 Dateien, 2037 Tests), `pnpm e2e:kurz` grün (264 in 6,4 Minuten).
+
+Urteil: mergebar.
