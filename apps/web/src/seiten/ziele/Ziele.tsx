@@ -53,14 +53,16 @@ function ZielKarte({ z, stand }: { z: ZielZeile; stand: Spielstand }) {
   const befehl = useBefehl();
   const [wert, setWert] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
-  const [prognose, setPrognose] = useState<PrognoseText | null>(null);
+  // Die Prognose gilt für den Monat, in dem sie gerechnet wurde; nach „Weiter“ verfällt sie.
+  const [gerechnet, setPrognose] = useState<{ monat: number; text: PrognoseText } | null>(null);
+  const prognose = gerechnet?.monat === stand.uhr.monat ? gerechnet.text : null;
   const ziel = aktiveZiele(stand).find((x) => x.id === z.id);
   const mitWert = z.art === 'CASHFLOW_MONAT' || z.art === 'NETTOVERMOEGEN' || z.art === 'PRUEFUNGEN';
 
   const rechne = () => {
     if (!ziel) return;
     const p = zielPrognose(stand, weltDerApp(), ziel);
-    setPrognose(p ? prognoseText(z.art, p, zielWert(stand, ziel)) : null);
+    setPrognose(p ? { monat: stand.uhr.monat, text: prognoseText(z.art, p, zielWert(stand, ziel)) } : null);
   };
   const aendere = () => {
     const w = parseDeZahl(wert);
@@ -149,7 +151,8 @@ export function Ziele() {
   useSeitentitel('Ziele und Meilensteine');
   const { stand } = useSpiel();
   const befehl = useBefehl();
-  const [stress, setStress] = useState<boolean | null>(null);
+  // Wie die Prognose gilt der Stresstest nur für den Monat, in dem er gerechnet wurde.
+  const [stressGerechnet, setStress] = useState<{ monat: number; bestanden: boolean } | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   if (!stand) {
     return (
@@ -163,6 +166,7 @@ export function Ziele() {
     );
   }
   const welt = weltDerApp();
+  const stress = stressGerechnet?.monat === stand.uhr.monat ? stressGerechnet.bestanden : null;
   const ziele = zielZeilen(stand, welt, stress);
   const vorlagen = freieVorlagen(stand);
   const anlegen = (id: string) => {
@@ -199,7 +203,7 @@ export function Ziele() {
           <button
             type="button"
             className={`${knopfUmriss} mt-3`}
-            onClick={() => setStress(stresstestBestanden(stand, welt))}
+            onClick={() => setStress({ monat: stand.uhr.monat, bestanden: stresstestBestanden(stand, welt) })}
           >
             Stresstest rechnen
           </button>

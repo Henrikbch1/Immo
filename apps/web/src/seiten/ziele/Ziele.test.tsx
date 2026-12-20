@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { GLOSSAR, KAPITEL, kapitelSpiel, LEKTIONEN, spieleMusterloesung, ZIEL_VORLAGEN } from '@immo/content';
-import { MEILENSTEIN_IDS, type Spielstand } from '@immo/sim-core';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MEILENSTEIN_IDS, type MonthIndex, type Spielstand } from '@immo/sim-core';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
@@ -93,6 +93,13 @@ describe('Seite S-37', () => {
     expect(store.get().stand?.wertung?.ziele).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Prognose rechnen' }));
     expect(screen.getByText(/Marktpfaden bei /)).toBeTruthy();
+    // Nach „Weiter“ gilt die Prognose nicht mehr; sie lässt sich für den neuen Monat neu rechnen.
+    const s = store.get().stand as Spielstand;
+    act(() => {
+      store.ersetzeSpiel({ ...s, uhr: { ...s.uhr, monat: (s.uhr.monat + 1) as MonthIndex } }, null, []);
+    });
+    expect(screen.queryByText(/Marktpfaden bei /)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Prognose rechnen' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ziel aufgeben' }));
     expect(screen.getByText('Noch kein Ziel.', { exact: false })).toBeTruthy();
     expect(screen.getAllByText(/Was folgt daraus\?/)).toHaveLength(4);

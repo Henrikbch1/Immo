@@ -2,15 +2,14 @@ import { challengePerId, kernChallenge } from '@immo/content';
 import { challengeErgebnis } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Check, Circle, CircleAlert, CircleDot, X } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
-import { meldeChallengeEnde } from '../../challenge/fortschritt.ts';
+import { useMemo } from 'react';
 import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { bedingungZeilen, fristText, rasterKarte, STATUS_TEXT, vergleich } from './ansicht.ts';
+import { bedingungZeilen, fristText, STATUS_TEXT, vergleich } from './ansicht.ts';
 
 const STUFE_ICON = { GUT: Check, MITTEL: CircleDot, SCHWACH: CircleAlert, OFFEN: Circle } as const;
 
@@ -42,9 +41,6 @@ export function Vergleich({ challengeId }: { challengeId: string }) {
     () => (c && stand && fertig ? vergleich(c, stand, welt) : null),
     [c, stand, fertig, welt],
   );
-  useEffect(() => {
-    if (c && ergebnis && fertig) meldeChallengeEnde(c.id, ergebnis.erreicht, rasterKarte(ergebnis));
-  }, [c, ergebnis, fertig]);
 
   if (!c) {
     return (

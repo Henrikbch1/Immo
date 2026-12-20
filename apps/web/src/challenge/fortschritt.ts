@@ -2,7 +2,14 @@
  * Fortschritt der Challenges im Gerät (Z21 T7), nicht im Spielstand: je Challenge Versuche, ob sie einmal erreicht war,
  * und das Raster des besten Laufs. Keine Rangliste, kein Vergleich mit anderen.
  */
-import type { RasterId, RasterStufe } from '@immo/sim-core';
+import { challengePerId, kernChallenge } from '@immo/content';
+import {
+  challengeErgebnis,
+  type RasterId,
+  type RasterStufe,
+  type Spielstand,
+  type Welt,
+} from '@immo/sim-core';
 import { lokalerSpeicher } from '../spiel/lokal.ts';
 
 export interface ChallengeBestwert {
@@ -53,4 +60,22 @@ export function meldeChallengeEnde(
       },
     };
   });
+}
+
+/** Festgehaltene Ausgänge, die schon gemeldet sind (je Objekt im Stand, also je Lauf und Laden). */
+const gemeldet = new WeakSet<object>();
+
+/**
+ * Meldet das Ende der laufenden Challenge im Gerät, sobald der Ausgang feststeht, unabhängig davon, ob du den Vergleich
+ * öffnest. Ohne Haltebedingung zählt schon der erfüllte Stand im laufenden Monat; nach dem Festhalten (A16) genau einmal,
+ * damit Weiterspielen nach dem Ende den Bestwert nicht verschiebt. Läuft bei jeder Änderung des Spielstands.
+ */
+export function meldeAusgangImGeraet(s: Spielstand | null, welt: Welt | null) {
+  const lauf = s?.meta.challenge;
+  if (!s || !lauf || (lauf.ausgang && gemeldet.has(lauf.ausgang))) return;
+  const c = challengePerId(lauf.id);
+  const e = c ? challengeErgebnis(s, welt, kernChallenge(c)) : null;
+  if (!e || e.status === 'LAEUFT') return;
+  meldeChallengeEnde(lauf.id, e.erreicht, Object.fromEntries(e.raster.map((z) => [z.id, z.stufe])));
+  if (lauf.ausgang) gemeldet.add(lauf.ausgang);
 }

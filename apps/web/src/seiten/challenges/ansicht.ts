@@ -210,10 +210,6 @@ export function vergleich(c: Challenge, du: Spielstand, welt: Welt): Vergleich |
   };
 }
 
-export function rasterKarte(e: ChallengeErgebnis): Partial<Record<RasterId, RasterStufe>> {
-  return Object.fromEntries(e.raster.map((z) => [z.id, z.stufe]));
-}
-
 /** Für Tests: zwischengespeicherte Musterläufe vergessen. */
 export function vergissMusterlaeufe() {
   lauefe.clear();

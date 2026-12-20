@@ -4,7 +4,7 @@ import type { Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { challengeSpeicher } from '../../challenge/fortschritt.ts';
+import { challengeSpeicher, meldeAusgangImGeraet } from '../../challenge/fortschritt.ts';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { challengeListe, vergleich } from './ansicht.ts';
@@ -117,14 +117,37 @@ describe('Seiten', () => {
     expect((screen.getByRole('radio', { name: /Ironman/ }) as HTMLInputElement).disabled).toBe(true);
   });
 
-  it('Vergleich nach der Musterlösung: Tabellen und Bestwert gemeldet', async () => {
+  it('Vergleich nach der Musterlösung: Tabellen', async () => {
     const stand = spieleMusterloesung(challengeSpiel(c1, welt, { ironman: false }), welt, c1).stand;
     await storeMit(stand);
     render(<Vergleich challengeId="C1" />);
     expect(screen.getByRole('status').textContent).toContain('Aufgabe erreicht');
     expect(screen.getAllByRole('table')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Wiederholen' })).toBeTruthy();
+  });
+
+  it('das Ende wird im Gerät gemeldet, ohne dass du den Vergleich öffnest; ein festgehaltener Ausgang nur einmal', () => {
+    const start = challengeSpiel(c1, welt, { ironman: false });
+    meldeAusgangImGeraet(start, welt);
+    expect(challengeSpeicher.lese().challenges.C1).toBeUndefined();
+    const stand = spieleMusterloesung(start, welt, c1).stand;
+    meldeAusgangImGeraet(stand, welt);
     expect(challengeSpeicher.lese().challenges.C1?.erreicht).toBe(true);
+    const lauf = stand.meta.challenge;
+    if (!lauf) throw new Error('kein Lauf');
+    const fest: Spielstand = {
+      ...stand,
+      meta: {
+        ...stand.meta,
+        challenge: { ...lauf, ausgang: { status: 'ERREICHT', monat: stand.uhr.monat } },
+      },
+    };
+    challengeSpeicher.vergiss();
+    meldeAusgangImGeraet(fest, welt);
+    expect(challengeSpeicher.lese().challenges.C1?.erreicht).toBe(true);
+    challengeSpeicher.vergiss();
+    meldeAusgangImGeraet(fest, welt);
+    expect(challengeSpeicher.lese().challenges.C1).toBeUndefined();
   });
 
   it('Vergleich ohne laufende Challenge: Hinweis mit Weg zum Start', async () => {

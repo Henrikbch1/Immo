@@ -49,7 +49,10 @@ export interface ZielZeile {
 }
 
 function zielSatz(z: Ziel, erreicht: boolean, verfehlt: boolean, ist: number, ziel: number): string {
-  if (erreicht) return 'Erreicht. Du kannst das Ziel stehen lassen, anheben oder ein neues setzen.';
+  if (erreicht) {
+    const wann = z.ausgang?.status === 'ERREICHT' ? ` im ${monatLang(z.ausgang.monat)}` : '';
+    return `Erreicht${wann}. Du kannst das Ziel stehen lassen, anheben oder ein neues setzen.`;
+  }
   if (verfehlt)
     return 'Das Datum ist vorbei. Verschiebe es oder gib das Ziel auf; beides bleibt im Verlauf sichtbar.';
   switch (z.art) {
