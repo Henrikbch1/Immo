@@ -20,6 +20,13 @@ describe('Rechnungen der Lektionen (Z20 T3)', () => {
     expect(r.zeilen.map((z) => z.wert)).toEqual(['9.000 €', '4,5 %', '22,2']);
   });
 
+  it('Privat oder GmbH am Beispiel: GmbH zahlt 4.273 € Steuern, 22.727 € bleiben in der GmbH', () => {
+    const r = rechne('RECHTSFORM', BEISPIEL_FALL);
+    const wert = (t: string) => r.zeilen.find((z) => z.titel === t)?.wert;
+    expect(wert('Steuern der GmbH')).toBe('4.273\u00a0€');
+    expect(wert('Bleibt in der GmbH')).toBe('22.727\u00a0€');
+  });
+
   it('jede Rechnung jeder Lektion läuft auch an den Rändern aller Regler', () => {
     for (const l of LEKTIONEN) {
       const regler = l.schritte.filter((s) => s.art === 'REGLER');

@@ -1,0 +1,65 @@
+{
+  "id": "l23",
+  "nummer": 23,
+  "titel": "Privat oder GmbH: der Steuersatz ist nicht alles",
+  "kernaussage": "In der GmbH zahlt der Mietgewinn oft weniger Steuer als privat, doch feste Strukturkosten und die Steuer auf Ausschüttungen schmälern den Vorteil, sobald du das Geld privat brauchst.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Privat zahlt dein Überschuss deinen [[grenzsteuersatz|Grenzsteuersatz]]. In einer [[vvgmbh|vermögensverwaltenden GmbH]] zahlt der Gewinn Körperschaftsteuer, mit der [[erweiterte-kuerzung|erweiterten Kürzung]] keine Gewerbesteuer."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "RECHTSFORM",
+      "titel": "Ein Jahr privat und in der GmbH"
+    },
+    {
+      "art": "REGLER",
+      "feld": "ueberschussJahr",
+      "beschriftung": "Überschuss aus Vermietung im Jahr",
+      "spanne": [0, 100000],
+      "schritt": 5000,
+      "text": "Die laufenden Kosten der GmbH sind fest. Bei kleinen Überschüssen wiegen sie schwer."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "RECHTSFORM",
+      "titel": "Mit deinem Überschuss"
+    },
+    {
+      "art": "TEXT",
+      "text": "Bleibt der Gewinn in der GmbH, heißt das [[thesaurierung|Thesaurierung]]. Brauchst du das Geld privat, kostet die Ausschüttung noch einmal Abgeltungsteuer. Schüttet die GmbH an eine [[holding|Holding]] aus, bleiben dort 95 % steuerfrei, das ist das [[beteiligungsprivileg|Beteiligungsprivileg]]."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wann schrumpft der Steuervorteil der GmbH am stärksten?",
+      "antworten": [
+        "Wenn sie den Gewinn jedes Jahr an dich ausschüttet",
+        "Wenn der Gewinn in der GmbH bleibt",
+        "Wenn die erweiterte Kürzung greift"
+      ],
+      "richtig": 0,
+      "erklaerung": "Auf die Ausschüttung an dich fällt Abgeltungsteuer an. Bleibt der Gewinn in der GmbH, gilt nur der Satz der Gesellschaft. Ob eine GmbH im Einzelfall passt, klärst du mit einer Steuerberatung."
+    }
+  ],
+  "begriffe": [
+    "vvgmbh",
+    "erweiterte-kuerzung",
+    "thesaurierung",
+    "holding",
+    "beteiligungsprivileg",
+    "grenzsteuersatz"
+  ],
+  "quelle": {
+    "vault": [
+      "[[Vermoegensverwaltende-GmbH]]",
+      "[[Erweiterte-Gewerbesteuerkuerzung]]",
+      "[[Holding]]",
+      "[[Beteiligungsprivileg]]",
+      "[[Thesaurierung]]"
+    ],
+    "recherche": "research/26 §1 bis §5",
+    "stand": "2026-12-21"
+  }
+}

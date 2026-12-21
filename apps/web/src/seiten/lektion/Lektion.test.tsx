@@ -32,7 +32,7 @@ describe('S-35 Lektion (Z20 T3)', () => {
   it('führt Schritt für Schritt bis zur Abschlussfrage und speichert den Fortschritt', () => {
     render(<Lektion id="l01" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Erst rechnen, dann anrufen' })).toBeTruthy();
-    expect(screen.getByText(/Lektion 1 von 22/)).toBeTruthy();
+    expect(screen.getByText(/Lektion 1 von 23/)).toBeTruthy();
     const l = LEKTIONEN[0];
     for (let i = 1; i < (l?.schritte.length ?? 0); i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
@@ -73,13 +73,13 @@ describe('S-35 Lektion (Z20 T3)', () => {
 });
 
 describe('Akademie (Z20)', () => {
-  it('listet alle 22 Lektionen mit Status als Wort', () => {
+  it('listet alle 23 Lektionen mit Status als Wort', () => {
     lektionSpeicher.schreibe({ lektionen: { l02: { abgeschlossen: true, ersteAntwortRichtig: false } } });
     render(<Akademie />);
     const liste = screen.getByRole('heading', { name: 'Mikro-Lektionen' }).parentElement as HTMLElement;
-    expect(liste.querySelectorAll('ol > li')).toHaveLength(22);
-    expect(screen.getByText(/Abgeschlossen: 1 von 22/)).toBeTruthy();
+    expect(liste.querySelectorAll('ol > li')).toHaveLength(23);
+    expect(screen.getByText(/Abgeschlossen: 1 von 23/)).toBeTruthy();
     expect(screen.getAllByText('abgeschlossen')).toHaveLength(1);
-    expect(screen.getAllByText('offen')).toHaveLength(21);
+    expect(screen.getAllByText('offen')).toHaveLength(22);
   });
 });

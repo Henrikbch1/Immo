@@ -12,6 +12,7 @@ import {
 import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
@@ -100,9 +101,10 @@ export function Rechtsform() {
     <div className="max-w-5xl">
       <h1 className="mt-0 text-3xl font-semibold">Privat oder GmbH</h1>
       <p className="max-w-prose text-muted">
-        Derselbe Jahresüberschuss aus Vermietung, einmal privat versteuert, einmal in einer
-        vermögensverwaltenden GmbH und einmal in einer GmbH unter einer Holding. Gerechnet wird ein Jahr mit
-        den Sätzen aus dem Gesetz. Das ist ein Lernrechner, keine Steuerberatung.
+        Derselbe Jahresüberschuss aus Vermietung, einmal privat versteuert, einmal in einer{' '}
+        <Begriff id="vvgmbh">vermögensverwaltenden GmbH</Begriff> und einmal in einer GmbH unter einer{' '}
+        <Begriff id="holding">Holding</Begriff>. Gerechnet wird ein Jahr mit den Sätzen aus dem Gesetz. Das
+        ist ein Lernrechner, keine Steuerberatung.
       </p>
 
       <form
@@ -144,7 +146,7 @@ export function Rechtsform() {
           onChange={setHebesatz}
           min={200}
           max={1_000}
-          hinweis="Unter 280 % zählt der gesetzliche Mindesthebesatz"
+          hinweis={`Unter ${formatProzentAusBp(ALLE_PARAMETER['tax.gewst.hebesatz.mindest'].wert, 0)} zählt der gesetzliche Mindesthebesatz`}
         />
         <Zahlenfeld
           label="Ausschüttung des Gewinns nach Steuern"
@@ -220,7 +222,7 @@ export function Rechtsform() {
           <li>Banken verlangen von einer jungen GmbH oft eine Bürgschaft. Dann haftest du doch privat.</li>
           <li>
             Die erweiterte Kürzung hat strenge Voraussetzungen: nur eigener Grundbesitz, keine Vermietung an
-            den Betrieb eines Gesellschafters, Nebenleistungen höchstens 5 % der Mieteinnahmen.
+            den Betrieb eines Gesellschafters, Nebenleistungen höchstens 5 % der Mieteinnahmen.
           </li>
           <li>
             Mehr dazu im{' '}

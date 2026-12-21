@@ -18,6 +18,8 @@ export const FallFeld = z.enum([
   'tilgungBp',
   'anschlusszinsBp',
   'leerstandMonate',
+  'ueberschussJahr',
+  'einkommenJahr',
 ]);
 export type FallFeld = z.infer<typeof FallFeld>;
 
@@ -33,6 +35,7 @@ export const KernFunktion = z.enum([
   'BANK_MINDESTRENDITE',
   'BELEIHUNG',
   'LEERSTAND',
+  'RECHTSFORM',
 ]);
 export type KernFunktion = z.infer<typeof KernFunktion>;
 
@@ -66,7 +69,7 @@ export type LektionSchritt = z.infer<typeof LektionSchritt>;
 
 export const Lektion = z.object({
   id: LektionId,
-  nummer: z.number().int().min(1).max(22),
+  nummer: z.number().int().min(1).max(29),
   titel: z.string().min(5),
   /** Kernaussage aus Recherche 14 §6, ein Satz. */
   kernaussage: z.string().min(20),

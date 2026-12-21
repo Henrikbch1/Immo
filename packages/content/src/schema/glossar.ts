@@ -7,7 +7,7 @@ import { z } from 'zod';
 export const BegriffId = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Begriff-ID in Kleinbuchstaben mit Bindestrich');
-export const LektionId = z.string().regex(/^l(0[1-9]|1\d|2[0-2])$/, 'Lektions-ID l01 bis l22');
+export const LektionId = z.string().regex(/^l(0[1-9]|1\d|2\d)$/, 'Lektions-ID l01 bis l29');
 /** Stand als JJJJ-MM oder JJJJ-MM-TT. */
 export const Stand = z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, 'Stand als JJJJ-MM oder JJJJ-MM-TT');
 /** Vault-Verweis als Wikilink. */

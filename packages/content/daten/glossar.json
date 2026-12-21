@@ -16,7 +16,7 @@
     "kurz": "Verteilt die Anschaffungskosten des Gebäudes über seine Nutzungsdauer. Der jährliche Betrag mindert das steuerliche Ergebnis, ohne dass in diesem Jahr Geld abfließt.",
     "rechtsgrundlage": "§ 7 Abs. 4 EStG",
     "stand": "2026-09-27",
-    "verwandt": ["steuerliches-ergebnis", "kaufpreisaufteilung"],
+    "verwandt": ["steuerliches-ergebnis", "kaufpreisaufteilung", "degressive-afa", "sonder-afa"],
     "lektion": "l05",
     "vault": ["[[AfA]]", "[[AfA-Bemessungsgrundlage]]"]
   },
@@ -673,7 +673,13 @@
     "kurz": "Eine GmbH, die Immobilien hält. Der Gewinn wird in der Gesellschaft besteuert, nicht mit deinem persönlichen Satz; privat ausgeben kannst du ihn erst nach einer erneut besteuerten Ausschüttung.",
     "rechtsgrundlage": "§ 9 Nr. 1 GewStG",
     "stand": "2026-09-27",
-    "verwandt": ["grenzsteuersatz", "steuerliches-ergebnis"],
+    "verwandt": [
+      "grenzsteuersatz",
+      "steuerliches-ergebnis",
+      "holding",
+      "erweiterte-kuerzung",
+      "thesaurierung"
+    ],
     "lektion": "l22",
     "vault": ["[[Vermoegensverwaltende-GmbH]]"]
   },
@@ -717,5 +723,70 @@
     "verwandt": ["sonderumlage"],
     "lektion": "l19",
     "vault": ["[[Uebersanierung]]"]
+  },
+  {
+    "id": "holding",
+    "wort": "Holding",
+    "synonyme": ["Holdinggesellschaft", "Holding-GmbH"],
+    "kurz": "Eine Gesellschaft, die Anteile an anderen Gesellschaften hält, etwa an deiner vvGmbH. Schüttet die vvGmbH an die Holding aus, bleiben dort 95 % steuerfrei. Das Geld kann in der Holding neu angelegt werden, ohne dass du es privat versteuerst.",
+    "rechtsgrundlage": "§ 8b KStG",
+    "stand": "2026-09",
+    "verwandt": ["vvgmbh", "beteiligungsprivileg", "thesaurierung"],
+    "lektion": "l23",
+    "vault": ["[[Holding]]"]
+  },
+  {
+    "id": "erweiterte-kuerzung",
+    "wort": "Erweiterte Gewerbesteuerkürzung",
+    "synonyme": ["erweiterte Kürzung"],
+    "kurz": "Auf Antrag kürzt eine GmbH, die nur eigenen Grundbesitz verwaltet, ihren Gewerbeertrag um den Teil aus der Vermietung. Darauf fällt dann keine Gewerbesteuer an. Nebenleistungen an Mieter über 5 % der Mieteinnahmen oder Vermietung an den Betrieb eines Gesellschafters gefährden sie.",
+    "rechtsgrundlage": "§ 9 Nr. 1 Satz 2 bis 5 GewStG",
+    "stand": "2026-09-27",
+    "verwandt": ["vvgmbh", "holding"],
+    "lektion": "l23",
+    "vault": ["[[Erweiterte-Gewerbesteuerkuerzung]]"]
+  },
+  {
+    "id": "thesaurierung",
+    "wort": "Thesaurierung",
+    "synonyme": ["Gewinne einbehalten"],
+    "kurz": "Die GmbH behält ihren Gewinn nach Steuern, statt ihn auszuschütten. Er trägt dann nur die Steuer der Gesellschaft und kann dort neu investiert werden. Privat ausgeben kannst du ihn erst nach einer Ausschüttung.",
+    "stand": "2020-02",
+    "verwandt": ["vvgmbh", "holding"],
+    "lektion": "l23",
+    "vault": ["[[Thesaurierung]]"]
+  },
+  {
+    "id": "beteiligungsprivileg",
+    "wort": "Beteiligungsprivileg",
+    "synonyme": ["95-Prozent-Freistellung"],
+    "kurz": "Schüttet eine GmbH an eine andere Kapitalgesellschaft aus, etwa an deine Holding, bleiben 95 % der Ausschüttung steuerfrei. Die übrigen 5 % werden versteuert, zusammen etwa 1,5 % der Ausschüttung. Für Dividenden gilt das ab 10 % Beteiligung.",
+    "rechtsgrundlage": "§ 8b Abs. 1, 4 und 5 KStG",
+    "stand": "2026-09-30",
+    "verwandt": ["holding", "vvgmbh"],
+    "lektion": "l23",
+    "vault": ["[[Beteiligungsprivileg]]"]
+  },
+  {
+    "id": "degressive-afa",
+    "wort": "Degressive AfA",
+    "synonyme": ["AfA in fallenden Jahresbeträgen"],
+    "kurz": "Für neue Wohngebäude mit Baubeginn oder Kaufvertrag von Oktober 2023 bis September 2029 kannst du jedes Jahr 5 % vom Restwert abschreiben statt 3 % der Kosten. Am Anfang ist das mehr, später weniger. Ein Wechsel zur linearen AfA ist erlaubt.",
+    "rechtsgrundlage": "§ 7 Abs. 5a EStG",
+    "stand": "2026-12-21",
+    "status": "ABGELEITET",
+    "verwandt": ["afa", "sonder-afa"],
+    "vault": ["[[AfA]]"]
+  },
+  {
+    "id": "sonder-afa",
+    "wort": "Sonder-AfA",
+    "synonyme": ["Sonderabschreibung Mietwohnungsneubau"],
+    "kurz": "Für neue Mietwohnungen im Effizienzhaus 40 mit Nachhaltigkeitssiegel kommen im Jahr der Fertigstellung und den drei Jahren danach je 5 % zur normalen AfA hinzu. Grundlage sind höchstens 4.000 Euro je m², die Baukosten dürfen 5.200 Euro je m² nicht übersteigen.",
+    "rechtsgrundlage": "§ 7b EStG",
+    "stand": "2026-12-21",
+    "status": "ABGELEITET",
+    "verwandt": ["afa", "degressive-afa"],
+    "vault": ["[[AfA]]"]
   }
 ]

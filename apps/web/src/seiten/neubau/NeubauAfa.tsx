@@ -1,6 +1,7 @@
 import { ALLE_PARAMETER, eur, type NeubauPlan, neubauAfaPlan } from '@immo/sim-core';
-import { formatEuro, formatZahl } from '@immo/ui';
+import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
@@ -11,6 +12,8 @@ const ANZEIGE_JAHRE = 10;
 const PLAN_JAHRE = 40;
 const P_GRENZE = ALLE_PARAMETER['tax.afa.7b.baukostenGrenze'];
 const P_DECKEL = ALLE_PARAMETER['tax.afa.7b.bemessungGrenze'];
+const P_LINEAR = ALLE_PARAMETER['tax.afa.satz.neu'];
+const P_DEGRESSIV = ALLE_PARAMETER['tax.afa.degressiv.satz'];
 
 const rand = 'border-b border-border-decor px-3 py-2';
 const zelle = `${rand} text-right`;
@@ -56,9 +59,11 @@ export function NeubauAfa() {
     <div className="max-w-5xl">
       <h1 className="mt-0 text-3xl font-semibold">Neubau-AfA</h1>
       <p className="max-w-prose text-muted">
-        Für neue Mietwohnungen erlaubt das Gesetz mehr als die üblichen 3 % im Jahr: eine degressive AfA von 5
-        % vom Restwert und vier Jahre lang eine Sonder-AfA. So schreibst du in den ersten Jahren deutlich mehr
-        ab. Das ist ein Lernrechner, keine Steuerberatung.
+        Für neue Mietwohnungen erlaubt das Gesetz mehr als die üblichen {formatProzentAusBp(P_LINEAR.wert, 0)}{' '}
+        im Jahr: eine <Begriff id="degressive-afa">degressive AfA</Begriff> von{' '}
+        {formatProzentAusBp(P_DEGRESSIV.wert, 0)} vom Restwert und vier Jahre lang eine{' '}
+        <Begriff id="sonder-afa">Sonder-AfA</Begriff>. So schreibst du in den ersten Jahren deutlich mehr ab.
+        Das ist ein Lernrechner, keine Steuerberatung.
       </p>
 
       <form
@@ -97,7 +102,7 @@ export function NeubauAfa() {
           <legend className="text-sm font-medium">Abschreibung</legend>
           <label className="mt-2 flex min-h-11 items-center gap-2">
             <input type="checkbox" checked={degressiv} onChange={(ev) => setDegressiv(ev.target.checked)} />
-            Degressive AfA, 5 % vom Restwert
+            Degressive AfA, {formatProzentAusBp(P_DEGRESSIV.wert, 0)} vom Restwert
           </label>
           <label className="flex min-h-11 items-center gap-2">
             <input type="checkbox" checked={sonder} onChange={(ev) => setSonder(ev.target.checked)} />

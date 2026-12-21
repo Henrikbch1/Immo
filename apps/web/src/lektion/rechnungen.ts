@@ -20,12 +20,15 @@ import {
   cents,
   eigenkapitalrendite,
   eur,
+  jahrVon,
   type KalkulationsEingabe,
   type Kennzahl,
   kalkuliere,
   PARAMETER,
   profilMitte,
   type RegionStatisch,
+  startMonat,
+  vergleicheRechtsformen,
 } from '@immo/sim-core';
 import { formatEuro, formatJahreMonate, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { AMPEL, kalkulationsEingabeAus } from '../seiten/kalkulator/ansicht.ts';
@@ -38,6 +41,10 @@ const TILGUNG = PARAMETER['darlehen.anfangstilgung.standard'].wert;
 /** Anschlusszins im Beispiel: Zins plus Zinsschock der Stresstest-Voreinstellung (2 Prozentpunkte). */
 const ZINSSCHOCK = ALLE_PARAMETER['stress.voreinstellung.zinsBp'].wert as number;
 
+/** Beispiel für die Lektion Privat oder GmbH (Z22): Überschuss aus Vermietung und übriges Einkommen in Euro (DESIGN). */
+const BEISPIEL_UEBERSCHUSS = 30_000;
+const BEISPIEL_EINKOMMEN = 60_000;
+
 /** Beispielfall der Akademie: das Beispielobjekt des Kalkulators (Bremen, 65 m², 200.000 €). */
 export const BEISPIEL_FALL: Fall = {
   kaufpreis: BEISPIELOBJEKT.kaufpreis / 100,
@@ -49,6 +56,8 @@ export const BEISPIEL_FALL: Fall = {
   tilgungBp: TILGUNG,
   anschlusszinsBp: ZINS + ZINSSCHOCK,
   leerstandMonate: 0,
+  ueberschussJahr: BEISPIEL_UEBERSCHUSS,
+  einkommenJahr: BEISPIEL_EINKOMMEN,
   bundesland: BEISPIELOBJEKT.bundesland,
   baujahr: BEISPIELOBJEKT.baujahr,
 };
@@ -254,6 +263,33 @@ export function rechne(funktion: KernFunktion, f: Fall): Rechenergebnis {
         kennzahlen: r.kennzahlen,
       };
     }
+    case 'RECHTSFORM': {
+      const basis = {
+        jahr: jahrVon(startMonat()),
+        ueberschussCent: eur(f.ueberschussJahr),
+        zveUebrigCent: eur(f.einkommenJahr),
+        splitting: false,
+        hebesatzBp: bp(ALLE_PARAMETER['tax.gewst.hebesatz.standard'].wert),
+        kuerzung: true,
+      };
+      const [privat, gmbh] = vergleicheRechtsformen({ ...basis, ausschuettungBp: bp(0) });
+      const [, aus] = vergleicheRechtsformen({ ...basis, ausschuettungBp: bp(10_000) });
+      if (!privat || !gmbh || !aus) return { zeilen: [], kennzahlen: {} };
+      const ps = privat.kennzahlen['rechtsform.privat.steuer'];
+      const gs = gmbh.kennzahlen['rechtsform.gmbh.steuerGesamt'];
+      return {
+        zeilen: [
+          { titel: 'Überschuss aus Vermietung', wert: euro(eur(f.ueberschussJahr)) },
+          ...(ps ? [k('Mehrsteuer privat', ps, euro)] : []),
+          ...(gs ? [k('Steuern der GmbH', gs, euro)] : []),
+          { titel: 'Laufende Kosten der GmbH', wert: euro(gmbh.kostenCent) },
+          { titel: 'Bleibt privat', wert: euro(privat.nachSteuerCent) },
+          { titel: 'Bleibt in der GmbH', wert: euro(gmbh.nachSteuerCent) },
+          { titel: 'Käme bei dir an, wenn die GmbH alles ausschüttet', wert: euro(aus.davonPrivatCent) },
+        ],
+        kennzahlen: { ...privat.kennzahlen, ...gmbh.kennzahlen },
+      };
+    }
   }
 }
 
@@ -283,6 +319,8 @@ export function fallAusSicht(sicht: AngebotSicht, region: RegionStatisch | undef
     tilgungBp: e.anfangstilgung,
     anschlusszinsBp: e.sollzins + 200,
     leerstandMonate: 0,
+    ueberschussJahr: BEISPIEL_UEBERSCHUSS,
+    einkommenJahr: BEISPIEL_EINKOMMEN,
     bundesland: e.bundesland,
     baujahr: e.baujahr,
   };
