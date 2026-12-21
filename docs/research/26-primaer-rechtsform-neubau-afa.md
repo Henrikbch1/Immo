@@ -64,3 +64,13 @@ Folge: Der Satz von 15 %, den die Vault-Quellen nennen, gilt nur bis 2027. Das S
   entgeltliche Vermietung zu Wohnzwecken; Baukostenobergrenze 5.200 Euro je m² Wohnfläche.
 - Abs. 3: Bemessungsgrundlage höchstens 4.000 Euro je m² Wohnfläche.
 - Abs. 4: Rückgängigmachung bei Verkauf oder Ende der Vermietung in den zehn Jahren.
+
+## 8. Sonderabschreibung und AfA danach (§ 7a Abs. 4 und 9 EStG)
+
+- Abs. 4: Bei Sonderabschreibungen ist die AfA grundsätzlich linear (§ 7 Abs. 1 oder 4). § 7b Abs. 1 lässt die
+  Sonder-AfA ausdrücklich „neben der Absetzung für Abnutzung nach § 7 Absatz 4 oder 5a“ zu; das Spiel erlaubt die
+  Kombination daher.
+- Abs. 9: Nach Ablauf des Begünstigungszeitraums bemisst sich die AfA bei Gebäuden nach dem Restwert und dem nach § 7
+  Abs. 4 unter Berücksichtigung der Restnutzungsdauer maßgebenden Prozentsatz oder dem nach § 7 Abs. 5a
+  maßgebenden Prozentsatz. Spielmodell: linear Restwert ÷ Restnutzungsdauer (Nutzungsdauer aus dem linearen Satz minus
+  abgelaufene Monate), degressiv weiter 5 % vom Restwert.

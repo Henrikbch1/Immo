@@ -151,6 +151,7 @@ export * from './steuer/ergebnis.ts';
 export * from './steuer/fenster15.ts';
 export * from './steuer/jahr.ts';
 export * from './steuer/klassen.ts';
+export * from './steuer/neubauAfa.ts';
 export * from './steuer/parameter.ts';
 export * from './steuer/profil.ts';
 export * from './steuer/rechtsform.ts';
