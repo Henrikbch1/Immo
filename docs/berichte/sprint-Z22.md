@@ -49,4 +49,24 @@ angelegt; der Sprintplan `docs/plan/sprints/Z22.md` entstand in dieser Sitzung (
 
 ZD (Design-Durchgang, Inventar enthält jetzt auch die zwei neuen Rechner) oder Z23 (P7 Teil 2: GmbH als Rechtsträger im
 Spielstand mit Gründung, getrennten Kassen und Bürgschaft, Meilenstein M13; danach Aufteilung, Modernisierung mit
-GModG/BEG, Off-Market, Gemeinde-Karte). Z22 braucht noch das Opus-Abschlussreview.
+GModG/BEG, Off-Market, Gemeinde-Karte).
+
+## Opus-Abschlussreview (21.12.2026)
+
+Code-Review über `321d00e..80311cf` auf Branch `claude/dreamy-meitner-qnj4i2`. Acht Befunde, alle behoben:
+
+1. Lektion 23 nannte „65 m² in Bremen“ oder das eigene Objekt als Grundlage, rechnete aber mit festen Beispielwerten.
+   Sie nennt jetzt Überschuss und Einkommen und bietet „Mit meinen Zahlen rechnen“ nicht mehr an.
+2. De-minimis bei der Sonder-AfA: gilt nach § 7b Abs. 5 Satz 2 EStG (Bauantrag ab 2023) nur bei Einkünften nach §§ 13, 15
+   und 18, nicht bei privater Vermietung. Text und research/26 §7 berichtigt (Befund der Fachprüfung war zu weit gefasst).
+3. Rückgängigmachung bei Verkauf nur, wenn der Gewinn nicht besteuert wird (§ 7b Abs. 4 Nr. 2 EStG).
+4. Erklär-Karte Gewerbesteuer: 0 € ohne Kürzung wurde mit der Kürzung begründet.
+5. Verlustfall: eigener Satz für die Steuerersparnis, Belastung „entfällt“ statt 0,0 %.
+6. Steuerjahr und Baujahr (Kalkulator) bekamen beim Tippen einen Tausenderpunkt; `Zahlenfeld` hat jetzt `jahreszahl`.
+7. Akademie nannte 22 und 23 Lektionen im selben Absatz.
+8. Der Schätz-Hinweis der GmbH-Kosten ging bei Körperschaftsteuer, Gewerbesteuer und den Steuern der Holding verloren.
+
+Geprüft ohne Befund: AfA-Verläufe über 40 Jahre (Start Januar, Juli, Dezember, mit und ohne Sonder-AfA enden bei Restwert 0)
+und §§ 7 Abs. 5a, 7a Abs. 9, 7b EStG sowie § 4 SolZG am Gesetzestext. KStG und GewStG waren in dieser Sitzung nicht
+abrufbar; dort gilt die Primärprüfung aus research/26. `pnpm verify:kurz` grün mit 2072 Tests.
+E2E grün: 272 bestanden, 6 übersprungen, 4,1 Minuten mit vier Workern.
