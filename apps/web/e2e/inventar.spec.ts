@@ -1,5 +1,5 @@
 /**
- * Design-Inventar für den Design-Durchgang ZD (Z21 T9): Screenshots aller Routen hell und dunkel nach `.logs/inventar/`.
+ * Design-Inventar für den Design-Durchgang ZD (Z21 T9): Screenshots aller Routen hell und dunkel nach `.logs/inventar/<desktop|handy>/`.
  * Läuft nur auf Wunsch: `INVENTAR=1 pnpm --filter @immo/web exec playwright test e2e/inventar.spec.ts --project desktop`.
  */
 import { expect, test } from '@playwright/test';
@@ -59,35 +59,36 @@ const MIT_SPIEL = [
   'bericht',
 ];
 
-function datei(thema: string, route: string): string {
+function datei(geraet: string, thema: string, route: string): string {
   const name =
     route
       .replace(/^#\//, '')
       .replace(/[^a-z0-9]+/gi, '-')
       .replace(/^-|-$/g, '') || 'start';
-  return `../../.logs/inventar/${thema}/${name}.png`;
+  return `../../.logs/inventar/${geraet}/${thema}/${name}.png`;
 }
 
 for (const thema of ['hell', 'dunkel'] as const) {
-  test(`Inventar ${thema}`, async ({ page }) => {
+  test(`Inventar ${thema}`, async ({ page }, info) => {
     test.setTimeout(600_000);
+    const geraet = info.project.name;
     await setzeThema(page, thema);
     for (const route of OHNE_SPIEL) {
       await page.goto(`./${route}`);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-      await page.screenshot({ path: datei(thema, route), fullPage: true });
+      await page.screenshot({ path: datei(geraet, thema, route), fullPage: true });
     }
     await legeStandAb(page, challengeFertig('C1'));
     await page.goto('./#/challenges/C1/ergebnis');
     await expect(page.getByRole('table').first()).toBeVisible();
-    await page.screenshot({ path: datei(thema, 'challenges/C1/ergebnis'), fullPage: true });
+    await page.screenshot({ path: datei(geraet, thema, 'challenges/C1/ergebnis'), fullPage: true });
     const { envelope } = standVorJahreswechsel();
     await legeStandAb(page, envelope);
     await naechsterMonat(page);
     for (const r of MIT_SPIEL) {
       await page.goto(`./#/spiel/aktuell/${r}`);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-      await page.screenshot({ path: datei(thema, `spiel/${r}`), fullPage: true });
+      await page.screenshot({ path: datei(geraet, thema, `spiel/${r}`), fullPage: true });
     }
   });
 }
