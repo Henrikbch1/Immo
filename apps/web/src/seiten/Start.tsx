@@ -22,6 +22,16 @@ const WERKZEUGE = [
     text: 'Eine Wohnung durchrechnen: Kaufnebenkosten je Bundesland, Rendite, Cashflow.',
   },
   {
+    to: '/rechner/rechtsform',
+    titel: 'Privat oder GmbH',
+    text: 'Derselbe Überschuss privat, in einer GmbH und unter einer Holding versteuert.',
+  },
+  {
+    to: '/rechner/neubau-afa',
+    titel: 'Neubau-AfA',
+    text: 'Degressive Abschreibung und Sonder-AfA für eine neue Mietwohnung, Jahr für Jahr.',
+  },
+  {
     to: '/regionen',
     titel: 'Regionen',
     text: 'Karte aller Kreise mit Bevölkerungsdichte, Mietrecht und Realsteuern.',

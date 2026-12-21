@@ -48,6 +48,16 @@ const darlehen = createRoute({
   path: '/rechner/darlehen',
   component: lazyRouteComponent(() => import('./seiten/Darlehensrechner.tsx'), 'Darlehensrechner'),
 });
+const rechtsform = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/rechner/rechtsform',
+  component: lazyRouteComponent(() => import('./seiten/rechtsform/Rechtsform.tsx'), 'Rechtsform'),
+});
+const neubauAfa = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/rechner/neubau-afa',
+  component: lazyRouteComponent(() => import('./seiten/neubau/NeubauAfa.tsx'), 'NeubauAfa'),
+});
 // Suchparameter `spiel` und `angebot` (Z6): Kalkulator mit Spielobjekt. Ohne beide bleibt es das Beispielobjekt.
 const KalkulatorSeite = lazyRouteComponent(
   () => import('./seiten/kalkulator/KalkulatorSeite.tsx'),
@@ -650,6 +660,8 @@ const routeTree = wurzel.addChildren([
   daten,
   regionen,
   darlehen,
+  rechtsform,
+  neubauAfa,
   kalkulator,
   ...bereichsRouten,
   markt,
