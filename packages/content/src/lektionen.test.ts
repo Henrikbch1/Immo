@@ -11,10 +11,10 @@ import {
 import type { Lektion } from './schema/lektion.ts';
 
 describe('Lektionen der Daten (Z20 T4, T5)', () => {
-  it('sind 22, gültig, linterfrei und nach Nummer sortiert (06 6.4)', () => {
-    expect(LEKTIONEN).toHaveLength(22);
+  it('sind 23, gültig, linterfrei und nach Nummer sortiert (06 6.4)', () => {
+    expect(LEKTIONEN).toHaveLength(23);
     expect(lintLektionen(LEKTIONEN)).toEqual([]);
-    expect(LEKTIONEN.map((l) => l.nummer)).toEqual(Array.from({ length: 22 }, (_, i) => i + 1));
+    expect(LEKTIONEN.map((l) => l.nummer)).toEqual(Array.from({ length: 23 }, (_, i) => i + 1));
   });
 
   it('jede Lektion: zwei bis vier Minuten, eine Rechnung, Abschlussfrage mit Erklärung, Quelle mit Stand', () => {

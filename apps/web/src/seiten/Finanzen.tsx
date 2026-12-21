@@ -73,6 +73,10 @@ export function Finanzen({ suche }: { suche: FinanzenSuche }) {
               <span className="font-medium">Darlehensrechner</span>
               <span className="text-muted">Rate, Tilgungsplan, Restschuld und Sondertilgung</span>
             </Link>
+            <Link to="/rechner/rechtsform" className={werkzeug}>
+              <span className="font-medium">Privat oder GmbH</span>
+              <span className="text-muted">Steuern und Kosten einer GmbH oder Holding im Vergleich</span>
+            </Link>
           </div>
         ) : stand ? (
           reiter === 'kredite' ? (

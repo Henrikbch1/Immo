@@ -576,10 +576,149 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Zinsbindung endet in zwölf Monaten',
     satz: (k) => `Bei ${w(k)} der Restschuld endet die Zinsbindung innerhalb von zwölf Monaten.`,
   },
+  'rechtsform.privat.steuer': {
+    titel: 'Mehrsteuer privat',
+    satz: (k) =>
+      `Privat erhöht dein Überschuss die Einkommensteuer und den Solidaritätszuschlag um ${w(k)} im Jahr. Gerechnet wird mit und ohne Überschuss nach dem Tarif.`,
+  },
+  'rechtsform.privat.nachSteuer': {
+    titel: 'Bleibt privat nach Steuern',
+    satz: (k) => `Vom Überschuss bleiben dir privat ${w(k)} nach Steuern.`,
+  },
+  ...gesellschaftTexte('rechtsform.gmbh', 'der GmbH'),
+  ...gesellschaftTexte('rechtsform.holding.tochter', 'der GmbH unter der Holding'),
+  'rechtsform.gmbh.kapest': {
+    titel: 'Abgeltungsteuer auf die Ausschüttung',
+    satz: (k) =>
+      `Was die GmbH an dich ausschüttet, versteuerst du über dem Sparer-Pauschbetrag mit 25 %. Das sind ${w(k)}.`,
+  },
+  'rechtsform.gmbh.kapestSoli': {
+    titel: 'Solidaritätszuschlag auf die Abgeltungsteuer',
+    satz: (k) => `Auf die Abgeltungsteuer kommen immer 5,5 % Solidaritätszuschlag: ${w(k)}.`,
+  },
+  'rechtsform.gmbh.steuerGesamt': {
+    titel: 'Steuern GmbH und Ausschüttung',
+    satz: (k) => `Steuern der GmbH und deine Steuer auf die Ausschüttung zusammen: ${w(k)} im Jahr.`,
+  },
+  'rechtsform.holding.pflichtig': {
+    titel: 'Steuerpflichtiger Teil bei der Holding',
+    satz: (k) =>
+      `Die Ausschüttung an die Holding ist zu 95 % steuerfrei. Die übrigen 5 % gelten als nicht abziehbare Ausgaben: ${w(k)}.`,
+  },
+  'rechtsform.holding.basis': {
+    titel: 'Gewinn der Holding',
+    satz: (k) =>
+      `Der steuerpflichtige Teil minus die Kosten der Holding ergibt ${w(k)}. Unter null fällt keine Steuer an.`,
+  },
+  'rechtsform.holding.kst': {
+    titel: 'Körperschaftsteuer der Holding',
+    satz: (k) => `Auf ihren Gewinn zahlt die Holding ${w(k)} Körperschaftsteuer.`,
+  },
+  'rechtsform.holding.soli': {
+    titel: 'Solidaritätszuschlag der Holding',
+    satz: (k) => `5,5 % auf die Körperschaftsteuer der Holding: ${w(k)}.`,
+  },
+  'rechtsform.holding.gewst': {
+    titel: 'Gewerbesteuer der Holding',
+    satz: (k) =>
+      `Für die Holding gilt die erweiterte Kürzung nicht. Auf ihren Gewinn fallen ${w(k)} Gewerbesteuer an.`,
+  },
+  'rechtsform.holding.steuer': {
+    titel: 'Steuern der Holding',
+    satz: (k) => `Körperschaftsteuer, Solidaritätszuschlag und Gewerbesteuer der Holding: ${w(k)}.`,
+  },
+  'rechtsform.holding.steuerGesamt': {
+    titel: 'Steuern GmbH und Holding',
+    satz: (k) => `Steuern der GmbH und der Holding zusammen: ${w(k)} im Jahr.`,
+  },
+  'neubau.afa.jahr1': {
+    titel: 'AfA im ersten Jahr',
+    satz: (k) =>
+      `Im Jahr der Fertigstellung schreibst du ${w(k)} ab, anteilig für die Monate ab der Fertigstellung.`,
+  },
+  'neubau.sonder.basis': {
+    titel: 'Grundlage der Sonder-AfA',
+    satz: (k) =>
+      `Die Sonder-AfA rechnet mit ${w(k)}: den Baukosten, höchstens 4.000 Euro je Quadratmeter Wohnfläche.`,
+  },
+  'neubau.sonder.jahr': {
+    titel: 'Sonder-AfA je Jahr',
+    satz: (k) => `Vier Jahre lang kommen je ${w(k)} Sonder-AfA zur normalen AfA hinzu.`,
+  },
+  'neubau.summe.jahre4': {
+    titel: 'Abschreibung in den ersten vier Jahren',
+    satz: (k) => `In den ersten vier Jahren schreibst du zusammen ${w(k)} ab.`,
+  },
+  'neubau.mehrAlsLinear10': {
+    titel: 'Mehr als nur linear',
+    satz: (k) =>
+      `In zehn Jahren schreibst du ${w(k)} mehr ab als mit der linearen AfA allein. Später ist es entsprechend weniger.`,
+  },
+  'neubau.summe.jahre10': {
+    titel: 'Abschreibung in zehn Jahren',
+    satz: (k) => `In den ersten zehn Jahren schreibst du zusammen ${w(k)} ab.`,
+  },
 };
+
+/** Texte der Steuerstufe einer GmbH (Z22), für die GmbH allein und die GmbH unter der Holding. */
+function gesellschaftTexte(p: string, wer: string): Record<string, { titel: string; satz: Satz }> {
+  return {
+    [`${p}.gewinn`]: {
+      titel: 'Gewinn vor Steuern',
+      satz: (k) => `Überschuss minus laufende Kosten ${wer}: ${w(k)}.`,
+    },
+    [`${p}.kst`]: {
+      titel: 'Körperschaftsteuer',
+      satz: (k) =>
+        `Auf den Gewinn ${wer} fallen ${w(k)} Körperschaftsteuer an. Der Satz sinkt von 15 % bis 2027 auf 10 % ab 2032.`,
+    },
+    [`${p}.soli`]: {
+      titel: 'Solidaritätszuschlag',
+      satz: (k) => `5,5 % auf die Körperschaftsteuer, ohne Freigrenze: ${w(k)}.`,
+    },
+    [`${p}.gewst`]: {
+      titel: 'Gewerbesteuer',
+      satz: (k) =>
+        k.wert === 0
+          ? 'Mit der erweiterten Kürzung fällt auf Erträge aus eigenem Grundbesitz keine Gewerbesteuer an.'
+          : `Ohne erweiterte Kürzung: Gewerbeertrag mal 3,5 % mal Hebesatz, das sind ${w(k)}.`,
+    },
+    [`${p}.steuer`]: {
+      titel: 'Steuern der Gesellschaft',
+      satz: (k) => `Körperschaftsteuer, Solidaritätszuschlag und Gewerbesteuer ${wer}: ${w(k)}.`,
+    },
+    [`${p}.nachSteuer`]: {
+      titel: 'Gewinn nach Steuern',
+      satz: (k) => `Nach ihren Steuern bleiben ${wer} ${w(k)}.`,
+    },
+    [`${p}.ausschuettung`]: {
+      titel: 'Ausschüttung',
+      satz: (k) => `Von diesem Gewinn schüttet die GmbH ${w(k)} aus.`,
+    },
+  };
+}
 
 /** Namen der Blatt-Posten (Eingaben). */
 export const EINGABE_TEXTE: Record<string, string> = {
+  estMitUeberschuss: 'Einkommensteuer mit Überschuss',
+  estOhneUeberschuss: 'Einkommensteuer ohne Überschuss',
+  soliMitUeberschuss: 'Solidaritätszuschlag mit Überschuss',
+  soliOhneUeberschuss: 'Solidaritätszuschlag ohne Überschuss',
+  ueberschuss: 'Überschuss aus Vermietung',
+  zvEGesellschaft: 'Zu versteuerndes Einkommen der Gesellschaft',
+  gewerbeertrag: 'Gewerbeertrag, auf 100 Euro abgerundet',
+  gewerbeertragNachKuerzung: 'Gewerbeertrag nach erweiterter Kürzung',
+  hebesatz: 'Hebesatz der Gemeinde',
+  gewinnNachSteuer: 'Gewinn nach Steuern',
+  ausschuettungsquote: 'Anteil, der ausgeschüttet wird',
+  ausschuettungUeberPauschbetrag: 'Ausschüttung über dem Sparer-Pauschbetrag',
+  kostenGmbh: 'Laufende Kosten der GmbH (deine Annahme)',
+  kostenHolding: 'Laufende Kosten der Holding (deine Annahme)',
+  gebaeudeAk: 'Baukosten des Gebäudes',
+  zeitanteilJahr1: 'Anteil der Monate im ersten Jahr',
+  keineSonderAfa: 'Keine Sonder-AfA',
+  linearZehnJahre: 'Abschreibung in zehn Jahren, nur linear',
+  wohnflaeche: 'Wohnfläche',
   preis: 'Verkaufspreis',
   steuerfrei: 'Steuerfrei',
   steuerJahrMitVerkauf: 'Steuer des Jahres mit dem Verkauf',
@@ -703,6 +842,15 @@ export const EINGABE_TEXTE: Record<string, string> = {
 };
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
+  'rechtsform.ohneKirchensteuer': 'Vereinfachung: ohne Kirchensteuer.',
+  'rechtsform.ohneEinfacheKuerzung':
+    'Vereinfachung: ohne die einfache Kürzung um die Grundsteuer und ohne Hinzurechnungen, etwa eines Teils der Zinsen.',
+  'rechtsform.ohneVerlustvortrag':
+    'Vereinfachung: Ein Verlust der Gesellschaft wird nicht in spätere Jahre vorgetragen.',
+  'rechtsform.kuerzungGanz':
+    'Vereinfachung: Der ganze Überschuss gilt als Ertrag aus eigenem Grundbesitz. Nebenleistungen an Mieter oder Stromverkauf können die Kürzung gefährden.',
+  'rechtsform.pauschbetragGanz':
+    'Vereinfachung: Der ganze Sparer-Pauschbetrag gilt für diese Ausschüttung, andere Kapitalerträge zählen nicht.',
   'verkauf.ohneAbgrenzungBk':
     'Vereinfachung im Spiel: Die Abrechnung der Betriebskosten mit dem Käufer bis zum Übergabetag fehlt. Der Erlös ändert sich dadurch nicht.',
   'verkauf.kautionGehtAnKaeufer':
@@ -809,6 +957,8 @@ export function kennzahlText(schluessel: string): { titel: string; satz: Satz } 
 }
 
 export function titelVon(schluessel: string): string {
+  const afaJahr = /^eingabe\.abschreibungJahr(\d+)$/.exec(schluessel);
+  if (afaJahr) return `Abschreibung im ${afaJahr[1]}. Jahr`;
   const vfeJahr = /^eingabe\.vfeJahr(\d+)$/.exec(schluessel);
   if (vfeJahr) return `Entschädigung im ${vfeJahr[1]}. Jahr der Restlaufzeit`;
   if (schluessel.startsWith('kostenart.')) {

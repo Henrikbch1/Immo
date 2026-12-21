@@ -62,7 +62,7 @@
       {
         "id": "antwort",
         "titel": "Antwort abwarten",
-        "text": "Der Mieter hat eine gesetzliche Überlegungsfrist, im Spiel vereinfacht. Stimmt er wirksam zu, schuldet er die erhöhte Miete grundsätzlich ab Beginn des dritten Kalendermonats nach Zugang.",
+        "text": "Der Mieter hat bis zum Ende des zweiten Kalendermonats nach Zugang Zeit für seine Zustimmung (§ 558b BGB). Wann er antwortet, ist im Spiel vereinfacht. Stimmt er zu, schuldet er die erhöhte Miete ab Beginn des dritten Kalendermonats nach Zugang.",
         "kurz": "Antwort abwarten.",
         "aktion": {
           "aktion": "WARTEN",

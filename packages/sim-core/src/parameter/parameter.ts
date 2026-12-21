@@ -18,6 +18,7 @@ import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts
 import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/checkpointParameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
+import { STRUKTUR_PARAMETER, type StrukturParameterId } from '../steuer/strukturParameter.ts';
 import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter.ts';
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
@@ -785,6 +786,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...KATALOG_PARAMETER,
   ...VERSICHERUNG_PARAMETER,
   ...STEUER_PARAMETER,
+  ...STRUKTUR_PARAMETER,
   ...ZEIT_PARAMETER,
   ...VERKAUF_PARAMETER,
   ...KRISE_PARAMETER,
@@ -818,6 +820,7 @@ export type ParameterId =
   | KatalogParameterId
   | VersicherungParameterId
   | SteuerParameterId
+  | StrukturParameterId
   | ZeitParameterId
   | VerkaufParameterId
   | KriseParameterId

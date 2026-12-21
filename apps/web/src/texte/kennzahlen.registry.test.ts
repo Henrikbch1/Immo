@@ -10,11 +10,13 @@ import {
   kreditrahmen,
   liquiditaet,
   monatsbericht,
+  neubauAfaPlan,
   nkaErklaerung,
   objektDetail,
   plusMonate,
   regionStatisch,
   sichtSpieler,
+  vergleicheRechtsformen,
   vfe,
   wegErklaerung,
   wegVonObjekt,
@@ -82,6 +84,30 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
         wert: sichtSpieler(x, regionStatisch(welt, o.regionId), 'O1'),
       };
     })(),
+    rechtsform: [
+      { kuerzung: true, ausschuettungBp: bp(10_000), kostenGmbhCent: eur(2_000) },
+      { kuerzung: false, ausschuettungBp: bp(5_000), kostenHoldingCent: eur(0) },
+    ].map((x) =>
+      vergleicheRechtsformen({
+        jahr: 2026,
+        ueberschussCent: eur(30_000),
+        zveUebrigCent: eur(60_000),
+        splitting: false,
+        hebesatzBp: bp(40_000),
+        ...x,
+      }),
+    ),
+    neubau: [true, false].map((degressiv) =>
+      neubauAfaPlan({
+        gebaeudeAkCent: eur(400_000),
+        wohnflaecheM2: degressiv ? 80 : 60,
+        startMonat: 3,
+        jahre: 12,
+        degressiv,
+        sonderAfa: true,
+        wechselLinear: false,
+      }),
+    ),
     weg: (() => {
       const weg = wegVonObjekt(s, 'O1');
       return weg ? wegErklaerung(weg) : {};

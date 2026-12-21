@@ -23,6 +23,7 @@ import l19 from '../daten/lektionen/l19.json' with { type: 'json' };
 import l20 from '../daten/lektionen/l20.json' with { type: 'json' };
 import l21 from '../daten/lektionen/l21.json' with { type: 'json' };
 import l22 from '../daten/lektionen/l22.json' with { type: 'json' };
+import l23 from '../daten/lektionen/l23.json' with { type: 'json' };
 import { begriffPerId, InhaltFehler } from './glossar.ts';
 import { lintInhalt } from './linter.ts';
 import { Lektion } from './schema/lektion.ts';
@@ -140,6 +141,7 @@ export const LEKTIONEN: readonly Lektion[] = ladeLektionen([
   l20,
   l21,
   l22,
+  l23,
 ]);
 
 export function lektionPerId(id: string): Lektion | undefined {
