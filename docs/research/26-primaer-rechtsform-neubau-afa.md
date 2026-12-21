@@ -74,3 +74,10 @@ Folge: Der Satz von 15 %, den die Vault-Quellen nennen, gilt nur bis 2027. Das S
   Abs. 4 unter Berücksichtigung der Restnutzungsdauer maßgebenden Prozentsatz oder dem nach § 7 Abs. 5a
   maßgebenden Prozentsatz. Spielmodell: linear Restwert ÷ Restnutzungsdauer (Nutzungsdauer aus dem linearen Satz minus
   abgelaufene Monate), degressiv weiter 5 % vom Restwert.
+
+## 9. Nebenbefund: Zustimmungsfrist bei der Mieterhöhung (§ 558b BGB, LR-87)
+
+- Abs. 1: Stimmt der Mieter zu, schuldet er die erhöhte Miete mit Beginn des dritten Kalendermonats nach Zugang.
+- Abs. 2: Stimmt er nicht bis zum Ablauf des zweiten Kalendermonats nach Zugang zu, kann der Vermieter auf Zustimmung
+  klagen; die Klage muss innerhalb von drei weiteren Monaten erhoben werden.
+- Folge: Text der Challenge C3 präzisiert. Die Vault-Notiz [[Mieterhoehung]] sollte die Fristen aufnehmen.
