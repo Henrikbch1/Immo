@@ -17,6 +17,8 @@ const OHNE_SPIEL = [
   '#/daten',
   '#/regionen',
   '#/rechner/darlehen',
+  '#/rechner/rechtsform',
+  '#/rechner/neubau-afa',
   '#/rechner/kalkulator',
   '#/spielstaende',
   '#/lernpfad',

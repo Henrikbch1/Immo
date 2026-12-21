@@ -46,7 +46,7 @@ test.describe('Akademie, Mentor und Archiv (Z20)', () => {
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
       await page.goto('./#/akademie');
-      await expect(page.getByText(/Abgeschlossen: 1 von 22/)).toBeVisible();
+      await expect(page.getByText(/Abgeschlossen: 1 von 23/)).toBeVisible();
     });
   }
 

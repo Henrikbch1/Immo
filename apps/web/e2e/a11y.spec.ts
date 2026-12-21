@@ -12,6 +12,8 @@ const OFFENE_ROUTEN = [
   '#/daten',
   '#/regionen',
   '#/rechner/darlehen',
+  '#/rechner/rechtsform',
+  '#/rechner/neubau-afa',
   '#/rechner/kalkulator',
   '#/spielstaende',
   '#/challenges',
