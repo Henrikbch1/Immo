@@ -69,8 +69,8 @@ export function Akademie() {
           Mikro-Lektionen
         </h2>
         <p className="mt-1 max-w-prose">
-          22 Kernlektionen, jede zwei bis vier Minuten, mit einer Rechnung an deinem Fall. Abgeschlossen:{' '}
-          {lektionenFertig} von {LEKTIONEN.length}.
+          {LEKTIONEN.length} Kernlektionen, jede zwei bis vier Minuten, mit einer Rechnung an deinem Fall.
+          Abgeschlossen: {lektionenFertig} von {LEKTIONEN.length}.
         </p>
         <ol className="mt-2 list-none p-0">
           {LEKTIONEN.map((l) => {

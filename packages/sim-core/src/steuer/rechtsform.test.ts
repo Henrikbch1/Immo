@@ -65,6 +65,15 @@ describe('Rechtsform-Vergleich (Golden, von Hand gerechnet)', () => {
     expect(krumm.kennzahlen['rechtsform.gmbh.kst']?.wert).toBe(eur(3_607.35));
   });
 
+  it('geschätzte Kosten markieren alle Steuern der Gesellschaft, eigene Kosten nicht', () => {
+    for (const s of ['rechtsform.holding.steuerGesamt', 'rechtsform.holding.tochter.kst'])
+      expect(form(BASIS, 'HOLDING').kennzahlen[s]?.enthaeltSchaetzung).toBe(true);
+    const eigene = { ...BASIS, kostenGmbhCent: eur(2_000), kostenHoldingCent: eur(500) };
+    expect(form(eigene, 'HOLDING').kennzahlen['rechtsform.holding.steuerGesamt']?.enthaeltSchaetzung).toBe(
+      false,
+    );
+  });
+
   it('Hebesatz unter 280 % zählt als Mindesthebesatz', () => {
     const g = form({ ...BASIS, kuerzung: false, hebesatzBp: bp(10_000) }, 'GMBH');
     expect(g.kennzahlen['rechtsform.gmbh.gewst']?.wert).toBe(eur(2_646));

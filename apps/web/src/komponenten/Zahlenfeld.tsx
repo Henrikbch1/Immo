@@ -10,6 +10,7 @@ export function Zahlenfeld({
   min,
   max,
   ganzzahl = false,
+  jahreszahl = false,
   hinweis,
   startfokus = false,
 }: {
@@ -20,6 +21,8 @@ export function Zahlenfeld({
   min: number;
   max: number;
   ganzzahl?: boolean;
+  /** Jahreszahl: keine Tausenderpunkte („2032“ statt „2.032“). */
+  jahreszahl?: boolean;
   hinweis?: ReactNode;
   /** Das Feld bekommt beim Öffnen eines Dialogs den Fokus (`data-startfokus`). */
   startfokus?: boolean;
@@ -43,6 +46,7 @@ export function Zahlenfeld({
     if (document.activeElement === el) el.setSelectionRange(pos, pos);
   }, [wert]);
 
+  const grenze = (n: number) => (jahreszahl ? String(n) : n.toLocaleString('de-DE'));
   const zahl = parseDeZahl(wert);
   const fehler =
     zahl === null && wert.trim() === ''
@@ -50,7 +54,7 @@ export function Zahlenfeld({
       : zahl === null
         ? 'Bitte eine Zahl eingeben, z. B. 300.000 oder 4,5.'
         : zahl < min || zahl > max
-          ? `Bitte einen Wert zwischen ${min.toLocaleString('de-DE')} und ${max.toLocaleString('de-DE')} eingeben.`
+          ? `Bitte einen Wert zwischen ${grenze(min)} und ${grenze(max)} eingeben.`
           : ganzzahl && !Number.isInteger(zahl)
             ? 'Bitte eine ganze Zahl eingeben.'
             : null;
@@ -73,7 +77,7 @@ export function Zahlenfeld({
             const roh = e.target.value;
             const vorCursor = roh.slice(0, e.target.selectionStart ?? roh.length);
             ziffernVorCursor.current = vorCursor.replace(/[^\d,]/g, '').length;
-            onChange(gruppiereDeEingabe(roh));
+            onChange(jahreszahl ? roh.replace(/\D/g, '') : gruppiereDeEingabe(roh));
           }}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={`${id}-info`}

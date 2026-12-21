@@ -66,6 +66,13 @@ describe('S-35 Lektion (Z20 T3)', () => {
     expect(screen.getByText(/Mit einem laufenden Spiel/)).toBeTruthy();
   });
 
+  it('Lektion ohne Wohnung nennt ihre echten Beispielwerte und bietet keine eigenen Zahlen an', () => {
+    render(<Lektion id="l23" />);
+    expect(screen.getByText(/30\.000\s€ Überschuss und 60\.000\s€ übriges Einkommen/)).toBeTruthy();
+    expect(screen.queryByText(/in Bremen/)).toBeNull();
+    expect(screen.queryByText(/Mit einem laufenden Spiel/)).toBeNull();
+  });
+
   it('unbekannte Lektion: Hinweis mit Weg zur Akademie', () => {
     render(<Lektion id="l99" />);
     expect(screen.getByRole('heading', { name: 'Diese Lektion gibt es nicht' })).toBeTruthy();
@@ -81,5 +88,6 @@ describe('Akademie (Z20)', () => {
     expect(screen.getByText(/Abgeschlossen: 1 von 23/)).toBeTruthy();
     expect(screen.getAllByText('abgeschlossen')).toHaveLength(1);
     expect(screen.getAllByText('offen')).toHaveLength(22);
+    expect(screen.getByText(/23 Kernlektionen/)).toBeTruthy();
   });
 });

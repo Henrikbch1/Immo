@@ -6,11 +6,12 @@ import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { TextMitBegriffen } from '../../komponenten/TextMitBegriffen.tsx';
 import { meldeLektion } from '../../lektion/fortschritt.ts';
+import { fallWert } from '../../lektion/rechnungen.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { standText } from '../glossar/ansicht.ts';
-import { dauerText, eigenerFall, naechsteLektion, setzeFeld, startFall } from './ansicht.ts';
+import { dauerText, eigenerFall, mitObjekt, naechsteLektion, setzeFeld, startFall } from './ansicht.ts';
 import { FrageSchritt, RechnungSchritt, ReglerSchritt } from './Schritte.tsx';
 
 /**
@@ -57,6 +58,8 @@ export function Lektion({ id }: { id: string }) {
     setMitEigenen(neu);
     setFall(startFall(l, neu ? eigen?.fall : null));
   };
+  const objekt = mitObjekt(l);
+  const beispiel = startFall(l);
   const naechste = naechsteLektion(l.id);
   const letzter = sichtbar === l.schritte.length;
 
@@ -78,13 +81,18 @@ export function Lektion({ id }: { id: string }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-border-decor py-3">
         <p className="m-0">
           Rechnet mit{' '}
-          {mitEigenen && eigen ? (
+          {!objekt ? (
+            <span className="font-medium">
+              dem Beispiel: {fallWert('ueberschussJahr', beispiel.ueberschussJahr)} Überschuss und{' '}
+              {fallWert('einkommenJahr', beispiel.einkommenJahr)} übriges Einkommen im Jahr
+            </span>
+          ) : mitEigenen && eigen ? (
             <span className="font-medium">{eigen.herkunft}</span>
           ) : (
             <span className="font-medium">dem Beispiel: 65&nbsp;m² in Bremen für 200.000&nbsp;€</span>
           )}
         </p>
-        {eigen ? (
+        {!objekt ? null : eigen ? (
           <button type="button" className={knopfUmriss} aria-pressed={mitEigenen} onClick={umschalten}>
             {mitEigenen ? 'Mit dem Beispiel rechnen' : 'Mit meinen Zahlen rechnen'}
           </button>

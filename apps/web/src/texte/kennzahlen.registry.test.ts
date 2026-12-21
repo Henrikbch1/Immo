@@ -40,6 +40,31 @@ function kennzahlenIn(x: unknown, aus = new Map<string, Kennzahl>()): Map<string
   return aus;
 }
 
+describe('Texte des Rechtsform-Vergleichs (Review Z22)', () => {
+  const karte = (ueberschuss: number, form: number, schluessel: string) => {
+    const r = vergleicheRechtsformen({
+      jahr: 2026,
+      ueberschussCent: eur(ueberschuss),
+      zveUebrigCent: eur(80_000),
+      splitting: false,
+      hebesatzBp: bp(40_000),
+      kuerzung: false,
+      ausschuettungBp: bp(0),
+    })[form];
+    const k = r?.kennzahlen[schluessel];
+    if (!r || !k) throw new Error(schluessel);
+    return kennzahlText(schluessel)?.satz(k, r.kennzahlen) ?? '';
+  };
+
+  it('0 Euro Gewerbesteuer ohne Kürzung nennt nicht die Kürzung als Grund', () => {
+    expect(karte(3_000, 1, 'rechtsform.gmbh.gewst')).toMatch(/^Ohne erweiterte Kürzung/);
+  });
+
+  it('Verlust senkt die private Steuer', () => {
+    expect(karte(-10_000, 0, 'rechtsform.privat.steuer')).toMatch(/senkt dein Verlust .* um 4\.4/);
+  });
+});
+
 describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
   const s = monate(mitBestandsmieter(), TEST_WELT, 8);
   const quellen = {

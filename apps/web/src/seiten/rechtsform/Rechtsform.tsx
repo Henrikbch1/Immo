@@ -138,6 +138,7 @@ export function Rechtsform() {
           min={2026}
           max={2040}
           ganzzahl
+          jahreszahl
         />
         <Zahlenfeld
           label="Gewerbesteuer-Hebesatz der Gemeinde"
@@ -192,7 +193,11 @@ export function Rechtsform() {
         <>
           <h2 className="mt-8 text-xl font-semibold">Vergleich für ein Jahr</h2>
           <p className="max-w-prose">{aussage(ergebnisse)}</p>
-          <Vergleich ergebnisse={ergebnisse} onErklaeren={setOffen} />
+          <Vergleich
+            ergebnisse={ergebnisse}
+            ueberschussCent={eingabe.ueberschussCent}
+            onErklaeren={setOffen}
+          />
           <p className="mt-2 max-w-prose text-sm text-muted">
             Bei der Holding ist die Steuer auf dem Weg zu dir nicht gerechnet. „Am meisten“ vergleicht, was
             nach Steuern und Kosten bleibt, egal ob bei dir oder in der Gesellschaft.
@@ -284,9 +289,11 @@ function Betrag({
 
 function Vergleich({
   ergebnisse,
+  ueberschussCent,
   onErklaeren,
 }: {
   ergebnisse: RechtsformErgebnis[];
+  ueberschussCent: number;
   onErklaeren: (s: string) => void;
 }) {
   const meist = beste(ergebnisse, (r) => r.nachSteuerCent);
@@ -317,7 +324,8 @@ function Vergleich({
     { titel: 'davon in der Gesellschaft', wert: (r) => formatEuro(r.inGesellschaftCent, { ganz: true }) },
     {
       titel: 'Steuern und Kosten im Verhältnis zum Überschuss',
-      wert: (r) => formatProzentAusBp(r.belastungBp, 1),
+      // Ohne positiven Überschuss gibt es kein sinnvolles Verhältnis.
+      wert: (r) => (ueberschussCent > 0 ? formatProzentAusBp(r.belastungBp, 1) : 'entfällt'),
     },
   ];
   return (

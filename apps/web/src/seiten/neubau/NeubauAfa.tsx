@@ -147,12 +147,14 @@ export function NeubauAfa() {
             {formatEuro(P_DECKEL.wert, { ganz: true })} je m².
           </li>
           <li>
-            Die Wohnung muss zehn Jahre lang vermietet werden. Verkaufst du vorher, wird die Sonder-AfA
-            rückgängig gemacht.
+            Für die Sonder-AfA muss die Wohnung im Jahr der Fertigstellung und in den neun Jahren danach
+            vermietet sein, sonst wird sie rückgängig gemacht. Das gilt auch, wenn du in dieser Zeit verkaufst
+            und der Gewinn nicht besteuert wird.
           </li>
           <li>
-            Die Sonder-AfA gibt es nur, soweit die Regeln der EU für geringfügige Beihilfen (De-minimis)
-            eingehalten sind und du das nachweist.
+            Gehört die Wohnung zu einem Betrieb, etwa einer GmbH, müssen für die Sonder-AfA auch die Regeln
+            der EU für geringfügige Beihilfen (De-minimis) eingehalten sein. Für private Vermieter gilt das
+            nicht.
           </li>
           <li>Ob die Voraussetzungen erfüllt sind, prüft der Rechner nicht.</li>
         </ul>

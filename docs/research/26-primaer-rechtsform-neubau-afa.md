@@ -63,9 +63,11 @@ Folge: Der Satz von 15 %, den die Vault-Quellen nennen, gilt nur bis 2027. Das S
 - Abs. 2: Bauantrag nach dem 31.12.2022 und vor dem 01.10.2029, Effizienzhaus 40 mit QNG-Siegel, zehn Jahre
   entgeltliche Vermietung zu Wohnzwecken; Baukostenobergrenze 5.200 Euro je m² Wohnfläche.
 - Abs. 3: Bemessungsgrundlage höchstens 4.000 Euro je m² Wohnfläche.
-- Abs. 4: Rückgängigmachung bei Verkauf oder Ende der Vermietung in den zehn Jahren.
+- Abs. 4: Rückgängigmachung, wenn die Vermietung in den zehn Jahren endet oder wenn in dieser Zeit verkauft wird und der
+  Veräußerungsgewinn nicht der Einkommen- oder Körperschaftsteuer unterliegt (Nr. 2).
 - Abs. 5: nur, soweit die Voraussetzungen der Verordnung (EU) 2023/2831 (De-minimis-Beihilfen) eingehalten und
-  nachgewiesen sind.
+  nachgewiesen sind. Satz 2: bei Bauantrag nach dem 31.12.2022 nur bei Einkünften nach §§ 13, 15 und 18 EStG, also nicht
+  bei privater Vermietung (§ 21 EStG).
 
 ## 8. Sonderabschreibung und AfA danach (§ 7a Abs. 4 und 9 EStG)
 

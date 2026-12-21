@@ -23,6 +23,17 @@ describe('Rechner Privat oder GmbH', () => {
     expect(text(container)).not.toMatch(/[–—]/);
   });
 
+  it('Steuerjahr ohne Tausenderpunkt, Verlust ohne Belastung', () => {
+    render(<Rechtsform />);
+    const jahr = screen.getByLabelText('Steuerjahr') as HTMLInputElement;
+    fireEvent.change(jahr, { target: { value: '2032' } });
+    expect(jahr.value).toBe('2032');
+    fireEvent.change(screen.getByLabelText('Überschuss aus Vermietung im Jahr'), {
+      target: { value: '-10.000' },
+    });
+    expect(screen.getAllByText('entfällt')).toHaveLength(3);
+  });
+
   it('meldet ungültige Eingaben', () => {
     render(<Rechtsform />);
     fireEvent.change(screen.getByLabelText('Steuerjahr'), { target: { value: '1999' } });

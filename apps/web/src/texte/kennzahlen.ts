@@ -579,7 +579,9 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
   'rechtsform.privat.steuer': {
     titel: 'Mehrsteuer privat',
     satz: (k) =>
-      `Privat erhöht dein Überschuss die Einkommensteuer und den Solidaritätszuschlag um ${w(k)} im Jahr. Gerechnet wird mit und ohne Überschuss nach dem Tarif.`,
+      k.wert < 0
+        ? `Privat senkt dein Verlust die Einkommensteuer und den Solidaritätszuschlag um ${formatWert(-k.wert, k.einheit)} im Jahr. Gerechnet wird mit und ohne Verlust nach dem Tarif.`
+        : `Privat erhöht dein Überschuss die Einkommensteuer und den Solidaritätszuschlag um ${w(k)} im Jahr. Gerechnet wird mit und ohne Überschuss nach dem Tarif.`,
   },
   'rechtsform.privat.nachSteuer': {
     titel: 'Bleibt privat nach Steuern',
@@ -679,7 +681,7 @@ function gesellschaftTexte(p: string, wer: string): Record<string, { titel: stri
     [`${p}.gewst`]: {
       titel: 'Gewerbesteuer',
       satz: (k) =>
-        k.wert === 0
+        k.herleitung.some((x) => x.schluessel === 'eingabe.gewerbeertragNachKuerzung')
           ? 'Mit der erweiterten Kürzung fällt auf Erträge aus eigenem Grundbesitz keine Gewerbesteuer an.'
           : `Ohne erweiterte Kürzung: Gewerbeertrag mal 3,5 % mal Hebesatz, das sind ${w(k)}.`,
     },

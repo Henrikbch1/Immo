@@ -21,6 +21,11 @@ export function setzeFeld(f: Fall, feld: FallFeld, wert: number): Fall {
   return { ...f, [feld]: wert };
 }
 
+/** Rechnet die Lektion mit einer Wohnung? Der Rechtsform-Vergleich nutzt nur Überschuss und Einkommen (Z22). */
+export function mitObjekt(l: Lektion): boolean {
+  return l.schritte.some((s) => s.art === 'RECHNUNG' && s.funktion !== 'RECHTSFORM');
+}
+
 export interface EigenerFall {
   fall: Fall;
   /** Woher die Zahlen kommen, als Satzteil: „deinem Objekt in Bremen“. */

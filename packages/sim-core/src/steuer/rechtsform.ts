@@ -119,14 +119,16 @@ function privat(e: RechtsformEingabe): RechtsformErgebnis {
   };
 }
 
-/** Steuern einer Kapitalgesellschaft auf `basisCent` (KSt, Soli, GewSt). Ohne Kürzung: GewSt auf den abgerundeten Ertrag. */
+/** Steuern einer Kapitalgesellschaft auf den Gewinn (KSt, Soli, GewSt). Ohne Kürzung: GewSt auf den abgerundeten Ertrag. */
 function gesellschaftsteuer(
   praefix: string,
-  basisCent: number,
+  /** Gewinn der Gesellschaft; als Kennzahl, damit der Schätz-Hinweis der Kosten erhalten bleibt. */
+  gewinn: Kennzahl,
   jahr: number,
   hebesatzBp: number,
   kuerzung: boolean,
 ): { summe: Kennzahl; teile: Kennzahl[] } {
+  const basisCent = gewinn.wert;
   const zvEuro = Math.floor(Math.max(0, basisCent) / CENT_JE_EURO) * CENT_JE_EURO;
   const kst = abgeleitet({
     schluessel: `${praefix}.kst`,
@@ -135,6 +137,7 @@ function gesellschaftsteuer(
     rechenart: 'produkt',
     rundung: 'cent',
     herleitung: [eingabe('zvEGesellschaft', zvEuro, 'EUR'), ausParameter(kstSatzParameter(jahr))],
+    aus: [gewinn],
     vereinfachungen: ['rechtsform.ohneVerlustvortrag'],
   });
   const soli = abgeleitet({
@@ -161,6 +164,7 @@ function gesellschaftsteuer(
       ausParameter('tax.gewst.messzahl'),
       eingabe('hebesatz', hebesatz, 'BP', '×'),
     ],
+    aus: [gewinn],
     vereinfachungen: kuerzung ? ['rechtsform.kuerzungGanz'] : ['rechtsform.ohneEinfacheKuerzung'],
   });
   const summe = abgeleitet({
@@ -192,7 +196,7 @@ function gmbhStufe(e: RechtsformEingabe, praefix: string) {
         : eingabe('kostenGmbh', kostenCent, 'EUR', '−'),
     ],
   });
-  const st = gesellschaftsteuer(praefix, gewinn.wert, e.jahr, e.hebesatzBp, e.kuerzung);
+  const st = gesellschaftsteuer(praefix, gewinn, e.jahr, e.hebesatzBp, e.kuerzung);
   const nachSteuer = abgeleitet({
     schluessel: `${praefix}.nachSteuer`,
     einheit: 'EUR',
@@ -302,7 +306,7 @@ function holding(e: RechtsformEingabe): RechtsformErgebnis {
     ],
     aus: [pflichtig],
   });
-  const h = gesellschaftsteuer('rechtsform.holding', basis.wert, e.jahr, e.hebesatzBp, false);
+  const h = gesellschaftsteuer('rechtsform.holding', basis, e.jahr, e.hebesatzBp, false);
   const steuer = abgeleitet({
     schluessel: 'rechtsform.holding.steuerGesamt',
     einheit: 'EUR',

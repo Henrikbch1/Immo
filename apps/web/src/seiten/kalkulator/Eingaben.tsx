@@ -181,6 +181,7 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
         min={1800}
         max={2026}
         ganzzahl
+        jahreszahl
         hinweis={hinweis(
           hilfe,
           herkunft.baujahr,
