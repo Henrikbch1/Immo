@@ -13,6 +13,7 @@ import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { aussage, beste, FORM_NAME, STEUER_SCHLUESSEL, STUFEN_CENT } from './ansicht.ts';
@@ -23,8 +24,12 @@ const P_HOLDING = ALLE_PARAMETER['tax.holding.kosten.laufend'];
 const P_GRUENDUNG = ALLE_PARAMETER['tax.gmbh.kosten.gruendung'];
 
 const euroText = (cent: number) => formatZahl(cent / 100, 0);
-const zelle = 'border-b border-border-decor px-3 py-2 text-right align-top';
-const kopf = 'border-b border-border-decor px-3 py-2 text-right font-semibold';
+const rand = 'border-b border-border-decor px-3 py-2 align-top';
+const zelle = `${rand} text-right`;
+const zeilenkopf = `${rand} text-left`;
+const kopfBasis = 'border-b border-border-decor px-3 py-2 font-semibold';
+const kopf = `${kopfBasis} text-right`;
+const kopfLinks = `${kopfBasis} text-left`;
 
 /** Rechner „Privat oder GmbH“ (Z22, P7): derselbe Überschuss privat, in einer vvGmbH und unter einer Holding. */
 export function Rechtsform() {
@@ -201,7 +206,7 @@ export function Rechtsform() {
         <h2 id="bedenken" className="text-xl font-semibold">
           Was der Vergleich nicht zeigt
         </h2>
-        <ul className="pl-5 text-muted">
+        <ul className="list-disc pl-5 text-muted">
           <li>
             Die Gründung kostet einmalig rund {formatEuro(P_GRUENDUNG.wert, { ganz: true })}{' '}
             <StatusBadge status={P_GRUENDUNG.status} quelle={P_GRUENDUNG.quelle} stand={P_GRUENDUNG.stand} />.
@@ -297,12 +302,12 @@ function Vergleich({
     },
   ];
   return (
-    <div className="overflow-x-auto">
+    <Scrollbereich name="Vergleich je Rechtsform">
       <table className="tabular w-full min-w-[34rem] border-collapse">
         <caption className="sr-only">Steuern, Kosten und was bleibt, je Rechtsform</caption>
         <thead>
           <tr>
-            <th scope="col" className={`${kopf} text-left`}>
+            <th scope="col" className={kopfLinks}>
               <span className="sr-only">Posten</span>
             </th>
             {ergebnisse.map((r) => (
@@ -315,7 +320,7 @@ function Vergleich({
         <tbody>
           {zeilen.map((z) => (
             <tr key={z.titel} className={z.summe ? 'border-t-2 border-fg font-semibold' : ''}>
-              <th scope="row" className={`${zelle} text-left ${z.summe ? 'font-semibold' : 'font-normal'}`}>
+              <th scope="row" className={`${zeilenkopf} ${z.summe ? 'font-semibold' : 'font-normal'}`}>
                 {z.titel}
               </th>
               {ergebnisse.map((r) => (
@@ -327,7 +332,7 @@ function Vergleich({
           ))}
         </tbody>
       </table>
-    </div>
+    </Scrollbereich>
   );
 }
 
@@ -347,14 +352,14 @@ function Stufen({ eingabe }: { eingabe: RechtsformEingabe }) {
         Was nach Steuern und Kosten bleibt, bei deinen übrigen Annahmen. Die festen Kosten der GmbH wiegen bei
         kleinen Überschüssen schwer, der niedrige Steuersatz erst bei großen.
       </p>
-      <div className="overflow-x-auto">
+      <Scrollbereich name="Ab welchem Überschuss">
         <table className="tabular w-full min-w-[34rem] border-collapse">
           <caption className="sr-only">
             Was nach Steuern und Kosten bleibt, je Überschuss und Rechtsform
           </caption>
           <thead>
             <tr>
-              <th scope="col" className={`${kopf} text-left`}>
+              <th scope="col" className={kopfLinks}>
                 Überschuss
               </th>
               {formen.map((r) => (
@@ -369,7 +374,7 @@ function Stufen({ eingabe }: { eingabe: RechtsformEingabe }) {
               const top = beste(r, (x) => x.nachSteuerCent);
               return (
                 <tr key={u}>
-                  <th scope="row" className={`${zelle} text-left font-normal`}>
+                  <th scope="row" className={`${zeilenkopf} font-normal`}>
                     {formatEuro(u, { ganz: true })}
                   </th>
                   {r.map((x) => (
@@ -385,7 +390,7 @@ function Stufen({ eingabe }: { eingabe: RechtsformEingabe }) {
             })}
           </tbody>
         </table>
-      </div>
+      </Scrollbereich>
     </section>
   );
 }

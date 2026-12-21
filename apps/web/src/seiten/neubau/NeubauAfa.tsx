@@ -3,6 +3,7 @@ import { formatEuro, formatZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 
 const ANZEIGE_JAHRE = 10;
@@ -11,7 +12,9 @@ const PLAN_JAHRE = 40;
 const P_GRENZE = ALLE_PARAMETER['tax.afa.7b.baukostenGrenze'];
 const P_DECKEL = ALLE_PARAMETER['tax.afa.7b.bemessungGrenze'];
 
-const zelle = 'border-b border-border-decor px-3 py-2 text-right';
+const rand = 'border-b border-border-decor px-3 py-2';
+const zelle = `${rand} text-right`;
+const zeilenkopf = `${rand} text-left`;
 const METHODE: Record<string, string> = {
   LINEAR: 'linear',
   DEGRESSIV: 'degressiv',
@@ -82,7 +85,7 @@ export function NeubauAfa() {
         />
         <Zahlenfeld
           label="Monat der Fertigstellung"
-          einheit="1 bis 12"
+          einheit=""
           wert={monat}
           onChange={setMonat}
           min={1}
@@ -127,7 +130,7 @@ export function NeubauAfa() {
         <h2 id="voraussetzungen" className="text-xl font-semibold">
           Voraussetzungen
         </h2>
-        <ul className="pl-5 text-muted">
+        <ul className="list-disc pl-5 text-muted">
           <li>
             Degressive AfA: Wohngebäude, Baubeginn oder Kaufvertrag zwischen Oktober 2023 und September 2029,
             gekauft spätestens im Jahr der Fertigstellung.
@@ -204,7 +207,7 @@ function Ergebnis({
           zusatz={<span>in zehn Jahren</span>}
         />
       </dl>
-      <p className="max-w-prose text-sm text-muted">
+      <p className="mt-4 max-w-prose text-sm text-muted">
         Mehr Abschreibung heißt nicht mehr Geld: Du schreibst früher ab und später weniger. Zusammen bleibt es
         bei den Baukosten.
         {mit.wechselJahr
@@ -216,7 +219,7 @@ function Ergebnis({
         <h3 id="plan" className="text-lg font-semibold">
           Die ersten zehn Jahre
         </h3>
-        <div className="overflow-x-auto">
+        <Scrollbereich name="Abschreibung der ersten zehn Jahre">
           <table className="tabular w-full min-w-[36rem] border-collapse text-sm">
             <caption className="sr-only">
               AfA, Sonder-AfA und Restwert je Jahr, daneben die AfA bei rein linearer Abschreibung
@@ -237,7 +240,7 @@ function Ergebnis({
             <tbody>
               {mit.jahre.slice(0, ANZEIGE_JAHRE).map((j, i) => (
                 <tr key={j.jahr}>
-                  <th scope="row" className={`${zelle} text-left font-normal`}>
+                  <th scope="row" className={`${zeilenkopf} font-normal`}>
                     {j.jahr}
                   </th>
                   <td className={zelle}>{formatEuro(j.afaCent, { ganz: true })}</td>
@@ -251,7 +254,7 @@ function Ergebnis({
               ))}
             </tbody>
           </table>
-        </div>
+        </Scrollbereich>
       </section>
     </>
   );
