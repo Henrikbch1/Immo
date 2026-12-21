@@ -649,6 +649,11 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Abschreibung in den ersten vier Jahren',
     satz: (k) => `In den ersten vier Jahren schreibst du zusammen ${w(k)} ab.`,
   },
+  'neubau.mehrAlsLinear10': {
+    titel: 'Mehr als nur linear',
+    satz: (k) =>
+      `In zehn Jahren schreibst du ${w(k)} mehr ab als mit der linearen AfA allein. Später ist es entsprechend weniger.`,
+  },
   'neubau.summe.jahre10': {
     titel: 'Abschreibung in zehn Jahren',
     satz: (k) => `In den ersten zehn Jahren schreibst du zusammen ${w(k)} ab.`,
@@ -712,6 +717,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   gebaeudeAk: 'Baukosten des Gebäudes',
   zeitanteilJahr1: 'Anteil der Monate im ersten Jahr',
   keineSonderAfa: 'Keine Sonder-AfA',
+  linearZehnJahre: 'Abschreibung in zehn Jahren, nur linear',
   wohnflaeche: 'Wohnfläche',
   preis: 'Verkaufspreis',
   steuerfrei: 'Steuerfrei',
@@ -837,6 +843,8 @@ export const EINGABE_TEXTE: Record<string, string> = {
 
 export const VEREINFACHUNG_TEXTE: Record<string, string> = {
   'rechtsform.ohneKirchensteuer': 'Vereinfachung: ohne Kirchensteuer.',
+  'rechtsform.ohneEinfacheKuerzung':
+    'Vereinfachung: ohne die einfache Kürzung um die Grundsteuer und ohne Hinzurechnungen, etwa eines Teils der Zinsen.',
   'rechtsform.ohneVerlustvortrag':
     'Vereinfachung: Ein Verlust der Gesellschaft wird nicht in spätere Jahre vorgetragen.',
   'rechtsform.kuerzungGanz':

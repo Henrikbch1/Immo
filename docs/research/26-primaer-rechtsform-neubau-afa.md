@@ -64,6 +64,8 @@ Folge: Der Satz von 15 %, den die Vault-Quellen nennen, gilt nur bis 2027. Das S
   entgeltliche Vermietung zu Wohnzwecken; Baukostenobergrenze 5.200 Euro je m² Wohnfläche.
 - Abs. 3: Bemessungsgrundlage höchstens 4.000 Euro je m² Wohnfläche.
 - Abs. 4: Rückgängigmachung bei Verkauf oder Ende der Vermietung in den zehn Jahren.
+- Abs. 5: nur, soweit die Voraussetzungen der Verordnung (EU) 2023/2831 (De-minimis-Beihilfen) eingehalten und
+  nachgewiesen sind.
 
 ## 8. Sonderabschreibung und AfA danach (§ 7a Abs. 4 und 9 EStG)
 

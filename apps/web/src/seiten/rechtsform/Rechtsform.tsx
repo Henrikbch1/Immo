@@ -193,6 +193,10 @@ export function Rechtsform() {
           <h2 className="mt-8 text-xl font-semibold">Vergleich für ein Jahr</h2>
           <p className="max-w-prose">{aussage(ergebnisse)}</p>
           <Vergleich ergebnisse={ergebnisse} onErklaeren={setOffen} />
+          <p className="mt-2 max-w-prose text-sm text-muted">
+            Bei der Holding ist die Steuer auf dem Weg zu dir nicht gerechnet. „Am meisten“ vergleicht, was
+            nach Steuern und Kosten bleibt, egal ob bei dir oder in der Gesellschaft.
+          </p>
           <Stufen eingabe={eingabe} />
         </>
       ) : (
@@ -216,13 +220,26 @@ export function Rechtsform() {
             auslösen.
           </li>
           <li>
-            Die zehnjährige Spekulationsfrist gilt in der GmbH nicht: Ein späterer Verkauf ist dort immer
-            steuerpflichtig.
+            Bei der Holding bleibt das Geld in der Holding. Auf dem Weg zu dir käme die Abgeltungsteuer hinzu
+            wie bei der GmbH, der Vergleich rechnet sie dort nicht mit.
           </li>
-          <li>Banken verlangen von einer jungen GmbH oft eine Bürgschaft. Dann haftest du doch privat.</li>
+          <li>
+            Für die Holding gilt das Beteiligungsprivileg erst ab 10 % der Anteile, die Befreiung bei der
+            Gewerbesteuer ab 15 %. Der Rechner nimmt an, dass die Holding mehr hält.
+          </li>
+          <li>
+            Die zehnjährige Spekulationsfrist gilt in der GmbH nicht in gleicher Weise: Verkauft die GmbH die
+            Wohnung, wird der Gewinn dort besteuert.
+          </li>
+          <li>Banken können von einer GmbH eine Bürgschaft verlangen. Dann haftest du doch privat.</li>
           <li>
             Die erweiterte Kürzung hat strenge Voraussetzungen: nur eigener Grundbesitz, keine Vermietung an
-            den Betrieb eines Gesellschafters, Nebenleistungen höchstens 5 % der Mieteinnahmen.
+            den Betrieb eines Gesellschafters. Unmittelbare Leistungen an Mieter dürfen höchstens 5 % der
+            Mieteinnahmen ausmachen, Stromlieferungen höchstens 20 %.
+          </li>
+          <li>
+            Einkommensteuertarif und Freigrenze des Solidaritätszuschlags sind Stand 2026. Ein späteres
+            Steuerjahr ändert im Rechner nur die Körperschaftsteuer.
           </li>
           <li>
             Mehr dazu im{' '}

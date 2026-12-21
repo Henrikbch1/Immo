@@ -36,8 +36,10 @@ export function aussage(ergebnisse: readonly RechtsformErgebnis[]): string {
     meist === 'PRIVAT'
       ? 'Bei diesen Annahmen bleibt privat am meisten nach Steuern und Kosten.'
       : `Bei diesen Annahmen bleibt mit der Form „${FORM_NAME[meist]}“ am meisten nach Steuern und Kosten.`;
-  if (meist === 'PRIVAT' || !privat || privat === meist) return satz1;
-  return `${satz1} Bei dir privat kommt aber mit der Form „${FORM_NAME[privat]}“ am meisten an, weil das Geld sonst in der Gesellschaft bleibt.`;
+  const holding =
+    meist === 'HOLDING' ? ' Die Steuer auf dem Weg aus der Holding zu dir ist dabei nicht gerechnet.' : '';
+  if (meist === 'PRIVAT' || !privat || privat === meist) return `${satz1}${holding}`;
+  return `${satz1} Bei dir privat kommt aber mit der Form „${FORM_NAME[privat]}“ am meisten an, weil das Geld sonst in der Gesellschaft bleibt.${holding}`;
 }
 
 /** Überschüsse für die Tabelle „Ab welchem Überschuss?“ in Cent. */

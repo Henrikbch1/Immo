@@ -160,6 +160,26 @@ export function neubauAfaPlan(e: NeubauEingabe): NeubauPlan {
       kennzahlen[k.schluessel] = k;
     }
   }
+  const summe10 = kennzahlen['neubau.summe.jahre10'];
+  if (summe10 && (e.degressiv || e.sonderAfa)) {
+    const linear = neubauAfaPlan({
+      ...e,
+      degressiv: false,
+      sonderAfa: false,
+      wechselLinear: false,
+      jahre: 10,
+    });
+    const lin10 = linear.jahre.reduce((x, j) => x + j.afaCent, 0);
+    const mehr = abgeleitet({
+      schluessel: 'neubau.mehrAlsLinear10',
+      einheit: 'EUR',
+      zeitbezug: 'EINMALIG',
+      rechenart: 'summe',
+      herleitung: [aus(summe10), eingabe('linearZehnJahre', lin10, 'EUR', '−')],
+      aus: [summe10],
+    });
+    kennzahlen[mehr.schluessel] = mehr;
+  }
   return {
     jahre,
     sonderBasisCent: cents(sonderBasis.wert),

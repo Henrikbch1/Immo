@@ -161,7 +161,7 @@ function gesellschaftsteuer(
       ausParameter('tax.gewst.messzahl'),
       eingabe('hebesatz', hebesatz, 'BP', '×'),
     ],
-    vereinfachungen: kuerzung ? ['rechtsform.kuerzungGanz'] : [],
+    vereinfachungen: kuerzung ? ['rechtsform.kuerzungGanz'] : ['rechtsform.ohneEinfacheKuerzung'],
   });
   const summe = abgeleitet({
     schluessel: `${praefix}.steuer`,

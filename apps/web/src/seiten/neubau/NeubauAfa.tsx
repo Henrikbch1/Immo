@@ -150,6 +150,10 @@ export function NeubauAfa() {
             Die Wohnung muss zehn Jahre lang vermietet werden. Verkaufst du vorher, wird die Sonder-AfA
             rückgängig gemacht.
           </li>
+          <li>
+            Die Sonder-AfA gibt es nur, soweit die Regeln der EU für geringfügige Beihilfen (De-minimis)
+            eingehalten sind und du das nachweist.
+          </li>
           <li>Ob die Voraussetzungen erfüllt sind, prüft der Rechner nicht.</li>
         </ul>
       </section>
@@ -210,6 +214,9 @@ function Ergebnis({
           wert={formatEuro(mehr10, { ganz: true })}
           status="ABGELEITET"
           zusatz={<span>in zehn Jahren</span>}
+          {...(mit.kennzahlen['neubau.mehrAlsLinear10']
+            ? { onErklaeren: () => onErklaeren('neubau.mehrAlsLinear10') }
+            : {})}
         />
       </dl>
       <p className="mt-4 max-w-prose text-sm text-muted">

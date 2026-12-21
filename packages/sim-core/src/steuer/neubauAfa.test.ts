@@ -31,6 +31,7 @@ describe('Neubau-AfA (Golden, von Hand gerechnet)', () => {
     expect(p.jahre[4]?.sonderCent).toBe(0);
     expect(p.kennzahlen['neubau.summe.jahre4']).toBeDefined();
     expect(p.kennzahlen['neubau.summe.jahre10']).toBeDefined();
+    expect(p.kennzahlen['neubau.mehrAlsLinear10']?.wert).toBeGreaterThan(0);
   });
 
   it('ohne Sonder-AfA: Jahr 2 sind 5 % von 380.000 Euro', () => {
