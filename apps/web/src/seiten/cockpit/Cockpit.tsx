@@ -39,8 +39,8 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
       <div className="grid gap-x-12 gap-y-10 erweitert:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col gap-10">
           <Konto stand={stand} onErklaeren={() => setErklaerung('konto.giro')} />
-          <Ziel stand={stand} />
           <NaechsterSchritt stand={stand} />
+          <Ziel stand={stand} />
         </div>
         <div className="flex flex-col gap-10">
           <ZuEntscheiden stand={stand} />

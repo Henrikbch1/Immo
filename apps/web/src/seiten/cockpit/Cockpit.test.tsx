@@ -103,4 +103,12 @@ describe('Cockpit', () => {
     expect(konto).toMatch(/€ Gehalt minus .* € Lebenshaltung\./);
     expect(konto).not.toContain('Haushalt:');
   });
+
+  it('S5: das Cockpit verspricht die geerbte Wohnung nicht mehr (U-01, B-07)', () => {
+    holder.stand = neuesSpiel({ profilId: 'S5', seed: '00112233445566778899aabbccddeeff' });
+    render(<Cockpit />);
+    const text = screen.getByRole('region', { name: 'Nächster Schritt' }).textContent;
+    expect(text).toContain('gibt es im Spiel noch nicht');
+    expect(text).not.toMatch(/Sprint/);
+  });
 });
