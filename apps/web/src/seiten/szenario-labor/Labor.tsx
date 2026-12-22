@@ -1,4 +1,5 @@
 import {
+  pw,
   type Spielstand,
   type StressAnnahme,
   type StressErgebnis,
@@ -12,12 +13,11 @@ import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { zeitscheiben } from '../../spiel/takt.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { auswertung, bandPunkte, tabellenZeilen, treiberZeilen } from './ansicht.ts';
-
-const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 /** S-32 Szenario-Labor: Annahmen wählen, den Stresstest auf einer Kopie deines Spielstands laufen lassen, Ergebnis lesen. */
 export function Labor() {
@@ -34,16 +34,20 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
   const [ergebnis, setErgebnis] = useState<StressErgebnis | null>(null);
   const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
-  const lauf = useRef(0);
+  /** Laufende Rechnung; ein Abbruch beendet sie wirklich, statt nur ihr Ergebnis zu verwerfen. */
+  const lauf = useRef<AbortController | null>(null);
   const ergebnisRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (ergebnis) ergebnisRef.current?.focus();
   }, [ergebnis]);
+  // Verlassen der Seite bricht ab; nach „Weiter“ gehören Rechnung und Ergebnis zu einem alten Stand.
   useEffect(
     () => () => {
-      lauf.current += 1;
+      lauf.current?.abort();
+      setLaeuft(null);
+      setErgebnis(null);
     },
-    [],
+    [stand],
   );
 
   const aktive = annahmen.filter((a) => gewaehlt.has(a.id));
@@ -52,28 +56,31 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
     if (n.has(id)) n.delete(id);
     else n.add(id);
     setGewaehlt(n);
-    // Ein laufender Test gehört zur alten Auswahl: verwerfen, damit kein fremdes Ergebnis unter der neuen Auswahl steht.
-    lauf.current += 1;
+    // Ein laufender Test gehört zur alten Auswahl: abbrechen, damit kein fremdes Ergebnis unter der neuen Auswahl steht.
+    lauf.current?.abort();
     setLaeuft(null);
     setErgebnis(null);
     setFehler(false);
   };
   const starte = async () => {
-    const mein = lauf.current + 1;
+    lauf.current?.abort();
+    const mein = new AbortController();
     lauf.current = mein;
     setErgebnis(null);
     setFehler(false);
-    setLaeuft({ fertig: 0, gesamt: stressLaeufe(aktive, 12) });
+    setLaeuft({ fertig: 0, gesamt: stressLaeufe(aktive, pw('stress.pfade')) });
     try {
-      const r = await stresstestInAbschnitten(stand, welt, aktive, pause, (fertig, gesamt) => {
-        if (lauf.current === mein) setLaeuft({ fertig, gesamt });
+      const r = await stresstestInAbschnitten(stand, welt, aktive, {
+        pause: zeitscheiben(),
+        abbruch: mein.signal,
+        fortschritt: (fertig, gesamt) => setLaeuft({ fertig, gesamt }),
       });
-      if (lauf.current === mein) setErgebnis(r);
+      if (r) setErgebnis(r);
     } catch (e) {
       console.error('Simulation abgebrochen', e);
-      if (lauf.current === mein) setFehler(true);
+      if (!mein.signal.aborted) setFehler(true);
     } finally {
-      if (lauf.current === mein) setLaeuft(null);
+      if (!mein.signal.aborted) setLaeuft(null);
     }
   };
 

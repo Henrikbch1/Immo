@@ -94,16 +94,56 @@ describe('Stresstest (03 S-32, AK-S32-1)', () => {
       s,
       welt,
       a,
-      async () => {},
-      (fertig, gesamt) => {
-        letzte = fertig;
-        expect(gesamt).toBe(stressLaeufe(a, 3));
+      {
+        pause: async () => {},
+        fortschritt: (fertig, gesamt) => {
+          letzte = fertig;
+          expect(gesamt).toBe(stressLaeufe(a, 3));
+        },
       },
       3,
       12,
     );
     expect(r).toEqual(stresstest(s, welt, a, 3, 12));
     expect(letzte).toBe(stressLaeufe(a, 3));
+  });
+
+  it('gibt nach jedem Monat ab und endet nach einem Abbruch sofort ohne Ergebnis (Nachtlauf P-02)', async () => {
+    let pausen = 0;
+    const ganz = await stresstestInAbschnitten(
+      s,
+      welt,
+      [],
+      {
+        pause: () => {
+          pausen += 1;
+          return undefined;
+        },
+      },
+      3,
+      12,
+    );
+    expect(ganz).not.toBeNull();
+    expect(pausen).toBe(3 * 12);
+    const abbruch = { aborted: false };
+    pausen = 0;
+    const r = await stresstestInAbschnitten(
+      s,
+      welt,
+      [],
+      {
+        abbruch,
+        pause: () => {
+          pausen += 1;
+          if (pausen === 5) abbruch.aborted = true;
+          return undefined;
+        },
+      },
+      3,
+      12,
+    );
+    expect(r).toBeNull();
+    expect(pausen).toBe(5);
   });
 
   it('Voreinstellungen: sechs Annahmen aus 03 S-32 mit Stärken aus der Registry', () => {

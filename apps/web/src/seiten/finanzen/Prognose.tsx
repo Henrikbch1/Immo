@@ -6,15 +6,15 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { zeitscheiben } from '../../spiel/takt.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 
 /**
  * Prognose als Band (S-27): die nächsten zwölf Monate über mehrere Marktverläufe, mit der Reserve-Schwelle als Linie.
- * Die Rechnung läuft nach dem ersten Zeichnen in Abschnitten (nach jedem Pfad eine Pause), damit die Seite bedienbar bleibt;
- * ein neuer Stand verwirft die laufende Rechnung.
+ * Die Rechnung läuft nach dem ersten Zeichnen in kurzen Zeitscheiben, damit die Seite bedienbar bleibt. Ein neuer Stand oder
+ * das Verlassen der Seite bricht sie ab.
  */
-const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 export function Prognose({ stand }: { stand: Spielstand }) {
   const welt = useMemo(() => weltDerApp(), []);
@@ -22,19 +22,23 @@ export function Prognose({ stand }: { stand: Spielstand }) {
   const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
   useEffect(() => {
-    let aktuell = true;
+    const abbruch = new AbortController();
     setP(null);
     setFehler(false);
-    liquiditaetsprognoseInAbschnitten(stand, welt, pause)
-      .then((x) => {
-        if (aktuell) setP(x);
-      })
-      .catch((e: unknown) => {
-        console.error('Prognose abgebrochen', e);
-        if (aktuell) setFehler(true);
-      });
+    // Erst zeichnen lassen, dann rechnen: sonst liegt der erste Monatsschritt noch vor dem ersten Bild.
+    const start = setTimeout(() => {
+      liquiditaetsprognoseInAbschnitten(stand, welt, { pause: zeitscheiben(), abbruch: abbruch.signal })
+        .then((x) => {
+          if (x && !abbruch.signal.aborted) setP(x);
+        })
+        .catch((e: unknown) => {
+          console.error('Prognose abgebrochen', e);
+          if (!abbruch.signal.aborted) setFehler(true);
+        });
+    }, 0);
     return () => {
-      aktuell = false;
+      clearTimeout(start);
+      abbruch.abort();
     };
   }, [stand, welt]);
 

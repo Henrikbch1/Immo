@@ -3,7 +3,14 @@ import { neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const takt = vi.hoisted(() => ({ pausen: 0 }));
 vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => null }));
+vi.mock('../../spiel/takt.ts', () => ({
+  zeitscheiben: () => () => {
+    takt.pausen += 1;
+    return new Promise<void>((ok) => setTimeout(ok, 0));
+  },
+}));
 
 const { Prognose } = await import('./Prognose.tsx');
 afterEach(cleanup);
@@ -26,5 +33,16 @@ describe('Prognose (S-27)', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/ließ sich .* nicht rechnen/);
     expect(screen.queryByText('Die Prognose wird gerechnet.')).toBeNull();
     konsole.mockRestore();
+  });
+
+  it('Verlassen der Seite bricht die Rechnung ab (P-02)', async () => {
+    takt.pausen = 0;
+    const { unmount } = render(<Prognose stand={s4()} />);
+    await vi.waitFor(() => expect(takt.pausen).toBeGreaterThan(2));
+    unmount();
+    const beimVerlassen = takt.pausen;
+    await new Promise((ok) => setTimeout(ok, 100));
+    expect(takt.pausen).toBe(beimVerlassen);
+    expect(beimVerlassen).toBeLessThan(9 * 12);
   });
 });
