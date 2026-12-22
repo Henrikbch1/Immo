@@ -31,6 +31,7 @@ export function Filter({
   regionen,
   treffer,
   gesamt,
+  vorgabe,
   onAendere,
   onZuruecksetzen,
 }: {
@@ -38,6 +39,8 @@ export function Filter({
   regionen: readonly RegionOption[];
   treffer: number;
   gesamt: number;
+  /** Die Region stammt aus der Vorgabe (deine eigene), nicht aus deiner Wahl. */
+  vorgabe: boolean;
   onAendere: (neu: MarktSuche) => void;
   onZuruecksetzen: () => void;
 }) {
@@ -77,6 +80,8 @@ export function Filter({
 
   const ansage = useEntprellt(`${treffer} von ${gesamt} Angeboten`, 400);
   const aktiv = regionen.find((r) => r.id === suche.region);
+  // Nur die Vorgabe wirkt: dann heißt es „in deiner Region“ mit dem Weg zu allen, statt „Aktiv“ mit Zurücksetzen.
+  const nurVorgabe = vorgabe && aktiv !== undefined && !hatFilter({ ...suche, region: undefined });
 
   return (
     <section aria-label="Filter" className="border-t border-border-decor pt-1">
@@ -180,9 +185,17 @@ export function Filter({
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="m-0 font-medium">
           {treffer === 1 ? '1 Angebot' : `${treffer} Angebote`}
-          {hatFilter(suche) ? ` von ${gesamt}` : ''}
+          {nurVorgabe ? ` in deiner Region, ${aktiv.name}` : hatFilter(suche) ? ` von ${gesamt}` : ''}
         </p>
-        {hatFilter(suche) ? (
+        {nurVorgabe ? (
+          <button
+            type="button"
+            onClick={() => onAendere({ ...suche, region: undefined })}
+            className={`${knopfUmriss} text-sm`}
+          >
+            Alle {gesamt} Angebote zeigen
+          </button>
+        ) : hatFilter(suche) ? (
           <>
             <p className="m-0 text-sm text-muted">
               Aktiv:{' '}

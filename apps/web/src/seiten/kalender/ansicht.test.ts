@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MPB_GILT, weltMit } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { standMitDarlehen } from '../../../../../packages/sim-core/src/testhelfer/darlehen.ts';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
-import { kalenderAnsicht, kalenderSucheAus } from './ansicht.ts';
+import { ersteEintraege, kalenderAnsicht, kalenderSucheAus } from './ansicht.ts';
 import { ART_TEXT, FRIST_TEXT } from './texte.ts';
 
 describe('Kalender-Ansicht', () => {
@@ -90,5 +90,20 @@ describe('Kalender-Ansicht', () => {
     });
     expect(leer.leer).toBe(true);
     expect(leer.gruppen).toEqual([]);
+  });
+});
+
+describe('Kalender in Portionen (U-04)', () => {
+  const g = (monat: number, n: number) =>
+    ({
+      monat,
+      titel: `M${monat}`,
+      eintraege: Array.from({ length: n }, (_, i) => ({ id: `${monat}-${i}` })),
+    }) as never;
+
+  it('nimmt die ersten Einträge über Monate hinweg und schneidet den letzten Monat an', () => {
+    const x = ersteEintraege([g(1, 10), g(2, 20), g(3, 5)], 25);
+    expect(x.map((y) => y.eintraege.length)).toEqual([10, 15]);
+    expect(ersteEintraege([g(1, 10), g(2, 20)], 30).map((y) => y.eintraege.length)).toEqual([10, 20]);
   });
 });

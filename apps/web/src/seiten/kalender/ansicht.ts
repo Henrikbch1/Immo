@@ -129,3 +129,15 @@ export function kalenderAnsicht(s: Spielstand, suche: KalenderSuche = {}): Kalen
     leer: alle.length === 0,
   };
 }
+
+/** Die ersten `n` Einträge über die Monate hinweg; ein Monat kann dabei angeschnitten sein. */
+export function ersteEintraege(gruppen: readonly MonatsGruppe[], n: number): MonatsGruppe[] {
+  const aus: MonatsGruppe[] = [];
+  let rest = n;
+  for (const g of gruppen) {
+    if (rest <= 0) break;
+    aus.push(g.eintraege.length <= rest ? g : { ...g, eintraege: g.eintraege.slice(0, rest) });
+    rest -= g.eintraege.length;
+  }
+  return aus;
+}

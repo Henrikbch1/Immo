@@ -3,8 +3,9 @@ import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Briefcase, CalendarPlus, Clock, Globe, KeyRound, TrendingDown } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MerkStern } from '../../komponenten/MerkStern.tsx';
+import { PORTION, PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
@@ -15,10 +16,13 @@ const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as 
 /** Link auf das Exposé (T7). Die Bereichsrouten überdecken den Pfadtyp, daher einmal Parameter ohne Typprüfung. */
 export function AngebotLink({
   angebotId,
+  offen,
   className,
   children,
 }: {
   angebotId: string;
+  /** So viele Karten zeigt die Liste gerade (für die Rückkehr). */
+  offen?: number;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -28,7 +32,7 @@ export function AngebotLink({
       to="/spiel/$spielId/markt/$angebotId"
       params={params}
       data-angebot-id={angebotId}
-      onClick={() => merkeMarktPosition(angebotId)}
+      onClick={() => merkeMarktPosition(angebotId, offen)}
       {...(className ? { className } : {})}
     >
       {children}
@@ -38,7 +42,8 @@ export function AngebotLink({
 
 /**
  * Angebotsliste (AK-S11-3): virtualisiert, scrollt mit der Seite. Jede Zeile ist eine Register-Karte mit
- * Titel und Preis oben, Lage und Alter darunter und den Bierdeckel-Zahlen auf Exposé-Basis.
+ * Titel und Preis oben, Lage und Alter darunter und den Bierdeckel-Zahlen auf Exposé-Basis. Sie zeigt 25 Karten, der Rest
+ * kommt auf Knopfdruck (U-04).
  */
 export function AngebotsListe({
   zeilen,
@@ -49,6 +54,8 @@ export function AngebotsListe({
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const rand = useSeitenversatz(ref);
+  const [start] = useState(() => holeMarktPosition()?.offen ?? PORTION);
+  const { sichtbar, mehr } = usePortion(zeilen.length, start);
   // Rückkehr aus dem Exposé: Scrollposition wiederherstellen und die zuletzt geöffnete Karte fokussieren.
   useEffect(() => {
     const pos = holeMarktPosition();
@@ -67,48 +74,52 @@ export function AngebotsListe({
   }, []);
 
   const v = useWindowVirtualizer({
-    count: zeilen.length,
+    count: sichtbar,
     estimateSize: () => 148,
     overscan: 8,
     scrollMargin: rand,
   });
 
   return (
-    <ul
-      ref={ref}
-      aria-label="Angebote"
-      className="relative m-0 list-none p-0"
-      style={{ height: v.getTotalSize() }}
-    >
-      {v.getVirtualItems().map((item) => {
-        const z = zeilen[item.index];
-        if (!z) return null;
-        return (
-          <li
-            key={item.key}
-            data-index={item.index}
-            ref={v.measureElement}
-            className="absolute inset-x-0 top-0"
-            style={{ transform: `translateY(${item.start - v.options.scrollMargin}px)` }}
-          >
-            <Zeile z={z} hilfestufe={hilfestufe} />
-            <div className="absolute right-2 bottom-1">
-              <MerkStern angebotId={z.id} titel={z.titel} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul
+        ref={ref}
+        aria-label="Angebote"
+        className="relative m-0 list-none p-0"
+        style={{ height: v.getTotalSize() }}
+      >
+        {v.getVirtualItems().map((item) => {
+          const z = zeilen[item.index];
+          if (!z) return null;
+          return (
+            <li
+              key={item.key}
+              data-index={item.index}
+              ref={v.measureElement}
+              className="absolute inset-x-0 top-0"
+              style={{ transform: `translateY(${item.start - v.options.scrollMargin}px)` }}
+            >
+              <Zeile z={z} hilfestufe={hilfestufe} offen={sichtbar} />
+              <div className="absolute right-2 bottom-1">
+                <MerkStern angebotId={z.id} titel={z.titel} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <PortionsEnde sichtbar={sichtbar} gesamt={zeilen.length} was="Angeboten" onMehr={mehr} />
+    </>
   );
 }
 
-function Zeile({ z, hilfestufe }: { z: MarktZeile; hilfestufe: Hilfestufe }) {
+function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe; offen: number }) {
   const KanalIcon = KANAL_ICON[z.kanal];
   const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
   const hinweis = bierdeckelHinweis(hilfestufe);
   return (
     <AngebotLink
       angebotId={z.id}
+      offen={offen}
       className="block border-b border-l-3 border-b-border-decor border-l-transparent px-3 pt-3 pb-1 text-fg no-underline hover:border-l-primary hover:bg-surface"
     >
       <span className="flex items-baseline justify-between gap-4">

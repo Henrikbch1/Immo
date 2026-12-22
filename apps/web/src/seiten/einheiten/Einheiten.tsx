@@ -1,11 +1,22 @@
 import { Link } from '@tanstack/react-router';
 import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { passt, zaehle, zeilen } from './ansicht.ts';
+import { passt, type Zeile, zaehle, zeilen } from './ansicht.ts';
 import { EinheitenTabelle } from './EinheitenTabelle.tsx';
 import { type EinheitenFilter, FILTER } from './filter.ts';
+
+function Portionsweise({ zeilen }: { zeilen: readonly Zeile[] }) {
+  const { sichtbar, mehr } = usePortion(zeilen.length);
+  return (
+    <>
+      <EinheitenTabelle zeilen={zeilen.slice(0, sichtbar)} mitObjekt />
+      <PortionsEnde sichtbar={sichtbar} gesamt={zeilen.length} was="Einheiten" onMehr={mehr} />
+    </>
+  );
+}
 
 /** S-39 Einheiten und Mieter im ganzen Bestand; der Schnellfilter steht in der URL. */
 export function Einheiten({ filter = 'alle' }: { filter?: EinheitenFilter }) {
@@ -54,7 +65,7 @@ export function Einheiten({ filter = 'alle' }: { filter?: EinheitenFilter }) {
             ))}
           </nav>
           {sichtbar.length > 0 ? (
-            <EinheitenTabelle zeilen={sichtbar} mitObjekt />
+            <Portionsweise key={filter} zeilen={sichtbar} />
           ) : (
             <p className="m-0">Keine Einheit passt zu diesem Filter.</p>
           )}

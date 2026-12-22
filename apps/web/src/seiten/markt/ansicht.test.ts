@@ -2,6 +2,7 @@ import { type AngebotSicht, cents, monthIndex, pw } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { describe, expect, it } from 'vitest';
 import {
+  ALLE_REGIONEN,
   alterText,
   anbieterText,
   anzahlKlasse,
@@ -12,6 +13,7 @@ import {
   type MarktZeile,
   marktListe,
   marktSucheAus,
+  mitRegion,
   sortiere,
   zeileAus,
 } from './ansicht.ts';
@@ -173,5 +175,18 @@ describe('anbieterText', () => {
     expect(makler).toContain(formatEuro(Math.round((20_000_000 * satz) / 10_000), { ganz: true }));
     expect(anbieterText('PORTAL', 20_000_000)).toContain('keine Maklerprovision');
     expect(anbieterText('OFFMARKET', 20_000_000)).toContain('keine Maklerprovision');
+  });
+});
+
+describe('Region zum Einstieg (U-04)', () => {
+  it('ohne Angabe die eigene Region, mit „alle“ keine Einschränkung, eine Wahl bleibt', () => {
+    expect(mitRegion({ sort: 'preis' }, 'R01', 28)).toEqual({ sort: 'preis', region: 'R01' });
+    expect(mitRegion(marktSucheAus({ region: 'alle' }), 'R01', 28).region).toBeUndefined();
+    expect(mitRegion({ region: 'R03' }, 'R01', 28).region).toBe('R03');
+  });
+
+  it('ohne Angebote in der eigenen Region gleich alle', () => {
+    expect(mitRegion({}, 'R01', 0).region).toBeUndefined();
+    expect(marktSucheAus({ region: ALLE_REGIONEN }).region).toBe('alle');
   });
 });

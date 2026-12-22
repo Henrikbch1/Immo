@@ -12,10 +12,12 @@ import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
 import { AngebotLink, AngebotsListe } from './AngebotsListe.tsx';
 import {
+  ALLE_REGIONEN,
   leerZustand,
   type MarktSuche,
   marktListe,
   marktSucheAus,
+  mitRegion,
   zeigeErklaerung,
   zeileAus,
 } from './ansicht.ts';
@@ -34,7 +36,7 @@ export function Markt() {
 
 function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const navigate = useNavigate();
-  const suche = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
+  const roh = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
   const welt = weltDerApp();
   const hilfestufe = stand.einstellungen.hilfestufe;
 
@@ -53,6 +55,8 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
     }));
   }, [alle, welt]);
 
+  const eigene = stand.spieler.regionId;
+  const suche = mitRegion(roh, eigene, optionen.find((o) => o.id === eigene)?.anzahl ?? 0);
   const liste = useMemo(
     () => marktListe(alle, suche),
     [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art],
@@ -157,8 +161,10 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             regionen={optionen}
             treffer={liste.length}
             gesamt={alle.length}
-            onAendere={setze}
+            // Ohne Region in der URL gilt die eigene; „alle Regionen“ muss deshalb dort stehen.
+            onAendere={(neu) => setze({ ...neu, region: neu.region ?? ALLE_REGIONEN })}
             onZuruecksetzen={() => setze({})}
+            vorgabe={roh.region === undefined && suche.region !== undefined}
           />
           {zeigeErklaerung(hilfestufe) ? (
             <p className="mt-3 mb-0 max-w-prose text-sm text-muted">
@@ -170,7 +176,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
 
           <div className="mt-3 border-t border-border-decor">
             {leer.art === 'liste' ? (
-              <AngebotsListe zeilen={liste} hilfestufe={hilfestufe} />
+              <AngebotsListe key={JSON.stringify(suche)} zeilen={liste} hilfestufe={hilfestufe} />
             ) : (
               <div className="mt-4 rounded-blatt border border-dashed border-border-control p-6">
                 {leer.art === 'keinMarkt' ? (
@@ -204,7 +210,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             <MarktKarte
               regionen={optionen}
               ausgewaehlt={suche.region}
-              onWaehle={(region) => setze({ ...suche, region })}
+              onWaehle={(region) => setze({ ...suche, region: region ?? ALLE_REGIONEN })}
               stand={monat}
             />
           </Suspense>

@@ -23,9 +23,9 @@ export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   rendite: 'Bruttorendite absteigend',
 };
 
-/** Suchparameter der Marktseite; fehlt ein Wert, gilt die Vorgabe (Sortierung `neu`, keine Filter). */
+/** Suchparameter der Marktseite; fehlt ein Wert, gilt die Vorgabe (Sortierung `neu`, eigene Region, sonst keine Filter). */
 export interface MarktSuche {
-  /** Id einer Referenzregion, z. B. `R03`. */
+  /** Id einer Referenzregion, z. B. `R03`, oder `alle`. Ohne Angabe gilt deine eigene Region (`mitRegion`). */
   region?: string | undefined;
   sort?: MarktSortierung | undefined;
   /** Höchstpreis in ganzen Euro. */
@@ -36,11 +36,23 @@ export interface MarktSuche {
 }
 
 export const PREIS_MAX_GRENZE = 100_000_000;
+export const ALLE_REGIONEN = 'alle';
+
+/**
+ * Suche mit entschiedener Region: ohne Angabe die Region des Spielers, wenn es dort Angebote gibt, sonst alle. So beginnt der
+ * Markt mit rund 30 Angeboten vor der Haustür statt mit mehreren Hundert aus ganz Deutschland (U-04).
+ */
+export function mitRegion(suche: MarktSuche, eigene: string, anzahlEigene: number): MarktSuche {
+  if (suche.region === ALLE_REGIONEN) return { ...suche, region: undefined };
+  if (suche.region !== undefined || anzahlEigene === 0) return suche;
+  return { ...suche, region: eigene };
+}
 
 /** Liest Suchparameter tolerant: Unbrauchbares fällt weg, statt die Seite zu brechen (Deep-Link, AK-S11-2). */
 export function marktSucheAus(roh: Record<string, unknown>): MarktSuche {
   const suche: MarktSuche = {};
-  if (typeof roh.region === 'string' && /^R\d{2,3}$/.test(roh.region)) suche.region = roh.region;
+  if (typeof roh.region === 'string' && (roh.region === ALLE_REGIONEN || /^R\d{2,3}$/.test(roh.region)))
+    suche.region = roh.region;
   const sort = SORTIERUNGEN.find((s) => s === roh.sort);
   if (sort && sort !== 'neu') suche.sort = sort;
   const preis = typeof roh.preisMax === 'string' ? Number(roh.preisMax) : roh.preisMax;

@@ -8,7 +8,7 @@ import type { Zeile } from './ansicht.ts';
 
 const ART_TEXT = { STANDARD: 'Standard', INDEX: 'Index', STAFFEL: 'Staffel' } as const;
 const kopf = 'py-2 pr-4 font-medium';
-/** Unter 600 px wird jede Zeile zur Karte: Zellen untereinander, die Spaltenüberschrift steht als Beschriftung davor. */
+/** Unter 600 px wird jede Zeile zur Karte: Zellen in zwei Spalten, die Spaltenüberschrift steht als Beschriftung davor. */
 const zelle =
   'block py-1 before:block before:text-sm before:text-muted before:content-[attr(data-label)] ' +
   'mittel:table-cell mittel:py-3 mittel:pr-4 mittel:before:content-none';
@@ -96,10 +96,10 @@ export function EinheitenTabelle({
           {zeilen.map((z) => (
             <tr
               key={z.id}
-              className="block border-b border-border-decor pb-3 align-top mittel:table-row mittel:pb-0"
+              className="grid grid-cols-2 gap-x-4 border-b border-border-decor pb-3 align-top mittel:table-row mittel:pb-0"
             >
               {mitObjekt ? (
-                <td data-label="Objekt" className={zelle}>
+                <td data-label="Objekt" className={`col-span-2 ${zelle}`}>
                   <ObjektLink objektId={z.objektId} reiter="einheiten" className={textLinkZiel}>
                     {z.objektId}
                   </ObjektLink>
@@ -107,7 +107,7 @@ export function EinheitenTabelle({
               ) : null}
               <th
                 scope="row"
-                className="block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
+                className="col-span-2 block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
               >
                 {z.id}
                 <span className="tabular block text-sm text-muted">{flaeche(z.flaecheM2x100)}</span>
@@ -154,7 +154,7 @@ export function EinheitenTabelle({
               <td data-label="Erhöhung" className={zelle}>
                 <ErhoehungZelle z={z} />
               </td>
-              <td className="block pt-2 mittel:table-cell mittel:py-3">
+              <td className="col-span-2 block pt-1 mittel:table-cell mittel:py-3">
                 <Aktion z={z} />
               </td>
             </tr>
