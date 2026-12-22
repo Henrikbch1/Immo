@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
 import { anzahlMonate, anzahlMonaten, euro, monatLang, offenText } from '../spiel/texte.ts';
 import { SPIEL_ID } from './navigation.ts';
+import type { Klick } from './weiterSperre.ts';
 
 /** Stabile Schnittstelle der Zeitleiste; der Spielzustand wird von außen hineingereicht. */
 export interface ZeitleisteProps {
@@ -18,8 +19,8 @@ export interface ZeitleisteProps {
   offeneEntscheidungen: number;
   /** Jahresabschluss, der auf dich wartet: Jahr und Kurztext („3 Pflichten offen“). Hält „Weiter“ nicht an. */
   abschluss?: { jahr: number; text: string } | null;
-  /** Schaltet einen Monat weiter; `zeit` ist der Zeitstempel des Klicks. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
-  onWeiter?: (zeit: number) => void;
+  /** Schaltet einen Monat weiter; der Klick entscheidet über die Sperre gegen Doppelklicks. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
+  onWeiter?: (klick: Klick) => void;
   /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
   onWeiterBis?: (modus: WeiterModus) => void;
   /** Letzter umkehrbarer Befehl des Monats; ohne Angabe gibt es keinen Rückgängig-Knopf (Z7 T6, 03 §3.4). */
@@ -135,7 +136,7 @@ export function Zeitleiste({
       <div className={rueckgaengig ? 'flex' : 'ml-auto flex'}>
         <button
           type="button"
-          onClick={bedienbar ? (e) => onWeiter?.(e.timeStamp) : undefined}
+          onClick={bedienbar ? (e) => onWeiter?.({ zeit: e.timeStamp, detail: e.detail }) : undefined}
           aria-disabled={bedienbar ? undefined : true}
           aria-busy={beschaeftigt || undefined}
           aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}

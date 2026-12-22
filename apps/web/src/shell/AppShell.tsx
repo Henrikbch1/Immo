@@ -58,7 +58,7 @@ function useWeiterTaste(aktiv: boolean) {
       if (ziel?.closest('input, textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
       // Gehaltene Tasten wiederholen sich; ein Monat je Tastendruck.
-      if (!e.repeat) weiterEinMonat(e.timeStamp);
+      if (!e.repeat) weiterEinMonat({ zeit: e.timeStamp, detail: 0 });
     };
     document.addEventListener('keydown', beiTaste);
     return () => document.removeEventListener('keydown', beiTaste);

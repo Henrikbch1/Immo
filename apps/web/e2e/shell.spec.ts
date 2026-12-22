@@ -5,8 +5,6 @@ test('Doppelklick auf „Weiter“ schaltet einen Monat, nicht zwei (U-11)', asy
   await neuesSpiel(page);
   await page.getByRole('button', { name: /^Weiter zum nächsten Monat/ }).dblclick();
   await expect(page.getByRole('main')).toContainText('Spielmonat Dezember 2026');
-  // Sperre abwarten (`WEITER_SPERRE_MS`).
-  await page.waitForTimeout(400);
   await naechsterMonat(page);
   await expect(page.getByRole('main')).toContainText('Spielmonat Januar 2027');
 });

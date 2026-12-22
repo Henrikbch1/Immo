@@ -4,29 +4,43 @@ import { mitWeiterSperre, WEITER_SPERRE_MS } from './weiterSperre.ts';
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
+const einzeln = () => ({ zeit: performance.now(), detail: 1 });
+const doppelt = () => ({ zeit: performance.now(), detail: 2 });
+
 describe('Sperre nach „Weiter“ (U-11)', () => {
   it('Doppelklick schaltet einen Monat, ein späterer Klick den nächsten', () => {
     const weiter = vi.fn();
     const klick = mitWeiterSperre(weiter);
-    klick(performance.now());
-    klick(performance.now());
+    klick(einzeln());
     vi.advanceTimersByTime(120);
-    klick(performance.now());
+    klick(doppelt());
     expect(weiter).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(WEITER_SPERRE_MS);
-    klick(performance.now());
+    klick(doppelt());
     expect(weiter).toHaveBeenCalledTimes(2);
   });
 
+  it('bewusste Einzelklicks und die Tastatur warten nach der Rechnung nicht', () => {
+    const weiter = vi.fn();
+    const klick = mitWeiterSperre(weiter);
+    klick(einzeln());
+    vi.advanceTimersByTime(5);
+    klick(einzeln());
+    vi.advanceTimersByTime(5);
+    klick({ zeit: performance.now(), detail: 0 });
+    expect(weiter).toHaveBeenCalledTimes(3);
+  });
+
   it('ein Klick während einer langen Rechnung verfällt, auch wenn er erst danach ankommt', () => {
-    let geklickt = 0;
+    let geklickt = einzeln();
     const weiter = vi.fn(() => {
       vi.advanceTimersByTime(500);
-      geklickt = performance.now();
+      geklickt = einzeln();
       vi.advanceTimersByTime(1500);
     });
     const klick = mitWeiterSperre(weiter);
-    klick(performance.now());
+    klick(einzeln());
+    klick(geklickt);
     vi.advanceTimersByTime(1);
     klick(geklickt);
     expect(weiter).toHaveBeenCalledTimes(1);
@@ -37,9 +51,9 @@ describe('Sperre nach „Weiter“ (U-11)', () => {
       throw new Error('x');
     });
     const klick = mitWeiterSperre(weiter);
-    expect(() => klick(performance.now())).toThrow('x');
-    vi.advanceTimersByTime(WEITER_SPERRE_MS + 1);
-    klick(performance.now());
+    expect(() => klick(einzeln())).toThrow('x');
+    vi.advanceTimersByTime(1);
+    klick(einzeln());
     expect(weiter).toHaveBeenCalledTimes(2);
   });
 });
