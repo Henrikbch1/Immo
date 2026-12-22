@@ -46,10 +46,11 @@ describe('15-%-Grenze (Golden aus 02 §2.13)', () => {
 
   it('Aufwand vor dem Wechsel und nach dem Fenster zählt nicht', () => {
     const { f } = stand([
+      // Zeitlich geordnet wie jedes Journal (Invariante `journal-monate-aufsteigend`).
       b('MODERNISIERUNG', -40_000, monthIndex(2026, 2)),
-      b('MODERNISIERUNG', -40_000, monthIndex(2029, 3)),
       b('MODERNISIERUNG', -10_000, NLW),
       b('MODERNISIERUNG', -10_000, ENDE),
+      b('MODERNISIERUNG', -40_000, monthIndex(2029, 3)),
     ]);
     expect(f.verbrauchtCent).toBe(eur(20_000));
     expect(f.ueberschritten).toBe(false);

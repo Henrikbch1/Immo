@@ -4,7 +4,9 @@
  * führt nur Zustandsänderungen (`aendere`), Buchungen und Meldungen aus, schreibt die Historie und stellt die Uhr (B01).
  * Die Reihenfolge ist Teil der rulesVersion.
  */
+
 import { type Draft, produce } from 'immer';
+import { buchungenImMonat } from '../buch/journal.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -22,6 +24,11 @@ export interface WeiterErgebnis {
   stand: Spielstand;
   simulierteMonate: number;
   stoppGrund?: StoppGrund;
+}
+
+function einfrieren(journal: Buchung[]): Buchung[] {
+  Object.freeze(journal);
+  return journal;
 }
 
 /** Führt die Schritte eines Teils aus; jeder Schritt sieht den Zustand nach dem vorigen Schritt. */
@@ -61,10 +68,13 @@ function fuehreSchritte(
       });
     }
     if (buchungen.length === 0 && Object.keys(nachrichten).length === 0) continue;
+    // Schreibgeschützt wie alles, was durch Immer lief. Ein eingefrorenes Journal überspringt Immer im nächsten Schritt,
+    // sonst ginge es bei jeder Änderung alle Buchungen seit Spielbeginn durch.
+    for (const b of buchungen) Object.freeze(b);
     s = {
       ...s,
       konten: { ...s.konten, giroCent: saldo },
-      journal: [...s.journal, ...buchungen],
+      journal: buchungen.length > 0 ? einfrieren([...s.journal, ...buchungen]) : s.journal,
       posteingang: { ...s.posteingang, ...nachrichten },
     };
   }
@@ -78,8 +88,8 @@ export function monatsSchritt(stand: Spielstand, welt: Welt | null = null): Spie
   // Monatsabschluss (Historie) aus den Journalbuchungen des Monats.
   let einnahmenCent = 0;
   let ausgabenCent = 0;
-  for (const b of a.journal) {
-    if (b.monat !== t || b.art === 'START') continue;
+  for (const b of buchungenImMonat(a.journal, t)) {
+    if (b.art === 'START') continue;
     if (b.betragCent >= 0) einnahmenCent += b.betragCent;
     else ausgabenCent -= b.betragCent;
   }

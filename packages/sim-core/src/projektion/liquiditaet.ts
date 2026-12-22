@@ -3,6 +3,7 @@
  * 24 Monate und der Zeitraumabgleich des Kontoauszugs (Σ Buchungen = Δ Kontostand, AK-S27-1). Das Treuhandkonto kommt
  * nie vor (INV-24): Kaution gehört dem Mieter. Die Prognose als Band folgt in Z15, hier steht nur die Vergangenheit.
  */
+import { buchungenImMonat } from '../buch/journal.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -33,9 +34,7 @@ const ABFLUSS_ARTEN: ReadonlySet<Buchung['art']> = new Set([
 /** Krisenabfluss je Monat ohne Kapitaldienst: Lebenshaltung und das ganze Hausgeld samt Rücklage. */
 function abflussImMonat(s: Spielstand, monat: MonthIndex): number {
   let x = 0;
-  for (const b of s.journal) {
-    if (b.monat === monat && ABFLUSS_ARTEN.has(b.art)) x += -b.betragCent;
-  }
+  for (const b of buchungenImMonat(s.journal, monat)) if (ABFLUSS_ARTEN.has(b.art)) x += -b.betragCent;
   return x;
 }
 

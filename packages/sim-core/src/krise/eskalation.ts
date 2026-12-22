@@ -3,6 +3,7 @@
  * Bank (Mahnung, Kündigung, Verwertung) bis zum Lauf-Ende. Reine Funktionen über den Spielstand, ohne Zufall: die Folgen
  * sind Regeln, kein Würfelwurf (INV-29: negative Liquidität über dem Dispo hat immer eine Folge).
  */
+import { buchungenImMonat } from '../buch/journal.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { liquiditaet } from '../projektion/liquiditaet.ts';
@@ -87,8 +88,8 @@ const PFLICHT_ARTEN: Readonly<Partial<Record<Buchung['art'], Pflicht>>> = {
 /** Zahlungspflichten des Monats je Gläubiger (Abflüsse aus dem Journal, ohne Lebenshaltung). */
 export function pflichtenImMonat(s: Pick<Spielstand, 'journal'>, monat: MonthIndex): Record<Pflicht, number> {
   const p: Record<Pflicht, number> = { BANK: 0, WEG: 0, FINANZAMT: 0, VERSORGER: 0, DL: 0 };
-  for (const b of s.journal) {
-    if (b.monat !== monat || b.betragCent >= 0) continue;
+  for (const b of buchungenImMonat(s.journal, monat)) {
+    if (b.betragCent >= 0) continue;
     const gl = PFLICHT_ARTEN[b.art];
     if (gl) p[gl] += -b.betragCent;
   }

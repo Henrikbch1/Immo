@@ -2,7 +2,9 @@
  * Spieler-Engine: Einkommen und Lebenshaltung (A01), Liquiditätshinweis (A13), Monatsabschlussbericht (A14),
  * Jahreseröffnung (B05) und Fristen offener Entscheidungen (B08). Reihenfolge laut 02 §1.5.
  */
+
 import { ARTEN } from '../buch/arten.ts';
+import { buchungenImMonat } from '../buch/journal.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
@@ -66,7 +68,7 @@ export const spielerEngine: Engine = {
     {
       id: 'A14',
       lauf: ({ s, monat, melde }) => {
-        const buchungen = s.journal.filter((b) => b.monat === monat && b.art !== 'START');
+        const buchungen = buchungenImMonat(s.journal, monat).filter((b) => b.art !== 'START');
         let einnahmenCent = 0;
         let ausgabenCent = 0;
         for (const b of buchungen) {

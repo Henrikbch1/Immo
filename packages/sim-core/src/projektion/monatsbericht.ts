@@ -5,6 +5,7 @@
  */
 
 import { type BuchungsArt, KNK_ARTEN } from '../buch/arten.ts';
+import { buchungenImMonat } from '../buch/journal.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import {
@@ -138,8 +139,7 @@ function postenImMonat(
     EINMALIG: leer(),
   };
   const nachArt = new Map<BuchungsArt, { anzahl: number; betragCent: number }>();
-  for (const b of s.journal) {
-    if (b.monat !== monat) continue;
+  for (const b of buchungenImMonat(s.journal, monat)) {
     const p = POSTEN_VON_ART[b.art] ?? 'EINMALIG';
     erg[p].summe += b.betragCent;
     const e = nachArt.get(b.art) ?? { anzahl: 0, betragCent: 0 };
@@ -338,7 +338,7 @@ export function monatsbericht(s: Spielstand, monat: MonthIndex): Monatsbericht {
   }
   const routineBuchungen: Monatsbericht['routineBuchungen'] = [];
   for (const art of ['MIETE_KALT', 'HAUSGELD_NICHT_UMLAGEF'] as const) {
-    const anzahl = s.journal.filter((b) => b.monat === monat && b.art === art).length;
+    const anzahl = buchungenImMonat(s.journal, monat).filter((b) => b.art === art).length;
     if (anzahl > 0) routineBuchungen.push({ art, anzahl });
   }
 

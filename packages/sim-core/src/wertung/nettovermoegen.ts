@@ -5,6 +5,7 @@
  * `wertKern`, nicht aus dem Wissen des Spielers: ein Gutachten verschiebt das Nettovermögen nicht (INV-16).
  * Dazu die Messgrößen der Meilensteine und Ziele, die nur Hauptbuch und Zustand lesen (INV-04).
  */
+import { buchungenVonBis } from '../buch/journal.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
@@ -137,8 +138,7 @@ export function cashflowFenster(
   const von = (bisExklusiv - monate) as MonthIndex;
   let vor = 0;
   let steuer = 0;
-  for (const b of s.journal) {
-    if (b.monat < von || b.monat >= bisExklusiv) continue;
+  for (const b of buchungenVonBis(s.journal, von, bisExklusiv - 1)) {
     if (istBewirtschaftung(b)) vor += b.betragCent;
     else if (istSteuer(b)) steuer += b.betragCent;
   }
