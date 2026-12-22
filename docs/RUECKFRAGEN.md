@@ -51,7 +51,7 @@ Die Sachentscheidungen O-1…O-19 des Querlesens stehen in `plan/10-…` §5 –
 
 | # | Frage | Standard |
 |---|---|---|
-| **Q19** | Reihenfolge aus `plan/13-erlebnis-und-lernen.md` §7: erst Folgen, Besichtigung, Unterlagen, Auflösung und Menschen, dann Design-Durchgang (ZD), dann Akademie, GmbH (Z23) zuletzt? | ja; Z23 und ZD rücken nach hinten |
+| **Q19** | Reihenfolge aus `plan/13-erlebnis-und-lernen.md` §7: erst Folgen, Besichtigung, Unterlagen, Auflösung und Menschen, dann Design-Durchgang (ZD), dann Akademie, GmbH (Z23) zuletzt? | **Beantwortet 22.12.2026: „Mit Folgen starten“** (Sprint ZF erledigt). Rest der Reihenfolge wie vorgeschlagen |
 | **Q20** | Objekte als Tuschezeichnung (Fassade und Grundriss aus dem Seed) statt Fotos oder 3D? | ja |
 | **Q21** | Wissens-Block „Baukunde“ im Vault (höchstens 20 Notizen, Freigabe durch dich) und dafür die Hosts von BBSR und Umweltbundesamt freischalten? | ja, neben Paket 1 |
 | **Q22** | Besichtigung mit begrenzten Blicken (etwa 8 von 14 Stellen, DESIGN), damit du Prioritäten lernst? Alternative: alles ansehen dürfen, dafür kostet jeder Termin mehr Aktionspunkte | begrenzte Blicke, Zweittermin möglich |

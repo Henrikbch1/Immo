@@ -42,21 +42,21 @@ Der blinde Käufer zahlt also einen fairen Preis, und Prüfen ist nur Kosten.
 8. **Wert nach deinem Wissen.** Bestand, Portfolio und Jahresabschluss ziehen nur Mängel ab, die du kennst. Am Ende einer
    Partie kommt alles auf den Tisch, damit Unwissen keine Punkte bringt.
 
-Häufigkeiten, Raten und Kosten bleiben GESCHÄTZT (LR-12, LR-43, neu LR-89). Im IC-Vault gibt es dazu keine Zahlen.
+Häufigkeiten, Raten und Kosten bleiben GESCHÄTZT (LR-12, LR-43, neu LR-91). Im IC-Vault gibt es dazu keine Zahlen.
 
 ## Aufgaben
-- **T1** Dieser Plan, `02` nachziehen (§2.3, §2.4, §2.10, §2.11, §2.16, LR-89).
+- **T1** Dieser Plan, `02` nachziehen (§2.3, §2.4, §2.10, §2.11, §2.16, LR-91).
 - **T2** Preis nach sichtbarem Zustand, Bauteil am Mangel, `Objekt.maengel`, Gebäude und WEG aus derselben Wahrheit.
 - **T3** Engine `maengel/`: Entdecken, Feuchte, Rückblick, `mangelBeheben`, Baulast beim Verkauf, Mietrückstand der ETW.
 - **T4** Prüfart `GUTACHTER`, getrennte Stärken der Prüfschritte.
 - **T5** Verhandlungshebel mit belegten Mängeln.
 - **T6** Marktwert nach Wissen, Kassensturz am Ende.
 - **T7** Oberfläche: dritter Prüfschritt, Mängel am Objekt mit Behebung, Nachrichten, Hinweis im Gebot.
-- **T8** Invariante INV-37 „Prüfen lohnt sich“ als Test, Balance-Lauf, Goldens mit Ursache, Bericht, STATUS.
+- **T8** Invariante INV-38 „Prüfen lohnt sich“ als Test, Balance-Lauf, Goldens mit Ursache, Bericht, STATUS.
 
 ## Definition of Done
 - Das Experiment vom Anlass zeigt jetzt einen Unterschied, Zahl im Bericht.
-- INV-37 grün: gleicher Seed, gleiche Kaufregel, einmal mit und einmal ohne Prüfung.
+- INV-38 grün: gleicher Seed, gleiche Kaufregel, einmal mit und einmal ohne Prüfung.
 - INV-09 bleibt grün: Kein verdeckter Mangel steht in einer Projektion, bevor er entdeckt ist.
 - Alte Spielstände laden und laufen ohne Folgen weiter.
 - `pnpm verify` und `pnpm e2e:kurz` grün.

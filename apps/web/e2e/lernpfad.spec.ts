@@ -125,10 +125,16 @@ test('K2: Steuern erscheinen als pauschal geschätzt mit Link, in einem freien S
 test('K3: Stufe 2, Banner „Neu: …“ und unveränderte Navigation', async ({ page }) => {
   test.setTimeout(90_000);
   await legeStandAb(page, kapitelFertig('K1'));
-  const navVorher = await page.getByRole('navigation', { name: 'Hauptnavigation' }).textContent();
+  // Verglichen werden die Einträge; wie viele Nachrichten offen sind, hängt am Spielstand.
+  const nav = async () =>
+    ((await page.getByRole('navigation', { name: 'Hauptnavigation' }).textContent()) ?? '').replace(
+      /\(\d+\)/g,
+      '',
+    );
+  const navVorher = await nav();
   await page.goto('./#/spielstaende');
   await legeStandAb(page, kapitelFertig('K3'));
-  const navNachher = await page.getByRole('navigation', { name: 'Hauptnavigation' }).textContent();
+  const navNachher = await nav();
   expect(navNachher).toBe(navVorher);
 });
 

@@ -807,7 +807,8 @@ interface Angebot {
 **Kernlogik.**
 ```text
 Marktmiete_obj   = m_neu(Gemeinde) × f_mikro × f_zustand × f_größe                      // 13 §3.3
-Fair-Preis_obj   = p(Gemeinde,Segment) × Fläche_wahr × f_mikro − BarwertStau_wahr       // = wertKern (2.16), nie ein zweites Modell
+Fair-Preis_obj   = p(Gemeinde,Segment) × Fläche_wahr × f_mikro                        // = wertKern (2.16), nie ein zweites Modell
+                   ohne verdeckte Mängel: der Verkäufer nennt sie nicht, also zahlt der blinde Käufer sie mit (ZF); der Wegkauf rechnet weiter mit dem wahren Wert
 Angebotspreis    = Fair-Preis × (1 + Aufschlag(phase, motiv))         Aufschlag: BOOM +5…+15 %, TAL −5…+3 % [GES]
 Ist-Miete_obj    = Marktmiete × Unterschreitung(Vertragsalter, Kappung)  → „Schnäppchen“ endogen (unter Markt vermietet / Stau / schwache Nachfrage)
 Exposé-Schönung  : je Merkmal m: expose_m = wahr_m ⊕ Δ_m,  Δ_m ~ Verteilung(schoenungsgrad(Verkäufertyp, Kanal));
@@ -861,15 +862,16 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | Mikrolage | – | ✓ | ◐ | ✓ | – | – | – |
 | Ist-Miete / Rückstände | ◐ | – | ◐ | – | ✓ Mietverträge, Mieterliste, Zahlungseingang | – | ✓ (Nachweis) |
 | Wohnfläche | ◐ | – | – | grob | ✓ WoFlV | – | – |
-| Große Gewerke (Heizung, Fenster, Elektrik, Dach) | ◐ | – | ◐ | ◐ sichtbar | ✓ Nachweise | ✓ | – |
+| Große Gewerke (Heizung, Fenster, Elektrik, Dach) | ◐ | – | ◐ | ◐ sichtbar | ◐ Alter laut Papier (ZF) | ✓ | – |
 | Feuchte/Risse/Übersanierung | – | – | – | Verdacht | – | ✓ Ursache | – |
 | WEG-Rücklage, Beschlüsse, Sonderumlagen | ◐ | – | – | – | ✓ Protokolle 3–5 J., Wirtschaftsplan, Vermögensbericht | – | – |
 | Grundbuch Abt. II/III, Baulasten, Altlasten, Anliegerbeiträge | – | – | – | – | ✓ Auszug, Behördenauskünfte | – | ✓ (GB) |
 | Beleihungswert < Kaufpreis | – | – | – | – | – | – | ✓ |
 
+- **Gutachter vor dem Kauf** (ZF, `gutachterBestellen`): dritter Prüfschritt neben Besichtigung und Unterlagen, belegt Feuchte und Gewerke. Nicht zu verwechseln mit dem Verkehrswertgutachten im Bestand (2.16).
 - **Reihenfolge-Gates** (Warnung, kein Verbot): Finanzierungszusage **vor** `beurkunden` (sonst Risiko-Flag „ohne Zusage“, Folge 2.6/2.17); Unterlagen vor Gebot empfohlen.
 - **Verkäuferreaktion:** `reservationspreis` (verdeckt) ← Fair-Preis × (1 − verhandlungsbereitBp(motiv, phase, Verweildauer)); Gebot ≥ Reservation → Annahme (Wahrscheinlichkeit nach Abstand und Bedingungen), sonst
-  Gegenangebot (Mitte, gerundet) oder Ablehnung; belegte Mängel (Gutachten) und Beleihungswert unter Kaufpreis wirken als **Verhandlungshebel** (Nachlass auf Mängelbarwert).
+  Gegenangebot (Mitte, gerundet) oder Ablehnung; belegte Mängel (Gutachten) und Beleihungswert unter Kaufpreis wirken als **Verhandlungshebel** (Nachlass auf Mängelbarwert). Seit ZF senken belegte Mängel Forderung und Reservationspreis um `acq.verhandlung.befund.anteil` ihrer Kosten; ein Verdacht senkt nichts.
 - **Konkurrenz:** je Monat Wegkaufwurf (`COMPETITION`) mit `wegkaufRateBp`; zügiges, verbindliches Auftreten senkt die Rate (Bonus `[DES]`).
 - **Beurkundung:** Entwurf → Termin → Vorkaufsrecht (Gemeinde-Negativattest; Mieter bei Umwandlung) → Fälligkeit. KNK = 2.5. Aufteilung Kaufpreis Gebäude/Boden/Inventar im Vertrag (`kaufvertragGestalten`) steuert AfA und GrESt-Bemessung (Rücklage-Anteil **nicht** abziehbar, BFH II R 49/17).
 - **Kosten/Dauer (Basis, `[GES]`):** Besichtigung 1 Monat inkl. Terminierung; Unterlagen 1–2 Monate (Behördenauskünfte, Vorkaufsrecht); Bankzusage 1–2 Monate; Notarentwurf bis Termin 1 Monat; Fälligkeit 1–2 Monate nach Beurkundung; Gutachter-Honorar nach Objektart.
@@ -883,6 +885,8 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | `acq.genauigkeit.*` (Schätzspanne je Schritt/Kenntnis) | z. B. Besichtigung ±20 %, Gutachten ±5 % | `[DES]` |
 | `acq.verhandlung.*` (Nachlassspanne je Phase), `acq.wegkauf.*` | TAL 3–10 %, BOOM 0–3 % | `[GES]` LR-14 |
 | `acq.ap.*` (AP je Schritt) | Matrix 1.4 | `[DES]` |
+
+**Folgen nach dem Kauf (ZF, `maengel/`).** Beim Nutzen-Lasten-Wechsel gehen die Mängel der Angebotswahrheit an das Objekt (`Objekt.maengel`, Stand `VERDECKT`, `BEKANNT`, `AKUT`, `ERLEDIGT`). Gewerk und Mietrückstand zeigen sich bei der Übergabe, Feuchte über einen Monatswurf (im Winter häufiger, Minderung bis zur Sanierung), die Sonderumlage in der Versammlung, die Baulast beim ersten Gebot im Verkauf. Ein Verkehrswertgutachten und das Ende eines Szenarios decken den Rest auf. Je Fund eine Nachricht mit Rückblick auf die eigene Prüfung. Objekte aus älteren Spielständen haben das Feld nicht und bleiben ohne Folgen. Parameter `mangel.*`, LR-91.
 
 **Entscheidungen.** Reihenfolge und Tiefe der Prüfung (jeder Schritt irreversibel, INV-06), Gebotshöhe/Bedingungen, Abbruch, Vertragsgestaltung, Reservierung (im Vault nicht behandelt: nur Mechanik „Option mit Vertragsstrafe“, `[GES]` LR-15).
 **Ereignisse.** „Konkurrent kauft weg“, „Verkäufer zieht zurück/erhöht“, „Gutachten findet Mangel“, „Vorkaufsrecht ausgeübt“, „Bank senkt Beleihungswert“, Beurkundungstermin, Fälligkeitsfrist (stoppend).
@@ -1107,6 +1111,7 @@ interface Mieter { id: MieterId; sichtbar: { beruf: string; haushalt: HaushaltTy
 **Zweck.** WEG-Rahmen der ETW: Hausgeld, Wirtschaftsplan, Rücklage, Sonderumlage, ETV, Verwalter/SEV/Asset-Manager (→ 12 §3).
 
 **Zustand.** `Weg { id, einheiten: Array<{ eigentuemer: RtId | NpcId; meaBp: Bp }>, ruecklage: Cents, ruecklageSoll: Cents, wirtschaftsplan: Positionen[], beschluesse: Beschluss[], verwalter: DlId, npcProfile: Record<NpcId, 'SPARSAM'|'NEUTRAL'|'SANIERUNGSFREUDIG'> }`; Dienstleister `{ rolle, qualitaetBp, kostenModell, vertragBis }`.
+**Kauf mit überfälligem Bauteil (ZF).** Trägt das Angebot den Mangel `SONDERUMLAGE`, ist genau dieses Bauteil am Gemeinschaftseigentum fällig und der Anteil kostet den Betrag des Mangels; die Gemeinschaft beschließt darüber in der nächsten Versammlung.
 **Ablauf.** A03 monatlich Hausgeld (`HAUSGELD_UMLAGEF/NICHT_UMLAGEF`, `…_RUECKLAGE_ZUFUEHRUNG`); A09 Saison: Wirtschaftsplan, **ETV jährlich** (Quartal je WEG `[DES]`), Jahresabrechnung; Sonderumlage nach Beschluss mit Fälligkeit.
 **Kernlogik.**
 - `hausgeld = Σ Positionen × MEA-Anteil`; **Übersetzungstabelle** Hausgeld → Mieter-NKA: umlagefähiger Teil (Betriebskosten) → opex-Prüfkette; Verwaltervergütung, Rücklage, Reparaturen, Kontoführung, Versammlung, SEV, Prozesskosten → Eigentümer (nie umlagefähig). Modernisierungs-Sonderumlage nur über § 559.
@@ -1393,6 +1398,7 @@ Art: **P** Property/Unit (hart), **B** Band (Monte-Carlo, weich: Warnung + Revie
 | INV-35 | Cashflow-Kaskade ist konsistent: Stufen addieren sich; Monats-/Jahreswerte nie gemischt | calc | P/G |
 | INV-36 | Leerstand: Eigentümer trägt Leerstandsanteil der Betriebskosten; Umlage auf Restmieter nie > deren Anteil | opex, lease | P |
 | INV-37 | Information über die Zukunft (Makropfad, Ereignislose) ist aus `SpielerSicht` nicht ableitbar | projection | P |
+| INV-38 | Prüfen lohnt sich im Mittel: Mit gleichem Seed und gleicher Kaufregel spart die Prüfung mehr Mängelkosten, als sie kostet (ZF, `akquise/pruefenLohnt.test.ts`) | offers, acquisition | P |
 
 ### 3.1 Regressionstests der Prototyp-Exploits (→ 01 §4, Fehlerliste)
 
@@ -1552,6 +1558,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-88 | Strukturkosten von GmbH und Holding (Gründung, Buchhaltung, Jahresabschluss, Steuererklärungen, Beiträge) und Grunderwerbsteuer beim Einbringen: im Vault nicht beziffert; im Rechner Privat oder GmbH GESCHÄTZT (`tax.gmbh.kosten.*`, `tax.holding.kosten.laufend`). Gesetzessätze (KSt, Soli, GewSt, Abgeltungsteuer, § 8b KStG) am Gesetzestext geprüft (research/26) | 2.13 | P7 | Steuerberater-Gebührenordnung, Notarkosten, Vault-Backlog | Fachnotiz | Z22 |
 | LR-89 | Netzwerk (`player.netzwerk.*`): Kosten eines Treffens, Häufigkeit der Hinweise und Preisvorteil eines Angebots ohne Inserat. Belegt ist nur dem Grunde nach, dass Kontakte zu solchen Angeboten führen (01 §6, 14 §4.4); alle Zahlen GESCHÄTZT oder DESIGN (Punkte, Schwellen, Verfall, höchstens 10 % Abschlag beim Handwerker) | 2.7, 2.3, 2.11 | P5 | Fallstudien, Maklerpraxis, Handwerkskammern | Fachnotiz | Nachtlauf 22.12.2026 |
 | LR-90 | Geerbte Wohnung im Startprofil S5 (`spieler.S5.erbe.*`, `bestand/erbe.ts`): Kaufdatum des Erblassers 15 Jahre vor Spielstart ist DESIGN, sein Preis GESCHÄTZT (Häuserpreisindex Destatis über Bundesbank, 2011-Q4 zu 2025-Q4, bundesweit statt regional). Ohne Kaufnebenkosten des Erblassers, ohne Erbschaftsteuer, ohne verdeckte Mängel; die AfA läuft ab Spielstart mit dem vollen Satz, ohne die beim Erblasser schon abgezogenen Jahre auf das Volumen anzurechnen. Dem Grunde nach geprüft: § 11d Abs. 1 EStDV (gesetze-im-internet.de, 22.12.2026). Offen: Wortlaut § 23 Abs. 1 Satz 3 EStG zum unentgeltlichen Erwerb am Gesetzestext gegenprüfen, Beleihung des Bestands für den nächsten Kauf | 2.7, 2.13 | P5 | EStG, EStDV, ErbStG, Gutachterausschuss Bremen | Fachnotiz | Nachtlauf 22.12.2026 |
+| LR-91 | Folgen übersehener Mängel (`mangel.*`, ZF): Häufigkeit und Frist, mit der Feuchte sichtbar wird, Höhe der Mietminderung, Dauer der Sanierung und Ausfallrate einer Heizung am Ende ihrer Lebensdauer. Der Vault nennt Feuchte nur dem Grunde nach („bei Verdacht Gutachter“). Raten und Minderung GESCHÄTZT, Heizperiode und Fristen DESIGN | 2.3, 2.4, 2.11 | P3 | BBSR, Umweltbundesamt (Hosts nicht freigegeben, Q21), Mietminderungstabellen nur mit Primärquelle | `03_Prozesse`, neuer Block „Baukunde“ (Q21) | ZF 22.12.2026 |
 
 **Pflege:** Das Register ist maschinenlesbar zu führen (`docs/luecken.yml` = `{ id, parameterIds[], engine, phase, quelle, vaultZiel, status }`); der Parameter-Build (1.7) verknüpft `luecke` ↔ Parameter, meldet geschlossene Lücken und den GES-Anteil je Engine (Release-Ziel < 20 %).
 

@@ -63,7 +63,7 @@ describe('INV-38: Prüfen lohnt sich im Mittel', () => {
 });
 
 describe('Belegte Mängel in der Verhandlung (ZF)', () => {
-  const deal = { id: 'D1', gebote: [], verdeckt: { reservationCent: cents(9_000_000) } } as Deal;
+  const deal = { id: 'D1', gebote: [], verdeckt: { reservationCent: cents(9_000_000) } } as unknown as Deal;
   const wurf = { zahl: () => 0, ganz: () => 0 };
 
   it('nur Belege zählen: ohne Befund kein Hebel, mit Befund der Anteil der Kosten', () => {

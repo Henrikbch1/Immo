@@ -109,7 +109,8 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
     'bei der Besichtigung kein Verdacht',
   );
   await expect(wissen).not.toContainText('prüfen mit: Besichtigung');
-  await expect(page.getByText('6 von 7 Merkmalen geprüft.')).toBeVisible();
+  // Den Sanierungsbedarf belegt seit ZF nur der Gutachter; Unterlagen nennen eine Spanne (Feuchte: nur ein Eindruck).
+  await expect(page.getByText('5 von 7 Merkmalen geprüft.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Im Kalkulator rechnen' }).click();
   await expect(page).toHaveURL(new RegExp(`angebot=${id}`));
