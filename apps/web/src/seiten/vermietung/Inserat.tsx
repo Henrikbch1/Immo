@@ -1,16 +1,19 @@
 import { cents, maklerkosten, pruefeMiete, type Spielstand } from '@immo/sim-core';
-import { formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { formatZahl, gruppiereDeEingabe } from '@immo/ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
+import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { erwartung, type VermietungAnsicht } from './ansicht.ts';
 import { Mietband, MietWarnung } from './Mietband.tsx';
 import { grenzeText, herkunftText } from './texte.ts';
+
+/** Obergrenze der Kaltmiete in Euro (Plausibilität des Feldes, keine Fachzahl). */
+const KALTMIETE_MAX_EURO = 100_000;
 
 const NBSP = ' ';
 
@@ -31,8 +34,8 @@ export function Inserat({
   );
   const [offen, setOffen] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
-  const euroWert = parseDeZahl(wert);
-  const kalt = euroWert !== null && Number.isInteger(euroWert) && euroWert > 0 ? euroWert * 100 : null;
+  const kaltEuro = gueltig(wert, 1, KALTMIETE_MAX_EURO, true);
+  const kalt = kaltEuro !== null ? kaltEuro * 100 : null;
   const pruefung = kalt !== null ? pruefeMiete(stand, welt, a.einheit.id, cents(kalt)) : null;
   const erwartetSelbst = kalt !== null ? erwartung(stand, welt, a.einheit.id, kalt, 'SELBST') : 0;
   const erwartetMakler = kalt !== null ? erwartung(stand, welt, a.einheit.id, kalt, 'MAKLER') : 0;
@@ -112,7 +115,7 @@ export function Inserat({
           onChange={setWert}
           einheit="€"
           min={1}
-          max={100_000}
+          max={KALTMIETE_MAX_EURO}
           ganzzahl
         />
       </div>

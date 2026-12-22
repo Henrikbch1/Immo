@@ -7,6 +7,7 @@ import { Dialog } from '../../komponenten/Dialog.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { setzePruefsumme } from '../../shell/pruefsumme.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
+import { herunterladen } from '../../spiel/herunterladen.ts';
 import {
   benenne,
   dateiname,
@@ -35,17 +36,6 @@ function datum(iso: string): string {
     timeStyle: 'short',
     timeZone: 'Europe/Berlin',
   }).format(new Date(iso));
-}
-
-function herunterladen(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 type Frage = { art: 'laden' | 'loeschen'; zeile: SlotZeile } | null;

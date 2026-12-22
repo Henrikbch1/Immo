@@ -7,12 +7,15 @@ import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
 import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
+import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE, monatKurz, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { filtereAuszug } from './ansicht.ts';
 import { Prognose } from './Prognose.tsx';
+
+/** Obergrenze der Reserve-Schwelle in Euro (Plausibilität des Feldes, keine Fachzahl). */
+const SCHWELLE_MAX_EURO = 10_000_000;
 
 /** Posten des Kontoauszugs am Anfang und je Klick auf „Ältere Buchungen anzeigen“. */
 const POSTEN_START = 30;
@@ -64,8 +67,8 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
   };
 
   const setzeSchwelle = () => {
-    const w = parseDeZahl(schwelle);
-    if (w === null || !Number.isInteger(w) || w < 0) return setFehler('Gib die Schwelle in ganzen Euro ein.');
+    const w = gueltig(schwelle, 0, SCHWELLE_MAX_EURO, true);
+    if (w === null) return setFehler('Gib die Schwelle in ganzen Euro ein, höchstens 10.000.000.');
     const r = befehl({ typ: 'reserveSchwelleSetzen', betragCent: w * 100 });
     setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
   };
@@ -105,7 +108,7 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
             onChange={setSchwelle}
             einheit="€"
             min={0}
-            max={10_000_000}
+            max={SCHWELLE_MAX_EURO}
             ganzzahl
           />
         </div>

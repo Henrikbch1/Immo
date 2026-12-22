@@ -12,6 +12,7 @@ import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/ansicht.ts';
 import { Cockpit } from './seiten/cockpit/Cockpit.tsx';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
+import { Fehlerseite, FehlerseiteOhneRahmen } from './seiten/Fehlerseite.tsx';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
 import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
 import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jahresabschluss/ansicht.ts';
@@ -30,7 +31,12 @@ import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
 
 const FinanzenSeite = lazyRouteComponent(() => import('./seiten/Finanzen.tsx'), 'Finanzen');
 
-const wurzel = createRootRoute({ component: AppShell, notFoundComponent: NichtGefunden });
+const wurzel = createRootRoute({
+  component: AppShell,
+  notFoundComponent: NichtGefunden,
+  // Nur für Fehler im Rahmen selbst; Fehler einer Seite fängt `defaultErrorComponent` innerhalb des Rahmens (B-03).
+  errorComponent: FehlerseiteOhneRahmen,
+});
 
 const start = createRoute({ getParentRoute: () => wurzel, path: '/', component: Start });
 const neu = createRoute({
@@ -701,7 +707,12 @@ const routeTree = wurzel.addChildren([
 ]);
 
 // Hash-Routing: Reload auf Unterseiten funktioniert auf GitHub Pages und offline ohne 404 (11 §2).
-export const router = createRouter({ routeTree, history: createHashHistory(), defaultPreload: 'intent' });
+export const router = createRouter({
+  routeTree,
+  history: createHashHistory(),
+  defaultPreload: 'intent',
+  defaultErrorComponent: Fehlerseite,
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

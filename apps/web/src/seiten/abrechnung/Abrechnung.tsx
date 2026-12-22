@@ -1,5 +1,5 @@
 import { cents } from '@immo/sim-core';
-import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { gruppiereDeEingabe } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
@@ -8,7 +8,7 @@ import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
+import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
@@ -214,13 +214,16 @@ function Versenden({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) 
   );
 }
 
+/** Obergrenze der Vorauszahlung im Monat in Euro (Plausibilität des Feldes, keine Fachzahl). */
+const VORAUSZAHLUNG_MAX_EURO = 10_000;
+
 function Vorauszahlung({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => void }) {
   const fuehreAus = useBefehl();
   const vorschlag = a.vorauszahlungVorschlagCent ?? 0;
   const [wert, setWert] = useState(() => gruppiereDeEingabe(String(Math.round(vorschlag / 100))));
   const [fehler, setFehler] = useState<string | null>(null);
-  const euroWert = parseDeZahl(wert);
-  const betrag = euroWert !== null && Number.isInteger(euroWert) && euroWert >= 0 ? euroWert * 100 : null;
+  const euroWert = gueltig(wert, 0, VORAUSZAHLUNG_MAX_EURO, true);
+  const betrag = euroWert !== null ? euroWert * 100 : null;
   return (
     <section aria-labelledby={`vz-${a.id}`} className="mt-8 max-w-prose">
       <h3 id={`vz-${a.id}`} className="mt-0 mb-1 text-lg">
@@ -238,7 +241,7 @@ function Vorauszahlung({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: stri
           onChange={setWert}
           einheit="€"
           min={0}
-          max={10_000}
+          max={VORAUSZAHLUNG_MAX_EURO}
           ganzzahl
         />
       </div>
