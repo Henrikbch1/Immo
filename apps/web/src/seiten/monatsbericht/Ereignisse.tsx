@@ -1,5 +1,5 @@
 import type { Monatsbericht, Spielstand } from '@immo/sim-core';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { routineZeilen, terminText } from './ansicht.ts';
@@ -24,7 +24,7 @@ export function Ereignisse({ bericht, stand }: { bericht: Monatsbericht; stand: 
               const n = stand.posteingang[r.id];
               return (
                 <li key={r.id} className="border-l-3 border-info bg-info-tint py-2 pr-2 pl-3">
-                  <NachrichtLink nachrichtId={r.id} className={`font-medium ${textLink}`}>
+                  <NachrichtLink nachrichtId={r.id} className={`font-medium ${textLinkZiel}`}>
                     {n ? NACHRICHT_TEXTE[r.code].titel(n) : 'Nachricht'}
                   </NachrichtLink>
                   {r.offen ? <span className="block text-sm">Wartet auf deine Entscheidung.</span> : null}

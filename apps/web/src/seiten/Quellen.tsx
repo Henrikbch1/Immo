@@ -94,7 +94,12 @@ export function Quellen() {
           <Zeile titel="Quellenvermerk">{DESTATIS_VERMERK}</Zeile>
           <Zeile titel="Verwendet für">{DESTATIS_FUER.join(', ')}</Zeile>
           <Zeile titel="Lizenz">
-            <a href={DESTATIS_LIZENZ.url} className={link} rel="noopener" target="_blank">
+            <a
+              href={DESTATIS_LIZENZ.url}
+              className={`${link} inline-flex min-h-6 items-center`}
+              rel="noopener"
+              target="_blank"
+            >
               {DESTATIS_LIZENZ.text}
             </a>
           </Zeile>

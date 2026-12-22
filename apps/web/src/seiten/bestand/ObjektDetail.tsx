@@ -3,7 +3,7 @@ import { formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { TriangleAlert } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -88,7 +88,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
   return (
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
-        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
           Bestand
         </Link>
       </p>

@@ -10,7 +10,7 @@ import {
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
-import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
@@ -224,11 +224,15 @@ function Kennzahlen({ bericht, onErklaeren }: { bericht: BerichtDaten; onErklaer
                 <td colSpan={3} className="pt-0.5 pb-2 text-sm">
                   <span className="text-muted">Grund: </span>
                   {z.grund.typ === 'NACHRICHT' ? (
-                    <NachrichtLink nachrichtId={z.grund.id} className={textLink}>
+                    <NachrichtLink nachrichtId={z.grund.id} className={textLinkZiel}>
                       {ursacheText(z.grund, stand)}
                     </NachrichtLink>
                   ) : (
-                    <Link to="/spiel/$spielId/finanzen" params={{ spielId: SPIEL_ID }} className={textLink}>
+                    <Link
+                      to="/spiel/$spielId/finanzen"
+                      params={{ spielId: SPIEL_ID }}
+                      className={textLinkZiel}
+                    >
                       {ursacheText(z.grund, stand)}
                     </Link>
                   )}

@@ -77,7 +77,7 @@ export function Zahlungsleiste({ reihe }: { reihe: readonly ZahlungsMonat[] }) {
             <span>✕ ohne Zahlung</span>
           </p>
           <details className="mt-2">
-            <summary className="cursor-pointer text-sm">Zahlungen als Tabelle</summary>
+            <summary className="min-h-6 cursor-pointer text-sm leading-6">Zahlungen als Tabelle</summary>
             <table className="mt-2 w-full max-w-md border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border-decor text-muted">

@@ -1,7 +1,7 @@
 import { offeneEntscheidungen, type Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { CircleAlert } from 'lucide-react';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { ungeleseneInfos } from '../../spiel/auswertung.ts';
@@ -55,7 +55,7 @@ export function ZuEntscheiden({ stand }: { stand: Spielstand }) {
         </ul>
       )}
       <p className="mt-3 mb-0 text-sm">
-        <Link to="/spiel/$spielId/post" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link to="/spiel/$spielId/post" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
           {offen.length > 3 ? `Alle ${offen.length} im Posteingang` : 'Zum Posteingang'}
         </Link>
         {neu > 0 ? (

@@ -68,14 +68,16 @@ export function LinsenTabelle({
           </caption>
           <thead className="sticky top-0 z-10 bg-surface text-sm text-muted">
             <tr className="border-b border-border-decor">
-              <th scope="col" className="w-11 px-2 py-2">
-                <input
-                  type="checkbox"
-                  aria-label="Alle Objekte auswählen"
-                  checked={alleAn}
-                  onChange={(e) => onAlle(e.target.checked)}
-                  className="size-5"
-                />
+              <th scope="col" className="w-11">
+                <label className="flex size-11 items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Alle Objekte auswählen"
+                    checked={alleAn}
+                    onChange={(e) => onAlle(e.target.checked)}
+                    className="size-5"
+                  />
+                </label>
               </th>
               <th scope="col" className={`${kopf} min-w-60`}>
                 Objekt
@@ -126,14 +128,16 @@ export function LinsenTabelle({
                   style={{ height: ZEILE }}
                   className={`border-b border-border-decor ${an ? 'bg-primary-tint' : ''}`}
                 >
-                  <td className="px-2">
-                    <input
-                      type="checkbox"
-                      aria-label={`${z.objekt} auswählen`}
-                      checked={an}
-                      onChange={(ev) => onWaehle(z.objekt, ev.target.checked)}
-                      className="size-5"
-                    />
+                  <td>
+                    <label className="flex size-11 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`${z.objekt} auswählen`}
+                        checked={an}
+                        onChange={(ev) => onWaehle(z.objekt, ev.target.checked)}
+                        className="size-5"
+                      />
+                    </label>
                   </td>
                   <th scope="row" className="px-2 text-left font-normal">
                     <ObjektLink objektId={z.objekt} className={`${textLinkZiel} font-medium`}>

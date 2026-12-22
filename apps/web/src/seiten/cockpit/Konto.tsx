@@ -2,7 +2,7 @@ import { pw, type Spielstand } from '@immo/sim-core';
 import { formatEuro, formatZahl } from '@immo/ui';
 import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
 import { KontoZeile } from '../../komponenten/KontoZeile.tsx';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import {
   letzterMonat,
   type MonatsAufteilung,
@@ -42,7 +42,7 @@ export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: 
                 type="button"
                 aria-haspopup="dialog"
                 onClick={onErklaeren}
-                className={`${textLink} rounded-bedien`}
+                className={`${textLinkZiel} rounded-bedien`}
               >
                 Wie wurde das berechnet?
               </button>

@@ -31,7 +31,7 @@ export function PortfolioKarten({
             key={e.zeile.objekt}
             className={`rounded-blatt border border-border-decor p-4 [content-visibility:auto] ${ausgewaehlt.has(e.zeile.objekt) ? 'bg-primary-tint' : 'bg-raised'}`}
           >
-            <label className="mb-2 flex items-center gap-2 text-sm">
+            <label className="mb-1 flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={ausgewaehlt.has(e.zeile.objekt)}

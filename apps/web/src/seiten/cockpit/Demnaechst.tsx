@@ -2,7 +2,7 @@ import { jahrVon, type Spielstand } from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { CalendarDays } from 'lucide-react';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { demnaechst, type Termin } from '../../spiel/auswertung.ts';
 import { monatKurz, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
@@ -54,7 +54,7 @@ export function Demnaechst({ stand }: { stand: Spielstand }) {
         ))}
       </ul>
       <p className="mt-3 mb-0 text-sm">
-        <Link to="/spiel/$spielId/kalender" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link to="/spiel/$spielId/kalender" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
           Alle Fristen im Kalender
         </Link>
       </p>

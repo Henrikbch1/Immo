@@ -85,7 +85,7 @@ export function Akademie() {
                   <Link
                     to="/lektion/$id"
                     params={{ id: l.id }}
-                    className="font-display text-lg font-semibold text-fg no-underline hover:text-primary hover:underline"
+                    className="inline-flex min-h-6 items-center font-display text-lg font-semibold text-fg no-underline hover:text-primary hover:underline"
                   >
                     {l.titel}
                   </Link>

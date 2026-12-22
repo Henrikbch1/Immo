@@ -57,3 +57,47 @@ test('Post: jede Nachricht hat auf dem Handy eine h1, auch eine unbekannte', asy
   await expect(page.getByText('Diese Nachricht gibt es in deinem Spiel nicht.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Posteingang' })).toHaveCount(1);
 });
+
+test('Einzeln stehende Links und Knöpfe sind auf dem Handy mindestens 24 px hoch (U-12)', async ({
+  page,
+}) => {
+  await legeStandAb(page, standMitSchaeden().envelope);
+  const routen: [string, RegExp][] = [
+    ['spiel/aktuell/cockpit', /^Cockpit$/],
+    ['spiel/aktuell/portfolio', /^Portfolio$/],
+    ['spiel/aktuell/bericht', /^Monatsbericht/],
+    ['spiel/aktuell/steuern', /^Steuern/],
+    ['spiel/aktuell/bestand/O1', /^(?!Steuern)/],
+    ['spiel/aktuell/akademie', /^Akademie$/],
+    ['regionen', /^Regionen$/],
+  ];
+  const funde: string[] = [];
+  for (const [route, titel] of routen) {
+    await page.goto(`./#/${route}`);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: titel })).toBeVisible();
+    if (route === 'regionen') await expect(page.getByText('Alle Gebiete als Tabelle')).toBeVisible();
+    funde.push(
+      ...(await page.evaluate((r) => {
+        const klein: string[] = [];
+        for (const e of document.querySelectorAll<HTMLElement>(
+          'main a, main button, main summary, main input',
+        )) {
+          const box = (
+            e instanceof HTMLInputElement && e.closest('label') ? e.closest('label') : e
+          ) as Element;
+          const h = box.getBoundingClientRect().height;
+          if (h === 0 || h >= 24 || e.closest('.sr-only')) continue;
+          // Eine Fläche über die ganze Zeile (after:inset-0) zählt mit; Links mitten im Satz sind ausgenommen.
+          if (getComputedStyle(e, '::after').position === 'absolute') continue;
+          const satz = e.closest('p')?.textContent?.trim().length ?? 0;
+          const text = e.textContent?.trim() ?? '';
+          if (satz > text.length + 12) continue;
+          klein.push(`${r}: ${text || e.getAttribute('aria-label')} (${Math.round(h)} px)`);
+        }
+        return klein;
+      }, route)),
+    );
+  }
+  expect(funde).toEqual([]);
+});
