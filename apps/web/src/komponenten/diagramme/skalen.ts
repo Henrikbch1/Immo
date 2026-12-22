@@ -122,3 +122,31 @@ export function wasserfallRandLinks(
   const laengste = Math.max(0, ...zeilen.flat().map((z) => z.length));
   return { links: Math.min(maxPx, Math.ceil(laengste * ZEICHEN_PX) + abstand), zeilen };
 }
+
+/**
+ * Setzt Beschriftungen an Linienenden so um, dass sie `abstand` voneinander halten und dabei möglichst nah an ihrer Linie
+ * bleiben: Zu dichte Nachbarn rücken als Gruppe um ihre gemeinsame Mitte auseinander. `ys` von oben nach unten sortiert.
+ */
+export function verteileMarken(
+  ys: readonly number[],
+  abstand: number,
+  oben: number,
+  unten: number,
+): number[] {
+  const gruppen: { summe: number; n: number }[] = [];
+  ys.forEach((y, i) => {
+    let g = { summe: y - i * abstand, n: 1 };
+    let vor = gruppen.at(-1);
+    while (vor && vor.summe / vor.n > g.summe / g.n) {
+      gruppen.pop();
+      g = { summe: vor.summe + g.summe, n: vor.n + g.n };
+      vor = gruppen.at(-1);
+    }
+    gruppen.push(g);
+  });
+  // Grenzen auf derselben verschobenen Achse: so bleiben Abstand und Reihenfolge auch am Rand erhalten.
+  const hoechstens = unten - (ys.length - 1) * abstand;
+  return gruppen
+    .flatMap((g) => Array.from({ length: g.n }, () => Math.min(Math.max(g.summe / g.n, oben), hoechstens)))
+    .map((y, i) => y + i * abstand);
+}

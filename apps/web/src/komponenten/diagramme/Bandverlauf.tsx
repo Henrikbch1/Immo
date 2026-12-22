@@ -3,7 +3,7 @@ import { scaleLinear } from 'd3-scale';
 import { area, line } from 'd3-shape';
 import { useEffect, useRef, useState } from 'react';
 import { euro, monatKurz } from '../../spiel/texte.ts';
-import { kurzEuro } from './skalen.ts';
+import { kurzEuro, verteileMarken } from './skalen.ts';
 
 export interface BandPunkt {
   monat: number;
@@ -12,8 +12,11 @@ export interface BandPunkt {
   p90Cent: number;
 }
 
-const RAND = { oben: 12, rechts: 16, unten: 28, links: 64 };
+/** Rechts stehen die Namen der drei Linien neben ihren Enden, nicht auf den Linien. */
+const RAND = { oben: 12, rechts: 72, unten: 28, links: 64 };
 const HOEHE = 260;
+/** Mindestabstand der Namen bei Schriftgröße 12. */
+const MARKEN_ABSTAND = 15;
 
 /**
  * Verlauf mit Band (pessimistisch bis optimistisch) und Median, optional mit Referenzlinie (Reserve). Farben nur aus
@@ -70,6 +73,18 @@ export function Bandverlauf({
   const gewaehlt = aktiv !== null ? punkte[aktiv] : undefined;
   const text = (p: BandPunkt) =>
     `${monatKurz(p.monat as never)}: pessimistisch ${euro(p.p10Cent, true)}, Mitte ${euro(p.p50Cent, true)}, optimistisch ${euro(p.p90Cent, true)}`;
+  const ende = punkte.at(-1) as BandPunkt;
+  const marken = [
+    { name: 'günstig', y: y(ende.p90Cent) },
+    { name: 'Mitte', y: y(ende.p50Cent) },
+    { name: 'ungünstig', y: y(ende.p10Cent) },
+  ];
+  const plaetze = verteileMarken(
+    marken.map((m) => m.y),
+    MARKEN_ABSTAND,
+    0,
+    innenH,
+  );
   const xTicks = [punkte[0], punkte[Math.floor((punkte.length - 1) / 2)], punkte.at(-1)].filter(
     (p, i, a): p is BandPunkt => p !== undefined && a.findIndex((q) => q?.monat === p.monat) === i,
   );
@@ -164,26 +179,20 @@ export function Bandverlauf({
               strokeWidth={1}
               strokeDasharray="2 3"
             />
-            {(() => {
-              const l = punkte[punkte.length - 1] as BandPunkt;
-              const marken: Array<[string, number, number]> = [
-                ['günstig', l.p90Cent, -5],
-                ['Mitte', l.p50Cent, -5],
-                ['ungünstig', l.p10Cent, 13],
-              ];
-              return marken.map(([name, wert, dy]) => (
-                <text
-                  key={name}
-                  x={innenB - 4}
-                  y={y(wert) + dy}
-                  textAnchor="end"
-                  fontSize="12"
-                  fill="var(--text-default)"
-                >
-                  {name}
-                </text>
-              ));
-            })()}
+            {marken.map((m, i) => {
+              const ziel = plaetze[i] as number;
+              return (
+                <g key={m.name}>
+                  {/* Weicht der Name aus, zeigt ein Strich auf das Ende seiner Linie. */}
+                  {Math.abs(ziel - m.y) > 2 ? (
+                    <line x1={innenB + 1} x2={innenB + 10} y1={m.y} y2={ziel} stroke="var(--text-muted)" />
+                  ) : null}
+                  <text x={innenB + 13} y={ziel} dy="0.32em" fontSize="12" fill="var(--text-default)">
+                    {m.name}
+                  </text>
+                </g>
+              );
+            })}
             <path
               d={median ?? ''}
               fill="none"
