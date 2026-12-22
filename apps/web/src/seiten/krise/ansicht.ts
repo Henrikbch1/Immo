@@ -111,10 +111,15 @@ export interface BankSchritt {
   monat?: MonthIndex;
 }
 
-/** Die Kette der Bank als Schritte mit Stand (03 O-08, Tracker). */
-export function bankSchritte(k: KrisenZustand): BankSchritt[] {
+/** Die Kette der Bank als Schritte mit Stand (03 O-08, Tracker). Ohne Darlehen geht es nur um den Kontorahmen. */
+export function bankSchritte(k: KrisenZustand, mitDarlehen = true): BankSchritt[] {
   const reihe = ['NORMAL', 'MAHNUNG', 'KUENDIGUNG', 'VERWERTUNG'] as const;
-  const namen = ['Darlehen wird bedient', 'Mahnung', 'Kündigung', 'Verwertung'];
+  const namen = [
+    mitDarlehen ? 'Darlehen wird bedient' : 'Konto im Rahmen',
+    'Mahnung',
+    'Kündigung',
+    'Verwertung',
+  ];
   const i = reihe.indexOf(k.bankStatus);
   return reihe.map((_, n) => ({
     name: namen[n] as string,
@@ -137,6 +142,8 @@ export interface KrisenAnsicht {
   optionen: OptionKarte[];
   alleEntschieden: boolean;
   lauflende: boolean;
+  /** Nichts offen, Konto im Plus, Stufe 0: keine Notwege zeigen, sondern sagen, dass alles in Ordnung ist. */
+  ruhig: boolean;
   /** Standardfolge, wenn du nichts tust (Text). */
   nichtsTun: string;
 }
@@ -152,8 +159,17 @@ export function krisenAnsicht(stand: Spielstand, welt: Welt | null): KrisenAnsic
       : genutzt > 0
         ? 100
         : 0;
+  const mitDarlehen = Object.values(stand.darlehen).some((d) => d.status === 'AUSGEZAHLT');
+  const ruhig = k.stufe === 'GRUEN' && k.bankStatus === 'NORMAL' && k.rueckstaende.length === 0 && giro >= 0;
+  const ueberRahmen = giro < -k.dispoRahmenCent || k.rueckstaende.length > 0;
   const naechster: Record<string, string> = {
-    NORMAL: 'Bleibt es bei dieser Lage, mahnt die Bank die offene Zahlung an.',
+    NORMAL: ruhig
+      ? mitDarlehen
+        ? 'Du bedienst dein Darlehen, die Bank unternimmt nichts. Erst wenn eine Zahlung offen bleibt oder dein Konto über den Rahmen rutscht, mahnt sie. Danach folgen Kündigung und Verwertung.'
+        : 'Du hast kein laufendes Darlehen, die Bank unternimmt nichts. Erst wenn dein Konto über den Rahmen rutscht, mahnt sie.'
+      : ueberRahmen
+        ? 'Bleibt es bei dieser Lage, mahnt die Bank die offene Zahlung an.'
+        : 'Noch mahnt die Bank nicht. Das tut sie erst, wenn dein Konto über den Rahmen rutscht oder eine Zahlung offen bleibt.',
     MAHNUNG:
       'Bleibt es bei dieser Lage, kündigt die Bank das Darlehen, sobald du über alle Optionen entschieden hast.',
     KUENDIGUNG: 'Bleibt es bei dieser Lage, lässt die Bank die beliehenen Objekte verwerten.',
@@ -177,10 +193,11 @@ export function krisenAnsicht(stand: Spielstand, welt: Welt | null): KrisenAnsic
       seit: monatLang(r.seit),
     })),
     prioritaet: k.prioritaet,
-    bank: bankSchritte(k),
+    bank: bankSchritte(k, mitDarlehen),
     optionen,
     alleEntschieden: optionen.every((o) => o.status !== 'VERFUEGBAR'),
     lauflende: k.lauflende !== undefined,
+    ruhig,
     nichtsTun: naechster[k.bankStatus] as string,
   };
 }
