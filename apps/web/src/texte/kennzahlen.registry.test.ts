@@ -1,16 +1,20 @@
 import {
   anschlussUebersicht,
+  BUCHUNGS_ARTEN,
   bp,
+  bucheSofort,
   erloesWasserfall,
   eur,
   jahrVon,
   type Kennzahl,
   kaufReview,
   kernkennzahlen,
+  kontoErklaerung,
   kreditrahmen,
   liquiditaet,
   monatsbericht,
   neubauAfaPlan,
+  neuesSpiel,
   nkaErklaerung,
   objektDetail,
   plusMonate,
@@ -62,6 +66,19 @@ describe('Texte des Rechtsform-Vergleichs (Review Z22)', () => {
 
   it('Verlust senkt die private Steuer', () => {
     expect(karte(-10_000, 0, 'rechtsform.privat.steuer')).toMatch(/senkt dein Verlust .* um 4\.4/);
+  });
+});
+
+describe('Rechenweg des Kontostands', () => {
+  it('jeder Posten hat einen lesbaren Namen, auch nach Verkauf, Schaden und Krise', () => {
+    let s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff' });
+    BUCHUNGS_ARTEN.forEach((art, i) => {
+      s = bucheSofort(s, { art, betragCent: 1_000 + i });
+    });
+    const ohneText = kontoErklaerung(s)
+      .herleitung.map((p) => p.schluessel)
+      .filter((k) => !Object.hasOwn(EINGABE_TEXTE, k.replace('eingabe.', '')));
+    expect(ohneText).toEqual([]);
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung − Σ Prüfkosten − Σ Kauf und Nebenkosten + Σ Darlehen − Σ Kapitaldienst (+ Korrekturen)
+ * Rechenweg des Kontostands (03 §3.1 O-01): Startkapital + Σ Gehalt − Σ Lebenshaltung − Σ Prüfkosten − Σ Kauf und Nebenkosten + Σ Darlehen − Σ Kapitaldienst und weitere Posten (Verkauf, Steuern, Krise, Korrekturen)
  * = Saldo.
  * Grundlage ist allein das Journal; der Wert ist damit immer gleich dem gebuchten Saldo.
  */
@@ -83,15 +83,18 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     herleitung.push(
       eingabe('instandhaltungSumme', Math.abs(instandhaltung), 'EUR', instandhaltung < 0 ? '−' : '+'),
     );
-  if (summen.EST_BESCHEID !== 0)
-    herleitung.push(
-      eingabe('steuerSumme', Math.abs(summen.EST_BESCHEID), 'EUR', summen.EST_BESCHEID < 0 ? '−' : '+'),
-    );
-  if (summen.KORREKTUR !== 0) {
-    herleitung.push(
-      eingabe('korrekturSumme', Math.abs(summen.KORREKTUR), 'EUR', summen.KORREKTUR < 0 ? '−' : '+'),
-    );
-  }
+  // Posten, die in beide Richtungen gehen können, tragen ihr Vorzeichen als Operator.
+  const mitVorzeichen = (schluessel: string, betragCent: number) => {
+    if (betragCent !== 0)
+      herleitung.push(eingabe(schluessel, Math.abs(betragCent), 'EUR', betragCent < 0 ? '−' : '+'));
+  };
+  mitVorzeichen('verkaufSumme', summen.VERKAUF_ERLOES + summen.VERKAUF_MAKLER + summen.VERKAUF_NOTAR);
+  mitVorzeichen('gutachtenSumme', summen.GUTACHTEN);
+  mitVorzeichen('steuerSumme', summen.EST_BESCHEID);
+  mitVorzeichen('steuerVerkaufSumme', summen.SPEK_STEUER);
+  mitVorzeichen('nebenjobSumme', summen.NEBENJOB);
+  mitVorzeichen('familiendarlehenSumme', summen.FAMILIENDARLEHEN + summen.FAMILIENDARLEHEN_RATE);
+  mitVorzeichen('korrekturSumme', summen.KORREKTUR);
   return abgeleitet({
     schluessel: 'konto.giro',
     einheit: 'EUR',
