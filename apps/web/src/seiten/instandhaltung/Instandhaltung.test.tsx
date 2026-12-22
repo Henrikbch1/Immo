@@ -85,7 +85,7 @@ describe('Instandhaltung und Modernisierung (S-24)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Drei Angebote einholen' }));
     rerender(<Huelle />);
     const artikel = screen.getByRole('article');
-    expect(within(artikel).getAllByText(/Mehrmiete/).length).toBe(3);
+    expect(within(artikel).getAllByText('Mehrmiete').length).toBe(3);
     expect(within(artikel).getAllByText(/Förderung/).length).toBeGreaterThan(0);
     expect(within(artikel).getAllByText(/mehr Wert der Wohnung/).length).toBe(3);
     expect(within(artikel).getAllByRole('button', { name: /beauftragen/ }).length).toBe(3);

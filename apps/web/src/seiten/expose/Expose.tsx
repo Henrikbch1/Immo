@@ -84,7 +84,8 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   const befunde = Object.entries(sicht.befunde).filter(
     ([, kosten]) => kosten !== undefined && kosten > 0,
   ) as [keyof typeof MANGEL_NAME, number][];
-  const unterlagenDa = sicht.erledigt.some((e) => e.art === 'UNTERLAGEN' && e.ergebnis === 'FERTIG');
+  // Belege liefern nur Unterlagen und Gutachter; die Besichtigung gibt einen Eindruck.
+  const belegDa = sicht.erledigt.some((e) => e.art !== 'BESICHTIGUNG' && e.ergebnis === 'FERTIG');
   const summe = befunde.reduce((n, [, k]) => n + k, 0);
   const _bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
   const kalkulatorSuche = { spiel: SPIEL_ID, angebot: sicht.id };
@@ -124,13 +125,13 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
 
           {sicht.einheiten ? <EinheitenListe einheiten={sicht.einheiten} /> : null}
 
-          {befunde.length > 0 || unterlagenDa ? (
+          {befunde.length > 0 || belegDa ? (
             <section aria-labelledby="befunde-titel">
               <h2 id="befunde-titel" className="mt-0 mb-2 text-xl">
-                Aufgedeckte Mängel
+                Belegte Mängel
               </h2>
               {befunde.length === 0 ? (
-                <p className="m-0 text-muted">Die Unterlagen belegen keine Mängel.</p>
+                <p className="m-0 text-muted">Bisher ist kein Mangel belegt.</p>
               ) : (
                 <>
                   <ul className="m-0 list-none p-0">

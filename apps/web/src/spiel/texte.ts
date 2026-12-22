@@ -58,6 +58,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   KORREKTUR: 'Korrektur',
   BESICHTIGUNG: 'Besichtigung',
   UNTERLAGEN: 'Unterlagen zur Wohnung',
+  GUTACHTER: 'Gutachter vor dem Kauf',
   KAUFPREIS: 'Kaufpreis',
   GREST: 'Grunderwerbsteuer',
   NOTAR_GRUNDBUCH: 'Notar und Grundbuch',
@@ -125,6 +126,7 @@ function wohnung(p: Param): string {
 const PRUEF_ART_TEXT: Readonly<Record<string, string>> = {
   BESICHTIGUNG: 'Besichtigung',
   UNTERLAGEN: 'Anforderung der Unterlagen',
+  GUTACHTER: 'Bestellung des Gutachters',
 };
 
 function besichtigungText(p: Param): string[] {
@@ -152,7 +154,7 @@ function besichtigungText(p: Param): string[] {
   }
   if (hat(p, 'FEUCHTE_VON')) {
     absaetze.push(
-      `Du hast einen Verdacht auf Feuchte. Die Beseitigung könnte ${euro(zahl(p, 'FEUCHTE_VON'), true)} bis ${euro(zahl(p, 'FEUCHTE_BIS'), true)} kosten. Die Ursache klärt erst ein Gutachten.`,
+      `Du hast einen Verdacht auf Feuchte. Die Beseitigung könnte ${euro(zahl(p, 'FEUCHTE_VON'), true)} bis ${euro(zahl(p, 'FEUCHTE_BIS'), true)} kosten. Die Ursache klärt erst ein Gutachter.`,
     );
   }
   return absaetze;
@@ -179,12 +181,22 @@ function unterlagenText(p: Param): string[] {
       `Laut Zahlungseingängen ist der Mieter mit ${euro(zahl(p, 'MANGEL_MIETRUECKSTAND'))} im Rückstand.`,
     );
   }
-  const gewerke = zahl(p, 'GEWERKE');
-  absaetze.push(
-    gewerke > 0
-      ? `Die Nachweise zeigen Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach von rund ${euro(gewerke, true)}.`
-      : 'Die Nachweise zu Heizung, Fenstern, Elektrik und Dach zeigen keinen großen Sanierungsbedarf.',
-  );
+  if (hat(p, 'GEWERKE_BIS')) {
+    const bis = zahl(p, 'GEWERKE_BIS');
+    absaetze.push(
+      bis > 0
+        ? `Laut Energieausweis und Rechnungen ist die Heizung alt. Ein Austausch dürfte ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)} kosten. Wie es ihr wirklich geht, steht nicht in den Papieren.`
+        : 'Energieausweis und Rechnungen nennen keinen großen Sanierungsbedarf.',
+    );
+  } else {
+    // Nachrichten aus Spielständen vor ZF: Damals belegten die Unterlagen den Sanierungsbedarf.
+    const gewerke = zahl(p, 'GEWERKE');
+    absaetze.push(
+      gewerke > 0
+        ? `Die Nachweise zeigen Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach von rund ${euro(gewerke, true)}.`
+        : 'Die Nachweise zu Heizung, Fenstern, Elektrik und Dach zeigen keinen großen Sanierungsbedarf.',
+    );
+  }
   const weg = zahl(p, 'WEG');
   absaetze.push(
     weg > 0
@@ -199,6 +211,92 @@ function unterlagenText(p: Param): string[] {
   );
   return absaetze;
 }
+
+function gutachterText(p: Param): string[] {
+  const heizung = zahl(p, 'GEWERKE');
+  const feuchte = zahl(p, 'FEUCHTE');
+  const absaetze = [`Der Gutachter war in ${wohnung(p).replace(/^die /, 'der ')}. Sein Bericht liegt vor.`];
+  absaetze.push(
+    feuchte > 0
+      ? `Er hat Feuchte gemessen und die Ursache gefunden. Die Sanierung kostet rund ${euro(feuchte, true)}.`
+      : 'Die Messung zeigt keine Feuchte.',
+  );
+  absaetze.push(
+    heizung > 0
+      ? `Die Heizung ist am Ende ihrer Lebensdauer. Der Austausch kostet rund ${euro(heizung, true)}.`
+      : 'Heizung, Fenster, Elektrik und Dach machen in den nächsten Jahren voraussichtlich keine großen Sorgen.',
+  );
+  if (feuchte + heizung > 0)
+    absaetze.push(
+      'Der Bericht ist ein Beleg. In der Verhandlung geht der Verkäufer deshalb mit dem Preis herunter, trägt die Kosten aber meist nicht ganz.',
+    );
+  return absaetze;
+}
+
+const MANGEL_TITEL: Readonly<Record<string, string>> = {
+  GEWERK: 'Die Heizung ist am Ende',
+  FEUCHTE: 'Feuchte in der Wand',
+  SONDERUMLAGE: 'Eine Sonderumlage kommt auf dich zu',
+  BAULAST: 'Auf deinem Grundstück liegt eine Baulast',
+  MIETRUECKSTAND: 'Dein Mieter war schon beim Verkäufer im Rückstand',
+};
+
+/** Wie der Mangel herauskam, in einem Satz mit den Kosten. */
+function mangelText(p: Param): string {
+  const kosten = euro(zahl(p, 'kostenCent'), true);
+  const durch = String(p.durch);
+  switch (p.mangel) {
+    case 'GEWERK':
+      return `Bei der Schlüsselübergabe stehst du vor dem Typenschild der Heizung. Sie ist älter, als sie werden sollte. Der Austausch kostet rund ${kosten}, und bis dahin kann sie jeden Winter ausfallen.`;
+    case 'FEUCHTE':
+      if (durch === 'MIETER')
+        return `Dein Mieter meldet dunkle Flecken an der Außenwand. Es ist Feuchte. Er mindert ab jetzt die Miete, die Sanierung kostet rund ${kosten}.`;
+      if (durch === 'SELBST')
+        return `In der leeren Wohnung riecht es muffig, an der Außenwand sind dunkle Flecken. Es ist Feuchte. Die Sanierung kostet rund ${kosten}.`;
+      return durch === 'GUTACHTEN'
+        ? `Der Gutachter, der den Verkehrswert ermittelt, hat Feuchte in der Wand gemessen. Die Sanierung kostet rund ${kosten}.`
+        : `Zum Abschluss kommt alles auf den Tisch: In der Wand steckt Feuchte. Die Sanierung kostet rund ${kosten}.`;
+    case 'SONDERUMLAGE':
+      return durch === 'VERSAMMLUNG'
+        ? `Die Eigentümergemeinschaft will ein Bauteil erneuern, das schon lange überfällig ist. Dein Anteil liegt bei rund ${kosten}.`
+        : `Die Eigentümergemeinschaft schiebt eine überfällige Erneuerung vor sich her. Dein Anteil liegt bei rund ${kosten}.`;
+    case 'BAULAST':
+      return durch === 'KAEUFER'
+        ? `Ein Kaufinteressent hat im Baulastenverzeichnis nachgesehen und eine Baulast gefunden. Sie mindert den Wert um rund ${kosten}.`
+        : `Im Baulastenverzeichnis ist eine Baulast eingetragen. Sie mindert den Wert um rund ${kosten}.`;
+    default:
+      return `Der Verkäufer hat dir das Mietkonto übergeben. Dein Mieter zahlte schon bei ihm schleppend und war mit rund ${kosten} im Rückstand. Die alte Schuld bleibt beim Verkäufer, der Mieter bleibt bei dir.`;
+  }
+}
+
+const MANGEL_BELEG: Readonly<Record<string, string>> = {
+  SONDERUMLAGE: 'Die Protokolle der Eigentümerversammlung hätten es gezeigt.',
+  BAULAST: 'Die Unterlagen hätten es gezeigt.',
+  MIETRUECKSTAND: 'Die Zahlungseingänge in den Unterlagen hätten es gezeigt.',
+};
+
+/** Rückblick auf die Prüfung vor dem Kauf: nur, was in deiner Akte steht, ohne Vorwurf. */
+function rueckblickText(p: Param): string {
+  const ja = (k: string) => zahl(p, k) === 1;
+  if (p.mangel === 'GEWERK' || p.mangel === 'FEUCHTE') {
+    if (ja('gutachter')) return 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.';
+    if (ja('hinweis'))
+      return 'In deiner Akte stand vor dem Kauf ein Hinweis darauf. Ein Gutachter hätte die Kosten belegt, und mit dem Beleg hättest du den Preis drücken können.';
+    if (ja('besichtigt'))
+      return 'Bei deiner Besichtigung ist es dir nicht aufgefallen. Einen Gutachter hattest du nicht bestellt.';
+    return 'Du hast ohne Besichtigung gekauft. Dort hättest du mindestens einen Hinweis bekommen können.';
+  }
+  if (ja('unterlagen')) return 'In den Unterlagen vor dem Kauf stand davon nichts.';
+  return `Du hast ohne Unterlagen gekauft. ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
+}
+
+const MANGEL_WEITER: Readonly<Record<string, string>> = {
+  GEWERK: 'Du kannst den Austausch in Ruhe planen oder warten, bis sie ausfällt. Dann drängt die Zeit.',
+  FEUCHTE: 'Je länger du wartest, desto länger fehlt dir ein Teil der Miete.',
+  SONDERUMLAGE: 'Du stimmst in der Versammlung mit ab. Halte das Geld bereit.',
+  BAULAST: 'Eine Baulast lässt sich selten löschen. Rechne beim Verkauf mit einem niedrigeren Preis.',
+  MIETRUECKSTAND: 'Behalte seine Zahlungen im Blick und mahne früh.',
+};
 
 function startkapital(stand: Spielstand): number {
   return stand.journal.find((b) => b.art === 'START')?.betragCent ?? 0;
@@ -380,6 +478,24 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   UNTERLAGEN_ERGEBNIS: {
     titel: () => 'Die Unterlagen sind da',
     text: (n) => unterlagenText(n.params),
+  },
+  GUTACHTER_ERGEBNIS: {
+    titel: () => 'Der Bericht des Gutachters ist da',
+    text: (n) => gutachterText(n.params),
+  },
+  MANGEL_ENTDECKT: {
+    titel: (n) => MANGEL_TITEL[String(n.params.mangel)] ?? 'Ein Mangel an deinem Objekt',
+    text: (n, s) => [
+      `Es geht um „${objektName(s, String(n.params.objektId))}“. ${mangelText(n.params)}`,
+      rueckblickText(n.params),
+      MANGEL_WEITER[String(n.params.mangel)] ?? '',
+    ],
+  },
+  MANGEL_BEHOBEN: {
+    titel: () => 'Die Wand ist trocken',
+    text: (n, s) => [
+      `Die Feuchte in „${objektName(s, String(n.params.objektId))}“ ist saniert. Sie mindert weder die Miete noch den Wert.`,
+    ],
   },
   BANK_ANTWORT: {
     titel: () => 'Antwort deiner Bank',
@@ -966,6 +1082,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
   GUTACHTEN_GUELTIG:
     'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
+  MANGEL_UNBEKANNT: 'An diesem Objekt kennst du keine Feuchte, die du sanieren könntest.',
+  MANGEL_IN_ARBEIT: 'Die Sanierung läuft schon.',
   KONTAKT_UNBEKANNT: 'Diesen Kontakt gibt es in deinem Spiel nicht.',
   KONTAKT_PAUSE:
     'Ihr habt euch gerade erst getroffen. Lass etwas Zeit vergehen, bevor du dich wieder meldest.',
@@ -1004,6 +1122,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },
   besichtigungBuchen: { tat: 'Besichtigung gebucht', knopf: 'Besichtigung buchen' },
   unterlagenAnfordern: { tat: 'Unterlagen angefordert', knopf: 'Unterlagen anfordern' },
+  gutachterBestellen: { tat: 'Gutachter bestellt', knopf: 'Gutachter bestellen' },
+  mangelBeheben: { tat: 'Sanierung beauftragt', knopf: 'Feuchte sanieren lassen' },
   dealStarten: { tat: 'Kauf gestartet', knopf: 'Kauf starten' },
   kaufangebot: { tat: 'Kaufangebot abgegeben', knopf: 'Kaufangebot abgeben' },
   gegenangebotAnnehmen: { tat: 'Gegenangebot angenommen', knopf: 'Gegenangebot annehmen' },

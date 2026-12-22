@@ -54,10 +54,11 @@ export function merkmaleFuer(art?: Objektart): readonly Merkmal[] {
 export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string; erledigt: string }>> = {
   BESICHTIGUNG: { name: 'Besichtigung', knopf: 'Besichtigung buchen', erledigt: 'Besichtigt' },
   UNTERLAGEN: { name: 'Unterlagen', knopf: 'Unterlagen anfordern', erledigt: 'Unterlagen erhalten' },
+  GUTACHTER: { name: 'Gutachter', knopf: 'Gutachter bestellen', erledigt: 'Bericht erhalten' },
 };
 
 export const MANGEL_NAME: Readonly<Record<MangelCode, string>> = {
-  GEWERK: 'Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach',
+  GEWERK: 'Heizung am Ende ihrer Lebensdauer',
   FEUCHTE: 'Feuchte',
   SONDERUMLAGE: 'Sonderumlage der Eigentümergemeinschaft',
   BAULAST: 'Baulast, sie mindert den Wert',
@@ -71,7 +72,7 @@ const QUELLE_NAME = {
   MIETER: 'Mieter',
   BESICHTIGUNG: 'Besichtigung',
   UNTERLAGE: 'Unterlagen',
-  GUTACHTEN: 'Gutachten',
+  GUTACHTEN: 'Gutachter',
   GRUNDBUCH: 'Grundbuch',
   BEHOERDE: 'Behörde',
   NOTAR: 'Notar',
@@ -123,9 +124,10 @@ function pruefHinweis(m: Merkmal, erledigt: ErledigtePruefungen): string | null 
   return offen.length === 0 ? null : `prüfen mit: ${offen.map((a) => PRUEF_NAME[a].name).join(' oder ')}`;
 }
 
-const PRUEF_QUELLE: Readonly<Record<PruefArt, 'BESICHTIGUNG' | 'UNTERLAGE'>> = {
+const PRUEF_QUELLE: Readonly<Record<PruefArt, 'BESICHTIGUNG' | 'UNTERLAGE' | 'GUTACHTEN'>> = {
   BESICHTIGUNG: 'BESICHTIGUNG',
   UNTERLAGEN: 'UNTERLAGE',
+  GUTACHTER: 'GUTACHTEN',
 };
 
 /**
@@ -139,7 +141,7 @@ function ohneVerdacht(m: Merkmal, erledigt: ErledigtePruefungen): ErledigtePruef
 /** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
 function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG' | 'BANK'): string {
   if (quelle === 'BANK') return 'laut Bank';
-  if (quelle === 'GUTACHTEN') return 'laut Gutachten';
+  if (quelle === 'GUTACHTEN') return 'laut Gutachter';
   if (quelle === 'BESICHTIGUNG') return 'bei der Besichtigung';
   switch (m) {
     case 'WOHNFLAECHE':
@@ -185,7 +187,7 @@ export function anzeigeFuer(
           art: 'unbekannt',
           text: `${laut(m, quelle)} kein Verdacht`,
           quelle: `${QUELLE_NAME[quelle]}, ${monatLang(geschaut.fertig)}`,
-          hinweis: hilfestufe === 3 ? null : 'Sicher klärt das erst ein Gutachten.',
+          hinweis: hilfestufe === 3 ? null : 'Sicher klärt das erst ein Gutachter.',
         };
       }
       return {
@@ -221,7 +223,7 @@ export function anzeigeFuer(
         hinweis:
           hilfestufe === 3
             ? null
-            : `${w.basis === 'BESICHTIGUNG' ? 'Eindruck bei der Besichtigung' : 'Schätzung'}${
+            : `${w.basis === 'BESICHTIGUNG' ? 'Eindruck bei der Besichtigung' : w.basis === 'UNTERLAGEN' ? 'Alter laut Unterlagen, der Zustand ist offen' : 'Schätzung'}${
                 ex === null ? '' : `, im Exposé ${formatMerkmal(m, ex)}`
               }`,
       };

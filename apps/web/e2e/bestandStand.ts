@@ -3,15 +3,19 @@
  * Wird als Speicherstand in IndexedDB gelegt, so entfällt der lange Kaufweg; der Kaufweg selbst prüft `kauf.spec.ts`.
  */
 import {
+  type Angebot,
   aktiveAngebotIds,
   anwenden,
   type BefehlDaten,
   befehl,
   bucheSofort,
+  cents,
   jahrVon,
+  type Mangel,
   monatsSchritt,
   monatVon,
   neuesSpiel,
+  type Objekt,
   plusMonate,
   pruefsumme,
   type Schadenfall,
@@ -23,7 +27,42 @@ import { weltDerApp } from '../src/spiel/welt.ts';
 
 const SEED = '5eed0000000000000000000000000c03';
 
-export function standMitLeererEinheit(): { stand: Spielstand; envelope: Record<string, unknown> } {
+/** Spielstand in der Hülle, die der Speicher erwartet. */
+function huelle(stand: Spielstand): Record<string, unknown> {
+  return {
+    slot: 'auto',
+    schemaVersion: stand.meta.schemaVersion,
+    rulesVersion: stand.meta.rulesVersion,
+    seed: stand.meta.seed,
+    gespeichertMonat: stand.uhr.monat,
+    gespeichertAm: '2026-12-05T10:00:00.000Z',
+    snapshot: stand,
+    pruefsumme: pruefsumme(stand),
+  };
+}
+
+/** Wie `standMitLeererEinheit(VERSTECKT)`, aber die Feuchte hat sich schon gezeigt. */
+export function standMitFeuchte(): Record<string, unknown> {
+  const { stand } = standMitLeererEinheit(VERSTECKT);
+  const o = stand.objekte.O1 as Objekt;
+  const maengel = (o.maengel ?? []).map((m) =>
+    m.code === 'FEUCHTE'
+      ? { ...m, status: 'AKUT' as const, entdeckt: { monat: stand.uhr.monat, durch: 'SELBST' as const } }
+      : m,
+  );
+  return huelle({ ...stand, objekte: { ...stand.objekte, O1: { ...o, maengel } } });
+}
+
+/** Mängel, die schon vor dem Kauf im Objekt stecken und die der Käufer nicht geprüft hat (ZF). */
+export const VERSTECKT: readonly Mangel[] = [
+  { code: 'GEWERK', kostenCent: cents(960_000), bauteil: 'HEIZUNG' },
+  { code: 'FEUCHTE', kostenCent: cents(720_000) },
+];
+
+export function standMitLeererEinheit(maengel?: readonly Mangel[]): {
+  stand: Spielstand;
+  envelope: Record<string, unknown>;
+} {
   const welt = weltDerApp();
   const tue = (s: Spielstand, d: BefehlDaten) => anwenden(s, befehl(s, d), welt);
   let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
@@ -32,6 +71,11 @@ export function standMitLeererEinheit(): { stand: Spielstand; envelope: Record<s
   });
   const region = Object.keys(s.regionen)[0] as string;
   const angebotId = aktiveAngebotIds(s, region)[0] as string;
+  if (maengel) {
+    const a = s.angebote[angebotId] as Angebot;
+    const mit = { ...a, wahr: { ...a.wahr, maengel: [...maengel] } };
+    s = { ...s, angebote: { ...s.angebote, [angebotId]: mit } };
+  }
   const preis = s.angebote[angebotId]?.preisCent as number;
   s = tue(s, { typ: 'dealStarten', angebotId });
   s = tue(s, { typ: 'kaufangebot', dealId: 'D1', preisCent: preis });
@@ -60,19 +104,7 @@ export function standMitLeererEinheit(): { stand: Spielstand; envelope: Record<s
     mietvertraege: mvRest,
     konten: { ...s.konten, treuhand: treuRest },
   };
-  return {
-    stand,
-    envelope: {
-      slot: 'auto',
-      schemaVersion: stand.meta.schemaVersion,
-      rulesVersion: stand.meta.rulesVersion,
-      seed: stand.meta.seed,
-      gespeichertMonat: stand.uhr.monat,
-      gespeichertAm: '2026-12-05T10:00:00.000Z',
-      snapshot: stand,
-      pruefsumme: pruefsumme(stand),
-    },
-  };
+  return { stand, envelope: huelle(stand) };
 }
 
 /**

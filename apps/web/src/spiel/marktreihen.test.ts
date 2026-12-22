@@ -48,7 +48,9 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     let s = historischesSpiel(sz, weltDerApp(), SEED);
     for (let i = 0; i < 12; i++) s = monatsSchritt(s, weltDerApp());
     // Z21: neuer Hash, weil die Szenariodatei H4 jetzt `bewertung.raster` trägt (`meta.szenario.hash`); der Lauf ist unverändert.
-    expect(spielstandHash(s)).toBe('86d280830aa01a0714ccf0eb477ae4e060479121d3a38f947db2f9e23887ed22');
+    // ZF: neuer Hash, weil sichtbare Zustandsmerkmale statt verdeckter Mängel den Angebotspreis bestimmen und ein Gewerk-Mangel
+    // jetzt sein Bauteil trägt. Marktreihen und Zufallsströme sind unverändert.
+    expect(spielstandHash(s)).toBe('5fe341c5b7f67e01659bfb808f33d2554c8de28dd3edc8672b4efc9c749b789b');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

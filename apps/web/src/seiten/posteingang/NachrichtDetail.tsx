@@ -188,6 +188,26 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
         </ObjektLink>
       </p>
     );
+  if ((n.code === 'MANGEL_ENTDECKT' || n.code === 'MANGEL_BEHOBEN') && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <ObjektLink objektId={n.params.objektId} className={textLink}>
+          Zum Objekt
+        </ObjektLink>
+      </p>
+    );
+  if (n.code === 'GUTACHTER_ERGEBNIS' && typeof n.params.angebotId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/markt/$angebotId"
+          params={{ spielId: SPIEL_ID, angebotId: n.params.angebotId } as never}
+          className={textLink}
+        >
+          Zum Angebot
+        </Link>
+      </p>
+    );
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
   if (!dealId) return null;
   const params = { spielId: SPIEL_ID, dealId } as never;

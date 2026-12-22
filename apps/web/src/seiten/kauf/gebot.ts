@@ -38,6 +38,8 @@ export interface GebotAnsicht {
   warnung: string | null;
   konkurrenz: string;
   hebel: string[];
+  /** Kosten der belegten Mängel; 0 ohne Beleg. */
+  maengelCent: number;
   /** Der Verlauf aller Gebote dieses Kaufs, jüngstes zuletzt. */
   verlauf: string[];
 }
@@ -115,7 +117,17 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   const mehr: Cents | null = r
     ? hoechstpreis({ ...r.e, eigenkapital: cents(r.e.eigenkapital + HEBEL_EK_EURO * 100) }, ziel)
     : null;
+  const maengelCent = Object.values(sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
   const hebel: string[] = [];
+  if (maengelCent > 0) {
+    hebel.push(
+      `Du hast Mängel für ${euro(maengelCent, true)} belegt. Der Verkäufer verlangt deshalb weniger, trägt die Kosten aber nicht ganz.`,
+    );
+  } else if (sicht.wissen.FEUCHTE.stufe === 'SCHAETZUNG') {
+    hebel.push(
+      'Dein Verdacht auf Feuchte zählt nicht als Argument. Erst der Bericht eines Gutachters senkt den Preis.',
+    );
+  }
   if (hoechst !== null && mehr !== null && mehr > hoechst) {
     hebel.push(
       `${euro(HEBEL_EK_EURO * 100, true)} mehr Eigenkapital heben deinen Höchstpreis von ${euro(hoechst, true)} auf ${euro(mehr, true)}.`,
@@ -143,6 +155,7 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
       : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
     konkurrenz: konkurrenzSatz(sicht.alterMonate, d.gebote.length),
     hebel,
+    maengelCent,
     verlauf: d.gebote.map(gebotZeile),
   };
 }

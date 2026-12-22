@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { cents, type Objekt, type ObjektMangel } from '@immo/sim-core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -31,6 +33,14 @@ vi.mock('../../spiel/app.ts', async () => {
     },
   };
 });
+
+vi.mock('../../spiel/hooks.ts', async (orig) => ({
+  ...(await orig<typeof import('../../spiel/hooks.ts')>()),
+  useBefehl: () => (daten: Parameters<SpielStore['fuehreAus']>[0]) => {
+    const fehler = (holder.store as SpielStore).fuehreAus(daten);
+    return fehler ? { ok: false as const, fehler } : { ok: true as const };
+  },
+}));
 
 holder.welt = TEST_WELT;
 const { ObjektDetail } = await import('./ObjektDetail.tsx');
@@ -103,5 +113,46 @@ describe('Objekt-Detail (S-21)', () => {
     const feld = screen.getByRole('tabpanel');
     expect(feld.textContent).toMatch(/Steuern dieses Objekts/);
     expect(screen.getByRole('link', { name: 'Anlage V und Bescheide ansehen' })).toBeTruthy();
+  });
+
+  describe('Mängel (ZF)', () => {
+    const mitMaengeln = async (maengel: ObjektMangel[]) => {
+      const stand = mitLeererEinheit();
+      const o = stand.objekte.O1 as Objekt;
+      const neu = { ...stand, objekte: { ...stand.objekte, O1: { ...o, maengel } } };
+      const store = erzeugeSpielStore(
+        {
+          laden: async () => ({ ok: true, stand: neu }),
+          speichern: async () => {},
+          loeschen: async () => {},
+        },
+        () => stand.meta.seed,
+      );
+      await store.initialisiere();
+      holder.store = store;
+      return render(<ObjektDetail suche={{ reiter: 'ueberblick' }} />);
+    };
+    const bereich = () => screen.getByRole('region', { name: 'Mängel' });
+
+    it('ein verdeckter Mangel sieht genauso aus wie keiner (INV-09)', async () => {
+      const a = await mitMaengeln([]);
+      const ohne = bereich().textContent;
+      expect(ohne).toContain('Das heißt nicht, dass es keinen gibt.');
+      a.unmount();
+      await mitMaengeln([{ code: 'FEUCHTE', kostenCent: cents(712_300), status: 'VERDECKT' }]);
+      expect(bereich().textContent).toBe(ohne);
+    });
+
+    it('Feuchte: Kosten und Folge stehen da, nach dem Auftrag läuft die Sanierung und der Knopf ist weg', async () => {
+      await mitMaengeln([{ code: 'FEUCHTE', kostenCent: cents(712_300), status: 'AKUT' }]);
+      const text = () => (bereich().textContent ?? '').replace(/[\u00a0\u202f]/g, ' ');
+      expect(text()).toContain('7.123 €');
+      expect(text()).toContain('(geschätzt)');
+      const knopf = screen.getByRole('button', { name: /sanieren lassen, fertig im/ });
+      act(() => fireEvent.click(knopf));
+      expect(text()).toContain('Die Sanierung läuft');
+      expect(screen.queryByRole('button', { name: /sanieren lassen/ })).toBeNull();
+      expect(text()).not.toMatch(/[–—]| · /);
+    });
   });
 });

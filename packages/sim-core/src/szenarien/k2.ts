@@ -5,7 +5,7 @@
  */
 
 /** DESIGN: fester Seed des K2-Szenarios (128 Bit, hex). Muss mit `seedFix` in `szenarien/k2.json` übereinstimmen. */
-export const K2_SEED = 'c2c2c2c2000000000000000000000102';
+export const K2_SEED = 'c2c2c2c200000000000000000000012d';
 
 /** ID des Szenarios K2 in `@immo/data`. */
 export const K2_SZENARIO = 'k2-erste-wohnung';

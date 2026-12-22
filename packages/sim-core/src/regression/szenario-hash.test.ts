@@ -38,6 +38,8 @@ describe('Hash je Szenario (Golden)', () => {
     const welt = { ...weltMit(), marktreihen: testReihen() };
     let s = spielAusSzenario(SZ, welt, '0123456789abcdef0123456789abcdef');
     for (let i = 0; i < 18; i++) s = monatsSchritt(s, welt);
-    expect(spielstandHash(s)).toBe('77e4b7f5ef0f9bc5f7d4a7271edd5c7b71159d62255faf9bd42015b8c8f4d385');
+    // ZF: neuer Hash. Im Vergleich beider Stände ändern sich nur `angebote.*.preisCent` (Preis nach sichtbarem Zustand statt nach
+    // verdeckten Mängeln) und das neue Feld `wahr.maengel[].bauteil`.
+    expect(spielstandHash(s)).toBe('a35b291ae72d77576014284566692cec3fc3364fc5c343cf7ed3ed31b0c7fe69');
   });
 });

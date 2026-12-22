@@ -52,7 +52,7 @@ export async function naechsterMonat(page: Page): Promise<void> {
 /** Bucht im offenen Exposé einen Prüfschritt über den Bestätigungsdialog. */
 export async function bucheSchritt(
   page: Page,
-  knopf: 'Besichtigung buchen' | 'Unterlagen anfordern',
+  knopf: 'Besichtigung buchen' | 'Unterlagen anfordern' | 'Gutachter bestellen',
 ): Promise<void> {
   await page.getByRole('button', { name: new RegExp(`^${knopf}`) }).click();
   const dialog = page.getByRole('dialog');

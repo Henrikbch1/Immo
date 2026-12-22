@@ -11,10 +11,10 @@ import type { GebotAnsicht } from './gebot.ts';
 /** Obergrenze des Gebots in Euro (Plausibilität des Feldes, keine Fachzahl). */
 const GEBOT_MAX_EURO = 100_000_000;
 
-type GebotWahl = 'ANGEBOT' | 'HOECHST' | 'EIGEN';
+type GebotWahl = 'ANGEBOT' | 'MAENGEL' | 'HOECHST' | 'EIGEN';
 
 /**
- * Gebot S-18 als Entscheidungsdialog (O-04): drei Möglichkeiten (Angebotspreis, dein Höchstpreis, eigener Betrag)
+ * Gebot S-18 als Entscheidungsdialog (O-04): bis zu vier Möglichkeiten (Angebotspreis, belegte Mängel abgezogen, dein Höchstpreis, eigener Betrag)
  * mit Monatseffekt, Risiko und Zeit, Höchstpreis neben dem Betragsfeld (AK-S18-1), Folgenvorschau und ein Knopf, der
  * Betrag und Folge nennt. Das Gebot bindet nicht, erst der Notarvertrag. Geöffnet ist „eigener Betrag“ mit dem
  * Angebotspreis im Feld, weil du über „Gebot abgeben“ kommst; eine Empfehlung gibt das Spiel nicht.
@@ -42,8 +42,10 @@ export function GebotDialog({
     a.hoechstpreisCent !== null && a.hoechstpreisCent > 0 && a.hoechstpreisCent < a.angebotspreisCent
       ? Math.floor(a.hoechstpreisCent / 100) * 100
       : null;
+  const abzug = Math.floor((a.angebotspreisCent - a.maengelCent) / 100) * 100;
   const preise: Record<GebotWahl, number | null> = {
     ANGEBOT: a.angebotspreisCent,
+    MAENGEL: a.maengelCent > 0 && abzug > 0 ? abzug : null,
     HOECHST: hoechst,
     EIGEN: eigenCent,
   };
@@ -51,6 +53,7 @@ export function GebotDialog({
     offen && p !== null ? { typ: 'kaufangebot' as const, dealId, preisCent: p } : null;
   const vorschauen: Record<GebotWahl, ReturnType<typeof useVorschau>> = {
     ANGEBOT: useVorschau(daten(preise.ANGEBOT)),
+    MAENGEL: useVorschau(daten(preise.MAENGEL)),
     HOECHST: useVorschau(daten(preise.HOECHST)),
     EIGEN: useVorschau(daten(preise.EIGEN)),
   };
@@ -104,6 +107,11 @@ export function GebotDialog({
   };
   const optionen = [
     option('ANGEBOT', 'Zum Angebotspreis bieten', 'Der Verkäufer nimmt an; du zahlst den vollen Preis.'),
+    option(
+      'MAENGEL',
+      'Belegte Mängel ganz abziehen',
+      'Der Verkäufer trägt die Kosten meist nicht ganz. Er kann ein Gegenangebot machen oder ablehnen.',
+    ),
     option(
       'HOECHST',
       'Zu deinem Höchstpreis bieten',

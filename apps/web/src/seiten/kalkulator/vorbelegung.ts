@@ -35,7 +35,12 @@ const QUELLE_TEXT = {
   BESICHTIGUNG: 'Besichtigung',
   BANK: 'Bank',
 } as const;
-const BASIS_TEXT = { REGION: 'Region', TYP: 'Objekttyp', BESICHTIGUNG: 'Besichtigung' } as const;
+const BASIS_TEXT = {
+  REGION: 'Region',
+  TYP: 'Objekttyp',
+  BESICHTIGUNG: 'Besichtigung',
+  UNTERLAGEN: 'Unterlagen',
+} as const;
 const ANGABE_TEXT = {
   EXPOSE: 'aus Exposé',
   VERKAEUFER: 'Angabe des Verkäufers',

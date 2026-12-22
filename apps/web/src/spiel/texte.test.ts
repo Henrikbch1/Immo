@@ -163,6 +163,10 @@ describe('Texte zum Spielzustand', () => {
       'POLITIK',
       // Netzwerk: Hinweis eines Kontakts, Texte prüft „Netzwerktexte“ unten.
       'NETZWERK_HINWEIS',
+      // ZF: Mängel und Gutachter, Texte prüft „Mängeltexte“ unten.
+      'GUTACHTER_ERGEBNIS',
+      'MANGEL_ENTDECKT',
+      'MANGEL_BEHOBEN',
       // S5 vor dem 22.12.2026, nur noch in alten Spielständen; Text prüft „Geerbte Wohnung“ unten.
       'ERBE_ETW_FOLGT',
     ]);
@@ -220,6 +224,71 @@ describe('Texte zum Spielzustand', () => {
       for (const a of t) sauber(a);
       expect(t.join(' ')).toContain(rolle === 'MAKLER' ? 'Maklerprovision' : 'keine Zusage der Bank');
     }
+  });
+
+  it('Mängeltexte (ZF): jeder Mangel und jeder Fund hat Titel, Kosten und einen Rückblick ohne verbotene Zeichen', () => {
+    const [s] = staende();
+    if (!s) throw new Error('kein Stand');
+    const basis = { id: 'x', monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+    const faelle = [
+      ['GEWERK', ['UEBERGABE']],
+      ['FEUCHTE', ['MIETER', 'SELBST', 'GUTACHTEN', 'ABSCHLUSS']],
+      ['SONDERUMLAGE', ['VERSAMMLUNG', 'GUTACHTEN', 'ABSCHLUSS']],
+      ['BAULAST', ['KAEUFER', 'GUTACHTEN', 'ABSCHLUSS']],
+      ['MIETRUECKSTAND', ['UEBERGABE']],
+    ] as const;
+    const text = (params: Nachricht['params']) => {
+      const n = { ...basis, code: 'MANGEL_ENTDECKT' as const, params } as Nachricht;
+      sauber(NACHRICHT_TEXTE.MANGEL_ENTDECKT.titel(n));
+      const t = NACHRICHT_TEXTE.MANGEL_ENTDECKT.text(n, s);
+      for (const a of t) sauber(a);
+      return t.join(' ').replace(/[\u00a0\u202f]/g, ' ');
+    };
+    const akte = { besichtigt: 0, unterlagen: 0, gutachter: 0, hinweis: 0, vermietet: 1 };
+    for (const [mangel, funde] of faelle)
+      for (const durch of funde)
+        for (const w of [
+          akte,
+          { ...akte, besichtigt: 1 },
+          { ...akte, unterlagen: 1 },
+          { ...akte, hinweis: 1 },
+        ])
+          expect(text({ objektId: 'O1', mangel, durch, kostenCent: 712_300, ...w })).toContain('7.123 €');
+    // Der Rückblick nennt nur, was in der Akte steht, und wirft dir nichts vor, was du nicht wissen konntest.
+    const feuchte = { objektId: 'O1', mangel: 'FEUCHTE', durch: 'MIETER', kostenCent: 700_000, ...akte };
+    expect(text({ ...feuchte, besichtigt: 1, hinweis: 1 })).toContain('stand vor dem Kauf ein Hinweis');
+    expect(text({ ...feuchte, besichtigt: 1 })).toContain('ist es dir nicht aufgefallen');
+    expect(text({ ...feuchte, gutachter: 1 })).toContain('hatte es dir vor dem Kauf schon gesagt');
+    expect(text(feuchte)).toContain('ohne Besichtigung gekauft');
+    const behoben = { ...basis, code: 'MANGEL_BEHOBEN' as const, params: { objektId: 'O1' } } as Nachricht;
+    for (const a of NACHRICHT_TEXTE.MANGEL_BEHOBEN.text(behoben, s)) sauber(a);
+  });
+
+  it('Bericht des Gutachters: mit und ohne Fund, Unterlagen nennen die Heizung nur grob', () => {
+    const [s] = staende();
+    if (!s) throw new Error('kein Stand');
+    const basis = { id: 'x', monat: s.uhr.monat, gelesen: false, stoppt: false, status: 'INFO' as const };
+    const p = { angebotId: 'A', EXPOSE_WOHNFLAECHE: 6_400 };
+    const bericht = (params: Nachricht['params']) => {
+      const t = NACHRICHT_TEXTE.GUTACHTER_ERGEBNIS.text(
+        { ...basis, code: 'GUTACHTER_ERGEBNIS', params: { ...p, ...params } } as Nachricht,
+        s,
+      );
+      for (const a of t) sauber(a);
+      return t.join(' ');
+    };
+    expect(bericht({ GEWERKE: 0, FEUCHTE: 0 })).not.toContain('Verhandlung');
+    expect(bericht({ GEWERKE: 900_000, FEUCHTE: 500_000 })).toContain('Verhandlung');
+    const u = NACHRICHT_TEXTE.UNTERLAGEN_ERGEBNIS.text(
+      {
+        ...basis,
+        code: 'UNTERLAGEN_ERGEBNIS',
+        params: { ...p, WOHNFLAECHE: 6_400, IST_MIETE: 50_000, GEWERKE_VON: 600_000, GEWERKE_BIS: 1_400_000 },
+      } as Nachricht,
+      s,
+    );
+    for (const a of u) sauber(a);
+    expect(u.join(' ')).toContain('steht nicht in den Papieren');
   });
 
   it('Krisentexte: jede Stufe, jeder Schritt der Bank und das Ende sind sachlich und ohne verbotene Zeichen', () => {

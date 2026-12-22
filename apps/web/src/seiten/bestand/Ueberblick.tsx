@@ -7,6 +7,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { terminText } from '../monatsbericht/ansicht.ts';
+import { Maengel } from './Maengel.tsx';
 
 /** Überblick (S-21): Cashflow-Wasserfall des Objekts, offene Entscheidungen, Demnächst, Erwartet gegen Ist. */
 export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail }) {
@@ -65,6 +66,7 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
           </ul>
         )}
       </section>
+      {objekt?.maengel ? <Maengel stand={stand} objekt={objekt} /> : null}
       <section aria-labelledby="dn-titel">
         <h3 id="dn-titel" className="mt-0 mb-2 text-lg">
           Demnächst

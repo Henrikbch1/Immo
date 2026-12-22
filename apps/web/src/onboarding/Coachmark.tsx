@@ -16,7 +16,7 @@ export function Coachmark() {
   const { stand } = useSpiel();
   const pfad = useRouterState({ select: (s) => s.location.pathname });
   const istK2 =
-    stand?.meta.seed === K2_SEED && (!stand.meta.szenario || stand.meta.szenario.id === K2_SZENARIO);
+    stand?.meta.szenario?.id === K2_SZENARIO || (stand?.meta.seed === K2_SEED && !stand.meta.szenario);
   const seed = stand && istK2 ? stand.meta.seed : null;
   const f = useFortschritt(seed);
   if (!stand || !seed || !f || f.aus) return null;

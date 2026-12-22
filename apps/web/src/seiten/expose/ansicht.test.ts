@@ -15,7 +15,7 @@ describe('anzeigeFuer', () => {
     const w: Wissensstand = { stufe: 'UNBEKANNT' };
     const a = anzeigeFuer('FEUCHTE', w, expose, 1);
     expect(a).toMatchObject({ art: 'unbekannt', text: 'unbekannt' });
-    expect(t(a.hinweis)).toBe('prüfen mit: Besichtigung');
+    expect(t(a.hinweis)).toBe('prüfen mit: Besichtigung oder Gutachter');
     expect(anzeigeFuer('FEUCHTE', w, expose, 3).hinweis).toBeNull();
   });
 
@@ -33,9 +33,9 @@ describe('anzeigeFuer', () => {
     const a = anzeigeFuer('FEUCHTE', w, expose, 1, erledigt);
     expect(t(a.text)).toBe('bei der Besichtigung kein Verdacht');
     expect(a.quelle).toMatch(/^Besichtigung, /);
-    expect(a.hinweis).toBe('Sicher klärt das erst ein Gutachten.');
+    expect(a.hinweis).toBe('Sicher klärt das erst ein Gutachter.');
     expect(anzeigeFuer('FEUCHTE', w, expose, 2, erledigt).hinweis).toBe(
-      'Sicher klärt das erst ein Gutachten.',
+      'Sicher klärt das erst ein Gutachter.',
     );
     expect(anzeigeFuer('FEUCHTE', w, expose, 3, erledigt).hinweis).toBeNull();
     for (const stufe of [1, 2, 3] as const) {
@@ -43,7 +43,7 @@ describe('anzeigeFuer', () => {
     }
     const abgebrochen = [{ ...erledigt[0], ergebnis: 'ABGEBROCHEN' as const }];
     expect(t(anzeigeFuer('FEUCHTE', w, expose, 1, abgebrochen as never).hinweis)).toBe(
-      'prüfen mit: Besichtigung',
+      'prüfen mit: Besichtigung oder Gutachter',
     );
   });
 
