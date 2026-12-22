@@ -44,7 +44,7 @@ Der mittlere Schaden liegt bei 4.007 €. Die Beträge hängen an geschätzten H
 ## Prüfungen
 
 - 2.252 Unit-Tests in 274 Dateien, Lint, Typprüfung und Build grün.
-- E2E, voller Lauf: 314 grün, 14 übersprungen (nur für das jeweils andere Gerät), 4 rot. Die vier waren zwei Tests auf zwei
+- E2E, voller Lauf: 314 grün, 14 übersprungen (nur für ein Gerät gedacht oder das Design-Inventar), 4 rot. Die vier waren zwei Tests auf zwei
   Geräten mit alten Erwartungen: „6 von 7 Merkmalen“ (die Unterlagen belegen den Sanierungsbedarf nicht mehr) und ein
   Vergleich der Navigation samt Zahl offener Nachrichten. Nach der Anpassung liefen die betroffenen und benachbarten Dateien
   grün (50 Tests); den vollen Lauf wiederholt die CI. Neu: `folgen.spec.ts` mit drei Wegen, axe ohne Befund.
