@@ -74,6 +74,8 @@ export interface ObjektDetail {
   /** Ist des letzten abgeschlossenen Monats: Mieten, Hausgeld, Zinsen und Tilgung dieses Objekts. */
   cashflowIst: {
     monat: MonthIndex;
+    /** Das Objekt kam erst danach in den Bestand und hat noch keine Buchung: 0 ist dann kein Ergebnis. */
+    offen: boolean;
     nachFinanzierungCent: number;
     /** Aufteilung für den Wasserfall (Vorzeichen wie im Hauptbuch). */
     mietenCent: number;
@@ -274,6 +276,12 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     beleihungBp: mitte > 0 ? bp(roundHalfAwayFromZero((restschuldCent * EINS) / mitte)) : null,
     cashflowIst: {
       monat,
+      offen:
+        monat < o.nlw &&
+        teile.mieten === 0 &&
+        teile.hausgeld === 0 &&
+        teile.zinsen === 0 &&
+        teile.tilgung === 0,
       nachFinanzierungCent: nachFinanzierung,
       mietenCent: teile.mieten,
       hausgeldCent: teile.hausgeld,

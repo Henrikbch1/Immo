@@ -9,7 +9,7 @@ import { formatWert, titelVon } from '../../texte/kennzahlen.ts';
  * Summenleiste (S-20): oben im Register, bevor die Zeilen beginnen. Jeder Wert ist die Summe der Zeilen darunter und
  * öffnet seine Erklär-Karte mit dem Rechenweg (AK-S20-2). Die Anzahl der Objekte und Einheiten stehen als Text.
  */
-export function Summenleiste({ summe }: { summe: SummeTyp }) {
+export function Summenleiste({ summe, ersterMonat = false }: { summe: SummeTyp; ersterMonat?: boolean }) {
   const [start, setStart] = useState<string | null>(null);
   const werte: KennzahlTyp[] = [
     summe.marktwert,
@@ -29,6 +29,7 @@ export function Summenleiste({ summe }: { summe: SummeTyp }) {
         {formatZahl(summe.objekte)} {summe.objekte === 1 ? 'Objekt' : 'Objekte'} mit{' '}
         {formatZahl(summe.einheiten)} {summe.einheiten === 1 ? 'Einheit' : 'Einheiten'}:{' '}
         {formatZahl(summe.vermietet)} vermietet, {formatZahl(summe.leer)} leer.
+        {ersterMonat ? ' Der erste Monat läuft noch, bis zum Abschluss steht der Cashflow auf 0 €.' : null}
       </p>
       <dl className="m-0 grid gap-x-6 gap-y-2 mittel:grid-cols-2 gross:grid-cols-3">
         {werte.map((k) => (

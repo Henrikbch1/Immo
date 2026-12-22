@@ -53,6 +53,15 @@ describe('Geerbte Wohnung im Startprofil S5 (B-07, O-03)', () => {
     expect(spielstandHash(s5(SEEDS[1]))).not.toBe(spielstandHash(s5()));
   });
 
+  it('vor dem ersten Monatsabschluss ist der Cashflow offen, nicht 0 € und kein Plus', () => {
+    const vorher = s5();
+    expect(objektDetail(vorher, WELT, 'O1').cashflowIst.offen).toBe(true);
+    expect(portfolio(vorher, WELT).zeilen[0]?.bewertung.CASHFLOW.code).toBe('cashflow.offen');
+    const nachher = monate(vorher, WELT, 1);
+    expect(objektDetail(nachher, WELT, 'O1').cashflowIst.offen).toBe(false);
+    expect(portfolio(nachher, WELT).zeilen[0]?.bewertung.CASHFLOW.code).not.toBe('cashflow.offen');
+  });
+
   it('bringt ab dem ersten Monat Miete und kostet Hausgeld, über drei Jahre ohne verletzte Invariante', () => {
     let s = monate(s5(), WELT, 1);
     const arten = s.journal.filter((b) => b.objektId === 'O1').map((b) => b.art);

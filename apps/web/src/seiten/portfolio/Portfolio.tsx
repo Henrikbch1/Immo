@@ -88,7 +88,10 @@ export function Portfolio({
         </Link>
       </p>
       <h1 className="mt-0 mb-4 text-3xl">Portfolio</h1>
-      <Summenleiste summe={p.summe} />
+      <Summenleiste
+        summe={p.summe}
+        ersterMonat={p.zeilen.every((z) => z.bewertung.CASHFLOW.code === 'cashflow.offen')}
+      />
       <Klumpen klumpen={p.klumpen} regionName={regionName} />
 
       <section aria-labelledby="register-titel">

@@ -34,13 +34,14 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
     <div className="grid gap-8">
       <section aria-labelledby="cf-titel">
         <h3 id="cf-titel" className="mt-0 mb-1 text-lg">
-          Cashflow im {monatLang(c.monat)}
+          {c.offen ? 'Cashflow' : `Cashflow im ${monatLang(c.monat)}`}
         </h3>
         <p className="mt-0 mb-3 max-w-prose text-muted">
-          Ist aus deinen Buchungen: Mieten, {d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und
-          Tilgung dieses Objekts. {beschreibung}
+          {c.offen
+            ? `Der erste Monat mit diesem Objekt läuft noch. Nach „Weiter“ stehen hier Mieten, ${d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und Tilgung aus deinen Buchungen.`
+            : `Ist aus deinen Buchungen: Mieten, ${d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und Tilgung dieses Objekts. ${beschreibung}`}
         </p>
-        {zeilen.length > 1 ? (
+        {c.offen ? null : zeilen.length > 1 ? (
           <Wasserfall zeilen={zeilen} beschreibung={beschreibung} />
         ) : (
           <p className="m-0 text-muted">Für diesen Monat gibt es noch keine Buchungen zu diesem Objekt.</p>

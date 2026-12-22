@@ -9,6 +9,10 @@ test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und lÃ
   await page.goto('./#/spiel/aktuell/bestand');
   const eintrag = page.getByRole('link', { name: /^Wohnung Bremen, \d+ mÂ²$/ }).first();
   await expect(eintrag).toBeVisible();
+  // Noch kein Monat abgeschlossen: kein â€ž0 â‚¬â€œ mit einem Monat, in dem es das Spiel nicht gab.
+  const summe = page.getByRole('region', { name: 'Summe deines Bestands' });
+  await expect(summe).toContainText('noch offen');
+  await expect(summe).not.toContainText('Oktober 2026');
   await eintrag.click();
   await expect(page.getByRole('heading', { level: 1, name: /^Wohnung Bremen, \d+ mÂ²$/ })).toBeVisible();
   await expect(page.getByText(/^Geerbt mit einem Wert von rund/)).toBeVisible();
@@ -25,6 +29,7 @@ test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und lÃ
     '/instandhaltung',
     '/weg',
     '/verkauf',
+    '/review',
     '/einheit/E1',
   ]) {
     await page.goto(`./#/spiel/aktuell/bestand/O1${weg}`);
@@ -43,4 +48,6 @@ test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und lÃ
   await page.goto('./#/spiel/aktuell/bericht');
   await expect(page.getByText('1 Miete eingegangen')).toBeVisible();
   await expect(page.locator('main')).toContainText('Hausgeld');
+  await page.goto('./#/spiel/aktuell/bestand');
+  await expect(summe).toContainText('November 2026');
 });

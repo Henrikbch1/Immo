@@ -239,8 +239,16 @@ function zeile(
     ],
   });
 
-  const cfCode =
-    cf >= 0
+  // Übergeben, aber noch kein ganzer Monat gebucht: 0 € ist dann kein Ergebnis und kein Plus.
+  const cfOffen =
+    s.uhr.monat <= o.nlw &&
+    teile.mieten === 0 &&
+    teile.kosten === 0 &&
+    teile.zinsen === 0 &&
+    teile.tilgung === 0;
+  const cfCode = cfOffen
+    ? 'cashflow.offen'
+    : cf >= 0
       ? leer > 0
         ? 'cashflow.leerstand'
         : 'cashflow.positiv'

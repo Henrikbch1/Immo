@@ -10,7 +10,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { nachNummer, objektBeschreibung, objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { bestandSumme, statusZeilen } from './ansicht.ts';
+import { bestandSumme, CASHFLOW_OFFEN, ERSTER_MONAT, statusZeilen } from './ansicht.ts';
 
 /** S-20 Bestand: Summe über alle Objekte mit den Einstiegen, darunter deine Objekte mit Wert, Cashflow und Status. */
 export function Bestand() {
@@ -66,7 +66,9 @@ function BestandMitObjekten({ stand, ids }: { stand: Spielstand; ids: readonly s
               </Zeile>
               <Zeile titel="Restschuld">{euro(d.restschuldCent, true)}</Zeile>
               <Zeile titel="Cashflow im Monat">
-                {euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)}
+                {d.cashflowIst.offen
+                  ? CASHFLOW_OFFEN
+                  : euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)}
               </Zeile>
             </dl>
           </li>
@@ -101,10 +103,10 @@ function Summe({ details }: { details: readonly ObjektDetail[] }) {
         </SummenWert>
         <SummenWert
           titel="Cashflow im Monat"
-          zusatz={`nach Finanzierung, ${monatLang(s.monat)}`}
+          zusatz={s.cashflowOffen ? ERSTER_MONAT : `nach Finanzierung, ${monatLang(s.monat)}`}
           minus={s.cashflowCent < 0}
         >
-          {euroMitVorzeichen(s.cashflowCent, true)}
+          {s.cashflowOffen ? CASHFLOW_OFFEN : euroMitVorzeichen(s.cashflowCent, true)}
         </SummenWert>
         <SummenWert
           titel="Vermietet"

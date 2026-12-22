@@ -46,11 +46,17 @@ export interface BestandSumme {
   restschuldCent: number;
   beleihungText: string;
   cashflowCent: number;
+  /** Für kein Objekt ist ein Monat abgeschlossen: dann gibt es noch keinen Cashflow, auch nicht 0 €. */
+  cashflowOffen: boolean;
   monat: MonthIndex;
   einheiten: number;
   vermietet: number;
   leer: number;
 }
+
+/** Statt „0 €“, solange der erste Monat mit einem Objekt noch läuft. */
+export const CASHFLOW_OFFEN = 'noch offen';
+export const ERSTER_MONAT = 'der erste Monat läuft noch';
 
 /** Summe über die Zeilen des Bestands: dieselben Zahlen wie je Objekt und wie in der Summenleiste des Portfolios. */
 export function bestandSumme(details: readonly ObjektDetail[]): BestandSumme {
@@ -67,6 +73,7 @@ export function bestandSumme(details: readonly ObjektDetail[]): BestandSumme {
         ? 'schuldenfrei'
         : `${formatProzentAusBp(marktwertCent > 0 ? Math.round((restschuldCent * 10_000) / marktwertCent) : 0, 0)} des Marktwerts`,
     cashflowCent: summe((d) => d.cashflowIst.nachFinanzierungCent),
+    cashflowOffen: details.every((d) => d.cashflowIst.offen),
     monat: details[0]?.cashflowIst.monat ?? (0 as MonthIndex),
     einheiten,
     vermietet,

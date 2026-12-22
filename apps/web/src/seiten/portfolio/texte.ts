@@ -41,6 +41,7 @@ export const STUFE_TEXT: Readonly<Record<Stufe, string>> = {
 
 /** Satz zum Bewertungscode einer Linse (Text steht neben dem Icon, nie nur Farbe). */
 export const BEWERTUNG_TEXT: Readonly<Record<string, string>> = {
+  'cashflow.offen': 'Der erste Monat läuft noch.',
   'cashflow.positiv': 'Der Monat schließt im Plus.',
   'cashflow.leerstand': 'Plus, aber mindestens eine Einheit steht leer.',
   'cashflow.knapp': 'Der Monat schließt im Minus, aber knapp.',
@@ -74,6 +75,7 @@ export const BEWERTUNG_TEXT: Readonly<Record<string, string>> = {
 
 /** Codes ohne Urteil: „in Ordnung“ wäre hier eine Aussage über etwas, das es noch nicht gibt. */
 export const OHNE_URTEIL: ReadonlySet<string> = new Set([
+  'cashflow.offen',
   'klumpen.regionEinObjekt',
   'klumpen.bankEinObjekt',
   'klumpen.keineSchulden',

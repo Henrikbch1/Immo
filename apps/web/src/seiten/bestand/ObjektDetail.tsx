@@ -1,4 +1,4 @@
-import { objektDetail, regionSicht } from '@immo/sim-core';
+import { objektDetail } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { TriangleAlert } from 'lucide-react';
@@ -15,7 +15,7 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
-import { kopfZeile } from './ansicht.ts';
+import { CASHFLOW_OFFEN, ERSTER_MONAT, kopfZeile } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -56,7 +56,6 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
     );
   }
 
-  const _region = regionSicht(stand, welt, d.regionId);
   const waehle = (r: ReiterId) => {
     merkeReiter(objektId, r);
     void navigate({
@@ -113,8 +112,12 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
           <span className="block text-sm font-normal text-muted">Restschuld zur Mitte des Marktwerts</span>
         </Kpi>
         <Kpi titel="Cashflow nach Finanzierung">
-          {euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)} im Monat
-          <span className="block text-sm font-normal text-muted">Ist, {monatLang(d.cashflowIst.monat)}</span>
+          {d.cashflowIst.offen
+            ? CASHFLOW_OFFEN
+            : `${euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)} im Monat`}
+          <span className="block text-sm font-normal text-muted">
+            {d.cashflowIst.offen ? ERSTER_MONAT : `Ist, ${monatLang(d.cashflowIst.monat)}`}
+          </span>
         </Kpi>
         <Kpi titel="Bruttomietrendite">
           {formatProzentAusBp(d.bruttorenditeBp)}
