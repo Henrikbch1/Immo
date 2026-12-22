@@ -193,6 +193,7 @@ Vollständige Risikoliste: `08-entscheidungen-und-risiken.md`.
 | `09-fokuslaender.md` | Niedersachsen, NRW, Bremen: Landesregeln, Datenquellen, Referenzregionen, Objektarchetypen, Szenario-Datenbedarf |
 | `10-ergaenzungen-und-luecken.md` | Neue Entscheidungen (E7, E8), Plan-Lücken G-01…G-10, Unstimmigkeiten |
 | `11-umsetzung-sprints.md` | **Umsetzung in Sprints Z0–Z21**: je ein Chat/5-h-Fenster, Live-Demo auf GitHub Pages, Abnahme-Checkliste, Start-Prompt |
+| `13-erlebnis-und-lernen.md` | **Vorschlag 22.12.2026:** Folgen übersehener Mängel, Besichtigung als Rundgang, Unterlagen lesen, Akademie und Fälle |
 | `../STATUS.md` | aktueller Stand, nächster Sprint |
 | `../research/01–22` | Recherche-Grundlagen (Audit, IC-Fachspezifikationen, Web-Recherche) |
 
