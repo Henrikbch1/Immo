@@ -1,6 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import type { Objekt } from '../bestand/typen.ts';
+import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { portfolioFixture } from '../testhelfer/portfolio.ts';
 import { LINSEN, portfolio } from './portfolio.ts';
 
@@ -72,6 +75,24 @@ describe('Portfolio-Projektion', () => {
     expect(region?.kennzahl.herleitung.length).toBeGreaterThan(0);
     expect(region?.bewertung.stufe).toBe('ACHTUNG');
     expect(p.gruppen?.reduce((a, g) => a + g.objekte, 0)).toBe(6);
+  });
+
+  it('ein Objekt streut nicht, ohne Schulden gibt es keine Aussage zu Bank und Bindung (Nachtlauf B-05)', () => {
+    const codes = (s: Spielstand) => portfolio(s, WELT).klumpen.map((k) => k.bewertung.code);
+    const ohne = startMitObjekt(WELT);
+    expect(codes(ohne)).toEqual([
+      'klumpen.regionEinObjekt',
+      'klumpen.keineSchulden',
+      'klumpen.keineSchulden',
+    ]);
+    const basis = standMitDarlehen(WELT, 12);
+    const o1 = basis.objekte.O1 as Objekt;
+    const mit = { ...basis, objekte: { O1: { ...o1, darlehenIds: ['L1'] } } };
+    expect(codes(mit)).toEqual([
+      'klumpen.regionEinObjekt',
+      'klumpen.bankEinObjekt',
+      'klumpen.bindungVerteilt',
+    ]);
   });
 
   it('Messung: 200 Objekte mit rund 1.000 Einheiten in unter fünf Sekunden', () => {

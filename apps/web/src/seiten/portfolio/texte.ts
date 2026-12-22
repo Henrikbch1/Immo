@@ -63,11 +63,21 @@ export const BEWERTUNG_TEXT: Readonly<Record<string, string>> = {
   'wert.unterWasser': 'Restschuld liegt über dem Wert.',
   'klumpen.regionKonzentriert': 'Ein großer Teil deines Werts liegt in einer Region.',
   'klumpen.regionStreut': 'Die Regionen sind breit gestreut.',
+  'klumpen.regionEinObjekt': 'Du hast erst ein Objekt, noch keine Streuung.',
+  'klumpen.bankEinObjekt': 'Bei einem Objekt liegt alles bei einer Bank, das ist normal.',
+  'klumpen.keineSchulden': 'Hier gibt es noch nichts zu bewerten.',
   'klumpen.bankKonzentriert': 'Ein großer Teil deiner Schulden liegt bei einer Bank.',
   'klumpen.bankStreut': 'Die Schulden verteilen sich auf mehrere Banken.',
   'klumpen.bindungBuendelt': 'Viele Zinsbindungen enden im nächsten Jahr.',
   'klumpen.bindungVerteilt': 'Die Zinsbindungen enden verteilt.',
 };
+
+/** Codes ohne Urteil: „in Ordnung“ wäre hier eine Aussage über etwas, das es noch nicht gibt. */
+export const OHNE_URTEIL: ReadonlySet<string> = new Set([
+  'klumpen.regionEinObjekt',
+  'klumpen.bankEinObjekt',
+  'klumpen.keineSchulden',
+]);
 
 export const KLUMPEN_TITEL = {
   REGION: 'Region',

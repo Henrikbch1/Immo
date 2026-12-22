@@ -87,6 +87,25 @@ describe('Portfolio-Übersicht (S-20)', () => {
     expect(screen.getByRole('link', { name: /Stresstest im Szenario-Labor/ })).toBeTruthy();
   });
 
+  it('ein Objekt ohne Darlehen: kein „in Ordnung“ für Streuung und Bank (B-05)', async () => {
+    const s = await start(1);
+    const store = erzeugeSpielStore(
+      {
+        laden: async () => ({ ok: true, stand: { ...s, darlehen: {} } }),
+        speichern: async () => {},
+        loeschen: async () => {},
+      },
+      () => s.meta.seed,
+    );
+    await store.initialisiere();
+    holder.store = store;
+    render(<Portfolio suche={{ linse: 'RISIKO' }} onSuche={() => {}} />);
+    const klumpen = screen.getByRole('region', { name: 'Klumpen im Bestand' });
+    expect(within(klumpen).getByText('Du hast erst ein Objekt, noch keine Streuung.')).toBeTruthy();
+    expect(within(klumpen).getAllByText('Keine Schulden')).toHaveLength(2);
+    expect(within(klumpen).queryByText('in Ordnung')).toBeNull();
+  });
+
   it('leerer Bestand: Leerzustand mit Weg zum Markt', async () => {
     const s = await start(1);
     const leer = { ...s, objekte: {} } as Spielstand;

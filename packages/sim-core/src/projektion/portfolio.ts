@@ -510,9 +510,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
           jeRegion.size === 0 ? 0 : zeilen.length,
         ),
         code:
-          region.anteilBp >= pw('portfolio.klumpen.region.achtung') && zeilen.length > 1
-            ? 'klumpen.regionKonzentriert'
-            : 'klumpen.regionStreut',
+          zeilen.length < 2
+            ? 'klumpen.regionEinObjekt'
+            : region.anteilBp >= pw('portfolio.klumpen.region.achtung')
+              ? 'klumpen.regionKonzentriert'
+              : 'klumpen.regionStreut',
       },
     },
     {
@@ -530,9 +532,13 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
           jeBank.size === 0 ? 0 : zeilen.length,
         ),
         code:
-          bank.anteilBp >= pw('portfolio.klumpen.bank.achtung') && zeilen.length > 1
-            ? 'klumpen.bankKonzentriert'
-            : 'klumpen.bankStreut',
+          restschuld <= 0
+            ? 'klumpen.keineSchulden'
+            : zeilen.length < 2
+              ? 'klumpen.bankEinObjekt'
+              : bank.anteilBp >= pw('portfolio.klumpen.bank.achtung')
+                ? 'klumpen.bankKonzentriert'
+                : 'klumpen.bankStreut',
       },
     },
     {
@@ -546,9 +552,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
       bewertung: {
         stufe: bindungBp >= pw('portfolio.klumpen.bindungsende.achtung') ? 'ACHTUNG' : 'GUT',
         code:
-          bindungBp >= pw('portfolio.klumpen.bindungsende.achtung')
-            ? 'klumpen.bindungBuendelt'
-            : 'klumpen.bindungVerteilt',
+          restschuld <= 0
+            ? 'klumpen.keineSchulden'
+            : bindungBp >= pw('portfolio.klumpen.bindungsende.achtung')
+              ? 'klumpen.bindungBuendelt'
+              : 'klumpen.bindungVerteilt',
       },
     },
   ];

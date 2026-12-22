@@ -1,11 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { aktiveAngebotIds } from '../angebote/select.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { STARTPROFIL_IDS } from '../spieler/startprofile.ts';
-import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, reichesSpiel, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { BEWEGUNGS_POSTEN, monatsbericht } from './monatsbericht.ts';
 
 const WELT = weltMit(MPB_GILT);
@@ -133,5 +134,34 @@ describe('monatsbericht (AK-S07-1, INV-04, INV-35)', () => {
     const nahe = monatsbericht(s, ((s.review.O1?.faellig as number) - 2) as MonthIndex);
     expect(nahe.demnaechst.some((t) => t.code === 'REVIEW' && t.id === 'O1')).toBe(true);
     expect(pw('review.nachMonaten')).toBe(12);
+  });
+});
+
+describe('Demnächst im Verlauf eines Kaufs (Nachtlauf B-06)', () => {
+  it('nennt nur Termine, die noch ausstehen, und nach der Übergabe keinen Kauftermin mehr', () => {
+    let s = reichesSpiel(WELT);
+    const angebotId = aktiveAngebotIds(s, 'R01')[0] as string;
+    s = tue(s, WELT, { typ: 'dealStarten', angebotId });
+    s = tue(s, WELT, {
+      typ: 'kaufangebot',
+      dealId: 'D1',
+      preisCent: s.angebote[angebotId]?.preisCent as number,
+    });
+    for (let i = 0; i < 10 && s.deals.D1?.unter !== 'TERMIN'; i++) s = monate(s, WELT, 1);
+    const codes = (x: Spielstand) => monatsbericht(x, x.uhr.monat).demnaechst.map((t) => t.code);
+    expect(codes(s)).toContain('NOTAR_TERMIN_BIS');
+    s = tue(s, WELT, { typ: 'beurkunden', dealId: 'D1' });
+    expect(codes(s)).not.toContain('NOTAR_TERMIN_BIS');
+    expect(codes(s)).toContain('KAUFPREIS_FAELLIG');
+    for (let i = 0; i < 10 && !s.objekte.O1; i++) {
+      s = monate(s, WELT, 1);
+      if (s.deals.D1?.unter === 'BEZAHLT') expect(codes(s)).not.toContain('KAUFPREIS_FAELLIG');
+      if (s.journal.some((b) => b.art === 'GREST')) expect(codes(s)).not.toContain('KNK_FAELLIG');
+    }
+    expect(s.objekte.O1).toBeDefined();
+    expect(codes(s).filter((c) => c !== 'REVIEW')).toEqual([]);
+    // Auch der Bericht des Vormonats zeigt keinen erledigten Kauftermin.
+    const vor = monatsbericht(s, (s.uhr.monat - 1) as MonthIndex).demnaechst.map((t) => t.code);
+    expect(vor.filter((c) => c !== 'REVIEW')).toEqual([]);
   });
 });
