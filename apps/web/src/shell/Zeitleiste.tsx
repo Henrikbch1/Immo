@@ -76,22 +76,26 @@ export function Zeitleiste({
       <Kalenderblatt monat={monat} groesse={kompakt ? 'klein' : 'normal'} animiereWechsel />
       {kontostandCent === null ? null : (
         <p className="m-0 flex flex-col leading-tight">
-          <span className="text-xs text-muted">Kontostand</span>
+          <span className={kompakt && apFrei !== null ? 'sr-only' : 'text-xs text-muted'}>Kontostand</span>
           <span
             className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-base min-[360px]:text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
           >
             {euro(kontostandCent, true)}
           </span>
+          {kompakt && apFrei !== null ? (
+            <span className="text-xs whitespace-nowrap text-muted">
+              <span aria-hidden>{apFrei === 0 ? 'keine Punkte frei' : `${apFrei} Punkte frei`}</span>
+              <span className="sr-only">
+                Aktionspunkte: {apFrei === 0 ? '0 frei, Engpass' : `${apFrei} frei`}
+              </span>
+            </span>
+          ) : null}
         </p>
       )}
-      {apFrei === null ? null : (
-        // Schmale Handys (kompakt unter 440 px): nur Datum, Konto und Weiter sichtbar, kein Umbruch (03 §1.2, Audit 5.1); die
-        // Aktionspunkte bleiben für Screenreader lesbar und stehen im Cockpit.
-        <p className={`m-0 flex flex-col leading-tight ${kompakt ? 'max-[439px]:sr-only' : ''}`}>
+      {apFrei === null || kompakt ? null : (
+        <p className="m-0 flex flex-col leading-tight">
           <span className="text-xs text-muted">Aktionspunkte</span>
-          <span
-            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'}`}
-          >
+          <span className="tabular font-display text-xl font-semibold whitespace-nowrap">
             {apFrei === 0 ? '0 frei, Engpass' : `${apFrei} frei`}
           </span>
         </p>
@@ -122,7 +126,7 @@ export function Zeitleiste({
           onClick={rueckgaengig.onClick}
           aria-keyshortcuts="Control+Z"
           title={`Rückgängig: ${rueckgaengig.aktion} (Strg+Z)`}
-          className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-bedien px-2 text-sm font-medium text-primary hover:underline"
+          className={`ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-bedien px-2 text-sm font-medium text-primary hover:underline ${kompakt ? '-mr-2' : ''}`}
         >
           <Undo2 aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
           <span className={kompakt ? 'sr-only' : 'max-w-44 truncate'}>Rückgängig: {rueckgaengig.aktion}</span>

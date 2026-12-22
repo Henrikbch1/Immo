@@ -1125,6 +1125,14 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
   }
 }
 
+/** Kurzform für die eine Zeile auf dem Handy; der Link daneben sagt, wie es weitergeht. */
+export function weiterMeldungKurz(m: WeiterMeldung): string {
+  if (m.simulierteMonate === 0) return 'Erst entscheiden.';
+  if (m.entscheidungId) return 'Entscheidung wartet.';
+  if (m.modus === 'MONAT') return `${monatKurz(plusMonate(m.monat, -1))} abgeschlossen.`;
+  return `${anzahlMonate(m.simulierteMonate)} simuliert.`;
+}
+
 export function offenText(n: number): string {
   return n === 1 ? '1 Entscheidung offen' : `${n} Entscheidungen offen`;
 }

@@ -45,7 +45,8 @@ export function RueckgaengigToast({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onSchliessen();
       }}
-      className="fixed top-[calc(3.5rem+env(safe-area-inset-top)+0.5rem)] left-1/2 z-40 flex w-[min(92vw,28rem)] -translate-x-1/2 items-center gap-2 border-l-3 border-primary bg-raised py-2 pr-1 pl-3 text-sm text-fg shadow-schwebend mittel:top-auto mittel:bottom-6"
+      // Handy: eine Zeile direkt über der Leiste unten (104 px), an der Stelle der Meldung nach „Weiter“ (U-03, U-08).
+      className="fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 border-t border-l-3 border-t-border-decor border-l-primary bg-raised pr-1 pl-3 text-sm text-fg mittel:inset-x-auto mittel:bottom-6 mittel:left-1/2 mittel:z-40 mittel:w-[28rem] mittel:-translate-x-1/2 mittel:border-t-0 mittel:py-2 mittel:shadow-schwebend"
     >
       <p className="m-0 flex-1 py-0.5">{text}</p>
       <button

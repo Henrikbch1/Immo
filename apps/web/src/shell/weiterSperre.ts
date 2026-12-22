@@ -3,7 +3,7 @@
  * nicht. Es zählt, wann du geklickt hast (`zeit`, Zeitstempel des Ereignisses), nicht wann der Klick verarbeitet wird: Klicks,
  * während noch gerechnet und gespeichert wird, verfallen ebenso wie die kurz nach dem Ergebnis.
  */
-export const WEITER_SPERRE_MS = 300;
+export const WEITER_SPERRE_MS = 250;
 
 export function mitWeiterSperre(weiter: () => void): (zeit?: number) => void {
   let gesperrtBis = 0;

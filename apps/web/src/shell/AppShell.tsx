@@ -1,5 +1,5 @@
 import { offeneEntscheidungen, type WeiterModus } from '@immo/sim-core';
-import { Link, Outlet } from '@tanstack/react-router';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { CircleHelp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { KapitelBanner } from '../komponenten/KapitelBanner.tsx';
@@ -18,7 +18,7 @@ import { Fusszeile } from './Fusszeile.tsx';
 import { Menue } from './Menue.tsx';
 import { BEREICHE, SPIEL_ID } from './navigation.ts';
 import { PwaHinweis } from './PwaHinweis.tsx';
-import { SpielHinweise, WeiterMeldungLeiste } from './SpielHinweise.tsx';
+import { SpielHinweise, WeiterMeldungLeiste, WeiterMeldungZeile } from './SpielHinweise.tsx';
 import { TabAbgleich } from './TabAbgleich.tsx';
 import { mitWeiterSperre } from './weiterSperre.ts';
 import { Zeitleiste, type ZeitleisteProps } from './Zeitleiste.tsx';
@@ -80,17 +80,30 @@ function useRueckgaengigTaste(aktiv: boolean) {
   }, [aktiv]);
 }
 
-/** Bestätigung mit „Rückgängig“ nach jedem neuen umkehrbaren Befehl (O-07). Nach einem Undo erscheint kein Hinweis. */
-function RueckgaengigAnzeige() {
+/** Führt ein Befehl gleich auf seine Folgeseite, bleibt die Bestätigung dort stehen; ein späterer Wechsel blendet sie aus. */
+const TOAST_FOLGESEITE_MS = 1000;
+
+/**
+ * Bestätigung mit „Rückgängig“ nach jedem neuen umkehrbaren Befehl (O-07). Nach einem Undo erscheint kein Hinweis, nach
+ * einem Seitenwechsel verschwindet er (U-08); zurücknehmen geht dann weiter über die Zeitleiste.
+ */
+function useRueckgaengigHinweis(pfad: string) {
   const r = useRueckgaengig();
   const [zeige, setZeige] = useState<{ nr: number; text: string } | null>(null);
   const vorher = useRef(r.befehlNr);
+  const seit = useRef(0);
   useEffect(() => {
     const gewachsen = r.befehlNr > vorher.current;
     vorher.current = r.befehlNr;
     if (!r.moeglich || !r.letzter) setZeige(null);
-    else if (gewachsen) setZeige({ nr: r.befehlNr, text: BEFEHL_AKTION[r.letzter].tat });
+    else if (gewachsen) {
+      seit.current = performance.now();
+      setZeige({ nr: r.befehlNr, text: BEFEHL_AKTION[r.letzter].tat });
+    }
   }, [r.befehlNr, r.moeglich, r.letzter]);
+  useEffect(() => {
+    if (performance.now() - seit.current > TOAST_FOLGESEITE_MS) setZeige(null);
+  }, [pfad]);
   if (!zeige || !r.moeglich) return null;
   return (
     <RueckgaengigToast
@@ -127,6 +140,8 @@ export function AppShell() {
     : OHNE_SPIEL;
   useWeiterTaste(stand !== null);
   useRueckgaengigTaste(stand !== null);
+  const pfad = useRouterState({ select: (s) => s.location.pathname });
+  const toast = useRueckgaengigHinweis(pfad);
   const mentor = useMentor();
   const [mentorOffen, setMentorOffen] = useState(false);
   const mentorKnopf = useRef<HTMLButtonElement>(null);
@@ -244,14 +259,13 @@ export function AppShell() {
       </main>
 
       <Fusszeile />
-      <RueckgaengigAnzeige />
-      {/* Platzhalter für die feste Leiste unten auf kompakten Breiten */}
-      <div aria-hidden className="h-[calc(104px+env(safe-area-inset-bottom))] mittel:hidden" />
+      {toast}
+      {/* Platz unter dem Seitenende: auf dem Handy für die Leiste (104 px) und die Zeile darüber, sonst für den Hinweis. */}
+      <div aria-hidden className="h-[calc(149px+env(safe-area-inset-bottom))] mittel:hidden" />
+      {toast ? <div aria-hidden className="col-start-2 hidden h-20 mittel:block" /> : null}
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
-        <div className="px-4">
-          <WeiterMeldungLeiste />
-        </div>
+        {toast ? null : <WeiterMeldungZeile pfad={pfad} />}
         <div className="flex h-[47px] items-center px-4">
           <div className="w-full">
             <Zeitleiste {...zeit} kompakt />

@@ -112,4 +112,18 @@ describe('Zeitleiste: Aktionspunkte (Z13)', () => {
     rerender(<Zeitleiste monat={monthIndex(2026, 11)} kontostandCent={0} offeneEntscheidungen={0} />);
     expect(screen.queryByText('Aktionspunkte')).toBeNull();
   });
+
+  it('auf dem Handy stehen die freien Punkte unter dem Kontostand (U-03)', () => {
+    render(
+      <Zeitleiste
+        monat={monthIndex(2026, 11)}
+        kontostandCent={4_500_000}
+        offeneEntscheidungen={0}
+        apFrei={12}
+        kompakt
+      />,
+    );
+    expect(screen.getByText('12 Punkte frei')).toBeTruthy();
+    expect(screen.getByText('Aktionspunkte: 12 frei')).toBeTruthy();
+  });
 });
