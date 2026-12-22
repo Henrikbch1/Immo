@@ -20,68 +20,30 @@ import {
   plusMonate,
   pw,
   type Spielstand,
-  type StartprofilId,
 } from '@immo/sim-core';
-import { formatEuro, formatMonat, formatMonatLang, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { objektName } from '../spiel/namen.ts';
 import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
+import { anzahlMonate, euro, monatKurz, monatLang } from './anzeige.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
+import { PROFIL_TEXTE } from './profilTexte.ts';
 import type { WeiterMeldung } from './store.ts';
+
+export {
+  anzahlMonate,
+  anzahlMonaten,
+  euro,
+  euroMitVorzeichen,
+  monatKurz,
+  monatLang,
+} from './anzeige.ts';
+export { PROFIL_TEXTE };
 
 const NBSP = ' ';
 
 function katalogEintragZu(n: Nachricht) {
   return katalogDerApp().find((e) => e.id === n.params.katalogId);
 }
-
-export function monatLang(m: MonthIndex): string {
-  return formatMonatLang(jahrVon(m), monatVon(m));
-}
-
-export function monatKurz(m: MonthIndex): string {
-  return formatMonat(jahrVon(m), monatVon(m));
-}
-
-/** Betrag mit Vorzeichen: „+750,00 €“ bzw. „−120,00 €“ (echtes Minuszeichen). */
-export function euroMitVorzeichen(cent: number, ganz = false): string {
-  if (cent === 0) return formatEuro(0, { ganz });
-  return `${cent > 0 ? '+' : '−'}${formatEuro(Math.abs(cent), { ganz })}`;
-}
-
-/** Betrag, negativ mit echtem Minuszeichen. */
-export function euro(cent: number, ganz = false): string {
-  return cent < 0 ? `−${formatEuro(-cent, { ganz })}` : formatEuro(cent, { ganz });
-}
-
-export function anzahlMonate(n: number): string {
-  return n === 1 ? `1${NBSP}Monat` : `${formatZahl(n)}${NBSP}Monate`;
-}
-
-export const PROFIL_TEXTE: Readonly<Record<StartprofilId, { name: string; kurz: string }>> = {
-  S1: {
-    name: 'Einsteiger 2026',
-    kurz: 'Angestellt und unbefristet. Die erste Wohnung mit genug Puffer.',
-  },
-  S2: {
-    name: 'Paar mit zwei Einkommen',
-    kurz: 'Zwei Gehälter und mehr Eigenkapital. Größere Objekte sind früher erreichbar.',
-  },
-  S3: {
-    name: 'Wenig Eigenkapital, gutes Einkommen',
-    kurz: 'Das Eigenkapital reicht kaum für die Kaufnebenkosten. Hier lernst du Kreditrahmen und Hebel.',
-  },
-  S4: {
-    name: 'Selbständig',
-    kurz: 'Das Netto schwankt von Monat zu Monat. Banken prüfen strenger, ein Puffer zählt doppelt.',
-  },
-  S5: {
-    name: 'Mit Bestand',
-    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Sie kommt mit Sprint Z8 in den Bestand.',
-  },
-  S6: {
-    name: 'Mein echtes Profil',
-    kurz: 'Du trägst deine eigenen Zahlen ein. Sie bleiben auf diesem Gerät.',
-  },
-};
 
 export const HAUSHALT_TEXT: Readonly<Record<Haushalt, string>> = { SINGLE: 'Single', PAAR: 'Paar' };
 export const BESCHAEFTIGUNG_TEXT: Readonly<Record<Beschaeftigung, string>> = {
@@ -130,6 +92,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   NEBENJOB: 'Nebenjob',
   FAMILIENDARLEHEN: 'Familiendarlehen',
   FAMILIENDARLEHEN_RATE: 'Rate für das Familiendarlehen',
+  NETZWERK: 'Treffen mit einem Kontakt',
 };
 
 type Param = Nachricht['params'];
@@ -373,7 +336,15 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Eure geerbte Wohnung',
     text: () => [
       'Ihr habt eine Eigentumswohnung geerbt, ohne Schulden darauf.',
-      'Sie kommt mit Sprint Z8 in deinen Bestand. Bis dahin bringt sie keine Miete und zählt nicht im Kontostand.',
+      'In diesem Spielstand steht sie nicht im Bestand, er ist älter als diese Funktion. Sie bringt keine Miete und zählt nicht im Kontostand. In einem neuen Spiel mit diesem Profil ist sie dabei.',
+    ],
+  },
+  ERBE_ETW: {
+    titel: () => 'Eure geerbte Wohnung',
+    text: (n) => [
+      `Ihr habt eine Eigentumswohnung in ${String(n.params.regionName)} geerbt, ohne Schulden darauf. Sie ist vermietet und steht in deinem Bestand. Miete und Hausgeld laufen ab ${monatLang(n.monat)}.`,
+      `Für die Steuer zählt, was der Erblasser bezahlt hat und wann: Er hat im ${monatLang(zahl(n.params, 'seit') as MonthIndex)} gekauft. Daraus rechnet das Spiel deine Abschreibung, und die Spekulationsfrist ist schon vorbei.`,
+      'Erbschaftsteuer rechnet das Spiel nicht. Den Preis des Erblassers hat es aus dem Preisindex geschätzt.',
     ],
   },
   MONATSABSCHLUSS: {
@@ -670,34 +641,34 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   },
   GUTACHTEN_FERTIG: {
     titel: () => 'Dein Gutachten liegt vor',
-    text: (n) => [
-      `Der Gutachter nennt für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} einen Wert von ${euro(zahl(n.params, 'wertCent'))} mit einer Genauigkeit von etwa ${formatProzentAusBp(zahl(n.params, 'genauigkeitBp'))}.`,
+    text: (n, s) => [
+      `Der Gutachter nennt für „${objektName(s, String(n.params.objektId))}“ einen Wert von ${euro(zahl(n.params, 'wertCent'))} mit einer Genauigkeit von etwa ${formatProzentAusBp(zahl(n.params, 'genauigkeitBp'))}.`,
       'Ein Gutachten zeigt nur, was ein Gutachter sieht. Es verändert den Wert deines Objekts nicht, und im Einzelfall kann es danebenliegen.',
     ],
   },
   VERKAUF_GEBOT: {
     titel: () => 'Neues Gebot für dein Objekt',
-    text: (n) => [
-      `Für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} liegt ein Gebot über ${euro(zahl(n.params, 'preisCent'))} vor (Listenpreis ${euro(zahl(n.params, 'listenpreisCent'))}).`,
+    text: (n, s) => [
+      `Für „${objektName(s, String(n.params.objektId))}“ liegt ein Gebot über ${euro(zahl(n.params, 'preisCent'))} vor (Listenpreis ${euro(zahl(n.params, 'listenpreisCent'))}).`,
       'Du kannst annehmen oder weiter vermarkten. Ein Gebot bleibt nicht ewig bestehen.',
     ],
   },
   VERKAUF_ABSPRUNG: {
     titel: () => 'Der Käufer ist abgesprungen',
-    text: (n) => [
-      `Der Käufer von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat sein Gebot zurückgezogen. Das Objekt ist wieder im Verkauf.`,
+    text: (n, s) => [
+      `Der Käufer von „${objektName(s, String(n.params.objektId))}“ hat sein Gebot zurückgezogen. Das Objekt ist wieder im Verkauf.`,
     ],
   },
   VERKAUF_FINANZIERUNG_GESCHEITERT: {
     titel: () => 'Finanzierung des Käufers gescheitert',
-    text: (n) => [
-      `Die Bank des Käufers von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat die Finanzierung abgelehnt. Der Vertrag ist hinfällig, das Objekt ist wieder im Verkauf.`,
+    text: (n, s) => [
+      `Die Bank des Käufers von „${objektName(s, String(n.params.objektId))}“ hat die Finanzierung abgelehnt. Der Vertrag ist hinfällig, das Objekt ist wieder im Verkauf.`,
     ],
   },
   VERKAUF_VOLLZOGEN: {
     titel: () => 'Verkauf vollzogen',
-    text: (n) => [
-      `Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
+    text: (n, s) => [
+      `„${objektName(s, String(n.params.objektId))}“ gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
     ],
   },
   KRISE_STUFE: {
@@ -715,6 +686,15 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Die Zeitung berichtet mit Verspätung. Die Preise haben sich in den letzten Monaten schon bewegt. Ob der Trend hält, zeigt sich erst im Rückblick, deshalb ist das ein Hinweis und keine Vorhersage.',
     ],
   },
+  NETZWERK_HINWEIS: {
+    titel: (n) => `${String(n.params.name)} hat ein Angebot ohne Inserat`,
+    text: (n) => [
+      `${n.params.rolle === 'BANKBERATER' ? 'Dein Bankberater' : 'Dein Makler'} ${String(n.params.name)} nennt dir ein Angebot in ${String(n.params.regionName)}, das nirgends inseriert ist. Es steht im Markt, und nur du siehst es dort.`,
+      n.params.rolle === 'BANKBERATER'
+        ? 'Du kaufst direkt vom Eigentümer, ohne Maklerprovision. Der Hinweis ist keine Zusage der Bank: Ein Darlehen prüft sie wie jedes andere.'
+        : 'Beim Kauf zahlst du die übliche Maklerprovision. Prüfe das Angebot wie jedes andere, der Hinweis sagt nichts über den Zustand.',
+    ],
+  },
   KRISE_ENDE: {
     titel: () => 'Dein Lauf endet hier',
     text: () => [
@@ -724,8 +704,8 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   },
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
-    text: (n) => [
-      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
+    text: (n, s) => [
+      `Seit der Übergabe von „${objektName(s, String(n.params.objektId))}“ sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
       'Du findest den Rückblick im Bestand beim Objekt, im Überblick.',
     ],
   },
@@ -986,6 +966,9 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
   GUTACHTEN_GUELTIG:
     'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
+  KONTAKT_UNBEKANNT: 'Diesen Kontakt gibt es in deinem Spiel nicht.',
+  KONTAKT_PAUSE:
+    'Ihr habt euch gerade erst getroffen. Lass etwas Zeit vergehen, bevor du dich wieder meldest.',
   VERKAUF_UNBEKANNT: 'Diesen Verkauf gibt es nicht.',
   VERKAUF_LAEUFT: 'Für dieses Objekt läuft schon ein Verkauf. Brich ihn ab, wenn du neu anfangen willst.',
   KRISE_VORBEI: 'Der Lauf ist beendet. Die Krisenanalyse zeigt dir, wie es dazu kam.',
@@ -1061,6 +1044,7 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   optionWaehlen: { tat: 'Option entschieden', knopf: 'Option entscheiden' },
   stundungBeantragen: { tat: 'Stundung beantragt', knopf: 'Stundung beantragen' },
   freihandverkauf: { tat: 'Freihandverkauf gestartet', knopf: 'Freihandverkauf starten' },
+  netzwerkPflegen: { tat: 'Kontakt getroffen', knopf: 'Treffen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
@@ -1118,6 +1102,14 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
     default:
       return { text: n, sichtbar: true };
   }
+}
+
+/** Kurzform für die eine Zeile auf dem Handy; der Link daneben sagt, wie es weitergeht. */
+export function weiterMeldungKurz(m: WeiterMeldung): string {
+  if (m.simulierteMonate === 0) return 'Erst entscheiden.';
+  if (m.entscheidungId) return 'Entscheidung wartet.';
+  if (m.modus === 'MONAT') return `${monatKurz(plusMonate(m.monat, -1))} abgeschlossen.`;
+  return `${anzahlMonate(m.simulierteMonate)} simuliert.`;
 }
 
 export function offenText(n: number): string {

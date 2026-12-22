@@ -178,6 +178,7 @@ function Projekt({ p, los }: { p: ProjektAnsicht; los: (d: BefehlDaten, ok: stri
       ) : null}
       {p.restText ? <p className="mt-2 mb-0">{p.restText}</p> : null}
       {p.kostenText ? <p className="mt-2 mb-0">{p.kostenText}</p> : null}
+      {p.nachlassText ? <p className="mt-2 mb-0 max-w-prose">{p.nachlassText}</p> : null}
       {p.mieterHinweis ? <p className="mt-2 mb-0 max-w-prose">{p.mieterHinweis}</p> : null}
 
       {p.status === 'GEPLANT' ? (

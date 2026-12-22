@@ -2,6 +2,7 @@
  * Lesesichten und Eingaben der Nebenkostenabrechnung (Z10). Die Kosten stammen allein aus dem Hauptbuch (INV-04):
  * Hausgeld je Position mit `betrkvNr`, Grundsteuer, Abrechnungsspitze; Vorauszahlungen aus `BK_VORAUSZAHLUNG`.
  */
+import { buchungenVonBis } from '../buch/journal.ts';
 import { nkaQualitaetBp } from '../dienstleister/qualitaet.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, monthIndex, plusMonate } from '../kern/kalender.ts';
@@ -82,11 +83,8 @@ export function jahresKosten(
   const traegtLeerstand = traeger?.id === mv.id;
   const mietmonate = z.bis - z.von + 1;
   const hausgeldMonate = new Set<number>();
-  for (const b of s.journal) {
-    if (b.einheitId === mv.einheitId && b.art === 'HAUSGELD_UMLAGEF' && b.monat >= jan && b.monat <= dez) {
-      hausgeldMonate.add(b.monat);
-    }
-  }
+  const imJahr = buchungenVonBis(s.journal, jan, dez).filter((b) => b.einheitId === mv.einheitId);
+  for (const b of imJahr) if (b.art === 'HAUSGELD_UMLAGEF') hausgeldMonate.add(b.monat);
   const hm = Math.max(hausgeldMonate.size, 1);
   const unbelegt = Math.max(0, hausgeldMonate.size - [...hausgeldMonate].filter((m) => belegt.has(m)).length);
   const weg = wegVonObjekt(s, einheit.objektId);
@@ -100,8 +98,7 @@ export function jahresKosten(
   let umlagefOhneNr = 0;
   let leer = 0;
   let vorauszahlung = 0;
-  for (const b of s.journal) {
-    if (b.einheitId !== mv.einheitId || b.monat < jan || b.monat > dez) continue;
+  for (const b of imJahr) {
     const imMiet = b.monat >= z.von && b.monat <= z.bis;
     if (b.art === 'BK_VORAUSZAHLUNG') {
       if (imMiet) vorauszahlung += b.betragCent;

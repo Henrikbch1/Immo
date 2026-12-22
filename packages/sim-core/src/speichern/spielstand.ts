@@ -22,6 +22,7 @@ import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
 import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
+import type { NetzwerkZustand } from '../netzwerk/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
@@ -70,7 +71,9 @@ export interface Buchung {
 
 export type NachrichtCode =
   | 'WILLKOMMEN'
+  /** Bis 22.12.2026: S5 ohne Wohnung im Bestand; alte Spielstände tragen die Nachricht noch. */
   | 'ERBE_ETW_FOLGT'
+  | 'ERBE_ETW'
   /** Z19: Marktlage im historischen Szenario (Werte des Monats aus den Reihen mit Quelle). */
   | 'MARKTLAGE'
   /** Z19: Politik-Ereignis in einer Phase (`params.id`, `params.phase`; Text aus `@immo/data`). */
@@ -143,6 +146,8 @@ export type NachrichtCode =
   | 'KRISE_STUFE'
   | 'KRISE_BANK'
   | 'KRISE_ENDE'
+  /** Netzwerk (02 §2.7): ein Kontakt nennt dir ein Angebot ohne Inserat. */
+  | 'NETZWERK_HINWEIS'
   /** Z17: Phasenwechsel der Heimatregion, mit Verzug als Zeitungsmeldung (02 §2.2). */
   | 'REGION_KIPPT'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
@@ -314,6 +319,8 @@ export interface Spielstand {
   tagebuch?: TagebuchEintrag[];
   /** Z21: Meilensteine (A16) und Ziele mit Verlauf (02 §2.18). Fehlt, solange nichts erreicht oder gesetzt ist. */
   wertung?: WertungZustand;
+  /** Kontakte (02 §2.7). Fehlt bis zum ersten Treffen, damit Spiele ohne Netzwerk ihren Hash behalten. */
+  netzwerk?: NetzwerkZustand;
 }
 
 export interface TagebuchEintrag {
@@ -345,16 +352,20 @@ export function spielstandHash(stand: Spielstand): string {
   return pruefsumme(stand);
 }
 
-/** Offene Nachrichten, die „Weiter“ anhalten (02 §1.5 Stoppbedingungen). */
-export function offeneEntscheidungen(stand: Spielstand): Nachricht[] {
-  return Object.keys(stand.posteingang)
-    .sort()
-    .map((id) => stand.posteingang[id] as Nachricht)
-    .filter((n) => n.stoppt && n.status === 'OFFEN');
+export { offeneEntscheidungen } from './entscheidungen.ts';
+
+/** Seed eines Spiels: nur Hexziffern. */
+const SPIEL_SEED = /^[0-9a-f]+$/i;
+/** Abgeleiteter Seed einer Projektion (`<seed>~stress3`, `<seed>~ziel0`); steht nie in einem gespeicherten Spiel. */
+const ABGELEITETER_SEED = /^[0-9a-f]+~[a-z]+[0-9]+$/i;
+
+/** Prüft den Seed eines neuen Spiels. Abgeleitete Seeds sind hier nicht erlaubt. */
+export function pruefeSpielSeed(seed: string): void {
+  if (!SPIEL_SEED.test(seed)) throw new RangeError(`Seed muss hexadezimal sein: ${seed}`);
 }
 
-/** Seed (Hex) als 32-Bit-Zahl für `zufall.ts`. */
+/** Seed als 32-Bit-Zahl für `zufall.ts`; Projektionen rechnen mit einem abgeleiteten Seed (Stresstest, Ziele). */
 export function seedZahl(seed: string): number {
-  if (!/^[0-9a-f]+$/i.test(seed)) throw new RangeError(`Seed muss hexadezimal sein: ${seed}`);
+  if (!ABGELEITETER_SEED.test(seed)) pruefeSpielSeed(seed);
   return hashString(seed.toLowerCase());
 }

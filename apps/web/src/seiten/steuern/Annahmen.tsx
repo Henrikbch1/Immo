@@ -5,6 +5,7 @@ import { Begriff } from '../../komponenten/Begriff.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { euro } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { FehlerZeile, useBefehlMitFehler } from '../instandhaltung/befehlMitFehler.tsx';
 import type { AufteilungSicht, SteuernAnsicht } from './ansicht.ts';
 
@@ -20,6 +21,7 @@ const prozent = (b: number) => String(b / 100).replace('.', ',');
 function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string) => void }) {
   const [wert, setWert] = useState(prozent(a.bodenanteilBp));
   const { los, fehler } = useBefehlMitFehler(onFertig);
+  const name = useNamen().objekt(a.objektId);
   const min = pw('tax.aufteilung.bodenanteil.min') / 100;
   const max = pw('tax.aufteilung.bodenanteil.max') / 100;
   const z = gueltig(wert, min, max);
@@ -29,7 +31,7 @@ function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string)
   const hinweis = neu === null ? 'OK' : aufteilungHinweis(bp(neu), bp(a.referenzBp));
   return (
     <li className="border-b border-border-decor py-3">
-      <p className="m-0 font-medium">Objekt {a.objektId}</p>
+      <p className="m-0 font-medium">{name}</p>
       <p className="mt-0 mb-2 text-sm text-muted">
         {a.quelle === 'REFERENZ'
           ? `Gebäudeanteil geschätzt: Im Spiel gilt ein Bodenanteil von ${formatProzentAusBp(a.referenzBp, 0)}. `
@@ -44,7 +46,7 @@ function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string)
       ) : (
         <div className="max-w-xs">
           <Zahlenfeld
-            label={`Bodenanteil Objekt ${a.objektId}`}
+            label={`Bodenanteil, ${name}`}
             wert={wert}
             onChange={setWert}
             einheit="%"
@@ -62,7 +64,7 @@ function Aufteilung({ a, onFertig }: { a: AufteilungSicht; onFertig: (t: string)
               if (sperre) return;
               los(
                 { typ: 'kaufpreisaufteilungSetzen', objektId: a.objektId, bodenanteilBp: neu },
-                `Aufteilung für Objekt ${a.objektId} festgelegt.`,
+                `Aufteilung für „${name}“ festgelegt.`,
               );
             }}
           >

@@ -80,6 +80,20 @@ describe('Zeitleiste', () => {
     ).toBe('true');
   });
 
+  it('„Weiter bis“ nennt die Grenze im Dativ (B-14)', () => {
+    render(
+      <Zeitleiste
+        monat={monthIndex(2026, 11)}
+        kontostandCent={0}
+        offeneEntscheidungen={0}
+        onWeiter={() => {}}
+        onWeiterBis={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Weiter bis/ }));
+    expect(screen.getByText(/spätestens nach 24\sMonaten\./)).toBeTruthy();
+  });
+
   it('Jahresende: Ziel ist der Januar danach', () => {
     expect(jahresendeZiel(monthIndex(2026, 11))).toBe(monthIndex(2027, 1));
   });
@@ -97,5 +111,19 @@ describe('Zeitleiste: Aktionspunkte (Z13)', () => {
     expect(screen.getByText('0 frei, Engpass')).toBeTruthy();
     rerender(<Zeitleiste monat={monthIndex(2026, 11)} kontostandCent={0} offeneEntscheidungen={0} />);
     expect(screen.queryByText('Aktionspunkte')).toBeNull();
+  });
+
+  it('auf dem Handy stehen die freien Punkte unter dem Kontostand (U-03)', () => {
+    render(
+      <Zeitleiste
+        monat={monthIndex(2026, 11)}
+        kontostandCent={4_500_000}
+        offeneEntscheidungen={0}
+        apFrei={12}
+        kompakt
+      />,
+    );
+    expect(screen.getByText('12 Punkte frei')).toBeTruthy();
+    expect(screen.getByText('Aktionspunkte: 12 frei')).toBeTruthy();
   });
 });

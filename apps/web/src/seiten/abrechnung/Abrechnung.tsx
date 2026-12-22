@@ -1,5 +1,5 @@
 import { cents } from '@immo/sim-core';
-import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { gruppiereDeEingabe } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
@@ -8,10 +8,11 @@ import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
+import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { einheitKurz, objektName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { type AbrechnungSicht, abrechnungsAnsicht } from './ansicht.ts';
 import { EinheitenTabelle } from './EinheitenTabelle.tsx';
@@ -52,7 +53,7 @@ export function Abrechnung() {
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={a.objektId} className={textLinkZiel}>
-          Objekt {a.objektId}
+          {objektName(stand, a.objektId)}
         </ObjektLink>
       </p>
       <h1 className="mt-0 mb-1 text-3xl wrap-anywhere">Nebenkostenabrechnung {a.jahr}</h1>
@@ -91,7 +92,7 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
   return (
     <section aria-labelledby={`abr-${a.id}`} className="mt-10">
       <h2 id={`abr-${a.id}`} className="mt-0 mb-1 text-xl">
-        Einheit {a.einheitId}
+        {einheitKurz(a.einheitId)}
       </h2>
       <p className="mt-0 mb-3 max-w-prose">
         {a.zeile.saldoText}. {a.mietmonate < 12 ? `Abgerechnet werden ${a.mietmonate} Mietmonate. ` : ''}
@@ -100,7 +101,7 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
           : ''}
         {a.zugangText ? ` ${a.zugangText}` : ''}{' '}
         <ErklaerLink
-          was={`Saldo der Abrechnung, Einheit ${a.einheitId}`}
+          was={`Saldo der Abrechnung, ${einheitKurz(a.einheitId)}`}
           onClick={() => setErklaerung('nka.saldo')}
         />
       </p>
@@ -170,7 +171,7 @@ function Erstellen({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) 
           setOffen(false);
         }}
         titel={`Abrechnung ${a.jahr} erstellen`}
-        kopf={`Einheit ${a.einheitId}, Frist ${monatLang(a.zeile.frist)}`}
+        kopf={`${einheitKurz(a.einheitId)}, Frist ${monatLang(a.zeile.frist)}`}
         kontext="Du entscheidest, wie du die Kosten der WEG-Abrechnung auf deinen Mieter überträgst."
         optionen={optionen}
         standardfolge="Ohne Abrechnung vor Ablauf der Frist kannst du keine Nachzahlung mehr verlangen. Ein Guthaben zahlst du trotzdem aus."
@@ -214,13 +215,16 @@ function Versenden({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) 
   );
 }
 
+/** Obergrenze der Vorauszahlung im Monat in Euro (Plausibilität des Feldes, keine Fachzahl). */
+const VORAUSZAHLUNG_MAX_EURO = 10_000;
+
 function Vorauszahlung({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => void }) {
   const fuehreAus = useBefehl();
   const vorschlag = a.vorauszahlungVorschlagCent ?? 0;
   const [wert, setWert] = useState(() => gruppiereDeEingabe(String(Math.round(vorschlag / 100))));
   const [fehler, setFehler] = useState<string | null>(null);
-  const euroWert = parseDeZahl(wert);
-  const betrag = euroWert !== null && Number.isInteger(euroWert) && euroWert >= 0 ? euroWert * 100 : null;
+  const euroWert = gueltig(wert, 0, VORAUSZAHLUNG_MAX_EURO, true);
+  const betrag = euroWert !== null ? euroWert * 100 : null;
   return (
     <section aria-labelledby={`vz-${a.id}`} className="mt-8 max-w-prose">
       <h3 id={`vz-${a.id}`} className="mt-0 mb-1 text-lg">
@@ -238,7 +242,7 @@ function Vorauszahlung({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: stri
           onChange={setWert}
           einheit="€"
           min={0}
-          max={10_000}
+          max={VORAUSZAHLUNG_MAX_EURO}
           ganzzahl
         />
       </div>

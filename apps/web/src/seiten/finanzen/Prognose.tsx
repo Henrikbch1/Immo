@@ -6,28 +6,39 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { zeitscheiben } from '../../spiel/takt.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 
 /**
  * Prognose als Band (S-27): die nächsten zwölf Monate über mehrere Marktverläufe, mit der Reserve-Schwelle als Linie.
- * Die Rechnung läuft nach dem ersten Zeichnen in Abschnitten (nach jedem Pfad eine Pause), damit die Seite bedienbar bleibt;
- * ein neuer Stand verwirft die laufende Rechnung.
+ * Die Rechnung läuft nach dem ersten Zeichnen in kurzen Zeitscheiben, damit die Seite bedienbar bleibt. Ein neuer Stand oder
+ * das Verlassen der Seite bricht sie ab.
  */
-const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 export function Prognose({ stand }: { stand: Spielstand }) {
   const welt = useMemo(() => weltDerApp(), []);
   const [p, setP] = useState<Liquiditaetsprognose | null>(null);
+  const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
   useEffect(() => {
-    let aktuell = true;
+    const abbruch = new AbortController();
     setP(null);
-    void liquiditaetsprognoseInAbschnitten(stand, welt, pause).then((x) => {
-      if (aktuell) setP(x);
-    });
+    setFehler(false);
+    // Erst zeichnen lassen, dann rechnen: sonst liegt der erste Monatsschritt noch vor dem ersten Bild.
+    const start = setTimeout(() => {
+      liquiditaetsprognoseInAbschnitten(stand, welt, { pause: zeitscheiben(), abbruch: abbruch.signal })
+        .then((x) => {
+          if (x && !abbruch.signal.aborted) setP(x);
+        })
+        .catch((e: unknown) => {
+          console.error('Prognose abgebrochen', e);
+          if (!abbruch.signal.aborted) setFehler(true);
+        });
+    }, 0);
     return () => {
-      aktuell = false;
+      clearTimeout(start);
+      abbruch.abort();
     };
   }, [stand, welt]);
 
@@ -37,9 +48,16 @@ export function Prognose({ stand }: { stand: Spielstand }) {
         <h3 id="prognose-titel" className="mt-0 mb-2 text-lg">
           Prognose für die nächsten zwölf Monate
         </h3>
-        <p role="status" className="m-0 text-muted">
-          Die Prognose wird gerechnet.
-        </p>
+        {fehler ? (
+          <p role="alert" className="m-0 max-w-prose">
+            Die Prognose ließ sich für diesen Spielstand nicht rechnen. Dein Spiel ist davon nicht betroffen,
+            alle anderen Zahlen auf dieser Seite stimmen weiter.
+          </p>
+        ) : (
+          <p role="status" className="m-0 text-muted">
+            Die Prognose wird gerechnet.
+          </p>
+        )}
       </section>
     );
   }

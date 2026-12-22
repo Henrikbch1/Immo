@@ -6,6 +6,7 @@ import {
   type FehlerCode,
   monatsSchritt,
   monthIndex,
+  type Nachricht,
   type NachrichtCode,
   neuesSpiel,
   plusMonate,
@@ -61,6 +62,8 @@ function staende(): Spielstand[] {
   minus = weiter(minus, { typ: 'MONAT' }).stand;
   liste.push(minus);
   liste.push(...pruefStaende());
+  // S5 mit Welt: die geerbte Wohnung steht im Startbestand.
+  liste.push(neuesSpiel({ profilId: 'S5', seed: SEED, welt: weltDerApp() }));
   return liste;
 }
 
@@ -158,8 +161,23 @@ describe('Texte zum Spielzustand', () => {
       // Z19: nur in historischen Szenarien, Texte prüft „Szenariotexte“ unten.
       'MARKTLAGE',
       'POLITIK',
+      // Netzwerk: Hinweis eines Kontakts, Texte prüft „Netzwerktexte“ unten.
+      'NETZWERK_HINWEIS',
+      // S5 vor dem 22.12.2026, nur noch in alten Spielständen; Text prüft „Geerbte Wohnung“ unten.
+      'ERBE_ETW_FOLGT',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
+  });
+
+  it('Geerbte Wohnung (S5): neue Spiele nennen Objekt und Steuerfolge, alte Spielstände sagen, dass sie fehlt', () => {
+    const s = neuesSpiel({ profilId: 'S5', seed: SEED, welt: weltDerApp() });
+    const n = Object.values(s.posteingang).find((x) => x.code === 'ERBE_ETW') as Nachricht;
+    const neu = NACHRICHT_TEXTE.ERBE_ETW.text(n, s).join(' ');
+    expect(neu).toContain('Eigentumswohnung in Bremen geerbt');
+    expect(neu).toContain('Er hat im November 2011 gekauft');
+    const alt = NACHRICHT_TEXTE.ERBE_ETW_FOLGT.text({ ...n, code: 'ERBE_ETW_FOLGT' }, s);
+    for (const absatz of alt) sauber(absatz);
+    expect(alt.join(' ')).toContain('In diesem Spielstand steht sie nicht im Bestand');
   });
 
   it('Szenariotexte (Z19): Marktlage mit Quelle und Werten bis heute, Politik je Phase ohne verbotene Zeichen', () => {
@@ -181,6 +199,26 @@ describe('Texte zum Spielzustand', () => {
       const t = NACHRICHT_TEXTE.POLITIK.text(n, s);
       for (const a of [NACHRICHT_TEXTE.POLITIK.titel(n), ...t]) sauber(a);
       expect(t[0]).toMatch(/^Angekündigt, nicht beschlossen/);
+    }
+  });
+
+  it('Netzwerktexte: Hinweis von Makler und Bankberater, die Bank sagt damit nichts zu (INV-14)', () => {
+    const [s] = staende();
+    if (!s) throw new Error('kein Stand');
+    for (const rolle of ['MAKLER', 'BANKBERATER']) {
+      const n = {
+        id: 'x',
+        monat: s.uhr.monat,
+        gelesen: false,
+        stoppt: false,
+        status: 'INFO' as const,
+        code: 'NETZWERK_HINWEIS' as const,
+        params: { rolle, name: 'A. Behrens', regionName: 'Bremen', angebotId: 'A-R01-330-901' },
+      };
+      sauber(NACHRICHT_TEXTE.NETZWERK_HINWEIS.titel(n));
+      const t = NACHRICHT_TEXTE.NETZWERK_HINWEIS.text(n, s);
+      for (const a of t) sauber(a);
+      expect(t.join(' ')).toContain(rolle === 'MAKLER' ? 'Maklerprovision' : 'keine Zusage der Bank');
     }
   });
 

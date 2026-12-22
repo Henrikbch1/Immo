@@ -56,8 +56,9 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
     <div className="max-w-4xl">
       <h1 className="mt-0 mb-1 text-3xl">Krise</h1>
       <p className="mt-0 mb-5 max-w-prose text-muted">
-        Hier siehst du, wo du stehst, was die Bank als Nächstes tut und welche Wege du hast. Jeder Weg zeigt
-        vorher, was er bringt.
+        {a.ruhig
+          ? 'Im Moment ist nichts zu tun. Diese Seite füllt sich, wenn dein Geld knapp wird.'
+          : 'Hier siehst du, wo du stehst, was die Bank als Nächstes tut und welche Wege du hast. Jeder Weg zeigt vorher, was er bringt.'}
       </p>
 
       <section aria-labelledby="krise-lage" className="mb-8">
@@ -69,15 +70,17 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
           <Kennzahl titel="Reichweite deiner Reserve" wert={a.reichweite} status="ABGELEITET" />
           <Kennzahl titel="Überziehungsrahmen" wert={a.dispoText} status="GESCHÄTZT" />
         </dl>
-        <div
-          className="mt-3 max-w-xl"
-          role="img"
-          aria-label={`Rahmen zu ${a.dispoAnteilProzent} Prozent genutzt`}
-        >
-          <div className="h-2 rounded-bedien bg-surface">
-            <div className="h-2 rounded-bedien bg-critical" style={{ width: `${a.dispoAnteilProzent}%` }} />
+        {a.dispoAnteilProzent > 0 ? (
+          <div
+            className="mt-3 max-w-xl"
+            role="img"
+            aria-label={`Rahmen zu ${a.dispoAnteilProzent} Prozent genutzt`}
+          >
+            <div className="h-2 rounded-bedien bg-surface">
+              <div className="h-2 rounded-bedien bg-critical" style={{ width: `${a.dispoAnteilProzent}%` }} />
+            </div>
           </div>
-        </div>
+        ) : null}
         {a.rueckstaende.length > 0 ? (
           <table className="tabular mt-4 w-full max-w-md border-collapse">
             <caption className="mb-1 text-left font-medium">Offene Zahlungen</caption>
@@ -99,84 +102,96 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
         <h2 id="krise-bank" className="mt-0 mb-2 text-xl">
           Was die Bank tut
         </h2>
-        <ol className="m-0 flex max-w-xl list-none flex-col gap-1 p-0">
-          {a.bank.map((s) => (
-            <li
-              key={s.name}
-              aria-current={s.stand === 'aktuell' ? 'step' : undefined}
-              className={`flex min-h-11 items-center gap-3 border-l-4 px-3 ${s.stand === 'aktuell' ? 'border-critical bg-surface font-medium' : 'border-border'}`}
-            >
-              <span>{s.name}</span>
-              <span className="text-muted">
-                {s.stand === 'erledigt'
-                  ? 'erreicht'
-                  : s.stand === 'aktuell'
-                    ? `jetzt${s.monat !== undefined ? ` seit ${monatLang(s.monat)}` : ''}`
-                    : 'noch offen'}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-3 max-w-prose">{a.nichtsTun}</p>
+        {a.ruhig ? null : (
+          <ol className="m-0 flex max-w-xl list-none flex-col gap-1 p-0">
+            {a.bank.map((s, i) => (
+              <li
+                key={s.name}
+                aria-current={s.stand === 'aktuell' ? 'step' : undefined}
+                className={`flex min-h-11 items-center gap-3 border-l-4 px-3 ${s.stand !== 'aktuell' ? 'border-border' : i === 0 ? 'border-primary bg-surface font-medium' : 'border-critical bg-surface font-medium'}`}
+              >
+                <span>{s.name}</span>
+                <span className="text-muted">
+                  {s.stand === 'erledigt'
+                    ? 'erreicht'
+                    : s.stand === 'aktuell'
+                      ? `jetzt${s.monat !== undefined ? ` seit ${monatLang(s.monat)}` : ''}`
+                      : 'noch offen'}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className={`${a.ruhig ? 'mt-0' : 'mt-3'} mb-0 max-w-prose`}>{a.nichtsTun}</p>
       </section>
 
       <section aria-labelledby="krise-optionen" className="mb-8">
         <h2 id="krise-optionen" className="mt-0 mb-1 text-xl">
           Deine Optionen
         </h2>
-        <p className="mt-0 mb-3 max-w-prose text-muted">
-          Die Bank kündigt erst, wenn du über jede Option entschieden hast. Nichts zu tun ist auch eine
-          Entscheidung, und die Folgen stehen weiter unten.
-        </p>
-        {fehler ? (
-          <p role="alert" className="mb-3 max-w-prose text-critical">
-            {fehler}
-          </p>
-        ) : null}
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
-          {a.optionen.map((o) => (
-            <li key={o.key} className="flex flex-col rounded-blatt border border-border bg-raised p-4">
-              <h3 className="mt-0 mb-1 text-lg">{o.titel}</h3>
-              <p className="mt-0 mb-3">{o.beschreibung}</p>
-              <dl className="tabular m-0 mb-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-                {o.folgen.map((f) => (
-                  <div key={f.label} className="contents">
-                    <dt className="text-muted">{f.label}</dt>
-                    <dd className="m-0 text-right">{f.wert}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-auto flex flex-wrap gap-2">
-                {o.status === 'VERFUEGBAR' ? (
-                  <>
-                    {offen === o.key ? (
-                      <button type="button" className={knopfPrimaer} onClick={() => waehle(o)}>
-                        Ja, jetzt so entscheiden
-                      </button>
+        {a.ruhig ? (
+          <Ruhig optionen={a.optionen} />
+        ) : (
+          <>
+            <p className="mt-0 mb-3 max-w-prose text-muted">
+              Die Bank kündigt erst, wenn du über jede Option entschieden hast. Nichts zu tun ist auch eine
+              Entscheidung, und die Folgen stehen weiter unten.
+            </p>
+            {fehler ? (
+              <p role="alert" className="mb-3 max-w-prose text-critical">
+                {fehler}
+              </p>
+            ) : null}
+            <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+              {a.optionen.map((o) => (
+                <li key={o.key} className="flex flex-col rounded-blatt border border-border bg-raised p-4">
+                  <h3 className="mt-0 mb-1 text-lg">{o.titel}</h3>
+                  <p className="mt-0 mb-3">{o.beschreibung}</p>
+                  <dl className="tabular m-0 mb-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+                    {o.folgen.map((f) => (
+                      <div key={f.label} className="contents">
+                        <dt className="text-muted">{f.label}</dt>
+                        <dd className="m-0 text-right">{f.wert}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="mt-auto flex flex-wrap gap-2">
+                    {o.status === 'VERFUEGBAR' ? (
+                      <>
+                        {offen === o.key ? (
+                          <button type="button" className={knopfPrimaer} onClick={() => waehle(o)}>
+                            Ja, jetzt so entscheiden
+                          </button>
+                        ) : (
+                          <button type="button" className={knopfPrimaer} onClick={() => setOffen(o.key)}>
+                            Das prüfen und wählen
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={knopfUmriss}
+                          onClick={() =>
+                            ausfuehren({ typ: 'optionWaehlen', optionId: o.id, annehmen: false })
+                          }
+                        >
+                          {o.art === 'VERKAUF' && a.optionen.filter((x) => x.art === 'VERKAUF').length > 1
+                            ? 'Ablehnen für alle Objekte'
+                            : 'Ablehnen'}
+                        </button>
+                      </>
                     ) : (
-                      <button type="button" className={knopfPrimaer} onClick={() => setOffen(o.key)}>
-                        Das prüfen und wählen
-                      </button>
+                      <p className="m-0 font-medium">{o.status === 'GEWAEHLT' ? 'Gewählt' : 'Abgelehnt'}</p>
                     )}
-                    <button
-                      type="button"
-                      className={knopfUmriss}
-                      onClick={() => ausfuehren({ typ: 'optionWaehlen', optionId: o.id, annehmen: false })}
-                    >
-                      {o.art === 'VERKAUF' && a.optionen.filter((x) => x.art === 'VERKAUF').length > 1
-                        ? 'Ablehnen für alle Objekte'
-                        : 'Ablehnen'}
-                    </button>
-                  </>
-                ) : (
-                  <p className="m-0 font-medium">{o.status === 'GEWAEHLT' ? 'Gewählt' : 'Abgelehnt'}</p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        {a.alleEntschieden ? null : (
-          <p className="mt-3 max-w-prose">Noch nicht entschieden. Nimmst du nichts an, gilt: {a.nichtsTun}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {a.alleEntschieden ? null : (
+              <p className="mt-3 max-w-prose">
+                Noch nicht entschieden. Nimmst du nichts an, gilt: {a.nichtsTun}
+              </p>
+            )}
+          </>
         )}
       </section>
 
@@ -233,6 +248,22 @@ function KriseMitSpiel({ stand }: { stand: Spielstand }) {
         </section>
       )}
     </div>
+  );
+}
+
+/** Stufe 0: Notwege sind hier kein Angebot, nur benannt. Was du schon gewählt hast, bleibt stehen. */
+function Ruhig({ optionen }: { optionen: readonly OptionKarte[] }) {
+  const gewaehlt = optionen.filter((o) => o.status === 'GEWAEHLT');
+  return (
+    <>
+      <p className="mt-0 mb-0 max-w-prose">
+        Sinkt deine Reserve unter sechs Monate, stehen hier Wege heraus: Rate stunden, ein Objekt verkaufen,
+        Nebenjob, Familiendarlehen. Bis dahin brauchst du keinen davon.
+      </p>
+      {gewaehlt.length > 0 ? (
+        <p className="mt-2 mb-0 max-w-prose">Schon gewählt: {gewaehlt.map((o) => o.titel).join(', ')}.</p>
+      ) : null}
+    </>
   );
 }
 

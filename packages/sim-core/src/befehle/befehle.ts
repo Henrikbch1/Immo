@@ -20,6 +20,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { krisenFehler, wendeKrisenBefehlAn } from '../krise/befehle.ts';
 import type { Glaeubiger, OptionId } from '../krise/typen.ts';
+import { netzwerkFehler, wendeNetzwerkBefehlAn } from '../netzwerk/befehle.ts';
 import { pw } from '../parameter/parameter.ts';
 import type {
   Annahmen,
@@ -183,6 +184,8 @@ export type Befehl =
   /** Delegation (02 §2.7, Z13): Verwalter für ein Objekt beauftragen oder nach der Mindestlaufzeit kündigen. */
   | (BefehlBasis & { typ: 'delegieren'; objektId: string; rolle: Rolle })
   | (BefehlBasis & { typ: 'delegationKuendigen'; objektId: string })
+  /** Netzwerk (02 §2.7): Treffen mit einem Makler, Bankberater oder Handwerker (`kontaktId`, z. B. `MAKLER-R01`). */
+  | (BefehlBasis & { typ: 'netzwerkPflegen'; kontaktId: string })
   /** Bewertung (02 §2.16, Z16): Verkehrswertgutachten für ein Objekt (Honorar, ein Monat; deckt nur auf, ändert den Wert nie, INV-16). */
   | (BefehlBasis & { typ: 'gutachtenBeauftragen'; objektId: string })
   /**
@@ -341,7 +344,9 @@ export type FehlerCode =
   | 'UEBER_RECHT'
   | 'ANSCHLUSS_GEWAEHLT'
   | 'ANSCHLUSS_GESPERRT'
-  | 'GUTACHTEN_GUELTIG';
+  | 'GUTACHTEN_GUELTIG'
+  | 'KONTAKT_UNBEKANNT'
+  | 'KONTAKT_PAUSE';
 
 export interface Fehler {
   code: FehlerCode;
@@ -555,6 +560,8 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return zielFehler(stand, b);
     case 'wegAbstimmen':
       return wegFehler(stand, b);
+    case 'netzwerkPflegen':
+      return netzwerkFehler(stand, b);
     case 'gutachtenBeauftragen':
       return gutachtenFehler(stand, b, welt);
     case 'verkaufStarten':
@@ -797,6 +804,10 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'wegAbstimmen': {
       neu = wendeWegBefehlAn(stand, b);
+      break;
+    }
+    case 'netzwerkPflegen': {
+      neu = wendeNetzwerkBefehlAn(stand, b);
       break;
     }
     case 'gutachtenBeauftragen': {

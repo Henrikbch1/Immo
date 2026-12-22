@@ -63,9 +63,7 @@ export function Regionen() {
         <div className="mt-6 rounded-blatt border border-dashed border-border-control p-8 text-center">
           <MapPinned aria-hidden size={40} strokeWidth={1.5} className="mx-auto text-muted" />
           <p className="mb-1 text-lg font-semibold">Noch keine Gebietsdaten</p>
-          <p className="mt-0 text-muted">
-            Hier erscheinen Karte, Gebietsliste und Regionen-Profile (Sprint Z4).
-          </p>
+          <p className="mt-0 text-muted">Hier erscheinen Karte, Gebietsliste und Regionen-Profile.</p>
         </div>
       ) : null}
       {stand !== 'laedt' && stand.art === 'fehler' ? (

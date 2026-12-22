@@ -8,6 +8,7 @@ import {
   formatProzentAusBp,
   formatZahl,
   gruppiereDeEingabe,
+  normalisiereDeEingabe,
   parseDeZahl,
 } from './format.ts';
 
@@ -46,6 +47,19 @@ describe('Eingaben de-DE', () => {
     expect(parseDeZahl('0')).toBe(0);
   });
 
+  it('liest einen Punkt mit ein oder zwei Endziffern als Dezimalzeichen (B-12)', () => {
+    expect(parseDeZahl('4.5')).toBe(4.5);
+    expect(parseDeZahl('1.75 %')).toBe(1.75);
+    expect(parseDeZahl('1.234.5')).toBe(1234.5);
+    expect(parseDeZahl('1234.56')).toBe(1234.56);
+    // drei Endziffern bleiben eine Tausendergruppe
+    expect(parseDeZahl('4.500')).toBe(4500);
+    expect(parseDeZahl('1.234.567')).toBe(1234567);
+    // mitten im Tippen: ein Trennzeichen am Ende ist noch kein Fehler
+    expect(parseDeZahl('300.')).toBe(300);
+    expect(parseDeZahl('4,')).toBe(4);
+  });
+
   it('lehnt Unsinn ab', () => {
     expect(parseDeZahl('')).toBeNull();
     expect(parseDeZahl('abc')).toBeNull();
@@ -69,6 +83,38 @@ describe('gruppiereDeEingabe', () => {
     expect(gruppiereDeEingabe('4,')).toBe('4,');
     expect(gruppiereDeEingabe('-2500')).toBe('-2.500');
     expect(gruppiereDeEingabe('')).toBe('');
+  });
+  /** Tippt Zeichen für Zeichen ans Ende, wie ein Zahlenfeld es sieht. */
+  const tippe = (text: string, start = '') => [...text].reduce((w, z) => gruppiereDeEingabe(w + z, w), start);
+
+  it('getippter oder eingefügter Dezimalpunkt bleibt stehen (B-12)', () => {
+    expect(tippe('4.5')).toBe('4.5');
+    expect(tippe('1.75')).toBe('1.75');
+    expect(gruppiereDeEingabe('4.5', '')).toBe('4.5');
+    expect(gruppiereDeEingabe('4.5', '1.000')).toBe('4.5');
+    expect(parseDeZahl(tippe('1234.5'))).toBe(1234.5);
+    expect(tippe('-2.5')).toBe('-2.5');
+  });
+  it('selbst getippte Tausenderpunkte ergeben weiter ganze Zahlen', () => {
+    expect(tippe('300.000')).toBe('300.000');
+    expect(tippe('1.234.567')).toBe('1.234.567');
+    expect(tippe('250000')).toBe('250.000');
+    expect(tippe('1.234,56')).toBe('1.234,56');
+  });
+  it('Löschen in einer gruppierten Zahl macht aus dem Tausenderpunkt kein Dezimalzeichen', () => {
+    expect(gruppiereDeEingabe('1.00', '1.000')).toBe('100');
+    expect(gruppiereDeEingabe('12.34', '12.345')).toBe('1.234');
+    expect(gruppiereDeEingabe('300.00', '300.000')).toBe('30.000');
+    expect(gruppiereDeEingabe('4.', '4.5')).toBe('4.');
+    expect(gruppiereDeEingabe('4.5', '4.55')).toBe('4.5');
+  });
+  it('nach dem Verlassen steht das Komma da', () => {
+    expect(normalisiereDeEingabe('4.5')).toBe('4,5');
+    expect(normalisiereDeEingabe('1.234.5')).toBe('1.234,5');
+    expect(normalisiereDeEingabe('300.')).toBe('300');
+    expect(normalisiereDeEingabe('4,')).toBe('4');
+    for (const unveraendert of ['', '300.000', '4,5', 'abc', '1.23,4'])
+      expect(normalisiereDeEingabe(unveraendert)).toBe(unveraendert);
   });
   it('lässt Ungültiges unverändert', () => {
     expect(gruppiereDeEingabe('abc')).toBe('abc');

@@ -16,6 +16,8 @@ export interface AngebotSicht {
   regionId: string;
   objektart: Angebot['objektart'];
   kanal: Angebot['kanal'];
+  /** Kontakt, von dem der Hinweis kam; fehlt bei Marktangeboten. */
+  kontaktId?: string;
   eingestellt: MonthIndex;
   preisCent: Cents;
   preisschritt: number;
@@ -75,6 +77,7 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     regionId: a.regionId,
     objektart: a.objektart,
     kanal: a.kanal,
+    ...(a.kontaktId !== undefined ? { kontaktId: a.kontaktId } : {}),
     eingestellt: a.eingestellt,
     preisCent: a.preisCent,
     preisschritt: a.preisschritt,

@@ -24,7 +24,6 @@ import {
   vermoegenswasserfall,
 } from '@immo/sim-core';
 import type { WasserfallEingabe } from '../../komponenten/diagramme/skalen.ts';
-import { jahrAusSuche } from '../../spiel/suche.ts';
 import {
   BEFEHL_AKTION,
   euro,
@@ -46,13 +45,7 @@ import {
   WASSERFALL_LABEL,
 } from './texte.ts';
 
-export interface JahresberichtSuche {
-  jahr?: number;
-}
-
-export function jahresberichtSucheAus(s: Record<string, unknown>): JahresberichtSuche {
-  return jahrAusSuche(s);
-}
+export { type JahresberichtSuche, jahresberichtSucheAus } from './suche.ts';
 
 export interface KernZeile {
   id: string;

@@ -5,7 +5,7 @@
  */
 import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
 import { objektArt } from '../bestand/select.ts';
-import type { Objektart } from '../bestand/typen.ts';
+import { einstandCent, type Objektart } from '../bestand/typen.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
@@ -63,7 +63,10 @@ export interface ObjektDetail {
   regionId: string;
   /** Wohnung (`ETW`, mit WEG) oder Mehrfamilienhaus (`MFH`, Alleineigentum). */
   art: Objektart;
+  /** Kaufpreis; bei einer geerbten Wohnung der Preis des Erblassers. */
   kaufpreisCent: Cents;
+  /** Geerbt statt gekauft: wann der Erblasser gekauft hat und der Wert, mit dem das Objekt zu dir kam. */
+  erbe?: { anschaffung: MonthIndex; wertCent: Cents };
   marktwert: MarktwertBand;
   restschuldCent: Cents;
   /** Restschuld zur Mitte des Marktwertbands; `null` ohne Marktwert. */
@@ -71,6 +74,8 @@ export interface ObjektDetail {
   /** Ist des letzten abgeschlossenen Monats: Mieten, Hausgeld, Zinsen und Tilgung dieses Objekts. */
   cashflowIst: {
     monat: MonthIndex;
+    /** Das Objekt kam erst danach in den Bestand und hat noch keine Buchung: 0 ist dann kein Ergebnis. */
+    offen: boolean;
     nachFinanzierungCent: number;
     /** Aufteilung für den Wasserfall (Vorzeichen wie im Hauptbuch). */
     mietenCent: number;
@@ -103,6 +108,9 @@ const FINANZ_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'GRUNDSTEUER',
   'SONDERUMLAGE',
   'NKA_SALDO',
+  // Hauspolice, eigene Policen und Verwaltung gehören zu den laufenden Kosten, wie im Portfolio (B-17).
+  'VERSICHERUNG_PRAEMIE',
+  'VERWALTER_HONORAR',
   'ZINS_DARLEHEN',
   'TILGUNG',
 ]);
@@ -113,6 +121,8 @@ const HAUSGELD_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'HAUSGELD_SPITZE',
   'GRUNDSTEUER',
   'SONDERUMLAGE',
+  'VERSICHERUNG_PRAEMIE',
+  'VERWALTER_HONORAR',
 ]);
 
 /** Monatlich wiederkehrendes Hausgeld; Spitze, Grundsteuer (vierteljährlich) und Sonderumlage sind einmalig im Monat. */
@@ -260,11 +270,18 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     regionId: o.regionId,
     art: objektArt(o),
     kaufpreisCent: o.kaufpreisCent,
+    ...(o.erbe ? { erbe: o.erbe } : {}),
     marktwert,
     restschuldCent: cents(restschuldCent),
     beleihungBp: mitte > 0 ? bp(roundHalfAwayFromZero((restschuldCent * EINS) / mitte)) : null,
     cashflowIst: {
       monat,
+      offen:
+        monat < o.nlw &&
+        teile.mieten === 0 &&
+        teile.hausgeld === 0 &&
+        teile.zinsen === 0 &&
+        teile.tilgung === 0,
       nachFinanzierungCent: nachFinanzierung,
       mietenCent: teile.mieten,
       hausgeldCent: teile.hausgeld,
@@ -272,7 +289,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
       tilgungCent: teile.tilgung,
     },
     bruttorenditeBp: bp(
-      o.kaufpreisCent > 0 ? roundHalfAwayFromZero((mieteJahr * EINS) / o.kaufpreisCent) : 0,
+      einstandCent(o) > 0 ? roundHalfAwayFromZero((mieteJahr * EINS) / einstandCent(o)) : 0,
     ),
     einheiten: zeilen,
     darlehen,

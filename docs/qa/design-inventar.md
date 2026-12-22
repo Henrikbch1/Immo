@@ -5,10 +5,10 @@ Stand: 15.12.2026 (Sprint Z21) · Grundlage: ADR 0012 (Katasterpapier, Register,
 
 ## Screenshots
 
-Erzeugen (nicht im Repo, landen in `.logs/inventar/hell/` und `.logs/inventar/dunkel/`):
+Erzeugen (nicht im Repo, landen je Gerät in `.logs/inventar/desktop/{hell,dunkel}/` und `.logs/inventar/handy/{hell,dunkel}/`):
 
 ```bash
-INVENTAR=1 pnpm --filter @immo/web exec playwright test e2e/inventar.spec.ts --project desktop --trace off
+INVENTAR=1 pnpm --filter @immo/web exec playwright test e2e/inventar.spec.ts --trace off
 ```
 
 Die Spezifikation `apps/web/e2e/inventar.spec.ts` besucht alle Routen aus `src/router.tsx` ohne Parameter, dazu je ein

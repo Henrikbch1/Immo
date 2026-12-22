@@ -3,6 +3,9 @@
  * wird nur zur Anzeige, gebucht wird ausschließlich im Rechenkern.
  */
 import {
+  ARTEN,
+  type BuchungsArt,
+  buchungenImMonat,
   jahrVon,
   type MonatsAbschluss,
   type MonthIndex,
@@ -12,6 +15,9 @@ import {
   type Spielstand,
 } from '@immo/sim-core';
 import { type AbschlussAnzeige, alsNeu, imPosteingang } from './postAnzeige.ts';
+import { POST_FILTER, type PostFilter } from './suche.ts';
+
+export { POST_FILTER, type PostFilter, postFilterAusSuche } from './suche.ts';
 
 /** Liquiditätsreserve: Kontostand geteilt durch Lebenshaltung im Monat. `null` ohne Lebenshaltung. */
 export function reserveMonate(stand: Spielstand): number | null {
@@ -36,6 +42,49 @@ export function letzterMonat(stand: Spielstand): LetzterMonat {
   };
 }
 
+export type MonatsBereich = 'HAUSHALT' | 'OBJEKTE' | 'EINMALIG';
+
+export interface MonatsAufteilung {
+  /** Nur Gehalt und Lebenshaltung gebucht: dann reicht ein Satz, die Bereiche wären doppelt. */
+  nurHaushalt: boolean;
+  /** Saldo je Bereich mit Buchungen, in fester Reihenfolge; die Summe ist der Überschuss des Monats. */
+  bereiche: Array<{ bereich: MonatsBereich; saldoCent: number }>;
+}
+
+const HAUSHALT_ARTEN: ReadonlySet<BuchungsArt> = new Set([
+  'GEHALT',
+  'LEBENSHALTUNG',
+  'NEBENJOB',
+  'FAMILIENDARLEHEN_RATE',
+]);
+const OBJEKT_ARTEN_FINANZIERUNG: ReadonlySet<BuchungsArt> = new Set(['ZINS_DARLEHEN', 'TILGUNG']);
+
+/** Haushalt läuft jeden Monat, Objekte bündeln Betrieb und Raten, der Rest (Kauf, Darlehen, Steuern) ist einmalig. */
+function bereichVon(art: BuchungsArt): MonatsBereich {
+  if (HAUSHALT_ARTEN.has(art)) return 'HAUSHALT';
+  if (OBJEKT_ARTEN_FINANZIERUNG.has(art)) return 'OBJEKTE';
+  return ARTEN[art].stufe === 'OPERATIV' && art !== 'SONDERUMLAGE' ? 'OBJEKTE' : 'EINMALIG';
+}
+
+/** Teilt den Überschuss eines abgeschlossenen Monats nach seiner Herkunft auf (Summe = `saldoCent` des Abschlusses). */
+export function monatsAufteilung(stand: Pick<Spielstand, 'journal'>, monat: MonthIndex): MonatsAufteilung {
+  const summen = new Map<MonatsBereich, number>();
+  let nurHaushalt = true;
+  for (const b of buchungenImMonat(stand.journal, monat)) {
+    if (b.art === 'START') continue;
+    if (b.art !== 'GEHALT' && b.art !== 'LEBENSHALTUNG') nurHaushalt = false;
+    const bereich = bereichVon(b.art);
+    summen.set(bereich, (summen.get(bereich) ?? 0) + b.betragCent);
+  }
+  return {
+    nurHaushalt,
+    bereiche: (['HAUSHALT', 'OBJEKTE', 'EINMALIG'] as const).flatMap((bereich) => {
+      const saldoCent = summen.get(bereich);
+      return saldoCent === undefined ? [] : [{ bereich, saldoCent }];
+    }),
+  };
+}
+
 export type Termin =
   | { art: 'MONATSABSCHLUSS'; monat: MonthIndex }
   | { art: 'NEUES_JAHR'; monat: MonthIndex }
@@ -55,9 +104,6 @@ export function demnaechst(stand: Spielstand, monate = 6): Termin[] {
   }
   return termine.sort((a, b) => a.monat - b.monat);
 }
-
-export type PostFilter = 'offen' | 'info' | 'erledigt' | 'verpasst';
-export const POST_FILTER: readonly PostFilter[] = ['offen', 'info', 'erledigt', 'verpasst'];
 
 export function passtZuFilter(n: Nachricht, f: PostFilter): boolean {
   switch (f) {
@@ -113,9 +159,4 @@ export function zeilenMitMonaten(liste: readonly Nachricht[]): PostZeile[] {
 
 export function ungeleseneInfos(stand: Spielstand, anzeige: AbschlussAnzeige = 'zeigen'): number {
   return Object.values(stand.posteingang).filter((n) => n.status === 'INFO' && alsNeu(n, anzeige)).length;
-}
-
-/** Suchparameter `filter` prüfen (unbekannte Werte fallen weg). */
-export function postFilterAusSuche(wert: unknown): PostFilter | undefined {
-  return POST_FILTER.find((f) => f === wert);
 }

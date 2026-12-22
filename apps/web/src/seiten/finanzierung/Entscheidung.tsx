@@ -1,7 +1,7 @@
 import type { BefehlDaten, Spielstand } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
-import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
@@ -66,8 +66,11 @@ function EntscheidungMitSpiel({ stand, dealId }: { stand: Spielstand; dealId: st
       <h1 className="mt-0 mb-1 text-3xl">Bankentscheidung: {titel}</h1>
       <p className="mt-0 mb-1 max-w-prose text-muted">
         Der Prüfzins der Bank ist nicht dein Zins: Sie testet, ob du die Rate auch bei höheren Zinsen trägst.
-        Wie die Bank deinen Haushalt rechnet, siehst du in Schritt 2 der Anfrage. Eine Lektion dazu gibt es,
-        sobald der Lernbereich fertig ist.
+        Wie die Bank deinen Haushalt rechnet, siehst du in Schritt 2 der Anfrage. Mehr dazu in der Lektion{' '}
+        <Link to="/lektion/$id" params={{ id: 'l13' }} className={textLink}>
+          Die Bank rechnet vorsichtiger als du
+        </Link>
+        .
       </p>
       {ansicht.kaufpreisCent !== null ? (
         <p className="mt-0 mb-1 max-w-prose text-muted">

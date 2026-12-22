@@ -7,6 +7,8 @@ const SCHLUESSEL = 'immo.markt.rueckkehr';
 export interface MarktPosition {
   id: string;
   y: number;
+  /** So viele Karten waren offen (Liste in Portionen). */
+  offen?: number;
 }
 
 function speicher(): Storage | null {
@@ -17,8 +19,9 @@ function speicher(): Storage | null {
   }
 }
 
-export function merkeMarktPosition(id: string): void {
-  speicher()?.setItem(SCHLUESSEL, JSON.stringify({ id, y: window.scrollY } satisfies MarktPosition));
+export function merkeMarktPosition(id: string, offen?: number): void {
+  const pos: MarktPosition = { id, y: window.scrollY, ...(offen !== undefined ? { offen } : {}) };
+  speicher()?.setItem(SCHLUESSEL, JSON.stringify(pos));
 }
 
 export function holeMarktPosition(): MarktPosition | null {
@@ -26,7 +29,8 @@ export function holeMarktPosition(): MarktPosition | null {
   if (!roh) return null;
   try {
     const p = JSON.parse(roh) as Partial<MarktPosition>;
-    return typeof p.id === 'string' && typeof p.y === 'number' ? { id: p.id, y: p.y } : null;
+    if (typeof p.id !== 'string' || typeof p.y !== 'number') return null;
+    return { id: p.id, y: p.y, ...(Number.isInteger(p.offen) ? { offen: p.offen as number } : {}) };
   } catch {
     return null;
   }

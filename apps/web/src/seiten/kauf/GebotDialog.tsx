@@ -1,12 +1,15 @@
 import { cents, cfMonatBeiPreis } from '@immo/sim-core';
-import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { gruppiereDeEingabe } from '@immo/ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
+import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import type { GebotAnsicht } from './gebot.ts';
+
+/** Obergrenze des Gebots in Euro (Plausibilität des Feldes, keine Fachzahl). */
+const GEBOT_MAX_EURO = 100_000_000;
 
 type GebotWahl = 'ANGEBOT' | 'HOECHST' | 'EIGEN';
 
@@ -32,8 +35,8 @@ export function GebotDialog({
   const fuehreAus = useBefehl();
   const [wert, setWert] = useState(() => gruppiereDeEingabe(String(Math.round(a.vorschlagCent / 100))));
   const [fehler, setFehler] = useState<string | null>(null);
-  const euroWert = parseDeZahl(wert);
-  const eigenCent = euroWert !== null && Number.isInteger(euroWert) && euroWert > 0 ? euroWert * 100 : null;
+  const eigenEuro = gueltig(wert, 1, GEBOT_MAX_EURO, true);
+  const eigenCent = eigenEuro !== null ? eigenEuro * 100 : null;
   // Der Höchstpreis ist nur eine eigene Möglichkeit, wenn er unter dem Angebotspreis liegt.
   const hoechst =
     a.hoechstpreisCent !== null && a.hoechstpreisCent > 0 && a.hoechstpreisCent < a.angebotspreisCent
@@ -76,7 +79,7 @@ export function GebotDialog({
           : 'Gebot abgeben',
       gesperrt:
         preis === null
-          ? 'Gib einen Betrag in ganzen Euro ein.'
+          ? `Gib einen Betrag in ganzen Euro bis ${euro(GEBOT_MAX_EURO * 100, true)} ein.`
           : fehlerCode
             ? FEHLER_TEXTE[fehlerCode]
             : null,
@@ -89,7 +92,7 @@ export function GebotDialog({
                 onChange={setWert}
                 einheit="€"
                 min={1}
-                max={100_000_000}
+                max={GEBOT_MAX_EURO}
                 ganzzahl
                 startfokus
                 hinweis={`Angebotspreis ${euro(a.angebotspreisCent, true)}`}

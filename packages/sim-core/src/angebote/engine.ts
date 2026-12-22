@@ -30,6 +30,9 @@ export const angebotEngine: Engine = {
         const behalten = new Set([
           ...Object.keys(s.merkliste),
           ...Object.values(s.deals).map((d) => d.angebotId),
+          // Objekte ohne Kauf im Spiel (geerbte Wohnung): ihr Angebot trägt die Wahrheit, auch nach einem Verkauf.
+          ...Object.values(s.objekte).map((o) => o.angebotId),
+          ...Object.values(s.verkauf.vollzogen).map((v) => v.objekt.angebotId),
         ]);
         const laufend = Object.values(s.deals).filter((d) => !istEnde(d.status));
         const gesperrt = new Set(laufend.filter((d) => d.status === 'BEURKUNDUNG').map((d) => d.angebotId));
@@ -64,7 +67,7 @@ export const angebotEngine: Engine = {
         const max = angebotParameter().maxAktiv;
         const je: Record<string, number> = {};
         for (const a of Object.values(s.angebote)) {
-          if (a.status === 'AKTIV') je[a.regionId] = (je[a.regionId] ?? 0) + 1;
+          if (a.status === 'AKTIV' && a.kontaktId === undefined) je[a.regionId] = (je[a.regionId] ?? 0) + 1;
         }
         const zuViel = Object.entries(je).find(([, n]) => n > max);
         return zuViel ? `${zuViel[0]}: ${zuViel[1]} aktive Angebote, höchstens ${max}` : null;

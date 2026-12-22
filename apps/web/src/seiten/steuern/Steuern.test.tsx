@@ -92,9 +92,9 @@ describe('Steuern-Seite', () => {
     holder.store = await storeMit(imJanuar());
     render(<Steuern suche={{ jahr: 2027 }} />);
     expect(screen.getAllByText(/Gebäudeanteil geschätzt/).length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByLabelText(/Bodenanteil Objekt/), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText(/Bodenanteil, Wohnung Bremen/), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aufteilung festlegen' }));
-    expect(await screen.findByText(/Aufteilung für Objekt .* festgelegt\./)).toBeTruthy();
+    expect(await screen.findByText(/Aufteilung für „Wohnung Bremen, .*“ festgelegt\./)).toBeTruthy();
     const stand = holder.store.get().stand as Spielstand;
     expect(Object.values(stand.steuer.objekte)[0]?.bodenanteilBp).toBe(2_500);
   });

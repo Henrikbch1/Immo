@@ -4,6 +4,7 @@ import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, flaeche, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { vermietungAnsicht } from './ansicht.ts';
@@ -43,7 +44,7 @@ export function Vermietung() {
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={e.objektId} className={textLinkZiel}>
-          Objekt {e.objektId}
+          {objektName(stand, e.objektId)}
         </ObjektLink>
       </p>
       <h1 className="mt-0 mb-1 text-3xl">Wohnung mit {flaeche(e.flaecheM2x100)} vermieten</h1>

@@ -1,12 +1,13 @@
-import { objektDetail, regionSicht } from '@immo/sim-core';
+import { objektDetail } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { TriangleAlert } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektBeschreibung, objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { Chronik } from '../chronik/Chronik.tsx';
@@ -14,7 +15,7 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
-import { kopfZeile, objektTitel } from './ansicht.ts';
+import { CASHFLOW_OFFEN, ERSTER_MONAT, kopfZeile } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -55,7 +56,6 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
     );
   }
 
-  const region = regionSicht(stand, welt, d.regionId);
   const waehle = (r: ReiterId) => {
     merkeReiter(objektId, r);
     void navigate({
@@ -88,12 +88,14 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
   return (
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
-        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link to="/spiel/$spielId/bestand" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
           Bestand
         </Link>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">{objektTitel(d, region?.name ?? d.regionId)}</h1>
-      <p className="mt-0 mb-4 text-lg">{kopfZeile(d)}</p>
+      <h1 className="mt-0 mb-1 text-3xl">{objektName(stand, objektId)}</h1>
+      <p className="mt-0 mb-4 text-lg">
+        {objektBeschreibung(stand, objektId)}. {kopfZeile(d)}.
+      </p>
 
       <dl className="m-0 mb-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 erweitert:grid-cols-3">
         <Kpi titel="Marktwert">
@@ -110,13 +112,17 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
           <span className="block text-sm font-normal text-muted">Restschuld zur Mitte des Marktwerts</span>
         </Kpi>
         <Kpi titel="Cashflow nach Finanzierung">
-          {euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)} im Monat
-          <span className="block text-sm font-normal text-muted">Ist, {monatLang(d.cashflowIst.monat)}</span>
+          {d.cashflowIst.offen
+            ? CASHFLOW_OFFEN
+            : `${euroMitVorzeichen(d.cashflowIst.nachFinanzierungCent, true)} im Monat`}
+          <span className="block text-sm font-normal text-muted">
+            {d.cashflowIst.offen ? ERSTER_MONAT : `Ist, ${monatLang(d.cashflowIst.monat)}`}
+          </span>
         </Kpi>
         <Kpi titel="Bruttomietrendite">
           {formatProzentAusBp(d.bruttorenditeBp)}
           <span className="block text-sm font-normal text-muted">
-            Mieten laut Verträgen auf den Kaufpreis
+            Mieten laut Verträgen auf {d.erbe ? 'den Wert bei der Erbschaft' : 'den Kaufpreis'}
           </span>
         </Kpi>
       </dl>
@@ -188,10 +194,24 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         ) : null}
         {reiter === 'steuern' ? <SteuernReiter stand={stand} objektId={objektId} /> : null}
         {reiter === 'chronik' ? <Chronik suche={{}} objektFest={objektId} /> : null}
-        {aktiv && 'ab' in aktiv && reiter !== 'chronik' && reiter !== 'steuern' ? (
+        {aktiv && 'leer' in aktiv ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">
             <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>
-            <p className="mt-1 mb-0 text-muted">Dieser Reiter bekommt Inhalte ab Sprint {aktiv.ab}.</p>
+            {reiter === 'wert' ? (
+              <p className="mt-1 mb-0 max-w-prose text-muted">
+                Einen Verlauf je Objekt gibt es noch nicht. Den heutigen Marktwert siehst du oben im Kopf, den
+                Vergleich mit deinen anderen Objekten im{' '}
+                <Link to="/spiel/$spielId/portfolio" params={{ spielId: SPIEL_ID }} className={textLink}>
+                  Portfolio
+                </Link>
+                .
+              </p>
+            ) : (
+              <p className="mt-1 mb-0 max-w-prose text-muted">
+                Unterlagen zu diesem Objekt sammelt das Spiel hier noch nicht. Was seit dem Kauf passiert ist,
+                steht im Reiter Chronik.
+              </p>
+            )}
           </div>
         ) : null}
       </div>

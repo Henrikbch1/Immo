@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -33,8 +35,7 @@ vi.mock('../../spiel/welt.ts', async () => {
 const { Labor } = await import('./Labor.tsx');
 afterEach(cleanup);
 
-async function store(): Promise<SpielStore> {
-  const stand = standMitDarlehen(weltMit(MPB_GILT), 24);
+async function store(stand: Spielstand = standMitDarlehen(weltMit(MPB_GILT), 24)): Promise<SpielStore> {
   const s = erzeugeSpielStore(
     { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
     () => stand.meta.seed,
@@ -65,4 +66,24 @@ describe('Szenario-Labor (S-32)', () => {
     expect(screen.getByRole('table')).toBeTruthy();
     expect(spielstandHash(holder.store.get().stand as never)).toBe(vorher);
   }, 30_000);
+
+  it('rechnet auch mit Selbständigkeit (S4, schwankendes Netto) bis zum Ergebnis', async () => {
+    holder.store = await store(neuesSpiel({ profilId: 'S4', seed: '00112233445566778899aabbccddeeff' }));
+    render(<Labor />);
+    fireEvent.click(screen.getByRole('button', { name: 'Simulation starten' }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Ergebnis' })).toBeTruthy(), {
+      timeout: 20_000,
+    });
+  }, 30_000);
+
+  it('ein Rechenfehler endet mit einer Meldung statt in endlosem Rechnen', async () => {
+    const s4 = neuesSpiel({ profilId: 'S4', seed: '00112233445566778899aabbccddeeff' });
+    holder.store = await store({ ...s4, meta: { ...s4.meta, seed: 'kaputt' } });
+    const konsole = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Labor />);
+    fireEvent.click(screen.getByRole('button', { name: 'Simulation starten' }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/ließ sich .* nicht rechnen/);
+    expect(screen.queryByText(/^Rechne /)).toBeNull();
+    konsole.mockRestore();
+  });
 });

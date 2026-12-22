@@ -161,6 +161,24 @@ describe('Gebot im Exposé (S-18)', () => {
     expect(aktuell().deals.D1?.gebote).toHaveLength(1);
   });
 
+  it.each(['100000001', '99999999999999'])(
+    'Gebot über der Obergrenze (%s): kein Absturz, Knopf gesperrt mit Grund (B-03, B-13)',
+    async (eingabe) => {
+      holder.store = await storeMit(ohneGebot());
+      render(<Tracker />);
+      fireEvent.click(screen.getByRole('button', { name: 'Gebot abgeben' }));
+      const dialog = await screen.findByRole('dialog');
+      fireEvent.change(within(dialog).getByLabelText('Dein Gebot'), { target: { value: eingabe } });
+      const knopf = within(dialog).getByRole('button', { name: /^Gebot/ });
+      expect(knopf.getAttribute('aria-disabled')).toBe('true');
+      expect(within(dialog).getByRole('status').textContent).toBe(
+        'Gib einen Betrag in ganzen Euro bis 100.000.000 € ein.'.replace(' €', '\u00a0€'),
+      );
+      fireEvent.click(knopf);
+      expect(aktuell().deals.D1?.gebote).toHaveLength(0);
+    },
+  );
+
   it('Tracker vor der Einigung: „Jetzt dran: Preis verhandeln“ mit Gebot, Angebotspreis und Höchstpreis', async () => {
     holder.store = await storeMit(ohneGebot());
     render(<Tracker />);

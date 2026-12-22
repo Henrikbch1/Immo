@@ -89,6 +89,8 @@ export interface Angebot {
   regionId: string;
   objektart: 'ETW' | 'MFH';
   kanal: AngebotsKanal;
+  /** Von wem der Hinweis kam (Kontakt-Id, `netzwerk/`): Angebot ohne Inserat, das nur du siehst. Fehlt bei Marktangeboten. */
+  kontaktId?: string;
   eingestellt: MonthIndex;
   preisCent: Cents;
   /** Anzahl Preissenkungen (Verfall nach 02 §2.3). */

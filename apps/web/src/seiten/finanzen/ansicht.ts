@@ -28,7 +28,7 @@ export interface Auszug {
   deltaCent: number | null;
 }
 
-/** Gefilterte Buchungen, neueste zuerst, mit Summe und Abgleich gegen den Saldo. */
+/** Gefilterte Buchungen, älteste zuerst wie im Journal, mit Summe und Abgleich gegen den Saldo. */
 export function filtereAuszug(s: Pick<Spielstand, 'journal'>, f: AuszugFilter): Auszug {
   const zeilen = s.journal.filter(
     (b) =>
@@ -50,7 +50,7 @@ export function filtereAuszug(s: Pick<Spielstand, 'journal'>, f: AuszugFilter): 
         ? saldoVor(letzter) - saldoVor((erster - 1) as MonthIndex)
         : 0;
   }
-  return { zeilen: [...zeilen].reverse(), summeCent: summe, abgleichMoeglich, deltaCent: delta };
+  return { zeilen, summeCent: summe, abgleichMoeglich, deltaCent: delta };
 }
 
 export interface KreditSumme {

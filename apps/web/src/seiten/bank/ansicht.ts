@@ -6,6 +6,8 @@ import {
   type Bank,
   type Kennzahl,
   type Kreditrahmen,
+  kontaktId,
+  kontaktSicht,
   kreditrahmen,
   marktwertVon,
   pw,
@@ -16,6 +18,7 @@ import {
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
+import { type KontaktZeile, kontaktZeile } from '../kontakte/ansicht.ts';
 
 export interface BankRahmenZeile {
   bankId: string;
@@ -52,6 +55,8 @@ export interface BankAnsicht {
   /** Nur bei erschöpftem Rahmen: die zwei Hebel in Worten. */
   hebel: string[] | null;
   erklaerung: Record<string, Kennzahl>;
+  /** Bankberater als Kontakte (02 §2.7), je Bank des Spiels. */
+  berater: Array<Pick<KontaktZeile, 'id' | 'name' | 'stand' | 'heute' | 'hinweise'> & { bank: string }>;
 }
 
 function rahmenSatz(r: Kreditrahmen): string {
@@ -143,6 +148,11 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
       ]
     : null;
 
+  const berater = ids.flatMap((bankId) => {
+    const k = kontaktSicht(s, kontaktId('BANKBERATER', bankId));
+    return k ? [{ ...kontaktZeile(s, k, (x) => x), bank: bankName(bankId) }] : [];
+  });
+
   const erschoepft = (r?.freiCent ?? 1) <= 0;
   return {
     hausbankId: haus,
@@ -157,6 +167,7 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
           `Beleihungsdisziplin: Tilgst du Darlehen oder wächst der Marktwert, sinkt die Beleihung. Liegt jedes Objekt unter ${formatProzentAusBp(schwelle, 1)}, kann dein Bestand einen neuen Kauf tragen, auch wenn dein Haushalt allein nicht reicht.`,
         ]
       : null,
+    berater,
     erklaerung: rechnung
       ? {
           [r?.explain.schluessel ?? 'bank.kreditrahmen']: r?.explain as Kennzahl,

@@ -53,16 +53,11 @@ describe('Startprofile', () => {
     expect(s.posteingang[`WILLKOMMEN-${NOV_2026}`]?.params).toEqual({ profilId: id });
   });
 
-  it('S4 ist selbständig und schwankt um 30 %, S5 bekommt den Hinweis auf die geerbte ETW', () => {
+  it('S4 ist selbständig und schwankt um 30 %, S5 hat eine geerbte ETW (Bestand: `bestand/erbe.test.ts`)', () => {
     expect(startwerte('S4').beschaeftigung).toBe('SELBSTAENDIG');
     expect(startwerte('S4').nettoSchwankungBp).toBe(3000);
     expect(startwerte('S1').nettoSchwankungBp).toBe(0);
     expect(startwerte('S5').geerbteEtw).toBe(true);
-    const s5 = neuesSpiel({ profilId: 'S5', seed: SEED });
-    expect(s5.posteingang[`ERBE_ETW_FOLGT-${NOV_2026}`]?.status).toBe('INFO');
-    expect(
-      neuesSpiel({ profilId: 'S1', seed: SEED }).posteingang[`ERBE_ETW_FOLGT-${NOV_2026}`],
-    ).toBeUndefined();
   });
 
   it('Lebenshaltung ist GESCHÄTZT mit Hinweis auf LR-51, Profilwerte sind DESIGN', () => {

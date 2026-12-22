@@ -35,9 +35,11 @@ import {
 } from '@immo/sim-core';
 import type { LadeErgebnis, LadeGrund } from '@immo/storage';
 import { weltDerApp } from './welt.ts';
+import { ANFANG } from './zustand.ts';
 
 export type Ladezustand = 'laedt' | 'bereit' | 'fehler';
-export type Speicherstatus = 'ruhe' | 'speichert' | 'gespeichert' | 'fehler';
+/** `konflikt`: ein anderer Tab hat dazwischen gespeichert, dieser Stand ist nur im Speicher (B-04). */
+export type Speicherstatus = 'ruhe' | 'speichert' | 'gespeichert' | 'fehler' | 'konflikt';
 
 /** Ergebnis des letzten „Weiter“ für die Meldung in der Zeitleiste. */
 export interface WeiterMeldung {
@@ -62,25 +64,41 @@ export interface SpielZustand {
   /** Rückblicke auf verworfene Läufe (Lernmodus, „Zurück zum Entscheidungspunkt“); liegen neben dem Spielstand. */
   rueckblicke: readonly Rueckblick[];
   ladezustand: Ladezustand;
-  /** Gesetzt bei `ladezustand === 'fehler'`. */
-  ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | null;
+  /** Gesetzt bei `ladezustand === 'fehler'`. PROGRAMM: Der Rechenkern selbst ließ sich nicht laden, der Stand ist unberührt. */
+  ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | 'PROGRAMM' | null;
   speicherstatus: Speicherstatus;
   /** Technische Meldung des letzten Speicherfehlers (für die Fehlerzeile). */
   speicherfehler: string | null;
   /** Technische Meldung, wenn das Löschen des Slots scheiterte; weg, sobald ein Speichern oder Löschen gelingt. */
   loeschfehler: string | null;
   meldung: WeiterMeldung | null;
+  /** Im Slot liegt ein Stand aus einem anderen Tab (Spielmonat dort); offen, bis du dich entschieden hast. */
+  konflikt: { monat: MonthIndex } | null;
+  /** Dieser Tab hat den neueren Stand aus einem anderen Tab übernommen (Spielmonat), bis zur nächsten Aktion. */
+  uebernommen: MonthIndex | null;
 }
 
+/** `revision` (falls der Speicher eine führt): Kennung des Stands im Slot, siehe `speichereSpiel` in `@immo/storage`. */
 export interface Speicher {
-  laden: () => Promise<LadeErgebnis>;
+  laden: () => Promise<LadeErgebnis & { revision?: string | null }>;
   speichern: (
     stand: Spielstand,
     monatsanfang: Spielstand | null,
     keyframes: readonly Keyframe[],
     rueckblicke: readonly Rueckblick[],
-  ) => Promise<void>;
+    pruefung?: { erwartet?: string | null; bewahreAls?: string },
+  ) => Promise<unknown>;
   loeschen: () => Promise<void>;
+  /** Revision im Slot, ohne den Stand zu lesen. Ohne diese Funktion gleicht der Store nicht mit anderen Tabs ab. */
+  revision?: () => Promise<{ vorhanden: boolean; revision: string | null }>;
+  /** Legt den Stand als eigenen Spielstand ab (Konflikt zwischen Tabs). */
+  sichere?: (
+    name: string,
+    stand: Spielstand,
+    monatsanfang: Spielstand | null,
+    keyframes: readonly Keyframe[],
+    rueckblicke: readonly Rueckblick[],
+  ) => Promise<unknown>;
 }
 
 export interface SpielStore {
@@ -123,6 +141,16 @@ export interface SpielStore {
     keyframes: readonly Keyframe[],
     rueckblicke?: readonly Rueckblick[],
   ) => boolean;
+  /**
+   * Gleicht mit dem Slot ab: Hat ein anderer Tab weitergespielt und dieser hier nichts Ungesichertes, übernimmt er den
+   * Stand. Gedacht für die Nachricht des anderen Tabs und für die Rückkehr in diesen.
+   */
+  gleicheTabsAb: () => Promise<void>;
+  /**
+   * Entscheidung bei `konflikt`. ANDERER: dieser Stand wird unter `name` abgelegt, dann gilt der gespeicherte. DIESER: der
+   * gespeicherte wird unter `name` abgelegt, dann gilt dieser. Es geht kein Stand verloren.
+   */
+  loeseKonflikt: (wahl: 'ANDERER' | 'DIESER', name: string) => Promise<void>;
   /** Nach einem Speicherfehler erneut versuchen. */
   speichereErneut: () => void;
   meldungSchliessen: () => void;
@@ -135,19 +163,6 @@ export function neuerSeed(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-const ANFANG: SpielZustand = {
-  stand: null,
-  monatsanfang: null,
-  keyframes: [],
-  rueckblicke: [],
-  ladezustand: 'laedt',
-  ladefehler: null,
-  speicherstatus: 'ruhe',
-  speicherfehler: null,
-  loeschfehler: null,
-  meldung: null,
-};
-
 function text(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
@@ -159,6 +174,11 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   let meldungNr = 0;
   /** Zählt Löschvorgänge: Autosaves und Ladeergebnisse aus einer früheren Generation verfallen. */
   let generation = 0;
+  /** Revision des Slots, auf der dieser Tab aufbaut; `undefined`: unbekannt, dann wird nicht geprüft. */
+  let revision: string | null | undefined;
+  let abgleichLaeuft = false;
+  /** Zählt angestoßene Autosaves: Wartet schon ein neuerer, wird der ältere übersprungen (P-01). */
+  let autosaveNr = 0;
 
   function setze(teil: Partial<SpielZustand>) {
     zustand = { ...zustand, ...teil };
@@ -173,23 +193,62 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     rueckblicke: readonly Rueckblick[],
   ) {
     const gen = generation;
+    autosaveNr += 1;
+    const nr = autosaveNr;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
       // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
       if (gen !== generation) return;
+      // Der neuere Stand enthält diesen und folgt sofort; ihn zuerst zu schreiben, hielte nur auf.
+      if (nr !== autosaveNr) return;
       try {
-        await speicher.speichern(stand, monatsanfang, keyframes, rueckblicke);
+        const neu = await speicher.speichern(
+          stand,
+          monatsanfang,
+          keyframes,
+          rueckblicke,
+          revision === undefined ? undefined : { erwartet: revision },
+        );
+        if (typeof neu === 'string') revision = neu;
         if (zustand.stand === stand)
           setze({ speicherstatus: 'gespeichert', speicherfehler: null, loeschfehler: null });
       } catch (e) {
-        setze({ speicherstatus: 'fehler', speicherfehler: text(e) });
+        if (e instanceof Error && e.name === 'KonfliktFehler')
+          setze({
+            speicherstatus: 'konflikt',
+            konflikt: { monat: (e as Error & { gespeichertMonat: MonthIndex }).gespeichertMonat },
+          });
+        else setze({ speicherstatus: 'fehler', speicherfehler: text(e) });
       }
+    });
+  }
+
+  /** Setzt einen geladenen Stand als laufendes Spiel. */
+  function zeigeGeladenen(geladen: Extract<LadeErgebnis, { ok: true }>, teil: Partial<SpielZustand> = {}) {
+    // Ohne gespeicherten Monatsanfang gibt es Undo nur, wenn in diesem Monat noch kein Befehl lief.
+    const hatBefehle = geladen.stand.befehlslog.at(-1)?.monat === geladen.stand.uhr.monat;
+    setze({
+      stand: geladen.stand,
+      monatsanfang: geladen.monatsanfang ?? (hatBefehle ? null : geladen.stand),
+      keyframes: geladen.keyframes ?? [],
+      rueckblicke: geladen.rueckblicke ?? [],
+      ladezustand: 'bereit',
+      ladefehler: null,
+      ...teil,
     });
   }
 
   function neuerStand(stand: Spielstand, monatsanfang: Spielstand | null, teil: Partial<SpielZustand> = {}) {
     const keyframes = mitKeyframe(teil.keyframes ?? zustand.keyframes, stand);
-    setze({ ...teil, stand, monatsanfang, keyframes, ladezustand: 'bereit', ladefehler: null });
+    setze({
+      uebernommen: null,
+      ...teil,
+      stand,
+      monatsanfang,
+      keyframes,
+      ladezustand: 'bereit',
+      ladefehler: null,
+    });
     autosave(stand, monatsanfang, keyframes, teil.rueckblicke ?? zustand.rueckblicke);
   }
 
@@ -202,7 +261,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     async initialisiere() {
       const gen = generation;
       setze({ ladezustand: 'laedt' });
-      let ergebnis: LadeErgebnis;
+      let ergebnis: Awaited<ReturnType<Speicher['laden']>>;
       try {
         ergebnis = await speicher.laden();
       } catch {
@@ -213,18 +272,9 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       }
       // Liegt schon ein Spiel vor oder wurde inzwischen gelöscht, bleibt es dabei.
       if (zustand.stand || gen !== generation) return;
-      if (ergebnis.ok) {
-        // Ohne gespeicherten Monatsanfang gibt es Undo nur, wenn in diesem Monat noch kein Befehl lief.
-        const hatBefehle = ergebnis.stand.befehlslog.at(-1)?.monat === ergebnis.stand.uhr.monat;
-        setze({
-          stand: ergebnis.stand,
-          monatsanfang: ergebnis.monatsanfang ?? (hatBefehle ? null : ergebnis.stand),
-          keyframes: ergebnis.keyframes ?? [],
-          rueckblicke: ergebnis.rueckblicke ?? [],
-          ladezustand: 'bereit',
-          ladefehler: null,
-        });
-      } else if (ergebnis.grund === 'KEIN_SPIEL')
+      revision = ergebnis.revision;
+      if (ergebnis.ok) zeigeGeladenen(ergebnis);
+      else if (ergebnis.grund === 'KEIN_SPIEL')
         setze({
           stand: null,
           monatsanfang: null,
@@ -337,9 +387,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         speicherstatus: 'ruhe',
         speicherfehler: null,
         loeschfehler: null,
+        konflikt: null,
+        uebernommen: null,
       });
       // Löschen als Glied der Kette: nach allen früher angestoßenen Speichervorgängen.
-      const loeschen = kette.then(() => speicher.loeschen());
+      const loeschen = kette.then(async () => {
+        await speicher.loeschen();
+        if (revision !== undefined) revision = null;
+      });
       kette = loeschen.then(
         () => {},
         () => {},
@@ -357,6 +412,71 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       if (zustand.ladezustand === 'laedt') return false;
       neuerStand(stand, monatsanfang, { meldung: null, keyframes, rueckblicke });
       return true;
+    },
+    gleicheTabsAb() {
+      if (!speicher.revision || abgleichLaeuft) return kette;
+      abgleichLaeuft = true;
+      kette = kette.then(async () => {
+        try {
+          const { stand: vorher, ladezustand, speicherstatus } = zustand;
+          const gen = generation;
+          // Ungesichertes in diesem Tab bleibt; ein noch wartendes Speichern meldet den Konflikt selbst.
+          const gesichert = speicherstatus === 'ruhe' || speicherstatus === 'gespeichert';
+          if (ladezustand !== 'bereit' || !gesichert) return;
+          const ist = await speicher.revision?.();
+          if (!ist?.vorhanden || ist.revision === revision) return;
+          const r = await speicher.laden();
+          // Inzwischen gehandelt: dieses Speichern baut auf der alten Revision auf und meldet den Konflikt selbst.
+          if (!r.ok || zustand.stand !== vorher || gen !== generation) return;
+          revision = r.revision;
+          zeigeGeladenen(r, {
+            meldung: null,
+            speicherstatus: 'ruhe',
+            uebernommen: vorher ? r.stand.uhr.monat : null,
+          });
+        } catch {
+          // Der Abgleich ist nur Komfort: Beim nächsten Speichern prüft die Revision ohnehin.
+        } finally {
+          abgleichLaeuft = false;
+        }
+      });
+      return kette;
+    },
+    loeseKonflikt(wahl, name) {
+      const beiWahl = zustand.stand;
+      kette = kette.then(async () => {
+        const { stand, monatsanfang, keyframes, rueckblicke, konflikt } = zustand;
+        if (!stand || !konflikt) return;
+        // Seit der Wahl gehandelt: Der neue Zug steht schon zum Speichern an. Mit der Revision des anderen Tabs überschriebe
+        // er dessen Stand; so meldet er den Konflikt erneut, und du entscheidest mit dem neuen Stand.
+        const gehandelt = () => zustand.stand !== beiWahl;
+        if (wahl === 'ANDERER' && gehandelt()) return;
+        try {
+          if (wahl === 'DIESER') {
+            const neu = await speicher.speichern(stand, monatsanfang, keyframes, rueckblicke, {
+              erwartet: revision ?? null,
+              bewahreAls: name,
+            });
+            if (typeof neu === 'string') revision = neu;
+            setze({ konflikt: null, speicherstatus: 'gespeichert', speicherfehler: null });
+            return;
+          }
+          await speicher.sichere?.(name, stand, monatsanfang, keyframes, rueckblicke);
+          const r = await speicher.laden();
+          if (!r.ok) throw new Error(`Der gespeicherte Stand ließ sich nicht laden (${r.grund}).`);
+          if (gehandelt()) return;
+          revision = r.revision;
+          zeigeGeladenen(r, {
+            meldung: null,
+            konflikt: null,
+            speicherstatus: 'ruhe',
+            speicherfehler: null,
+          });
+        } catch (e) {
+          setze({ speicherfehler: text(e) });
+        }
+      });
+      return kette;
     },
     speichereErneut() {
       if (zustand.stand)

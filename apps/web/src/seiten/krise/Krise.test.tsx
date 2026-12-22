@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Spielstand } from '@immo/sim-core';
+import { neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -41,10 +41,16 @@ afterEach(cleanup);
 const WELT = weltMit(MPB_GILT);
 const aktuell = (): Spielstand => (holder.store as SpielStore).get().stand as Spielstand;
 
-async function store(): Promise<SpielStore> {
-  let stand = standMitDarlehen(WELT, 24);
-  stand = bucheSofort(stand, { art: 'KORREKTUR', betragCent: -50_000_000 - stand.konten.giroCent });
-  stand = monate(stand, WELT, 3);
+function knapp(): Spielstand {
+  const stand = standMitDarlehen(WELT, 24);
+  return monate(
+    bucheSofort(stand, { art: 'KORREKTUR', betragCent: -50_000_000 - stand.konten.giroCent }),
+    WELT,
+    3,
+  );
+}
+
+async function store(stand: Spielstand = knapp()): Promise<SpielStore> {
   const s = erzeugeSpielStore(
     { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
     () => stand.meta.seed,
@@ -54,6 +60,18 @@ async function store(): Promise<SpielStore> {
 }
 
 describe('Krisen-Flow (O-08)', () => {
+  it('Stufe 0 ist ruhig: keine Notwege, kein roter Bankschritt, keine Mahnung in Aussicht (U-07)', async () => {
+    holder.store = await store(neuesSpiel({ profilId: 'S1', seed: '0'.repeat(32), welt: WELT }));
+    render(<Krise />);
+    expect(screen.getByRole('heading', { name: /Stufe 0 von 4/ })).toBeTruthy();
+    expect(screen.getByText(/Du hast kein laufendes Darlehen/)).toBeTruthy();
+    expect(screen.queryByText('Darlehen wird bedient')).toBeNull();
+    expect(screen.queryByText(/mahnt die Bank die offene Zahlung/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /prüfen und wählen|Ablehnen/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Rahmen zu/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Darlehen hoch' })).toBeTruthy();
+  });
+
   it('zeigt Stufe, Bankschritte, Optionskarten und die Zahlungsreihenfolge', async () => {
     holder.store = await store();
     render(<Krise />);

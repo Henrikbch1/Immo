@@ -95,7 +95,8 @@ export function erloesWasserfall(
 
   // § 23: Anschaffung am Tag der Beurkundung des Kaufs (Monat), Basis und AfA aus Hauptbuch und Aufteilung (INV-04).
   const deal = Object.hasOwn(s.deals, o.dealId) ? s.deals[o.dealId] : undefined;
-  const anschaffung = (deal?.termine.beurkundet ?? o.nlw) as MonthIndex;
+  // Geerbt: der Kauf des Erblassers zählt als deine Anschaffung (§ 23 Abs. 1 EStG, unentgeltlicher Erwerb).
+  const anschaffung = (o.erbe?.anschaffung ?? deal?.termine.beurkundet ?? o.nlw) as MonthIndex;
   const basis = afaBasisVon(s, objektId, vollzug);
   const herstellung = basis ? basis.tranchen.reduce((a, t) => a + t.betragCent, 0) : 0;
   const afaAbgezogen = basis ? afaBisVerkauf({ ...basis, ende: vollzug }) : cents(0);

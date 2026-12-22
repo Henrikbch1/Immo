@@ -7,9 +7,10 @@ import { meldeKapitelStart, useLernpfadFortschritt } from '../../lernpfad/fortsc
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { schalteHinweise } from '../../onboarding/fortschritt.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { seedFuerNeuesSpiel, spielStore, useSpiel } from '../../spiel/app.ts';
+import { spielStore, useSpiel } from '../../spiel/app.ts';
+import { seedFuerNeuesSpiel } from '../../spiel/maschine.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { dauerText, GEPLANTE_KAPITEL, kapitelStatus } from './ansicht.ts';
+import { dauerText, GEPLANT_TEXT, GEPLANTE_KAPITEL, kapitelStatus } from './ansicht.ts';
 
 /** Kapitel-Start (S-33): nennt vorher die Lernziele, die Dauer und was dich erwartet, dann beginnt das Spiel. */
 export function KapitelStart({ kapitelId }: { kapitelId: string }) {
@@ -29,7 +30,7 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
         </h1>
         <p className="text-muted">
           {geplant
-            ? `${geplant.titel}: ${geplant.beschreibung} Dieses Kapitel kommt in ${geplant.sprint}.`
+            ? `${geplant.titel}: ${geplant.beschreibung} ${GEPLANT_TEXT}`
             : 'Dieses Kapitel gibt es nicht.'}{' '}
           Du findest alle Kapitel im Lernpfad.
         </p>

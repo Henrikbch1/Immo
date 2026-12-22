@@ -88,6 +88,19 @@ function mieteProMonat(s: Spielstand): number {
   return Math.round(summe / 3);
 }
 
+/** Takt einer Rechnung in Abschnitten. Der Kern kennt keine Uhr: ob eine Pause nötig ist, entscheidet der Aufrufer. */
+export interface Rechentakt {
+  /** Nach jedem Monatsschritt aufgerufen. Ein Versprechen gibt den Hauptthread ab, ohne Rückgabe geht es direkt weiter. */
+  pause: () => Promise<void> | undefined;
+  /** Abbruch, z. B. ein `AbortSignal`: sobald `aborted` gilt, endet die Rechnung mit `null`. */
+  abbruch?: { readonly aborted: boolean };
+  /** Meldet nach jedem Pfad die Zahl fertiger Läufe von `stressLaeufe`. */
+  fortschritt?: (fertig: number, gesamt: number) => void;
+}
+
+/** Was gerade fertig wurde: ein Monat im Pfad oder der ganze Pfad. */
+type Abschnitt = 'MONAT' | 'PFAD';
+
 /** Ein Marktpfad: Girokonto am Ende jedes Monats nach Annahmen (Bank, Anschluss, Standardfolge laufen im Kern mit). */
 export function stresspfad(
   s: Spielstand,
@@ -96,6 +109,22 @@ export function stresspfad(
   pfad: number,
   monate: number,
 ): number[] {
+  return zuEnde(stresspfadGen(s, welt, annahmen, pfad, monate));
+}
+
+function zuEnde<T>(g: Generator<Abschnitt, T>): T {
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+
+function* stresspfadGen(
+  s: Spielstand,
+  welt: Welt | null,
+  annahmen: readonly StressAnnahme[],
+  pfad: number,
+  monate: number,
+): Generator<Abschnitt, number[]> {
   const makro = s.makro ?? makroStart(makroParameter());
   const overrides = annahmen.flatMap((a) => a.overrides);
   const wert = annahmen.reduce((x, a) => x + (a.wertSchockBp ?? 0), 0);
@@ -120,6 +149,7 @@ export function stresspfad(
     }
     verlust += monatsverlust + (i === 1 ? einmal : 0);
     reihe.push(x.konten.giroCent - verlust);
+    if (i < monate - 1) yield 'MONAT';
   }
   return reihe;
 }
@@ -148,19 +178,19 @@ export function stressLaeufe(annahmen: readonly StressAnnahme[], pfade: number):
   return pfade * (annahmen.length === 0 ? 1 : 2 + annahmen.length);
 }
 
-/** Rechnet in Abschnitten: nach jedem Pfad gibt der Generator ab, damit die Oberfläche zwischendurch zeichnen kann. */
+/** Rechnet in Abschnitten: nach jedem Monat gibt der Generator ab, damit die Oberfläche zwischendurch zeichnen kann. */
 function* stresstestGen(
   s: Spielstand,
   welt: Welt | null,
   annahmen: readonly StressAnnahme[],
   pfade: number,
   monate: number,
-): Generator<void, StressErgebnis> {
-  function* lauf(a: readonly StressAnnahme[]): Generator<void, number[][]> {
+): Generator<Abschnitt, StressErgebnis> {
+  function* lauf(a: readonly StressAnnahme[]): Generator<Abschnitt, number[][]> {
     const aus: number[][] = [];
     for (let p = 0; p < pfade; p++) {
-      aus.push(stresspfad(s, welt, a, p, monate));
-      yield;
+      aus.push(yield* stresspfadGen(s, welt, a, p, monate));
+      yield 'PFAD';
     }
     return aus;
   }
@@ -219,33 +249,34 @@ export function stresstest(
   pfade: number = pw('stress.pfade'),
   monate: number = pw('stress.monate'),
 ): StressErgebnis {
-  const g = stresstestGen(s, welt, annahmen, pfade, monate);
-  let r = g.next();
-  while (!r.done) r = g.next();
-  return r.value;
+  return zuEnde(stresstestGen(s, welt, annahmen, pfade, monate));
 }
 
 /**
- * Dasselbe in Abschnitten für die Oberfläche: nach jedem Pfad wartet `pause` (z. B. ein `setTimeout`), `fortschritt` meldet
- * die Zahl fertiger Läufe von `stressLaeufe`. Das Ergebnis ist bitgleich zu `stresstest`.
+ * Dasselbe in Abschnitten für die Oberfläche: nach jedem Monat darf `takt.pause` den Hauptthread abgeben. Das Ergebnis ist
+ * bitgleich zu `stresstest`; nach einem Abbruch ist es `null`.
  */
 export async function stresstestInAbschnitten(
   s: Spielstand,
   welt: Welt | null,
   annahmen: readonly StressAnnahme[],
-  pause: () => Promise<void>,
-  fortschritt?: (fertig: number, gesamt: number) => void,
+  takt: Rechentakt,
   pfade: number = pw('stress.pfade'),
   monate: number = pw('stress.monate'),
-): Promise<StressErgebnis> {
+): Promise<StressErgebnis | null> {
   const gesamt = stressLaeufe(annahmen, pfade);
   const g = stresstestGen(s, welt, annahmen, pfade, monate);
   let fertig = 0;
+  if (takt.abbruch?.aborted) return null;
   let r = g.next();
   while (!r.done) {
-    fertig += 1;
-    fortschritt?.(fertig, gesamt);
-    await pause();
+    if (r.value === 'PFAD') {
+      fertig += 1;
+      takt.fortschritt?.(fertig, gesamt);
+    }
+    const warten = takt.pause();
+    if (warten) await warten;
+    if (takt.abbruch?.aborted) return null;
     r = g.next();
   }
   return r.value;

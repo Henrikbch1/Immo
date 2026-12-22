@@ -6,14 +6,16 @@
 import { angeboteVorlauf } from '../angebote/logik.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
 import type { BankProfilId } from '../bank/typen.ts';
+import { erbeAnlegen } from '../bestand/erbe.ts';
 import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { cents } from '../kern/geld.ts';
-import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { startMonat } from '../parameter/spielstart.ts';
 import { regionenStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
 import {
@@ -22,9 +24,9 @@ import {
   type Hilfestufe,
   MONATSBERICHT_VORGABE,
   type Nachricht,
+  pruefeSpielSeed,
   SCHEMA_VERSION,
   type Spielstand,
-  seedZahl,
 } from '../speichern/spielstand.ts';
 import {
   erwachseneVon,
@@ -84,14 +86,9 @@ function pruefeAngaben(a: EigeneAngaben): void {
   if (!a.regionId || !a.regionArs) throw new RangeError('Region fehlt');
 }
 
-/** Startmonat des freien Spiels (Nov. 2026 = 322). */
-export function startMonat() {
-  return monthIndex(pw('spiel.start.jahr'), pw('spiel.start.monat'));
-}
-
 export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const { profilId, eigeneAngaben } = eingabe;
-  seedZahl(eingabe.seed); // prüft das Format
+  pruefeSpielSeed(eingabe.seed);
   const seed = eingabe.seed.toLowerCase();
   const makro = eingabe.makro ?? makroStart(makroParameter());
   if (eigeneAngaben && !STARTPROFILE[profilId].eigeneAngaben) {
@@ -116,18 +113,6 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     stoppt: false,
     status: 'INFO',
   };
-  if (w.geerbteEtw) {
-    const erbe = nachrichtenId('ERBE_ETW_FOLGT', monat);
-    posteingang[erbe] = {
-      id: erbe,
-      code: 'ERBE_ETW_FOLGT',
-      monat,
-      params: { profilId },
-      gelesen: false,
-      stoppt: false,
-      status: 'INFO',
-    };
-  }
 
   // Regionen starten auf dem nationalen Startindex, sonst springt der erste Regionsschritt.
   const regionen = eingabe.welt
@@ -137,6 +122,29 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const angebote = eingabe.welt
     ? angeboteVorlauf(eingabe.welt, regionen, (name, ...k) => strom(seed, name, ...k), monat)
     : {};
+  // S5: die geerbte Wohnung steht von Anfang an im Bestand. Ohne Welt (nur Kern-Tests) gibt es keine Wohnung.
+  const statisch = eingabe.welt?.regionen.find((r) => r.id === w.regionId);
+  const region = regionen[w.regionId];
+  const erbe =
+    w.geerbteEtw && statisch && region ? erbeAnlegen({ seed, statisch, region, monat }) : undefined;
+  if (erbe) {
+    angebote[erbe.angebot.id] = erbe.angebot;
+    const id = nachrichtenId('ERBE_ETW', monat);
+    posteingang[id] = {
+      id,
+      code: 'ERBE_ETW',
+      monat,
+      params: {
+        objektId: erbe.objekt.id,
+        regionName: w.regionName,
+        seit: erbe.objekt.erbe?.anschaffung ?? 0,
+      },
+      gelesen: false,
+      stoppt: false,
+      status: 'INFO',
+    };
+  }
+  const { mieter, vertrag } = erbe?.uebernahme ?? {};
 
   return {
     meta: {
@@ -172,7 +180,10 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
         ...(w.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: w.jahreSelbststaendig } : {}),
       },
     },
-    konten: { giroCent: eigenkapitalCent, treuhand: {} },
+    konten: {
+      giroCent: eigenkapitalCent,
+      treuhand: vertrag && erbe ? { [vertrag.id]: erbe.uebernahme.treuhandCent } : {},
+    },
     journal: [{ monat, art: 'START', betragCent: eigenkapitalCent, saldoNachCent: eigenkapitalCent }],
     posteingang,
     historie: [],
@@ -184,14 +195,14 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
     deals: {},
     bank: { banken: bankenErzeugen(seed, bankProfil), antraege: {} },
     darlehen: {},
-    objekte: {},
-    einheiten: {},
+    objekte: erbe ? { [erbe.objekt.id]: erbe.objekt } : {},
+    einheiten: erbe ? { [erbe.uebernahme.einheit.id]: erbe.uebernahme.einheit } : {},
     bewerber: {},
-    mieter: {},
-    mietvertraege: {},
-    weg: {},
+    mieter: mieter ? { [mieter.id]: mieter } : {},
+    mietvertraege: vertrag ? { [vertrag.id]: vertrag } : {},
+    weg: erbe ? { [erbe.weg.id]: erbe.weg } : {},
     abrechnungen: {},
-    gebaeude: {},
+    gebaeude: erbe ? { [erbe.objekt.id]: erbe.gebaeude } : {},
     projekte: {},
     versicherung: leereVersicherung(),
     ereignisse: leereEreignisse(),

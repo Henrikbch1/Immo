@@ -1,4 +1,5 @@
 import {
+  pw,
   type Spielstand,
   type StressAnnahme,
   type StressErgebnis,
@@ -12,12 +13,12 @@ import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektName } from '../../spiel/namen.ts';
+import { zeitscheiben } from '../../spiel/takt.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { auswertung, bandPunkte, tabellenZeilen, treiberZeilen } from './ansicht.ts';
-
-const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 /** S-32 Szenario-Labor: Annahmen wählen, den Stresstest auf einer Kopie deines Spielstands laufen lassen, Ergebnis lesen. */
 export function Labor() {
@@ -32,17 +33,22 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
   const [gewaehlt, setGewaehlt] = useState<ReadonlySet<string>>(new Set(['ZINS']));
   const [laeuft, setLaeuft] = useState<{ fertig: number; gesamt: number } | null>(null);
   const [ergebnis, setErgebnis] = useState<StressErgebnis | null>(null);
+  const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
-  const lauf = useRef(0);
+  /** Laufende Rechnung; ein Abbruch beendet sie wirklich, statt nur ihr Ergebnis zu verwerfen. */
+  const lauf = useRef<AbortController | null>(null);
   const ergebnisRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (ergebnis) ergebnisRef.current?.focus();
   }, [ergebnis]);
+  // Verlassen der Seite bricht ab; nach „Weiter“ gehören Rechnung und Ergebnis zu einem alten Stand.
   useEffect(
     () => () => {
-      lauf.current += 1;
+      lauf.current?.abort();
+      setLaeuft(null);
+      setErgebnis(null);
     },
-    [],
+    [stand],
   );
 
   const aktive = annahmen.filter((a) => gewaehlt.has(a.id));
@@ -51,22 +57,32 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
     if (n.has(id)) n.delete(id);
     else n.add(id);
     setGewaehlt(n);
-    // Ein laufender Test gehört zur alten Auswahl: verwerfen, damit kein fremdes Ergebnis unter der neuen Auswahl steht.
-    lauf.current += 1;
+    // Ein laufender Test gehört zur alten Auswahl: abbrechen, damit kein fremdes Ergebnis unter der neuen Auswahl steht.
+    lauf.current?.abort();
     setLaeuft(null);
     setErgebnis(null);
+    setFehler(false);
   };
   const starte = async () => {
-    const mein = lauf.current + 1;
+    lauf.current?.abort();
+    const mein = new AbortController();
     lauf.current = mein;
     setErgebnis(null);
-    setLaeuft({ fertig: 0, gesamt: stressLaeufe(aktive, 12) });
-    const r = await stresstestInAbschnitten(stand, welt, aktive, pause, (fertig, gesamt) => {
-      if (lauf.current === mein) setLaeuft({ fertig, gesamt });
-    });
-    if (lauf.current !== mein) return;
-    setLaeuft(null);
-    setErgebnis(r);
+    setFehler(false);
+    setLaeuft({ fertig: 0, gesamt: stressLaeufe(aktive, pw('stress.pfade')) });
+    try {
+      const r = await stresstestInAbschnitten(stand, welt, aktive, {
+        pause: zeitscheiben(),
+        abbruch: mein.signal,
+        fortschritt: (fertig, gesamt) => setLaeuft({ fertig, gesamt }),
+      });
+      if (r) setErgebnis(r);
+    } catch (e) {
+      console.error('Simulation abgebrochen', e);
+      if (!mein.signal.aborted) setFehler(true);
+    } finally {
+      if (!mein.signal.aborted) setLaeuft(null);
+    }
   };
 
   const punkte = ergebnis ? bandPunkte(ergebnis) : [];
@@ -125,6 +141,12 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
             </p>
           ) : null}
         </div>
+        {fehler ? (
+          <p role="alert" className="mt-3 mb-0 max-w-prose">
+            Die Simulation ließ sich für diesen Spielstand nicht rechnen. Dein Spiel ist davon nicht
+            betroffen.
+          </p>
+        ) : null}
         {aktive.length === 0 ? (
           <p className="mt-2 mb-0 text-muted">
             Ohne Annahme zeigt die Rechnung nur den normalen Verlauf deiner Zahlen.
@@ -213,7 +235,7 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
                       params={{ spielId: SPIEL_ID, objektId: o.objektId } as never}
                       className="text-primary underline hover:no-underline"
                     >
-                      {o.objektId}
+                      {objektName(stand, o.objektId)}
                     </Link>
                     : {o.gruende.includes('ZINSBINDUNG') ? 'Zinsbindung endet im Horizont. ' : ''}
                     {o.gruende.includes('NEGATIV')

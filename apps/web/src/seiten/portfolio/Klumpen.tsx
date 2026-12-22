@@ -2,8 +2,9 @@ import type { Klumpen as KlumpenTyp } from '@immo/sim-core';
 import { useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { formatWert } from '../../texte/kennzahlen.ts';
+import { bankName } from '../finanzierung/ansicht.ts';
 import { BewertungsZelle } from './BewertungsZelle.tsx';
-import { KLUMPEN_TITEL } from './texte.ts';
+import { BEWERTUNG_TEXT, KLUMPEN_TITEL, OHNE_URTEIL } from './texte.ts';
 
 /** Konzentration des Bestands (Risiko-Linse): größte Region, größte Bank und Zinsbindungen, die bald enden. */
 export function Klumpen({
@@ -25,22 +26,30 @@ export function Klumpen({
           <li key={k.art} className="border-t border-border-decor pt-3">
             <p className="m-0 text-sm font-medium text-muted">{KLUMPEN_TITEL[k.art]}</p>
             <p className="tabular my-1 font-display text-2xl font-semibold">
-              {formatWert(k.kennzahl.wert, k.kennzahl.einheit)}
+              {k.bewertung.code === 'klumpen.keineSchulden'
+                ? 'Keine Schulden'
+                : formatWert(k.kennzahl.wert, k.kennzahl.einheit)}
             </p>
             {k.gruppe ? (
-              <p className="m-0 text-sm">{k.art === 'REGION' ? regionName(k.gruppe) : `Bank ${k.gruppe}`}</p>
+              <p className="m-0 text-sm">{k.art === 'REGION' ? regionName(k.gruppe) : bankName(k.gruppe)}</p>
             ) : null}
             <div className="my-2">
-              <BewertungsZelle b={k.bewertung} />
+              {OHNE_URTEIL.has(k.bewertung.code) ? (
+                <p className="m-0 text-sm">{BEWERTUNG_TEXT[k.bewertung.code]}</p>
+              ) : (
+                <BewertungsZelle b={k.bewertung} />
+              )}
             </div>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setStart(k.kennzahl.schluessel)}
-              className="text-sm text-primary underline hover:no-underline"
-            >
-              Wie wurde das berechnet?
-            </button>
+            {k.bewertung.code === 'klumpen.keineSchulden' ? null : (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setStart(k.kennzahl.schluessel)}
+                className="min-h-6 text-sm text-primary underline hover:no-underline"
+              >
+                Wie wurde das berechnet?
+              </button>
+            )}
           </li>
         ))}
       </ul>

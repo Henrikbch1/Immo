@@ -1,10 +1,10 @@
 import { monatsbericht, monatsSchluessel, type NachrichtCode, plusMonate } from '@immo/sim-core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { CircleAlert, Info, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NachrichtLink } from '../komponenten/NachrichtLink.tsx';
 import { spielStore, useSpiel } from '../spiel/app.ts';
-import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungText } from '../spiel/texte.ts';
+import { LADEFEHLER_TEXTE, LOESCHFEHLER_TEXT, weiterMeldungKurz, weiterMeldungText } from '../spiel/texte.ts';
 import { SPIEL_ID } from './navigation.ts';
 
 /**
@@ -81,6 +81,51 @@ export function WeiterMeldungLeiste() {
   );
 }
 
+/**
+ * Meldung nach „Weiter“ auf dem Handy: eine Zeile über der Zeitleiste, die beim Seitenwechsel verschwindet (U-03). Der volle
+ * Satz wird angesagt; Kontostand und Monat stehen ohnehin direkt darunter.
+ */
+export function WeiterMeldungZeile({ pfad }: { pfad: string }) {
+  const { meldung } = useSpiel();
+  const [seite, setSeite] = useState({ nr: meldung?.nr, pfad });
+  if (seite.nr !== meldung?.nr) setSeite({ nr: meldung?.nr, pfad });
+  if (!meldung || (seite.nr === meldung.nr && seite.pfad !== pfad)) return null;
+  const klasse =
+    'inline-flex min-h-11 shrink-0 items-center font-medium text-primary underline hover:no-underline';
+  return (
+    <div className="flex items-center gap-2 border-l-3 border-info bg-info-tint pr-1 pl-3 text-sm text-fg">
+      <p className="m-0 min-w-0 truncate">{weiterMeldungKurz(meldung)}</p>
+      {meldung.entscheidungId ? (
+        <NachrichtLink
+          nachrichtId={meldung.entscheidungId}
+          className={klasse}
+          onClick={() => spielStore.meldungSchliessen()}
+        >
+          Zur Entscheidung
+        </NachrichtLink>
+      ) : meldung.simulierteMonate > 0 ? (
+        <Link
+          to="/spiel/$spielId/bericht"
+          params={{ spielId: SPIEL_ID }}
+          search={{ monat: monatsSchluessel(plusMonate(meldung.monat, -1)) }}
+          className={klasse}
+          onClick={() => spielStore.meldungSchliessen()}
+        >
+          Bericht ansehen
+        </Link>
+      ) : null}
+      <button
+        type="button"
+        onClick={() => spielStore.meldungSchliessen()}
+        className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-bedien text-muted hover:bg-raised hover:text-fg"
+      >
+        <X aria-hidden size={16} />
+        <span className="sr-only">Meldung schließen</span>
+      </button>
+    </div>
+  );
+}
+
 /** Live-Region für „Weiter“ sowie Lade- und Speicherfehler, einmal in der Shell. */
 export function SpielHinweise() {
   const { meldung, ladezustand, ladefehler, speicherstatus, speicherfehler, loeschfehler, stand } =
@@ -113,7 +158,7 @@ export function SpielHinweise() {
       <p role="status" aria-live="polite" className="sr-only">
         {ansage}
       </p>
-      {ladezustand === 'fehler' && ladefehler ? (
+      {ladezustand === 'fehler' && ladefehler && ladefehler !== 'PROGRAMM' ? (
         <div
           role="alert"
           className="mt-2 flex flex-wrap items-start gap-3 border-l-3 border-critical bg-critical-tint p-3"

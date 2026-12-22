@@ -1,5 +1,5 @@
-import type { EinheitStatus, ObjektDetail } from '@immo/sim-core';
-import { flaeche } from '../../spiel/texte.ts';
+import type { EinheitStatus, MonthIndex, ObjektDetail } from '@immo/sim-core';
+import { formatProzentAusBp } from '@immo/ui';
 import { EINHEIT_STATUS_TEXT } from '../vermietung/texte.ts';
 
 const NBSP = ' ';
@@ -22,17 +22,6 @@ export function statusZeilen(d: Pick<ObjektDetail, 'status'>): string[] {
   );
 }
 
-/** Titel eines Objekts wie im Exposé: Art und Fläche, dann die Region (die Kennung bleibt intern). */
-export function objektTitel(
-  d: Pick<ObjektDetail, 'einheiten'> & { art?: ObjektDetail['art'] },
-  regionName: string,
-): string {
-  const m2x100 = d.einheiten.reduce((a, e) => a + e.flaecheM2x100, 0);
-  if (d.art === 'MFH')
-    return `Mehrfamilienhaus mit ${d.einheiten.length} Einheiten und ${flaeche(m2x100)}, ${regionName}`;
-  return `Eigentumswohnung mit ${flaeche(m2x100)}, ${regionName}`;
-}
-
 const VERMIETET = new Set<EinheitStatus>(['AKTIV', 'KUENDIGUNG', 'VERTRAG']);
 
 /** „3 von 6 Einheiten vermietet“ als Text, nur bei mehr als einer Einheit (Status nie nur über Farbe). */
@@ -50,4 +39,44 @@ export function kopfZeile(d: Pick<ObjektDetail, 'einheiten' | 'status'>): string
   if (!vermietet) return rest.join(', ') || 'Keine Einheiten';
   const ohneAktiv = statusZeilen({ status: { ...d.status, AKTIV: 0 } });
   return [vermietet, ...ohneAktiv].join(', ');
+}
+
+export interface BestandSumme {
+  marktwertCent: number;
+  restschuldCent: number;
+  beleihungText: string;
+  cashflowCent: number;
+  /** Für kein Objekt ist ein Monat abgeschlossen: dann gibt es noch keinen Cashflow, auch nicht 0 €. */
+  cashflowOffen: boolean;
+  monat: MonthIndex;
+  einheiten: number;
+  vermietet: number;
+  leer: number;
+}
+
+/** Statt „0 €“, solange der erste Monat mit einem Objekt noch läuft. */
+export const CASHFLOW_OFFEN = 'noch offen';
+export const ERSTER_MONAT = 'der erste Monat läuft noch';
+
+/** Summe über die Zeilen des Bestands: dieselben Zahlen wie je Objekt und wie in der Summenleiste des Portfolios. */
+export function bestandSumme(details: readonly ObjektDetail[]): BestandSumme {
+  const summe = (f: (d: ObjektDetail) => number) => details.reduce((a, d) => a + f(d), 0);
+  const marktwertCent = summe((d) => Math.round((d.marktwert.vonCent + d.marktwert.bisCent) / 2));
+  const restschuldCent = summe((d) => d.restschuldCent);
+  const einheiten = summe((d) => d.einheiten.length);
+  const vermietet = summe((d) => d.einheiten.filter((e) => VERMIETET.has(e.status)).length);
+  return {
+    marktwertCent,
+    restschuldCent,
+    beleihungText:
+      restschuldCent === 0
+        ? 'schuldenfrei'
+        : `${formatProzentAusBp(marktwertCent > 0 ? Math.round((restschuldCent * 10_000) / marktwertCent) : 0, 0)} des Marktwerts`,
+    cashflowCent: summe((d) => d.cashflowIst.nachFinanzierungCent),
+    cashflowOffen: details.every((d) => d.cashflowIst.offen),
+    monat: details[0]?.cashflowIst.monat ?? (0 as MonthIndex),
+    einheiten,
+    vermietet,
+    leer: einheiten - vermietet,
+  };
 }

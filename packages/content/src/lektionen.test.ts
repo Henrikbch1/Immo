@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { GLOSSAR } from './glossar.ts';
-import {
-  klartext,
-  LEKTIONEN,
-  ladeLektionen,
-  lintLektionen,
-  textTeile,
-  verlinkteBegriffe,
-} from './lektionen.ts';
+import { LEKTIONEN, ladeLektionen, lintLektionen, verlinkteBegriffe } from './lektionen.ts';
+import { LEKTION_TITEL } from './lektionTitel.ts';
 import type { Lektion } from './schema/lektion.ts';
+import { klartext, textTeile } from './textteile.ts';
 
 describe('Lektionen der Daten (Z20 T4, T5)', () => {
   it('sind 23, gültig, linterfrei und nach Nummer sortiert (06 6.4)', () => {
     expect(LEKTIONEN).toHaveLength(23);
     expect(lintLektionen(LEKTIONEN)).toEqual([]);
     expect(LEKTIONEN.map((l) => l.nummer)).toEqual(Array.from({ length: 23 }, (_, i) => i + 1));
+  });
+
+  it('die Titelliste für Verweise stimmt mit den Dateien überein', () => {
+    expect(LEKTION_TITEL).toEqual(Object.fromEntries(LEKTIONEN.map((l) => [l.id, l.titel])));
   });
 
   it('jede Lektion: zwei bis vier Minuten, eine Rechnung, Abschlussfrage mit Erklärung, Quelle mit Stand', () => {

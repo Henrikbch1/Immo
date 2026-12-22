@@ -6,6 +6,7 @@ import { type ReactNode, useId, useState } from 'react';
  * Fachbegriff im Text als Link ins Glossar (03 S-34, Z20 T2). Gepunktete Unterstreichung unterscheidet ihn von
  * Handlungslinks. Auf Hover und Fokus erscheint die Kurzdefinition als Karteikarte darunter: bleibt beim Darüberfahren
  * stehen, Esc schließt sie (WCAG 1.4.13). Die Karte hängt im Link-Bereich, damit der Mauszeiger auf sie wechseln kann. Ohne Kinder steht das Glossar-Wort im Text.
+ * Der senkrechte Innenabstand vergrößert nur die Berührfläche, die Zeile bleibt gleich hoch.
  */
 export function Begriff({ id, children }: { id: string; children?: ReactNode }) {
   const b = begriffPerId(id);
@@ -24,7 +25,7 @@ export function Begriff({ id, children }: { id: string; children?: ReactNode }) 
         onKeyDown={(e) => {
           if (e.key === 'Escape') setZustand('geschlossen');
         }}
-        className="text-inherit underline decoration-primary decoration-dotted decoration-2 underline-offset-4 hover:text-primary"
+        className="py-1 text-inherit underline decoration-primary decoration-dotted decoration-2 underline-offset-4 hover:text-primary"
       >
         {children ?? b.wort}
       </Link>

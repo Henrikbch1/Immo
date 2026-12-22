@@ -11,6 +11,7 @@ import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import type { Buchung, BuchungsArt, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
 import { STEUER_KLASSE } from '../steuer/klassen.ts';
+import { bestandObjekte } from '../steuer/select.ts';
 import { type RasterZeile, rasterFuer } from '../wertung/raster.ts';
 import { jahresabschlussOrNull } from '../zeit/jahresabschluss.ts';
 import type { JahresabschlussZustand, Schnappschuss } from '../zeit/jahresabschlussTypen.ts';
@@ -58,7 +59,7 @@ function giroVorJahr(s: Pick<Spielstand, 'journal'>, jahr: number): number {
   return giro;
 }
 
-/** Vermögensstand zum Jahresbeginn: der Abschluss des Vorjahres, sonst nur Geld (vor dem ersten Objekt gab es nichts anderes). */
+/** Vermögensstand zum Jahresbeginn: der Abschluss des Vorjahres, sonst Geld und eine geerbte Wohnung. */
 export function anfangsstand(s: Spielstand, jahr: number): Omit<Schnappschuss, 'monat' | 'objekte'> {
   const vor = jahresabschlussOrNull(s, jahr - 1)?.schnappschuss;
   if (vor) {
@@ -70,10 +71,12 @@ export function anfangsstand(s: Spielstand, jahr: number): Omit<Schnappschuss, '
     };
   }
   const giro = giroVorJahr(s, jahr);
+  // Geerbt und seit dem Spielstart im Bestand (S5): zählt mit dem Wert vom Start, sonst sähe er wie ein Wertzuwachs aus.
+  const erbe = bestandObjekte(s).reduce((a, o) => a + (o.erbe?.wertCent ?? 0), 0);
   return {
-    vermoegenCent: cents(giro),
+    vermoegenCent: cents(giro + erbe),
     giroCent: cents(giro),
-    marktwertCent: cents(0),
+    marktwertCent: cents(erbe),
     restschuldCent: cents(0),
   };
 }

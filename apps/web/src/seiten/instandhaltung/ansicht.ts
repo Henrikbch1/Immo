@@ -102,6 +102,8 @@ export interface ProjektAnsicht {
   /** Betrifft die vermietete Wohnung: Text vor der Beauftragung (AK-S24-2). */
   mieterHinweis: string | null;
   kostenText: string | null;
+  /** Abschlag deines Handwerkers in der Region (Netzwerk), in den Angeboten schon enthalten. */
+  nachlassText: string | null;
   umlage: UmlageAnsicht | null;
   umlageErklaert: string | null;
   wertzuwachs: number | null;
@@ -367,6 +369,10 @@ function projektAnsicht(s: Spielstand, p: Bauprojekt): ProjektAnsicht {
       p.status === 'GEPLANT' || p.status === 'ANGEBOTE'
         ? null
         : `Vereinbart ${euro(p.kostenCent, true)}${p.foerderungCent > 0 ? `, Förderung ${euro(p.foerderungCent, true)}` : ''}${p.status === 'ABGENOMMEN' && p.mehrkostenCent > 0 ? `, Mehrkosten ${euro(p.mehrkostenCent, true)}` : ''}.`,
+    nachlassText:
+      p.nachlassBp !== undefined && p.status !== 'GEPLANT'
+        ? `Darin stecken schon ${formatProzentAusBp(p.nachlassBp, 0)} Abschlag, weil du den Handwerker in der Region kennst.`
+        : null,
     umlage: umlageAnsicht(s, p),
     umlageErklaert: p.umlage
       ? `Umlage erklärt im ${monatLang(p.umlage.monat)}: ${euro(p.umlage.erhoehungCent, true)} mehr Kaltmiete im Monat.`

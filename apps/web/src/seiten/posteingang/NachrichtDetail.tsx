@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { KontoZeile } from '../../komponenten/KontoZeile.tsx';
 import { textLink } from '../../komponenten/knopf.ts';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
@@ -166,6 +167,27 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
       </p>
     );
   }
+  if (n.code === 'NETZWERK_HINWEIS' && typeof n.params.angebotId === 'string') {
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/markt/$angebotId"
+          params={{ spielId: SPIEL_ID, angebotId: n.params.angebotId } as never}
+          className={textLink}
+        >
+          Zum Angebot
+        </Link>
+      </p>
+    );
+  }
+  if (n.code === 'ERBE_ETW' && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <ObjektLink objektId={n.params.objektId} className={textLink}>
+          Zur geerbten Wohnung
+        </ObjektLink>
+      </p>
+    );
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
   if (!dealId) return null;
   const params = { spielId: SPIEL_ID, dealId } as never;

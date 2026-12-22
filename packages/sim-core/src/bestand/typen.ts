@@ -25,6 +25,16 @@ export interface Objekt {
    * erst mit dem selbstgenutzten Eigenheim (01 §3.4, P7).
    */
   eigennutzung?: EigennutzungsZeitraum[];
+  /**
+   * Geerbt statt gekauft (Startprofil S5, `erbe.ts`). `kaufpreisCent` ist dann der Preis des Erblassers, `anschaffung` sein
+   * Kaufmonat (AfA nach § 11d EStDV, Spekulationsfrist nach § 23 EStG), `wertCent` der Modellwert zum Spielstart.
+   */
+  erbe?: { anschaffung: MonthIndex; wertCent: Cents };
+}
+
+/** Wert, zu dem das Objekt zu dir kam: der Kaufpreis, bei einer Erbschaft der Modellwert zum Spielstart (nicht der alte Preis). */
+export function einstandCent(o: Pick<Objekt, 'kaufpreisCent' | 'erbe'>): Cents {
+  return o.erbe?.wertCent ?? o.kaufpreisCent;
 }
 
 export interface EigennutzungsZeitraum {

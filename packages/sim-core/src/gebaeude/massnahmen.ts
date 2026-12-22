@@ -37,6 +37,8 @@ export function erzeugeProjektAngebote(
   b: Bauteil,
   umfang: MassnahmeUmfang,
   z: Zufall,
+  /** Preisabschlag über deinen Handwerker (Netzwerk); er senkt jedes Angebot, nicht das Risiko oder die Dauer. */
+  nachlassBp = 0,
 ): ProjektAngebot[] {
   const richt = richtpreisCent(g, b, umfang);
   const streu = pw('building.angebote.streuung');
@@ -47,12 +49,16 @@ export function erzeugeProjektAngebote(
     const faktor = EINS + (q - 2) * stufe + abw;
     return {
       nr: q,
-      kostenCent: cents(roundHalfAwayFromZero((richt * faktor) / EINS)),
+      kostenCent: mitNachlass(roundHalfAwayFromZero((richt * faktor) / EINS), nachlassBp),
       dauerMonate: pw(`building.dauer.${b.typ}`) + z.ganz(0, dauerMax, i * 2 + 1),
       zusatzRisikoBp: pw(`building.angebote.zusatzRisiko.${q}`),
       qualitaet: q,
     };
   });
+}
+
+function mitNachlass(preisCent: number, nachlassBp: number): Cents {
+  return cents(preisCent - roundHalfAwayFromZero((preisCent * nachlassBp) / EINS));
 }
 
 /** Verdeckte Mehrkosten im Bau: mit der Wahrscheinlichkeit des Angebots bis zum Höchstwert der Angebotssumme. */

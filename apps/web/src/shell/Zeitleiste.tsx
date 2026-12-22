@@ -3,8 +3,9 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown, Undo2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
-import { anzahlMonate, euro, monatLang, offenText } from '../spiel/texte.ts';
+import { anzahlMonate, anzahlMonaten, euro, monatLang, offenText } from '../spiel/texte.ts';
 import { SPIEL_ID } from './navigation.ts';
+import type { Klick } from './weiterSperre.ts';
 
 /** Stabile Schnittstelle der Zeitleiste; der Spielzustand wird von außen hineingereicht. */
 export interface ZeitleisteProps {
@@ -18,8 +19,8 @@ export interface ZeitleisteProps {
   offeneEntscheidungen: number;
   /** Jahresabschluss, der auf dich wartet: Jahr und Kurztext („3 Pflichten offen“). Hält „Weiter“ nicht an. */
   abschluss?: { jahr: number; text: string } | null;
-  /** Schaltet einen Monat weiter. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
-  onWeiter?: () => void;
+  /** Schaltet einen Monat weiter; der Klick entscheidet über die Sperre gegen Doppelklicks. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
+  onWeiter?: (klick: Klick) => void;
   /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
   onWeiterBis?: (modus: WeiterModus) => void;
   /** Letzter umkehrbarer Befehl des Monats; ohne Angabe gibt es keinen Rückgängig-Knopf (Z7 T6, 03 §3.4). */
@@ -76,22 +77,26 @@ export function Zeitleiste({
       <Kalenderblatt monat={monat} groesse={kompakt ? 'klein' : 'normal'} animiereWechsel />
       {kontostandCent === null ? null : (
         <p className="m-0 flex flex-col leading-tight">
-          <span className="text-xs text-muted">Kontostand</span>
+          <span className={kompakt && apFrei !== null ? 'sr-only' : 'text-xs text-muted'}>Kontostand</span>
           <span
             className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-base min-[360px]:text-lg' : 'text-xl'} ${kontostandCent < 0 ? 'text-critical' : ''}`}
           >
             {euro(kontostandCent, true)}
           </span>
+          {kompakt && apFrei !== null ? (
+            <span className="text-xs whitespace-nowrap text-muted">
+              <span aria-hidden>{apFrei === 0 ? 'keine Punkte frei' : `${apFrei} Punkte frei`}</span>
+              <span className="sr-only">
+                Aktionspunkte: {apFrei === 0 ? '0 frei, Engpass' : `${apFrei} frei`}
+              </span>
+            </span>
+          ) : null}
         </p>
       )}
-      {apFrei === null ? null : (
-        // Schmale Handys (kompakt unter 440 px): nur Datum, Konto und Weiter sichtbar, kein Umbruch (03 §1.2, Audit 5.1); die
-        // Aktionspunkte bleiben für Screenreader lesbar und stehen im Cockpit.
-        <p className={`m-0 flex flex-col leading-tight ${kompakt ? 'max-[439px]:sr-only' : ''}`}>
+      {apFrei === null || kompakt ? null : (
+        <p className="m-0 flex flex-col leading-tight">
           <span className="text-xs text-muted">Aktionspunkte</span>
-          <span
-            className={`tabular font-display font-semibold whitespace-nowrap ${kompakt ? 'text-lg' : 'text-xl'}`}
-          >
+          <span className="tabular font-display text-xl font-semibold whitespace-nowrap">
             {apFrei === 0 ? '0 frei, Engpass' : `${apFrei} frei`}
           </span>
         </p>
@@ -122,7 +127,7 @@ export function Zeitleiste({
           onClick={rueckgaengig.onClick}
           aria-keyshortcuts="Control+Z"
           title={`Rückgängig: ${rueckgaengig.aktion} (Strg+Z)`}
-          className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-bedien px-2 text-sm font-medium text-primary hover:underline"
+          className={`ml-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-bedien px-2 text-sm font-medium text-primary hover:underline ${kompakt ? '-mr-2' : ''}`}
         >
           <Undo2 aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
           <span className={kompakt ? 'sr-only' : 'max-w-44 truncate'}>Rückgängig: {rueckgaengig.aktion}</span>
@@ -131,7 +136,7 @@ export function Zeitleiste({
       <div className={rueckgaengig ? 'flex' : 'ml-auto flex'}>
         <button
           type="button"
-          onClick={bedienbar ? onWeiter : undefined}
+          onClick={bedienbar ? (e) => onWeiter?.({ zeit: e.timeStamp, detail: e.detail }) : undefined}
           aria-disabled={bedienbar ? undefined : true}
           aria-busy={beschaeftigt || undefined}
           aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}
@@ -221,7 +226,7 @@ function WeiterBisMenue({
           <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_EREIGNIS' })}>
             <span className="block font-medium">Bis zum nächsten Ereignis</span>
             <span className="block text-sm text-muted">
-              Hält bei jeder Entscheidung an, spätestens nach {anzahlMonate(limit)}.
+              Hält bei jeder Entscheidung an, spätestens nach {anzahlMonaten(limit)}.
             </span>
           </button>
           <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_DATUM', ziel })}>

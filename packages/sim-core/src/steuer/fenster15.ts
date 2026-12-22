@@ -5,6 +5,7 @@
  * sind sie Herstellungskosten und schreiben über die AfA ab. Das Spiel bucht zuerst sofort und korrigiert rückwirkend.
  * Liest nur das Hauptbuch (INV-04); Aufteilen in viele Rechnungen ändert nichts (Summe über das Fenster).
  */
+import { buchungenVonBis } from '../buch/journal.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import { anteil, bp, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -51,13 +52,14 @@ export function fenster15Stand(
 ): Fenster15Stand | undefined {
   const o = objektOrNull(s, objektId);
   const auf = aufteilungVon(s, objektId);
-  if (!o || !auf) return undefined;
+  // Geerbt: die drei Jahre liefen ab dem Kauf des Erblassers und sind vorbei.
+  if (!o || !auf || o.erbe) return undefined;
   const start = o.nlw;
   const ende = plusMonate(start, pw('tax.fenster15.monate') - 1) as MonthIndex;
   const schwelle = anteil(auf.gebaeudeAkCent, bp(pw('tax.fenster15.schwelle')));
   const jeMonat = new Map<number, number>();
-  for (const b of s.journal) {
-    if (b.objektId !== objektId || b.monat < start || b.monat > ende || b.monat > bisMonat) continue;
+  for (const b of buchungenVonBis(s.journal, start, Math.min(ende, bisMonat))) {
+    if (b.objektId !== objektId) continue;
     if (!ERHALTUNGS_ARTEN.includes(b.art)) continue;
     jeMonat.set(b.monat, (jeMonat.get(b.monat) ?? 0) - b.betragCent);
   }

@@ -195,8 +195,15 @@ export function ereignisA10(ctx: SchrittKontext): void {
   }
 
   // 3. Auslöser des Katalogs.
+  // Nur offene Instanzen zählen. `frei` läuft je Eintrag und Kontext, die erledigten sammeln sich über Jahrzehnte an:
+  // deshalb die Liste einmal bilden und nur nach einer Erzeugung erneuern.
+  let offene: EreignisInstanz[] | null = null;
+  const offeneInstanzen = (): EreignisInstanz[] => {
+    offene ??= alleInstanzen(s, w).filter((i) => i.status === 'OFFEN');
+    return offene;
+  };
   const offenJeObjekt = (objektId: string | undefined): number =>
-    alleInstanzen(s, w).filter((i) => i.status === 'OFFEN' && i.kontextRefs.objektId === objektId).length;
+    offeneInstanzen().filter((i) => i.kontextRefs.objektId === objektId).length;
   const frei = (e: EreignisKatalogEintrag, refs: KontextRefs): boolean => {
     const letzte =
       w.cooldowns[cooldownSchluessel(e, refs)] ?? s.ereignisse.cooldowns[cooldownSchluessel(e, refs)];
@@ -204,11 +211,8 @@ export function ereignisA10(ctx: SchrittKontext): void {
       if (e.ausloeser.einmalig) return false;
       if (monat < plusMonate(letzte, e.ausloeser.cooldownMonate ?? pw('events.cooldown'))) return false;
     }
-    const gleiche = alleInstanzen(s, w).filter(
-      (i) =>
-        i.status === 'OFFEN' &&
-        i.katalogId === e.id &&
-        kontextSchluessel(i.kontextRefs) === kontextSchluessel(refs),
+    const gleiche = offeneInstanzen().filter(
+      (i) => i.katalogId === e.id && kontextSchluessel(i.kontextRefs) === kontextSchluessel(refs),
     ).length;
     if (gleiche >= (e.maxOffen ?? 1)) return false;
     return offenJeObjekt(refs.objektId) < pw('events.maxOffen');
@@ -223,7 +227,9 @@ export function ereignisA10(ctx: SchrittKontext): void {
   );
   for (const t of treffer) {
     // `frei` wurde vor der Erzeugung geprüft; die Reihenfolge der Treffer ist fest, daher prüft jede Erzeugung erneut.
-    if (frei(t.eintrag, t.refs)) erzeuge(w, s, monat, t.eintrag, t.refs, {});
+    if (!frei(t.eintrag, t.refs)) continue;
+    erzeuge(w, s, monat, t.eintrag, t.refs, {});
+    offene = null;
   }
 
   if (Object.keys(w.instanzen).length === 0 && w.chronik.length === 0) return;

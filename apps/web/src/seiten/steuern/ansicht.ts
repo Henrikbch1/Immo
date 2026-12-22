@@ -34,20 +34,11 @@ import {
   veranlagung,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
-import { jahrAusSuche } from '../../spiel/suche.ts';
+import { nachNummer, objektName } from '../../spiel/namen.ts';
 import { BUCHUNG_TEXT, euro, monatLang } from '../../spiel/texte.ts';
+import type { SteuernSuche } from './suche.ts';
 
-export interface SteuernSuche {
-  jahr?: number;
-  objekt?: string;
-}
-
-export function steuernSucheAus(s: Record<string, unknown>): SteuernSuche {
-  return {
-    ...jahrAusSuche(s),
-    ...(typeof s.objekt === 'string' && /^[\w-]{1,32}$/.test(s.objekt) ? { objekt: s.objekt } : {}),
-  };
-}
+export { type SteuernSuche, steuernSucheAus } from './suche.ts';
 
 export interface TabellenZeile {
   id: string;
@@ -351,7 +342,8 @@ export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): Steuern
   const jahre = steuerJahre(s);
   const jahr = suche.jahr && jahre.includes(suche.jahr) ? suche.jahr : (jahre[0] ?? null);
   if (jahr === null) return null;
-  const { objekte: alle, stand } = objektErgebnisse(s, jahr);
+  const { objekte: roh, stand } = objektErgebnisse(s, jahr);
+  const alle = [...roh].sort((a, b) => nachNummer(a.objektId, b.objektId));
   const ids = alle.map((o) => o.objektId);
   const gewaehlt = suche.objekt && ids.includes(suche.objekt) ? suche.objekt : null;
   const objekte = gewaehlt ? alle.filter((o) => o.objektId === gewaehlt) : alle;
@@ -411,7 +403,7 @@ export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): Steuern
     gewaehlt,
     stand,
     standText,
-    spalten: objekte.map((o) => ({ id: o.objektId, titel: `Objekt ${o.objektId}` })),
+    spalten: objekte.map((o) => ({ id: o.objektId, titel: objektName(s, o.objektId) })),
     zeilen,
     ergebnisCent: ergebnis,
     hkCent: objekte.reduce((x, o) => x + o.herstellungCent, 0),

@@ -2,7 +2,7 @@
  * Ansichtsmodell der Seite „Ziele, Meilensteine, Statistiken“ (S-37, Z21 T4). Alle Zahlen aus dem Kern; jede Statistik
  * trägt einen Satz „Was folgt daraus?“ (AK-S37-1). Keine Streaks, keine Rangliste, kein Vergleich mit anderen.
  */
-import { LEKTIONEN, ZIEL_VORLAGEN, type ZielVorlage } from '@immo/content';
+import { LEKTION_TITEL, ZIEL_VORLAGEN, type ZielVorlage } from '@immo/content';
 import {
   aktiveZiele,
   auszeichnungen,
@@ -148,14 +148,14 @@ export function meilensteinZeilen(s: Spielstand): MeilensteinZeile[] {
   return MEILENSTEIN_IDS.map((id) => {
     const t = MEILENSTEIN_TEXT[id];
     const st = stand[id];
-    const l = t.lektion ? LEKTIONEN.find((x) => x.id === t.lektion) : undefined;
+    const titel = t.lektion ? LEKTION_TITEL[t.lektion] : undefined;
     return {
       id,
       titel: t.titel,
       text: t.text,
       erreichtText: st === 'OFFEN' ? null : `erreicht im ${monatLang(st.erreicht)}`,
       ...(t.begriff ? { begriff: t.begriff } : {}),
-      ...(l ? { lektion: { id: l.id, titel: l.titel } } : {}),
+      ...(t.lektion && titel ? { lektion: { id: t.lektion, titel } } : {}),
     };
   });
 }

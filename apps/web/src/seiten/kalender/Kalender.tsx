@@ -1,10 +1,23 @@
 import { useNavigate } from '@tanstack/react-router';
+import { PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { useSpiel } from '../../spiel/app.ts';
-import { type KalenderSuche, kalenderAnsicht } from './ansicht.ts';
+import { objektName } from '../../spiel/namen.ts';
+import { ersteEintraege, type KalenderSuche, kalenderAnsicht, type MonatsGruppe } from './ansicht.ts';
 import { FristenListe } from './FristenListe.tsx';
 
 const feld =
   'min-h-11 rounded-bedien border border-border-control bg-raised px-3 text-fg focus-visible:outline-2';
+
+/** Die nächsten Fristen zuerst; was später kommt, holst du dir dazu. */
+function Portionsweise({ gruppen, gesamt }: { gruppen: readonly MonatsGruppe[]; gesamt: number }) {
+  const { sichtbar, mehr } = usePortion(gesamt);
+  return (
+    <>
+      <FristenListe gruppen={ersteEintraege(gruppen, sichtbar)} />
+      <PortionsEnde sichtbar={sichtbar} gesamt={gesamt} was="Einträgen" onMehr={mehr} />
+    </>
+  );
+}
 
 /** S-40 Kalender „Demnächst“: Fristen und Termine aus Vermietung, Abrechnung, Gemeinschaft und Finanzierung. */
 export function Kalender({ suche }: { suche: KalenderSuche }) {
@@ -74,7 +87,7 @@ export function Kalender({ suche }: { suche: KalenderSuche }) {
                   <option value="">Alle Objekte</option>
                   {a.objekte.map((o) => (
                     <option key={o} value={o}>
-                      Objekt {o}
+                      {stand ? objektName(stand, o) : o}
                     </option>
                   ))}
                 </select>
@@ -89,7 +102,7 @@ export function Kalender({ suche }: { suche: KalenderSuche }) {
               Mit diesem Filter gibt es keine Einträge. Wähle eine andere Art oder alle Objekte.
             </p>
           ) : (
-            <FristenListe gruppen={a.gruppen} />
+            <Portionsweise key={JSON.stringify(suche)} gruppen={a.gruppen} gesamt={a.gesamt} />
           )}
         </>
       )}

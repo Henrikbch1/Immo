@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
+import { einheitName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatKurz, monatLang } from '../../spiel/texte.ts';
 import { type BewerberZeile, type PRUEFUNGEN, vertragsVorschlag } from './ansicht.ts';
 import { BERUF_TEXT, HAUSHALT_BEWERBER_TEXT, PRUEFUNG_TEXT, RISIKO_TEXT } from './texte.ts';
@@ -193,7 +194,7 @@ function VertragDialog({
       offen
       onSchliessen={onSchliessen}
       titel="Mieter wählen"
-      kopf={`Einheit ${einheitId}`}
+      kopf={einheitName(stand, einheitId)}
       kontext="Mit dem Vertrag endet das Inserat, die anderen Bewerber erhalten eine Absage."
       optionen={[option]}
       vorauswahl="VERTRAG"

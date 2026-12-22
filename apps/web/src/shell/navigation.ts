@@ -10,12 +10,10 @@ import {
 
 export interface Bereich {
   id: string;
-  pfad: string;
+  pfad: 'cockpit' | 'post' | 'markt' | 'bestand' | 'finanzen' | 'akademie';
   titel: string;
   kurz: string;
   icon: LucideIcon;
-  /** Sprint, in dem der Bereich erste Inhalte bekommt (11 §3). */
-  ab: string;
   beschreibung: string;
   /** Auf kompakten Breiten nicht in der Tab-Leiste, sondern im Menü (03 §1.2). */
   nurMenueMobil?: boolean;
@@ -29,7 +27,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Cockpit',
     kurz: 'Cockpit',
     icon: LayoutDashboard,
-    ab: 'Z5',
     beschreibung: 'Überblick über Konto, Bestand, Fristen und den aktuellen Monat.',
   },
   {
@@ -38,7 +35,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Posteingang',
     kurz: 'Post',
     icon: Inbox,
-    ab: 'Z5',
     beschreibung: 'Nachrichten, Ereignisse und Entscheidungen, die auf dich warten.',
   },
   {
@@ -47,7 +43,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Markt',
     kurz: 'Markt',
     icon: Search,
-    ab: 'Z6',
     beschreibung: 'Angebote finden, Exposés prüfen und Objekte durchrechnen.',
   },
   {
@@ -56,7 +51,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Bestand',
     kurz: 'Bestand',
     icon: Building2,
-    ab: 'Z8',
     beschreibung: 'Deine Objekte, Einheiten, Mieter und Instandhaltung.',
   },
   {
@@ -65,7 +59,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Finanzen',
     kurz: 'Finanzen',
     icon: Landmark,
-    ab: 'Z1',
     beschreibung: 'Liquidität, Kredite, Bank und Steuern.',
   },
   {
@@ -74,7 +67,6 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Akademie',
     kurz: 'Akademie',
     icon: GraduationCap,
-    ab: 'Z18',
     beschreibung: 'Lernpfad, Glossar, Mikro-Lektionen und Challenges.',
     nurMenueMobil: true,
   },

@@ -34,13 +34,14 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
     <div className="grid gap-8">
       <section aria-labelledby="cf-titel">
         <h3 id="cf-titel" className="mt-0 mb-1 text-lg">
-          Cashflow im {monatLang(c.monat)}
+          {c.offen ? 'Cashflow' : `Cashflow im ${monatLang(c.monat)}`}
         </h3>
         <p className="mt-0 mb-3 max-w-prose text-muted">
-          Ist aus deinen Buchungen: Mieten, {d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und
-          Tilgung dieses Objekts. {beschreibung}
+          {c.offen
+            ? `Der erste Monat mit diesem Objekt läuft noch. Nach „Weiter“ stehen hier Mieten, ${d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und Tilgung aus deinen Buchungen.`
+            : `Ist aus deinen Buchungen: Mieten, ${d.art === 'MFH' ? 'Betriebskosten' : 'Hausgeld'}, Zinsen und Tilgung dieses Objekts. ${beschreibung}`}
         </p>
-        {zeilen.length > 1 ? (
+        {c.offen ? null : zeilen.length > 1 ? (
           <Wasserfall zeilen={zeilen} beschreibung={beschreibung} />
         ) : (
           <p className="m-0 text-muted">Für diesen Monat gibt es noch keine Buchungen zu diesem Objekt.</p>
@@ -82,10 +83,12 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
       </section>
       <section aria-labelledby="ev-titel">
         <h3 id="ev-titel" className="mt-0 mb-2 text-lg">
-          Erwartet gegen Ist
+          {d.erbe ? 'Herkunft' : 'Erwartet gegen Ist'}
         </h3>
         <p className="m-0 max-w-prose text-muted">
-          {`Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
+          {d.erbe
+            ? `Geerbt mit einem Wert von rund ${euro(d.erbe.wertCent, true)}. Der Erblasser hat im ${monatLang(d.erbe.anschaffung)} für ${euro(d.kaufpreisCent, true)} gekauft (geschätzt); dieser Preis zählt für die Abschreibung. `
+            : `Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
           {rev?.gesehen
             ? 'Den Rückblick hast du abgeschlossen. '
             : rev && stand.uhr.monat >= rev.faellig

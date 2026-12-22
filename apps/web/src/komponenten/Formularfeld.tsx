@@ -1,5 +1,5 @@
-import { gruppiereDeEingabe } from '@immo/ui';
-import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useId } from 'react';
+import { useZahleneingabe } from './zahleneingabe.ts';
 
 /**
  * Dünner Baustein für Formulare mit TanStack Form (Z7 T7, ADR 0013 Stufe 2): Beschriftung, Eingabe, Einheit,
@@ -32,22 +32,7 @@ export function Formularfeld({
   gruppieren?: boolean;
 }) {
   const id = useId();
-  const feld = useRef<HTMLInputElement>(null);
-  const ziffernVorCursor = useRef<number | null>(null);
-  // Cursor nach dem Einfügen der Tausenderpunkte an dieselbe Ziffer zurücksetzen (wie im Zahlenfeld).
-  useLayoutEffect(() => {
-    const el = feld.current;
-    const n = ziffernVorCursor.current;
-    if (!el || n === null) return;
-    ziffernVorCursor.current = null;
-    let pos = 0;
-    let gezaehlt = 0;
-    while (pos < wert.length && gezaehlt < n) {
-      if (/[\d,]/.test(wert[pos] ?? '')) gezaehlt++;
-      pos++;
-    }
-    if (document.activeElement === el) el.setSelectionRange(pos, pos);
-  }, [wert]);
+  const eingabe = useZahleneingabe(wert, onChange, gruppieren);
   const fehlerId = `${id}-fehler`;
   const hinweisId = `${id}-hinweis`;
   const beschreibt = [fehler ? fehlerId : null, hinweis ? hinweisId : null].filter(Boolean).join(' ');
@@ -65,19 +50,13 @@ export function Formularfeld({
           type="text"
           inputMode={inputMode}
           autoComplete="off"
-          ref={feld}
+          ref={eingabe.ref}
           value={wert}
-          onChange={(e) => {
-            const roh = e.target.value;
-            if (!gruppieren) {
-              onChange(roh);
-              return;
-            }
-            const vorCursor = roh.slice(0, e.target.selectionStart ?? roh.length);
-            ziffernVorCursor.current = vorCursor.replace(/[^\d,]/g, '').length;
-            onChange(gruppiereDeEingabe(roh));
+          onChange={eingabe.beiAenderung}
+          onBlur={() => {
+            if (inputMode !== 'text') eingabe.beiVerlassen();
+            onBlur?.();
           }}
-          {...(onBlur ? { onBlur } : {})}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={beschreibt || undefined}
           className="tabular fokus-am-rahmen min-h-11 w-full min-w-0 bg-transparent px-3 text-right outline-none"

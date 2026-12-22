@@ -53,7 +53,7 @@ describe('Einheiten und Mieter (S-39)', () => {
     expect(within(filter).getByText('Erhöhung jetzt möglich (1)')).toBeTruthy();
     const tabelle = screen.getByRole('table');
     expect(within(tabelle).getByRole('columnheader', { name: 'Objekt' })).toBeTruthy();
-    expect(within(tabelle).getByRole('rowheader', { name: /E1/ })).toBeTruthy();
+    expect(within(tabelle).getByRole('rowheader', { name: /^Wohnung/ })).toBeTruthy();
     expect(within(tabelle).getByText('jetzt möglich')).toBeTruthy();
   });
 

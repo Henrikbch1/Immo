@@ -1,6 +1,6 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { zielAnsicht } from './ansicht.ts';
@@ -36,7 +36,7 @@ export function Ziel({ stand }: { stand: Spielstand }) {
           </p>
         ) : null}
         <p className="mt-1 mb-0 text-sm">
-          <Link to="/spiel/$spielId/ziele" params={{ spielId: SPIEL_ID }} className={textLink}>
+          <Link to="/spiel/$spielId/ziele" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
             {z.ziel ? 'Ziele und Meilensteine' : 'Ziel setzen'}
           </Link>
         </p>

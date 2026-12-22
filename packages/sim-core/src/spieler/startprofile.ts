@@ -20,7 +20,7 @@ export interface StartprofilDefinition {
   id: StartprofilId;
   haushalt: Haushalt;
   beschaeftigung: Beschaeftigung;
-  /** S5: geerbte ETW, schuldenfrei. Die ETW selbst kommt mit dem Bestand (Z8). */
+  /** S5: geerbte ETW, schuldenfrei. Angelegt von `bestand/erbe.ts`, sobald es eine Welt gibt. */
   geerbteEtw: boolean;
   /** S6: Spieler gibt eigene Werte ein, die Vorgaben dienen nur als Vorbelegung. */
   eigeneAngaben: boolean;

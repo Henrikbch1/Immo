@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   kurzEuro,
   umbrechen,
+  verteileMarken,
   wasserfallBalken,
   wasserfallRandLinks,
   wasserfallSkalen,
@@ -96,5 +97,27 @@ describe('Beschriftungen im Wasserfall', () => {
       }
     }
     expect(wasserfallRandLinks(['Anfang', 'Ende'], 900).links).toBeLessThan(80);
+  });
+});
+
+describe('verteileMarken (U-13)', () => {
+  it('lässt Platz, wo genug ist, und rückt enge Namen um ihre Mitte auseinander', () => {
+    expect(verteileMarken([10, 60, 110], 15, 0, 200)).toEqual([10, 60, 110]);
+    expect(verteileMarken([100, 100, 100], 15, 0, 200)).toEqual([85, 100, 115]);
+  });
+
+  it('bleibt am Rand in der Zeichenfläche, hält Abstand und Reihenfolge', () => {
+    for (const ys of [
+      [0, 1, 2],
+      [198, 199, 200],
+      [0, 199, 200],
+      [50, 52, 90],
+    ]) {
+      const p = verteileMarken(ys, 15, 0, 200);
+      expect(p[0]).toBeGreaterThanOrEqual(0);
+      expect(p.at(-1)).toBeLessThanOrEqual(200);
+      for (let i = 1; i < p.length; i++)
+        expect((p[i] as number) - (p[i - 1] as number)).toBeGreaterThanOrEqual(15 - 1e-9);
+    }
   });
 });

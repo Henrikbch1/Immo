@@ -7,7 +7,7 @@
  */
 import { darlehenSicht } from '../bank/antrag.ts';
 import { einheitenVon, objektArt } from '../bestand/select.ts';
-import type { Objekt, Objektart } from '../bestand/typen.ts';
+import { einstandCent, type Objekt, type Objektart } from '../bestand/typen.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { bauteilSichten } from '../gebaeude/select.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
@@ -201,8 +201,8 @@ function zeile(
   const zustaende = sichten.flatMap((b) => (b.wissen ? [b.wissen.zustandGeschaetzt] : []));
   const zustandMin = zustaende.length > 0 ? Math.min(...zustaende) : null;
   const ausgefallen = sichten.some((b) => b.ausgefallen);
-  const deltaBp =
-    o.kaufpreisCent > 0 ? roundHalfAwayFromZero(((mitte - o.kaufpreisCent) * EINS) / o.kaufpreisCent) : 0;
+  const einstand = einstandCent(o);
+  const deltaBp = einstand > 0 ? roundHalfAwayFromZero(((mitte - einstand) * EINS) / einstand) : 0;
   const ek = mitte - restschuld;
 
   // Risikopunkte: je ein Punkt für jede erfüllte Bedingung (Rechenweg in der Kennzahl).
@@ -239,8 +239,16 @@ function zeile(
     ],
   });
 
-  const cfCode =
-    cf >= 0
+  // Übergeben, aber noch kein ganzer Monat gebucht: 0 € ist dann kein Ergebnis und kein Plus.
+  const cfOffen =
+    s.uhr.monat <= o.nlw &&
+    teile.mieten === 0 &&
+    teile.kosten === 0 &&
+    teile.zinsen === 0 &&
+    teile.tilgung === 0;
+  const cfCode = cfOffen
+    ? 'cashflow.offen'
+    : cf >= 0
       ? leer > 0
         ? 'cashflow.leerstand'
         : 'cashflow.positiv'
@@ -510,9 +518,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
           jeRegion.size === 0 ? 0 : zeilen.length,
         ),
         code:
-          region.anteilBp >= pw('portfolio.klumpen.region.achtung') && zeilen.length > 1
-            ? 'klumpen.regionKonzentriert'
-            : 'klumpen.regionStreut',
+          zeilen.length < 2
+            ? 'klumpen.regionEinObjekt'
+            : region.anteilBp >= pw('portfolio.klumpen.region.achtung')
+              ? 'klumpen.regionKonzentriert'
+              : 'klumpen.regionStreut',
       },
     },
     {
@@ -530,9 +540,13 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
           jeBank.size === 0 ? 0 : zeilen.length,
         ),
         code:
-          bank.anteilBp >= pw('portfolio.klumpen.bank.achtung') && zeilen.length > 1
-            ? 'klumpen.bankKonzentriert'
-            : 'klumpen.bankStreut',
+          restschuld <= 0
+            ? 'klumpen.keineSchulden'
+            : zeilen.length < 2
+              ? 'klumpen.bankEinObjekt'
+              : bank.anteilBp >= pw('portfolio.klumpen.bank.achtung')
+                ? 'klumpen.bankKonzentriert'
+                : 'klumpen.bankStreut',
       },
     },
     {
@@ -546,9 +560,11 @@ export function portfolio(s: Spielstand, welt: Welt, gruppe?: PortfolioGruppe): 
       bewertung: {
         stufe: bindungBp >= pw('portfolio.klumpen.bindungsende.achtung') ? 'ACHTUNG' : 'GUT',
         code:
-          bindungBp >= pw('portfolio.klumpen.bindungsende.achtung')
-            ? 'klumpen.bindungBuendelt'
-            : 'klumpen.bindungVerteilt',
+          restschuld <= 0
+            ? 'klumpen.keineSchulden'
+            : bindungBp >= pw('portfolio.klumpen.bindungsende.achtung')
+              ? 'klumpen.bindungBuendelt'
+              : 'klumpen.bindungVerteilt',
       },
     },
   ];

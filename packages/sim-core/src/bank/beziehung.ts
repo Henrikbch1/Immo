@@ -2,7 +2,7 @@
  * Bankbeziehung (02 §2.6 Zustand, INV-14, Z15 T2): ein Wert aus dem Zustand, nicht gespeichert. Er wächst nur durch Kredite bei
  * dieser Bank und die Zahlungshistorie (volle Jahre seit Auszahlung), nie durch Geld oder Bonität. Er wirkt auf den Zins der
  * Prolongation (Rabatt bis `bank.beziehung.rabattMaxBp`), nie auf die Haushaltsrechnung oder PS3 bis PS7 (INV-14).
- * Off-Market über den Bankberater bleibt aus (P7); die Bank-Seite erklärt das als Leerzustand.
+ * Der Bankberater als Kontakt (Hinweise auf Angebote ohne Inserat) steht davon getrennt in `netzwerk/`.
  */
 import { type Bp, bp } from '../kern/geld.ts';
 import { pw } from '../parameter/parameter.ts';

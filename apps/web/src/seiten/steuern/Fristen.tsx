@@ -1,5 +1,6 @@
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
+import { useNamen } from '../../spiel/useNamen.ts';
 import type { FensterZeile } from './ansicht.ts';
 
 /**
@@ -7,6 +8,7 @@ import type { FensterZeile } from './ansicht.ts';
  * in Worten und Zahlen. Die Füllung wechselt bei Überschreitung zur Warnfarbe; das Wort „überschritten“ steht immer dabei.
  */
 export function Fristen({ fenster }: { fenster: FensterZeile[] }) {
+  const namen = useNamen();
   if (fenster.length === 0) return null;
   return (
     <ul className="m-0 list-none p-0">
@@ -14,7 +16,7 @@ export function Fristen({ fenster }: { fenster: FensterZeile[] }) {
         <li key={f.objektId} className="border-b border-border-decor py-3">
           <p className="m-0 font-medium">
             <ObjektLink objektId={f.objektId} reiter="kosten" className={textLinkZiel}>
-              Objekt {f.objektId}
+              {namen.objekt(f.objektId)}
             </ObjektLink>
           </p>
           <div aria-hidden className="my-2 h-2 w-full overflow-hidden rounded-blatt bg-surface">

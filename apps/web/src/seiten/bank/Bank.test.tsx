@@ -49,7 +49,7 @@ async function storeMitDarlehen(): Promise<SpielStore> {
 }
 
 describe('Bank (S-29)', () => {
-  it('Rahmen je Bank mit „Rahmen frei“, Beleihung, Checkliste und Leerzustand für Off-Market', async () => {
+  it('Rahmen je Bank mit „Rahmen frei“, Beleihung, Checkliste und Bankberater statt Leerzustand', async () => {
     holder.store = await storeMitDarlehen();
     render(<Bank />);
     expect(screen.getAllByText('Rahmen frei', { selector: 'dt' }).length).toBe(3);
@@ -59,8 +59,14 @@ describe('Bank (S-29)', () => {
       .closest('section') as HTMLElement;
     expect(within(portfolio).getAllByRole('listitem')).toHaveLength(4);
     expect(within(portfolio).getAllByText(/erfüllt/).length).toBe(4);
-    expect(screen.getByText('Noch nicht freigeschaltet')).toBeTruthy();
-    expect(screen.getByText(/Phase P7/)).toBeTruthy();
+    const berater = screen
+      .getByRole('heading', { name: 'Deine Bankberater' })
+      .closest('section') as HTMLElement;
+    expect(within(berater).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(berater).getAllByText('Noch nicht getroffen')).toHaveLength(3);
+    expect(within(berater).getByRole('link', { name: 'Kontakte treffen' })).toBeTruthy();
+    expect(berater.textContent).toContain('keinen Einfluss');
+    expect(screen.queryByText(/Phase P7|Noch nicht freigeschaltet/)).toBeNull();
   });
 
   it('jede Zahl der Haushaltsrechnung öffnet die Erklär-Karte', async () => {

@@ -4,6 +4,7 @@ import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { einheitKurz, objektName } from '../../spiel/namen.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { einheitSicht } from './ansicht.ts';
@@ -53,10 +54,12 @@ export function Einheit({ schritt }: { schritt: AssistentSchritt | undefined }) 
     <div className="max-w-3xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={sicht.objektId} className={textLinkZiel}>
-          Objekt {sicht.objektId}
+          {objektName(stand, sicht.objektId)}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-2 text-3xl">Einheit {sicht.einheitId}</h1>
+      <h1 className="mt-0 mb-2 text-3xl">
+        {sicht.einheitId.includes('-') ? einheitKurz(sicht.einheitId) : 'Mieter und Miete'}
+      </h1>
       {sicht.mvId === null || sicht.kaltmieteCent === null ? (
         <p className="m-0">Diese Einheit ist nicht vermietet. Vermieten kannst du sie im Objekt.</p>
       ) : (

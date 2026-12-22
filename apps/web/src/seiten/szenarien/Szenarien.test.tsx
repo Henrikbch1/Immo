@@ -25,7 +25,6 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('../../spiel/app.ts', async () => {
   const { useSyncExternalStore } = await import('react');
   return {
-    seedFuerNeuesSpiel: () => '00112233445566778899aabbccddeeff',
     get spielStore() {
       return holder.store;
     },
@@ -35,6 +34,9 @@ vi.mock('../../spiel/app.ts', async () => {
     },
   };
 });
+vi.mock('../../spiel/maschine.ts', () => ({
+  seedFuerNeuesSpiel: () => '00112233445566778899aabbccddeeff',
+}));
 // Datenpaket ohne Reihen: dieselbe Welt, nur ohne `marktreihen` (Leerzustand, Z19 T9).
 vi.mock('../../spiel/welt.ts', async (orig) => {
   const echt = await orig<typeof import('../../spiel/welt.ts')>();

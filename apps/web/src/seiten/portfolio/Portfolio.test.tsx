@@ -78,13 +78,32 @@ describe('Portfolio-Übersicht (S-20)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wert' }));
     expect(geaendert).toEqual([{ linse: 'WERT' }]);
     expect(screen.queryByRole('toolbar')).toBeNull();
-    fireEvent.click(screen.getByLabelText('O1 auswählen'));
-    fireEvent.click(screen.getByLabelText('O2 auswählen'));
+    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) Bremen, .* auswählen$/)[0] as HTMLElement);
+    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) Bremen, .* auswählen$/)[1] as HTMLElement);
     const leiste = screen.getByRole('toolbar', { name: 'Massenaktionen' });
     expect(within(leiste).getByText('2 Objekte ausgewählt')).toBeTruthy();
     fireEvent.click(within(leiste).getByRole('button', { name: 'Verwaltung beauftragen' }));
     expect(screen.getByText(/wechseln zur Hausverwaltung|haben diese Verwaltung schon/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Stresstest im Szenario-Labor/ })).toBeTruthy();
+  });
+
+  it('ein Objekt ohne Darlehen: kein „in Ordnung“ für Streuung und Bank (B-05)', async () => {
+    const s = await start(1);
+    const store = erzeugeSpielStore(
+      {
+        laden: async () => ({ ok: true, stand: { ...s, darlehen: {} } }),
+        speichern: async () => {},
+        loeschen: async () => {},
+      },
+      () => s.meta.seed,
+    );
+    await store.initialisiere();
+    holder.store = store;
+    render(<Portfolio suche={{ linse: 'RISIKO' }} onSuche={() => {}} />);
+    const klumpen = screen.getByRole('region', { name: 'Klumpen im Bestand' });
+    expect(within(klumpen).getByText('Du hast erst ein Objekt, noch keine Streuung.')).toBeTruthy();
+    expect(within(klumpen).getAllByText('Keine Schulden')).toHaveLength(2);
+    expect(within(klumpen).queryByText('in Ordnung')).toBeNull();
   });
 
   it('leerer Bestand: Leerzustand mit Weg zum Markt', async () => {

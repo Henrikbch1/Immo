@@ -5,8 +5,8 @@ import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
 import { ART_NAME, archivEintraege, filtere } from './ansicht.ts';
 
 /**
@@ -23,13 +23,7 @@ export function Archiv() {
   const [meldung, setMeldung] = useState<string | null>(null);
   const alle = useMemo(() => {
     if (!stand) return [];
-    const regionen = weltDerApp().regionen;
-    const name = (id: string) => {
-      const o = stand.objekte[id];
-      const r = o ? regionen.find((x) => x.id === o.regionId) : undefined;
-      return r ? `Objekt ${id} in ${r.name}` : `Objekt ${id}`;
-    };
-    return archivEintraege(stand, name);
+    return archivEintraege(stand, (id) => objektName(stand, id));
   }, [stand]);
   const treffer = filtere(alle, suche);
 

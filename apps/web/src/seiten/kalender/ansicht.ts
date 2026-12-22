@@ -3,22 +3,14 @@
  * stehen in der URL (`art`, `objekt`). Die Liste ist die Standardansicht und gleichwertig für Screenreader.
  */
 import { type Frist, type FristArt, fristen, type MonthIndex, type Spielstand } from '@immo/sim-core';
+import { nachNummer } from '../../spiel/namen.ts';
 import { monatLang } from '../../spiel/texte.ts';
+import type { KalenderSuche } from './suche.ts';
 import { ART_TEXT, FRIST_TEXT } from './texte.ts';
 
-export interface KalenderSuche {
-  art?: FristArt;
-  objekt?: string;
-}
+export { type KalenderSuche, kalenderSucheAus } from './suche.ts';
 
 const ARTEN = Object.keys(ART_TEXT) as FristArt[];
-
-export function kalenderSucheAus(s: Record<string, unknown>): KalenderSuche {
-  return {
-    ...(typeof s.art === 'string' && (ARTEN as string[]).includes(s.art) ? { art: s.art as FristArt } : {}),
-    ...(typeof s.objekt === 'string' && s.objekt !== '' ? { objekt: s.objekt } : {}),
-  };
-}
 
 export type Ziel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
@@ -38,6 +30,7 @@ export interface FristZeile {
   /** „fester Termin“ oder „noch nicht sicher“. */
   sicherheit: string;
   objektId: string | null;
+  einheitId: string | null;
   ziel: Ziel | null;
   zielText: string;
 }
@@ -102,6 +95,7 @@ function zeile(f: Frist): FristZeile {
     monat: f.monat,
     sicherheit: f.bekannt ? 'fester Termin' : 'noch nicht sicher',
     objektId: f.objektId ?? null,
+    einheitId: f.einheitId ?? null,
     ziel: z.ziel,
     zielText: z.text,
   };
@@ -124,8 +118,20 @@ export function kalenderAnsicht(s: Spielstand, suche: KalenderSuche = {}): Kalen
       titel: ART_TEXT[id],
       anzahl: nachObjekt.filter((f) => f.art === id).length,
     })).filter((a) => a.anzahl > 0 || a.id === suche.art),
-    objekte: [...new Set(alle.flatMap((f) => (f.objektId ? [f.objektId] : [])))].sort(),
+    objekte: [...new Set(alle.flatMap((f) => (f.objektId ? [f.objektId] : [])))].sort(nachNummer),
     gesamt: gefiltert.length,
     leer: alle.length === 0,
   };
+}
+
+/** Die ersten `n` Einträge über die Monate hinweg; ein Monat kann dabei angeschnitten sein. */
+export function ersteEintraege(gruppen: readonly MonatsGruppe[], n: number): MonatsGruppe[] {
+  const aus: MonatsGruppe[] = [];
+  let rest = n;
+  for (const g of gruppen) {
+    if (rest <= 0) break;
+    aus.push(g.eintraege.length <= rest ? g : { ...g, eintraege: g.eintraege.slice(0, rest) });
+    rest -= g.eintraege.length;
+  }
+  return aus;
 }

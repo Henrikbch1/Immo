@@ -46,6 +46,7 @@ export const BUCHUNGS_ARTEN = [
   'NEBENJOB',
   'FAMILIENDARLEHEN',
   'FAMILIENDARLEHEN_RATE',
+  'NETZWERK',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -113,6 +114,8 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   NEBENJOB: { stufe: 'PRIVAT', externeQuelle: true },
   FAMILIENDARLEHEN: { stufe: 'FINANZIERUNG', externeQuelle: true },
   FAMILIENDARLEHEN_RATE: { stufe: 'FINANZIERUNG', externeQuelle: false },
+  /** Treffen mit Kontakten (02 §2.7): Anbahnung wie eine Besichtigung, keinem Objekt zugeordnet. */
+  NETZWERK: { stufe: 'INVESTITION', externeQuelle: false },
   /** Z16: Maklerkosten des Verkäufers, Notar und Grundbuchlöschung beim Vollzug. */
   VERKAUF_MAKLER: { stufe: 'INVESTITION', externeQuelle: false },
   VERKAUF_NOTAR: { stufe: 'INVESTITION', externeQuelle: false },

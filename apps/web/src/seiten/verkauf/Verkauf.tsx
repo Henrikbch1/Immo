@@ -1,5 +1,5 @@
 import type { BefehlDaten, Kaufgebot, Spielstand } from '@immo/sim-core';
-import { objektDetail, regionSicht, verkaufsVorschau } from '@immo/sim-core';
+import { verkaufsVorschau } from '@immo/sim-core';
 import { parseDeZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
@@ -12,9 +12,9 @@ import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { objektTitel } from '../bestand/ansicht.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KANAL_NAME, type KanalVorschau, verkaufAnsicht } from './ansicht.ts';
 
@@ -55,11 +55,7 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
   const eingabeEuro = preisText ?? (basis ? euroEingabe(basis.vorschlagCent) : '');
   const preisCent = centAusEingabe(eingabeEuro);
   const preisGueltig = preisCent !== null;
-  const titel = useMemo(() => {
-    if (!Object.hasOwn(stand.objekte, objektId)) return null;
-    const d = objektDetail(stand, welt, objektId);
-    return objektTitel(d, regionSicht(stand, welt, d.regionId)?.name ?? d.regionId);
-  }, [stand, objektId, welt]);
+  const titel = Object.hasOwn(stand.objekte, objektId) ? objektName(stand, objektId) : null;
   const a = useMemo(
     () => verkaufAnsicht(stand, objektId, welt, preisCent ?? undefined),
     [stand, objektId, welt, preisCent],

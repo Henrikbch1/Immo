@@ -23,14 +23,15 @@ import {
   listeSlots,
   loescheSpiel,
   markiereGeloescht,
-  naechsterManuellerSlot,
   type Slot,
   type SlotInfo,
-  speichereSpiel,
+  speichereNeuenSlot,
   standardDatenbank,
 } from '@immo/storage';
 import { BUILD_INFO } from '../buildinfo.ts';
 import { weltDerApp } from './welt.ts';
+
+const APP_VERSION = `${BUILD_INFO.sprint}+${BUILD_INFO.commit}`;
 
 export interface SlotZeile extends SlotInfo {
   typ: 'AUTOSAVE' | 'MANUELL';
@@ -92,9 +93,7 @@ export async function speichereAls(
   db: ImmoDb = standardDatenbank(),
   rueckblicke: readonly Rueckblick[] = [],
 ): Promise<Slot> {
-  const slot = await naechsterManuellerSlot(db);
-  await speichereSpiel(slot, stand, db, monatsanfang, { name, keyframes, rueckblicke });
-  return slot;
+  return speichereNeuenSlot(stand, db, monatsanfang, { name, keyframes, rueckblicke });
 }
 
 export async function dupliziere(
@@ -104,13 +103,11 @@ export async function dupliziere(
 ): Promise<Slot | null> {
   const r = await ladeSpiel(slot, db);
   if (!r.ok) return null;
-  const neu = await naechsterManuellerSlot(db);
-  await speichereSpiel(neu, r.stand, db, r.monatsanfang ?? null, {
+  return speichereNeuenSlot(r.stand, db, r.monatsanfang ?? null, {
     name: neuerName,
     keyframes: r.keyframes ?? [],
     rueckblicke: r.rueckblicke ?? [],
   });
-  return neu;
 }
 
 export async function benenne(slot: Slot, name: string, db: ImmoDb = standardDatenbank()): Promise<void> {
@@ -147,9 +144,26 @@ export async function exportiereSlot(slot: Slot, db: ImmoDb = standardDatenbank(
       keyframes: r.keyframes ?? [],
       monatsanfang: r.monatsanfang ?? null,
       ...(r.rueckblicke ? { rueckblicke: r.rueckblicke } : {}),
-      appVersion: `${BUILD_INFO.sprint}+${BUILD_INFO.commit}`,
+      appVersion: APP_VERSION,
     }),
   );
+}
+
+/**
+ * Das laufende Spiel als Datei, so wie es im Speicher der App liegt (auch wenn der Autosave scheitert). Ohne laufendes
+ * Spiel der Autosave-Slot; `null`, wenn es beides nicht gibt.
+ */
+export async function exportiereLaufendes(
+  z: {
+    stand: Spielstand | null;
+    monatsanfang: Spielstand | null;
+    keyframes: readonly Keyframe[];
+    rueckblicke: readonly Rueckblick[];
+  },
+  db: ImmoDb = standardDatenbank(),
+): Promise<Blob | null> {
+  if (!z.stand) return exportiereSlot('auto', db);
+  return exportiere(baueEnvelope({ ...z, stand: z.stand, appVersion: APP_VERSION }));
 }
 
 export type ImportErgebnisApp = { ok: true; slot: Slot } | { ok: false; grund: ImportGrund };
@@ -163,8 +177,7 @@ export async function importiereDatei(
   const r = await importiere(datei);
   if (!r.ok) return { ok: false, grund: r.grund };
   const stand = r.e.snapshot as Spielstand;
-  const slot = await naechsterManuellerSlot(db);
-  await speichereSpiel(slot, stand, db, (r.e.monatsanfang as Spielstand | undefined) ?? null, {
+  const slot = await speichereNeuenSlot(stand, db, (r.e.monatsanfang as Spielstand | undefined) ?? null, {
     name,
     keyframes: r.e.keyframes.map((k) => ({
       monat: k.monat,

@@ -18,6 +18,8 @@ export type StrategieId =
   | 'vorsichtig'
   | 'streuung'
   | 'mfh-klumpen'
+  | 'rendite'
+  | 'netzwerk'
   | 'zufall';
 /** Die Strategien des P4-Gates (`--gate`); die P5-Bots (Z17) laufen im Nightly und über `--strategie`. */
 export const STRATEGIEN: readonly StrategieId[] = [
@@ -29,6 +31,8 @@ export const STRATEGIEN: readonly StrategieId[] = [
   'vorsichtig',
   'streuung',
   'mfh-klumpen',
+  'rendite',
+  'netzwerk',
   'zufall',
 ];
 
@@ -43,6 +47,8 @@ interface KaufOptionen {
   maxObjekte: number;
   /** Objektart der Käufe; Standard ETW. */
   art?: 'ETW' | 'MFH';
+  /** Wählt das Angebot mit der höchsten Bruttorendite laut Exposé statt des günstigsten. */
+  nachRendite?: boolean;
 }
 
 interface KaufZustand {
@@ -98,7 +104,12 @@ function kaufSchritt(api: SimApi, opt: KaufOptionen, z: KaufZustand): void {
   const wahl = s.angebote
 
     .filter((a) => a.objektart === (opt.art ?? 'ETW') && a.status === 'AKTIV' && a.preisCent <= grenze)
-    .sort((a, b) => a.preisCent - b.preisCent || (a.id < b.id ? -1 : 1))[0];
+    .sort(
+      (a, b) =>
+        (opt.nachRendite ? b.expose.istMieteCent / b.preisCent - a.expose.istMieteCent / a.preisCent : 0) ||
+        a.preisCent - b.preisCent ||
+        (a.id < b.id ? -1 : 1),
+    )[0];
   if (wahl) api.tue({ typ: 'dealStarten', angebotId: wahl.id });
 }
 
@@ -149,6 +160,15 @@ export function erzeugeBot(id: StrategieId): Bot {
     case 'mfh-klumpen':
       // Wenige große Objekte mit hohem Hebel: das Klumpenrisiko gegenüber `streuung` (02 §4.2, S3).
       return (api) => kaufSchritt(api, { kreditBp: 8_000, maxObjekte: 2, art: 'MFH' }, z);
+    case 'rendite':
+      return (api) => kaufSchritt(api, { kreditBp: 8_000, maxObjekte: 5, nachRendite: true }, z);
+    case 'netzwerk':
+      // `rendite`, dazu jeden Monat jedes mögliche Treffen: das Gegenstück, das den Wert des Netzwerks zeigt (02 §2.7).
+      return (api) => {
+        kaufSchritt(api, { kreditBp: 8_000, maxObjekte: 5, nachRendite: true }, z);
+        for (const kontaktId of ['MAKLER-R01', 'BANKBERATER-B1', 'BANKBERATER-B2', 'BANKBERATER-B3'])
+          api.tue({ typ: 'netzwerkPflegen', kontaktId });
+      };
     case 'zufall': {
       // Fuzz (02 §4.4): wechselnde, aber deterministische Aktionen aus einem eigenen linearen Generator. Er nutzt weder
       // Spielzufall noch Uhr; der Zustand liegt im Bot, also ist ein Lauf mit gleichem Seed gleich.

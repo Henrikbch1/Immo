@@ -44,6 +44,8 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   optionWaehlen: { irreversibel: false },
   stundungBeantragen: { irreversibel: false },
   freihandverkauf: { irreversibel: false },
+  /** Ein Treffen verrät nichts: Hinweise würfelt erst der Monatswechsel. */
+  netzwerkPflegen: { irreversibel: false },
   angebotAnnehmen: { irreversibel: true },
   verkaufAbbrechen: { irreversibel: true },
   merken: { irreversibel: false },

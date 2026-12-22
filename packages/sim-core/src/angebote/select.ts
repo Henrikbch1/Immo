@@ -3,6 +3,7 @@
  * sieht, liefert die Projektion (`projektion/spielerSicht.ts`, T5), nie `wahr` oder `verkaeufer` (INV-09).
  */
 import { bp } from '../kern/geld.ts';
+import { teileKontaktId } from '../netzwerk/typen.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Angebot } from './typen.ts';
@@ -31,11 +32,18 @@ export function anzahlAktiverAngebote(s: Pick<Spielstand, 'angebote'>, regionId:
   return n;
 }
 
+/** Steckt ein Makler dahinter: öffentliches Maklerinserat oder der Hinweis deines Maklers (`netzwerk/`)? */
+export function kommtVomMakler(a: Pick<Angebot, 'kanal' | 'kontaktId'>): boolean {
+  return (
+    a.kanal === 'MAKLER' || (a.kontaktId !== undefined && teileKontaktId(a.kontaktId)?.rolle === 'MAKLER')
+  );
+}
+
 /**
  * Maklersatz, den du als Käufer trägst (bp), oder null ohne Makler. Wohnung: `knk.makler.kaeuferSatz` (Halbteilung,
  * § 656c BGB); Mehrfamilienhaus: `knk.makler.kaeuferSatzMfh`, die Halbteilung gilt dort nicht.
  */
-export function maklerSatzKaeufer(a: Pick<Angebot, 'kanal' | 'objektart'>) {
-  if (a.kanal !== 'MAKLER') return null;
+export function maklerSatzKaeufer(a: Pick<Angebot, 'kanal' | 'objektart' | 'kontaktId'>) {
+  if (!kommtVomMakler(a)) return null;
   return bp(pw(a.objektart === 'MFH' ? 'knk.makler.kaeuferSatzMfh' : 'knk.makler.kaeuferSatz'));
 }

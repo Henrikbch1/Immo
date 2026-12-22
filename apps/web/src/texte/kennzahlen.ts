@@ -532,8 +532,8 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     satz: (k) => {
       const zeilen = k.herleitung.length;
       return k.wert >= 0
-        ? `Auf deinem Girokonto liegen ${w(k)}. Das ist dein Startkapital plus alle Gehälter minus die Lebenshaltung${zeilen > 3 ? ', dazu Korrekturen' : ''}.`
-        : `Dein Girokonto steht bei ${w(k)}. Die Lebenshaltung war bisher höher als Startkapital und Gehälter zusammen.`;
+        ? `Auf deinem Girokonto liegen ${w(k)}. Das ist dein Startkapital plus alle Gehälter minus die Lebenshaltung${zeilen > 3 ? ', dazu alles, was du für deine Objekte bezahlt und eingenommen hast' : ''}.`
+        : `Dein Girokonto steht bei ${w(k)}. Bisher ist mehr abgegangen als Startkapital und Einnahmen zusammen.`;
     },
   },
   'portfolio.summe.marktwert': {
@@ -798,6 +798,14 @@ export const EINGABE_TEXTE: Record<string, string> = {
   mieteneingangSumme: 'Eingegangene Mieten und Vorauszahlungen',
   hausgeldSumme: 'Hausgeld',
   steuerSumme: 'Einkommensteuer (Erstattung oder Nachzahlung)',
+  verkaufSumme: 'Verkaufspreise nach Makler und Notar',
+  gutachtenSumme: 'Gutachten',
+  netzwerkSumme: 'Treffen mit Kontakten',
+  versicherungSumme: 'Versicherungen (Prämien und Leistungen)',
+  instandhaltungSumme: 'Instandhaltung und Modernisierung, abzüglich Förderung',
+  steuerVerkaufSumme: 'Steuer auf Veräußerungsgewinne',
+  nebenjobSumme: 'Einnahmen aus dem Nebenjob',
+  familiendarlehenSumme: 'Familiendarlehen (Auszahlung und Raten)',
   afaBasisGebaeude: 'Gebäudeanteil der Anschaffungskosten',
   afaSatz: 'AfA-Satz',
   afaMonate: 'Monate im Besitz',

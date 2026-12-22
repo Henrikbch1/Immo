@@ -1,39 +1,96 @@
-/** Store-Instanz der App mit dem Autosave-Slot aus `@immo/storage`, dazu der React-Hook. */
-import { ladeSpiel, loescheSpiel, speichereSpiel } from '@immo/storage';
-import { useSyncExternalStore } from 'react';
-import { meldeAusgangImGeraet } from '../challenge/fortschritt.ts';
-import { erzeugeSpielStore, neuerSeed, type SpielZustand } from './store.ts';
-import { weltDerApp } from './welt.ts';
-
-/** Schlüssel des E2E-Test-Hooks für den Seed (nur im Build `--mode e2e` gelesen). */
-export const E2E_SEED_SCHLUESSEL = 'immo.e2e.seed';
-
 /**
- * Test-Hook für E2E (Z06 T9): Nur im Build `vite build --mode e2e` setzt `localStorage[immo.e2e.seed]`
- * (32 Hex-Zeichen) den Seed neuer Spiele. Vite ersetzt `import.meta.env.MODE` beim Bauen, im normalen Build fällt
- * der Zweig weg; dort kommt der Seed immer aus dem Zufall des Geräts. Kein URL-Parameter, damit kein Link und kein
- * Router-Parameter den Seed berührt.
+ * Store der App und React-Hook. Der Rechenkern mit Welt und Speicher ist groß und wird erst nach dem ersten Bild geladen
+ * (P-03): Bis dahin zeigt `spielStore` den Anfangszustand `laedt`, in dem ohnehin kein Zug möglich ist, danach reicht er
+ * alles an den echten Store aus `maschine.ts` weiter. Wer einen Stand hat, hat also immer auch den Kern.
  */
-export function seedFuerNeuesSpiel(): string {
-  if (import.meta.env.MODE === 'e2e') {
-    const fest = localStorage.getItem(E2E_SEED_SCHLUESSEL);
-    if (fest && /^[0-9a-f]{32}$/.test(fest)) return fest;
-  }
-  return neuerSeed();
+import { useSyncExternalStore } from 'react';
+import { schreibeMerkzettel } from './merkzettel.ts';
+import type { SpielStore, SpielZustand } from './store.ts';
+import { ANFANG } from './zustand.ts';
+
+let tabKanal: BroadcastChannel | null = null;
+let kern: SpielStore | null = null;
+let laedt: Promise<SpielStore> | null = null;
+let ohneKern: SpielZustand = ANFANG;
+const hoerer = new Set<() => void>();
+const melde = () => {
+  for (const h of hoerer) h();
+};
+let gemerkt: SpielZustand['stand'] | undefined;
+function merke(z: SpielZustand): void {
+  if (z.ladezustand !== 'bereit' || z.stand === gemerkt) return;
+  gemerkt = z.stand;
+  schreibeMerkzettel(z.stand);
 }
 
-export const spielStore = erzeugeSpielStore(
-  {
-    laden: () => ladeSpiel('auto'),
-    speichern: (stand, monatsanfang, keyframes, rueckblicke) =>
-      speichereSpiel('auto', stand, undefined, monatsanfang, { keyframes, rueckblicke }),
-    loeschen: () => loescheSpiel('auto'),
-  },
-  seedFuerNeuesSpiel,
-);
+/** Lädt den Kern einmal. Nach einem Fehlschlag (offline ohne Service Worker) versucht es der nächste Aufruf erneut. */
+function ladeKern(): Promise<SpielStore> {
+  laedt ??= Promise.all([import('./maschine.ts'), import('../shell/SpielTeile.tsx')]).then(
+    ([m]) => {
+      kern = m.baueSpielStore(() => tabKanal?.postMessage('gespeichert'));
+      const store = kern;
+      store.subscribe(() => merke(store.get()));
+      store.subscribe(melde);
+      return store;
+    },
+    (e) => {
+      laedt = null;
+      throw e;
+    },
+  );
+  return laedt;
+}
 
-// Ende einer Challenge im Gerät festhalten, auch ohne Besuch des Vergleichs (Z21 Review).
-spielStore.subscribe(() => meldeAusgangImGeraet(spielStore.get().stand, weltDerApp()));
+export const spielStore: SpielStore = {
+  get: () => kern?.get() ?? ohneKern,
+  subscribe(fn) {
+    hoerer.add(fn);
+    return () => hoerer.delete(fn);
+  },
+  async initialisiere() {
+    try {
+      await (await ladeKern()).initialisiere();
+    } catch {
+      ohneKern = { ...ANFANG, ladezustand: 'fehler', ladefehler: 'PROGRAMM' };
+      melde();
+    }
+  },
+  async loesche() {
+    try {
+      return await (await ladeKern()).loesche();
+    } catch {
+      return false;
+    }
+  },
+  starte: (...a) => kern?.starte(...a) ?? null,
+  weiter: (modus) => kern?.weiter(modus) ?? null,
+  zurueckZuCheckpoint: (nr) => kern?.zurueckZuCheckpoint(nr) ?? false,
+  fuehreAus: (daten) => (kern ? kern.fuehreAus(daten) : { code: 'NACHRICHT_UNBEKANNT', params: {} }),
+  vorschau: (daten) => kern?.vorschau(daten) ?? null,
+  rueckgaengig: () => kern?.rueckgaengig() ?? false,
+  gespeichert: () => kern?.gespeichert() ?? Promise.resolve(),
+  ersetzeSpiel: (...a) => kern?.ersetzeSpiel(...a) ?? false,
+  gleicheTabsAb: () => kern?.gleicheTabsAb() ?? Promise.resolve(),
+  loeseKonflikt: (...a) => kern?.loeseKonflikt(...a) ?? Promise.resolve(),
+  speichereErneut: () => kern?.speichereErneut(),
+  meldungSchliessen: () => kern?.meldungSchliessen(),
+};
+
+/**
+ * Hält mehrere Tabs auf demselben Stand (B-04): Nach jedem Speichern erfahren es die anderen, ein Tab im Hintergrund holt es
+ * nach, sobald er sichtbar wird. Ohne `BroadcastChannel` bleibt der Abgleich beim Sichtbarwerden und die Prüfung beim
+ * Speichern. Einmal beim Start der App.
+ */
+export function verbindeTabs(): void {
+  const abgleich = () => {
+    if (document.visibilityState === 'visible') void spielStore.gleicheTabsAb();
+  };
+  if (typeof BroadcastChannel === 'function') {
+    tabKanal = new BroadcastChannel('immo-spielstand');
+    tabKanal.onmessage = abgleich;
+  }
+  document.addEventListener('visibilitychange', abgleich);
+}
 
 export function useSpiel(): SpielZustand {
   return useSyncExternalStore(spielStore.subscribe, spielStore.get, spielStore.get);

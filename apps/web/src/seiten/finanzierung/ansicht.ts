@@ -35,7 +35,9 @@ import { parseDeZahl } from '@immo/ui';
 import { z } from 'zod';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 
-const MAX_DARLEHEN_EURO = 100_000_000;
+import { MAX_DARLEHEN_EURO } from './suche.ts';
+
+export { type AnfrageSuche, anfrageSucheAus, type SchrittNr } from './suche.ts';
 
 export const SCHRITTE = [
   { nr: 1, titel: 'Eckdaten' },
@@ -43,25 +45,6 @@ export const SCHRITTE = [
   { nr: 3, titel: 'Unterlagen' },
   { nr: 4, titel: 'Banken wählen' },
 ] as const;
-export type SchrittNr = 1 | 2 | 3 | 4;
-
-/** Suchparameter der Route `finanzen/anfrage`: Kauf und Schritt stehen in der URL (Deep-Link). */
-export interface AnfrageSuche {
-  deal?: string;
-  schritt?: SchrittNr;
-  /** Darlehensbetrag in vollen Euro als Vorbelegung (aus einem Hebel der Bank). */
-  darlehen?: number;
-}
-
-export function anfrageSucheAus(s: Record<string, unknown>): AnfrageSuche {
-  const deal = typeof s.deal === 'string' && /^D\d+$/.test(s.deal) ? s.deal : undefined;
-  const n = Number(s.schritt);
-  const schritt = n === 1 || n === 2 || n === 3 || n === 4 ? n : undefined;
-  const d = Number(s.darlehen);
-  const darlehen = Number.isInteger(d) && d >= 1 && d <= MAX_DARLEHEN_EURO ? d : undefined;
-  return { ...(deal ? { deal } : {}), ...(schritt ? { schritt } : {}), ...(darlehen ? { darlehen } : {}) };
-}
-
 export interface AnfrageFormular {
   darlehen: string;
   zinsbindung: '5' | '10' | '15' | '20';

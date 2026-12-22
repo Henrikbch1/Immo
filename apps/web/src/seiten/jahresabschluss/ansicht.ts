@@ -18,9 +18,11 @@ import {
   steuerjahrOrNull,
   veranlagung,
 } from '@immo/sim-core';
-import { jahrAusSuche } from '../../spiel/suche.ts';
+import { einheitName, objektName } from '../../spiel/namen.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { wirkungSatz } from '../steuern/ansicht.ts';
+
+export { type JahresabschlussSuche, jahresabschlussSucheAus } from './suche.ts';
 
 export type PflichtZiel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
@@ -84,9 +86,8 @@ function zustandVon(p: Pflicht): { z: PflichtZustand; text: string } {
   return { z: 'offen', text: 'Offen' };
 }
 
-export function pflichtZeile(p: Pflicht): PflichtZeile {
+export function pflichtZeile(s: Spielstand, p: Pflicht): PflichtZeile {
   const { z, text } = zustandVon(p);
-  const einheit = p.einheitId ? `, Einheit ${p.einheitId}` : '';
   const zeile = {
     id: p.id,
     frist: p.frist,
@@ -99,7 +100,7 @@ export function pflichtZeile(p: Pflicht): PflichtZeile {
     return {
       ...zeile,
       titel: `Nebenkostenabrechnung ${p.jahr}`,
-      bezug: `Objekt ${p.objektId}${einheit}`,
+      bezug: p.einheitId ? einheitName(s, p.einheitId) : objektName(s, p.objektId),
       ziel: { typ: 'abrechnung', objektId: p.objektId, jahr: p.jahr },
       zielText: p.erledigt ? 'Abrechnung ansehen' : 'Abrechnung erstellen',
     };
@@ -148,7 +149,7 @@ export function standardJahr(s: Spielstand): number | null {
 export function abschlussAnsicht(s: Spielstand, jahr: number): AbschlussAnsicht | null {
   const z = jahresabschlussOrNull(s, jahr);
   if (!z || z.bereitMonat > s.uhr.monat) return null;
-  const zeilen = pflichten(s, jahr).map(pflichtZeile);
+  const zeilen = pflichten(s, jahr).map((p) => pflichtZeile(s, p));
   return {
     jahr,
     schnappschuss: z.schnappschuss,
@@ -172,12 +173,4 @@ export function abschlussHinweis(s: Spielstand): { jahr: number; text: string } 
     if (z.debrief === 'OFFEN') return { jahr: z.jahr, text: 'Rückblick offen' };
   }
   return null;
-}
-
-export interface JahresabschlussSuche {
-  jahr?: number;
-}
-
-export function jahresabschlussSucheAus(s: Record<string, unknown>): JahresabschlussSuche {
-  return jahrAusSuche(s);
 }

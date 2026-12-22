@@ -1,5 +1,5 @@
 /** Begründungen des Hausgeld-Übersetzers (AK-S25-1): zu jedem Code des Katalogs ein Satz. */
-const BETRKV_NAME: Readonly<Record<number, string>> = {
+export const BETRKV_NAME: Readonly<Record<number, string>> = {
   1: 'laufende öffentliche Lasten, etwa Grundsteuer',
   2: 'Wasserversorgung',
   3: 'Entwässerung',

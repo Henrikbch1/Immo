@@ -5,14 +5,24 @@
 import {
   type AngebotSicht,
   type Hilfestufe,
+  type KontaktRolle,
   type Objektart,
   pw,
   roundHalfAwayFromZero,
+  teileKontaktId,
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
-export const SORTIERUNGEN = ['neu', 'preis', 'preisM2', 'rendite'] as const;
-export type MarktSortierung = (typeof SORTIERUNGEN)[number];
+import { ALLE_REGIONEN, type MarktSortierung, type MarktSuche } from './suche.ts';
+
+export {
+  ALLE_REGIONEN,
+  type MarktSortierung,
+  type MarktSuche,
+  marktSucheAus,
+  PREIS_MAX_GRENZE,
+  SORTIERUNGEN,
+} from './suche.ts';
 
 export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   neu: 'Neueste zuerst',
@@ -21,33 +31,14 @@ export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   rendite: 'Bruttorendite absteigend',
 };
 
-/** Suchparameter der Marktseite; fehlt ein Wert, gilt die Vorgabe (Sortierung `neu`, keine Filter). */
-export interface MarktSuche {
-  /** Id einer Referenzregion, z. B. `R03`. */
-  region?: string | undefined;
-  sort?: MarktSortierung | undefined;
-  /** Höchstpreis in ganzen Euro. */
-  preisMax?: number | undefined;
-  nurNeu?: true | undefined;
-  /** Objektart: Wohnungen oder Mehrfamilienhäuser; ohne Angabe beide. */
-  art?: Objektart | undefined;
-}
-
-export const PREIS_MAX_GRENZE = 100_000_000;
-
-/** Liest Suchparameter tolerant: Unbrauchbares fällt weg, statt die Seite zu brechen (Deep-Link, AK-S11-2). */
-export function marktSucheAus(roh: Record<string, unknown>): MarktSuche {
-  const suche: MarktSuche = {};
-  if (typeof roh.region === 'string' && /^R\d{2,3}$/.test(roh.region)) suche.region = roh.region;
-  const sort = SORTIERUNGEN.find((s) => s === roh.sort);
-  if (sort && sort !== 'neu') suche.sort = sort;
-  const preis = typeof roh.preisMax === 'string' ? Number(roh.preisMax) : roh.preisMax;
-  if (typeof preis === 'number' && Number.isSafeInteger(preis) && preis > 0 && preis <= PREIS_MAX_GRENZE) {
-    suche.preisMax = preis;
-  }
-  if (roh.nurNeu === true || roh.nurNeu === 'true') suche.nurNeu = true;
-  if (roh.art === 'ETW' || roh.art === 'MFH') suche.art = roh.art;
-  return suche;
+/**
+ * Suche mit entschiedener Region: ohne Angabe die Region des Spielers, wenn es dort Angebote gibt, sonst alle. So beginnt der
+ * Markt mit rund 30 Angeboten vor der Haustür statt mit mehreren Hundert aus ganz Deutschland (U-04).
+ */
+export function mitRegion(suche: MarktSuche, eigene: string, anzahlEigene: number): MarktSuche {
+  if (suche.region === ALLE_REGIONEN) return { ...suche, region: undefined };
+  if (suche.region !== undefined || anzahlEigene === 0) return suche;
+  return { ...suche, region: eigene };
 }
 
 export const KANAL_TEXT = {
@@ -56,24 +47,42 @@ export const KANAL_TEXT = {
   OFFMARKET: 'Ohne öffentliches Inserat',
 } as const;
 
+/** Rolle des Kontakts, der dir das Angebot genannt hat; null bei allem, was im offenen Markt steht. */
+export function kontaktRolle(a: Pick<AngebotSicht, 'kontaktId'>): KontaktRolle | null {
+  return a.kontaktId === undefined ? null : (teileKontaktId(a.kontaktId)?.rolle ?? null);
+}
+
+/** Weg, auf dem du das Angebot gefunden hast, für die Liste. */
+export function wegText(kanal: AngebotSicht['kanal'], rolle: KontaktRolle | null): string {
+  if (rolle === 'MAKLER') return 'Über deinen Makler, ohne Inserat';
+  if (rolle === 'BANKBERATER') return 'Über deinen Bankberater, ohne Inserat';
+  return KANAL_TEXT[kanal];
+}
+
 /** Wer anbietet und ob für dich Maklerprovision anfällt (Kaufnebenkosten, `knk.makler.kaeuferSatz`). */
 export function anbieterText(
   kanal: AngebotSicht['kanal'],
   preisCent: number,
   art: Objektart = 'ETW',
+  rolle: KontaktRolle | null = null,
 ): string {
   const objekt = art === 'MFH' ? 'das Haus' : 'die Wohnung';
-  if (kanal === 'MAKLER') {
+  if (kanal === 'MAKLER' || rolle === 'MAKLER') {
     const satz = pw(art === 'MFH' ? 'knk.makler.kaeuferSatzMfh' : 'knk.makler.kaeuferSatz');
     const betrag = formatEuro(roundHalfAwayFromZero((preisCent * satz) / 10_000), { ganz: true });
     const halbteilung =
       art === 'MFH'
         ? ' Beim Mehrfamilienhaus gibt es keine gesetzliche Halbteilung, der Satz ist frei verhandelbar. Im Spiel trägst du ihn allein.'
         : '';
-    return `Ein Makler bietet ${objekt} an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
+    const wer =
+      rolle === 'MAKLER'
+        ? `Dein Makler bietet dir ${objekt} an, bevor ${art === 'MFH' ? 'es' : 'sie'} inseriert wird.`
+        : `Ein Makler bietet ${objekt} an.`;
+    return `${wer} Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
   }
   if (kanal === 'OFFMARKET') {
-    return `${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
+    const tipp = rolle === 'BANKBERATER' ? 'Den Hinweis hast du von deinem Bankberater. ' : '';
+    return `${tipp}${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
   }
   return `Der Eigentümer bietet ${objekt} selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.`;
 }
@@ -83,6 +92,8 @@ export interface MarktZeile {
   regionId: string;
   regionName: string;
   kanal: AngebotSicht['kanal'];
+  /** Kontakt, der dir das Angebot genannt hat. */
+  kontakt: KontaktRolle | null;
   titel: string;
   art: Objektart;
   /** Einheiten des Hauses (bei einer Wohnung 1). */
@@ -111,6 +122,7 @@ export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
     regionId: a.regionId,
     regionName,
     kanal: a.kanal,
+    kontakt: kontaktRolle(a),
     titel: titelAus(a, flaecheX100),
     art: a.objektart,
     einheiten: a.einheiten?.length ?? 1,

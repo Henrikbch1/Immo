@@ -4,6 +4,7 @@
  * Befehle (`besichtigungBuchen`, `unterlagenAnfordern`) validieren und beauftragen hier; das Ergebnis liefert die
  * Engine B08 (`engine.ts`) im Monat `fertig`.
  */
+import { kommtVomMakler } from '../angebote/select.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
 import type { Fehler } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
@@ -209,8 +210,8 @@ export function pruefKosten(
 }
 
 /** Läuft das Angebot über einen Makler? Dann sind die Unterlagen für dich günstiger (siehe `pruefKosten`). */
-export function ueberMakler(a: Pick<Angebot, 'kanal'> | undefined): boolean {
-  return a?.kanal === 'MAKLER';
+export function ueberMakler(a: Pick<Angebot, 'kanal' | 'kontaktId'> | undefined): boolean {
+  return a !== undefined && kommtVomMakler(a);
 }
 
 /** Einheiten, über die ein Prüfschritt am Angebot läuft (ETW: 1). */

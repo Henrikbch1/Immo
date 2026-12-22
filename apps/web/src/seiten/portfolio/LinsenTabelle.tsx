@@ -4,7 +4,8 @@ import { useRef } from 'react';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
-import { type Eintrag, objektTitel, SPALTEN, vermietetText } from './ansicht.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
+import { type Eintrag, SPALTEN, vermietetText } from './ansicht.ts';
 import { BewertungsZelle } from './BewertungsZelle.tsx';
 import { LINSE_TITEL } from './texte.ts';
 
@@ -21,15 +22,14 @@ export function LinsenTabelle({
   ausgewaehlt,
   onWaehle,
   onAlle,
-  regionName,
 }: {
   eintraege: readonly Eintrag[];
   linse: Linse;
   ausgewaehlt: ReadonlySet<string>;
   onWaehle: (objektId: string, an: boolean) => void;
   onAlle: (an: boolean) => void;
-  regionName: (id: string) => string;
 }) {
+  const namen = useNamen();
   const scrollRef = useRef<HTMLDivElement>(null);
   const spalten = SPALTEN[linse];
   const objekte = eintraege.filter((e) => e.art === 'zeile').length;
@@ -68,14 +68,16 @@ export function LinsenTabelle({
           </caption>
           <thead className="sticky top-0 z-10 bg-surface text-sm text-muted">
             <tr className="border-b border-border-decor">
-              <th scope="col" className="w-11 px-2 py-2">
-                <input
-                  type="checkbox"
-                  aria-label="Alle Objekte auswählen"
-                  checked={alleAn}
-                  onChange={(e) => onAlle(e.target.checked)}
-                  className="size-5"
-                />
+              <th scope="col" className="w-11">
+                <label className="flex size-11 items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label="Alle Objekte auswählen"
+                    checked={alleAn}
+                    onChange={(e) => onAlle(e.target.checked)}
+                    className="size-5"
+                  />
+                </label>
               </th>
               <th scope="col" className={`${kopf} min-w-60`}>
                 Objekt
@@ -126,18 +128,20 @@ export function LinsenTabelle({
                   style={{ height: ZEILE }}
                   className={`border-b border-border-decor ${an ? 'bg-primary-tint' : ''}`}
                 >
-                  <td className="px-2">
-                    <input
-                      type="checkbox"
-                      aria-label={`${z.objekt} auswählen`}
-                      checked={an}
-                      onChange={(ev) => onWaehle(z.objekt, ev.target.checked)}
-                      className="size-5"
-                    />
+                  <td>
+                    <label className="flex size-11 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`${namen.objekt(z.objekt)} auswählen`}
+                        checked={an}
+                        onChange={(ev) => onWaehle(z.objekt, ev.target.checked)}
+                        className="size-5"
+                      />
+                    </label>
                   </td>
                   <th scope="row" className="px-2 text-left font-normal">
                     <ObjektLink objektId={z.objekt} className={`${textLinkZiel} font-medium`}>
-                      {objektTitel(z, regionName(z.regionId))}
+                      {namen.objekt(z.objekt)}
                     </ObjektLink>
                     <span className="block text-sm text-muted">{vermietetText(z)}</span>
                   </th>

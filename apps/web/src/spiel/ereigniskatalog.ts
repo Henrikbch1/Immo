@@ -28,11 +28,11 @@ let katalog: EreignisKatalogEintrag[] | null = null;
 
 /** Der Katalog der App, einmal geladen und geprüft (gleiche Liste wie `weltDerApp().ereignisse`). */
 export function katalogDerApp(): readonly EreignisKatalogEintrag[] {
-  // Ohne Vite (Node: E2E-Hilfen, Messwerkzeug) fehlt `import.meta.env`; dann wird ebenfalls geprüft.
-  const env = import.meta.env as ImportMetaEnv | undefined;
-  katalog ??=
-    !env || env.DEV || env.MODE === 'test'
-      ? ladeEreigniskatalog()
-      : sortiereKatalog((KATALOG_DATEIEN as readonly Ereignis[][]).flat());
+  // Vite setzt beide Werte beim Bauen fest ein, damit Schema und Linter gar nicht im Produktionsbuild landen. Ohne Vite
+  // (Node: E2E-Hilfen, Messwerkzeug) fehlt `import.meta.env`; dann wird ebenfalls geprüft.
+  const pruefen = import.meta.env?.DEV !== false || import.meta.env?.MODE === 'test';
+  katalog ??= pruefen
+    ? ladeEreigniskatalog()
+    : sortiereKatalog((KATALOG_DATEIEN as readonly Ereignis[][]).flat());
   return katalog;
 }

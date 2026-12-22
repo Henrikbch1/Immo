@@ -7,30 +7,35 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
-import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/ansicht.ts';
+import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/suche.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
-import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/ansicht.ts';
-import { Cockpit } from './seiten/cockpit/Cockpit.tsx';
+import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/suche.ts';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
+import { Fehlerseite, FehlerseiteOhneRahmen } from './seiten/Fehlerseite.tsx';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
-import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
-import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jahresabschluss/ansicht.ts';
-import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/ansicht.ts';
+import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/suche.ts';
+import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jahresabschluss/suche.ts';
+import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/suche.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
-import { marktSucheAus } from './seiten/markt/ansicht.ts';
+import { marktSucheAus } from './seiten/markt/suche.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
-import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche.ts';
+import { SeiteLaedt } from './seiten/SeiteLaedt.tsx';
 import { Start } from './seiten/Start.tsx';
-import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/ansicht.ts';
+import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/suche.ts';
 import { AppShell } from './shell/AppShell.tsx';
-import { BEREICHE, SPIEL_ID } from './shell/navigation.ts';
-import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
+import { SPIEL_ID } from './shell/navigation.ts';
+import { type PostFilter, postFilterAusSuche } from './spiel/suche.ts';
 
 const FinanzenSeite = lazyRouteComponent(() => import('./seiten/Finanzen.tsx'), 'Finanzen');
 
-const wurzel = createRootRoute({ component: AppShell, notFoundComponent: NichtGefunden });
+const wurzel = createRootRoute({
+  component: AppShell,
+  notFoundComponent: NichtGefunden,
+  // Nur für Fehler im Rahmen selbst; Fehler einer Seite fängt `defaultErrorComponent` innerhalb des Rahmens (B-03).
+  errorComponent: FehlerseiteOhneRahmen,
+});
 
 const start = createRoute({ getParentRoute: () => wurzel, path: '/', component: Start });
 const neu = createRoute({
@@ -123,18 +128,13 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
   return filter ? { filter } : {};
 };
 
-// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter(
-  (b) =>
-    b.id !== 'akademie' && b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
-).map((b) =>
-  createRoute({
-    getParentRoute: () => wurzel,
-    path: `/spiel/$spielId/${b.pfad}`,
-    beforeLoad: nurAktuellesSpiel,
-    component: b.id === 'cockpit' ? Cockpit : () => <Platzhalter bereich={b} />,
-  }),
-);
+// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>.
+const cockpitRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/cockpit',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/cockpit/Cockpit.tsx'), 'Cockpit'),
+});
 const akademie = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/akademie',
@@ -146,6 +146,13 @@ const zieleRoute = createRoute({
   path: '/spiel/$spielId/ziele',
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/ziele/Ziele.tsx'), 'Ziele'),
+});
+// Kontakte (02 §2.7): erreichbar aus Cockpit, Markt und Bank, kein eigener Bereich in der Navigation.
+const kontakteRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/kontakte',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/kontakte/Kontakte.tsx'), 'Kontakte'),
 });
 const post = createRoute({
   getParentRoute: () => wurzel,
@@ -642,6 +649,7 @@ const routeTree = wurzel.addChildren([
   lernpfadRoute,
   akademie,
   zieleRoute,
+  kontakteRoute,
   glossarRoute,
   begriffRoute,
   akademieRoute,
@@ -663,7 +671,7 @@ const routeTree = wurzel.addChildren([
   rechtsform,
   neubauAfa,
   kalkulator,
-  ...bereichsRouten,
+  cockpitRoute,
   markt,
   exposeRoute,
   merkliste,
@@ -701,7 +709,21 @@ const routeTree = wurzel.addChildren([
 ]);
 
 // Hash-Routing: Reload auf Unterseiten funktioniert auf GitHub Pages und offline ohne 404 (11 §2).
-export const router = createRouter({ routeTree, history: createHashHistory(), defaultPreload: 'intent' });
+export const router = createRouter({
+  routeTree,
+  history: createHashHistory(),
+  defaultPreload: 'intent',
+  defaultErrorComponent: Fehlerseite,
+  // Beim ersten Aufruf steht der Rahmen sofort, die Seite kommt nach (P-03). Danach bleibt beim Wechsel die alte Seite
+  // stehen, bis die neue da ist.
+  defaultPendingComponent: SeiteLaedt,
+  defaultPendingMs: 0,
+  defaultPendingMinMs: 0,
+});
+const ersteSeiteDa = router.subscribe('onResolved', () => {
+  router.options.defaultPendingMs = Number.POSITIVE_INFINITY;
+  ersteSeiteDa();
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

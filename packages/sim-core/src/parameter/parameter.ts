@@ -11,6 +11,7 @@ import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parame
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
 import { KRISE_PARAMETER, type KriseParameterId } from '../krise/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
+import { NETZWERK_PARAMETER, type NetzwerkParameterId } from '../netzwerk/parameter.ts';
 import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/portfolioParameter.ts';
 import { STRESS_PARAMETER, type StressParameterId } from '../projektion/stressParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
@@ -24,6 +25,7 @@ import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 import { WERTUNG_PARAMETER, type WertungParameterId } from '../wertung/parameter.ts';
+import { SPIELSTART_PARAMETER } from './spielstart.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
@@ -547,6 +549,31 @@ export const SPIELER_PARAMETER = {
   'spieler.S5.netto': profil('spieler.S5.netto', 'Netto je Monat S5', 480_000, 'cent'),
   'spieler.S5.eigenkapital': profil('spieler.S5.eigenkapital', 'Eigenkapital S5', 3_000_000, 'cent'),
   'spieler.S5.lebenshaltung': lebenshaltung('spieler.S5.lebenshaltung', 'Lebenshaltung je Monat S5', 330_000),
+  'spieler.S5.erbe.anschaffungJahre': {
+    id: 'spieler.S5.erbe.anschaffungJahre',
+    titel: 'Geerbte Wohnung: Jahre seit dem Kauf des Erblassers',
+    wert: 15,
+    einheit: 'jahre',
+    status: 'DESIGN',
+    quelle: '01 §5.2 S5 (geerbte ETW, schuldenfrei); Zeitpunkt Annahme des Spiels',
+    stand: '2026-12-22',
+    luecke: 'LR-90',
+    hinweis:
+      'Länger als die Spekulationsfrist: Der Kauf des Erblassers zählt als Anschaffung (§ 23 Abs. 1 EStG).',
+  },
+  'spieler.S5.erbe.preisfaktor': {
+    id: 'spieler.S5.erbe.preisfaktor',
+    titel: 'Geerbte Wohnung: Preis des Erblassers im Verhältnis zum heutigen Modellwert',
+    wert: 5_662,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle:
+      'Destatis über Deutsche Bundesbank, Häuserpreisindex bestehende Wohnimmobilien (BBDR1.Q.DE.N.DES.DHPIB.H.I15.A), 2011-Q4 87,20 zu 2025-Q4 154,00',
+    stand: '2026-05-19',
+    luecke: 'LR-90',
+    hinweis:
+      'Bundesweiter Index auf eine einzelne Wohnung übertragen; der letzte Wert liegt ein Jahr vor dem Spielstart.',
+  },
   'spieler.S5.alter': profil('spieler.S5.alter', 'Alter S5', 38, 'jahre'),
   'spieler.S5.wohnkosten': finanzAnnahme(
     'spieler.S5.wohnkosten',
@@ -585,24 +612,7 @@ export const SPIELER_PARAMETER = {
     quelle: 'Z5-Auftrag (Plausibilitätsgrenze für Eingaben)',
     stand: PROFIL_STAND,
   },
-  'spiel.start.jahr': {
-    id: 'spiel.start.jahr',
-    titel: 'Startjahr des freien Spiels',
-    wert: 2026,
-    einheit: 'jahre',
-    status: 'DESIGN',
-    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
-    stand: PROFIL_STAND,
-  },
-  'spiel.start.monat': {
-    id: 'spiel.start.monat',
-    titel: 'Startmonat des freien Spiels (Kalendermonat)',
-    wert: 11,
-    einheit: 'monate',
-    status: 'DESIGN',
-    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
-    stand: PROFIL_STAND,
-  },
+  ...SPIELSTART_PARAMETER,
   'spiel.weiter.bisEreignisLimit': {
     id: 'spiel.weiter.bisEreignisLimit',
     titel: 'Höchstzahl Monate je „Weiter bis Ereignis“',
@@ -790,6 +800,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...ZEIT_PARAMETER,
   ...VERKAUF_PARAMETER,
   ...KRISE_PARAMETER,
+  ...NETZWERK_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
@@ -824,6 +835,7 @@ export type ParameterId =
   | ZeitParameterId
   | VerkaufParameterId
   | KriseParameterId
+  | NetzwerkParameterId
   | StressParameterId
   | CheckpointParameterId
   | DienstleisterParameterId

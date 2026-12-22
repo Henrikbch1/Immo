@@ -4,9 +4,10 @@
  * Steuerjahr). Tilgung und Rücklagenzuführung stehen nur in der Brücke zum Cashflow, nie im Ergebnis. Eine Erhaltung im
  * Fenster der 15-%-Grenze wird bei Überschreitung zu Herstellungskosten (Tranchen der AfA) und fehlt dann in den Werbungskosten.
  */
+import { buchungenVonBis } from '../buch/journal.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl, type Posten } from '../kalkulation/kennzahl.ts';
 import { type Cents, cents } from '../kern/geld.ts';
-import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
+import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { type AfaBasis, afa, afaErklaerung, afaMonate, afaSatzBp, type HerstellungsTranche } from './afa.ts';
 import { type Fenster15Stand, fenster15Stand } from './fenster15.ts';
@@ -58,8 +59,8 @@ export function ergebnisObjektJahr(
   let tilgung = 0;
   let ruecklage = 0;
   const posten: ObjektErgebnis['posten'] = {};
-  for (const b of s.journal) {
-    if (b.objektId !== objektId || jahrVon(b.monat) !== jahr) continue;
+  for (const b of buchungenVonBis(s.journal, monthIndex(jahr, 1), monthIndex(jahr, 12))) {
+    if (b.objektId !== objektId) continue;
     const klasse = STEUER_KLASSE[b.art];
     if (b.art === 'TILGUNG') tilgung -= b.betragCent;
     if (klasse === 'EINNAHME') {

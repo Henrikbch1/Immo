@@ -84,6 +84,20 @@ describe('Vermietung (S-23)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it.each(['99999999999999999', '100001'])(
+    'Miete über der Obergrenze (%s): Hinweis am Feld, kein Absturz, Inserat gesperrt',
+    async (eingabe) => {
+      holder.store = await storeMit(mitLeererEinheit());
+      render(<Vermietung />);
+      fireEvent.change(screen.getByLabelText('Kaltmiete im Monat'), { target: { value: eingabe } });
+      expect(screen.getByText(/Bitte einen Wert zwischen 1 und 100\.000 eingeben/)).toBeTruthy();
+      const knopf = screen.getByRole('button', { name: 'Inserat schalten' });
+      expect(knopf.getAttribute('aria-disabled')).toBe('true');
+      fireEvent.click(knopf);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
   it('Inserat schalten über den Entscheidungsdialog, danach läuft das Inserat', async () => {
     holder.store = await storeMit(mitLeererEinheit());
     render(<Vermietung />);

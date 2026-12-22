@@ -49,7 +49,7 @@ function Karte({ k }: { k: KarteAnsicht }) {
           </p>
         ) : null}
         {k.voraussetzung ? <p className="mt-2 mb-0">{k.voraussetzung}</p> : null}
-        {k.sprint ? <p className="mt-2 mb-0 text-muted">{k.sprint}</p> : null}
+        {k.hinweis ? <p className="mt-2 mb-0 text-muted">{k.hinweis}</p> : null}
       </div>
       <div className="mt-2 erweitert:mt-0 erweitert:text-right">
         <p className="m-0 font-medium">{STATUS_TEXT[k.status]}</p>

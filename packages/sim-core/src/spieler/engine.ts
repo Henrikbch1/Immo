@@ -2,11 +2,13 @@
  * Spieler-Engine: Einkommen und Lebenshaltung (A01), Liquiditätshinweis (A13), Monatsabschlussbericht (A14),
  * Jahreseröffnung (B05) und Fristen offener Entscheidungen (B08). Reihenfolge laut 02 §1.5.
  */
+
 import { ARTEN } from '../buch/arten.ts';
+import { buchungenImMonat } from '../buch/journal.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
-import { type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
+import { type Buchung, type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { naechstesBudget } from './zeitbudget.ts';
 
@@ -66,7 +68,7 @@ export const spielerEngine: Engine = {
     {
       id: 'A14',
       lauf: ({ s, monat, melde }) => {
-        const buchungen = s.journal.filter((b) => b.monat === monat && b.art !== 'START');
+        const buchungen = buchungenImMonat(s.journal, monat).filter((b) => b.art !== 'START');
         let einnahmenCent = 0;
         let ausgabenCent = 0;
         for (const b of buchungen) {
@@ -137,6 +139,18 @@ export const spielerEngine: Engine = {
         return letzte.saldoNachCent === s.konten.giroCent
           ? null
           : `Konto ${s.konten.giroCent} weicht vom letzten Journalsaldo ${letzte.saldoNachCent} ab`;
+      },
+    },
+    {
+      // Voraussetzung der Fenster in `buch/journal.ts`.
+      id: 'journal-monate-aufsteigend',
+      pruefe: (s) => {
+        for (let i = 1; i < s.journal.length; i++) {
+          const a = s.journal[i - 1] as Buchung;
+          const b = s.journal[i] as Buchung;
+          if (b.monat < a.monat) return `Journal springt von Monat ${a.monat} zurück auf ${b.monat}`;
+        }
+        return null;
       },
     },
     {

@@ -4,7 +4,8 @@
  * die Oberfläche, der Kern liefert Kennzahlen mit Rechenweg und Verweise auf die Ursachen.
  */
 
-import type { BuchungsArt } from '../buch/arten.ts';
+import { type BuchungsArt, KNK_ARTEN } from '../buch/arten.ts';
+import { buchungenImMonat } from '../buch/journal.ts';
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import {
@@ -138,8 +139,7 @@ function postenImMonat(
     EINMALIG: leer(),
   };
   const nachArt = new Map<BuchungsArt, { anzahl: number; betragCent: number }>();
-  for (const b of s.journal) {
-    if (b.monat !== monat) continue;
+  for (const b of buchungenImMonat(s.journal, monat)) {
     const p = POSTEN_VON_ART[b.art] ?? 'EINMALIG';
     erg[p].summe += b.betragCent;
     const e = nachArt.get(b.art) ?? { anzahl: 0, betragCent: 0 };
@@ -206,6 +206,10 @@ function vorgaengeAus(s: Spielstand): Vorgang[] {
   return liste;
 }
 
+function knkBezahlt(s: Spielstand, dealId: string): boolean {
+  return s.journal.some((b) => b.dealId === dealId && KNK_ARTEN.includes(b.art));
+}
+
 function demnaechstAus(s: Spielstand, ab: MonthIndex, bis: MonthIndex): Termin[] {
   const t: Termin[] = [];
   const f = (monat: number | undefined, code: Termin['code'], id: string) => {
@@ -214,10 +218,12 @@ function demnaechstAus(s: Spielstand, ab: MonthIndex, bis: MonthIndex): Termin[]
   for (const id of Object.keys(s.deals).sort()) {
     const d = s.deals[id];
     if (!d || d.status === 'ABGELEHNT' || d.status === 'VERLOREN') continue;
-    f(d.termine.terminBis, 'NOTAR_TERMIN_BIS', id);
-    f(d.termine.knkFaellig, 'KNK_FAELLIG', id);
-    f(d.termine.kaufpreisFaellig, 'KAUFPREIS_FAELLIG', id);
-    if (d.status !== 'BESTAND') f(d.termine.nlw, 'UEBERGABE', id);
+    // Nach der Übergabe ist der Kauf abgeschlossen; davor zählt nur, was noch aussteht.
+    if (d.status === 'BESTAND') continue;
+    if (d.unter === 'TERMIN') f(d.termine.terminBis, 'NOTAR_TERMIN_BIS', id);
+    if (!knkBezahlt(s, id)) f(d.termine.knkFaellig, 'KNK_FAELLIG', id);
+    if (d.unter !== 'BEZAHLT') f(d.termine.kaufpreisFaellig, 'KAUFPREIS_FAELLIG', id);
+    f(d.termine.nlw, 'UEBERGABE', id);
   }
   for (const id of einheitIds(s)) {
     const e = s.einheiten[id];
@@ -332,7 +338,7 @@ export function monatsbericht(s: Spielstand, monat: MonthIndex): Monatsbericht {
   }
   const routineBuchungen: Monatsbericht['routineBuchungen'] = [];
   for (const art of ['MIETE_KALT', 'HAUSGELD_NICHT_UMLAGEF'] as const) {
-    const anzahl = s.journal.filter((b) => b.monat === monat && b.art === art).length;
+    const anzahl = buchungenImMonat(s.journal, monat).filter((b) => b.art === art).length;
     if (anzahl > 0) routineBuchungen.push({ art, anzahl });
   }
 

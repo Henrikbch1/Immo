@@ -60,6 +60,8 @@ describe('Pipeline-Registrierung', () => {
       'A14',
       'A15',
       'A15',
+      // Netzwerk (02 §2.7): Geschäfte und Verfall am Monatsende, Hinweise nach dem Angebotsmarkt.
+      'A15',
       'A16',
       'B02',
       'B03',
@@ -72,11 +74,16 @@ describe('Pipeline-Registrierung', () => {
       'B06',
       'B06',
       'B07',
+      'B07',
       'B08',
       'B08',
       'B15',
     ]);
-    expect(schrittliste(ENGINES).find((s) => s.id === 'B07')?.engine).toBe('angebote');
+    expect(
+      schrittliste(ENGINES)
+        .filter((s) => s.id === 'B07')
+        .map((s) => s.engine),
+    ).toEqual(['angebote', 'netzwerk']);
     expect(
       schrittliste(ENGINES)
         .filter((s) => s.id === 'B08')

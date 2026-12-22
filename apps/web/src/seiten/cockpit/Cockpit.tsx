@@ -1,9 +1,8 @@
 import { kontoErklaerung, type Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
+import { lazy, Suspense, useState } from 'react';
 import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { BESCHAEFTIGUNG_TEXT, HAUSHALT_TEXT, monatLang, PROFIL_TEXTE } from '../../spiel/texte.ts';
@@ -13,6 +12,11 @@ import { NaechsterSchritt } from './NaechsterSchritt.tsx';
 import { OhneSpiel } from './OhneSpiel.tsx';
 import { Ziel } from './Ziel.tsx';
 import { ZuEntscheiden } from './ZuEntscheiden.tsx';
+
+/** Kommt beim ersten „Wie wurde das berechnet?“: Die Texte aller Kennzahlen sind groß (P-03). */
+const ErklaerKarte = lazy(async () => ({
+  default: (await import('../../komponenten/ErklaerKarte.tsx')).ErklaerKarte,
+}));
 
 /** S-06 Cockpit (03 §2, ADR 0012): Konto, Zu entscheiden, Demnächst, Ziel mit Vorsatz, letzte Buchungen. */
 export function Cockpit() {
@@ -34,13 +38,18 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
           {BESCHAEFTIGUNG_TEXT[sp.beschaeftigung]}, in {sp.regionName}. Spielmonat{' '}
           {monatLang(stand.uhr.monat)}.
         </p>
+        <p className="mt-2 mb-0">
+          <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+            Deine Kontakte
+          </Link>
+        </p>
       </header>
 
       <div className="grid gap-x-12 gap-y-10 erweitert:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col gap-10">
           <Konto stand={stand} onErklaeren={() => setErklaerung('konto.giro')} />
-          <Ziel stand={stand} />
           <NaechsterSchritt stand={stand} />
+          <Ziel stand={stand} />
         </div>
         <div className="flex flex-col gap-10">
           <ZuEntscheiden stand={stand} />
@@ -57,14 +66,24 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
             Alle Buchungen
           </Link>
         </div>
-        <Kontoauszug buchungen={stand.journal.slice(-6)} titelId="auszug-titel" />
+        <Kontoauszug
+          stand={stand}
+          buchungen={stand.journal}
+          titelId="auszug-titel"
+          jeObjekt={false}
+          maxPosten={8}
+        />
       </section>
 
-      <ErklaerKarte
-        kennzahlen={{ 'konto.giro': kontoErklaerung(stand) }}
-        start={erklaerung}
-        onClose={() => setErklaerung(null)}
-      />
+      {erklaerung ? (
+        <Suspense fallback={null}>
+          <ErklaerKarte
+            kennzahlen={{ 'konto.giro': kontoErklaerung(stand) }}
+            start={erklaerung}
+            onClose={() => setErklaerung(null)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

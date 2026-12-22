@@ -2,13 +2,15 @@ import { Link } from '@tanstack/react-router';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { einheitKurz } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, flaeche, monatKurz } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { BERUF_TEXT, EINHEIT_STATUS_TEXT, HAUSHALT_BEWERBER_TEXT } from '../vermietung/texte.ts';
 import type { Zeile } from './ansicht.ts';
 
 const ART_TEXT = { STANDARD: 'Standard', INDEX: 'Index', STAFFEL: 'Staffel' } as const;
 const kopf = 'py-2 pr-4 font-medium';
-/** Unter 600 px wird jede Zeile zur Karte: Zellen untereinander, die Spaltenüberschrift steht als Beschriftung davor. */
+/** Unter 600 px wird jede Zeile zur Karte: Zellen in zwei Spalten, die Spaltenüberschrift steht als Beschriftung davor. */
 const zelle =
   'block py-1 before:block before:text-sm before:text-muted before:content-[attr(data-label)] ' +
   'mittel:table-cell mittel:py-3 mittel:pr-4 mittel:before:content-none';
@@ -56,6 +58,7 @@ export function EinheitenTabelle({
   zeilen: readonly Zeile[];
   mitObjekt?: boolean;
 }) {
+  const namen = useNamen();
   return (
     <div className="mittel:overflow-x-auto">
       <table className="block w-full border-collapse text-left mittel:table mittel:min-w-[48rem]">
@@ -96,20 +99,20 @@ export function EinheitenTabelle({
           {zeilen.map((z) => (
             <tr
               key={z.id}
-              className="block border-b border-border-decor pb-3 align-top mittel:table-row mittel:pb-0"
+              className="grid grid-cols-2 gap-x-4 border-b border-border-decor pb-3 align-top mittel:table-row mittel:pb-0"
             >
               {mitObjekt ? (
-                <td data-label="Objekt" className={zelle}>
+                <td data-label="Objekt" className={`col-span-2 ${zelle}`}>
                   <ObjektLink objektId={z.objektId} reiter="einheiten" className={textLinkZiel}>
-                    {z.objektId}
+                    {namen.objekt(z.objektId)}
                   </ObjektLink>
                 </td>
               ) : null}
               <th
                 scope="row"
-                className="block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
+                className="col-span-2 block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
               >
-                {z.id}
+                <span className="whitespace-nowrap">{einheitKurz(z.id)}</span>
                 <span className="tabular block text-sm text-muted">{flaeche(z.flaecheM2x100)}</span>
               </th>
               <td data-label="Status" className={zelle}>
@@ -154,7 +157,7 @@ export function EinheitenTabelle({
               <td data-label="Erhöhung" className={zelle}>
                 <ErhoehungZelle z={z} />
               </td>
-              <td className="block pt-2 mittel:table-cell mittel:py-3">
+              <td className="col-span-2 block pt-1 mittel:table-cell mittel:py-3">
                 <Aktion z={z} />
               </td>
             </tr>

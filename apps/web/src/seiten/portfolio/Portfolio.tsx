@@ -88,7 +88,10 @@ export function Portfolio({
         </Link>
       </p>
       <h1 className="mt-0 mb-4 text-3xl">Portfolio</h1>
-      <Summenleiste summe={p.summe} />
+      <Summenleiste
+        summe={p.summe}
+        ersterMonat={p.zeilen.every((z) => z.bewertung.CASHFLOW.code === 'cashflow.offen')}
+      />
       <Klumpen klumpen={p.klumpen} regionName={regionName} />
 
       <section aria-labelledby="register-titel">
@@ -159,13 +162,7 @@ export function Portfolio({
           onLeeren={() => setAusgewaehlt(new Set())}
         />
         {alsKarten ? (
-          <PortfolioKarten
-            eintraege={liste}
-            linse={s.linse}
-            ausgewaehlt={ausgewaehlt}
-            onWaehle={waehle}
-            regionName={regionName}
-          />
+          <PortfolioKarten eintraege={liste} linse={s.linse} ausgewaehlt={ausgewaehlt} onWaehle={waehle} />
         ) : (
           <LinsenTabelle
             eintraege={liste}
@@ -173,12 +170,10 @@ export function Portfolio({
             ausgewaehlt={ausgewaehlt}
             onWaehle={waehle}
             onAlle={alle}
-            regionName={regionName}
           />
         )}
         <p className="mt-4 mb-0 text-sm text-muted">
-          Marktwerte sind die Mitte eines Modellbands, kein Gutachten. Die Karten-Ansicht mit Kreisen auf der
-          Karte kommt in einem späteren Sprint.
+          Marktwerte sind die Mitte eines Modellbands, kein Gutachten.
         </p>
       </section>
     </div>

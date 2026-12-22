@@ -66,7 +66,7 @@ describe('Einheit und Mieterhöhungs-Assistent (S-22)', () => {
   it('ohne Schritt: Vertragsdaten und Einstieg in den Assistenten', async () => {
     await start(WELT_BREMEN);
     render(<Einheit schritt={undefined} />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Einheit E1' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Mieter und Miete' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Zahlungseingang' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /voll bezahlt/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Miethistorie' })).toBeTruthy();

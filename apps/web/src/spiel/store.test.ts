@@ -43,6 +43,33 @@ describe('Seed', () => {
   });
 });
 
+describe('Autosave fasst zusammen (P-01)', () => {
+  it('wartet schon ein neuerer Stand, wird nur dieser geschrieben; der letzte Stand landet immer im Slot', async () => {
+    const db = neueDb();
+    const geschrieben: number[] = [];
+    const basis = speicherMit(db);
+    const store = erzeugeSpielStore(
+      {
+        ...basis,
+        speichern: async (s, ...rest) => {
+          geschrieben.push(s.uhr.monat);
+          return basis.speichern(s, ...rest);
+        },
+      },
+      () => SEED,
+    );
+    await store.initialisiere();
+    const start = (store.starte('S1') as Spielstand).uhr.monat;
+    await store.gespeichert();
+    for (let i = 0; i < 5; i++) store.weiter({ typ: 'MONAT' });
+    await store.gespeichert();
+    expect(geschrieben).toEqual([start, start + 5]);
+    expect(store.get().speicherstatus).toBe('gespeichert');
+    const r = await ladeSpiel('auto', db);
+    expect(r.ok && spielstandHash(r.stand)).toBe(spielstandHash(store.get().stand as Spielstand));
+  });
+});
+
 describe('Spiel-Store', () => {
   it('ohne gespeichertes Spiel: bereit, kein Stand', async () => {
     const store = erzeugeSpielStore(speicherMit(neueDb()));

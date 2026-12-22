@@ -11,7 +11,7 @@ test('Mieterhöhung: Assistent zeigt Grenzen mit Quelle, Betrag wird vorgemerkt,
   // Objekt, Einheiten, Link zum Assistenten.
   await page.goto('./#/spiel/aktuell/bestand/O1?reiter=einheiten');
   await page.getByRole('link', { name: 'Mieterhöhung prüfen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Einheit E1' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mieter und Miete' })).toBeVisible();
   await page.getByRole('button', { name: 'Mieterhöhung prüfen' }).click();
 
   // Schritt 1 zeigt auch die gesperrten Wege mit Grund.
@@ -32,7 +32,7 @@ test('Mieterhöhung: Assistent zeigt Grenzen mit Quelle, Betrag wird vorgemerkt,
   await expect(page.getByText(/^Vorgemerkt\. Das Schreiben/)).toBeVisible();
   await naechsterMonat(page);
   await page.goto('./#/spiel/aktuell/bestand/O1/einheit/E1');
-  await expect(page.getByRole('heading', { level: 1, name: 'Einheit E1' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mieter und Miete' })).toBeVisible();
 });
 
 test('Kappung je Gemeinde: Bremen 15 %, Delmenhorst 20 % (Rückfall Bundesrecht)', async ({ page }) => {
