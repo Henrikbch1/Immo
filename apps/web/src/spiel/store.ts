@@ -191,6 +191,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   /** Revision des Slots, auf der dieser Tab aufbaut; `undefined`: unbekannt, dann wird nicht geprüft. */
   let revision: string | null | undefined;
   let abgleichLaeuft = false;
+  /** Zählt angestoßene Autosaves: Wartet schon ein neuerer, wird der ältere übersprungen (P-01). */
+  let autosaveNr = 0;
 
   function setze(teil: Partial<SpielZustand>) {
     zustand = { ...zustand, ...teil };
@@ -205,10 +207,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     rueckblicke: readonly Rueckblick[],
   ) {
     const gen = generation;
+    autosaveNr += 1;
+    const nr = autosaveNr;
     setze({ speicherstatus: 'speichert' });
     kette = kette.then(async () => {
       // Seit dem Anstoßen gelöscht: dieser Stand darf nicht mehr in den Slot.
       if (gen !== generation) return;
+      // Der neuere Stand enthält diesen und folgt sofort; ihn zuerst zu schreiben, hielte nur auf.
+      if (nr !== autosaveNr) return;
       try {
         const neu = await speicher.speichern(
           stand,

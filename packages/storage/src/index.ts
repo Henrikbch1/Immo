@@ -2,6 +2,11 @@
  * Speicher für Spielstände (ADR 0005): IndexedDB über Dexie. Slots `auto` und `manuell-<n>` mit vollständigem
  * Snapshot, Prüfsumme, Keyframes (jährlich) und Name; Löschen ist weich (`geloeschtAm`). Die Datei `.immosave`
  * (Export und Import) steht in `datei.ts`, ihre Hülle in `schema.ts`.
+ *
+ * Seit P-01 liegen Keyframes und Monatsanfang nicht mehr in der Zeile des Slots, sondern je Stand einmal in der Tabelle
+ * `teile` und werden nur geschrieben, wenn sie neu sind. Zeile und Teile entstehen in einer Transaktion: Bricht das
+ * Speichern ab, gilt der vorige Stand vollständig weiter. Zeilen älterer Versionen (alles in der Zeile) bleiben lesbar und
+ * werden erst beim nächsten Speichern umgestellt. `SpeicherEnvelope` bleibt die vollständige Form für Lesen und Prüfen.
  */
 import {
   istBekannteSchemaVersion,
@@ -56,6 +61,29 @@ export interface SpeicherEnvelope {
   geloeschtAm?: string | null;
 }
 
+/** Verweise der Zeile auf ihre Teile (ab Datenbankversion 4); dann fehlen `keyframes` und `monatsanfang` in der Zeile. */
+interface TeileVerweise {
+  keyframes: Array<{ monat: number; id: string; anlass?: Keyframe['anlass'] }>;
+  monatsanfang?: string;
+}
+
+/** Zeile in `spielstaende`. */
+export interface SpeicherZeile extends SpeicherEnvelope {
+  teile?: TeileVerweise;
+}
+
+/**
+ * Ein Keyframe oder Monatsanfang eines Slots. Die Id gehört zum Stand als Objekt (Stände ändern sich nie, jeder Zug ergibt
+ * einen neuen); derselbe Stand liegt also nur einmal da. Das Journal ist der größte Teil eines Stands und wächst nur hinten
+ * an; ist es ein Anfangsstück des Journals im Snapshot, steht hier nur dessen Länge und die Id endet auf `:<Länge>`.
+ */
+export interface SpeicherTeil {
+  slot: Slot;
+  id: string;
+  stand: Spielstand | SpielstandV1;
+  journalLaenge?: number;
+}
+
 /**
  * SCHEMA: unbekannte Schema-Version (ältere bekannte werden migriert).
  * REGELSTAND: gespeichert mit anderen Regeln (`RULES_VERSION`); Weiterrechnen würde Regeln mischen.
@@ -74,7 +102,8 @@ export type LadeErgebnis =
 export const DB_NAME = 'immo';
 
 export class ImmoDb extends Dexie {
-  declare spielstaende: Table<SpeicherEnvelope, Slot>;
+  declare spielstaende: Table<SpeicherZeile, Slot>;
+  declare teile: Table<SpeicherTeil, [Slot, string]>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -93,6 +122,8 @@ export class ImmoDb extends Dexie {
       );
     // Nacht 22.12.: Index auf die Revision, damit der Vergleich zwischen Tabs den Spielstand nicht lesen muss.
     this.version(3).stores({ spielstaende: 'slot, gespeichertAm, [slot+revision]' });
+    // Nacht 22.12. (P-01): Keyframes und Monatsanfang als eigene Zeilen. Ohne `upgrade`: Vorhandene Zeilen bleiben, wie sie sind.
+    this.version(4).stores({ teile: '[slot+id], slot' });
   }
 }
 
@@ -121,6 +152,25 @@ export function standardDatenbank(): ImmoDb {
   return standardDb;
 }
 
+/**
+ * Prüfsumme und Id schon bekannter Stände. Die Prüfsumme dient nur dem Monatsanfang, der vorher der laufende Stand war; die
+ * des Snapshots wird bei jedem Speichern neu gerechnet.
+ */
+const hashes = new WeakMap<object, string>();
+const teilIds = new WeakMap<object, string>();
+function merkeHash(stand: object, hash: string): string {
+  hashes.set(stand, hash);
+  return hash;
+}
+function hashVon(stand: Spielstand | SpielstandV1): string {
+  return hashes.get(stand) ?? merkeHash(stand, pruefsumme(stand));
+}
+function teilId(stand: object): string {
+  const id = teilIds.get(stand) ?? neueRevision();
+  teilIds.set(stand, id);
+  return id;
+}
+
 export function envelope(
   slot: Slot,
   stand: Spielstand,
@@ -136,7 +186,7 @@ export function envelope(
     gespeichertMonat: stand.uhr.monat,
     gespeichertAm,
     snapshot: stand,
-    pruefsumme: spielstandHash(stand),
+    pruefsumme: merkeHash(stand, spielstandHash(stand)),
     name: extra.name ?? (slot === 'auto' ? 'Autosave' : slot),
     geloeschtAm: null,
     ...(extra.keyframes && extra.keyframes.length > 0
@@ -150,7 +200,7 @@ export function envelope(
       : {}),
     ...(extra.rueckblicke && extra.rueckblicke.length > 0 ? { rueckblicke: [...extra.rueckblicke] } : {}),
     ...(monatsanfang && monatsanfang !== stand
-      ? { monatsanfang, monatsanfangPruefsumme: spielstandHash(monatsanfang) }
+      ? { monatsanfang, monatsanfangPruefsumme: hashVon(monatsanfang) }
       : {}),
   };
 }
@@ -183,23 +233,96 @@ export async function speichereSpiel(
   const revision = neueRevision();
   const jetzt = new Date().toISOString();
   const neu: SpeicherEnvelope = { ...envelope(slot, stand, jetzt, monatsanfang, extra), revision };
-  await db.transaction('rw', db.spielstaende, async () => {
+  await db.transaction('rw', db.spielstaende, db.teile, async () => {
     if (pruefung.erwartet !== undefined) {
       const ist = await leseRevision(slot, db);
       if (ist.vorhanden && ist.revision !== pruefung.erwartet) {
         const fremd = await db.spielstaende.get(slot);
         if (!pruefung.bewahreAls) throw new KonfliktFehler(fremd?.gespeichertMonat ?? 0);
-        if (fremd)
-          await db.spielstaende.put({
-            ...fremd,
-            slot: await naechsterManuellerSlot(db),
-            name: pruefung.bewahreAls,
-          });
+        if (fremd) {
+          const ziel = await naechsterManuellerSlot(db);
+          await db.spielstaende.put({ ...fremd, slot: ziel, name: pruefung.bewahreAls });
+          const teile = await db.teile.where('slot').equals(slot).toArray();
+          await db.teile.bulkPut(teile.map((t) => ({ ...t, slot: ziel })));
+        }
       }
     }
-    await db.spielstaende.put(neu);
+    await schreibeZeile(neu, db);
   });
   return revision;
+}
+
+function istAnfangVon(kurz: readonly unknown[], lang: readonly unknown[]): boolean {
+  if (kurz.length > lang.length) return false;
+  for (let i = 0; i < kurz.length; i++) if (kurz[i] !== lang[i]) return false;
+  return true;
+}
+
+/** Schreibt die Zeile und nur die Teile, die noch fehlen; entfernt Teile, die sie nicht mehr braucht. Innerhalb einer Transaktion. */
+async function schreibeZeile(voll: SpeicherEnvelope, db: ImmoDb): Promise<void> {
+  const { keyframes = [], monatsanfang, ...kopf } = voll;
+  const journal = kopf.snapshot.journal;
+  const noetig = new Map<string, () => SpeicherTeil>();
+  const verweis = (stand: Spielstand | SpielstandV1): string => {
+    // Dieselben Buchungen (nicht nur gleiche): dann steht das Journal des Teils schon im Snapshot.
+    const laenge = istAnfangVon(stand.journal, journal) ? stand.journal.length : null;
+    const id = laenge === null ? teilId(stand) : `${teilId(stand)}:${laenge}`;
+    noetig.set(id, () =>
+      laenge === null
+        ? { slot: kopf.slot, id, stand }
+        : { slot: kopf.slot, id, stand: { ...stand, journal: [] }, journalLaenge: laenge },
+    );
+    return id;
+  };
+  const teile: TeileVerweise = {
+    keyframes: keyframes.map((k) => ({
+      monat: k.monat,
+      id: verweis(k.stand),
+      ...(k.anlass ? { anlass: k.anlass } : {}),
+    })),
+    ...(monatsanfang ? { monatsanfang: verweis(monatsanfang) } : {}),
+  };
+  const vorhanden = new Set(
+    (await db.teile.where('slot').equals(kopf.slot).primaryKeys()).map(([, id]) => id),
+  );
+  const neu = [...noetig].filter(([id]) => !vorhanden.has(id)).map(([, baue]) => baue());
+  const ueberzaehlig = [...vorhanden].filter((id) => !noetig.has(id));
+  if (neu.length > 0) await db.teile.bulkPut(neu);
+  await db.spielstaende.put({ ...kopf, teile });
+  if (ueberzaehlig.length > 0) await db.teile.bulkDelete(ueberzaehlig.map((id) => [kopf.slot, id]));
+}
+
+/** Liest den Slot in voller Form. Fehlende oder unpassende Teile fallen weg, der Snapshot bleibt davon unberührt. */
+export async function leseEnvelope(
+  slot: Slot,
+  db: ImmoDb = standardDatenbank(),
+): Promise<SpeicherEnvelope | undefined> {
+  return db.transaction('r', db.spielstaende, db.teile, async () => {
+    const zeile = await db.spielstaende.get(slot);
+    if (!zeile?.teile) return zeile;
+    const { teile, ...kopf } = zeile;
+    const journal = kopf.snapshot?.journal ?? [];
+    const staende = new Map<string, Spielstand | SpielstandV1>();
+    for (const t of await db.teile.where('slot').equals(slot).toArray()) {
+      if ((t.journalLaenge ?? 0) > journal.length) continue;
+      const stand =
+        t.journalLaenge === undefined
+          ? t.stand
+          : ({ ...t.stand, journal: journal.slice(0, t.journalLaenge) } as Spielstand);
+      teilIds.set(stand, t.id.split(':')[0] as string);
+      staende.set(t.id, stand);
+    }
+    const keyframes = teile.keyframes.flatMap((k) => {
+      const s = staende.get(k.id);
+      return s ? [{ monat: k.monat, stand: s, ...(k.anlass ? { anlass: k.anlass } : {}) }] : [];
+    });
+    const monatsanfang = teile.monatsanfang ? staende.get(teile.monatsanfang) : undefined;
+    return {
+      ...kopf,
+      ...(keyframes.length > 0 ? { keyframes } : {}),
+      ...(monatsanfang ? { monatsanfang } : {}),
+    };
+  });
 }
 
 /** Legt den Stand im nächsten freien manuellen Slot ab. Nummer und Schreiben in einer Transaktion, auch bei zwei Tabs. */
@@ -209,7 +332,7 @@ export async function speichereNeuenSlot(
   monatsanfang: Spielstand | null = null,
   extra: SpeicherExtra = {},
 ): Promise<Slot> {
-  return db.transaction('rw', db.spielstaende, async () => {
+  return db.transaction('rw', db.spielstaende, db.teile, async () => {
     const slot = await naechsterManuellerSlot(db);
     await speichereSpiel(slot, stand, db, monatsanfang, extra);
     return slot;
@@ -252,6 +375,8 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
   if (hash !== e.pruefsumme) return { ok: false, grund: 'PRUEFSUMME' };
   try {
     const stand = migriere(e.snapshot);
+    // Ohne Migration ist es derselbe Stand: Wird er gleich zum Monatsanfang, ist seine Prüfsumme schon bekannt.
+    if (stand === e.snapshot) merkeHash(stand, hash);
     const anfang = ladeMonatsanfang(e, stand);
     const keyframes = ladeKeyframes(e, stand);
     return {
@@ -294,7 +419,7 @@ function ladeKeyframes(e: SpeicherEnvelope, stand: Spielstand): Keyframe[] {
 }
 
 export async function ladeSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): Promise<LadeErgebnis> {
-  return pruefeEnvelope(await db.spielstaende.get(slot));
+  return pruefeEnvelope(await leseEnvelope(slot, db));
 }
 
 /** Wie `ladeSpiel`, dazu die Revision des gelesenen Stands (`null`: leerer Slot oder ohne Revision). */
@@ -302,12 +427,15 @@ export async function ladeMitRevision(
   slot: Slot,
   db: ImmoDb = standardDatenbank(),
 ): Promise<LadeErgebnis & { revision: string | null }> {
-  const e = await db.spielstaende.get(slot);
+  const e = await leseEnvelope(slot, db);
   return { ...pruefeEnvelope(e), revision: e?.revision ?? null };
 }
 
 export async function loescheSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): Promise<void> {
-  await db.spielstaende.delete(slot);
+  await db.transaction('rw', db.spielstaende, db.teile, async () => {
+    await db.spielstaende.delete(slot);
+    await db.teile.where('slot').equals(slot).delete();
+  });
 }
 
 /** Metadaten des Slots ohne Prüfung (z. B. „Gespeichert im Nov. 2026“). */
@@ -315,7 +443,7 @@ export async function spielInfo(
   slot: Slot,
   db: ImmoDb = standardDatenbank(),
 ): Promise<Omit<SpeicherEnvelope, 'snapshot'> | null> {
-  const e = await db.spielstaende.get(slot);
+  const e = await leseEnvelope(slot, db);
   if (!e) return null;
   const { snapshot: _s, ...rest } = e;
   return rest;

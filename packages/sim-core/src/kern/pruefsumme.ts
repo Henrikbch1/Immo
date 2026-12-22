@@ -3,7 +3,7 @@
  * Reines TypeScript (kein `crypto`), damit Node und alle Browser bitgleich rechnen.
  */
 
-const K = [
+const K = new Int32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98,
   0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
   0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8,
@@ -12,81 +12,197 @@ const K = [
   0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
   0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
   0xc67178f2,
-];
+]);
 
-/** UTF-8-Kodierung ohne TextEncoder (gleiches Ergebnis überall). */
-export function utf8(s: string): number[] {
-  const out: number[] = [];
-  for (let i = 0; i < s.length; i++) {
-    let c = s.charCodeAt(i);
-    if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
-      const d = s.charCodeAt(i + 1);
-      if (d >= 0xdc00 && d <= 0xdfff) {
-        c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
-        i++;
-      }
-    }
-    if (c < 0x80) out.push(c);
-    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
-    else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
-    else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
-  }
-  return out;
+interface Sha256Strom {
+  /** Hängt Text als UTF-8 an. Ein Ersatzpaar (Emoji) darf nicht über zwei Aufrufe verteilt sein. */
+  text: (s: string) => void;
+  hex: () => string;
 }
 
-const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+/**
+ * SHA-256 fortlaufend: Der Text geht direkt in den 64-Byte-Block, ohne ihn als Ganzes zu kopieren. Ein großer Spielstand hat
+ * über 20 Millionen Zeichen, und die Prüfsumme läuft bei jedem Speichern im Hauptthread.
+ */
+function sha256Strom(): Sha256Strom {
+  const h = new Int32Array([
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ]);
+  const block = new Uint8Array(64);
+  const w = new Int32Array(64);
+  let n = 0;
+  let laenge = 0;
+  const byte = (b: number) => {
+    block[n++] = b;
+    if (n === 64) {
+      verdichte(h, block, w);
+      n = 0;
+      laenge += 64;
+    }
+  };
+  const haengeAn = (text: string) => {
+    const zeichen = text.length;
+    for (let i = 0; i < zeichen; i++) {
+      let c = text.charCodeAt(i);
+      if (c < 0x80) {
+        byte(c);
+        continue;
+      }
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < zeichen) {
+        const d = text.charCodeAt(i + 1);
+        if (d >= 0xdc00 && d <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00);
+          i++;
+        }
+      }
+      if (c < 0x800) byte(0xc0 | (c >> 6));
+      else {
+        if (c < 0x10000) byte(0xe0 | (c >> 12));
+        else {
+          byte(0xf0 | (c >> 18));
+          byte(0x80 | ((c >> 12) & 63));
+        }
+        byte(0x80 | ((c >> 6) & 63));
+      }
+      byte(0x80 | (c & 63));
+    }
+  };
+  const schliesseAb = () => {
+    const bitLaenge = (laenge + n) * 8;
+    byte(0x80);
+    while (n !== 56) byte(0);
+    const hoch = Math.floor(bitLaenge / 4294967296);
+    const tief = bitLaenge >>> 0;
+    for (let s = 24; s >= 0; s -= 8) byte((hoch >>> s) & 255);
+    for (let s = 24; s >= 0; s -= 8) byte((tief >>> s) & 255);
+    let hex = '';
+    for (const x of h) hex += (x >>> 0).toString(16).padStart(8, '0');
+    return hex;
+  };
+  return { text: haengeAn, hex: schliesseAb };
+}
 
 /** SHA-256 eines Strings (UTF-8) als Hex. */
 export function sha256(text: string): string {
-  const bytes = utf8(text);
-  const bitLaenge = bytes.length * 8;
-  bytes.push(0x80);
-  while (bytes.length % 64 !== 56) bytes.push(0);
-  const hoch = Math.floor(bitLaenge / 4294967296);
-  const tief = bitLaenge >>> 0;
-  bytes.push((hoch >>> 24) & 255, (hoch >>> 16) & 255, (hoch >>> 8) & 255, hoch & 255);
-  bytes.push((tief >>> 24) & 255, (tief >>> 16) & 255, (tief >>> 8) & 255, tief & 255);
+  const strom = sha256Strom();
+  strom.text(text);
+  return strom.hex();
+}
 
-  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-  const w = new Array<number>(64).fill(0);
-  for (let off = 0; off < bytes.length; off += 64) {
-    for (let i = 0; i < 16; i++) {
-      const j = off + i * 4;
-      w[i] =
-        (((bytes[j] ?? 0) << 24) |
-          ((bytes[j + 1] ?? 0) << 16) |
-          ((bytes[j + 2] ?? 0) << 8) |
-          (bytes[j + 3] ?? 0)) >>>
-        0;
-    }
-    for (let i = 16; i < 64; i++) {
-      const w15 = w[i - 15] ?? 0;
-      const w2 = w[i - 2] ?? 0;
-      const s0 = rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >>> 3);
-      const s1 = rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >>> 10);
-      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;
-    }
-    let [a, b, c, d, e, f, g, hh] = h as [number, number, number, number, number, number, number, number];
-    for (let i = 0; i < 64; i++) {
-      const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const t1 = (hh + s1 + ch + (K[i] ?? 0) + (w[i] ?? 0)) >>> 0;
-      const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const t2 = (s0 + maj) >>> 0;
-      hh = g;
-      g = f;
-      f = e;
-      e = (d + t1) >>> 0;
-      d = c;
-      c = b;
-      b = a;
-      a = (t1 + t2) >>> 0;
-    }
-    const neu = [a, b, c, d, e, f, g, hh];
-    for (let i = 0; i < 8; i++) h[i] = ((h[i] ?? 0) + (neu[i] ?? 0)) >>> 0;
+/** Eine Runde SHA-256: verrechnet den Block mit dem Zwischenstand `h`. `w` ist nur Arbeitsspeicher. */
+function verdichte(h: Int32Array, block: Uint8Array, w: Int32Array): void {
+  for (let i = 0, j = 0; i < 16; i++, j += 4)
+    w[i] =
+      ((block[j] as number) << 24) |
+      ((block[j + 1] as number) << 16) |
+      ((block[j + 2] as number) << 8) |
+      (block[j + 3] as number);
+  for (let i = 16; i < 64; i++) {
+    const x = w[i - 15] as number;
+    const y = w[i - 2] as number;
+    const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+    const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+    w[i] = ((w[i - 16] as number) + s0 + (w[i - 7] as number) + s1) | 0;
   }
-  return h.map((x) => x.toString(16).padStart(8, '0')).join('');
+  let a = h[0] as number;
+  let b = h[1] as number;
+  let c = h[2] as number;
+  let d = h[3] as number;
+  let e = h[4] as number;
+  let f = h[5] as number;
+  let g = h[6] as number;
+  let hh = h[7] as number;
+  for (let i = 0; i < 64; i++) {
+    const s1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+    const t1 = (hh + s1 + ((e & f) ^ (~e & g)) + (K[i] as number) + (w[i] as number)) | 0;
+    const s0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+    const t2 = (s0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+    hh = g;
+    g = f;
+    f = e;
+    e = (d + t1) | 0;
+    d = c;
+    c = b;
+    b = a;
+    a = (t1 + t2) | 0;
+  }
+  h[0] = (h[0] as number) + a;
+  h[1] = (h[1] as number) + b;
+  h[2] = (h[2] as number) + c;
+  h[3] = (h[3] as number) + d;
+  h[4] = (h[4] as number) + e;
+  h[5] = (h[5] as number) + f;
+  h[6] = (h[6] as number) + g;
+  h[7] = (h[7] as number) + hh;
+}
+
+/** Text ohne Zeichen, die JSON maskiert (oder maskieren könnte): Anführungszeichen, Backslash, alles außerhalb von ASCII. */
+const SCHLICHT = /^[ !#-[\]-~]*$/;
+const jsonText = (s: string) => (SCHLICHT.test(s) ? `"${s}"` : JSON.stringify(s));
+
+/** Schlüssel in der Reihenfolge von `sort()`. Sind sie schon sortiert (häufig), entfällt das Sortieren. */
+function sortierteSchluessel(o: Record<string, unknown>): string[] {
+  const k = Object.keys(o);
+  for (let i = 1; i < k.length; i++) if ((k[i - 1] as string) > (k[i] as string)) return k.sort();
+  return k;
+}
+
+/** Ab dieser Länge gibt der Schreiber ein Stück weiter: lang genug für wenige Aufrufe, kurz genug für schnelle Texte. */
+const STUECK = 4096;
+
+/** Schreibt die kanonische Form stückweise nach `ziel`, damit für die Prüfsumme nie der ganze Text im Speicher steht. */
+function schreibeKanonisch(wurzel: unknown, ziel: (stueck: string) => void): void {
+  let puffer = '';
+  const schreibe = (wert: unknown): void => {
+    if (puffer.length > STUECK) {
+      ziel(puffer);
+      puffer = '';
+    }
+    if (wert === null) {
+      puffer += 'null';
+      return;
+    }
+    switch (typeof wert) {
+      case 'number':
+        if (!Number.isFinite(wert)) throw new RangeError(`Nicht serialisierbare Zahl: ${wert}`);
+        puffer += Object.is(wert, -0) ? '0' : String(wert);
+        return;
+      case 'string':
+        puffer += jsonText(wert);
+        return;
+      case 'boolean':
+        puffer += wert ? 'true' : 'false';
+        return;
+      case 'object': {
+        if (Array.isArray(wert)) {
+          puffer += '[';
+          for (let i = 0; i < wert.length; i++) {
+            if (i > 0) puffer += ',';
+            const x: unknown = wert[i];
+            if (x !== undefined) schreibe(x);
+            else if (i in wert) puffer += 'null';
+          }
+          puffer += ']';
+          return;
+        }
+        const o = wert as Record<string, unknown>;
+        let trenner = '{';
+        for (const k of sortierteSchluessel(o)) {
+          const x = o[k];
+          if (x === undefined) continue;
+          puffer += `${trenner}${jsonText(k)}:`;
+          trenner = ',';
+          schreibe(x);
+        }
+        puffer += trenner === '{' ? '{}' : '}';
+        return;
+      }
+      default:
+        throw new TypeError(`Nicht serialisierbarer Typ: ${typeof wert}`);
+    }
+  };
+  schreibe(wurzel);
+  ziel(puffer);
 }
 
 /**
@@ -94,32 +210,14 @@ export function sha256(text: string): string {
  * ECMAScript-Number::toString (in allen Engines identisch). NaN/Infinity sind verboten.
  */
 export function kanonisch(wert: unknown): string {
-  if (wert === null) return 'null';
-  switch (typeof wert) {
-    case 'number':
-      if (!Number.isFinite(wert)) throw new RangeError(`Nicht serialisierbare Zahl: ${wert}`);
-      return Object.is(wert, -0) ? '0' : String(wert);
-    case 'string':
-      return JSON.stringify(wert);
-    case 'boolean':
-      return wert ? 'true' : 'false';
-    case 'object': {
-      if (Array.isArray(wert))
-        return `[${wert.map((x) => (x === undefined ? 'null' : kanonisch(x))).join(',')}]`;
-      const o = wert as Record<string, unknown>;
-      const teile: string[] = [];
-      for (const k of Object.keys(o).sort()) {
-        if (o[k] === undefined) continue;
-        teile.push(`${JSON.stringify(k)}:${kanonisch(o[k])}`);
-      }
-      return `{${teile.join(',')}}`;
-    }
-    default:
-      throw new TypeError(`Nicht serialisierbarer Typ: ${typeof wert}`);
-  }
+  const stuecke: string[] = [];
+  schreibeKanonisch(wert, (s) => stuecke.push(s));
+  return stuecke.join('');
 }
 
-/** Prüfsumme eines Zustands oder Ergebnisses (SHA-256, hex). */
+/** Prüfsumme eines Zustands oder Ergebnisses (SHA-256, hex) über die kanonische Form. */
 export function pruefsumme(wert: unknown): string {
-  return sha256(kanonisch(wert));
+  const strom = sha256Strom();
+  schreibeKanonisch(wert, strom.text);
+  return strom.hex();
 }

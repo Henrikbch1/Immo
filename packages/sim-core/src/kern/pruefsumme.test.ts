@@ -44,6 +44,56 @@ describe('Kanonische Serialisierung', () => {
   });
 });
 
+describe('Prüfsumme großer Stände (P-01)', () => {
+  /** Dieselben Regeln, direkt und langsam aufgeschrieben (so rechnete die Fassung bis zum 22.12.2026). */
+  function einfach(wert: unknown): string {
+    if (typeof wert === 'number') return Object.is(wert, -0) ? '0' : String(wert);
+    if (wert === null || typeof wert !== 'object') return JSON.stringify(wert);
+    if (Array.isArray(wert)) return `[${wert.map((x) => (x === undefined ? 'null' : einfach(x))).join(',')}]`;
+    const o = wert as Record<string, unknown>;
+    return `{${Object.keys(o)
+      .sort()
+      .filter((k) => o[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${einfach(o[k])}`)
+      .join(',')}}`;
+  }
+
+  it('stückweise gerechnet wie über den ganzen Text, für beliebige Werte', () => {
+    const wert = fc.anything({
+      key: fc.string({ unit: 'binary', maxLength: 6 }),
+      values: [
+        fc.string({ unit: 'binary', maxLength: 40 }),
+        fc.integer(),
+        fc.double({ noNaN: true, noDefaultInfinity: true }),
+        fc.boolean(),
+        fc.constant(null),
+        fc.constant(undefined),
+      ],
+      maxDepth: 4,
+    });
+    fc.assert(
+      fc.property(fc.array(wert, { minLength: 1, maxLength: 5 }), (w) => {
+        expect(kanonisch(w)).toBe(einfach(w));
+        expect(pruefsumme(w)).toBe(sha256(einfach(w)));
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('Texte über mehrere Stücke mit Umlauten und Emoji', () => {
+    const lang = Array.from({ length: 3000 }, (_, i) => ({
+      text: `Straße ${i} 🏠 "x"`,
+      betrag: -i,
+      z: [i, null],
+    }));
+    expect(pruefsumme(lang)).toBe(sha256(einfach(lang)));
+  });
+
+  it('NaN und Unendlich bleiben verboten', () => {
+    expect(() => pruefsumme({ a: [1, Number.POSITIVE_INFINITY] })).toThrow(RangeError);
+  });
+});
+
 describe('Golden-Hash (Determinismus, ADR 0004)', () => {
   it(`Referenzszenario über ${REFERENZ_MONATE} Monate`, () => {
     const z = referenzZustand(42);
