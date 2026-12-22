@@ -353,8 +353,18 @@ export function offeneEntscheidungen(stand: Spielstand): Nachricht[] {
     .filter((n) => n.stoppt && n.status === 'OFFEN');
 }
 
-/** Seed (Hex) als 32-Bit-Zahl für `zufall.ts`. */
+/** Seed eines Spiels: nur Hexziffern. */
+const SPIEL_SEED = /^[0-9a-f]+$/i;
+/** Abgeleiteter Seed einer Projektion (`<seed>~stress3`, `<seed>~ziel0`); steht nie in einem gespeicherten Spiel. */
+const ABGELEITETER_SEED = /^[0-9a-f]+~[a-z]+[0-9]+$/i;
+
+/** Prüft den Seed eines neuen Spiels. Abgeleitete Seeds sind hier nicht erlaubt. */
+export function pruefeSpielSeed(seed: string): void {
+  if (!SPIEL_SEED.test(seed)) throw new RangeError(`Seed muss hexadezimal sein: ${seed}`);
+}
+
+/** Seed als 32-Bit-Zahl für `zufall.ts`; Projektionen rechnen mit einem abgeleiteten Seed (Stresstest, Ziele). */
 export function seedZahl(seed: string): number {
-  if (!/^[0-9a-f]+$/i.test(seed)) throw new RangeError(`Seed muss hexadezimal sein: ${seed}`);
+  if (!ABGELEITETER_SEED.test(seed)) pruefeSpielSeed(seed);
   return hashString(seed.toLowerCase());
 }

@@ -19,13 +19,20 @@ const pause = () => new Promise<void>((ok) => setTimeout(ok, 0));
 export function Prognose({ stand }: { stand: Spielstand }) {
   const welt = useMemo(() => weltDerApp(), []);
   const [p, setP] = useState<Liquiditaetsprognose | null>(null);
+  const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
   useEffect(() => {
     let aktuell = true;
     setP(null);
-    void liquiditaetsprognoseInAbschnitten(stand, welt, pause).then((x) => {
-      if (aktuell) setP(x);
-    });
+    setFehler(false);
+    liquiditaetsprognoseInAbschnitten(stand, welt, pause)
+      .then((x) => {
+        if (aktuell) setP(x);
+      })
+      .catch((e: unknown) => {
+        console.error('Prognose abgebrochen', e);
+        if (aktuell) setFehler(true);
+      });
     return () => {
       aktuell = false;
     };
@@ -37,9 +44,16 @@ export function Prognose({ stand }: { stand: Spielstand }) {
         <h3 id="prognose-titel" className="mt-0 mb-2 text-lg">
           Prognose für die nächsten zwölf Monate
         </h3>
-        <p role="status" className="m-0 text-muted">
-          Die Prognose wird gerechnet.
-        </p>
+        {fehler ? (
+          <p role="alert" className="m-0 max-w-prose">
+            Die Prognose ließ sich für diesen Spielstand nicht rechnen. Dein Spiel ist davon nicht betroffen,
+            alle anderen Zahlen auf dieser Seite stimmen weiter.
+          </p>
+        ) : (
+          <p role="status" className="m-0 text-muted">
+            Die Prognose wird gerechnet.
+          </p>
+        )}
       </section>
     );
   }

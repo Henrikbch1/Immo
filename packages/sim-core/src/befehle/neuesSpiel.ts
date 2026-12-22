@@ -22,9 +22,9 @@ import {
   type Hilfestufe,
   MONATSBERICHT_VORGABE,
   type Nachricht,
+  pruefeSpielSeed,
   SCHEMA_VERSION,
   type Spielstand,
-  seedZahl,
 } from '../speichern/spielstand.ts';
 import {
   erwachseneVon,
@@ -91,7 +91,7 @@ export function startMonat() {
 
 export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
   const { profilId, eigeneAngaben } = eingabe;
-  seedZahl(eingabe.seed); // prüft das Format
+  pruefeSpielSeed(eingabe.seed);
   const seed = eingabe.seed.toLowerCase();
   const makro = eingabe.makro ?? makroStart(makroParameter());
   if (eigeneAngaben && !STARTPROFILE[profilId].eigeneAngaben) {

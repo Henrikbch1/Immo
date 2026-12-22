@@ -32,6 +32,7 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
   const [gewaehlt, setGewaehlt] = useState<ReadonlySet<string>>(new Set(['ZINS']));
   const [laeuft, setLaeuft] = useState<{ fertig: number; gesamt: number } | null>(null);
   const [ergebnis, setErgebnis] = useState<StressErgebnis | null>(null);
+  const [fehler, setFehler] = useState(false);
   const [tabelle, setTabelle] = useState(false);
   const lauf = useRef(0);
   const ergebnisRef = useRef<HTMLHeadingElement>(null);
@@ -55,18 +56,25 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
     lauf.current += 1;
     setLaeuft(null);
     setErgebnis(null);
+    setFehler(false);
   };
   const starte = async () => {
     const mein = lauf.current + 1;
     lauf.current = mein;
     setErgebnis(null);
+    setFehler(false);
     setLaeuft({ fertig: 0, gesamt: stressLaeufe(aktive, 12) });
-    const r = await stresstestInAbschnitten(stand, welt, aktive, pause, (fertig, gesamt) => {
-      if (lauf.current === mein) setLaeuft({ fertig, gesamt });
-    });
-    if (lauf.current !== mein) return;
-    setLaeuft(null);
-    setErgebnis(r);
+    try {
+      const r = await stresstestInAbschnitten(stand, welt, aktive, pause, (fertig, gesamt) => {
+        if (lauf.current === mein) setLaeuft({ fertig, gesamt });
+      });
+      if (lauf.current === mein) setErgebnis(r);
+    } catch (e) {
+      console.error('Simulation abgebrochen', e);
+      if (lauf.current === mein) setFehler(true);
+    } finally {
+      if (lauf.current === mein) setLaeuft(null);
+    }
   };
 
   const punkte = ergebnis ? bandPunkte(ergebnis) : [];
@@ -125,6 +133,12 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
             </p>
           ) : null}
         </div>
+        {fehler ? (
+          <p role="alert" className="mt-3 mb-0 max-w-prose">
+            Die Simulation ließ sich für diesen Spielstand nicht rechnen. Dein Spiel ist davon nicht
+            betroffen.
+          </p>
+        ) : null}
         {aktive.length === 0 ? (
           <p className="mt-2 mb-0 text-muted">
             Ohne Annahme zeigt die Rechnung nur den normalen Verlauf deiner Zahlen.
