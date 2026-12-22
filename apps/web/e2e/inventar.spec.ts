@@ -54,6 +54,7 @@ const MIT_SPIEL = [
   'debrief',
   'debrief/archiv',
   'ziele',
+  'kontakte',
   'krise',
   'labor',
   'bericht',

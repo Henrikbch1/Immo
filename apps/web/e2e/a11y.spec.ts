@@ -55,6 +55,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/bestand/einheiten',
   '#/spiel/aktuell/portfolio',
   '#/spiel/aktuell/ziele',
+  '#/spiel/aktuell/kontakte',
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 
