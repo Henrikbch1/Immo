@@ -90,7 +90,9 @@ test.describe('Kredite, Anschluss und Bank (Z15)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Bank' })).toBeVisible();
     await expect(page.getByText('Rahmen frei').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Portfoliobetrachtung' })).toBeVisible();
-    await expect(page.getByText('Noch nicht freigeschaltet')).toBeVisible();
+    const berater = page.getByRole('region', { name: 'Deine Bankberater' });
+    await expect(berater.getByRole('listitem')).toHaveCount(3);
+    await expect(berater).toContainText('Auf Kreditrahmen und Prüfung hat die Beziehung keinen Einfluss.');
     await axePruefen(page, 'bank');
   });
 
