@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { begriffPerId, GLOSSAR, ladeGlossar, lintGlossar, normalisiere, sucheBegriffe } from './glossar.ts';
+import roh from '../daten/glossar.json' with { type: 'json' };
+import { begriffPerId, GLOSSAR, normalisiere, sucheBegriffe } from './glossar.ts';
+import { ladeGlossar, lintGlossar } from './glossarPruefung.ts';
 import { lintInhalt } from './linter.ts';
 import type { Begriff } from './schema/glossar.ts';
 
@@ -7,6 +9,8 @@ const kopie = (): Begriff[] => JSON.parse(JSON.stringify(GLOSSAR)) as Begriff[];
 
 describe('Glossar der Daten (Z20 T1)', () => {
   it('ist gültig und linterfrei, mit Quelle und Stand je Eintrag', () => {
+    // Die App lädt ohne Prüfung; hier steht fest, dass die geprüfte Fassung dieselbe ist.
+    expect(GLOSSAR).toEqual(ladeGlossar(roh));
     expect(lintGlossar(GLOSSAR)).toEqual([]);
     expect(GLOSSAR.length).toBeGreaterThanOrEqual(60);
     for (const b of GLOSSAR) {

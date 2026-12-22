@@ -1,4 +1,4 @@
-import { lektionPerId, MENTOR, type ThemaId } from '@immo/content';
+import { LEKTION_TITEL, MENTOR, type ThemaId } from '@immo/content';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { ausblenden, einblenden, type Hinweis, spaeter } from '../mentor/daempfung.ts';
@@ -67,7 +67,7 @@ export function MentorKarte({
     );
   }
   if (!hinweis || !thema || monat === null) return live;
-  const lektion = thema.lektion ? lektionPerId(thema.lektion) : undefined;
+  const lektionTitel = thema.lektion ? LEKTION_TITEL[thema.lektion] : undefined;
   return (
     <section
       aria-labelledby="mentor-hinweis-titel"
@@ -97,11 +97,11 @@ export function MentorKarte({
           {thema.warum}
         </p>
       ) : null}
-      {lektion ? (
+      {thema.lektion && lektionTitel ? (
         <p className="mt-3 mb-0 text-sm">
           Zum Nachlesen:{' '}
-          <Link to="/lektion/$id" params={{ id: lektion.id }} className={textLink}>
-            {lektion.titel}
+          <Link to="/lektion/$id" params={{ id: thema.lektion }} className={textLink}>
+            {lektionTitel}
           </Link>
         </p>
       ) : null}

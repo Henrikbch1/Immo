@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ladeMarktReihe, MARKTREIHEN, MarktReihenFehler, marktreihenStand } from '../src/marktreihen.ts';
-import { POLITIK, Politik } from '../src/politik.ts';
+import { MARKTREIHEN, marktreihenStand } from '../src/marktreihen.ts';
+import { ladeMarktReihe, MarktReihenFehler } from '../src/marktreihenPruefung.ts';
+import { POLITIK } from '../src/politik.ts';
+import { Politik } from '../src/politikPruefung.ts';
 
 describe('Marktreihen (Z19 T1)', () => {
+  it('jede Datei erfüllt den Vertrag, die geprüfte Fassung ist genau die, die die App lädt', () => {
+    for (const r of Object.values(MARKTREIHEN)) expect(ladeMarktReihe(r)).toEqual(r);
+  });
+
   it('alle vier Reihen mit Quelle, Stand, Lizenz und Status BELEGT', () => {
     for (const r of Object.values(MARKTREIHEN)) {
       expect(r.status).toBe('BELEGT');
@@ -43,6 +49,7 @@ describe('Marktreihen (Z19 T1)', () => {
 
 describe('Politik-Ereignisse (Z19 T4)', () => {
   it('Katalog geprüft: Phasen in Reihenfolge, jede mit Quelle', () => {
+    expect(POLITIK.map((p) => Politik.parse(p))).toEqual(POLITIK);
     expect(POLITIK.map((p) => p.id)).toContain('grest-nw-2015');
     for (const p of POLITIK) for (const ph of p.phasen) expect(ph.quelle.length).toBeGreaterThan(5);
   });

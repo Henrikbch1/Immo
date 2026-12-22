@@ -4,13 +4,13 @@
  * Der Wert ist die Mitte der Bandbreite, die Grenzen stehen in der Spanne. Gewerbesteuer der Gemeinden fehlt (LR-65),
  * Landesdurchschnitte der Realsteuern stehen in realsteuerLand (Destatis).
  */
-import { Parameter } from '../schema.ts';
+import type { Parameter } from '../schema.ts';
 
 const STAND = '2026-11-27';
 const QUELLE = 'research-24-hebesaetze';
 
 function bandbreite(land: string, kurz: string, minBp: number, maxBp: number): Parameter {
-  return Parameter.parse({
+  return {
     id: `grundsteuer-b-hebesatz-bandbreite-${kurz}`,
     wert: (minBp + maxBp) / 2,
     einheit: 'bp',
@@ -24,7 +24,7 @@ function bandbreite(land: string, kurz: string, minBp: number, maxBp: number): P
     luecke: 'LR-58',
     vaultZiel: `steuern/grundsteuer-hebesaetze-${kurz}`,
     herkunft: 'SPIEL',
-  });
+  };
 }
 
 export const hebesatzBandbreiten: readonly Parameter[] = [
@@ -90,7 +90,7 @@ export interface RealsteuerLand {
 
 function realsteuerParameter(z: RealsteuerZeile): RealsteuerLand {
   return {
-    grundsteuerB: Parameter.parse({
+    grundsteuerB: {
       id: `grundsteuer-b-hebesatz-durchschnitt-${GRUNDSTEUER_B_JAHR}-${z.kurz}`,
       wert: z.grundsteuerB2021Bp,
       einheit: 'bp',
@@ -104,8 +104,8 @@ function realsteuerParameter(z: RealsteuerZeile): RealsteuerLand {
       luecke: 'LR-58',
       vaultZiel: `steuern/grundsteuer-hebesaetze-${z.kurz}`,
       herkunft: 'SPIEL',
-    }),
-    gewerbesteuer: Parameter.parse({
+    },
+    gewerbesteuer: {
       id: `gewerbesteuer-hebesatz-durchschnitt-${GEWERBESTEUER_JAHR}-${z.kurz}`,
       wert: z.gewerbesteuer2025Bp,
       einheit: 'bp',
@@ -120,7 +120,7 @@ function realsteuerParameter(z: RealsteuerZeile): RealsteuerLand {
       luecke: 'LR-65',
       vaultZiel: `steuern/gewerbesteuer-hebesaetze-${z.kurz}`,
       herkunft: 'SPIEL',
-    }),
+    },
   };
 }
 

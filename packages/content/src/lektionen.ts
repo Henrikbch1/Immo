@@ -24,32 +24,11 @@ import l20 from '../daten/lektionen/l20.json' with { type: 'json' };
 import l21 from '../daten/lektionen/l21.json' with { type: 'json' };
 import l22 from '../daten/lektionen/l22.json' with { type: 'json' };
 import l23 from '../daten/lektionen/l23.json' with { type: 'json' };
-import { begriffPerId, InhaltFehler } from './glossar.ts';
+import { begriffPerId } from './glossar.ts';
+import { InhaltFehler } from './glossarPruefung.ts';
 import { lintInhalt } from './linter.ts';
 import { Lektion } from './schema/lektion.ts';
-
-/** Glossar-Link im Text: `[[id]]` oder `[[id|Wort]]`. */
-export const LINK = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
-
-export type TextTeil = { text: string } | { begriff: string; text: string | null };
-
-/** Zerlegt einen Text mit Glossar-Links in Teile; die Oberfläche macht aus jedem Link ein `<Begriff>`. */
-export function textTeile(text: string): TextTeil[] {
-  const teile: TextTeil[] = [];
-  let pos = 0;
-  for (const m of text.matchAll(LINK)) {
-    if ((m.index ?? 0) > pos) teile.push({ text: text.slice(pos, m.index) });
-    teile.push({ begriff: m[1] ?? '', text: m[2] ?? null });
-    pos = (m.index ?? 0) + m[0].length;
-  }
-  if (pos < text.length) teile.push({ text: text.slice(pos) });
-  return teile;
-}
-
-/** Der Text ohne Link-Markup, für Linter und Suche. */
-export function klartext(text: string): string {
-  return text.replace(LINK, (_, id: string, wort?: string) => wort ?? begriffPerId(id)?.wort ?? id);
-}
+import { klartext, LINK } from './textteile.ts';
 
 export function lektionsTexte(l: Lektion): Array<{ pfad: string; text: string }> {
   const t = [
