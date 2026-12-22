@@ -109,7 +109,7 @@ function Zeile({ z, hilfestufe }: { z: MarktZeile; hilfestufe: Hilfestufe }) {
   return (
     <AngebotLink
       angebotId={z.id}
-      className="block border-b border-l-3 border-b-border-decor border-l-transparent px-3 py-3 text-fg no-underline hover:border-l-primary hover:bg-surface"
+      className="block border-b border-l-3 border-b-border-decor border-l-transparent px-3 pt-3 pb-1 text-fg no-underline hover:border-l-primary hover:bg-surface"
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="min-w-0 text-lg font-semibold">{z.titel}</span>
@@ -133,7 +133,8 @@ function Zeile({ z, hilfestufe }: { z: MarktZeile; hilfestufe: Hilfestufe }) {
         </span>
         <span className="text-sm text-muted">{hinweis}</span>
       </span>
-      <span className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+      {/* Rechts bleibt Platz für den Stern, der als eigener Knopf neben dem Link liegt (44 px hoch, 96 px breit). */}
+      <span className="mt-1 flex min-h-11 flex-wrap content-center items-center gap-x-5 gap-y-1 pr-24 text-sm text-muted">
         <span className="inline-flex items-center gap-1.5">
           <AlterIcon aria-hidden size={16} strokeWidth={1.75} />
           {alterText(z.alterMonate)}

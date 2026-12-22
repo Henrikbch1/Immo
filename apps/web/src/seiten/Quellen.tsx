@@ -17,8 +17,8 @@ const link = 'text-primary underline break-words';
 function Zeile({ titel, children }: { titel: string; children: ReactNode }) {
   return (
     <>
-      <dt className="font-medium text-muted">{titel}</dt>
-      <dd className="m-0 min-w-0">{children}</dd>
+      <dt className="min-w-0 font-medium text-muted wrap-break-word">{titel}</dt>
+      <dd className="m-0 min-w-0 wrap-break-word">{children}</dd>
     </>
   );
 }
@@ -165,7 +165,7 @@ export function Quellen() {
           Ab wann das Spiel die damals geltenden Regeln kennt. Davor startet ein Szenario nur mit einem
           erklärten Ersatz.
         </p>
-        <dl className="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-2">
+        <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 mittel:grid-cols-[10rem_minmax(0,1fr)] mittel:gap-y-2">
           {abdeckung().map((b) => (
             <Zeile key={b.bereich} titel={`ab ${formatMonat(jahrVon(b.ab), monatVon(b.ab))}`}>
               {b.text}

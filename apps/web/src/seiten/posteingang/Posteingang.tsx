@@ -22,7 +22,7 @@ function PosteingangMitSpiel({ stand }: { stand: Spielstand }) {
 
   return (
     <div className="max-w-6xl">
-      <h1 className={`mt-0 text-3xl ${offen ? 'hidden erweitert:block' : ''}`}>Posteingang</h1>
+      <h1 className={`mt-0 text-3xl ${offen ? 'max-erweitert:sr-only' : ''}`}>Posteingang</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 erweitert:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className={offen ? 'hidden erweitert:block' : ''}>
           <NachrichtenListe stand={stand} filter={filter} anzahl={anzahl} aktivId={nachrichtId} />

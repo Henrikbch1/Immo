@@ -121,7 +121,7 @@ export function Monatsbericht({ suche }: { suche: BerichtSuche }) {
       {bericht ? (
         <>
           <p className="mt-0 mb-2 text-lg">{kopfsatz(bericht)}</p>
-          <div className="grid gap-x-10 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div>
               <Kontobewegung
                 key={bericht.monat}
@@ -198,18 +198,16 @@ function Kennzahlen({ bericht, onErklaeren }: { bericht: BerichtDaten; onErklaer
               <th scope="col" className="py-2 pr-4 text-right font-medium">
                 Wert
               </th>
-              <th scope="col" className="py-2 pr-4 text-right font-medium">
+              <th scope="col" className="py-2 text-right font-medium">
                 Veränderung
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                Grund
               </th>
             </tr>
           </thead>
-          <tbody>
-            {bericht.kennzahlen.map((z) => (
-              <tr key={z.wert.schluessel} className="border-b border-border-decor align-top">
-                <th scope="row" className="py-2 pr-4 font-[inherit]">
+          {/* Der Grund steht als zweite Zeile über die ganze Breite, sonst läuft die Tabelle auf dem Handy über. */}
+          {bericht.kennzahlen.map((z) => (
+            <tbody key={z.wert.schluessel} className="border-b border-border-decor align-top">
+              <tr>
+                <th scope="row" className="pt-2 pr-4 font-[inherit]">
                   <button
                     type="button"
                     aria-haspopup="dialog"
@@ -219,9 +217,12 @@ function Kennzahlen({ bericht, onErklaeren }: { bericht: BerichtDaten; onErklaer
                     {titelVon(z.wert.schluessel)}
                   </button>
                 </th>
-                <td className="tabular py-2 pr-4 text-right">{euro(z.wert.wert)}</td>
-                <td className="tabular py-2 pr-4 text-right">{euroMitVorzeichen(z.delta.wert)}</td>
-                <td className="py-2">
+                <td className="tabular pt-2 pr-4 text-right">{euro(z.wert.wert)}</td>
+                <td className="tabular pt-2 text-right">{euroMitVorzeichen(z.delta.wert)}</td>
+              </tr>
+              <tr>
+                <td colSpan={3} className="pt-0.5 pb-2 text-sm">
+                  <span className="text-muted">Grund: </span>
                   {z.grund.typ === 'NACHRICHT' ? (
                     <NachrichtLink nachrichtId={z.grund.id} className={textLink}>
                       {ursacheText(z.grund, stand)}
@@ -233,8 +234,8 @@ function Kennzahlen({ bericht, onErklaeren }: { bericht: BerichtDaten; onErklaer
                   )}
                 </td>
               </tr>
-            ))}
-          </tbody>
+            </tbody>
+          ))}
         </table>
       )}
       {bericht.unveraendert > 0 ? (
