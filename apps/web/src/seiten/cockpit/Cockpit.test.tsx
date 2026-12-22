@@ -4,6 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { monatsAufteilung } from '../../spiel/auswertung.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
 
 const holder = vi.hoisted(() => ({ stand: null as Spielstand | null }));
 
@@ -104,11 +105,22 @@ describe('Cockpit', () => {
     expect(konto).not.toContain('Haushalt:');
   });
 
-  it('S5: das Cockpit verspricht die geerbte Wohnung nicht mehr (U-01, B-07)', () => {
-    holder.stand = neuesSpiel({ profilId: 'S5', seed: '00112233445566778899aabbccddeeff' });
+  it('S5: der Hinweis auf die fehlende geerbte Wohnung steht nur bei älteren Spielständen (B-07)', () => {
+    const neu = neuesSpiel({ profilId: 'S5', seed: '00112233445566778899aabbccddeeff', welt: weltDerApp() });
+    const hinweis = () => screen.getByRole('region', { name: 'Nächster Schritt' }).textContent;
+    holder.stand = neu;
     render(<Cockpit />);
-    const text = screen.getByRole('region', { name: 'Nächster Schritt' }).textContent;
-    expect(text).toContain('gibt es im Spiel noch nicht');
-    expect(text).not.toMatch(/Sprint/);
+    expect(hinweis()).not.toContain('geerbte Wohnung aus deinem Profil');
+    cleanup();
+    const vorlage = Object.values(neu.posteingang)[0] as (typeof neu.posteingang)[string];
+    holder.stand = {
+      ...neu,
+      objekte: {},
+      einheiten: {},
+      posteingang: { E: { ...vorlage, id: 'E', code: 'ERBE_ETW_FOLGT', params: { profilId: 'S5' } } },
+    };
+    render(<Cockpit />);
+    expect(hinweis()).toContain('fehlt in diesem älteren Spielstand');
+    expect(hinweis()).not.toMatch(/Sprint/);
   });
 });

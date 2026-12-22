@@ -150,5 +150,9 @@ export function folgenvorschau(w: Startwerte): string[] {
       `Dein Konto sinkt jeden Monat um ${ganz(-ueberschuss)}. Nach zwölf Monaten stehen ${nachJahr < 0 ? 'minus ' : ''}${ganz(Math.abs(nachJahr))} darauf.`,
     );
   }
+  if (w.geerbteEtw)
+    saetze.push(
+      'Dazu kommt die Miete der geerbten Wohnung. Hausgeld, Reparaturen und Steuer gehen davon ab.',
+    );
   return saetze;
 }

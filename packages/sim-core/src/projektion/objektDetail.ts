@@ -5,7 +5,7 @@
  */
 import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
 import { objektArt } from '../bestand/select.ts';
-import type { Objektart } from '../bestand/typen.ts';
+import { einstandCent, type Objektart } from '../bestand/typen.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
@@ -63,7 +63,10 @@ export interface ObjektDetail {
   regionId: string;
   /** Wohnung (`ETW`, mit WEG) oder Mehrfamilienhaus (`MFH`, Alleineigentum). */
   art: Objektart;
+  /** Kaufpreis; bei einer geerbten Wohnung der Preis des Erblassers. */
   kaufpreisCent: Cents;
+  /** Geerbt statt gekauft: wann der Erblasser gekauft hat und der Wert, mit dem das Objekt zu dir kam. */
+  erbe?: { anschaffung: MonthIndex; wertCent: Cents };
   marktwert: MarktwertBand;
   restschuldCent: Cents;
   /** Restschuld zur Mitte des Marktwertbands; `null` ohne Marktwert. */
@@ -260,6 +263,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     regionId: o.regionId,
     art: objektArt(o),
     kaufpreisCent: o.kaufpreisCent,
+    ...(o.erbe ? { erbe: o.erbe } : {}),
     marktwert,
     restschuldCent: cents(restschuldCent),
     beleihungBp: mitte > 0 ? bp(roundHalfAwayFromZero((restschuldCent * EINS) / mitte)) : null,
@@ -272,7 +276,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
       tilgungCent: teile.tilgung,
     },
     bruttorenditeBp: bp(
-      o.kaufpreisCent > 0 ? roundHalfAwayFromZero((mieteJahr * EINS) / o.kaufpreisCent) : 0,
+      einstandCent(o) > 0 ? roundHalfAwayFromZero((mieteJahr * EINS) / einstandCent(o)) : 0,
     ),
     einheiten: zeilen,
     darlehen,

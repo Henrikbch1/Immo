@@ -82,10 +82,12 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
       </section>
       <section aria-labelledby="ev-titel">
         <h3 id="ev-titel" className="mt-0 mb-2 text-lg">
-          Erwartet gegen Ist
+          {d.erbe ? 'Herkunft' : 'Erwartet gegen Ist'}
         </h3>
         <p className="m-0 max-w-prose text-muted">
-          {`Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
+          {d.erbe
+            ? `Geerbt mit einem Wert von rund ${euro(d.erbe.wertCent, true)}. Der Erblasser hat im ${monatLang(d.erbe.anschaffung)} für ${euro(d.kaufpreisCent, true)} gekauft (geschätzt); dieser Preis zählt für die Abschreibung. `
+            : `Gekauft hast du für ${euro(d.kaufpreisCent, true)}. `}
           {rev?.gesehen
             ? 'Den Rückblick hast du abgeschlossen. '
             : rev && stand.uhr.monat >= rev.faellig

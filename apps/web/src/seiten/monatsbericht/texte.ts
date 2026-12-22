@@ -63,6 +63,7 @@ export const BERICHT_MODI: ReadonlyArray<{
 export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   WILLKOMMEN: 'Willkommen im Spiel',
   ERBE_ETW_FOLGT: 'Hinweis zur Erbschaft',
+  ERBE_ETW: 'Geerbte Wohnung übernommen',
   MARKTLAGE: 'Marktlage',
   POLITIK: 'Politik',
   MONATSABSCHLUSS: 'Monatsabschluss',

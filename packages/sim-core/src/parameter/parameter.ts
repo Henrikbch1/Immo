@@ -548,6 +548,31 @@ export const SPIELER_PARAMETER = {
   'spieler.S5.netto': profil('spieler.S5.netto', 'Netto je Monat S5', 480_000, 'cent'),
   'spieler.S5.eigenkapital': profil('spieler.S5.eigenkapital', 'Eigenkapital S5', 3_000_000, 'cent'),
   'spieler.S5.lebenshaltung': lebenshaltung('spieler.S5.lebenshaltung', 'Lebenshaltung je Monat S5', 330_000),
+  'spieler.S5.erbe.anschaffungJahre': {
+    id: 'spieler.S5.erbe.anschaffungJahre',
+    titel: 'Geerbte Wohnung: Jahre seit dem Kauf des Erblassers',
+    wert: 15,
+    einheit: 'jahre',
+    status: 'DESIGN',
+    quelle: '01 §5.2 S5 (geerbte ETW, schuldenfrei); Zeitpunkt Annahme des Spiels',
+    stand: '2026-12-22',
+    luecke: 'LR-90',
+    hinweis:
+      'Länger als die Spekulationsfrist: Der Kauf des Erblassers zählt als Anschaffung (§ 23 Abs. 1 EStG).',
+  },
+  'spieler.S5.erbe.preisfaktor': {
+    id: 'spieler.S5.erbe.preisfaktor',
+    titel: 'Geerbte Wohnung: Preis des Erblassers im Verhältnis zum heutigen Modellwert',
+    wert: 5_662,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle:
+      'Destatis über Deutsche Bundesbank, Häuserpreisindex bestehende Wohnimmobilien (BBDR1.Q.DE.N.DES.DHPIB.H.I15.A), 2011-Q4 87,20 zu 2025-Q4 154,00',
+    stand: '2026-05-19',
+    luecke: 'LR-90',
+    hinweis:
+      'Bundesweiter Index auf eine einzelne Wohnung übertragen; der letzte Wert liegt ein Jahr vor dem Spielstart.',
+  },
   'spieler.S5.alter': profil('spieler.S5.alter', 'Alter S5', 38, 'jahre'),
   'spieler.S5.wohnkosten': finanzAnnahme(
     'spieler.S5.wohnkosten',

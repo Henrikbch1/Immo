@@ -116,7 +116,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         <Kpi titel="Bruttomietrendite">
           {formatProzentAusBp(d.bruttorenditeBp)}
           <span className="block text-sm font-normal text-muted">
-            Mieten laut Verträgen auf den Kaufpreis
+            Mieten laut Verträgen auf {d.erbe ? 'den Wert bei der Erbschaft' : 'den Kaufpreis'}
           </span>
         </Kpi>
       </dl>

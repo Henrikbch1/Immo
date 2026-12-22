@@ -71,7 +71,9 @@ export interface Buchung {
 
 export type NachrichtCode =
   | 'WILLKOMMEN'
+  /** Bis 22.12.2026: S5 ohne Wohnung im Bestand; alte Spielstände tragen die Nachricht noch. */
   | 'ERBE_ETW_FOLGT'
+  | 'ERBE_ETW'
   /** Z19: Marktlage im historischen Szenario (Werte des Monats aus den Reihen mit Quelle). */
   | 'MARKTLAGE'
   /** Z19: Politik-Ereignis in einer Phase (`params.id`, `params.phase`; Text aus `@immo/data`). */

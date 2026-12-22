@@ -585,6 +585,14 @@ function SchrittStart({
             zusatz={`${HAUSHALT_TEXT[werte.haushalt]}, ${werte.regionName}, Start im ${monatLang(startMonat())}`}
           />
           <KontoZeile titel="Startkapital" wert={formatEuro(werte.eigenkapitalCent)} />
+          {werte.geerbteEtw ? (
+            <KontoZeile
+              titel="Im Bestand"
+              wert="Geerbte Eigentumswohnung"
+              wertKlein
+              zusatz="Vermietet und ohne Schulden. Wert und Miete siehst du nach dem Start im Bestand, sie sind geschätzt."
+            />
+          ) : null}
           <KontoZeile
             titel="Netto im Monat"
             wert={formatEuro(werte.nettoMonatCent)}

@@ -52,7 +52,8 @@ export function fenster15Stand(
 ): Fenster15Stand | undefined {
   const o = objektOrNull(s, objektId);
   const auf = aufteilungVon(s, objektId);
-  if (!o || !auf) return undefined;
+  // Geerbt: die drei Jahre liefen ab dem Kauf des Erblassers und sind vorbei.
+  if (!o || !auf || o.erbe) return undefined;
   const start = o.nlw;
   const ende = plusMonate(start, pw('tax.fenster15.monate') - 1) as MonthIndex;
   const schwelle = anteil(auf.gebaeudeAkCent, bp(pw('tax.fenster15.schwelle')));

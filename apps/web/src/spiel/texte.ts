@@ -80,7 +80,7 @@ export const PROFIL_TEXTE: Readonly<Record<StartprofilId, { name: string; kurz: 
   },
   S5: {
     name: 'Mit Bestand',
-    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Im Bestand fehlt sie im Spiel noch.',
+    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Sie ist vermietet und steht von Anfang an im Bestand.',
   },
   S6: {
     name: 'Mein echtes Profil',
@@ -379,7 +379,15 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Eure geerbte Wohnung',
     text: () => [
       'Ihr habt eine Eigentumswohnung geerbt, ohne Schulden darauf.',
-      'Im Spiel fehlt sie noch in deinem Bestand. Sie bringt keine Miete und zählt nicht im Kontostand.',
+      'In diesem Spielstand steht sie nicht im Bestand, er ist älter als diese Funktion. Sie bringt keine Miete und zählt nicht im Kontostand. In einem neuen Spiel mit diesem Profil ist sie dabei.',
+    ],
+  },
+  ERBE_ETW: {
+    titel: () => 'Eure geerbte Wohnung',
+    text: (n) => [
+      `Ihr habt eine Eigentumswohnung in ${String(n.params.regionName)} geerbt, ohne Schulden darauf. Sie ist vermietet und steht in deinem Bestand. Miete und Hausgeld laufen ab ${monatLang(n.monat)}.`,
+      `Für die Steuer zählt, was der Erblasser bezahlt hat und wann: Er hat im ${monatLang(zahl(n.params, 'seit') as MonthIndex)} gekauft. Daraus rechnet das Spiel deine Abschreibung, und die Spekulationsfrist ist schon vorbei.`,
+      'Erbschaftsteuer rechnet das Spiel nicht. Den Preis des Erblassers hat es aus dem Preisindex geschätzt.',
     ],
   },
   MONATSABSCHLUSS: {

@@ -69,7 +69,7 @@ export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: 
             titel="Überschuss im letzten Monat"
             wert="Noch kein Monat abgeschlossen"
             wertKlein
-            zusatz={`Nach „Weiter“ steht hier, was im ${monatLang(stand.uhr.monat)} übrig bleibt: ${formatEuro(stand.spieler.nettoMonatCent)} Gehalt minus ${formatEuro(kosten)} Lebenshaltung.`}
+            zusatz={`Nach „Weiter“ steht hier, was im ${monatLang(stand.uhr.monat)} übrig bleibt: ${formatEuro(stand.spieler.nettoMonatCent)} Gehalt minus ${formatEuro(kosten)} Lebenshaltung${Object.keys(stand.objekte).length > 0 ? ', dazu Miete und Kosten deiner Wohnung' : ''}.`}
           />
         )}
         <KontoZeile

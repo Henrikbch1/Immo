@@ -42,15 +42,20 @@ export function NaechsterSchritt({ stand }: { stand: Spielstand }) {
             </ul>
           </>
         ) : null}
-        {stand.meta.profilId === 'S5' ? (
+        {stand.meta.profilId === 'S5' && ohneErbe(stand) ? (
           <p className="mt-4 mb-0 max-w-prose text-sm text-muted">
-            Die geerbte Wohnung aus deinem Profil gibt es im Spiel noch nicht. Du startest ohne Objekt, und
-            sie steckt in keiner deiner Zahlen.
+            Die geerbte Wohnung aus deinem Profil fehlt in diesem älteren Spielstand. Sie steckt in keiner
+            deiner Zahlen. In einem neuen Spiel ist sie dabei.
           </p>
         ) : null}
       </div>
     </section>
   );
+}
+
+/** Spielstände mit S5 von vor dem 22.12.2026 kennen die geerbte Wohnung nicht. */
+function ohneErbe(s: Spielstand): boolean {
+  return Object.values(s.posteingang).some((n) => n.code === 'ERBE_ETW_FOLGT');
 }
 
 /** Weg zum Ziel eines Schritts. Unterrouten wie bei `ObjektLink` ohne Typprüfung der Parameter. */

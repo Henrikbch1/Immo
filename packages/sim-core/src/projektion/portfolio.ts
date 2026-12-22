@@ -7,7 +7,7 @@
  */
 import { darlehenSicht } from '../bank/antrag.ts';
 import { einheitenVon, objektArt } from '../bestand/select.ts';
-import type { Objekt, Objektart } from '../bestand/typen.ts';
+import { einstandCent, type Objekt, type Objektart } from '../bestand/typen.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { bauteilSichten } from '../gebaeude/select.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
@@ -201,8 +201,8 @@ function zeile(
   const zustaende = sichten.flatMap((b) => (b.wissen ? [b.wissen.zustandGeschaetzt] : []));
   const zustandMin = zustaende.length > 0 ? Math.min(...zustaende) : null;
   const ausgefallen = sichten.some((b) => b.ausgefallen);
-  const deltaBp =
-    o.kaufpreisCent > 0 ? roundHalfAwayFromZero(((mitte - o.kaufpreisCent) * EINS) / o.kaufpreisCent) : 0;
+  const einstand = einstandCent(o);
+  const deltaBp = einstand > 0 ? roundHalfAwayFromZero(((mitte - einstand) * EINS) / einstand) : 0;
   const ek = mitte - restschuld;
 
   // Risikopunkte: je ein Punkt für jede erfüllte Bedingung (Rechenweg in der Kennzahl).

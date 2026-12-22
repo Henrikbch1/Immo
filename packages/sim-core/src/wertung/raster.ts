@@ -93,7 +93,7 @@ export function rasterFuer(s: Spielstand, z: RasterZeitraum): RasterZeile[] {
   const gekauft = Object.keys(s.objekte)
     .sort()
     .map((id) => s.objekte[id])
-    .filter((o) => o !== undefined && imZeitraum(o.nlw, z));
+    .filter((o) => o !== undefined && !o.erbe && imZeitraum(o.nlw, z));
   const pruef = gekauft.map((o) => {
     const angebot = o?.angebotId;
     const sicht = s.befehlslog.some((b) => b.typ === 'besichtigungBuchen' && b.angebotId === angebot);
