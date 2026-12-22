@@ -56,6 +56,11 @@ export function anzahlMonate(n: number): string {
   return n === 1 ? `1${NBSP}Monat` : `${formatZahl(n)}${NBSP}Monate`;
 }
 
+/** Dativ, für „nach“, „seit“ und „in“: „24 Monaten“. */
+export function anzahlMonaten(n: number): string {
+  return n === 1 ? anzahlMonate(1) : `${anzahlMonate(n)}n`;
+}
+
 export const PROFIL_TEXTE: Readonly<Record<StartprofilId, { name: string; kurz: string }>> = {
   S1: {
     name: 'Einsteiger 2026',

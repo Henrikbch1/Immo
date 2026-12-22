@@ -20,6 +20,7 @@ import { BEREICHE, SPIEL_ID } from './navigation.ts';
 import { PwaHinweis } from './PwaHinweis.tsx';
 import { SpielHinweise, WeiterMeldungLeiste } from './SpielHinweise.tsx';
 import { TabAbgleich } from './TabAbgleich.tsx';
+import { mitWeiterSperre } from './weiterSperre.ts';
 import { Zeitleiste, type ZeitleisteProps } from './Zeitleiste.tsx';
 
 /**
@@ -44,7 +45,8 @@ const bereichsZiel = (b: { id: string; pfad: string }) =>
 const OHNE_SPIEL: ZeitleisteProps = { monat: null, kontostandCent: null, offeneEntscheidungen: 0 };
 
 const weiterBis = (modus: WeiterModus) => spielStore.weiter(modus);
-const weiterEinMonat = () => spielStore.weiter({ typ: 'MONAT' });
+/** Knopf und Tastenkürzel teilen sich die Sperre gegen den Doppelklick (U-11). */
+const weiterEinMonat = mitWeiterSperre(() => spielStore.weiter({ typ: 'MONAT' }));
 
 /** Strg+Enter = Weiter (03 §1.4), nicht während der Fokus in einem Eingabefeld liegt. */
 function useWeiterTaste(aktiv: boolean) {
@@ -55,7 +57,8 @@ function useWeiterTaste(aktiv: boolean) {
       const ziel = e.target as HTMLElement | null;
       if (ziel?.closest('input, textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
-      spielStore.weiter({ typ: 'MONAT' });
+      // Gehaltene Tasten wiederholen sich; ein Monat je Tastendruck.
+      if (!e.repeat) weiterEinMonat(e.timeStamp);
     };
     document.addEventListener('keydown', beiTaste);
     return () => document.removeEventListener('keydown', beiTaste);

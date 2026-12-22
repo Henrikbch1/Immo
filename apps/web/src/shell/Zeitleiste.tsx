@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown, Undo2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Kalenderblatt } from '../komponenten/Kalenderblatt.tsx';
-import { anzahlMonate, euro, monatLang, offenText } from '../spiel/texte.ts';
+import { anzahlMonate, anzahlMonaten, euro, monatLang, offenText } from '../spiel/texte.ts';
 import { SPIEL_ID } from './navigation.ts';
 
 /** Stabile Schnittstelle der Zeitleiste; der Spielzustand wird von außen hineingereicht. */
@@ -18,8 +18,8 @@ export interface ZeitleisteProps {
   offeneEntscheidungen: number;
   /** Jahresabschluss, der auf dich wartet: Jahr und Kurztext („3 Pflichten offen“). Hält „Weiter“ nicht an. */
   abschluss?: { jahr: number; text: string } | null;
-  /** Schaltet einen Monat weiter. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
-  onWeiter?: () => void;
+  /** Schaltet einen Monat weiter; `zeit` ist der Zeitstempel des Klicks. Fehlt der Handler, ist „Weiter“ nicht bedienbar. */
+  onWeiter?: (zeit: number) => void;
   /** Mehrere Monate am Stück (Menü „Weiter bis …“). */
   onWeiterBis?: (modus: WeiterModus) => void;
   /** Letzter umkehrbarer Befehl des Monats; ohne Angabe gibt es keinen Rückgängig-Knopf (Z7 T6, 03 §3.4). */
@@ -131,7 +131,7 @@ export function Zeitleiste({
       <div className={rueckgaengig ? 'flex' : 'ml-auto flex'}>
         <button
           type="button"
-          onClick={bedienbar ? onWeiter : undefined}
+          onClick={bedienbar ? (e) => onWeiter?.(e.timeStamp) : undefined}
           aria-disabled={bedienbar ? undefined : true}
           aria-busy={beschaeftigt || undefined}
           aria-describedby={offeneEntscheidungen > 0 ? offenId : undefined}
@@ -221,7 +221,7 @@ function WeiterBisMenue({
           <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_EREIGNIS' })}>
             <span className="block font-medium">Bis zum nächsten Ereignis</span>
             <span className="block text-sm text-muted">
-              Hält bei jeder Entscheidung an, spätestens nach {anzahlMonate(limit)}.
+              Hält bei jeder Entscheidung an, spätestens nach {anzahlMonaten(limit)}.
             </span>
           </button>
           <button type="button" className={eintrag} onClick={() => waehle({ typ: 'BIS_DATUM', ziel })}>
