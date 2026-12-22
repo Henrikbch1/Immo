@@ -21,12 +21,11 @@ import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/ansicht.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
-import { Platzhalter } from './seiten/Platzhalter.tsx';
 import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche.ts';
 import { Start } from './seiten/Start.tsx';
 import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/ansicht.ts';
 import { AppShell } from './shell/AppShell.tsx';
-import { BEREICHE, SPIEL_ID } from './shell/navigation.ts';
+import { SPIEL_ID } from './shell/navigation.ts';
 import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
 
 const FinanzenSeite = lazyRouteComponent(() => import('./seiten/Finanzen.tsx'), 'Finanzen');
@@ -129,18 +128,13 @@ const validatePostSuche = (s: Record<string, unknown>): PostSuche => {
   return filter ? { filter } : {};
 };
 
-// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>. Ohne eigene Seite: Leerzustand mit Sprint-Hinweis (K-18).
-const bereichsRouten = BEREICHE.filter(
-  (b) =>
-    b.id !== 'akademie' && b.id !== 'post' && b.id !== 'markt' && b.id !== 'bestand' && b.id !== 'finanzen',
-).map((b) =>
-  createRoute({
-    getParentRoute: () => wurzel,
-    path: `/spiel/$spielId/${b.pfad}`,
-    beforeLoad: nurAktuellesSpiel,
-    component: b.id === 'cockpit' ? Cockpit : () => <Platzhalter bereich={b} />,
-  }),
-);
+// Spielbereiche (03 §1.3): /spiel/$spielId/<bereich>.
+const cockpitRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/cockpit',
+  beforeLoad: nurAktuellesSpiel,
+  component: Cockpit,
+});
 const akademie = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/akademie',
@@ -677,7 +671,7 @@ const routeTree = wurzel.addChildren([
   rechtsform,
   neubauAfa,
   kalkulator,
-  ...bereichsRouten,
+  cockpitRoute,
   markt,
   exposeRoute,
   merkliste,

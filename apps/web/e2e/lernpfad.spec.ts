@@ -10,7 +10,7 @@ test('Start, Lernpfad und Kapitel-Start per Tastatur, K1 beginnen', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'Lernpfad' })).toBeVisible();
   const liste = page.getByRole('list', { name: 'Kapitel' });
   await expect(liste.locator('> li')).toHaveCount(9);
-  await expect(liste.getByText(/Dieses Kapitel kommt in einem späteren Sprint/)).toHaveCount(4);
+  await expect(liste.getByText(/Dieses Kapitel ist geplant/)).toHaveCount(4);
 
   // Gesperrte Kapitel bleiben sichtbar und nennen ihre Voraussetzung.
   await expect(liste.getByText('Baut auf K1 auf. Du kannst trotzdem beginnen.')).toBeVisible();
@@ -139,4 +139,19 @@ test('Freies Spiel: nichts wird vereinfacht', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
   await page.goto('./#/spiel/aktuell/steuern');
   await expect(page.getByRole('note').filter({ hasText: 'pauschal geschätzt' })).toHaveCount(0);
+});
+
+test('Startassistent: Lernpfad ist wählbar und führt zum nächsten Kapitel (U-02)', async ({ page }) => {
+  await page.goto('./#/neu');
+  await page.getByRole('radio', { name: /^Lernpfad/ }).check();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter zu K1: Bankfähig werden' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'K1: Bankfähig werden' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kapitel beginnen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
+
+  // Mit laufendem Kapitel führt der Assistent dorthin zurück; das freie Spiel bleibt die Vorauswahl.
+  await page.goto('./#/neu');
+  await expect(page.getByRole('radio', { name: /^Freies Spiel/ })).toBeChecked();
+  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
 });

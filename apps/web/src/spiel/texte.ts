@@ -80,7 +80,7 @@ export const PROFIL_TEXTE: Readonly<Record<StartprofilId, { name: string; kurz: 
   },
   S5: {
     name: 'Mit Bestand',
-    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Sie kommt mit Sprint Z8 in den Bestand.',
+    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Im Bestand fehlt sie im Spiel noch.',
   },
   S6: {
     name: 'Mein echtes Profil',
@@ -379,7 +379,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Eure geerbte Wohnung',
     text: () => [
       'Ihr habt eine Eigentumswohnung geerbt, ohne Schulden darauf.',
-      'Sie kommt mit Sprint Z8 in deinen Bestand. Bis dahin bringt sie keine Miete und zählt nicht im Kontostand.',
+      'Im Spiel fehlt sie noch in deinem Bestand. Sie bringt keine Miete und zählt nicht im Kontostand.',
     ],
   },
   MONATSABSCHLUSS: {

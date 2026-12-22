@@ -92,7 +92,8 @@ export function Kalkulator({
       )}
 
       <p className="mt-8 max-w-prose text-sm text-muted">
-        Steuern (Cashflow nach Steuern, AfA) kommen in Sprint Z9. Für Rate und Tilgungsplan im Detail:{' '}
+        Der Kalkulator rechnet vor Steuern. Abschreibung, Werbungskosten und deine Steuer zeigt das Spiel
+        unter Finanzen, Steuern. Für Rate und Tilgungsplan im Detail:{' '}
         <Link to="/rechner/darlehen" className="text-primary underline">
           Darlehensrechner
         </Link>

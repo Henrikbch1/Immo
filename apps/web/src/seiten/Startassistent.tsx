@@ -1,3 +1,4 @@
+import { KAPITEL, type Kapitel } from '@immo/content';
 import { referenzregionen } from '@immo/data';
 import {
   type EigeneAngaben,
@@ -15,6 +16,7 @@ import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from 're
 import { KontoZeile } from '../komponenten/KontoZeile.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss } from '../komponenten/knopf.ts';
 import { Zahlenfeld } from '../komponenten/Zahlenfeld.tsx';
+import { useLernpfadFortschritt } from '../lernpfad/fortschritt.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import {
@@ -27,13 +29,22 @@ import {
   vorschauWerte,
 } from '../spiel/assistent.ts';
 import { euro, HAUSHALT_TEXT, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
+import { dauerText, naechstesKapitel } from './lernpfad/ansicht.ts';
 
+type Modus = 'FREI' | 'LERNPFAD';
 type Schritt = 1 | 2 | 3;
-const SCHRITTE: { nr: Schritt; titel: string }[] = [
-  { nr: 1, titel: 'Modus' },
-  { nr: 2, titel: 'Startprofil' },
-  { nr: 3, titel: 'Start' },
-];
+/** Ein Kapitel hat einen festen Start, Startprofil und eigene Zahlen entfallen dort. */
+const SCHRITTE: Record<Modus, { nr: Schritt; titel: string }[]> = {
+  FREI: [
+    { nr: 1, titel: 'Modus' },
+    { nr: 2, titel: 'Startprofil' },
+    { nr: 3, titel: 'Start' },
+  ],
+  LERNPFAD: [
+    { nr: 1, titel: 'Modus' },
+    { nr: 2, titel: 'Kapitel' },
+  ],
+};
 
 const ganz = (c: number) => formatEuro(c, { ganz: true });
 
@@ -46,6 +57,9 @@ export function Startassistent() {
   const navigate = useNavigate();
   const laedt = ladezustand === 'laedt';
   const ladeHinweisId = useId();
+  const fortschritt = useLernpfadFortschritt();
+  const kapitel = naechstesKapitel(KAPITEL, fortschritt, stand?.meta.szenario?.id);
+  const [modus, setModus] = useState<Modus>('FREI');
   const [schritt, setSchritt] = useState<Schritt>(1);
   const [profilId, setProfilId] = useState<StartprofilId>('S1');
   const [felder, setFelder] = useState<EigeneFelder>(vorbelegung);
@@ -86,6 +100,12 @@ export function Startassistent() {
   ) : null;
 
   const weiter = () => {
+    if (modus === 'LERNPFAD') {
+      // Die Kapitelseite nennt Lernziele und Dauer, startet das Spiel und fragt vor dem Ersetzen nach.
+      if (kapitel) void navigate({ to: '/lernpfad/$kapitel', params: { kapitel: kapitel.id } });
+      else void navigate({ to: '/lernpfad' });
+      return;
+    }
     if (schritt === 2 && profilId === 'S6' && !eigene) {
       setVersucht(true);
       return;
@@ -114,11 +134,11 @@ export function Startassistent() {
 
       {stand ? <LaufendesSpiel stand={stand} /> : null}
 
-      <Schrittanzeige schritt={schritt} />
+      <Schrittanzeige schritt={schritt} schritte={SCHRITTE[modus]} />
 
       <div className="mt-6">
         {schritt === 1 ? (
-          <SchrittModus titelRef={titelRef} />
+          <SchrittModus titelRef={titelRef} modus={modus} onModus={setModus} kapitel={kapitel} />
         ) : schritt === 2 ? (
           <SchrittProfil
             titelRef={titelRef}
@@ -139,8 +159,18 @@ export function Startassistent() {
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border-decor pt-5">
           {schritt < 3 ? (
             <button type="button" className={knopfPrimaer} onClick={weiter}>
-              Weiter
-              <span className="sr-only"> zu Schritt {schritt + 1}</span>
+              {modus === 'LERNPFAD' ? (
+                kapitel ? (
+                  `Weiter zu ${kapitel.nummer}: ${kapitel.titel}`
+                ) : (
+                  'Weiter zum Lernpfad'
+                )
+              ) : (
+                <>
+                  Weiter
+                  <span className="sr-only"> zu Schritt {schritt + 1}</span>
+                </>
+              )}
             </button>
           ) : (
             <>
@@ -215,14 +245,20 @@ function Ersetzen({
 }
 
 /** Schrittanzeige: hier sind Nummern Information (ADR 0012, Grundsatz 2). */
-function Schrittanzeige({ schritt }: { schritt: Schritt }) {
+function Schrittanzeige({
+  schritt,
+  schritte,
+}: {
+  schritt: Schritt;
+  schritte: { nr: Schritt; titel: string }[];
+}) {
   return (
     <div className="mt-6">
       <p className="m-0 mb-2 text-sm font-medium text-muted">
-        Schritt {schritt} von {SCHRITTE.length}
+        Schritt {schritt} von {schritte.length}
       </p>
       <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        {SCHRITTE.map((s) => {
+        {schritte.map((s) => {
           const erreicht = s.nr <= schritt;
           return (
             <li
@@ -251,7 +287,18 @@ function SchrittTitel({ titelRef, children }: { titelRef: Ref<HTMLHeadingElement
 const option =
   'flex cursor-pointer items-start gap-3 border-b border-border-decor px-2 py-4 hover:bg-surface has-[:checked]:bg-surface';
 
-function SchrittModus({ titelRef }: { titelRef: Ref<HTMLHeadingElement> }) {
+function SchrittModus({
+  titelRef,
+  modus,
+  onModus,
+  kapitel,
+}: {
+  titelRef: Ref<HTMLHeadingElement>;
+  modus: Modus;
+  onModus: (m: Modus) => void;
+  kapitel: Kapitel | null;
+}) {
+  const wahl = (m: Modus) => ({ value: m, checked: modus === m, onChange: () => onModus(m) });
   return (
     <fieldset className="m-0 border-0 p-0">
       <legend className="contents">
@@ -259,7 +306,7 @@ function SchrittModus({ titelRef }: { titelRef: Ref<HTMLHeadingElement> }) {
       </legend>
       <div className="max-w-3xl border-t border-border-decor">
         <label className={option}>
-          <input type="radio" name="modus" value="FREI" defaultChecked className="mt-1.5 size-4" />
+          <input type="radio" name="modus" {...wahl('FREI')} className="mt-1.5 size-4" />
           <span>
             <span className="block text-lg font-medium">Freies Spiel, Start November 2026</span>
             <span className="block text-muted">
@@ -268,11 +315,17 @@ function SchrittModus({ titelRef }: { titelRef: Ref<HTMLHeadingElement> }) {
             </span>
           </span>
         </label>
-        <label className="flex items-start gap-3 border-b border-border-decor px-2 py-4 text-muted">
-          <input type="radio" name="modus" value="LERNPFAD" disabled className="mt-1.5 size-4" />
+        <label className={option}>
+          <input type="radio" name="modus" {...wahl('LERNPFAD')} className="mt-1.5 size-4" />
           <span>
-            <span className="block text-lg font-medium">Lernpfad: Die erste Wohnung</span>
-            <span className="block">Geführte Aufgaben mit Mentor. Kommt mit Sprint Z18.</span>
+            <span className="block text-lg font-medium">Lernpfad, Kapitel für Kapitel</span>
+            <span className="block text-muted">
+              Kurze Spiele mit festem Start und ein bis zwei Lernzielen. Am Ende siehst du, ob du sie erreicht
+              hast.{' '}
+              {kapitel
+                ? `Als Nächstes: ${kapitel.nummer}, ${kapitel.titel}, ${dauerText(kapitel.dauerMinuten)}.`
+                : 'Du hast alle Kapitel abgeschlossen und kannst jedes wiederholen.'}
+            </span>
           </span>
         </label>
       </div>

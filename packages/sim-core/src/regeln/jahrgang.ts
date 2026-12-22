@@ -56,14 +56,19 @@ export function grestAbdeckungAb(): MonthIndex {
   return ab as MonthIndex;
 }
 
-/** Abdeckung je Bereich. Werte sind Daten mit Quelle; ändern sich nur mit neuen Jahrgängen. */
+/**
+ * Fundstellen im Projekt: GREST research/25 §6, EST_TARIF steuer/parameter.ts, AFA Vault [[AfA]], MIETRECHT @immo/data,
+ * BANKPROFIL 02 §2.6 und bank/parameter.ts. `quelle` steht auf der Quellen-Seite und nennt deshalb keine Dateien.
+ *
+ * Abdeckung je Bereich. Werte sind Daten mit Quelle; ändern sich nur mit neuen Jahrgängen.
+ */
 export function abdeckung(): readonly BereichAbdeckung[] {
   return [
     {
       bereich: 'GREST',
       ab: grestAbdeckungAb(),
       status: 'GESCHÄTZT',
-      quelle: 'research/25 §6 (NRW Sicherheit A, NDS und HB Sicherheit B)',
+      quelle: 'Recherche zu den Landesgesetzen (NRW Sicherheit A, NDS und HB Sicherheit B)',
       text: 'Grunderwerbsteuer der Spielländer mit den früheren Sätzen',
       luecke: 'LR-09',
     },
@@ -71,7 +76,7 @@ export function abdeckung(): readonly BereichAbdeckung[] {
       bereich: 'EST_TARIF',
       ab: monthIndex(2026, 1),
       status: 'BELEGT',
-      quelle: '§ 32a EStG, Tarif 2026 (steuer/parameter.ts)',
+      quelle: '§ 32a EStG, Tarif 2026',
       text: 'Einkommensteuertarif nur für 2026 erfasst',
       luecke: 'LR-22',
     },
@@ -79,15 +84,14 @@ export function abdeckung(): readonly BereichAbdeckung[] {
       bereich: 'AFA',
       ab: monthIndex(2012, 1),
       status: 'BELEGT',
-      quelle:
-        '[[AfA]] (Vault): § 7 Abs. 4 EStG, 2 % oder 2,5 % nach Fertigstellungszeitraum für Bestandsgebäude',
+      quelle: '§ 7 Abs. 4 EStG, 2 % oder 2,5 % nach Fertigstellungszeitraum für Bestandsgebäude',
       text: 'Lineare AfA für Bestandsgebäude, im Zeitraum unverändert',
     },
     {
       bereich: 'MIETRECHT',
       ab: monthIndex(2026, 1),
       status: 'GESCHÄTZT',
-      quelle: 'Mietrechtsregeln aus @immo/data (Verordnungen ab ihrem aktuellen Geltungsbeginn)',
+      quelle: 'Mietrechtsregeln der Länder (Verordnungen ab ihrem aktuellen Geltungsbeginn)',
       text: 'Landesverordnungen nur in der aktuellen Fassung erfasst, frühere Fassungen fehlen',
       luecke: 'LR-40',
     },
@@ -95,7 +99,7 @@ export function abdeckung(): readonly BereichAbdeckung[] {
       bereich: 'BANKPROFIL',
       ab: monthIndex(2021, 1),
       status: 'BELEGT',
-      quelle: '02 §2.6: Bankprofil A „2021“ und B „2026“ (bank/parameter.ts)',
+      quelle: 'eigene Bankprofile A „2021“ und B „2026“',
       text: 'Bankprofile für 2021 und 2026',
     },
   ];

@@ -170,7 +170,6 @@ export function Quellen() {
             <Zeile key={b.bereich} titel={`ab ${formatMonat(jahrVon(b.ab), monatVon(b.ab))}`}>
               {b.text}
               {b.status === 'GESCHÄTZT' ? ', geschätzt' : ''}. Quelle: {b.quelle}
-              {b.luecke ? ` (Lücke ${b.luecke})` : ''}
             </Zeile>
           ))}
         </dl>

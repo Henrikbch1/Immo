@@ -80,13 +80,13 @@ const kapitel = (id: string) => {
 };
 
 describe('Lernpfad S-33', () => {
-  it('listet K1 bis K9, geplante Kapitel als Leerzustand mit Sprint-Hinweis', async () => {
+  it('listet K1 bis K9, geplante Kapitel als Leerzustand mit Hinweis', async () => {
     await storeMit(null);
     render(<Lernpfad />);
     expect(screen.getByRole('heading', { level: 1, name: 'Lernpfad' })).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Kapitel' }).children).toHaveLength(9);
     expect(screen.getAllByText('Geplant')).toHaveLength(4);
-    expect(screen.getAllByText(/Dieses Kapitel kommt in einem späteren Sprint/)).toHaveLength(4);
+    expect(screen.getAllByText(/Dieses Kapitel ist geplant/)).toHaveLength(4);
     expect(screen.getByRole('list', { name: 'Historische Szenarien' }).children).toHaveLength(2);
     expect(screen.getByText('Bankfähig werden')).toBeTruthy();
     expect(screen.getAllByText('Empfohlen nach der Voraussetzung').length).toBeGreaterThan(0);
@@ -115,10 +115,10 @@ describe('Kapitel-Start', () => {
     expect(holder.navigiert).toHaveLength(0);
   });
 
-  it('nennt für ein geplantes Kapitel den Sprint', async () => {
+  it('sagt bei einem geplanten Kapitel, dass es noch nicht spielbar ist', async () => {
     await storeMit(null);
     render(<KapitelStart kapitelId="K6" />);
-    expect(screen.getByText(/Dieses Kapitel kommt in einem späteren Sprint/)).toBeTruthy();
+    expect(screen.getByText(/Dieses Kapitel ist geplant/)).toBeTruthy();
   });
 
   it('gesperrtes Kapitel: Hinweis auf die Voraussetzung, Start bleibt möglich', async () => {

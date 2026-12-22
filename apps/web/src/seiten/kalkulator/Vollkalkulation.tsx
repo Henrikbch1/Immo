@@ -161,7 +161,10 @@ function KaskadeTabelle({ e, erklaere }: { e: ErgebnisAnsicht; erklaere: Erklaer
       </p>
       <div className="mt-4 rounded-blatt border border-dashed border-border-control p-4 text-muted">
         <p className="m-0 font-semibold">Cashflow nach Steuern</p>
-        <p className="m-0">Noch leer. Steuern (AfA, Werbungskosten, Grenzsteuersatz) kommen ab Sprint Z9.</p>
+        <p className="m-0">
+          Rechnet der Kalkulator nicht. Abschreibung (AfA), Werbungskosten und dein Grenzsteuersatz hängen am
+          ganzen Jahr; im Spiel stehen sie unter Finanzen, Steuern.
+        </p>
       </div>
     </section>
   );

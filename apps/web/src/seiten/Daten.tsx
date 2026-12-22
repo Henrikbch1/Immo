@@ -29,7 +29,6 @@ export function Daten() {
           <p className="mt-0 text-muted">
             Hier erscheinen Qualität, Regeln, Quellen und Zeitreihen der Spieldaten.
           </p>
-          <p className="text-muted">Echte Daten folgen mit dem IC-Export (Sprint Z3).</p>
         </div>
       ) : null}
       {stand !== 'laedt' && stand.art === 'fehler' ? (

@@ -177,8 +177,7 @@ export function Portfolio({
           />
         )}
         <p className="mt-4 mb-0 text-sm text-muted">
-          Marktwerte sind die Mitte eines Modellbands, kein Gutachten. Die Karten-Ansicht mit Kreisen auf der
-          Karte kommt in einem späteren Sprint.
+          Marktwerte sind die Mitte eines Modellbands, kein Gutachten.
         </p>
       </section>
     </div>

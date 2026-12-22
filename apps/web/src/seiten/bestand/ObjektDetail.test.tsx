@@ -69,10 +69,11 @@ describe('Objekt-Detail (S-21)', () => {
     expect(JSON.stringify(holder.ziel[0])).toContain('einheiten');
   });
 
-  it('Reiter ohne Inhalt: Leerzustand mit Sprint-Hinweis', async () => {
+  it('Reiter ohne Inhalt: Leerzustand sagt, wo die Angabe heute steht', async () => {
     holder.store = await storeMitLeerstand();
     render(<ObjektDetail suche={{ reiter: 'wert' }} />);
-    expect(screen.getByRole('tabpanel').textContent).toMatch(/ab Sprint Z12/);
+    expect(screen.getByRole('tabpanel').textContent).toMatch(/noch leer.*Marktwert siehst du oben/);
+    expect(screen.getByRole('link', { name: 'Portfolio' })).toBeTruthy();
   });
 
   it('Reiter Steuern (Z13): Satz zum Objekt und Link in die Steuern', async () => {

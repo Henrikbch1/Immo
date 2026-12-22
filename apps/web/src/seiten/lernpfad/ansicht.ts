@@ -1,6 +1,6 @@
 /**
  * Ansicht des Lernpfads (S-33, Z18): Karten für K1 bis K9 mit Lernzielen, Dauer, Status und bestem Ergebnis. Gesperrte
- * Kapitel bleiben sichtbar und nennen ihre Voraussetzung (keine versteckten Inhalte). K4 bis K9 sind Leerzustände mit Sprint-Hinweis.
+ * Kapitel bleiben sichtbar und nennen ihre Voraussetzung (keine versteckten Inhalte). K6 bis K9 sind geplant und sagen das.
  */
 import { type Kapitel, lektionPerId } from '@immo/content';
 import type { LernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
@@ -22,39 +22,36 @@ export interface KarteAnsicht {
   /** Bestes Ergebnis, zum Beispiel „2 von 2 Lernzielen“. */
   ergebnis: string | null;
   /** Hinweis bei geplanten Kapiteln. */
-  sprint: string | null;
+  hinweis: string | null;
 }
 
-/** Geplante Kapitel (01 §4.1) und der Sprint, ab dem sie kommen (K4, K5 in Z19, der Rest später). */
+export const GEPLANT_TEXT = 'Dieses Kapitel ist geplant, du kannst es noch nicht spielen.';
+
+/** Geplante Kapitel (01 §4.1). */
 export const GEPLANTE_KAPITEL: readonly {
   id: string;
   titel: string;
   beschreibung: string;
-  sprint: string;
 }[] = [
   {
     id: 'K6',
     titel: 'Sanierungsstau im Mehrfamilienhaus',
     beschreibung: 'Bauteile, Modernisierung und was sich umlegen lässt.',
-    sprint: 'einem späteren Sprint',
   },
   {
     id: 'K7',
     titel: 'Anschlussfinanzierung nach Zinsanstieg',
     beschreibung: 'Zinsbindung, Forward-Darlehen und eine Rate, die deutlich steigt.',
-    sprint: 'einem späteren Sprint',
   },
   {
     id: 'K8',
     titel: 'Skalieren',
     beschreibung: 'Portfolio betrachten, Beleihungsreserven und Puffer.',
-    sprint: 'einem späteren Sprint',
   },
   {
     id: 'K9',
     titel: 'Krise',
     beschreibung: 'Mietausfall und einen Großschaden überstehen.',
-    sprint: 'einem späteren Sprint',
   },
 ];
 
@@ -80,6 +77,19 @@ export function kapitelStatus(
   return offen.length > 0 ? 'gesperrt' : 'offen';
 }
 
+/** Kapitel für den Einstieg: das laufende, sonst das erste offene. `null`, wenn alle abgeschlossen sind. */
+export function naechstesKapitel(
+  kapitel: readonly Kapitel[],
+  f: LernpfadFortschritt,
+  szenarioId: string | undefined,
+): Kapitel | null {
+  return (
+    kapitel.find((k) => k.szenario === szenarioId) ??
+    kapitel.find((k) => !f.kapitel[k.id]?.abgeschlossen) ??
+    null
+  );
+}
+
 export function lernpfadAnsicht(
   kapitel: readonly Kapitel[],
   f: LernpfadFortschritt,
@@ -103,7 +113,7 @@ export function lernpfadAnsicht(
       voraussetzung:
         status === 'gesperrt' ? `Baut auf ${offen.join(' und ')} auf. Du kannst trotzdem beginnen.` : null,
       ergebnis: ergebnisText(k, f),
-      sprint: null,
+      hinweis: null,
     };
   });
   const bekannt = new Set(kapitel.map((k) => k.id));
@@ -117,7 +127,7 @@ export function lernpfadAnsicht(
     status: 'geplant',
     voraussetzung: null,
     ergebnis: null,
-    sprint: `Dieses Kapitel kommt in ${g.sprint}.`,
+    hinweis: GEPLANT_TEXT,
   }));
   return [...aktiv, ...geplant];
 }

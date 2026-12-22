@@ -39,7 +39,7 @@ const WERKZEUGE = [
 ] as const;
 
 const zeile =
-  'grid gap-x-6 gap-y-0.5 border-b border-border-decor py-3 text-fg no-underline hover:bg-surface erweitert:grid-cols-[12rem_minmax(0,1fr)_auto] erweitert:items-baseline';
+  'grid gap-x-6 gap-y-0.5 border-b border-border-decor py-3 text-fg no-underline hover:bg-surface erweitert:grid-cols-[12rem_minmax(0,1fr)] erweitert:items-baseline';
 
 /** S-01 Startbildschirm (ADR 0012): Kalenderblatt, eine klare Aussage, ein Knopf; darunter das Register. */
 export function Start() {
@@ -104,7 +104,6 @@ export function Start() {
               <Link to={`/spiel/$spielId/${b.pfad}`} params={{ spielId: SPIEL_ID }} className={zeile}>
                 <span className="font-medium">{b.titel}</span>
                 <span className="text-muted">{b.beschreibung}</span>
-                <span className="text-sm text-muted">ab Sprint {b.ab}</span>
               </Link>
             </li>
           ))}

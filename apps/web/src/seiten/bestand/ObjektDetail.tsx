@@ -188,10 +188,24 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
         ) : null}
         {reiter === 'steuern' ? <SteuernReiter stand={stand} objektId={objektId} /> : null}
         {reiter === 'chronik' ? <Chronik suche={{}} objektFest={objektId} /> : null}
-        {aktiv && 'ab' in aktiv && reiter !== 'chronik' && reiter !== 'steuern' ? (
+        {aktiv && 'leer' in aktiv ? (
           <div className="rounded-blatt border border-dashed border-border-control p-6">
             <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>
-            <p className="mt-1 mb-0 text-muted">Dieser Reiter bekommt Inhalte ab Sprint {aktiv.ab}.</p>
+            {reiter === 'wert' ? (
+              <p className="mt-1 mb-0 max-w-prose text-muted">
+                Einen Verlauf je Objekt gibt es noch nicht. Den heutigen Marktwert siehst du oben im Kopf, den
+                Vergleich mit deinen anderen Objekten im{' '}
+                <Link to="/spiel/$spielId/portfolio" params={{ spielId: SPIEL_ID }} className={textLink}>
+                  Portfolio
+                </Link>
+                .
+              </p>
+            ) : (
+              <p className="mt-1 mb-0 max-w-prose text-muted">
+                Unterlagen zu diesem Objekt sammelt das Spiel hier noch nicht. Was seit dem Kauf passiert ist,
+                steht im Reiter Chronik.
+              </p>
+            )}
           </div>
         ) : null}
       </div>
