@@ -2,10 +2,12 @@ import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { euro } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { type ChronikEintrag, TYP_NAME } from './ansicht.ts';
 
 /** Detail zum gewählten Eintrag mit „Zum Ursprung“ (Nachricht oder Objekt). */
 export function ChronikDetail({ eintrag }: { eintrag: ChronikEintrag | null }) {
+  const namen = useNamen();
   if (!eintrag)
     return <p className="m-0 text-muted">Wähle links einen Eintrag, dann siehst du hier die Einzelheiten.</p>;
   return (
@@ -26,7 +28,7 @@ export function ChronikDetail({ eintrag }: { eintrag: ChronikEintrag | null }) {
         ) : null}
         {eintrag.objektId ? (
           <ObjektLink objektId={eintrag.objektId} className={textLinkZiel}>
-            Objekt {eintrag.objektId}
+            {namen.objekt(eintrag.objektId)}
           </ObjektLink>
         ) : null}
       </p>

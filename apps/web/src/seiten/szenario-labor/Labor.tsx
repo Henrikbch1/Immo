@@ -13,6 +13,7 @@ import { Bandverlauf } from '../../komponenten/diagramme/Bandverlauf.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { zeitscheiben } from '../../spiel/takt.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
@@ -234,7 +235,7 @@ function LaborMitSpiel({ stand }: { stand: Spielstand }) {
                       params={{ spielId: SPIEL_ID, objektId: o.objektId } as never}
                       className="text-primary underline hover:no-underline"
                     >
-                      {o.objektId}
+                      {objektName(stand, o.objektId)}
                     </Link>
                     : {o.gruende.includes('ZINSBINDUNG') ? 'Zinsbindung endet im Horizont. ' : ''}
                     {o.gruende.includes('NEGATIV')

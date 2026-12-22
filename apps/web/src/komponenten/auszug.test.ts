@@ -7,7 +7,8 @@ import {
   weltMit,
 } from '../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { portfolioFixture } from '../../../../packages/sim-core/src/testhelfer/portfolio.ts';
-import { gruppiereAuszug, objektName, saldoNach } from './auszug.ts';
+import { objektNameMitStand } from '../spiel/namen.ts';
+import { gruppiereAuszug, saldoNach } from './auszug.ts';
 
 const WELT = weltMit(MPB_GILT);
 const s: Spielstand = monate(startMitObjekt(WELT), WELT, 5);
@@ -15,7 +16,7 @@ const optionen = (x: Spielstand, jeObjekt: boolean, maxPosten = 10_000) => ({
   maxPosten,
   jeObjekt,
   objektVon: (b: Buchung) => b.objektId ?? (b.darlehenId ? x.darlehen[b.darlehenId]?.objektId : null) ?? null,
-  name: (id: string) => objektName(x, () => 'Bremen', id),
+  name: (id: string) => objektNameMitStand(x, id),
 });
 const summe = (x: readonly { betragCent: number }[]) => x.reduce((a, b) => a + b.betragCent, 0);
 
@@ -56,8 +57,9 @@ describe('gruppiereAuszug (U-05)', () => {
       q.titel.startsWith('Miete'),
     );
     expect(miete?.objektId).toBeNull();
+    expect(objektNameMitStand(x, 'O11')).toMatch(/^Haus Bremen, \d+ Einheiten, Nr\. 11$/);
     expect(miete?.details.map((d) => d.text)).toEqual(
-      Array.from({ length: 11 }, (_, i) => `O${i + 1}: Mehrfamilienhaus, Bremen`),
+      Array.from({ length: 11 }, (_, i) => objektNameMitStand(x, `O${i + 1}`)),
     );
   });
 

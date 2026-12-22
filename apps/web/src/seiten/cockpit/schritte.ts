@@ -10,10 +10,9 @@ import {
   offeneEntscheidungen,
   pw,
   type Spielstand,
-  type Welt,
 } from '@immo/sim-core';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
-import { objektTitel } from '../bestand/ansicht.ts';
 
 export type SchrittZiel =
   | { typ: 'nachricht'; id: string }
@@ -121,7 +120,7 @@ function laeuftGerade(s: Spielstand, laufende: readonly Deal[]): string | null {
   return null;
 }
 
-export function naechsteSchritte(s: Spielstand, welt: Welt | null): SchrittAnsicht {
+export function naechsteSchritte(s: Spielstand): SchrittAnsicht {
   const alle: Schritt[] = [];
   const monat = s.uhr.monat;
 
@@ -157,17 +156,7 @@ export function naechsteSchritte(s: Spielstand, welt: Welt | null): SchrittAnsic
   }
 
   const einheiten = Object.values(s.einheiten).filter((e) => s.objekte[e.objektId]);
-  const titel = (objektId: string) => {
-    const o = s.objekte[objektId];
-    const region = welt?.regionen.find((r) => r.id === o?.regionId)?.name ?? s.spieler.regionName;
-    return objektTitel(
-      {
-        einheiten: einheiten.filter((e) => e.objektId === objektId) as never,
-        ...(o?.art ? { art: o.art } : {}),
-      },
-      region,
-    );
-  };
+  const titel = (objektId: string) => objektName(s, objektId);
   const auswahl = einheiten.find((e) => e.status === 'AUSWAHL');
   if (auswahl)
     alle.push({

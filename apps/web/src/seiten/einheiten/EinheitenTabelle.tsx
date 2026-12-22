@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { einheitKurz } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, flaeche, monatKurz } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { BERUF_TEXT, EINHEIT_STATUS_TEXT, HAUSHALT_BEWERBER_TEXT } from '../vermietung/texte.ts';
 import type { Zeile } from './ansicht.ts';
 
@@ -56,6 +58,7 @@ export function EinheitenTabelle({
   zeilen: readonly Zeile[];
   mitObjekt?: boolean;
 }) {
+  const namen = useNamen();
   return (
     <div className="mittel:overflow-x-auto">
       <table className="block w-full border-collapse text-left mittel:table mittel:min-w-[48rem]">
@@ -101,7 +104,7 @@ export function EinheitenTabelle({
               {mitObjekt ? (
                 <td data-label="Objekt" className={`col-span-2 ${zelle}`}>
                   <ObjektLink objektId={z.objektId} reiter="einheiten" className={textLinkZiel}>
-                    {z.objektId}
+                    {namen.objekt(z.objektId)}
                   </ObjektLink>
                 </td>
               ) : null}
@@ -109,7 +112,7 @@ export function EinheitenTabelle({
                 scope="row"
                 className="col-span-2 block pt-3 text-lg font-semibold mittel:table-cell mittel:py-3 mittel:pr-4 mittel:text-base mittel:font-[inherit]"
               >
-                {z.id}
+                <span className="whitespace-nowrap">{einheitKurz(z.id)}</span>
                 <span className="tabular block text-sm text-muted">{flaeche(z.flaecheM2x100)}</span>
               </th>
               <td data-label="Status" className={zelle}>

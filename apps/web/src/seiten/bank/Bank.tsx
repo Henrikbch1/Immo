@@ -9,6 +9,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { formatWert, ZEITBEZUG } from '../../texte/kennzahlen.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
@@ -25,6 +26,7 @@ export function Bank() {
 }
 
 function BankMitAnsicht({ a }: { a: BankAnsicht }) {
+  const namen = useNamen();
   const [offen, setOffen] = useState<string | null>(null);
   return (
     <div className="max-w-5xl">
@@ -143,7 +145,7 @@ function BankMitAnsicht({ a }: { a: BankAnsicht }) {
               <li key={o.objektId} className="max-w-2xl">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <ObjektLink objektId={o.objektId} reiter="finanzierung" className={textLinkZiel}>
-                    Objekt {o.objektId}
+                    {namen.objekt(o.objektId)}
                   </ObjektLink>
                   <span className="tabular">
                     {formatProzentAusBp(o.beleihungBp, 1)} beliehen, {o.unter ? 'unter' : 'über'} der Schwelle

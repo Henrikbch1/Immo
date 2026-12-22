@@ -106,6 +106,9 @@ const FINANZ_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'GRUNDSTEUER',
   'SONDERUMLAGE',
   'NKA_SALDO',
+  // Hauspolice, eigene Policen und Verwaltung gehören zu den laufenden Kosten, wie im Portfolio (B-17).
+  'VERSICHERUNG_PRAEMIE',
+  'VERWALTER_HONORAR',
   'ZINS_DARLEHEN',
   'TILGUNG',
 ]);
@@ -116,6 +119,8 @@ const HAUSGELD_ARTEN: ReadonlySet<BuchungsArt> = new Set<BuchungsArt>([
   'HAUSGELD_SPITZE',
   'GRUNDSTEUER',
   'SONDERUMLAGE',
+  'VERSICHERUNG_PRAEMIE',
+  'VERWALTER_HONORAR',
 ]);
 
 /** Monatlich wiederkehrendes Hausgeld; Spitze, Grundsteuer (vierteljährlich) und Sonderumlage sind einmalig im Monat. */

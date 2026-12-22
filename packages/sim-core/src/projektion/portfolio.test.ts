@@ -2,9 +2,10 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Objekt } from '../bestand/typen.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
-import { MPB_GILT, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { portfolioFixture } from '../testhelfer/portfolio.ts';
+import { objektDetail } from './objektDetail.ts';
 import { LINSEN, portfolio } from './portfolio.ts';
 
 const wert = (k: { wert: number }) => k.wert;
@@ -23,6 +24,17 @@ describe('Portfolio-Projektion', () => {
     }
     // Mit einem Objekt gibt es keine Konzentration.
     expect(p.klumpen.every((k) => k.bewertung.stufe === 'GUT' || k.art === 'BINDUNGSENDE')).toBe(true);
+  });
+
+  it('Cashflow je Objekt ist im Objekt-Detail und im Portfolio derselbe, auch mit Hauspolice und Verwalter (B-17)', () => {
+    let s = monate(startMitObjekt(WELT, undefined, 'MFH'), WELT, 1);
+    s = tue(s, WELT, { typ: 'delegieren', objektId: 'O1', rolle: 'MIETVERWALTUNG' });
+    s = monate(s, WELT, 2);
+    const arten = s.journal.filter((b) => b.monat === s.uhr.monat - 1).map((b) => b.art);
+    expect(arten).toContain('VERSICHERUNG_PRAEMIE');
+    expect(objektDetail(s, WELT, 'O1').cashflowIst.nachFinanzierungCent).toBe(
+      portfolio(s, WELT).summe.cashflowNachFinanzierung.wert,
+    );
   });
 
   it('leerer Bestand: keine Zeilen, Summen null', () => {

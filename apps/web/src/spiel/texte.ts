@@ -23,6 +23,7 @@ import {
   type StartprofilId,
 } from '@immo/sim-core';
 import { formatEuro, formatMonat, formatMonatLang, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { objektName } from '../spiel/namen.ts';
 import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
 import type { WeiterMeldung } from './store.ts';
@@ -684,34 +685,34 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   },
   GUTACHTEN_FERTIG: {
     titel: () => 'Dein Gutachten liegt vor',
-    text: (n) => [
-      `Der Gutachter nennt für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} einen Wert von ${euro(zahl(n.params, 'wertCent'))} mit einer Genauigkeit von etwa ${formatProzentAusBp(zahl(n.params, 'genauigkeitBp'))}.`,
+    text: (n, s) => [
+      `Der Gutachter nennt für „${objektName(s, String(n.params.objektId))}“ einen Wert von ${euro(zahl(n.params, 'wertCent'))} mit einer Genauigkeit von etwa ${formatProzentAusBp(zahl(n.params, 'genauigkeitBp'))}.`,
       'Ein Gutachten zeigt nur, was ein Gutachter sieht. Es verändert den Wert deines Objekts nicht, und im Einzelfall kann es danebenliegen.',
     ],
   },
   VERKAUF_GEBOT: {
     titel: () => 'Neues Gebot für dein Objekt',
-    text: (n) => [
-      `Für Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} liegt ein Gebot über ${euro(zahl(n.params, 'preisCent'))} vor (Listenpreis ${euro(zahl(n.params, 'listenpreisCent'))}).`,
+    text: (n, s) => [
+      `Für „${objektName(s, String(n.params.objektId))}“ liegt ein Gebot über ${euro(zahl(n.params, 'preisCent'))} vor (Listenpreis ${euro(zahl(n.params, 'listenpreisCent'))}).`,
       'Du kannst annehmen oder weiter vermarkten. Ein Gebot bleibt nicht ewig bestehen.',
     ],
   },
   VERKAUF_ABSPRUNG: {
     titel: () => 'Der Käufer ist abgesprungen',
-    text: (n) => [
-      `Der Käufer von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat sein Gebot zurückgezogen. Das Objekt ist wieder im Verkauf.`,
+    text: (n, s) => [
+      `Der Käufer von „${objektName(s, String(n.params.objektId))}“ hat sein Gebot zurückgezogen. Das Objekt ist wieder im Verkauf.`,
     ],
   },
   VERKAUF_FINANZIERUNG_GESCHEITERT: {
     titel: () => 'Finanzierung des Käufers gescheitert',
-    text: (n) => [
-      `Die Bank des Käufers von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} hat die Finanzierung abgelehnt. Der Vertrag ist hinfällig, das Objekt ist wieder im Verkauf.`,
+    text: (n, s) => [
+      `Die Bank des Käufers von „${objektName(s, String(n.params.objektId))}“ hat die Finanzierung abgelehnt. Der Vertrag ist hinfällig, das Objekt ist wieder im Verkauf.`,
     ],
   },
   VERKAUF_VOLLZOGEN: {
     titel: () => 'Verkauf vollzogen',
-    text: (n) => [
-      `Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
+    text: (n, s) => [
+      `„${objektName(s, String(n.params.objektId))}“ gehört dir nicht mehr. Nach Abzug aller Kosten, der Restschuld und der Steuer bleiben ${euro(zahl(n.params, 'nettoCent'))} auf deinem Konto.`,
     ],
   },
   KRISE_STUFE: {
@@ -747,8 +748,8 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   },
   KAUF_REVIEW: {
     titel: () => 'Rückblick auf deinen Kauf',
-    text: (n) => [
-      `Seit der Übergabe von Objekt ${typeof n.params.objektId === 'string' ? n.params.objektId : ''} sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
+    text: (n, s) => [
+      `Seit der Übergabe von „${objektName(s, String(n.params.objektId))}“ sind ${pw('review.nachMonaten')} Monate vergangen. Jetzt kannst du deine Erwartung von damals mit dem vergleichen, was wirklich passiert ist.`,
       'Du findest den Rückblick im Bestand beim Objekt, im Überblick.',
     ],
   },

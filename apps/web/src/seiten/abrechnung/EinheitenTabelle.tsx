@@ -1,6 +1,7 @@
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
+import { einheitKurz } from '../../spiel/namen.ts';
 import { euro } from '../../spiel/texte.ts';
 import type { AbrechnungSicht } from './ansicht.ts';
 import { STATUS_TEXT } from './texte.ts';
@@ -43,7 +44,7 @@ export function EinheitenTabelle({
             <tr key={z.abrechnungId} className="border-b border-border-decor align-top">
               <th scope="row" className="py-2 pr-4 font-[inherit]">
                 <ObjektLink objektId={objektId} einheitId={z.einheitId} className={textLinkZiel}>
-                  Einheit {z.einheitId}
+                  {einheitKurz(z.einheitId)}
                 </ObjektLink>
                 <span className="block text-sm text-muted">
                   {STATUS_TEXT[z.status]}

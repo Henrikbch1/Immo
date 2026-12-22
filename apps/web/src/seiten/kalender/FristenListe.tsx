@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import type { FristZeile, MonatsGruppe, Ziel } from './ansicht.ts';
 
 function ZielLink({ ziel, text }: { ziel: Ziel; text: string }) {
@@ -70,13 +71,16 @@ function ZielLink({ ziel, text }: { ziel: Ziel; text: string }) {
 }
 
 function Eintrag({ f }: { f: FristZeile }) {
+  const namen = useNamen();
   return (
     <li className="border-b border-border-decor py-3">
       <p className="m-0 font-medium">{f.titel}</p>
       <p className="mt-1 mb-1 max-w-prose">{f.text}</p>
       <p className="m-0 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{f.artText}</span>
-        {f.objektId ? <span>Objekt {f.objektId}</span> : null}
+        {f.objektId ? (
+          <span>{f.einheitId ? namen.einheit(f.einheitId) : namen.objekt(f.objektId)}</span>
+        ) : null}
         <span>{f.sicherheit}</span>
         {f.ziel ? <ZielLink ziel={f.ziel} text={f.zielText} /> : null}
       </p>

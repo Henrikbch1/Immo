@@ -6,6 +6,7 @@
 import type { Kennzahl, Linse, Portfolio, PortfolioZeile, Stufe } from '@immo/sim-core';
 import { formatProzentAusBp, formatZahl } from '@immo/ui';
 import { anzahlMonate, euro, euroMitVorzeichen } from '../../spiel/texte.ts';
+import { bankName } from '../finanzierung/ansicht.ts';
 import type { GruppeId, SortId } from './suche.ts';
 import { OBJEKTART_TEXT } from './texte.ts';
 
@@ -130,7 +131,7 @@ export function gruppenTitel(
 ): string {
   if (gruppe === 'REGION') return regionName(schluessel);
   if (gruppe === 'OBJEKTART') return OBJEKTART_TEXT[schluessel as keyof typeof OBJEKTART_TEXT] ?? schluessel;
-  if (gruppe === 'BANK') return schluessel === 'ohne' ? 'Ohne Darlehen' : `Bank ${schluessel}`;
+  if (gruppe === 'BANK') return schluessel === 'ohne' ? 'Ohne Darlehen' : bankName(schluessel);
   return '';
 }
 
@@ -163,10 +164,6 @@ export function eintraege(
     for (const zeile of mitglieder) liste.push({ art: 'zeile', zeile });
   }
   return liste;
-}
-
-export function objektTitel(z: PortfolioZeile, regionName: string): string {
-  return `${z.objekt}: ${OBJEKTART_TEXT[z.art]}, ${regionName}`;
 }
 
 /** „3 von 6 vermietet“ als Text (Status nie nur über Farbe). */

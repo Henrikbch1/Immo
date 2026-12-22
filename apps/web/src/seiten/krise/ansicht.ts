@@ -17,6 +17,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 
 const NBSP = ' ';
@@ -95,7 +96,7 @@ export function optionsKarten(stand: Spielstand, welt: Welt | null): OptionKarte
     return {
       key: `${o.id}${o.objektId ? `-${o.objektId}` : ''}`,
       id: o.id,
-      titel: o.objektId ? `${OPTION_TITEL[o.id]}: ${o.objektId}` : OPTION_TITEL[o.id],
+      titel: o.objektId ? `${OPTION_TITEL[o.id]}: ${objektName(stand, o.objektId)}` : OPTION_TITEL[o.id],
       beschreibung: OPTION_TEXT[o.id],
       folgen,
       status: o.status,

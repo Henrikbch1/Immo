@@ -9,6 +9,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import {
   ART_TEXT,
@@ -101,7 +102,7 @@ export function KaufReview() {
     <div className="max-w-4xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={objektId} className={textLinkZiel}>
-          Objekt {objektId}
+          {objektName(stand, objektId)}
         </ObjektLink>
       </p>
       <h1 className="mt-0 mb-1 text-3xl">Rückblick auf deinen Kauf</h1>

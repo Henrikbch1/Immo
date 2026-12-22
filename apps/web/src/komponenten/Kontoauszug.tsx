@@ -1,9 +1,9 @@
 import type { Buchung, Spielstand } from '@immo/sim-core';
 import { ChevronDown } from 'lucide-react';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
+import { objektNameMitStand } from '../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../spiel/texte.ts';
-import { weltDerApp } from '../spiel/welt.ts';
-import { type AuszugPosten, gruppiereAuszug, objektName, saldoNach } from './auszug.ts';
+import { type AuszugPosten, gruppiereAuszug, saldoNach } from './auszug.ts';
 import { knopfUmriss } from './knopf.ts';
 
 /**
@@ -29,10 +29,7 @@ export function Kontoauszug({
 }) {
   const [zusatz, setZusatz] = useState(0);
   const [offen, setOffen] = useState<ReadonlySet<string>>(new Set());
-  const name = useMemo(() => {
-    const regionen = weltDerApp().regionen;
-    return (id: string) => objektName(stand, (r) => regionen.find((x) => x.id === r)?.name ?? r, id);
-  }, [stand]);
+  const name = useCallback((id: string) => objektNameMitStand(stand, id), [stand]);
   const { monate, weitere } = useMemo(
     () =>
       gruppiereAuszug(buchungen, {

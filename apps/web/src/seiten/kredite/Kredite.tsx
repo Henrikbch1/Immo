@@ -6,6 +6,7 @@ import { Begriff } from '../../komponenten/Begriff.tsx';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { kreditUebersicht } from './ansicht.ts';
 import { BindungsKalender } from './BindungsKalender.tsx';
@@ -79,7 +80,7 @@ export function Kredite({ stand }: { stand: Spielstand }) {
                 </th>
                 <td className="py-2 pr-4">
                   <ObjektLink objektId={z.objektId} reiter="finanzierung" className={textLinkZiel}>
-                    Objekt {z.objektId}
+                    {objektName(stand, z.objektId)}
                   </ObjektLink>
                 </td>
                 <td className="tabular py-2 pr-4 text-right">{euro(z.restschuldCent, true)}</td>

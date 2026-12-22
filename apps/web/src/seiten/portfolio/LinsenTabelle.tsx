@@ -4,7 +4,8 @@ import { useRef } from 'react';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
-import { type Eintrag, objektTitel, SPALTEN, vermietetText } from './ansicht.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
+import { type Eintrag, SPALTEN, vermietetText } from './ansicht.ts';
 import { BewertungsZelle } from './BewertungsZelle.tsx';
 import { LINSE_TITEL } from './texte.ts';
 
@@ -21,15 +22,14 @@ export function LinsenTabelle({
   ausgewaehlt,
   onWaehle,
   onAlle,
-  regionName,
 }: {
   eintraege: readonly Eintrag[];
   linse: Linse;
   ausgewaehlt: ReadonlySet<string>;
   onWaehle: (objektId: string, an: boolean) => void;
   onAlle: (an: boolean) => void;
-  regionName: (id: string) => string;
 }) {
+  const namen = useNamen();
   const scrollRef = useRef<HTMLDivElement>(null);
   const spalten = SPALTEN[linse];
   const objekte = eintraege.filter((e) => e.art === 'zeile').length;
@@ -132,7 +132,7 @@ export function LinsenTabelle({
                     <label className="flex size-11 items-center justify-center">
                       <input
                         type="checkbox"
-                        aria-label={`${z.objekt} auswählen`}
+                        aria-label={`${namen.objekt(z.objekt)} auswählen`}
                         checked={an}
                         onChange={(ev) => onWaehle(z.objekt, ev.target.checked)}
                         className="size-5"
@@ -141,7 +141,7 @@ export function LinsenTabelle({
                   </td>
                   <th scope="row" className="px-2 text-left font-normal">
                     <ObjektLink objektId={z.objekt} className={`${textLinkZiel} font-medium`}>
-                      {objektTitel(z, regionName(z.regionId))}
+                      {namen.objekt(z.objekt)}
                     </ObjektLink>
                     <span className="block text-sm text-muted">{vermietetText(z)}</span>
                   </th>

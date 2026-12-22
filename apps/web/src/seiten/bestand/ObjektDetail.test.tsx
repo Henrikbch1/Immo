@@ -50,7 +50,8 @@ describe('Objekt-Detail (S-21)', () => {
   it('Kopf: Marktwert als Band mit Stand, Leerstandshinweis mit Kosten, Statuszeile (AK-S21-1, -3)', async () => {
     holder.store = await storeMitLeerstand();
     render(<ObjektDetail suche={{}} />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Eigentumswohnung mit/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Wohnung Bremen, \d+ m²$/);
+    expect(screen.getByText(/^Eigentumswohnung, .* m², Baujahr \d{4}\. /)).toBeTruthy();
     const marktwert = screen.getByText('Marktwert', { selector: 'dt' }).parentElement;
     expect(marktwert?.textContent).toMatch(/ bis .*Modellwert, Stand /);
     expect(screen.getByText(/Eine Einheit steht leer\. Das kostet dich etwa/)).toBeTruthy();

@@ -5,6 +5,7 @@
  * Einen Verkauf gibt es im Spiel noch nicht (er kommt mit P5); seine Zeile entsteht, sobald das Spiel ihn kennt.
  */
 import { chronikDesJahres, jahrVon, type MonthIndex, type Spielstand } from '@immo/sim-core';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { chronikZeile } from '../berichte/ansicht.ts';
 
@@ -115,7 +116,7 @@ export function chronikEintraege(s: Spielstand): ChronikEintrag[] {
           id: `K:${i}`,
           monat: b.monat,
           typ: 'STATUS',
-          titel: `Kauf${b.objektId ? ` von Objekt ${b.objektId}` : ''}`,
+          titel: b.objektId ? `Kauf: ${objektName(s, b.objektId)}` : 'Kauf',
           detail: `Kaufpreis ${euro(-b.betragCent, true)}`,
           objektId: b.objektId ?? null,
           betragCent: b.betragCent,

@@ -7,6 +7,7 @@ import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { type WegAnsicht, wegAnsicht } from './ansicht.ts';
 import { Hausgeld } from './Hausgeld.tsx';
 import { Ruecklage } from './Ruecklage.tsx';
@@ -93,7 +94,7 @@ export function Weg() {
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={objektId} reiter="kosten" className={textLinkZiel}>
-          Objekt {objektId}
+          {stand ? objektName(stand, objektId) : 'Objekt'}
         </ObjektLink>
       </p>
       <h1 className="mt-0 mb-3 text-3xl wrap-anywhere">Eigentümergemeinschaft</h1>

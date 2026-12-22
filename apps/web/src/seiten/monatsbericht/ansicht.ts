@@ -2,8 +2,9 @@
  * Reine Aufbereitung des Monatsberichts für die Seite (S-07): Kopfsatz, Wasserfallzeilen, Routine in höchstens
  * sieben Zeilen (AK-S07-2). Kein React, damit alles ohne Browser testbar ist. Die Zahlen kommen unverändert aus dem Kern.
  */
-import type { BewegungsPosten, Monatsbericht, Spielstand, Termin, UrsacheRef } from '@immo/sim-core';
+import type { BewegungsPosten, Monatsbericht, Spielstand, Termin, UrsacheRef, Vorgang } from '@immo/sim-core';
 import type { WasserfallEingabe } from '../../komponenten/diagramme/skalen.ts';
+import { einheitName, ortsname } from '../../spiel/namen.ts';
 import {
   BUCHUNG_TEXT,
   euro,
@@ -12,7 +13,14 @@ import {
   monatLang,
   NACHRICHT_TEXTE,
 } from '../../spiel/texte.ts';
-import { POSTEN_TEXT, ROUTINE_BUCHUNG_TEXT, ROUTINE_NACHRICHT_TEXT, TERMIN_TEXT } from './texte.ts';
+import { bankName } from '../finanzierung/ansicht.ts';
+import {
+  POSTEN_TEXT,
+  ROUTINE_BUCHUNG_TEXT,
+  ROUTINE_NACHRICHT_TEXT,
+  TERMIN_TEXT,
+  VORGANG_TYP_TEXT,
+} from './texte.ts';
 
 const NBSP = ' ';
 export const MAX_ROUTINE_ZEILEN = 7;
@@ -105,4 +113,16 @@ export function ursacheText(u: UrsacheRef, s: Spielstand): string {
 /** Termin als Zeile: „Mär. 2027: Notartermin bis“. */
 export function terminText(t: Termin): string {
   return `${monatKurz(t.monat)}: ${TERMIN_TEXT[t.code]}`;
+}
+
+/** Vorgang mit dem, worum es geht: Ort des Kaufs, Bank der Anfrage, Name der Einheit (keine internen Kennungen). */
+export function vorgangTitel(s: Spielstand, v: Vorgang): string {
+  const typ = VORGANG_TYP_TEXT[v.typ];
+  if (v.typ === 'VERMIETUNG') return `${typ}, ${einheitName(s, v.id)}`;
+  if (v.typ === 'KREDIT') {
+    const bank = s.bank.antraege[v.id]?.bankId;
+    return bank ? `${typ}, ${bankName(bank)}` : typ;
+  }
+  const region = s.angebote[s.deals[v.id]?.angebotId ?? '']?.regionId;
+  return region ? `${typ} in ${ortsname(region)}` : typ;
 }

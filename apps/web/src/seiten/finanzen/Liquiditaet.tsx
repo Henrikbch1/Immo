@@ -1,7 +1,6 @@
 import { liquiditaet, type MonthIndex, objektIds, type Spielstand } from '@immo/sim-core';
 import { formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
-import { objektName } from '../../komponenten/auszug.ts';
 import { Zeitreihe } from '../../komponenten/diagramme/Zeitreihe.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
@@ -9,8 +8,8 @@ import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { objektNameMitStand } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE, monatKurz, monatLang } from '../../spiel/texte.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
 import { filtereAuszug } from './ansicht.ts';
 import { Prognose } from './Prognose.tsx';
 
@@ -33,8 +32,7 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
   const [erklaerung, setErklaerung] = useState<string | null>(null);
   const [tabelle, setTabelle] = useState(false);
   const befehl = useBefehl();
-  const name = (id: string) =>
-    objektName(stand, (r) => weltDerApp().regionen.find((x) => x.id === r)?.name ?? r, id);
+  const name = (id: string) => objektNameMitStand(stand, id);
   const [schwelle, setSchwelle] = useState(() =>
     gruppiereDeEingabe(String(Math.round(stand.einstellungen.reserveSchwelleCent / 100))),
   );

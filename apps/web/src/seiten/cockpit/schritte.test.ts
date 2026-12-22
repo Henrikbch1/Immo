@@ -27,12 +27,12 @@ const gelesen = (s: Spielstand): Spielstand => ({
     Object.entries(s.posteingang).map(([id, n]) => [id, { ...n, status: 'INFO' as const, stoppt: false }]),
   ),
 });
-const jetzt = (s: Spielstand) => naechsteSchritte(s, welt).jetzt;
+const jetzt = (s: Spielstand) => naechsteSchritte(s).jetzt;
 
 describe('Nächster Schritt (U-01)', () => {
   it('neues Spiel: Markt, ohne weitere Punkte', () => {
     const s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt });
-    expect(naechsteSchritte(s, welt)).toMatchObject({ jetzt: { id: 'markt' }, danach: [] });
+    expect(naechsteSchritte(s)).toMatchObject({ jetzt: { id: 'markt' }, danach: [] });
   });
 
   it('folgt dem Kauf vom Gebot über den Notar bis zur Übergabe', () => {
@@ -69,7 +69,7 @@ describe('Nächster Schritt (U-01)', () => {
         } as never,
       },
     });
-    const a = naechsteSchritte(leer, welt);
+    const a = naechsteSchritte(leer);
     expect(a.jetzt).toMatchObject({
       id: 'leer',
       ziel: { typ: 'vermieten', objektId: 'O1', einheitId: 'E1' },
@@ -92,7 +92,7 @@ describe('Nächster Schritt (U-01)', () => {
         },
       },
     } as Spielstand;
-    const b = naechsteSchritte(mitPost, welt);
+    const b = naechsteSchritte(mitPost);
     expect(b.jetzt.ziel).toEqual({ typ: 'nachricht', id: 'X' });
     expect(b.danach.map((x) => x.id)).toEqual(['leer', 'anschluss-L1']);
   });
@@ -105,7 +105,7 @@ describe('Nächster Schritt (U-01)', () => {
 
   it('keine Gedankenstriche und keine Mittelpunkte in den Texten', () => {
     for (const s of [reichesSpiel(welt), startMitObjekt(welt), standMitDarlehen(welt, 24)]) {
-      const a = naechsteSchritte(s, welt);
+      const a = naechsteSchritte(s);
       expect(JSON.stringify(a)).not.toMatch(/[–—]| · |Sprint/);
     }
   });

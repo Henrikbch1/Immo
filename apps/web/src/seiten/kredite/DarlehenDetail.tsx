@@ -7,6 +7,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { RestschuldDiagramm } from '../../komponenten/RestschuldDiagramm.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { ANSCHLUSS_OPTION_IM_SATZ, euro, monatLang } from '../../spiel/texte.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { restschuldKurve, tilgungsplan } from './ansicht.ts';
@@ -89,7 +90,7 @@ function DetailMitSpiel({ stand, darlehenId }: { stand: Spielstand; darlehenId: 
       <p className="mt-0 mb-4 text-muted">
         Für{' '}
         <ObjektLink objektId={d.objektId} reiter="finanzierung" className={textLinkZiel}>
-          Objekt {d.objektId}
+          {objektName(stand, d.objektId)}
         </ObjektLink>
         . {bindungHinweis(monateBisEnde)}{' '}
         {d.anschluss ? (

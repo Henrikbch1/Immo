@@ -12,6 +12,7 @@ import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { einheitKurz, objektName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { type AbrechnungSicht, abrechnungsAnsicht } from './ansicht.ts';
 import { EinheitenTabelle } from './EinheitenTabelle.tsx';
@@ -52,7 +53,7 @@ export function Abrechnung() {
     <div className="max-w-5xl">
       <p className="mt-0 mb-1 text-sm">
         <ObjektLink objektId={a.objektId} className={textLinkZiel}>
-          Objekt {a.objektId}
+          {objektName(stand, a.objektId)}
         </ObjektLink>
       </p>
       <h1 className="mt-0 mb-1 text-3xl wrap-anywhere">Nebenkostenabrechnung {a.jahr}</h1>
@@ -91,7 +92,7 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
   return (
     <section aria-labelledby={`abr-${a.id}`} className="mt-10">
       <h2 id={`abr-${a.id}`} className="mt-0 mb-1 text-xl">
-        Einheit {a.einheitId}
+        {einheitKurz(a.einheitId)}
       </h2>
       <p className="mt-0 mb-3 max-w-prose">
         {a.zeile.saldoText}. {a.mietmonate < 12 ? `Abgerechnet werden ${a.mietmonate} Mietmonate. ` : ''}
@@ -100,7 +101,7 @@ function Einzel({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) => 
           : ''}
         {a.zugangText ? ` ${a.zugangText}` : ''}{' '}
         <ErklaerLink
-          was={`Saldo der Abrechnung, Einheit ${a.einheitId}`}
+          was={`Saldo der Abrechnung, ${einheitKurz(a.einheitId)}`}
           onClick={() => setErklaerung('nka.saldo')}
         />
       </p>
@@ -170,7 +171,7 @@ function Erstellen({ a, onFertig }: { a: AbrechnungSicht; onFertig: (t: string) 
           setOffen(false);
         }}
         titel={`Abrechnung ${a.jahr} erstellen`}
-        kopf={`Einheit ${a.einheitId}, Frist ${monatLang(a.zeile.frist)}`}
+        kopf={`${einheitKurz(a.einheitId)}, Frist ${monatLang(a.zeile.frist)}`}
         kontext="Du entscheidest, wie du die Kosten der WEG-Abrechnung auf deinen Mieter überträgst."
         optionen={optionen}
         standardfolge="Ohne Abrechnung vor Ablauf der Frist kannst du keine Nachzahlung mehr verlangen. Ein Guthaben zahlst du trotzdem aus."

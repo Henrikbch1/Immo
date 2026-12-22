@@ -3,15 +3,9 @@
  * Buchungen je Monat, Objekt und Art zu einem Posten zusammengefasst, der sich aufklappen lässt. Reine Funktionen; es wird
  * nur zusammengezählt, nie gerundet oder weggelassen (Summe der Posten = Summe der Buchungen).
  */
-import {
-  type Buchung,
-  type BuchungsArt,
-  journalIndexAb,
-  type MonthIndex,
-  objektArt,
-  type Spielstand,
-} from '@immo/sim-core';
+import { type Buchung, type BuchungsArt, journalIndexAb, type MonthIndex } from '@immo/sim-core';
 import { BETRKV_NAME } from '../seiten/weg/texte.ts';
+import { einheitKurz } from '../spiel/namen.ts';
 import { BUCHUNG_TEXT } from '../spiel/texte.ts';
 
 type Buendel = 'MIETE' | 'HAUSGELD' | 'ABRECHNUNG_WEG' | 'RATE';
@@ -67,18 +61,6 @@ export function saldoNach(journal: readonly Buchung[], monat: MonthIndex): numbe
   return journal[journalIndexAb(journal, monat + 1) - 1]?.saldoNachCent ?? 0;
 }
 
-/** Name eines Objekts mit Nummer, damit zwei gleiche Wohnungen unterscheidbar bleiben. */
-export function objektName(
-  s: Pick<Spielstand, 'objekte' | 'verkauf'>,
-  regionName: (id: string) => string,
-  id: string,
-): string {
-  const o = s.objekte[id] ?? s.verkauf.vollzogen[id]?.objekt;
-  if (!o) return `Objekt ${id}`;
-  const art = objektArt(o) === 'MFH' ? 'Mehrfamilienhaus' : 'Eigentumswohnung';
-  return `${id}: ${art}, ${regionName(o.regionId)}${s.objekte[id] ? '' : ' (verkauft)'}`;
-}
-
 function detailText(b: Buchung): string {
   const kosten = b.betrkvNr !== undefined ? BETRKV_NAME[b.betrkvNr] : undefined;
   // „Hausgeld“ steht schon im Posten darüber: hier reicht die Kostenart.
@@ -86,7 +68,7 @@ function detailText(b: Buchung): string {
   if (kosten && b.art === 'HAUSGELD_SPITZE') return kosten;
   const text = BUCHUNG_TEXT[b.art];
   return b.einheitId && (b.art === 'MIETE_KALT' || b.art === 'BK_VORAUSZAHLUNG')
-    ? `${text}, Einheit ${b.einheitId}`
+    ? `${text}, ${einheitKurz(b.einheitId)}`
     : text;
 }
 

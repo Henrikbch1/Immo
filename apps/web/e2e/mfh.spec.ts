@@ -62,10 +62,8 @@ test('Objekt-Detail Mehrfamilienhaus: vermietet als Text, Einheiten, Kosten des 
   const fehler = konsolenFehler(page);
   await legeStandAb(page, standMitMfh().envelope);
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Mehrfamilienhaus mit/ }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: /^Mehrfamilienhaus mit \d Einheiten/ }),
-  ).toBeVisible();
+  await page.getByRole('link', { name: /^Haus Bremen, \d Einheiten/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d Einheiten/ })).toBeVisible();
   await expect(page.getByText(/\d\u00a0von\u00a0\d Einheiten vermietet/)).toBeVisible();
 
   await page.getByRole('tab', { name: 'Einheiten und Mieter' }).click();
@@ -113,8 +111,8 @@ test('Portfolio mit 200 Objekten: Linse wechseln, gruppieren, Zeile öffnen', as
         .first(),
     ).toBeVisible();
     await page.getByLabel('Gruppieren').selectOption('REGION');
-    await page.getByRole('link', { name: /^O1: Mehrfamilienhaus/ }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /^Mehrfamilienhaus mit/ })).toBeVisible();
+    await page.getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d+ Einheiten/ })).toBeVisible();
     expect(fehler).toEqual([]);
     return;
   }
@@ -126,14 +124,14 @@ test('Portfolio mit 200 Objekten: Linse wechseln, gruppieren, Zeile öffnen', as
   await expect(tabelle.getByText(/200 Objekte, Marktwert/)).toBeVisible();
 
   // Auswahl und Massenaktion mit Folgenvorschau.
-  await tabelle.getByRole('checkbox', { name: 'O1 auswählen' }).check();
+  await tabelle.getByRole('checkbox', { name: /, Nr\. 1 auswählen$/ }).check();
   await expect(page.getByRole('toolbar', { name: 'Massenaktionen' })).toContainText('1 Objekt ausgewählt');
   await page.getByRole('button', { name: 'Verwaltung beauftragen' }).click();
   await expect(page.getByText(/wechselt zur Hausverwaltung|haben diese Verwaltung schon/)).toBeVisible();
 
   // Zeile öffnen.
-  await tabelle.getByRole('link', { name: /^O1: Mehrfamilienhaus/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Mehrfamilienhaus mit/ })).toBeVisible();
+  await tabelle.getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d+ Einheiten/ })).toBeVisible();
   expect(fehler).toEqual([]);
 });
 

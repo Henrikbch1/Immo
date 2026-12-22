@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
@@ -8,9 +8,10 @@ import { VereinfachtHinweis } from '../../lernpfad/VereinfachtHinweis.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { euro } from '../../spiel/texte.ts';
+import { useNamen } from '../../spiel/useNamen.ts';
 import { AnlageV } from './AnlageV.tsx';
 import { Annahmen } from './Annahmen.tsx';
-import { type SteuernSuche, steuernAnsicht, steuernErklaerung } from './ansicht.ts';
+import { type SteuernAnsicht, type SteuernSuche, steuernAnsicht, steuernErklaerung } from './ansicht.ts';
 import { Bescheide } from './Bescheide.tsx';
 import { Bruecke } from './Bruecke.tsx';
 import { Fristen } from './Fristen.tsx';
@@ -41,7 +42,41 @@ function Wahl({ titel, children }: { titel: string; children: React.ReactNode })
 }
 
 /** Steuern (S-30): Anlage-V-Aufstellung, Wirkung, Brücke zum Cashflow, Fristen, Bescheide und die Annahmen dahinter. */
+/** Bis zu drei Objekte stehen als Links nebeneinander, mehr wären auf dem Handy eine eigene Seite. */
+const EBENEN_ALS_LINKS = 3;
+
+function EbenenWahl({ a }: { a: SteuernAnsicht }) {
+  const namen = useNamen();
+  const navigate = useNavigate();
+  return (
+    <p className="mt-0 mb-2">
+      <label className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        Ebene
+        <select
+          className="min-h-11 rounded-bedien border border-border-control bg-raised px-3 text-base text-fg"
+          value={a.gewaehlt ?? ''}
+          onChange={(e) =>
+            void navigate({
+              to: '/spiel/$spielId/steuern',
+              params: { spielId: SPIEL_ID },
+              search: { jahr: a.jahr, ...(e.target.value ? { objekt: e.target.value } : {}) } as never,
+            })
+          }
+        >
+          <option value="">Gesamt</option>
+          {a.objekte.map((o) => (
+            <option key={o} value={o}>
+              {namen.objekt(o)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </p>
+  );
+}
+
 export function Steuern({ suche }: { suche: SteuernSuche }) {
+  const namen = useNamen();
   const { stand, ladezustand } = useSpiel();
   const [meldung, setMeldung] = useState('');
   const [erkl, setErkl] = useState<{ was: 'afa' | 'ergebnis' | 'wirkung'; objektId: string | null } | null>(
@@ -91,12 +126,14 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
               )}
             </Wahl>
           ) : null}
-          {a.objekte.length > 1 ? (
+          {a.objekte.length > EBENEN_ALS_LINKS ? (
+            <EbenenWahl a={a} />
+          ) : a.objekte.length > 1 ? (
             <Wahl titel="Ebene">
               {[null, ...a.objekte].map((o) =>
                 o === a.gewaehlt ? (
                   <span key={o ?? 'alle'} aria-current="page" className="font-medium">
-                    {o === null ? 'Gesamt' : `Objekt ${o}`}
+                    {o === null ? 'Gesamt' : namen.objekt(o)}
                   </span>
                 ) : (
                   <Link
@@ -106,7 +143,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                     search={{ jahr: a.jahr, ...(o ? { objekt: o } : {}) } as never}
                     className={textLinkZiel}
                   >
-                    {o === null ? 'Gesamt' : `Objekt ${o}`}
+                    {o === null ? 'Gesamt' : namen.objekt(o)}
                   </Link>
                 ),
               )}
@@ -131,8 +168,11 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                 ) : null}
                 {a.geschaetzt.length > 0 ? (
                   <p className="mt-2 mb-0 max-w-prose text-sm">
-                    Gebäudeanteil geschätzt für Objekt {a.geschaetzt.join(', ')}. Die Abschreibung hängt davon
-                    ab.{' '}
+                    Gebäudeanteil geschätzt für{' '}
+                    {a.geschaetzt.length === 1
+                      ? `„${namen.objekt(a.geschaetzt[0] as string)}“`
+                      : `${a.geschaetzt.length} Objekte`}
+                    . Die Abschreibung hängt davon ab.{' '}
                     <a href="#annahmen" className={textLinkZiel}>
                       Kaufpreisaufteilung prüfen
                     </a>
@@ -186,7 +226,7 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                 <ul className="m-0 list-none p-0">
                   {a.spekulation.map((s) => (
                     <li key={s.objektId} className="border-b border-border-decor py-2 text-sm">
-                      Objekt {s.objektId}: {s.text}
+                      {namen.objekt(s.objektId)}: {s.text}
                     </li>
                   ))}
                 </ul>

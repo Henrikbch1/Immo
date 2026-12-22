@@ -7,10 +7,10 @@ test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und l�
   test.setTimeout(90_000);
   await neuesSpielMitProfil(page, 'Mit Bestand');
   await page.goto('./#/spiel/aktuell/bestand');
-  const eintrag = page.getByRole('link', { name: /Eigentumswohnung mit/ }).first();
+  const eintrag = page.getByRole('link', { name: /^Wohnung Bremen, \d+ m²$/ }).first();
   await expect(eintrag).toBeVisible();
   await eintrag.click();
-  await expect(page.getByRole('heading', { level: 1, name: /Eigentumswohnung mit .*Bremen/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung Bremen, \d+ m²$/ })).toBeVisible();
   await expect(page.getByText(/^Geerbt mit einem Wert von rund/)).toBeVisible();
 
   // Jeder Reiter und jede Unterseite öffnet schon vor dem ersten Monatsabschluss.

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { objektName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { ROLLE_NAME, verwaltungAnsicht } from './ansicht.ts';
 import { Vergleich } from './Vergleich.tsx';
@@ -79,7 +80,7 @@ export function Delegation({ stand, objektId }: { stand: Spielstand; objektId: s
         offen={rolle !== null}
         onSchliessen={() => setRolle(null)}
         titel={rolle ? `${ROLLE_NAME[rolle]} beauftragen` : 'Verwaltung beauftragen'}
-        kopf={`Objekt ${objektId}, Vertrag mit Mindestlaufzeit`}
+        kopf={`${objektName(stand, objektId)}, Vertrag mit Mindestlaufzeit`}
         kontext={v ? folgenText(v.apFreiDelta, v.kostenMonatCent, v.fehlerrisikoDelta) : ''}
         optionen={
           rolle && v

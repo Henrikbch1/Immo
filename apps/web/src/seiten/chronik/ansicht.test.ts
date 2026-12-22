@@ -1,5 +1,6 @@
 import { neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
+import { objektName } from '../../spiel/namen.ts';
 import {
   chronikEintraege,
   chronikSucheAus,
@@ -58,8 +59,9 @@ describe('Chronik (S-10)', () => {
   });
 
   it('AK-S10-1: Kauf, Kreditabschluss, Einzug, Auszug und Sanierungsende erscheinen immer', () => {
-    const titel = chronikEintraege(mitPflichtereignissen()).map((e) => e.titel);
-    expect(titel).toContain('Kauf von Objekt O1');
+    const s = mitPflichtereignissen();
+    const titel = chronikEintraege(s).map((e) => e.titel);
+    expect(titel).toContain(`Kauf: ${objektName(s, 'O1')}`);
     expect(titel).toContain('Kreditabschluss: Darlehen ausgezahlt');
     expect(titel).toContain('Einzug eines Mieters');
     expect(titel).toContain('Auszug eines Mieters');

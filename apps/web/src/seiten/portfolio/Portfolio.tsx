@@ -159,13 +159,7 @@ export function Portfolio({
           onLeeren={() => setAusgewaehlt(new Set())}
         />
         {alsKarten ? (
-          <PortfolioKarten
-            eintraege={liste}
-            linse={s.linse}
-            ausgewaehlt={ausgewaehlt}
-            onWaehle={waehle}
-            regionName={regionName}
-          />
+          <PortfolioKarten eintraege={liste} linse={s.linse} ausgewaehlt={ausgewaehlt} onWaehle={waehle} />
         ) : (
           <LinsenTabelle
             eintraege={liste}
@@ -173,7 +167,6 @@ export function Portfolio({
             ausgewaehlt={ausgewaehlt}
             onWaehle={waehle}
             onAlle={alle}
-            regionName={regionName}
           />
         )}
         <p className="mt-4 mb-0 text-sm text-muted">

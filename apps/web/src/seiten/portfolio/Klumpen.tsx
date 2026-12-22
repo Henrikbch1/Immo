@@ -2,6 +2,7 @@ import type { Klumpen as KlumpenTyp } from '@immo/sim-core';
 import { useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { formatWert } from '../../texte/kennzahlen.ts';
+import { bankName } from '../finanzierung/ansicht.ts';
 import { BewertungsZelle } from './BewertungsZelle.tsx';
 import { BEWERTUNG_TEXT, KLUMPEN_TITEL, OHNE_URTEIL } from './texte.ts';
 
@@ -30,7 +31,7 @@ export function Klumpen({
                 : formatWert(k.kennzahl.wert, k.kennzahl.einheit)}
             </p>
             {k.gruppe ? (
-              <p className="m-0 text-sm">{k.art === 'REGION' ? regionName(k.gruppe) : `Bank ${k.gruppe}`}</p>
+              <p className="m-0 text-sm">{k.art === 'REGION' ? regionName(k.gruppe) : bankName(k.gruppe)}</p>
             ) : null}
             <div className="my-2">
               {OHNE_URTEIL.has(k.bewertung.code) ? (

@@ -7,6 +7,7 @@ import { knopfPrimaer, textLink, textLinkZiel } from '../../komponenten/knopf.ts
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { objektBeschreibung, objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { Chronik } from '../chronik/Chronik.tsx';
@@ -14,7 +15,7 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
-import { kopfZeile, objektTitel } from './ansicht.ts';
+import { kopfZeile } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
@@ -55,7 +56,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
     );
   }
 
-  const region = regionSicht(stand, welt, d.regionId);
+  const _region = regionSicht(stand, welt, d.regionId);
   const waehle = (r: ReiterId) => {
     merkeReiter(objektId, r);
     void navigate({
@@ -92,8 +93,10 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
           Bestand
         </Link>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">{objektTitel(d, region?.name ?? d.regionId)}</h1>
-      <p className="mt-0 mb-4 text-lg">{kopfZeile(d)}</p>
+      <h1 className="mt-0 mb-1 text-3xl">{objektName(stand, objektId)}</h1>
+      <p className="mt-0 mb-4 text-lg">
+        {objektBeschreibung(stand, objektId)}. {kopfZeile(d)}.
+      </p>
 
       <dl className="m-0 mb-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 erweitert:grid-cols-3">
         <Kpi titel="Marktwert">
