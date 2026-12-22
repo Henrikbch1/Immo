@@ -32,9 +32,9 @@ describe('filtereAuszug', () => {
     expect(r.zeilen.length).toBeLessThan(s.journal.length);
   });
 
-  it('Zeilen: neueste zuerst', () => {
+  it('Zeilen: in Buchungsreihenfolge, das Umdrehen übernimmt der Kontoauszug', () => {
     const r = filtereAuszug(s, {});
-    expect(r.zeilen[0]?.monat ?? 0).toBeGreaterThanOrEqual(r.zeilen.at(-1)?.monat ?? 0);
+    expect(r.zeilen).toEqual(s.journal);
   });
 
   it('10.000 Buchungen: Filter unter 100 ms (AK-S27-4)', () => {

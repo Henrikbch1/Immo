@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MPB_GILT,
@@ -35,5 +35,19 @@ describe('Liquidität (S-27)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle anzeigen' }));
     expect(screen.getByRole('table', { name: /Kontostand am Monatsende/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Prognose für die nächsten zwölf Monate/ })).toBeTruthy();
+  });
+
+  it('Kontoauszug: ein Posten für das Hausgeld, aufklappbar bis zur Kostenart (U-05)', () => {
+    render(<Liquiditaet stand={stand} />);
+    const auszug = screen.getByRole('table', { name: 'Kontoauszug' });
+    const [knopf] = within(auszug).getAllByRole('button', { name: 'Hausgeld' });
+    if (!knopf) throw new Error('kein Posten Hausgeld');
+    expect(knopf.getAttribute('aria-expanded')).toBe('false');
+    expect(within(auszug).queryByText(/Wasserversorgung/)).toBeNull();
+    fireEvent.click(knopf);
+    expect(knopf.getAttribute('aria-expanded')).toBe('true');
+    expect(within(auszug).getByText(/Wasserversorgung/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Kategorie'), { target: { value: 'PRIVAT' } });
+    expect(within(screen.getByRole('table', { name: 'Kontoauszug' })).queryByText('Hausgeld')).toBeNull();
   });
 });

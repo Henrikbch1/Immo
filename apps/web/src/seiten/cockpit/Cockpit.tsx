@@ -57,7 +57,13 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
             Alle Buchungen
           </Link>
         </div>
-        <Kontoauszug buchungen={stand.journal.slice(-6)} titelId="auszug-titel" />
+        <Kontoauszug
+          stand={stand}
+          buchungen={stand.journal}
+          titelId="auszug-titel"
+          jeObjekt={false}
+          maxPosten={8}
+        />
       </section>
 
       <ErklaerKarte

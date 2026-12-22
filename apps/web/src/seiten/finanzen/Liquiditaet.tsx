@@ -1,24 +1,22 @@
-import { type Buchung, liquiditaet, type MonthIndex, objektIds, type Spielstand } from '@immo/sim-core';
+import { liquiditaet, type MonthIndex, objektIds, type Spielstand } from '@immo/sim-core';
 import { formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { useMemo, useState } from 'react';
+import { objektName } from '../../komponenten/auszug.ts';
 import { Zeitreihe } from '../../komponenten/diagramme/Zeitreihe.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
+import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl } from '../../spiel/hooks.ts';
-import {
-  BUCHUNG_TEXT,
-  euro,
-  euroMitVorzeichen,
-  FEHLER_TEXTE,
-  monatKurz,
-  monatLang,
-} from '../../spiel/texte.ts';
+import { euro, euroMitVorzeichen, FEHLER_TEXTE, monatKurz, monatLang } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
 import { filtereAuszug } from './ansicht.ts';
 import { Prognose } from './Prognose.tsx';
 
-const SEITE = 200;
+/** Posten des Kontoauszugs am Anfang und je Klick auf „Ältere Buchungen anzeigen“. */
+const POSTEN_START = 30;
+const POSTEN_MEHR = 60;
 const STUFEN = [
   { wert: 'OPERATIV', text: 'Betrieb der Objekte' },
   { wert: 'FINANZIERUNG', text: 'Darlehen' },
@@ -32,6 +30,8 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
   const [erklaerung, setErklaerung] = useState<string | null>(null);
   const [tabelle, setTabelle] = useState(false);
   const befehl = useBefehl();
+  const name = (id: string) =>
+    objektName(stand, (r) => weltDerApp().regionen.find((x) => x.id === r)?.name ?? r, id);
   const [schwelle, setSchwelle] = useState(() =>
     gruppiereDeEingabe(String(Math.round(stand.einstellungen.reserveSchwelleCent / 100))),
   );
@@ -40,7 +40,6 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
   const [objekt, setObjekt] = useState('');
   const [von, setVon] = useState('');
   const [bis, setBis] = useState('');
-  const [sichtbar, setSichtbar] = useState(SEITE);
 
   const monate = useMemo(
     () => [...new Set(stand.journal.map((b) => b.monat))].sort((a, b) => b - a),
@@ -176,14 +175,7 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
           Kontoauszug
         </h3>
         <div className="mb-3 flex flex-wrap gap-3">
-          <Wahl
-            label="Kategorie"
-            wert={stufe}
-            onChange={(v) => {
-              setStufe(v as typeof stufe);
-              setSichtbar(SEITE);
-            }}
-          >
+          <Wahl label="Kategorie" wert={stufe} onChange={(v) => setStufe(v as typeof stufe)}>
             <option value="">Alle</option>
             {STUFEN.map((s) => (
               <option key={s.wert} value={s.wert}>
@@ -191,29 +183,15 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
               </option>
             ))}
           </Wahl>
-          <Wahl
-            label="Objekt"
-            wert={objekt}
-            onChange={(v) => {
-              setObjekt(v);
-              setSichtbar(SEITE);
-            }}
-          >
+          <Wahl label="Objekt" wert={objekt} onChange={setObjekt}>
             <option value="">Alle</option>
             {objektIds(stand).map((id) => (
               <option key={id} value={id}>
-                Objekt {id}
+                {name(id)}
               </option>
             ))}
           </Wahl>
-          <Wahl
-            label="Von"
-            wert={von}
-            onChange={(v) => {
-              setVon(v);
-              setSichtbar(SEITE);
-            }}
-          >
+          <Wahl label="Von" wert={von} onChange={setVon}>
             <option value="">Anfang</option>
             {[...monate].reverse().map((m) => (
               <option key={m} value={m}>
@@ -221,14 +199,7 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
               </option>
             ))}
           </Wahl>
-          <Wahl
-            label="Bis"
-            wert={bis}
-            onChange={(v) => {
-              setBis(v);
-              setSichtbar(SEITE);
-            }}
-          >
+          <Wahl label="Bis" wert={bis} onChange={setBis}>
             <option value="">Ende</option>
             {monate.map((m) => (
               <option key={m} value={m}>
@@ -245,16 +216,15 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
               : 'Die Summe weicht von der Veränderung des Kontostands ab.'
             : 'Mit Kategorie oder Objekt ist nur ein Teil des Kontos zu sehen, ein Abgleich mit dem Kontostand entfällt.'}
         </p>
-        <AuszugTabelle zeilen={auszug.zeilen.slice(0, sichtbar)} />
-        {auszug.zeilen.length > sichtbar ? (
-          <button
-            type="button"
-            className={`${knopfUmriss} mt-3`}
-            onClick={() => setSichtbar((n) => n + SEITE)}
-          >
-            Weitere {Math.min(SEITE, auszug.zeilen.length - sichtbar)} Buchungen anzeigen
-          </button>
-        ) : null}
+        <Kontoauszug
+          key={`${stufe}|${objekt}|${von}|${bis}`}
+          stand={stand}
+          buchungen={auszug.zeilen}
+          titelId="auszug-titel"
+          jeObjekt
+          maxPosten={POSTEN_START}
+          schritt={POSTEN_MEHR}
+        />
       </section>
       <ErklaerKarte kennzahlen={kennzahlen} start={erklaerung} onClose={() => setErklaerung(null)} />
     </div>
@@ -283,50 +253,5 @@ function Wahl({
         {children}
       </select>
     </label>
-  );
-}
-
-function AuszugTabelle({ zeilen }: { zeilen: readonly Buchung[] }) {
-  const zelle = 'border-b border-border-decor py-2 align-top';
-  return (
-    <div className="overflow-x-auto">
-      <table aria-labelledby="auszug-titel" className="w-full border-collapse text-sm mittel:text-base">
-        <thead>
-          <tr className="text-left text-sm text-muted">
-            <th scope="col" className={`${zelle} pr-4 font-medium`}>
-              Monat
-            </th>
-            <th scope="col" className={`${zelle} pr-4 font-medium`}>
-              Buchung
-            </th>
-            <th scope="col" className={`${zelle} pr-4 text-right font-medium`}>
-              Betrag
-            </th>
-            <th scope="col" className={`${zelle} hidden text-right font-medium mittel:table-cell`}>
-              Saldo
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {zeilen.map((b, i) => (
-            <tr key={`${b.monat}-${b.art}-${i}`}>
-              <td className={`${zelle} pr-4 whitespace-nowrap text-muted`}>{monatKurz(b.monat)}</td>
-              <td className={`${zelle} pr-4`}>
-                {BUCHUNG_TEXT[b.art]}
-                {b.objektId ? <span className="block text-xs text-muted">Objekt {b.objektId}</span> : null}
-              </td>
-              <td
-                className={`${zelle} tabular pr-4 text-right whitespace-nowrap ${b.betragCent < 0 ? 'text-critical' : ''}`}
-              >
-                {euroMitVorzeichen(b.betragCent)}
-              </td>
-              <td className={`${zelle} tabular hidden text-right whitespace-nowrap mittel:table-cell`}>
-                {euro(b.saldoNachCent)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
