@@ -1,4 +1,6 @@
 import {
+  anwenden,
+  befehl,
   mitKeyframe,
   neuesSpiel,
   replay,
@@ -63,6 +65,25 @@ describe('.immosave (INV-23)', () => {
     expect(baueEnvelope({ stand, appVersion: 'test' }).checksum).toBe(
       baueEnvelope({ stand, rueckblicke: [], appVersion: 'test' }).checksum,
     );
+  });
+
+  it('Kontakte überstehen Export, Import und Replay ohne Verlust (Netzwerk, 02 §2.7)', async () => {
+    const start = neuesSpiel({ profilId: 'S1', seed: SEED });
+    const keyframes = mitKeyframe([], start);
+    let s = start;
+    for (let i = 0; i < 6; i++) {
+      if (i % 2 === 0)
+        s = anwenden(s, befehl(s, { typ: 'netzwerkPflegen', kontaktId: `BANKBERATER-B${1 + i / 2}` }));
+      s = weiter(s, { typ: 'MONAT' }).stand;
+    }
+    expect(Object.keys(s.netzwerk?.kontakte ?? {})).toHaveLength(3);
+    const r = await importiere(await exportiere(baueEnvelope({ stand: s, keyframes, appVersion: 'test' })));
+    if (!r.ok) throw new Error(r.grund);
+    const snapshot = r.e.snapshot as Spielstand;
+    expect(snapshot.netzwerk).toEqual(s.netzwerk);
+    expect(spielstandHash(snapshot)).toBe(spielstandHash(s));
+    const nach = replay(r.e.keyframes[0]?.stand as Spielstand, snapshot.befehlslog, s.uhr.monat);
+    expect(spielstandHash(nach)).toBe(spielstandHash(s));
   });
 
   it('die Datei ist gzip (Magic Bytes) und kleiner als das JSON', async () => {

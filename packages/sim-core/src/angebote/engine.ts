@@ -64,7 +64,7 @@ export const angebotEngine: Engine = {
         const max = angebotParameter().maxAktiv;
         const je: Record<string, number> = {};
         for (const a of Object.values(s.angebote)) {
-          if (a.status === 'AKTIV') je[a.regionId] = (je[a.regionId] ?? 0) + 1;
+          if (a.status === 'AKTIV' && a.kontaktId === undefined) je[a.regionId] = (je[a.regionId] ?? 0) + 1;
         }
         const zuViel = Object.entries(je).find(([, n]) => n > max);
         return zuViel ? `${zuViel[0]}: ${zuViel[1]} aktive Angebote, höchstens ${max}` : null;

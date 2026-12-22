@@ -22,6 +22,7 @@ import { pruefsumme } from '../kern/pruefsumme.ts';
 import { hashString } from '../kern/zufall.ts';
 import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
+import type { NetzwerkZustand } from '../netzwerk/typen.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
@@ -143,6 +144,8 @@ export type NachrichtCode =
   | 'KRISE_STUFE'
   | 'KRISE_BANK'
   | 'KRISE_ENDE'
+  /** Netzwerk (02 §2.7): ein Kontakt nennt dir ein Angebot ohne Inserat. */
+  | 'NETZWERK_HINWEIS'
   /** Z17: Phasenwechsel der Heimatregion, mit Verzug als Zeitungsmeldung (02 §2.2). */
   | 'REGION_KIPPT'
   /** Z8: Rückblick auf einen Kauf, 12 Monate nach der Übergabe (S-42). */
@@ -314,6 +317,8 @@ export interface Spielstand {
   tagebuch?: TagebuchEintrag[];
   /** Z21: Meilensteine (A16) und Ziele mit Verlauf (02 §2.18). Fehlt, solange nichts erreicht oder gesetzt ist. */
   wertung?: WertungZustand;
+  /** Kontakte (02 §2.7). Fehlt bis zum ersten Treffen, damit Spiele ohne Netzwerk ihren Hash behalten. */
+  netzwerk?: NetzwerkZustand;
 }
 
 export interface TagebuchEintrag {

@@ -117,7 +117,9 @@ export type StromName =
   /** Bewertung (Z16): Abweichung des Gutachters je Objekt und Monat; unabhängig von `SALE` (INV-16, 02 §2.16). */
   | 'VALUATION'
   /** Verkauf (Z16): Interessenten und Gebote je Vorgang und Monat, Absprünge und Finanzierung der Käufer. */
-  | 'SALE';
+  | 'SALE'
+  /** Netzwerk (02 §2.7): Namen der Kontakte, Hinweise je Kontakt und Monat; ohne Kontakte wird nie gezogen. */
+  | 'NETZWERK';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

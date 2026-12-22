@@ -102,6 +102,8 @@ export interface Bauprojekt {
   erstelltMonat: MonthIndex;
   /** Anteil der Kosten, der ohnehin Instandhaltung gewesen wäre (Alter durch Lebensdauer bei der Beauftragung), in bp. */
   erhaltungsanteilBp: number;
+  /** Preisabschlag deines Handwerkers (02 §2.7) in Basispunkten, in den Angeboten schon enthalten; fehlt ohne Abschlag. */
+  nachlassBp?: number;
   /** Umlage nach § 559 wurde erklärt (Verfahren und Monatsbetrag). */
   umlage?: { verfahren: UmlageVerfahren; erhoehungCent: Cents; monat: MonthIndex };
 }

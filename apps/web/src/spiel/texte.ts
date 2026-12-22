@@ -135,6 +135,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   NEBENJOB: 'Nebenjob',
   FAMILIENDARLEHEN: 'Familiendarlehen',
   FAMILIENDARLEHEN_RATE: 'Rate für das Familiendarlehen',
+  NETZWERK: 'Treffen mit einem Kontakt',
 };
 
 type Param = Nachricht['params'];
@@ -720,6 +721,15 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Die Zeitung berichtet mit Verspätung. Die Preise haben sich in den letzten Monaten schon bewegt. Ob der Trend hält, zeigt sich erst im Rückblick, deshalb ist das ein Hinweis und keine Vorhersage.',
     ],
   },
+  NETZWERK_HINWEIS: {
+    titel: (n) => `${String(n.params.name)} hat ein Angebot ohne Inserat`,
+    text: (n) => [
+      `${n.params.rolle === 'BANKBERATER' ? 'Dein Bankberater' : 'Dein Makler'} ${String(n.params.name)} nennt dir ein Angebot in ${String(n.params.regionName)}, das nirgends inseriert ist. Es steht im Markt, und nur du siehst es dort.`,
+      n.params.rolle === 'BANKBERATER'
+        ? 'Du kaufst direkt vom Eigentümer, ohne Maklerprovision. Der Hinweis ist keine Zusage der Bank: Ein Darlehen prüft sie wie jedes andere.'
+        : 'Beim Kauf zahlst du die übliche Maklerprovision. Prüfe das Angebot wie jedes andere, der Hinweis sagt nichts über den Zustand.',
+    ],
+  },
   KRISE_ENDE: {
     titel: () => 'Dein Lauf endet hier',
     text: () => [
@@ -991,6 +1001,9 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
     'Diese Option steht für dieses Darlehen jetzt nicht zur Verfügung. Der Anschluss-Assistent nennt den Grund.',
   GUTACHTEN_GUELTIG:
     'Für dieses Objekt liegt schon ein Gutachten vor oder es ist bestellt. Ein zweites bringt erst nach einem Jahr etwas Neues.',
+  KONTAKT_UNBEKANNT: 'Diesen Kontakt gibt es in deinem Spiel nicht.',
+  KONTAKT_PAUSE:
+    'Ihr habt euch gerade erst getroffen. Lass etwas Zeit vergehen, bevor du dich wieder meldest.',
   VERKAUF_UNBEKANNT: 'Diesen Verkauf gibt es nicht.',
   VERKAUF_LAEUFT: 'Für dieses Objekt läuft schon ein Verkauf. Brich ihn ab, wenn du neu anfangen willst.',
   KRISE_VORBEI: 'Der Lauf ist beendet. Die Krisenanalyse zeigt dir, wie es dazu kam.',
@@ -1066,6 +1079,7 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   optionWaehlen: { tat: 'Option entschieden', knopf: 'Option entscheiden' },
   stundungBeantragen: { tat: 'Stundung beantragt', knopf: 'Stundung beantragen' },
   freihandverkauf: { tat: 'Freihandverkauf gestartet', knopf: 'Freihandverkauf starten' },
+  netzwerkPflegen: { tat: 'Kontakt getroffen', knopf: 'Treffen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },

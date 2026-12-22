@@ -158,6 +158,8 @@ describe('Texte zum Spielzustand', () => {
       // Z19: nur in historischen Szenarien, Texte prüft „Szenariotexte“ unten.
       'MARKTLAGE',
       'POLITIK',
+      // Netzwerk: Hinweis eines Kontakts, Texte prüft „Netzwerktexte“ unten.
+      'NETZWERK_HINWEIS',
     ]);
     expect([...gesehen].sort()).toEqual(codes.filter((c) => !kauf.has(c)).sort());
   });
@@ -181,6 +183,26 @@ describe('Texte zum Spielzustand', () => {
       const t = NACHRICHT_TEXTE.POLITIK.text(n, s);
       for (const a of [NACHRICHT_TEXTE.POLITIK.titel(n), ...t]) sauber(a);
       expect(t[0]).toMatch(/^Angekündigt, nicht beschlossen/);
+    }
+  });
+
+  it('Netzwerktexte: Hinweis von Makler und Bankberater, die Bank sagt damit nichts zu (INV-14)', () => {
+    const [s] = staende();
+    if (!s) throw new Error('kein Stand');
+    for (const rolle of ['MAKLER', 'BANKBERATER']) {
+      const n = {
+        id: 'x',
+        monat: s.uhr.monat,
+        gelesen: false,
+        stoppt: false,
+        status: 'INFO' as const,
+        code: 'NETZWERK_HINWEIS' as const,
+        params: { rolle, name: 'A. Behrens', regionName: 'Bremen', angebotId: 'A-R01-330-901' },
+      };
+      sauber(NACHRICHT_TEXTE.NETZWERK_HINWEIS.titel(n));
+      const t = NACHRICHT_TEXTE.NETZWERK_HINWEIS.text(n, s);
+      for (const a of t) sauber(a);
+      expect(t.join(' ')).toContain(rolle === 'MAKLER' ? 'Maklerprovision' : 'keine Zusage der Bank');
     }
   });
 

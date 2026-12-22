@@ -47,6 +47,7 @@ export const AP_KOSTEN = {
   gutachtenBeauftragen: 1,
   verkaufStarten: 2,
   angebotAnnehmen: 1,
+  netzwerkPflegen: 2,
 } as const;
 
 export const ZEIT_PARAMETER = Object.fromEntries([

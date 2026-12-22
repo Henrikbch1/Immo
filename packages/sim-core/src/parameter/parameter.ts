@@ -11,6 +11,7 @@ import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parame
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
 import { KRISE_PARAMETER, type KriseParameterId } from '../krise/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
+import { NETZWERK_PARAMETER, type NetzwerkParameterId } from '../netzwerk/parameter.ts';
 import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/portfolioParameter.ts';
 import { STRESS_PARAMETER, type StressParameterId } from '../projektion/stressParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
@@ -790,6 +791,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...ZEIT_PARAMETER,
   ...VERKAUF_PARAMETER,
   ...KRISE_PARAMETER,
+  ...NETZWERK_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
@@ -824,6 +826,7 @@ export type ParameterId =
   | ZeitParameterId
   | VerkaufParameterId
   | KriseParameterId
+  | NetzwerkParameterId
   | StressParameterId
   | CheckpointParameterId
   | DienstleisterParameterId

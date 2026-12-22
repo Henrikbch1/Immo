@@ -57,6 +57,8 @@ export const STEUER_KLASSE: Readonly<Record<BuchungsArt, SteuerKlasse>> = {
   NEBENJOB: 'NIE',
   FAMILIENDARLEHEN: 'NIE',
   FAMILIENDARLEHEN_RATE: 'NIE',
+  /** Treffen mit Kontakten: Anbahnung wie die Besichtigung, im Spiel nicht in V+V (Vereinfachung). */
+  NETZWERK: 'NIE',
 };
 
 /** Arten, die für V+V zählen (Einnahme oder Werbungskosten, auch Erhaltung). */

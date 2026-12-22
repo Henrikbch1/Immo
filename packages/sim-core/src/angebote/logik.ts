@@ -8,9 +8,10 @@
  *   OFFER_TRUTH (angebotId, merkmal)     je Merkmal ein eigener Schlüssel (Fläche, Mikrolage, Baujahr, Mängel …)
  *   EXPOSE      (angebotId)              Schönung
  *   COMPETITION (monat, angebotId)       Wegkauf
+ *   NETZWERK    siehe `netzwerk/engine.ts`: Hinweise von Kontakten nutzen denselben Generator mit eigener Id
  *
  * Vereinfachungen v1: alle Angebote vermietet; eine Baujahr- und Zustandsverteilung für alle Regionen (Archetypen
- * 09 §7 folgen); Off-Market als fester Anteil statt über Beziehungswert (02 §2.7); Konkurrenz ohne Interessentenzahl.
+ * 09 §7 folgen); Off-Market im offenen Markt als fester Anteil, zusätzliche Hinweise über Kontakte (02 §2.7); Konkurrenz ohne Interessentenzahl.
  */
 
 import {
@@ -24,6 +25,7 @@ import { expDet } from '../kern/detmath.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import type { StromName, Zufall } from '../kern/zufall.ts';
+import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { RegionStatisch, Welt } from '../welt/typen.ts';
@@ -298,13 +300,28 @@ export function ziehExpose(
   };
 }
 
-function erzeugeAngebot(id: string, ctx: Erzeugung, p: AngebotParameter, pb: BewertungParameter): Angebot {
+function erzeugeAngebot(
+  id: string,
+  ctx: Erzeugung,
+  p: AngebotParameter,
+  pb: BewertungParameter,
+  /** Hinweis eines Kontakts (`netzwerk/`): immer ohne Inserat, nie ein Verkäufer, der nur den Markt testet. */
+  kontaktId?: string,
+): Angebot {
   const o = ctx.rng('OFFERS', id);
   const kanal: AngebotsKanal =
-    o.zahl(0) * EINS < p.offmarketBp ? 'OFFMARKET' : o.zahl(1) * EINS < p.maklerBp ? 'MAKLER' : 'PORTAL';
-  const motiv = wahl(MOTIVE, p.motivAnteilBp, o.zahl(2));
+    kontaktId !== undefined || o.zahl(0) * EINS < p.offmarketBp
+      ? 'OFFMARKET'
+      : o.zahl(1) * EINS < p.maklerBp
+        ? 'MAKLER'
+        : 'PORTAL';
+  const gezogen = wahl(MOTIVE, p.motivAnteilBp, o.zahl(2));
+  const motiv = kontaktId !== undefined && gezogen === 'FISHING' ? 'NORMAL' : gezogen;
   const phase = ctx.region.phase;
-  const aufschlagBp = o.ganz(p.aufschlagMinBp[phase], p.aufschlagMaxBp[phase], 3) + p.aufschlagMotivBp[motiv];
+  const aufschlagBp =
+    o.ganz(p.aufschlagMinBp[phase], p.aufschlagMaxBp[phase], 3) +
+    p.aufschlagMotivBp[motiv] +
+    (kontaktId !== undefined ? pw('player.netzwerk.tipp.aufschlag') : 0);
   // Objektart aus eigenem Schlüssel: ETW-Angebote ohne MFH-Anteil bleiben bitgleich (Z14).
   const mfh = ctx.rng('OFFERS', id, 'objektart').zahl(0) * EINS < p.mfhAnteilBp;
   const wahr = mfh
@@ -316,6 +333,7 @@ function erzeugeAngebot(id: string, ctx: Erzeugung, p: AngebotParameter, pb: Bew
     regionId: ctx.statisch.id,
     objektart: mfh ? 'MFH' : 'ETW',
     kanal,
+    ...(kontaktId !== undefined ? { kontaktId } : {}),
     eingestellt: ctx.monat,
     preisCent: cents(roundHalfAwayFromZero((wert * (EINS + aufschlagBp)) / EINS)),
     preisschritt: 0,
@@ -340,6 +358,28 @@ export function erzeugeAngebote(ctx: Erzeugung): Angebot[] {
   for (let i = 1; i <= n; i++)
     neu.push(erzeugeAngebot(angebotsId(ctx.statisch.id, ctx.monat, i), ctx, p, pb));
   return neu;
+}
+
+/** Hinweise von Kontakten zählen ab dieser Nummer, damit sie nie auf die Id eines Marktangebots fallen (Technik, kein Fachwert). */
+const KONTAKT_NUMMER_AB = 901;
+
+/** Nächste freie Angebots-Id für einen Hinweis in Region und Monat. */
+export function freieKontaktNummer(
+  regionId: string,
+  monat: MonthIndex,
+  vergeben: (id: string) => boolean,
+): string {
+  let n = KONTAKT_NUMMER_AB;
+  while (vergeben(angebotsId(regionId, monat, n))) n++;
+  return angebotsId(regionId, monat, n);
+}
+
+/**
+ * Ein Angebot ohne Inserat über einen Kontakt: derselbe Generator wie der Markt, Würfe an der eigenen Id. Es zählt nicht zu
+ * `offers.max_aktiv`, damit der Markt genau so viele Angebote bringt wie ohne Netzwerk.
+ */
+export function erzeugeKontaktAngebot(id: string, kontaktId: string, ctx: Erzeugung): Angebot {
+  return erzeugeAngebot(id, ctx, ctx.p ?? angebotParameter(), ctx.pb ?? bewertungParameter(), kontaktId);
 }
 
 /** Wegkauf-Rate je Monat (bp): Grundrate Kanal × Phase × (1 − e × Überpreis), im Band [min, max]. */
@@ -417,7 +457,8 @@ export function angebotsMonat(
       statisch && z && !gesperrt.has(id)
         ? marktSchritt(alt, statisch, z, monat, rng, p, pb, verhandelt.get(id) ?? EINS)
         : alt;
-    if (a.status === 'AKTIV') aktivJe[a.regionId] = (aktivJe[a.regionId] ?? 0) + 1;
+    if (a.status === 'AKTIV' && a.kontaktId === undefined)
+      aktivJe[a.regionId] = (aktivJe[a.regionId] ?? 0) + 1;
     if (a.status === 'AKTIV' || wissen[id] !== undefined || behalten.has(id)) neu[id] = a;
   }
   for (const statisch of welt.regionen) {

@@ -800,6 +800,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   steuerSumme: 'Einkommensteuer (Erstattung oder Nachzahlung)',
   verkaufSumme: 'Verkaufspreise nach Makler und Notar',
   gutachtenSumme: 'Gutachten',
+  netzwerkSumme: 'Treffen mit Kontakten',
   versicherungSumme: 'Versicherungen (Prämien und Leistungen)',
   instandhaltungSumme: 'Instandhaltung und Modernisierung, abzüglich Förderung',
   steuerVerkaufSumme: 'Steuer auf Veräußerungsgewinne',

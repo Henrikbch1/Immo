@@ -90,6 +90,7 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
   };
   mitVorzeichen('verkaufSumme', summen.VERKAUF_ERLOES + summen.VERKAUF_MAKLER + summen.VERKAUF_NOTAR);
   mitVorzeichen('gutachtenSumme', summen.GUTACHTEN);
+  mitVorzeichen('netzwerkSumme', summen.NETZWERK);
   mitVorzeichen('steuerSumme', summen.EST_BESCHEID);
   mitVorzeichen('steuerVerkaufSumme', summen.SPEK_STEUER);
   mitVorzeichen('nebenjobSumme', summen.NEBENJOB);

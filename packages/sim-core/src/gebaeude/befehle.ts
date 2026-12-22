@@ -8,6 +8,7 @@ import { einheitenVon } from '../bestand/select.ts';
 import { bucheSofort } from '../buch/konto.ts';
 import { cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { strom } from '../kern/zufall.ts';
+import { handwerkerNachlassBp } from '../netzwerk/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Mieterhoehung, Mietvertrag } from '../vermietung/typen.ts';
@@ -103,13 +104,22 @@ export function wendeGebaeudeBefehlAn(s: Spielstand, b: GebaeudeBefehl): Spielst
       const p = s.projekte[b.projektId] as Bauprojekt;
       const g = gebaeudeOrNull(s, p.objektId);
       if (!g) return s;
+      const regionId = s.objekte[p.objektId]?.regionId;
+      const nachlassBp = regionId === undefined ? 0 : handwerkerNachlassBp(s, regionId);
       const angebote = erzeugeProjektAngebote(
         g,
         bauteilVon(g, p.bauteil),
         p.umfang,
         strom(s.meta.seed, 'BUILDING', p.id, 'angebote'),
+        nachlassBp,
       );
-      return { ...s, projekte: { ...s.projekte, [p.id]: { ...p, status: 'ANGEBOTE', angebote } } };
+      const neu: Bauprojekt = {
+        ...p,
+        status: 'ANGEBOTE',
+        angebote,
+        ...(nachlassBp > 0 ? { nachlassBp } : {}),
+      };
+      return { ...s, projekte: { ...s.projekte, [p.id]: neu } };
     }
     case 'beauftragen': {
       const p = s.projekte[b.projektId] as Bauprojekt;

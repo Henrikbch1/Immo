@@ -76,3 +76,9 @@ Nicht in 00–08 ausgearbeitet. Priorität: **K** = vor der genannten Phase zwin
 | O-10, O-11, O-13, O-16, O-17 | offen bis P0 bzw. P3-Planung (Komponentenspezifikation K-02/28/29, Stufe↔Kapitel, Konten, Phasenzuordnung S-14/S-27, Replay-Lader-Formulierung) | – |
 
 Diese Anpassungen sind **beschlossen, aber noch nicht in 02/03/06 eingearbeitet** (sonst Gefahr neuer Brüche); sie gehören in ein Sonnet-Arbeitspaket „Plan-Konsolidierung“ vor P0.
+
+## 6. Abweichungen aus dem Nachtlauf (22.12.2026)
+
+| Thema | Entscheidung | Betrifft |
+|---|---|---|
+| Netzwerk und Off-Market | Off-Market über Makler und Bankberater wird aus P7 vorgezogen und zusammen mit dem Netzwerk (P5) gebaut, weil Kontakte sonst nichts bewirken. Werte GESCHÄTZT oder DESIGN (LR-89). Vermittler, weitere Rollen und M11 bleiben offen | 02 §2.3, §2.6, §2.7, Z15 T2/T8 |
