@@ -94,6 +94,34 @@ describe('Zwei Tabs, ein Autosave-Slot (B-04)', () => {
     expect(b.get().speicherstatus).toBe('gespeichert');
   });
 
+  it.each([
+    ['sofort', 0],
+    ['mitten im Laden', 2],
+  ])(
+    'ein Zug während der Wahl „anderer Stand“ (%s) überschreibt den gespeicherten Stand nicht',
+    async (_wann, ms) => {
+      const { a, b, db } = await zweiTabs(4);
+      b.weiter({ typ: 'MONAT' });
+      await b.gespeichert();
+      const wahl = b.loeseKonflikt('ANDERER', 'Aus dem zweiten Tab');
+      if (ms > 0) await new Promise((ok) => setTimeout(ok, ms));
+      b.weiter({ typ: 'MONAT' });
+      const eigener = hash(b);
+      await wahl;
+      await b.gespeichert();
+      expect(await imSlot(db)).toBe(hash(a));
+      expect(hash(b)).toBe(eigener);
+      expect(b.get().speicherstatus).toBe('konflikt');
+      await b.loeseKonflikt('ANDERER', 'Aus dem zweiten Tab');
+      expect(hash(b)).toBe(hash(a));
+      const slots = await listeSlots(db);
+      const hashes = await Promise.all(
+        slots.filter((s) => s.slot !== 'auto').map((s) => imSlot(db, s.slot as 'manuell-1')),
+      );
+      expect(hashes).toContain(eigener);
+    },
+  );
+
   it('Wahl „dieser Stand“: der fremde liegt danach unverändert als Spielstand', async () => {
     const { a, b, db } = await zweiTabs(4);
     b.weiter({ typ: 'MONAT' });

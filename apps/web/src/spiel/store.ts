@@ -457,9 +457,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       return kette;
     },
     loeseKonflikt(wahl, name) {
+      const beiWahl = zustand.stand;
       kette = kette.then(async () => {
         const { stand, monatsanfang, keyframes, rueckblicke, konflikt } = zustand;
         if (!stand || !konflikt) return;
+        // Seit der Wahl gehandelt: Der neue Zug steht schon zum Speichern an. Mit der Revision des anderen Tabs überschriebe
+        // er dessen Stand; so meldet er den Konflikt erneut, und du entscheidest mit dem neuen Stand.
+        const gehandelt = () => zustand.stand !== beiWahl;
+        if (wahl === 'ANDERER' && gehandelt()) return;
         try {
           if (wahl === 'DIESER') {
             const neu = await speicher.speichern(stand, monatsanfang, keyframes, rueckblicke, {
@@ -473,6 +478,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
           await speicher.sichere?.(name, stand, monatsanfang, keyframes, rueckblicke);
           const r = await speicher.laden();
           if (!r.ok) throw new Error(`Der gespeicherte Stand ließ sich nicht laden (${r.grund}).`);
+          if (gehandelt()) return;
           revision = r.revision;
           zeigeGeladenen(r, {
             meldung: null,
