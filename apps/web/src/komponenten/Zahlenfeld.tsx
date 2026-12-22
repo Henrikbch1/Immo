@@ -1,5 +1,6 @@
-import { gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
-import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
+import { parseDeZahl } from '@immo/ui';
+import { type ReactNode, useId } from 'react';
+import { useZahleneingabe } from './zahleneingabe.ts';
 
 /** Zahlenfeld (K-03, Entwurf): deutsche Eingabe, Einheit, Prüfung mit Fehlermeldung am Feld. */
 export function Zahlenfeld({
@@ -28,23 +29,7 @@ export function Zahlenfeld({
   startfokus?: boolean;
 }) {
   const id = useId();
-  const feld = useRef<HTMLInputElement>(null);
-  const ziffernVorCursor = useRef<number | null>(null);
-
-  // Cursor nach dem Einfügen der Tausenderpunkte an dieselbe Ziffer zurücksetzen.
-  useLayoutEffect(() => {
-    const el = feld.current;
-    const n = ziffernVorCursor.current;
-    if (!el || n === null) return;
-    ziffernVorCursor.current = null;
-    let pos = 0;
-    let gezaehlt = 0;
-    while (pos < wert.length && gezaehlt < n) {
-      if (/[\d,]/.test(wert[pos] ?? '')) gezaehlt++;
-      pos++;
-    }
-    if (document.activeElement === el) el.setSelectionRange(pos, pos);
-  }, [wert]);
+  const eingabe = useZahleneingabe(wert, onChange, !jahreszahl);
 
   const grenze = (n: number) => (jahreszahl ? String(n) : n.toLocaleString('de-DE'));
   const zahl = parseDeZahl(wert);
@@ -70,15 +55,11 @@ export function Zahlenfeld({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          ref={feld}
+          ref={eingabe.ref}
           data-startfokus={startfokus ? '' : undefined}
           value={wert}
-          onChange={(e) => {
-            const roh = e.target.value;
-            const vorCursor = roh.slice(0, e.target.selectionStart ?? roh.length);
-            ziffernVorCursor.current = vorCursor.replace(/[^\d,]/g, '').length;
-            onChange(jahreszahl ? roh.replace(/\D/g, '') : gruppiereDeEingabe(roh));
-          }}
+          onChange={jahreszahl ? (e) => onChange(e.target.value.replace(/\D/g, '')) : eingabe.beiAenderung}
+          onBlur={eingabe.beiVerlassen}
           aria-invalid={fehler ? true : undefined}
           aria-describedby={`${id}-info`}
           className="tabular min-h-11 w-full min-w-0 rounded-bedien bg-transparent px-3 text-right text-fg outline-none fokus-am-rahmen"

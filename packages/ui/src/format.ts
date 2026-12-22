@@ -63,28 +63,60 @@ export function formatMonatTeile(jahr: number, monat: number): { monat: string; 
   return { monat: wert('month'), jahr: wert('year') };
 }
 
+/** Punkt mit keiner bis zwei Endziffern hinter einer ganzen Zahl: Dezimalpunkt (oder noch nicht fertig getippt). */
+const DEZIMALPUNKT = /^(-?(?:\d{1,3}(?:\.\d{3})*|\d+))\.(\d{0,2})$/;
+
+const ohneBeiwerk = (eingabe: string) => eingabe.replace(/[\s\u00A0€%]/g, '');
+
 /**
  * Deutsche Zahleneingabe → Zahl: „300.000“, „4,5“, „1.234,56 €“, „2 %“. Ungültig → null.
- * Punkte sind Tausendertrenner, das Komma ist das Dezimalzeichen.
+ * Punkte vor drei Ziffern sind Tausendertrenner, das Komma ist das Dezimalzeichen. Ein Punkt mit ein oder zwei
+ * Endziffern („4.5“) kann keine Tausendergruppe sein und gilt als Komma, statt still zu 45 zu werden (B-12).
  */
 export function parseDeZahl(eingabe: string): number | null {
-  const s = eingabe.replace(/[\s\u00A0€%]/g, '');
+  const s = ohneBeiwerk(eingabe).replace(DEZIMALPUNKT, '$1,$2').replace(/,$/, '');
   if (!/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s)) return null;
   return Number(s.replace(/\./g, '').replace(',', '.'));
+}
+
+const gruppiert = (ziffern: string) => ziffern.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Steht nach dieser Änderung ein getippter Dezimalpunkt im Feld? Punkte aus der Gruppierung zählen nicht. */
+function dezimalpunktGetippt(eingabe: string, vorher: string): boolean {
+  if (!DEZIMALPUNKT.test(ohneBeiwerk(eingabe))) return false;
+  if (vorher !== '' && DEZIMALPUNKT.test(ohneBeiwerk(vorher))) return true;
+  let vorn = 0;
+  while (vorn < eingabe.length && vorn < vorher.length && eingabe[vorn] === vorher[vorn]) vorn++;
+  let hinten = 0;
+  const rest = Math.min(eingabe.length, vorher.length) - vorn;
+  while (hinten < rest && eingabe.at(-1 - hinten) === vorher.at(-1 - hinten)) hinten++;
+  return eingabe.slice(vorn, eingabe.length - hinten).includes('.');
 }
 
 /**
  * Setzt beim Tippen Tausenderpunkte in die ganzzahlige Stelle („1234567,5“ → „1.234.567,5“).
  * Enthält die Eingabe etwas anderes als Ziffern, Punkte, Komma, Minus oder Leerraum, bleibt sie unverändert.
+ * Mit `vorher` (Feldinhalt vor der Änderung) bleibt ein getippter Dezimalpunkt stehen, bis klar ist, ob drei Ziffern
+ * folgen: „4.5“ bleibt „4.5“, „4.500“ ist eine Tausendergruppe.
  */
-export function gruppiereDeEingabe(eingabe: string): string {
+export function gruppiereDeEingabe(eingabe: string, vorher?: string): string {
   if (!/^[\d.,\s\u00A0€%-]*$/.test(eingabe)) return eingabe;
   const minus = eingabe.trimStart().startsWith('-') ? '-' : '';
+  if (vorher !== undefined && dezimalpunktGetippt(eingabe, vorher)) {
+    const s = ohneBeiwerk(eingabe);
+    const punkt = s.lastIndexOf('.');
+    return `${minus}${gruppiert(s.slice(0, punkt).replace(/\D/g, ''))}${s.slice(punkt)}`;
+  }
   const kern = eingabe.replace(/[^\d,]/g, '');
   const komma = kern.indexOf(',');
-  const ganz = (komma < 0 ? kern : kern.slice(0, komma)).replace(/^0+(?=\d)/, '');
   const rest = komma < 0 ? '' : `,${kern.slice(komma + 1).replace(/,/g, '')}`;
-  return `${minus}${ganz.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${rest}`;
+  return `${minus}${gruppiert(komma < 0 ? kern : kern.slice(0, komma))}${rest}`;
+}
+
+/** Beim Verlassen des Felds: „4.5“ → „4,5“, „300.“ → „300“. So siehst du, wie die Eingabe gelesen wird. */
+export function normalisiereDeEingabe(eingabe: string): string {
+  if (parseDeZahl(eingabe) === null) return eingabe;
+  return eingabe.trim().replace(DEZIMALPUNKT, '$1,$2').replace(/,$/, '');
 }
 
 /** Monate → „34 Jahre 9 Monate“. */

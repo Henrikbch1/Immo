@@ -66,7 +66,7 @@ export function Filter({
       : null;
 
   const aenderePreis = (roh: string) => {
-    const text = gruppiereDeEingabe(roh);
+    const text = gruppiereDeEingabe(roh, preisText);
     setPreisText(text);
     const z = parseDeZahl(text);
     if (text.trim() === '') onAendere({ ...suche, preisMax: undefined });
