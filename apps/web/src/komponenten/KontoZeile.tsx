@@ -24,16 +24,16 @@ export function KontoZeile({
   betont?: boolean;
 }) {
   return (
-    // Die Beschriftung behält ihr längstes Wort (kein Überlappen bei 320 px); Text statt Betrag rutscht auf schmalen Bildschirmen
-    // unter die Beschriftung.
-    <div className="grid grid-cols-[minmax(min-content,1fr)_auto] items-baseline gap-x-4 border-b border-border-decor py-3">
-      <dt className="font-medium">{titel}</dt>
+    // Die Beschriftung behält ihr längstes Wort. Passt der Betrag nicht mehr daneben (siebenstellig bei 320 px), rutscht er
+    // rechtsbündig in die nächste Zeile; Text statt Betrag steht auf schmalen Bildschirmen immer darunter.
+    <div className="flex flex-wrap items-baseline gap-x-4 border-b border-border-decor py-3">
+      <dt className="flex-1 basis-[min-content] font-medium">{titel}</dt>
       <dd
-        className={`m-0 ${wertKlein ? 'col-span-2 text-left text-base text-muted min-[480px]:col-span-1 min-[480px]:text-right' : `text-right tabular font-display font-semibold whitespace-nowrap ${betont ? 'text-3xl' : 'text-2xl'}`} ${kritisch ? 'text-critical' : ''}`}
+        className={`m-0 ${wertKlein ? 'basis-full text-base text-muted min-[480px]:basis-auto min-[480px]:text-right' : `ml-auto text-right tabular font-display font-semibold whitespace-nowrap ${betont ? 'text-3xl' : 'text-2xl'}`} ${kritisch ? 'text-critical' : ''}`}
       >
         {wert}
       </dd>
-      {zusatz ? <dd className="col-span-2 m-0 mt-1 text-sm text-muted">{zusatz}</dd> : null}
+      {zusatz ? <dd className="m-0 mt-1 basis-full text-sm text-muted">{zusatz}</dd> : null}
     </div>
   );
 }
