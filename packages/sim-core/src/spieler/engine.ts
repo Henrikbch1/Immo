@@ -6,7 +6,7 @@ import { ARTEN } from '../buch/arten.ts';
 import { anteil, bp, cents } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
-import { type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
+import { type Buchung, type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { naechstesBudget } from './zeitbudget.ts';
 
@@ -137,6 +137,18 @@ export const spielerEngine: Engine = {
         return letzte.saldoNachCent === s.konten.giroCent
           ? null
           : `Konto ${s.konten.giroCent} weicht vom letzten Journalsaldo ${letzte.saldoNachCent} ab`;
+      },
+    },
+    {
+      // Voraussetzung der Fenster in `buch/journal.ts`.
+      id: 'journal-monate-aufsteigend',
+      pruefe: (s) => {
+        for (let i = 1; i < s.journal.length; i++) {
+          const a = s.journal[i - 1] as Buchung;
+          const b = s.journal[i] as Buchung;
+          if (b.monat < a.monat) return `Journal springt von Monat ${a.monat} zurück auf ${b.monat}`;
+        }
+        return null;
       },
     },
     {

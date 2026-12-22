@@ -3,7 +3,13 @@ import { formatEuro, formatZahl } from '@immo/ui';
 import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
 import { KontoZeile } from '../../komponenten/KontoZeile.tsx';
 import { textLink } from '../../komponenten/knopf.ts';
-import { letzterMonat, reserveMonate } from '../../spiel/auswertung.ts';
+import {
+  letzterMonat,
+  type MonatsAufteilung,
+  type MonatsBereich,
+  monatsAufteilung,
+  reserveMonate,
+} from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 
 const NBSP = ' ';
@@ -12,6 +18,7 @@ const NBSP = ' ';
 export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: () => void }) {
   const giro = stand.konten.giroCent;
   const { abschluss, veraenderungCent } = letzterMonat(stand);
+  const aufteilung = abschluss ? monatsAufteilung(stand, abschluss.monat) : null;
   const reserve = reserveMonate(stand);
   const kosten = stand.spieler.lebenshaltungMonatCent;
 
@@ -49,8 +56,11 @@ export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: 
             kritisch={abschluss.saldoCent < 0}
             zusatz={
               <>
-                {monatLang(abschluss.monat)}: {formatEuro(abschluss.einnahmenCent)} Gehalt minus{' '}
-                {formatEuro(abschluss.ausgabenCent)} Lebenshaltung. <Veraenderung cent={veraenderungCent} />
+                {monatLang(abschluss.monat)}: {formatEuro(abschluss.einnahmenCent)}{' '}
+                {aufteilung?.nurHaushalt ? 'Gehalt' : 'Einnahmen'} minus {formatEuro(abschluss.ausgabenCent)}{' '}
+                {aufteilung?.nurHaushalt ? 'Lebenshaltung' : 'Ausgaben'}.
+                {aufteilung && !aufteilung.nurHaushalt ? <Aufteilung a={aufteilung} /> : null}
+                <Veraenderung cent={veraenderungCent} />
               </>
             }
           />
@@ -83,6 +93,28 @@ export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: 
         />
       </dl>
     </section>
+  );
+}
+
+const BEREICH_TEXT: Readonly<Record<MonatsBereich, string>> = {
+  HAUSHALT: 'Haushalt: Gehalt und Lebenshaltung',
+  OBJEKTE: 'Objekte: Mieten, Kosten und Raten',
+  EINMALIG: 'Einmaliges: Kauf, Darlehen, Steuern',
+};
+
+/** Woher der Überschuss kommt: eine Zeile je Bereich, die Beträge ergeben zusammen den Überschuss. */
+function Aufteilung({ a }: { a: MonatsAufteilung }) {
+  return (
+    <ul className="m-0 my-1.5 list-none p-0">
+      {a.bereiche.map((b) => (
+        <li key={b.bereich} className="flex items-baseline justify-between gap-4 py-0.5">
+          <span>{BEREICH_TEXT[b.bereich]}</span>
+          <span className={`tabular whitespace-nowrap ${b.saldoCent < 0 ? 'text-critical' : 'text-fg'}`}>
+            {euroMitVorzeichen(b.saldoCent)}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

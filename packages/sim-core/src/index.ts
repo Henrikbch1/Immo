@@ -63,6 +63,7 @@ export * from './bewertung/parameter.ts';
 export * from './bewertung/sichten.ts';
 export * from './bewertung/wertkern.ts';
 export * from './buch/arten.ts';
+export * from './buch/journal.ts';
 export * from './buch/konto.ts';
 export * from './challenge/logik.ts';
 export * from './challenge/select.ts';

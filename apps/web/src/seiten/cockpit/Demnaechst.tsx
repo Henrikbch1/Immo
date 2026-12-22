@@ -10,10 +10,19 @@ import { monatKurz, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 function terminText(t: Termin, stand: Spielstand): string {
   const sp = stand.spieler;
   switch (t.art) {
-    case 'MONATSABSCHLUSS':
-      return sp.nettoSchwankungBp > 0
-        ? `Monatsabschluss: Gehalt um ${formatEuro(sp.nettoMonatCent)} (schwankt), Lebenshaltung ${formatEuro(sp.lebenshaltungMonatCent)}`
-        : `Monatsabschluss: Gehalt ${formatEuro(sp.nettoMonatCent)}, Lebenshaltung ${formatEuro(sp.lebenshaltungMonatCent)}`;
+    case 'MONATSABSCHLUSS': {
+      const gehalt =
+        sp.nettoSchwankungBp > 0
+          ? `Gehalt um ${formatEuro(sp.nettoMonatCent)} (schwankt)`
+          : `Gehalt ${formatEuro(sp.nettoMonatCent)}`;
+      const objekte = Object.keys(stand.objekte).length;
+      const raten = Object.values(stand.darlehen).some((d) => d.status === 'AUSGEZAHLT') ? ', Raten' : '';
+      const dazu =
+        objekte > 0
+          ? `, dazu Mieten${raten} und Kosten ${objekte === 1 ? 'deines Objekts' : `deiner ${objekte} Objekte`}`
+          : '';
+      return `Monatsabschluss: ${gehalt}, Lebenshaltung ${formatEuro(sp.lebenshaltungMonatCent)}${dazu}`;
+    }
     case 'NEUES_JAHR':
       return `Das Jahr ${jahrVon(t.monat)} beginnt`;
     case 'FRIST': {
@@ -36,8 +45,8 @@ export function Demnaechst({ stand }: { stand: Spielstand }) {
             key={`${t.art}-${t.monat}`}
             className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 border-b border-border-decor py-2"
           >
-            <span className="tabular flex items-baseline gap-1.5 text-sm text-muted">
-              <CalendarDays aria-hidden size={14} strokeWidth={1.75} className="shrink-0 self-center" />
+            <span className="tabular flex items-start gap-1.5 text-sm text-muted">
+              <CalendarDays aria-hidden size={14} strokeWidth={1.75} className="mt-0.5 shrink-0 self-start" />
               {monatKurz(t.monat)}
             </span>
             <span className="text-sm">{terminText(t, stand)}</span>

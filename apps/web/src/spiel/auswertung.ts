@@ -3,6 +3,9 @@
  * wird nur zur Anzeige, gebucht wird ausschließlich im Rechenkern.
  */
 import {
+  ARTEN,
+  type BuchungsArt,
+  buchungenImMonat,
   jahrVon,
   type MonatsAbschluss,
   type MonthIndex,
@@ -33,6 +36,49 @@ export function letzterMonat(stand: Spielstand): LetzterMonat {
   return {
     abschluss,
     veraenderungCent: abschluss && vorher ? abschluss.saldoCent - vorher.saldoCent : null,
+  };
+}
+
+export type MonatsBereich = 'HAUSHALT' | 'OBJEKTE' | 'EINMALIG';
+
+export interface MonatsAufteilung {
+  /** Nur Gehalt und Lebenshaltung gebucht: dann reicht ein Satz, die Bereiche wären doppelt. */
+  nurHaushalt: boolean;
+  /** Saldo je Bereich mit Buchungen, in fester Reihenfolge; die Summe ist der Überschuss des Monats. */
+  bereiche: Array<{ bereich: MonatsBereich; saldoCent: number }>;
+}
+
+const HAUSHALT_ARTEN: ReadonlySet<BuchungsArt> = new Set([
+  'GEHALT',
+  'LEBENSHALTUNG',
+  'NEBENJOB',
+  'FAMILIENDARLEHEN_RATE',
+]);
+const OBJEKT_ARTEN_FINANZIERUNG: ReadonlySet<BuchungsArt> = new Set(['ZINS_DARLEHEN', 'TILGUNG']);
+
+/** Haushalt läuft jeden Monat, Objekte bündeln Betrieb und Raten, der Rest (Kauf, Darlehen, Steuern) ist einmalig. */
+function bereichVon(art: BuchungsArt): MonatsBereich {
+  if (HAUSHALT_ARTEN.has(art)) return 'HAUSHALT';
+  if (OBJEKT_ARTEN_FINANZIERUNG.has(art)) return 'OBJEKTE';
+  return ARTEN[art].stufe === 'OPERATIV' && art !== 'SONDERUMLAGE' ? 'OBJEKTE' : 'EINMALIG';
+}
+
+/** Teilt den Überschuss eines abgeschlossenen Monats nach seiner Herkunft auf (Summe = `saldoCent` des Abschlusses). */
+export function monatsAufteilung(stand: Pick<Spielstand, 'journal'>, monat: MonthIndex): MonatsAufteilung {
+  const summen = new Map<MonatsBereich, number>();
+  let nurHaushalt = true;
+  for (const b of buchungenImMonat(stand.journal, monat)) {
+    if (b.art === 'START') continue;
+    if (b.art !== 'GEHALT' && b.art !== 'LEBENSHALTUNG') nurHaushalt = false;
+    const bereich = bereichVon(b.art);
+    summen.set(bereich, (summen.get(bereich) ?? 0) + b.betragCent);
+  }
+  return {
+    nurHaushalt,
+    bereiche: (['HAUSHALT', 'OBJEKTE', 'EINMALIG'] as const).flatMap((bereich) => {
+      const saldoCent = summen.get(bereich);
+      return saldoCent === undefined ? [] : [{ bereich, saldoCent }];
+    }),
   };
 }
 

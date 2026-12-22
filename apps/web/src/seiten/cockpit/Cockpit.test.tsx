@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { neuesSpiel, type Spielstand } from '@immo/sim-core';
+import { bucheSofort, type MonthIndex, monatsSchritt, neuesSpiel, type Spielstand } from '@immo/sim-core';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { monatsAufteilung } from '../../spiel/auswertung.ts';
 
 const holder = vi.hoisted(() => ({ stand: null as Spielstand | null }));
 
@@ -22,6 +23,7 @@ vi.mock('../../spiel/postAnzeige.ts', async (orig) => ({
 const { Cockpit } = await import('./Cockpit.tsx');
 afterEach(cleanup);
 
+const normal = (t: string | null) => (t ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const stand = (): Spielstand => neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff' });
 
 describe('Cockpit', () => {
@@ -74,5 +76,31 @@ describe('Cockpit', () => {
     holder.stand = stand();
     const { container } = render(<Cockpit />);
     expect(container.textContent).not.toMatch(/[–—]| · /);
+  });
+
+  it('Kauf im letzten Monat: Einnahmen und Ausgaben statt „Gehalt“ und „Lebenshaltung“, aufgeteilt nach Herkunft (B-02)', () => {
+    let s = stand();
+    s = bucheSofort(s, { art: 'DARLEHEN_AUSZAHLUNG', betragCent: 5_700_000 });
+    s = bucheSofort(s, { art: 'KAUFPREIS', betragCent: -7_800_000 });
+    s = bucheSofort(s, { art: 'MIETE_KALT', betragCent: 40_000 });
+    s = monatsSchritt(s, null);
+    holder.stand = s;
+    render(<Cockpit />);
+    const konto = normal(screen.getByRole('region', { name: 'Konto' }).textContent);
+    expect(konto).toMatch(/Einnahmen minus .* Ausgaben/);
+    expect(konto).not.toMatch(/€ Gehalt minus/);
+    expect(konto).toContain('Objekte: Mieten, Kosten und Raten+400,00 €');
+    expect(konto).toContain('Einmaliges: Kauf, Darlehen, Steuern−21.000,00 €');
+    const saldo = s.historie.at(-1)?.saldoCent;
+    const a = monatsAufteilung(s, s.historie.at(-1)?.monat as MonthIndex);
+    expect(a.bereiche.reduce((x, b) => x + b.saldoCent, 0)).toBe(saldo);
+  });
+
+  it('ohne Objekte bleibt der einfache Satz mit Gehalt und Lebenshaltung', () => {
+    holder.stand = monatsSchritt(stand(), null);
+    render(<Cockpit />);
+    const konto = normal(screen.getByRole('region', { name: 'Konto' }).textContent);
+    expect(konto).toMatch(/€ Gehalt minus .* € Lebenshaltung\./);
+    expect(konto).not.toContain('Haushalt:');
   });
 });
