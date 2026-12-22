@@ -20,6 +20,7 @@ export const STEUER_KLASSE: Readonly<Record<BuchungsArt, SteuerKlasse>> = {
   /** Kosten der Ankaufsprüfung: Anbahnung vor dem Kauf, im Spiel nicht in V+V (Vereinfachung). */
   BESICHTIGUNG: 'NIE',
   UNTERLAGEN: 'NIE',
+  GUTACHTER: 'NIE',
   KAUFPREIS: 'ANSCHAFFUNG',
   GREST: 'ANSCHAFFUNG',
   NOTAR_GRUNDBUCH: 'ANSCHAFFUNG',

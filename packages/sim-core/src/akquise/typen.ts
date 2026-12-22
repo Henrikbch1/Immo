@@ -43,7 +43,7 @@ export const MANGEL_JE_MERKMAL: Readonly<Record<MangelCode, Merkmal>> = {
 export type Wissensstand =
   | { stufe: 'UNBEKANNT' }
   | { stufe: 'ANGABE'; quelle: 'EXPOSE' | 'VERKAEUFER' | 'MAKLER' | 'MIETER'; wert: number }
-  | { stufe: 'SCHAETZUNG'; spanne: [number, number]; basis: 'REGION' | 'TYP' | 'BESICHTIGUNG' }
+  | { stufe: 'SCHAETZUNG'; spanne: [number, number]; basis: 'REGION' | 'TYP' | 'BESICHTIGUNG' | 'UNTERLAGEN' }
   | {
       stufe: 'GEPRUEFT';
       wert: number;
@@ -56,7 +56,7 @@ export type Wissensstand =
 export type WissensStufe = Wissensstand['stufe'];
 
 /** Prüfschritte mit Befehl (Z6). Gutachter, Erstgespräch und Bank folgen in späteren Sprints. */
-export const PRUEF_ARTEN = ['BESICHTIGUNG', 'UNTERLAGEN'] as const;
+export const PRUEF_ARTEN = ['BESICHTIGUNG', 'UNTERLAGEN', 'GUTACHTER'] as const;
 export type PruefArt = (typeof PRUEF_ARTEN)[number];
 
 /** Prüfauftrag: beauftragt im Monat `beauftragt`, Ergebnis im Posteingang des Monats `fertig`. */
@@ -80,7 +80,7 @@ export interface AngebotsWissen {
   laufend: Pruefauftrag[];
   /** Abgeschlossene oder abgebrochene Prüfungen (Abbruch: Angebot vorher weggekauft oder zurückgezogen). */
   erledigt: (Pruefauftrag & { ergebnis: 'FERTIG' | 'ABGEBROCHEN' })[];
-  /** Belegte Mängel mit Kosten in Cent (aus Unterlagen; Gutachten folgt). Fehlt ein Code, ist nichts belegt. */
+  /** Belegte Mängel mit Kosten in Cent (aus Unterlagen oder vom Gutachter). Fehlt ein Code, ist nichts belegt. */
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
   einheiten?: EinheitWissen[];

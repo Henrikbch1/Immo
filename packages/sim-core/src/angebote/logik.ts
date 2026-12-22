@@ -21,10 +21,12 @@ import {
   bewertungParameter,
 } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { expDet } from '../kern/detmath.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import type { StromName, Zufall } from '../kern/zufall.ts';
+import { wahrheitSichtbar } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
@@ -40,6 +42,7 @@ import {
   type ExposeEinheit,
   MANGEL_CODES,
   type Mangel,
+  type MangelCode,
   type VerkaeuferMotiv,
   type Zustand,
 } from './typen.ts';
@@ -112,6 +115,20 @@ function baujahrSpanne(k: Baujahrklasse, p: AngebotParameter, pb: BewertungParam
   return [pb.grenzeJung, p.baujahrMax];
 }
 
+/**
+ * Bauteile, die ein Mangel treffen kann (ZF): Das Gewerk ist die Heizung, denn sie gehört immer dir (`EIGENTUM` in
+ * `gebaeude/bauteile.ts`). Eine Sonderumlage trifft ein Bauteil der Gemeinschaft.
+ */
+const MANGEL_BAUTEILE: Readonly<Partial<Record<MangelCode, readonly [BauteilTyp, ...BauteilTyp[]]>>> = {
+  GEWERK: ['HEIZUNG'],
+  SONDERUMLAGE: ['DACH', 'FASSADE', 'FENSTER', 'LEITUNGEN'],
+};
+
+function mangelBauteil(code: MangelCode, wurf: Zufall): BauteilTyp | undefined {
+  const liste = MANGEL_BAUTEILE[code];
+  return liste?.[wurf.ganz(0, liste.length - 1)];
+}
+
 const MOTIVE: readonly VerkaeuferMotiv[] = ['EILIG', 'NORMAL', 'FISHING', 'ERBE'];
 
 /** Wahrheit eines Angebots (Strom OFFER_TRUTH, je Merkmal eigener Schlüssel). */
@@ -166,7 +183,12 @@ export function ziehWahrheit(
       (p.maengelRateBp[code] * p.maengelAlterBp[bjk] * p.maengelZustandBp[zustand]) / (EINS * EINS);
     if (w.zahl(0) * EINS < rateBp) {
       const kosten = streue(p.maengelKostenCentJeM2[code] * flaecheM2, p.maengelKostenStreuungBp, w.zahl(1));
-      maengel.push({ code, kostenCent: cents(roundHalfAwayFromZero(kosten)) });
+      const bauteil = mangelBauteil(code, r(`mangel.${code}.bauteil`));
+      maengel.push({
+        code,
+        kostenCent: cents(roundHalfAwayFromZero(kosten)),
+        ...(bauteil ? { bauteil } : {}),
+      });
     }
   }
   return {
@@ -232,7 +254,7 @@ export function ziehWahrheitMfh(
   const faktor = flaecheM2x100 / basis.flaecheM2x100;
   const maengel: Mangel[] = basis.maengel
     .filter((m) => m.code !== 'SONDERUMLAGE' && m.code !== 'MIETRUECKSTAND')
-    .map((m) => ({ code: m.code, kostenCent: cents(roundHalfAwayFromZero(m.kostenCent * faktor)) }));
+    .map((m) => ({ ...m, kostenCent: cents(roundHalfAwayFromZero(m.kostenCent * faktor)) }));
   if (rueckstand > 0) maengel.push({ code: 'MIETRUECKSTAND', kostenCent: cents(rueckstand) });
   const hausgeldCent = cents(
     roundHalfAwayFromZero(
@@ -327,7 +349,8 @@ function erzeugeAngebot(
   const wahr = mfh
     ? ziehWahrheitMfh(id, ctx.statisch, ctx.region, ctx.rng, p, pb)
     : ziehWahrheit(id, ctx.statisch, ctx.region, ctx.rng, p, pb);
-  const wert = wertKern(ctx.statisch, ctx.region, wahr, pb);
+  // Der Verkäufer nennt die Mängel nicht: Der Preis folgt dem Zustand, den er zeigt (ZF, 02 §2.3).
+  const wert = wertKern(ctx.statisch, ctx.region, wahrheitSichtbar(wahr), pb);
   return {
     id,
     regionId: ctx.statisch.id,

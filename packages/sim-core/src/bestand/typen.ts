@@ -4,6 +4,7 @@
  */
 import type { Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import type { ObjektMangel } from '../maengel/typen.ts';
 
 export type Objektart = 'ETW' | 'MFH';
 
@@ -19,6 +20,8 @@ export interface Objekt {
   /** Nutzen-Lasten-Wechsel: ab diesem Monat gehört dir die Wohnung. */
   nlw: MonthIndex;
   darlehenIds: string[];
+  /** Mängel des Objekts mit ihrem Stand (ZF, `maengel/`). Fehlt bei Spielständen davor: dann ohne Folgen. */
+  maengel?: ObjektMangel[];
   /**
    * Zeiträume, in denen du das Objekt selbst bewohnst (Monate einschließlich, `bis` fehlt: läuft noch). Grundlage der
    * Eigennutzungsausnahme nach § 23 (`steuer/spekulation.ts`). Fehlt bei vermieteten Objekten; eine Aktion zum Einziehen gibt es

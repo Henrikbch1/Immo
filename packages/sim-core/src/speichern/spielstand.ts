@@ -84,6 +84,11 @@ export type NachrichtCode =
   /** Ergebnis eines Prüfschritts (Parameter siehe `akquise/aufdeckung.ts` `ergebnisParams`). */
   | 'BESICHTIGUNG_ERGEBNIS'
   | 'UNTERLAGEN_ERGEBNIS'
+  /** ZF: Bericht des Gutachters vor dem Kauf (Parameter wie bei den anderen Prüfschritten). */
+  | 'GUTACHTER_ERGEBNIS'
+  /** ZF: Ein Mangel am eigenen Objekt kam heraus (`maengel/logik.ts` `fundNachricht`), Feuchte ist saniert. */
+  | 'MANGEL_ENTDECKT'
+  | 'MANGEL_BEHOBEN'
   /** Angebot während laufender Prüfung weggekauft oder zurückgezogen; Kosten bleiben. */
   | 'ANGEBOT_NICHT_VERFUEGBAR'
   /** Z7: Bank, Verkäufer, Notar, Kaufpreis, Übergabe (Parameter je Code in `bank/engine.ts` und `akquise/kaufprozess.ts`). */

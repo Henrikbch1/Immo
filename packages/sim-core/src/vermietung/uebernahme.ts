@@ -14,7 +14,7 @@ import { plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import { latentZiehen } from './bewerber.ts';
-import type { Einheit, Mieter, Mietvertrag } from './typen.ts';
+import type { BewerberLatent, Einheit, Mieter, Mietvertrag } from './typen.ts';
 
 const EINS = 10_000;
 
@@ -56,6 +56,13 @@ export function vorgeschichte(
   };
 }
 
+/** Wer schon beim Verkäufer im Rückstand war, zahlt auch bei dir schlechter (ZF, `mangel.rueckstand.neigung`). */
+function mitRueckstand(latent: BewerberLatent, rueckstand: boolean): BewerberLatent {
+  if (!rueckstand) return latent;
+  const hoechstens = pw('mangel.rueckstand.neigung');
+  return { ...latent, zahlungsneigungBp: bp(Math.min(latent.zahlungsneigungBp, hoechstens)) };
+}
+
 /** Einheit mit Bestandsmieter und -vertrag zum Objekt. `mvNr`: laufende Nummer des Mietvertrags (`MV<nr>`). */
 export function uebernahmeAnlegen(args: {
   seed: string;
@@ -76,7 +83,10 @@ export function uebernahmeAnlegen(args: {
   const miete = angebot.wahr.istMieteCent;
   if (miete <= 0) return { einheit: { ...basis, status: 'LEER_HERRICHTUNG' }, treuhandCent: cents(0) };
   const z = strom(args.seed, 'TENANT', objekt.id);
-  const latent = latentZiehen(z, 0);
+  const latent = mitRueckstand(
+    latentZiehen(z, 0),
+    angebot.wahr.maengel.some((m) => m.code === 'MIETRUECKSTAND'),
+  );
   const mieterId = `M-${objekt.id}`;
   const vorher = vorgeschichte(args.seed, objekt.id, objekt.nlw, miete);
   const vertragId = `MV${args.mvNr}`;
@@ -153,7 +163,7 @@ export function uebernahmenMfhAnlegen(args: {
     }
     const schluessel = `${objekt.id}-${i + 1}`;
     const z = strom(args.seed, 'TENANT', objekt.id, einheitId);
-    const latent = latentZiehen(z, 0);
+    const latent = mitRueckstand(latentZiehen(z, 0), w.rueckstandCent > 0);
     const mieterId = `M-${schluessel}`;
     const vorher = vorgeschichte(args.seed, schluessel, objekt.nlw, w.istMieteCent);
     const vertragId = `MV${nr++}`;

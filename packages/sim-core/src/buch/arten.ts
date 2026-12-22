@@ -12,6 +12,7 @@ export const BUCHUNGS_ARTEN = [
   'KORREKTUR',
   'BESICHTIGUNG',
   'UNTERLAGEN',
+  'GUTACHTER',
   'KAUFPREIS',
   'GREST',
   'NOTAR_GRUNDBUCH',
@@ -49,7 +50,7 @@ export const BUCHUNGS_ARTEN = [
   'NETZWERK',
 ] as const;
 
-/** BESICHTIGUNG, UNTERLAGEN: Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
+/** BESICHTIGUNG, UNTERLAGEN, GUTACHTER (ZF): Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
 export type BuchungsArt = (typeof BUCHUNGS_ARTEN)[number];
 
 export type CashflowStufe = 'OPERATIV' | 'FINANZIERUNG' | 'INVESTITION' | 'PRIVAT';
@@ -67,6 +68,7 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   KORREKTUR: { stufe: 'PRIVAT', externeQuelle: false },
   BESICHTIGUNG: { stufe: 'INVESTITION', externeQuelle: false },
   UNTERLAGEN: { stufe: 'INVESTITION', externeQuelle: false },
+  GUTACHTER: { stufe: 'INVESTITION', externeQuelle: false },
   KAUFPREIS: { stufe: 'INVESTITION', externeQuelle: false },
   GREST: { stufe: 'INVESTITION', externeQuelle: false },
   NOTAR_GRUNDBUCH: { stufe: 'INVESTITION', externeQuelle: false },

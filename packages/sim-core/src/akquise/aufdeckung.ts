@@ -1,7 +1,7 @@
 /**
- * Aufdeckung (02 §2.4 Aufdeckungsmatrix, §1.9): Besichtigung und Unterlagen machen aus verdeckter Wahrheit Wissen.
+ * Aufdeckung (02 §2.4 Aufdeckungsmatrix, §1.9): Besichtigung, Unterlagen und Gutachter machen aus verdeckter Wahrheit Wissen.
  * Hier ist die einzige Stelle außerhalb der Angebots-Engine, die `wahr` liest; sie schreibt nur `wissen` (INV-16).
- * Befehle (`besichtigungBuchen`, `unterlagenAnfordern`) validieren und beauftragen hier; das Ergebnis liefert die
+ * Befehle (`besichtigungBuchen`, `unterlagenAnfordern`, `gutachterBestellen`) validieren und beauftragen hier; das Ergebnis liefert die
  * Engine B08 (`engine.ts`) im Monat `fertig`.
  */
 import { kommtVomMakler } from '../angebote/select.ts';
@@ -30,10 +30,14 @@ const EINS = 10_000;
 /** VOLL = ✓ (geprüfter Wert), SPANNE = ◐ (Schätzspanne), VERDACHT = Spanne nur, wenn bemerkt (Feuchte). */
 export type Aufdeckung = 'VOLL' | 'SPANNE' | 'VERDACHT';
 
-/** Spalten Besichtigung und Unterlagen der Aufdeckungsmatrix (02 §2.4). Fehlt ein Merkmal: „–“. */
+/**
+ * Spalten Besichtigung, Unterlagen und Gutachter der Aufdeckungsmatrix (02 §2.4). Fehlt ein Merkmal: „–“. Seit ZF haben die
+ * Schritte getrennte Stärken: Papier belegt Fläche, Miete, Beschlüsse und Lasten, vom Sanierungsbedarf aber nur das Alter.
+ */
 export const AUFDECKUNGSMATRIX: Readonly<Record<PruefArt, Readonly<Partial<Record<Merkmal, Aufdeckung>>>>> = {
   BESICHTIGUNG: { MIKROLAGE: 'VOLL', WOHNFLAECHE: 'SPANNE', GEWERKE: 'SPANNE', FEUCHTE: 'VERDACHT' },
-  UNTERLAGEN: { IST_MIETE: 'VOLL', WOHNFLAECHE: 'VOLL', GEWERKE: 'VOLL', WEG: 'VOLL', GRUNDBUCH: 'VOLL' },
+  UNTERLAGEN: { IST_MIETE: 'VOLL', WOHNFLAECHE: 'VOLL', GEWERKE: 'SPANNE', WEG: 'VOLL', GRUNDBUCH: 'VOLL' },
+  GUTACHTER: { GEWERKE: 'VOLL', FEUCHTE: 'VOLL' },
 };
 
 const RANG: Readonly<Record<WissensStufe, number>> = {
@@ -76,6 +80,12 @@ export function schaetzSpanne(t: number, gBp: number, z: Zufall, k: number): [nu
   return [Math.floor((t * (EINS + e)) / (EINS + gBp)), Math.ceil((t * (EINS + e)) / (EINS - gBp))];
 }
 
+const QUELLE: Readonly<Record<PruefArt, 'UNTERLAGE' | 'BESICHTIGUNG' | 'GUTACHTEN'>> = {
+  BESICHTIGUNG: 'BESICHTIGUNG',
+  UNTERLAGEN: 'UNTERLAGE',
+  GUTACHTER: 'GUTACHTEN',
+};
+
 export interface AufdeckungsErgebnis {
   merkmale: Partial<Record<Merkmal, Wissensstand>>;
   /** MFH, Unterlagen: Mieterliste je Einheit (geprüfte Ist-Miete und Rückstand). */
@@ -103,17 +113,26 @@ export function aufdecken(
         stufe: 'GEPRUEFT',
         wert: t,
         genauigkeitBp: bp(p.genauigkeitGeprueftBp),
-        quelle: art === 'UNTERLAGEN' ? 'UNTERLAGE' : 'BESICHTIGUNG',
+        quelle: QUELLE[art],
         monat,
       };
       return;
     }
-    const g = m === 'WOHNFLAECHE' ? p.genauigkeitFlaecheBp : p.genauigkeitBesichtigungBp;
+    const g =
+      m === 'WOHNFLAECHE'
+        ? p.genauigkeitFlaecheBp
+        : art === 'UNTERLAGEN'
+          ? p.genauigkeitUnterlagenBp
+          : p.genauigkeitBesichtigungBp;
     if (wie === 'VERDACHT') {
       // Nur ein vorhandener Mangel kann bemerkt werden; Ziehung k + Merkmalsanzahl, damit sie unabhängig von der Spanne ist.
       if (t === 0 || z.ganz(0, EINS - 1, k + MERKMALE.length) >= p.verdachtFeuchteBp) return;
     }
-    merkmale[m] = { stufe: 'SCHAETZUNG', spanne: schaetzSpanne(t, g, z, k), basis: 'BESICHTIGUNG' };
+    merkmale[m] = {
+      stufe: 'SCHAETZUNG',
+      spanne: schaetzSpanne(t, g, z, k),
+      basis: art === 'UNTERLAGEN' ? 'UNTERLAGEN' : 'BESICHTIGUNG',
+    };
   });
   const befunde: Partial<Record<MangelCode, Cents>> = {};
   for (const mangel of a.wahr.maengel) {
@@ -144,7 +163,15 @@ export function leeresWissen(): AngebotsWissen {
   return { merkmale: {}, laufend: [], erledigt: [], befunde: {} };
 }
 
-/** Arbeitet ein Ergebnis ein: Merkmale nur bei gleichem oder höherem Rang, Auftrag von laufend nach erledigt. */
+/** Ersetzt Neues das Alte? Höherer Rang ja; bei zwei Schätzungen bleibt die engere Spanne. */
+function istBesser(neu: Wissensstand, alt: Wissensstand | undefined): boolean {
+  if (!alt) return true;
+  if (neu.stufe === 'SCHAETZUNG' && alt.stufe === 'SCHAETZUNG')
+    return neu.spanne[1] - neu.spanne[0] <= alt.spanne[1] - alt.spanne[0];
+  return wissensRang(neu) >= wissensRang(alt);
+}
+
+/** Arbeitet ein Ergebnis ein: Merkmale nur, wenn sie das Wissen verbessern, Auftrag von laufend nach erledigt. */
 export function einarbeiten(
   w: AngebotsWissen,
   erg: AufdeckungsErgebnis,
@@ -153,8 +180,7 @@ export function einarbeiten(
   const merkmale = { ...w.merkmale };
   for (const m of MERKMALE) {
     const neu = erg.merkmale[m];
-    const alt = merkmale[m];
-    if (neu && (!alt || wissensRang(neu) >= wissensRang(alt))) merkmale[m] = neu;
+    if (neu && istBesser(neu, merkmale[m])) merkmale[m] = neu;
   }
   return {
     merkmale,
@@ -204,6 +230,10 @@ export function pruefKosten(
   ueberMakler = false,
 ): Cents {
   if (art === 'BESICHTIGUNG') return cents(p.kostenBesichtigungCent);
+  if (art === 'GUTACHTER') {
+    const je = Math.max(0, einheiten - 1) * p.mfhGutachterJeEinheitBp;
+    return cents(Math.round((p.kostenGutachterCent * (EINS + je)) / EINS));
+  }
   const zuschlagBp = Math.max(0, einheiten - 1) * p.mfhUnterlagenJeEinheitBp;
   const voll = Math.round((p.kostenUnterlagenCent * (EINS + zuschlagBp)) / EINS);
   return cents(ueberMakler ? Math.round((voll * p.unterlagenMaklerAnteilBp) / EINS) : voll);
@@ -226,6 +256,7 @@ export function pruefDauer(
   einheiten = 1,
 ): { min: number; max: number } {
   if (art === 'BESICHTIGUNG') return { min: p.dauerBesichtigung, max: p.dauerBesichtigung };
+  if (art === 'GUTACHTER') return { min: p.dauerGutachter, max: p.dauerGutachter };
   const plus = einheiten > 1 ? p.mfhUnterlagenDauerPlus : 0;
   return { min: p.dauerUnterlagenMin + plus, max: p.dauerUnterlagenMax + plus };
 }

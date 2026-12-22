@@ -8,13 +8,31 @@ import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
 import { istAlleineigentum } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
+import { cents } from '../kern/geld.ts';
+import { wegIdFuer } from '../weg/hausgeld.ts';
+import type { Weg } from '../weg/typen.ts';
+import { spielerAnteilCent } from '../weg/versammlung.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
-import { altere, gebaeudeErzeugen, notreparatur } from './bauteile.ts';
+import { altere, type BauteilMangel, gebaeudeErzeugen, notreparatur } from './bauteile.ts';
 import { hazard } from './hazard.ts';
 import { projekteA04 } from './projekte.ts';
 import type { Gebaeude } from './typen.ts';
 
 const EINS = 10_000;
+
+/**
+ * Bauteilmängel des Objekts mit den Kosten, die sie auslösen. Bei einer Sonderumlage zahlt die Gemeinschaft zuerst aus der
+ * Rücklage und legt nur den Rest um. Damit bei dir der Betrag des Mangels ankommt, kommt dein Anteil an der Rücklage dazu.
+ */
+function bauteilMaengel(o: Objekt, weg: Weg | undefined): BauteilMangel[] {
+  const liste: BauteilMangel[] = [];
+  for (const m of o.maengel ?? []) {
+    if (!m.bauteil || m.status === 'ERLEDIGT') continue;
+    const ruecklage = m.code === 'SONDERUMLAGE' && weg ? spielerAnteilCent(weg, weg.ruecklageCent) : 0;
+    liste.push({ bauteil: m.bauteil, kostenCent: cents(m.kostenCent + ruecklage) });
+  }
+  return liste;
+}
 
 function gebaeudeA04(ctx: SchrittKontext): void {
   const { s, monat } = ctx;
@@ -34,6 +52,7 @@ function gebaeudeA04(ctx: SchrittKontext): void {
         monat,
         rng: ctx.rng,
         alleineigentum: istAlleineigentum(o),
+        ...(o.maengel ? { maengel: bauteilMaengel(o, s.weg[wegIdFuer(o.id)]) } : {}),
       });
     let veraendert = vorhanden === undefined;
     const bauteile = g.bauteile.map((b0) => {

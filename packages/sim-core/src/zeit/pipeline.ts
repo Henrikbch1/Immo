@@ -2,6 +2,7 @@
  * Registrierte Engines der Monats-Pipeline (02 §0.3, §1.5). Eine neue Engine = eine Zeile in `ENGINES`;
  * ihre Schritte laufen nach `SchrittId` sortiert (Teil A vor B, dann numerisch), bei gleicher Id in Listenreihenfolge.
  * Die Reihenfolge ist Teil der rulesVersion. Z6: makro (B02), region (B03), angebote (B07), akquise (B08 nach spieler). Z7: bank (A05, A07) vor akquise (A07, B06), damit die Auszahlung vor dem Kaufpreis bucht.
+ * ZF: maengel (A09) nach verkauf (A08), weg (A09) und gebaeude (A04), damit der Stand der Mängel dem Monat folgt.
  */
 import { akquiseEngine } from '../akquise/engine.ts';
 import { angebotEngine } from '../angebote/engine.ts';
@@ -12,6 +13,7 @@ import { dienstleisterEngine } from '../dienstleister/engine.ts';
 import { ereignisEngine } from '../ereignisse/engine.ts';
 import { gebaeudeEngine } from '../gebaeude/engine.ts';
 import { krisenEngine } from '../krise/engine.ts';
+import { maengelEngine } from '../maengel/engine.ts';
 import { makroEngine } from '../makro/engine.ts';
 import { netzwerkEngine } from '../netzwerk/engine.ts';
 import { regionEngine } from '../region/engine.ts';
@@ -42,6 +44,7 @@ export const ENGINES: readonly Engine[] = [
   betriebskostenEngine,
   gebaeudeEngine,
   versicherungEngine,
+  maengelEngine,
   steuerEngine,
   jahresabschlussEngine,
   ereignisEngine,

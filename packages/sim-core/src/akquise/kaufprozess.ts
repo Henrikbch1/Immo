@@ -21,6 +21,8 @@ import { type Kaufnebenkosten, kaufnebenkosten } from '../kalkulation/kalkulatio
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
+import { fundNachricht, maengelBeiUebergabe } from '../maengel/logik.ts';
+import { wahrheitSichtbar } from '../maengel/select.ts';
 import { type Bundesland, pw } from '../parameter/parameter.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
 import { uebernahmeAnlegen, uebernahmenMfhAnlegen } from '../vermietung/uebernahme.ts';
@@ -29,8 +31,9 @@ import type { Welt, WeltLand } from '../welt/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { dealSchritt, istEnde } from './deal.ts';
 import { akquiseParameter } from './parameter.ts';
-import type { Deal, Gebot, KaufErwartung } from './typen.ts';
+import type { Deal, Gebot, KaufErwartung, PruefArt } from './typen.ts';
 import {
+  befundHebelCent,
   gegenangebot,
   reservationspreis,
   verkaeuferAntwort,
@@ -210,9 +213,9 @@ function naechsteDealId(s: Spielstand): string {
 
 function startStatus(s: Spielstand, angebotId: string): Deal['status'] {
   const w = s.wissen[angebotId];
-  const gemacht = (art: 'BESICHTIGUNG' | 'UNTERLAGEN') =>
+  const gemacht = (art: PruefArt) =>
     w?.erledigt.some((e) => e.art === art && e.ergebnis === 'FERTIG') ?? false;
-  if (gemacht('UNTERLAGEN')) return 'DETAILPRUEFUNG';
+  if (gemacht('UNTERLAGEN') || gemacht('GUTACHTER')) return 'DETAILPRUEFUNG';
   if (gemacht('BESICHTIGUNG')) return 'BESICHTIGUNG';
   return 'SICHTUNG';
 }
@@ -227,7 +230,8 @@ export function wendeDealBefehlAn(s: Spielstand, b: DealBefehl, welt: Welt | nul
       const region = s.regionen[a.regionId];
       if (!statisch || !region) throw new RangeError(`Welt oder Region fehlt für ${a.regionId}`);
       const id = naechsteDealId(s);
-      const fair = wertKern(statisch, region, a.wahr, bewertungParameter());
+      // Wie beim Angebotspreis: Der Verkäufer rechnet mit dem Zustand, den er zeigt (ZF).
+      const fair = wertKern(statisch, region, wahrheitSichtbar(a.wahr), bewertungParameter());
       const u = strom(s.meta.seed, 'NEGOTIATION', id).zahl(0);
       const reservationCent = reservationspreis(
         fair,
@@ -440,10 +444,13 @@ export function dealsA07(ctx: SchrittKontext): void {
     const g = d.status === 'BEURKUNDUNG' ? undefined : offenesGebot(d);
     if (g && g.monat <= monat) {
       const wurf = ctx.rng('NEGOTIATION', d.id, g.runde);
-      const erste = verkaeuferAntwort(d, g, a.preisCent, wurf, p);
-      const res = wirksamerReservationspreis(d, a.preisCent);
+      // Belegte Mängel senken Forderung und Reservationspreis (ZF, 02 §2.4).
+      const hebel = befundHebelCent(s.wissen[a.id]?.befunde, p);
+      const preis = cents(Math.max(0, a.preisCent - hebel));
+      const erste = verkaeuferAntwort(d, g, preis, wurf, p, hebel);
+      const res = wirksamerReservationspreis(d, preis, hebel);
       const vorgaenger = d.gebote.slice(0, -1).findLast((x) => x.gegenCent !== undefined)?.gegenCent;
-      const forderung = cents(Math.min(vorgaenger ?? a.preisCent, a.preisCent));
+      const forderung = cents(Math.min(vorgaenger ?? preis, preis));
       const gegen = erste === 'GEGEN' ? gegenangebot(g.preisCent, forderung, res, p.rundungCent) : undefined;
       // Ein Gegenangebot, das nicht über deinem Gebot liegt, ist keins: Gebot in Höhe der letzten Forderung gilt als angenommen.
       const antwort = gegen !== undefined && gegen <= g.preisCent ? 'ANGENOMMEN' : erste;
@@ -546,6 +553,7 @@ export function dealsB06(ctx: SchrittKontext): void {
         kaufpreisCent: d.einigungCent as Cents,
         knkCent: bezahltKnk(s, d.id),
         nlw: monat,
+        maengel: maengelBeiUebergabe(a.wahr, s.wissen[a.id]?.befunde, monat),
         darlehenIds: Object.values(s.darlehen)
           .filter((x) => x.dealId === d.id)
           .map((x) => x.id)
@@ -576,6 +584,19 @@ export function dealsB06(ctx: SchrittKontext): void {
       });
       d = dealSchritt(d, 'NLW');
       ctx.melde(info('UEBERGABE', monat, d.id, { dealId: d.id, objektId, angebotId: d.angebotId }));
+      // ZF: Was du bei der Schlüsselübergabe siehst und vorher nicht belegt hattest.
+      for (const m of objekt.maengel)
+        if (m.entdeckt?.durch === 'UEBERGABE')
+          ctx.melde(
+            fundNachricht(
+              objekt,
+              m,
+              'UEBERGABE',
+              s.wissen[a.id],
+              monat,
+              uebernahmen.some((x) => x.vertrag),
+            ),
+          );
     }
     if (d !== vorher) setze(ctx, d);
   }

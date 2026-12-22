@@ -24,6 +24,8 @@ function ap(
 export const AP_KOSTEN = {
   besichtigungBuchen: 1,
   unterlagenAnfordern: 1,
+  gutachterBestellen: 1,
+  mangelBeheben: 1,
   dealStarten: 1,
   kreditanfrage: 1,
   inserieren: 1,

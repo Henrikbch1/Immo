@@ -40,6 +40,8 @@ export interface Bauteil {
   ausgefallenSeit?: MonthIndex;
   /** Notreparaturen seit dem Einbau: verkürzen die verbleibende Lebensdauer. */
   notreparaturen?: number;
+  /** War beim Kauf ein Mangel (ZF): überfällig, teurer und anfälliger, bis es ersetzt ist. */
+  mangel?: true;
 }
 
 export type WissensQuelle = 'UNBEKANNT' | 'UNTERLAGEN' | 'BESICHTIGUNG' | 'NACHWEIS';

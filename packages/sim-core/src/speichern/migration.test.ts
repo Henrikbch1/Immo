@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bankenErzeugen } from '../bank/profile.ts';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
+import type { Objekt } from '../bestand/typen.ts';
 import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
@@ -326,14 +327,24 @@ describe('Migration auf Schema 10', () => {
     expect(pruefeInvarianten(s)).toEqual([]);
   });
 
-  it('v3 migriert ist bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
+  it('v3 migriert ist bis auf den Kaufpreis bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
     const neu = startMitObjekt(weltMit(MPB_GILT));
     const m = migriere(V3);
-    // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH (Ursache der
-    // Hash-Änderung beim Neuspielen). Seit Z17 T1 trägt V3 den gespeicherten Pfad des P3-Modells (Makro und Regionen). Alles andere, vor allem das Objekt mit Einheit und Vertrag, bleibt bitgleich.
+    // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH, seit ZF steht ein
+    // verdeckter Mangel nicht mehr im Preis (Ursache der Abweichungen beim Neuspielen). Seit Z17 T1 trägt V3 den gespeicherten
+    // Pfad des P3-Modells (Makro und Regionen). Was vom Kaufpreis abhängt, steht in dieser Liste; alles andere bleibt bitgleich.
+    const { konten, journal, posteingang, historie, befehlslog, deals, zeit, angebote, makro, regionen } = m;
+    const vomPreis = { konten, journal, posteingang, historie, befehlslog, deals };
+    const o = neu.objekte.O1 as Objekt;
+    const alt = m.objekte.O1 as Objekt;
+    const { maengel, ...ohneMaengel } = o;
+    expect(maengel?.map((x) => x.code)).toEqual(['BAULAST']);
+    const objekte = { O1: { ...ohneMaengel, kaufpreisCent: alt.kaufpreisCent, knkCent: alt.knkCent } };
     expect(spielstandHash(m)).toBe(
-      spielstandHash({ ...neu, zeit: m.zeit, angebote: m.angebote, makro: m.makro, regionen: m.regionen }),
+      spielstandHash({ ...neu, zeit, angebote, makro, regionen, ...vomPreis, objekte }),
     );
+    // Gekaufte Objekte alter Stände bekommen nachträglich keine Folgen.
+    expect(alt.maengel).toBeUndefined();
     expect(spielstandHash(migriere(klon(V3)))).toBe(spielstandHash(migriere(klon(V3))));
   });
 });

@@ -52,11 +52,19 @@ export function bauMinderungBp(s: Pick<Spielstand, 'projekte'>, objektId: string
   return bp(max);
 }
 
-/** Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel): Heizungsausfall oder Bauarbeiten, der größere Wert. */
-export function mangelMinderungBp(s: Pick<Spielstand, 'gebaeude' | 'projekte'>, objektId: string): Bp {
+/**
+ * Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel): Heizungsausfall, sichtbare Feuchte (ZF) oder
+ * Bauarbeiten, der größte Wert.
+ */
+export function mangelMinderungBp(
+  s: Pick<Spielstand, 'gebaeude' | 'projekte'> & Partial<Pick<Spielstand, 'objekte'>>,
+  objektId: string,
+): Bp {
   const g = gebaeudeOrNull(s, objektId);
   const heizung = g && heizungAusgefallen(g) ? pw('building.minderung.HEIZUNG') : 0;
-  return bp(Math.max(heizung, bauMinderungBp(s, objektId)));
+  const nass = s.objekte?.[objektId]?.maengel?.some((m) => m.code === 'FEUCHTE' && m.status === 'AKUT');
+  const feuchte = nass ? pw('mangel.feuchte.minderung') : 0;
+  return bp(Math.max(heizung, feuchte, bauMinderungBp(s, objektId)));
 }
 
 export interface BauteilSicht {

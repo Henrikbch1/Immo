@@ -13,6 +13,7 @@ import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Zufall } from '../kern/zufall.ts';
+import { bekannteMaengel, wahrheitAktuell } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Gutachten } from '../verkauf/typen.ts';
@@ -25,16 +26,19 @@ const EINS = 10_000;
 
 /** Wertzuwachs aller abgenommenen Maßnahmen des Objekts (INV-20: je Maßnahme höchstens Kosten mal Faktor), nur nach `ab`. */
 export function wertzuwachsObjekt(
-  s: Pick<Spielstand, 'projekte'>,
+  s: Pick<Spielstand, 'projekte'> & Partial<Pick<Spielstand, 'objekte'>>,
   objektId: string,
   ab: MonthIndex = Number.NEGATIVE_INFINITY as MonthIndex,
 ): Cents {
+  const maengel = s.objekte?.[objektId]?.maengel;
   let summe = 0;
   for (const id of Object.keys(s.projekte).sort()) {
     const p = s.projekte[id];
     if (!p || p.objektId !== objektId || p.status !== 'ABGENOMMEN') continue;
     if ((p.abnahmeMonat ?? 0) < ab) continue;
-    summe += wertzuwachsCent(p);
+    // Behob das Projekt einen Mangel, ist dessen Abzug schon weg: Nur was darüber hinausgeht, kommt dazu (INV-20, ZF).
+    const behoben = maengel?.find((m) => m.projektId === p.id)?.kostenCent ?? 0;
+    summe += Math.max(0, wertzuwachsCent(p) - behoben);
   }
   return cents(summe);
 }
@@ -53,7 +57,8 @@ export function sichtWahr(
   const a = Object.hasOwn(s.angebote, o.angebotId) ? s.angebote[o.angebotId] : undefined;
   const region = s.regionen[o.regionId];
   if (!a || !region) return o.kaufpreisCent;
-  return cents(wertKern(statisch, region, a.wahr, bewertungParameter()) + wertzuwachsObjekt(s, objektId));
+  const wahr = wahrheitAktuell(o, a.wahr);
+  return cents(wertKern(statisch, region, wahr, bewertungParameter()) + wertzuwachsObjekt(s, objektId));
 }
 
 /** Standardnormalverteilte Zahl aus 12 gleichverteilten Ziehungen (Irwin-Hall, ohne Logarithmus): Mittel 0, Streuung 1. */
@@ -100,7 +105,7 @@ function geprueft(
 
 /**
  * Annahme des Spielers über das Objekt: bekannt sind Fläche, Baujahr und die Region; Lage (Mikrolage) und Mängel zählen erst
- * nach einer Prüfung, Zustand gilt als „mittel“, die Marktmiete als Regionsniveau. Keine Zeile liest `Angebot.wahr`.
+ * nach einer Prüfung oder wenn sie sich gezeigt haben, Zustand gilt als „mittel“, die Marktmiete als Regionsniveau. Keine Zeile liest `Angebot.wahr`.
  */
 function annahme(
   s: Pick<Spielstand, 'objekte' | 'einheiten' | 'wissen' | 'regionen'>,
@@ -122,10 +127,13 @@ function annahme(
   const mikro = wissen?.merkmale.MIKROLAGE;
   const lageGeprueft = geprueft(mikro);
   const maengel: Mangel[] = [];
-  for (const [merkmal, code] of MERKMAL_ZU_MANGEL) {
-    const w = wissen?.merkmale[merkmal];
-    if (geprueft(w) && w.wert > 0) maengel.push({ code, kostenCent: cents(w.wert) });
-  }
+  // Seit ZF führt das Objekt selbst, was du kennst und was behoben ist; vorher zählte nur das Prüfergebnis.
+  if (o.maengel) maengel.push(...bekannteMaengel(o));
+  else
+    for (const [merkmal, code] of MERKMAL_ZU_MANGEL) {
+      const w = wissen?.merkmale[merkmal];
+      if (geprueft(w) && w.wert > 0) maengel.push({ code, kostenCent: cents(w.wert) });
+    }
   const mfh = o.art === 'MFH';
   return {
     lageGeprueft,
@@ -178,7 +186,11 @@ export function sichtSpieler(
   }
   if (letztes) {
     const fortgeschrieben = roundHalfAwayFromZero((letztes.wertCent * region.preisIdx) / letztes.preisIdx);
-    const zuwachs = wertzuwachsObjekt(s, objektId, (letztes.fertig + 1) as MonthIndex);
+    const seit = (letztes.fertig + 1) as MonthIndex;
+    // Ein seit dem Gutachten behobener Mangel drückt den Wert nicht mehr (ZF).
+    let behoben = 0;
+    for (const m of o.maengel ?? []) if ((m.erledigt ?? 0) >= seit) behoben += m.kostenCent;
+    const zuwachs = cents(wertzuwachsObjekt(s, objektId, seit) + behoben);
     const mitte = cents(fortgeschrieben + zuwachs);
     const [von, bis] = bandUm(mitte, letztes.genauigkeitBp);
     return {

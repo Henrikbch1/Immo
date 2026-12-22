@@ -9,6 +9,7 @@ import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { AntragEingabe } from '../kalkulation/bankkennzahlen.ts';
 import { type Cents, cents } from '../kern/geld.ts';
+import { wahrheitNachWissen } from '../maengel/select.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 
@@ -63,7 +64,7 @@ function kapitaldienst(s: Spielstand, objektId: string): Cents {
   return cents(Math.abs(summe));
 }
 
-/** Marktwert der Mitte des Modells (wahrer Wertkern, INV-17); ohne Welt der Kaufpreis. */
+/** Marktwert der Mitte des Modells (Wertkern mit den bekannten Mängeln, INV-17); ohne Welt der Kaufpreis. */
 export function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null): Cents {
   const o = s.objekte[objektId];
   if (!o) return cents(0);
@@ -71,7 +72,7 @@ export function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null)
   const region = s.regionen[o.regionId];
   const statisch = welt?.regionen.find((r) => r.id === o.regionId);
   if (!a || !region || !statisch) return o.kaufpreisCent;
-  return wertKern(statisch, region, a.wahr, bewertungParameter());
+  return wertKern(statisch, region, wahrheitNachWissen(o, a.wahr), bewertungParameter());
 }
 
 /** Restschuld der ausgezahlten Darlehen eines Objekts. */

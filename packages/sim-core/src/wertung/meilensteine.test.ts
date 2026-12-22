@@ -1,11 +1,15 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import type { Objekt } from '../bestand/typen.ts';
+import { sichtWahr } from '../bewertung/sichten.ts';
 import { cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { bekannteMaengel } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, reichesSpiel, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
+import { regionStatisch } from '../welt/typen.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
 import { meilensteineErfuellt, meilensteinStand, neueMeilensteine } from './meilensteine.ts';
 import { fuehreMusterAktionAus, type MusterAktion } from './musterloesung.ts';
@@ -115,15 +119,23 @@ describe('Meilensteine (02 §2.18)', () => {
 });
 
 describe('Anti-Manipulation (INV-16)', () => {
-  it('ein Gutachten ändert weder Nettovermögen noch Meilensteine', () => {
+  it('ein Gutachten ändert den wahren Wert nicht und bringt weder Vermögen noch Meilensteine', () => {
     const s = startMitObjekt(WELT);
     const x = tue(s, WELT, { typ: 'gutachtenBeauftragen', objektId: 'O1' });
     const y = monate(x, WELT, 3);
     const ohne = monate(s, WELT, 3);
-    expect(nettovermoegenBand(y, WELT).nominal.mitteCent + (s.konten.giroCent - x.konten.giroCent)).toBe(
+    const statisch = regionStatisch(WELT, 'R01');
+    expect(sichtWahr(y, statisch, 'O1')).toBe(sichtWahr(ohne, statisch, 'O1'));
+    // ZF: Das Vermögen rechnet mit den bekannten Mängeln. Deckt das Gutachten einen auf, sinkt es um dessen Kosten, nie mehr.
+    const honorar = s.konten.giroCent - x.konten.giroCent;
+    const gefunden = bekannteMaengel(y.objekte.O1 as Objekt).reduce((a, m) => a + m.kostenCent, 0);
+    expect(bekannteMaengel(ohne.objekte.O1 as Objekt)).toEqual([]);
+    expect(gefunden).toBeGreaterThan(0);
+    expect(nettovermoegenBand(y, WELT).nominal.mitteCent + honorar + gefunden).toBe(
       nettovermoegenBand(ohne, WELT).nominal.mitteCent,
     );
-    expect([...meilensteineErfuellt(y, WELT)]).toEqual([...meilensteineErfuellt(ohne, WELT)]);
+    const vorher = meilensteineErfuellt(ohne, WELT);
+    expect([...meilensteineErfuellt(y, WELT)].every((id) => vorher.has(id))).toBe(true);
   });
 
   it('Property: Informationsaktionen bringen keinen Meilenstein', () => {

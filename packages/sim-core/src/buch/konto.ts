@@ -50,7 +50,7 @@ export function kontoErklaerung(stand: Spielstand, monat?: MonthIndex): Kennzahl
     eingabe('gehaltSumme', summen.GEHALT, 'EUR'),
     lebenshaltung,
   ];
-  const pruefkosten = summen.BESICHTIGUNG + summen.UNTERLAGEN;
+  const pruefkosten = summen.BESICHTIGUNG + summen.UNTERLAGEN + summen.GUTACHTER;
   if (pruefkosten !== 0) herleitung.push(eingabe('pruefkostenSumme', -pruefkosten, 'EUR', '−'));
   const kaufpreis = summen.KAUFPREIS;
   if (kaufpreis !== 0) herleitung.push(eingabe('kaufpreisSumme', -kaufpreis, 'EUR', '−'));

@@ -51,6 +51,8 @@ describe('Pipeline-Registrierung', () => {
       'A07',
       'A07',
       'A08',
+      // ZF: Mängel nach der Versammlung im selben Schritt.
+      'A09',
       'A09',
       'A10',
       'A10',

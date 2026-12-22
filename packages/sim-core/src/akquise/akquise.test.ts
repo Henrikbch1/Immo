@@ -68,7 +68,7 @@ function mitAllenMaengeln(a: Angebot): Angebot {
   };
 }
 
-/** Aufdeckungsmatrix 02 §2.4, Spalten Besichtigung und Unterlagen, Zelle für Zelle (– = nicht aufgeführt). */
+/** Aufdeckungsmatrix 02 §2.4, Spalten Besichtigung, Unterlagen und Gutachter, Zelle für Zelle (– = nicht aufgeführt). */
 const MATRIX_DOKU: readonly [PruefArt, Merkmal, Aufdeckung][] = [
   ['BESICHTIGUNG', 'MIKROLAGE', 'VOLL'], // ✓
   ['BESICHTIGUNG', 'WOHNFLAECHE', 'SPANNE'], // grob
@@ -76,9 +76,11 @@ const MATRIX_DOKU: readonly [PruefArt, Merkmal, Aufdeckung][] = [
   ['BESICHTIGUNG', 'FEUCHTE', 'VERDACHT'], // Verdacht
   ['UNTERLAGEN', 'IST_MIETE', 'VOLL'], // ✓ Mietverträge, Mieterliste, Zahlungseingang
   ['UNTERLAGEN', 'WOHNFLAECHE', 'VOLL'], // ✓ WoFlV
-  ['UNTERLAGEN', 'GEWERKE', 'VOLL'], // ✓ Nachweise
+  ['UNTERLAGEN', 'GEWERKE', 'SPANNE'], // ◐ Alter laut Nachweis, Zustand offen (ZF)
   ['UNTERLAGEN', 'WEG', 'VOLL'], // ✓ Protokolle, Wirtschaftsplan, Vermögensbericht
   ['UNTERLAGEN', 'GRUNDBUCH', 'VOLL'], // ✓ Auszug, Behördenauskünfte
+  ['GUTACHTER', 'GEWERKE', 'VOLL'], // ✓ Zustand mit Kosten (ZF)
+  ['GUTACHTER', 'FEUCHTE', 'VOLL'], // ✓ Ursache und Kosten (ZF)
 ];
 
 describe('Aufdeckungsmatrix (02 §2.4)', () => {
@@ -104,13 +106,13 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
         stufe: 'GEPRUEFT',
         wert: t,
         genauigkeitBp: P.genauigkeitGeprueftBp,
-        quelle: art === 'UNTERLAGEN' ? 'UNTERLAGE' : 'BESICHTIGUNG',
+        quelle: { BESICHTIGUNG: 'BESICHTIGUNG', UNTERLAGEN: 'UNTERLAGE', GUTACHTER: 'GUTACHTEN' }[art],
         monat,
       });
     } else {
       expect(w?.stufe).toBe('SCHAETZUNG');
       if (w?.stufe !== 'SCHAETZUNG') return;
-      expect(w.basis).toBe('BESICHTIGUNG');
+      expect(w.basis).toBe(art);
       expect(w.spanne[0]).toBeLessThanOrEqual(t);
       expect(w.spanne[1]).toBeGreaterThanOrEqual(t);
       expect(w.spanne[1]).toBeGreaterThan(w.spanne[0]);
@@ -153,14 +155,14 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     ).toBeUndefined();
   });
 
-  it('Befunde: Unterlagen belegen Gewerk, Sonderumlage, Baulast, Mietrückstand; Feuchte erst mit Gutachten', () => {
+  it('Befunde: Unterlagen belegen Sonderumlage, Baulast, Mietrückstand; Gewerk und Feuchte erst der Gutachter', () => {
     const z = strom(SEED, 'INSPECTION', 'befunde');
     expect(aufdecken(a, 'UNTERLAGEN', 0 as never, z).befunde).toEqual({
-      GEWERK: 1_800_000,
       SONDERUMLAGE: 700_000,
       BAULAST: 400_000,
       MIETRUECKSTAND: 150_000,
     });
+    expect(aufdecken(a, 'GUTACHTER', 0 as never, z).befunde).toEqual({ GEWERK: 1_800_000, FEUCHTE: 900_000 });
     expect(aufdecken(a, 'BESICHTIGUNG', 0 as never, z).befunde).toEqual({});
   });
 
@@ -169,7 +171,9 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     const auftrag = (art: PruefArt) => ({ art, beauftragt: monat, fertig: monat, kostenCent: cents(0) });
     const u = auftrag('UNTERLAGEN');
     const b = auftrag('BESICHTIGUNG');
-    let w = { ...leeresWissen(), laufend: [u, b] };
+    const g = auftrag('GUTACHTER');
+    let w = { ...leeresWissen(), laufend: [g, u, b] };
+    w = einarbeiten(w, aufdecken(a, 'GUTACHTER', monat, strom(SEED, 'INSPECTION', 'g')), g);
     w = einarbeiten(w, aufdecken(a, 'UNTERLAGEN', monat, strom(SEED, 'INSPECTION', 'u')), u);
     w = einarbeiten(w, aufdecken(a, 'BESICHTIGUNG', monat, strom(SEED, 'INSPECTION', 'b')), b);
     expect(w.merkmale.WOHNFLAECHE?.stufe).toBe('GEPRUEFT');
@@ -177,9 +181,24 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     expect(w.merkmale.MIKROLAGE?.stufe).toBe('GEPRUEFT');
     expect(w.laufend).toEqual([]);
     expect(w.erledigt.map((e) => [e.art, e.ergebnis])).toEqual([
+      ['GUTACHTER', 'FERTIG'],
       ['UNTERLAGEN', 'FERTIG'],
       ['BESICHTIGUNG', 'FERTIG'],
     ]);
+  });
+
+  it('Zwei Schätzungen: Die engere Spanne bleibt, egal in welcher Reihenfolge (ZF)', () => {
+    const monat = start().uhr.monat;
+    const auftrag = (art: PruefArt) => ({ art, beauftragt: monat, fertig: monat, kostenCent: cents(0) });
+    const nach = (reihe: readonly PruefArt[]) => {
+      let w = { ...leeresWissen(), laufend: reihe.map(auftrag) };
+      for (const art of reihe)
+        w = einarbeiten(w, aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'eng', art)), auftrag(art));
+      return w.merkmale.GEWERKE;
+    };
+    const eins = nach(['UNTERLAGEN', 'BESICHTIGUNG']);
+    expect(eins).toEqual(nach(['BESICHTIGUNG', 'UNTERLAGEN']));
+    expect(eins).toMatchObject({ stufe: 'SCHAETZUNG', basis: 'BESICHTIGUNG' });
   });
 
   it('Schätzspanne enthält immer den wahren Wert (Property)', () => {

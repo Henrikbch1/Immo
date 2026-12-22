@@ -9,7 +9,7 @@ import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { Zufall } from '../kern/zufall.ts';
 import type { MarktPhase } from '../region/typen.ts';
 import { type AkquiseParameter, akquiseParameter } from './parameter.ts';
-import type { Deal, Gebot } from './typen.ts';
+import type { AngebotsWissen, Deal, Gebot } from './typen.ts';
 
 const EINS = 10_000;
 
@@ -43,9 +43,25 @@ export function reservationspreis(
   return cents(roundHalfAwayFromZero((fairCent * (EINS - bereit)) / EINS));
 }
 
-/** Reservationspreis, wie der Verkäufer ihn jetzt anlegt: nie über seinem aktuellen Angebotspreis. */
-export function wirksamerReservationspreis(d: Deal, angebotspreisCent: Cents): Cents {
-  return cents(Math.min(d.verdeckt.reservationCent, angebotspreisCent));
+/**
+ * Verhandlungshebel (02 §2.4, ZF): Anteil der belegten Mängelkosten, um den der Verkäufer seine Forderung und seinen
+ * Reservationspreis senkt. Es zählen nur Befunde aus Unterlagen oder Gutachten; ein Verdacht senkt nichts.
+ */
+export function befundHebelCent(
+  befunde: AngebotsWissen['befunde'] | undefined,
+  p: AkquiseParameter = akquiseParameter(),
+): Cents {
+  let summe = 0;
+  for (const kosten of Object.values(befunde ?? {})) summe += kosten;
+  return cents(roundHalfAwayFromZero((summe * p.befundAnteilBp) / EINS));
+}
+
+/**
+ * Reservationspreis, wie der Verkäufer ihn jetzt anlegt: um den Hebel belegter Mängel gesenkt und nie über seiner aktuellen
+ * Forderung (`forderungCent`, bereits nach dem Hebel).
+ */
+export function wirksamerReservationspreis(d: Deal, forderungCent: Cents, hebelCent = 0): Cents {
+  return cents(Math.max(0, Math.min(d.verdeckt.reservationCent - hebelCent, forderungCent)));
 }
 
 /**
@@ -60,8 +76,10 @@ export function verkaeuferAntwort(
   angebotspreisCent: Cents,
   wurf: Zufall,
   p: AkquiseParameter = akquiseParameter(),
+  /** Hebel belegter Mängel; `angebotspreisCent` ist dann die schon gesenkte Forderung. */
+  hebelCent = 0,
 ): NonNullable<Gebot['antwort']> {
-  const res = wirksamerReservationspreis(d, angebotspreisCent);
+  const res = wirksamerReservationspreis(d, angebotspreisCent, hebelCent);
   if (gebot.preisCent >= Math.floor(angebotspreisCent / 100) * 100) return 'ANGENOMMEN';
   // Rückschritt: wer unter sein eigenes früheres Gebot geht, bekommt eine Absage (02 §3.2, kein Gratis-Neuwurf).
   const frueher = d.gebote.filter((x) => x.antwort !== undefined).map((x) => x.preisCent);

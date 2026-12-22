@@ -20,6 +20,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { krisenFehler, wendeKrisenBefehlAn } from '../krise/befehle.ts';
 import type { Glaeubiger, OptionId } from '../krise/typen.ts';
+import { mangelFehler, wendeMangelBefehlAn } from '../maengel/befehle.ts';
 import { netzwerkFehler, wendeNetzwerkBefehlAn } from '../netzwerk/befehle.ts';
 import { pw } from '../parameter/parameter.ts';
 import type {
@@ -63,6 +64,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
+  /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
+  | (BefehlBasis & { typ: 'gutachterBestellen'; angebotId: string })
+  /** ZF: bekannte Feuchte im Bestand sanieren lassen, Kosten sofort. */
+  | (BefehlBasis & { typ: 'mangelBeheben'; objektId: string })
   /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Wirkt nur auf Hinweise, nicht auf Fachwerte. */
   | (BefehlBasis & { typ: 'hilfestufeSetzen'; stufe: Hilfestufe })
   /** Einstellungen (Z8): wann „Weiter“ den Monatsbericht öffnet (03 S-07) und ab welchem Kontostand die Reserve warnt. */
@@ -345,6 +350,8 @@ export type FehlerCode =
   | 'ANSCHLUSS_GEWAEHLT'
   | 'ANSCHLUSS_GESPERRT'
   | 'GUTACHTEN_GUELTIG'
+  | 'MANGEL_UNBEKANNT'
+  | 'MANGEL_IN_ARBEIT'
   | 'KONTAKT_UNBEKANNT'
   | 'KONTAKT_PAUSE';
 
@@ -354,9 +361,12 @@ export interface Fehler {
 }
 
 /** Prüfschritt eines Befehls. */
-export const PRUEF_BEFEHL: Readonly<Record<'besichtigungBuchen' | 'unterlagenAnfordern', PruefArt>> = {
+export const PRUEF_BEFEHL: Readonly<
+  Record<'besichtigungBuchen' | 'unterlagenAnfordern' | 'gutachterBestellen', PruefArt>
+> = {
   besichtigungBuchen: 'BESICHTIGUNG',
   unterlagenAnfordern: 'UNTERLAGEN',
+  gutachterBestellen: 'GUTACHTER',
 };
 
 export function befehlsId(stand: Spielstand): string {
@@ -564,6 +574,8 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return netzwerkFehler(stand, b);
     case 'gutachtenBeauftragen':
       return gutachtenFehler(stand, b, welt);
+    case 'mangelBeheben':
+      return mangelFehler(stand, b);
     case 'verkaufStarten':
     case 'preisAendern':
     case 'angebotAnnehmen':
@@ -596,6 +608,7 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return merkFehler(stand, b.typ, b.angebotId, b.text);
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern':
+    case 'gutachterBestellen':
       return pruefFehler(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
   }
 }
@@ -814,6 +827,10 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
       neu = wendeGutachtenBefehlAn(stand, b, welt);
       break;
     }
+    case 'mangelBeheben': {
+      neu = wendeMangelBefehlAn(stand, b);
+      break;
+    }
     case 'verkaufStarten':
     case 'preisAendern':
     case 'angebotAnnehmen':
@@ -834,7 +851,8 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
       break;
     }
     case 'besichtigungBuchen':
-    case 'unterlagenAnfordern': {
+    case 'unterlagenAnfordern':
+    case 'gutachterBestellen': {
       neu = beauftrage(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
       break;
     }

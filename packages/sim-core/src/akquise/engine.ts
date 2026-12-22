@@ -17,6 +17,7 @@ import type { AngebotsWissen, PruefArt } from './typen.ts';
 const ERGEBNIS_CODE: Readonly<Record<PruefArt, NachrichtCode>> = {
   BESICHTIGUNG: 'BESICHTIGUNG_ERGEBNIS',
   UNTERLAGEN: 'UNTERLAGEN_ERGEBNIS',
+  GUTACHTER: 'GUTACHTER_ERGEBNIS',
 };
 
 function info(

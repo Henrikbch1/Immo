@@ -18,6 +18,7 @@ import { grestParameter } from '../kalkulation/kalkulation.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
+import { wahrheitBelegt } from '../maengel/select.ts';
 import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
@@ -84,7 +85,13 @@ export function antragEingabe(
   return {
     objekt: {
       kaufpreisCent: preis,
-      marktwertCent: wertKern(statisch, region, a.wahr, bewertungParameter()),
+      // Die Bank besichtigt nicht: Sie zieht nur ab, was belegt ist (ZF).
+      marktwertCent: wertKern(
+        statisch,
+        region,
+        wahrheitBelegt(a.wahr, s.wissen[a.id]?.befunde),
+        bewertungParameter(),
+      ),
       bundesland: land,
       ...(historischerSatz ? { grestMonat: s.uhr.monat } : {}),
       nkmIstMonatCent: a.wahr.istMieteCent,

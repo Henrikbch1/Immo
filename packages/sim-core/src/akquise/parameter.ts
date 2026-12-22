@@ -17,6 +17,11 @@ export type AkquiseParameterId =
   | 'acq.kosten.besichtigung'
   | 'acq.kosten.unterlagen'
   | 'acq.kosten.unterlagen.makler'
+  | 'acq.kosten.gutachter'
+  | 'acq.dauer.gutachter'
+  | 'acq.mfh.gutachter.jeEinheit'
+  | 'acq.genauigkeit.unterlagen'
+  | 'acq.verhandlung.befund.anteil'
   | 'acq.mfh.unterlagen.jeEinheit'
   | 'acq.mfh.unterlagen.dauerPlus'
   | 'acq.genauigkeit.besichtigung'
@@ -215,6 +220,19 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
       'DESIGN',
       { ...k, hinweis: 'Vorschlag Z7.' },
     ),
+    p(
+      'acq.verhandlung.befund.anteil',
+      'Anteil belegter Mängelkosten, um den der Verkäufer im Preis nachgibt',
+      8_000,
+      'bp',
+      'GESCHÄTZT',
+      {
+        ...k,
+        luecke: 'LR-14',
+        hinweis:
+          'Annahme ZF: 02 §2.4 nennt den Nachlass auf den Mängelbarwert, ohne Zahl. Ein Verdacht zählt nicht.',
+      },
+    ),
     p('acq.frist.gegenangebot', 'Gültigkeit eines Gegenangebots des Verkäufers', 1, 'monate', 'DESIGN', {
       ...k,
       hinweis: 'Vorschlag Z7.',
@@ -303,6 +321,28 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     },
   ),
   p(
+    'acq.kosten.gutachter',
+    'Honorar eines Bausachverständigen für eine Begehung vor dem Kauf (Wohnung)',
+    50_000,
+    'cent',
+    'GESCHÄTZT',
+    {
+      luecke: 'LR-10',
+      hinweis: 'Annahme ZF. Der Vault empfiehlt den Gutachter bei Verdacht, nennt aber kein Honorar.',
+    },
+  ),
+  p('acq.dauer.gutachter', 'Dauer bis zum Bericht des Bausachverständigen', 1, 'monate', 'GESCHÄTZT', {
+    luecke: 'LR-13',
+  }),
+  p(
+    'acq.mfh.gutachter.jeEinheit',
+    'Begehung eines Mehrfamilienhauses: Zuschlag je weitere Einheit auf das Honorar',
+    3_000,
+    'bp',
+    'GESCHÄTZT',
+    { luecke: 'LR-10', hinweis: 'Annahme ZF, gleicher Zuschlag wie bei den Unterlagen.' },
+  ),
+  p(
     'acq.mfh.unterlagen.jeEinheit',
     'Mieterliste und Mietverträge eines MFH: Zuschlag je weitere Einheit auf die Kosten der Unterlagen',
     3_000,
@@ -337,6 +377,18 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     { quelle: MATRIX, hinweis: 'Annahme Z6.' },
   ),
   p(
+    'acq.genauigkeit.unterlagen',
+    'Schätzspanne der Unterlagen für den Sanierungsbedarf (Alter bekannt, Zustand nicht), ±',
+    4_000,
+    'bp',
+    'DESIGN',
+    {
+      quelle: MATRIX,
+      hinweis:
+        'ZF: Papier belegt Baujahr und Beschlüsse, den Zustand zeigt erst der Besuch oder der Gutachter.',
+    },
+  ),
+  p(
     'acq.genauigkeit.geprueft',
     'Genauigkeit geprüfter Werte (Unterlage, Mikrolage vor Ort), ±',
     0,
@@ -369,6 +421,11 @@ export interface AkquiseParameter {
   kostenBesichtigungCent: number;
   kostenUnterlagenCent: number;
   unterlagenMaklerAnteilBp: number;
+  kostenGutachterCent: number;
+  dauerGutachter: number;
+  mfhGutachterJeEinheitBp: number;
+  genauigkeitUnterlagenBp: number;
+  befundAnteilBp: number;
   mfhUnterlagenJeEinheitBp: number;
   mfhUnterlagenDauerPlus: number;
   genauigkeitBesichtigungBp: number;
@@ -408,6 +465,11 @@ export function akquiseParameter(): AkquiseParameter {
     kostenBesichtigungCent: wert('acq.kosten.besichtigung'),
     kostenUnterlagenCent: wert('acq.kosten.unterlagen'),
     unterlagenMaklerAnteilBp: wert('acq.kosten.unterlagen.makler'),
+    kostenGutachterCent: wert('acq.kosten.gutachter'),
+    dauerGutachter: wert('acq.dauer.gutachter'),
+    mfhGutachterJeEinheitBp: wert('acq.mfh.gutachter.jeEinheit'),
+    genauigkeitUnterlagenBp: wert('acq.genauigkeit.unterlagen'),
+    befundAnteilBp: wert('acq.verhandlung.befund.anteil'),
     mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
     mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),
     genauigkeitBesichtigungBp: wert('acq.genauigkeit.besichtigung'),

@@ -10,6 +10,7 @@ import { wertKern } from '../bewertung/wertkern.ts';
 import type { BuchungsArt } from '../buch/arten.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { wahrheitNachWissen } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { stufeVon } from '../vermietung/eskalation.ts';
@@ -147,7 +148,8 @@ export function marktwertBand(s: Spielstand, welt: Welt, objektId: string): Mark
       quelle: 'KAUFPREIS',
     };
   }
-  const mitte = wertKern(regionStatisch(welt, o.regionId), region, a.wahr);
+  // Nur Mängel, die du kennst (02 §1.9): Der Marktwert im Bestand darf keinen verdeckten verraten (ZF).
+  const mitte = wertKern(regionStatisch(welt, o.regionId), region, wahrheitNachWissen(o, a.wahr));
   return {
     vonCent: cents(roundHalfAwayFromZero((mitte * (EINS - band)) / EINS)),
     bisCent: cents(roundHalfAwayFromZero((mitte * (EINS + band)) / EINS)),

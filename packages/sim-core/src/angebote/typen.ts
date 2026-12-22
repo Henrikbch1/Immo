@@ -3,6 +3,7 @@
  * `engine.ts`. Nur `expose`, `preisCent`, `kanal`, `eingestellt`, `preisschritt` und `status` sind für den Spieler
  * sichtbar; `wahr` und `verkaeufer` liest nur der Kern (Aufdeckung, Verhandlung), nie die Projektion (INV-09).
  */
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -14,6 +15,8 @@ export type MangelCode = (typeof MANGEL_CODES)[number];
 export interface Mangel {
   code: MangelCode;
   kostenCent: Cents;
+  /** Betroffenes Bauteil (ZF): `GEWERK` und `SONDERUMLAGE`. Nach dem Kauf ist genau dieses fällig. Fehlt bei alten Angeboten. */
+  bauteil?: BauteilTyp;
 }
 
 export type AngebotsKanal = 'PORTAL' | 'MAKLER' | 'OFFMARKET';

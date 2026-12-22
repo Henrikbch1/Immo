@@ -7,6 +7,7 @@ import { cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { type StromName, strom } from '../kern/zufall.ts';
+import { wahrheitSichtbar } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { regionStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
@@ -129,15 +130,41 @@ describe('Poisson über expDet (02 §2.3, 02 §1.6)', () => {
 });
 
 describe('Generator ETW (02 §2.3)', () => {
-  it('INV-17: Mittel des Angebotspreises ohne Aufschlag über 2.000 Angebote = wertKern ± 2 %', () => {
+  it('INV-17: Mittel des Angebotspreises ohne Aufschlag über 2.000 Angebote = Wert des sichtbaren Zustands ± 2 %', () => {
     const region = zustand(BREMEN);
     let ohneAufschlag = 0;
     let wert = 0;
     for (const a of BREMEN_2000) {
       ohneAufschlag += (a.preisCent * EINS) / (EINS + a.verkaeufer.aufschlagBp);
-      wert += wertKern(BREMEN, region, a.wahr);
+      wert += wertKern(BREMEN, region, wahrheitSichtbar(a.wahr));
     }
     expect(Math.abs(ohneAufschlag / wert - 1)).toBeLessThan(0.02);
+  });
+
+  it('ZF: Ein verdeckter Mangel steht nicht im Preis, der Verkäufer nennt ihn nicht', () => {
+    const region = zustand(BREMEN);
+    const mit = BREMEN_2000.filter((a) => a.wahr.maengel.some((m) => m.code === 'GEWERK'));
+    let preis = 0;
+    let sichtbar = 0;
+    let wahr = 0;
+    for (const a of mit) {
+      preis += (a.preisCent * EINS) / (EINS + a.verkaeufer.aufschlagBp);
+      sichtbar += wertKern(BREMEN, region, wahrheitSichtbar(a.wahr));
+      wahr += wertKern(BREMEN, region, a.wahr);
+    }
+    expect(mit.length).toBeGreaterThan(50);
+    expect(Math.abs(preis / sichtbar - 1)).toBeLessThan(0.03);
+    expect(wahr).toBeLessThan(sichtbar);
+  });
+
+  it('ZF: Gewerk nennt die Heizung, Sonderumlage ein Bauteil der Gemeinschaft, andere Mängel keins', () => {
+    for (const a of BREMEN_2000)
+      for (const m of a.wahr.maengel) {
+        if (m.code === 'GEWERK') expect(m.bauteil).toBe('HEIZUNG');
+        else if (m.code === 'SONDERUMLAGE')
+          expect(['DACH', 'FASSADE', 'FENSTER', 'LEITUNGEN']).toContain(m.bauteil);
+        else expect(m.bauteil).toBeUndefined();
+      }
   });
 
   it('Aufschlag im Mittel wie aus Phase und Motiv erwartet (Spannen 02 §2.3, ±60 bp)', () => {

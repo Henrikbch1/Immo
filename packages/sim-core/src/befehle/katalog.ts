@@ -53,6 +53,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   merkNotiz: { irreversibel: false },
   besichtigungBuchen: { irreversibel: true },
   unterlagenAnfordern: { irreversibel: true },
+  gutachterBestellen: { irreversibel: true },
+  /** ZF: Kosten und Dauer stehen in der Vorschau, es fällt kein Wurf. */
+  mangelBeheben: { irreversibel: false },
   dealStarten: { irreversibel: false },
   kaufangebot: { irreversibel: true },
   gegenangebotAnnehmen: { irreversibel: true },

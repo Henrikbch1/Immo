@@ -3,7 +3,7 @@
  * Angebotspreis) und kleine Welten mit und ohne Mietpreisbremse. Nur für Tests, nicht aus `index.ts` exportiert.
  */
 import { aktiveAngebotIds } from '../angebote/select.ts';
-import type { Angebot } from '../angebote/typen.ts';
+import type { Angebot, Mangel } from '../angebote/typen.ts';
 import { anwenden, type BefehlDaten, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { bucheSofort } from '../buch/konto.ts';
@@ -51,8 +51,22 @@ export function reichesSpiel(welt: Welt | null, seed = SEED): Spielstand {
 }
 
 /** Spielstand mit Objekt O1 (Wohnung oder MFH) im Bestand (Kauf zum Angebotspreis ohne Darlehen, Nutzen-Lasten-Wechsel erreicht). */
-export function startMitObjekt(welt: Welt, seed = SEED, art: 'ETW' | 'MFH' = 'ETW'): Spielstand {
+export function startMitObjekt(
+  welt: Welt,
+  seed = SEED,
+  art: 'ETW' | 'MFH' = 'ETW',
+  /** Mängel, die jedes Angebot der Art in R01 vor dem Kauf bekommt (ZF); ohne Angabe die gewürfelten. */
+  maengel?: readonly Mangel[],
+): Spielstand {
   let x = reichesSpiel(welt, seed);
+  if (maengel) {
+    const angebote = { ...x.angebote };
+    for (const id of aktiveAngebotIds(x, 'R01')) {
+      const a = angebote[id] as Angebot;
+      if (a.objektart === art) angebote[id] = { ...a, wahr: { ...a.wahr, maengel: [...maengel] } };
+    }
+    x = { ...x, angebote };
+  }
   // Ein Verkäufer kann an einen anderen Bieter verkaufen (Deal VERLOREN, hängt vom Marktpfad ab): dann das nächste Angebot.
   const kandidaten = aktiveAngebotIds(x, 'R01')
     .map((id) => x.angebote[id] as Angebot)

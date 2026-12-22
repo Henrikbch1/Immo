@@ -66,10 +66,20 @@ export function altere(b: Bauteil, monat: MonthIndex): Bauteil {
 
 /** Bauteil neu eingebaut (Austausch): Alter 0, Notreparaturen und Ausfall zurückgesetzt. */
 export function ersetze(b: Bauteil, monat: MonthIndex): Bauteil {
-  const { ausgefallenSeit: _a, notreparaturen: _n, ...rest } = b;
+  const { ausgefallenSeit: _a, notreparaturen: _n, mangel, ...rest } = b;
   void _a;
   void _n;
-  return altere({ ...rest, einbauJahr: jahrVon(monat) }, monat);
+  // Nach einem Mangel gelten für das neue Bauteil wieder Lebensdauer und Kosten der Registry (ZF).
+  const neu = mangel ? { ...rest, ...registerWerte(b.typ) } : rest;
+  return altere({ ...neu, einbauJahr: jahrVon(monat) }, monat);
+}
+
+/** Lebensdauer und Austauschkosten eines Bauteils ohne Besonderheit. */
+function registerWerte(typ: BauteilTyp): Pick<Bauteil, 'lebensdauerJ' | 'kostenAustauschCentProQm'> {
+  return {
+    lebensdauerJ: pw(`building.lebensdauer.${typ}`),
+    kostenAustauschCentProQm: cents(pw(`building.kosten.${typ}`)),
+  };
 }
 
 /** Notreparatur: der Ausfall ist behoben, die Restlebensdauer sinkt. */
@@ -113,6 +123,58 @@ function bauteilStart(
   );
 }
 
+/** Bauteile, zu denen Unterlagen oder Gutachter etwas sagen: Ohne Befund werden sie nicht kurz nach dem Kauf fällig. */
+const GEPRUEFTE_BAUTEILE: readonly BauteilTyp[] = [
+  'DACH',
+  'FASSADE',
+  'FENSTER',
+  'HEIZUNG',
+  'LEITUNGEN',
+  'ELEKTRIK',
+];
+
+/** Mangel aus dem Angebot, der ein Bauteil trifft, mit den Kosten für dein Objekt (bei Gemeinschaftseigentum dein Anteil). */
+export interface BauteilMangel {
+  bauteil: BauteilTyp;
+  kostenCent: Cents;
+}
+
+/**
+ * Bringt ein Bauteil in Einklang mit den Mängeln des Angebots (ZF, „ein Haus, eine Wahrheit“). Mit Mangel: heute überfällig,
+ * der Austausch kostet den Betrag des Mangels. Ohne Mangel: noch mindestens `mangel.start.restMindest` Restnutzung.
+ */
+function nachMangel(
+  b: Bauteil,
+  maengel: readonly BauteilMangel[],
+  baujahr: number,
+  flaecheM2x100: number,
+  monat: MonthIndex,
+): Bauteil {
+  const m = maengel.find((x) => x.bauteil === b.typ);
+  if (m) {
+    const startJahr = jahrVon(monat);
+    const einbauJahr = Math.max(baujahr, Math.min(b.einbauJahr, startJahr - b.lebensdauerJ - 1));
+    // In einem jungen Haus ist das Bauteil vor der Zeit am Ende: Die Lebensdauer reicht dann nur bis heute.
+    const alterJ = Math.floor(alterMonate({ einbauJahr }, monat) / 12);
+    return altere(
+      {
+        ...b,
+        einbauJahr,
+        lebensdauerJ: Math.max(1, Math.min(b.lebensdauerJ, alterJ)),
+        kostenAustauschCentProQm: cents(roundHalfAwayFromZero((m.kostenCent * 100) / flaecheM2x100)),
+        mangel: true,
+      },
+      monat,
+    );
+  }
+  if (!GEPRUEFTE_BAUTEILE.includes(b.typ)) return b;
+  const mindest = pw('mangel.start.restMindest');
+  let x = b;
+  while (x.restnutzungWahrMonate < mindest && x.einbauJahr < jahrVon(monat))
+    x = altere({ ...x, einbauJahr: x.einbauJahr + 1 }, monat);
+  return x;
+}
+
 /** Heizungsträger nach Baujahr (Rechenannahme); Fernwärme mit fester Chance. */
 function traegerFuer(baujahr: number, z: Zufall): Heizungstraeger {
   if (z.ganz(0, EINS - 1, 50) < pw('building.heizung.fernwaermeAnteil')) return 'FERNWAERME';
@@ -131,10 +193,12 @@ export function gebaeudeErzeugen(a: {
   rng: Rng;
   /** MFH im Alleineigentum (Z14): ohne WEG gehört dir jedes Bauteil, du beauftragst auch Dach und Fassade selbst. */
   alleineigentum?: boolean;
+  /** Bauteilmängel des Angebots (ZF). Ohne Angabe (Erbe, Spielstände davor) bleibt der Startzustand reiner Zufall. */
+  maengel?: readonly BauteilMangel[];
 }): Gebaeude {
   const startJahr = jahrVon(a.monat);
   const bauteile = BAUTEIL_TYPEN.map((t) => {
-    const b = bauteilStart(
+    const start = bauteilStart(
       t,
       a.baujahr,
       startJahr,
@@ -142,6 +206,7 @@ export function gebaeudeErzeugen(a: {
       a.rng('BUILDING', 'erzeugen', a.objektId, t),
       a.monat,
     );
+    const b = a.maengel ? nachMangel(start, a.maengel, a.baujahr, a.flaecheM2x100, a.monat) : start;
     return a.alleineigentum ? { ...b, eigentum: 'SE' as const } : b;
   });
   const heizung = bauteile.find((b) => b.typ === 'HEIZUNG') as Bauteil;
