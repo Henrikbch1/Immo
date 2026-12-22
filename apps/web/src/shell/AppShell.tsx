@@ -19,6 +19,7 @@ import { Menue } from './Menue.tsx';
 import { BEREICHE, SPIEL_ID } from './navigation.ts';
 import { PwaHinweis } from './PwaHinweis.tsx';
 import { SpielHinweise, WeiterMeldungLeiste } from './SpielHinweise.tsx';
+import { TabAbgleich } from './TabAbgleich.tsx';
 import { Zeitleiste, type ZeitleisteProps } from './Zeitleiste.tsx';
 
 /**
@@ -190,6 +191,7 @@ export function AppShell() {
         <div className="hidden mittel:block">
           <WeiterMeldungLeiste />
         </div>
+        <TabAbgleich />
         <KrisenBanner />
         <KapitelBanner />
         <SpielHinweise />

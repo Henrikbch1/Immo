@@ -9,7 +9,7 @@ import type { SpielZustand } from '../spiel/store.ts';
 /** Was mit dem Spiel ist, in einem Satz; `null` ohne laufendes Spiel. */
 function speicherText(z: SpielZustand): string | null {
   if (!z.stand) return null;
-  if (z.speicherstatus === 'fehler')
+  if (z.speicherstatus === 'fehler' || z.speicherstatus === 'konflikt')
     return 'Dein letzter Stand ist nicht gespeichert. Sichere ihn als Datei, bevor du neu lädst.';
   if (z.speicherstatus === 'speichert') return 'Dein Spielstand wird gerade gespeichert.';
   return 'Dein Spielstand ist auf diesem Gerät gespeichert.';

@@ -47,6 +47,11 @@ export interface SpeicherEnvelope {
   keyframes?: Array<{ monat: number; stand: Spielstand | SpielstandV1; anlass?: Keyframe['anlass'] }>;
   /** Rückblicke auf verworfene Läufe nach „Zurück zum Entscheidungspunkt“ (Lernmodus, Z18). */
   rueckblicke?: Rueckblick[];
+  /**
+   * Kennung dieses Speichervorgangs, bei jedem Speichern neu. Wer speichert, nennt die Kennung, auf der er aufbaut; passt
+   * sie nicht, hat ein anderer Tab dazwischen geschrieben (B-04). Fehlt bei Ständen aus älteren Versionen.
+   */
+  revision?: string;
   /** Weich gelöscht (ISO 8601); der Slot erscheint nicht mehr in der Liste, bis er wiederhergestellt wird. */
   geloeschtAm?: string | null;
 }
@@ -86,7 +91,26 @@ export class ImmoDb extends Dexie {
             e.geloeschtAm ??= null;
           }),
       );
+    // Nacht 22.12.: Index auf die Revision, damit der Vergleich zwischen Tabs den Spielstand nicht lesen muss.
+    this.version(3).stores({ spielstaende: 'slot, gespeichertAm, [slot+revision]' });
   }
+}
+
+/** Im Slot liegt ein Stand, auf dem dieses Speichern nicht aufbaut (anderer Tab). Es wurde nichts geschrieben. */
+export class KonfliktFehler extends Error {
+  override readonly name = 'KonfliktFehler';
+  /** Spielmonat des Stands, der im Slot liegt. */
+  readonly gespeichertMonat: number;
+  constructor(gespeichertMonat: number) {
+    super('Im Slot liegt ein Stand aus einem anderen Tab.');
+    this.gespeichertMonat = gespeichertMonat;
+  }
+}
+
+function neueRevision(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(
+    '',
+  );
 }
 
 let standardDb: ImmoDb | null = null;
@@ -131,14 +155,79 @@ export function envelope(
   };
 }
 
+export interface SpeicherExtra {
+  name?: string;
+  keyframes?: readonly Keyframe[];
+  rueckblicke?: readonly Rueckblick[];
+}
+
+/**
+ * Prüfung gegen Schreiben aus einem anderen Tab. `erwartet`: Revision, auf der der Stand aufbaut (`null`: leerer Slot oder
+ * Stand ohne Revision); ohne Angabe wird nicht geprüft. Weicht der Slot ab, wirft `speichereSpiel` einen `KonfliktFehler`,
+ * oder es legt mit `bewahreAls` den fremden Stand vorher unter diesem Namen als eigenen Spielstand ab.
+ */
+export interface SpeicherPruefung {
+  erwartet?: string | null;
+  bewahreAls?: string;
+}
+
+/** Schreibt den Slot in einer Transaktion (alles oder nichts) und liefert die neue Revision. */
 export async function speichereSpiel(
   slot: Slot,
   stand: Spielstand,
   db: ImmoDb = standardDatenbank(),
   monatsanfang: Spielstand | null = null,
-  extra: { name?: string; keyframes?: readonly Keyframe[]; rueckblicke?: readonly Rueckblick[] } = {},
-): Promise<void> {
-  await db.spielstaende.put(envelope(slot, stand, new Date().toISOString(), monatsanfang, extra));
+  extra: SpeicherExtra = {},
+  pruefung: SpeicherPruefung = {},
+): Promise<string> {
+  const revision = neueRevision();
+  const jetzt = new Date().toISOString();
+  const neu: SpeicherEnvelope = { ...envelope(slot, stand, jetzt, monatsanfang, extra), revision };
+  await db.transaction('rw', db.spielstaende, async () => {
+    if (pruefung.erwartet !== undefined) {
+      const ist = await leseRevision(slot, db);
+      if (ist.vorhanden && ist.revision !== pruefung.erwartet) {
+        const fremd = await db.spielstaende.get(slot);
+        if (!pruefung.bewahreAls) throw new KonfliktFehler(fremd?.gespeichertMonat ?? 0);
+        if (fremd)
+          await db.spielstaende.put({
+            ...fremd,
+            slot: await naechsterManuellerSlot(db),
+            name: pruefung.bewahreAls,
+          });
+      }
+    }
+    await db.spielstaende.put(neu);
+  });
+  return revision;
+}
+
+/** Legt den Stand im nächsten freien manuellen Slot ab. Nummer und Schreiben in einer Transaktion, auch bei zwei Tabs. */
+export async function speichereNeuenSlot(
+  stand: Spielstand,
+  db: ImmoDb = standardDatenbank(),
+  monatsanfang: Spielstand | null = null,
+  extra: SpeicherExtra = {},
+): Promise<Slot> {
+  return db.transaction('rw', db.spielstaende, async () => {
+    const slot = await naechsterManuellerSlot(db);
+    await speichereSpiel(slot, stand, db, monatsanfang, extra);
+    return slot;
+  });
+}
+
+/** Revision des Slots über den Index, ohne den Spielstand zu lesen. `null`: Stand ohne Revision (ältere Version). */
+export async function leseRevision(
+  slot: Slot,
+  db: ImmoDb = standardDatenbank(),
+): Promise<{ vorhanden: boolean; revision: string | null }> {
+  const vorhanden = (await db.spielstaende.where('slot').equals(slot).count()) > 0;
+  const schluessel = await db.spielstaende
+    .where('[slot+revision]')
+    .between([slot, Dexie.minKey], [slot, Dexie.maxKey])
+    .keys();
+  const treffer = schluessel[0] as unknown as [Slot, string] | undefined;
+  return { vorhanden, revision: treffer?.[1] ?? null };
 }
 
 /**
@@ -208,6 +297,15 @@ export async function ladeSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): P
   return pruefeEnvelope(await db.spielstaende.get(slot));
 }
 
+/** Wie `ladeSpiel`, dazu die Revision des gelesenen Stands (`null`: leerer Slot oder ohne Revision). */
+export async function ladeMitRevision(
+  slot: Slot,
+  db: ImmoDb = standardDatenbank(),
+): Promise<LadeErgebnis & { revision: string | null }> {
+  const e = await db.spielstaende.get(slot);
+  return { ...pruefeEnvelope(e), revision: e?.revision ?? null };
+}
+
 export async function loescheSpiel(slot: Slot, db: ImmoDb = standardDatenbank()): Promise<void> {
   await db.spielstaende.delete(slot);
 }
@@ -253,8 +351,8 @@ export async function listeSlots(
 
 /** Nächster freier manueller Slot. */
 export async function naechsterManuellerSlot(db: ImmoDb = standardDatenbank()): Promise<Slot> {
-  const nummern = (await db.spielstaende.toArray())
-    .map((e) => /^manuell-([0-9]+)$/.exec(e.slot)?.[1])
+  const nummern = (await db.spielstaende.toCollection().primaryKeys())
+    .map((slot) => /^manuell-([0-9]+)$/.exec(slot)?.[1])
     .filter((n): n is string => n !== undefined)
     .map(Number);
   return `manuell-${Math.max(0, ...nummern) + 1}`;
