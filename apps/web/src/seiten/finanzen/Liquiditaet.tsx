@@ -210,7 +210,8 @@ export function Liquiditaet({ stand }: { stand: Spielstand }) {
           </Wahl>
         </div>
         <p className="mt-0 mb-2 text-sm" aria-live="polite">
-          {auszug.zeilen.length} Buchungen, Summe {euroMitVorzeichen(auszug.summeCent)}.{' '}
+          {auszug.zeilen.length === 1 ? '1 Buchung' : `${auszug.zeilen.length} Buchungen`}, Summe{' '}
+          {euroMitVorzeichen(auszug.summeCent)}.{' '}
           {auszug.abgleichMoeglich && auszug.deltaCent !== null
             ? auszug.summeCent === auszug.deltaCent
               ? `Die Summe der Buchungen im Zeitraum entspricht der Veränderung des Kontostands (${euroMitVorzeichen(auszug.deltaCent)}).`
