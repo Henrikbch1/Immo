@@ -1,8 +1,10 @@
-import { KAPITEL } from '@immo/content';
 import { Link } from '@tanstack/react-router';
+import { lazy, Suspense } from 'react';
 import { knopfUmriss, textLink } from '../komponenten/knopf.ts';
-import { SPIEL_ID } from '../shell/navigation.ts';
 import { useSpiel } from '../spiel/app.ts';
+
+/** Kennt die Kapitel und lädt deshalb die Inhalte, nur wenn eins läuft (P-03). */
+const LaufendesKapitel = lazy(() => import('./LaufendesKapitel.tsx'));
 
 /**
  * Einstieg in den Lernpfad auf dem Startbildschirm (S-01): ein Weg zu den Kapiteln, das geführte Spiel K2 bleibt eines davon.
@@ -10,9 +12,7 @@ import { useSpiel } from '../spiel/app.ts';
  */
 export function LernpfadKarte() {
   const { stand } = useSpiel();
-  const laeuft = stand?.meta.szenario
-    ? KAPITEL.find((k) => k.szenario === stand.meta.szenario?.id)
-    : undefined;
+  const szenario = stand?.meta.szenario?.id;
   return (
     <section
       aria-labelledby="lernpfad-titel"
@@ -33,10 +33,10 @@ export function LernpfadKarte() {
         <Link to="/challenges" className={textLink}>
           Challenges
         </Link>
-        {laeuft ? (
-          <Link to="/spiel/$spielId/cockpit" params={{ spielId: SPIEL_ID }} className={textLink}>
-            Zum laufenden Kapitel {laeuft.nummer}
-          </Link>
+        {szenario ? (
+          <Suspense fallback={null}>
+            <LaufendesKapitel szenario={szenario} />
+          </Suspense>
         ) : null}
       </div>
     </section>

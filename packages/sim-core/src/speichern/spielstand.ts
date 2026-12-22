@@ -352,13 +352,7 @@ export function spielstandHash(stand: Spielstand): string {
   return pruefsumme(stand);
 }
 
-/** Offene Nachrichten, die „Weiter“ anhalten (02 §1.5 Stoppbedingungen). */
-export function offeneEntscheidungen(stand: Spielstand): Nachricht[] {
-  return Object.keys(stand.posteingang)
-    .sort()
-    .map((id) => stand.posteingang[id] as Nachricht)
-    .filter((n) => n.stoppt && n.status === 'OFFEN');
-}
+export { offeneEntscheidungen } from './entscheidungen.ts';
 
 /** Seed eines Spiels: nur Hexziffern. */
 const SPIEL_SEED = /^[0-9a-f]+$/i;

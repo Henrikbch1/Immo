@@ -149,3 +149,17 @@ input.fokus-am-rahmen:focus-visible {
     display: none;
   }
 }
+
+/* Ladehinweis der ersten Seite: Bei schnellem Laden blitzt er nicht auf. */
+@keyframes spaet-sichtbar {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+.spaet-sichtbar {
+  animation: spaet-sichtbar 1ms 400ms both;
+}

@@ -1,7 +1,6 @@
 import { kontoErklaerung, type Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
+import { lazy, Suspense, useState } from 'react';
 import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
 import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -13,6 +12,11 @@ import { NaechsterSchritt } from './NaechsterSchritt.tsx';
 import { OhneSpiel } from './OhneSpiel.tsx';
 import { Ziel } from './Ziel.tsx';
 import { ZuEntscheiden } from './ZuEntscheiden.tsx';
+
+/** Kommt beim ersten „Wie wurde das berechnet?“: Die Texte aller Kennzahlen sind groß (P-03). */
+const ErklaerKarte = lazy(async () => ({
+  default: (await import('../../komponenten/ErklaerKarte.tsx')).ErklaerKarte,
+}));
 
 /** S-06 Cockpit (03 §2, ADR 0012): Konto, Zu entscheiden, Demnächst, Ziel mit Vorsatz, letzte Buchungen. */
 export function Cockpit() {
@@ -71,11 +75,15 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
         />
       </section>
 
-      <ErklaerKarte
-        kennzahlen={{ 'konto.giro': kontoErklaerung(stand) }}
-        start={erklaerung}
-        onClose={() => setErklaerung(null)}
-      />
+      {erklaerung ? (
+        <Suspense fallback={null}>
+          <ErklaerKarte
+            kennzahlen={{ 'konto.giro': kontoErklaerung(stand) }}
+            start={erklaerung}
+            onClose={() => setErklaerung(null)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

@@ -19,9 +19,10 @@ import {
   veranlagung,
 } from '@immo/sim-core';
 import { einheitName, objektName } from '../../spiel/namen.ts';
-import { jahrAusSuche } from '../../spiel/suche.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { wirkungSatz } from '../steuern/ansicht.ts';
+
+export { type JahresabschlussSuche, jahresabschlussSucheAus } from './suche.ts';
 
 export type PflichtZiel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
@@ -172,12 +173,4 @@ export function abschlussHinweis(s: Spielstand): { jahr: number; text: string } 
     if (z.debrief === 'OFFEN') return { jahr: z.jahr, text: 'Rückblick offen' };
   }
   return null;
-}
-
-export interface JahresabschlussSuche {
-  jahr?: number;
-}
-
-export function jahresabschlussSucheAus(s: Record<string, unknown>): JahresabschlussSuche {
-  return jahrAusSuche(s);
 }

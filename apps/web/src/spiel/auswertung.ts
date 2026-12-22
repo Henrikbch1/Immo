@@ -15,6 +15,9 @@ import {
   type Spielstand,
 } from '@immo/sim-core';
 import { type AbschlussAnzeige, alsNeu, imPosteingang } from './postAnzeige.ts';
+import { POST_FILTER, type PostFilter } from './suche.ts';
+
+export { POST_FILTER, type PostFilter, postFilterAusSuche } from './suche.ts';
 
 /** Liquiditätsreserve: Kontostand geteilt durch Lebenshaltung im Monat. `null` ohne Lebenshaltung. */
 export function reserveMonate(stand: Spielstand): number | null {
@@ -102,9 +105,6 @@ export function demnaechst(stand: Spielstand, monate = 6): Termin[] {
   return termine.sort((a, b) => a.monat - b.monat);
 }
 
-export type PostFilter = 'offen' | 'info' | 'erledigt' | 'verpasst';
-export const POST_FILTER: readonly PostFilter[] = ['offen', 'info', 'erledigt', 'verpasst'];
-
 export function passtZuFilter(n: Nachricht, f: PostFilter): boolean {
   switch (f) {
     case 'offen':
@@ -159,9 +159,4 @@ export function zeilenMitMonaten(liste: readonly Nachricht[]): PostZeile[] {
 
 export function ungeleseneInfos(stand: Spielstand, anzeige: AbschlussAnzeige = 'zeigen'): number {
   return Object.values(stand.posteingang).filter((n) => n.status === 'INFO' && alsNeu(n, anzeige)).length;
-}
-
-/** Suchparameter `filter` prüfen (unbekannte Werte fallen weg). */
-export function postFilterAusSuche(wert: unknown): PostFilter | undefined {
-  return POST_FILTER.find((f) => f === wert);
 }

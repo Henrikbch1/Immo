@@ -18,8 +18,25 @@ function commitHash(): string {
   }
 }
 
+/** Eigene Pakete, eigener Code und die Bibliotheken des Kerns. React und Router stehen ohnehin im Einstieg. */
+const EIGENES = /packages[\\/](sim-core|storage|data|content)[\\/]|apps[\\/]web[\\/]src|dexie|immer/;
+
 export default defineConfig({
   base: BASE,
+  build: {
+    rolldownOptions: {
+      output: {
+        // P-03: Was fast jede Seite braucht (Rechenkern, Welt, Speicher, Texte), liegt in einem Stück statt in Dutzenden
+        // kleiner Dateien. Was der Einstieg braucht, bleibt dort, sonst zöge er das ganze Stück nach.
+        codeSplitting: {
+          groups: [
+            { name: 'einstieg', tags: ['$initial'], priority: 2 },
+            { name: 'kern', test: EIGENES, minShareCount: 30, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   define: {
     __BUILD_INFO__: JSON.stringify({ sprint: SPRINT, commit: commitHash(), zeit: new Date().toISOString() }),
   },

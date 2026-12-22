@@ -5,21 +5,12 @@
 import { type Frist, type FristArt, fristen, type MonthIndex, type Spielstand } from '@immo/sim-core';
 import { nachNummer } from '../../spiel/namen.ts';
 import { monatLang } from '../../spiel/texte.ts';
+import type { KalenderSuche } from './suche.ts';
 import { ART_TEXT, FRIST_TEXT } from './texte.ts';
 
-export interface KalenderSuche {
-  art?: FristArt;
-  objekt?: string;
-}
+export { type KalenderSuche, kalenderSucheAus } from './suche.ts';
 
 const ARTEN = Object.keys(ART_TEXT) as FristArt[];
-
-export function kalenderSucheAus(s: Record<string, unknown>): KalenderSuche {
-  return {
-    ...(typeof s.art === 'string' && (ARTEN as string[]).includes(s.art) ? { art: s.art as FristArt } : {}),
-    ...(typeof s.objekt === 'string' && s.objekt !== '' ? { objekt: s.objekt } : {}),
-  };
-}
 
 export type Ziel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }

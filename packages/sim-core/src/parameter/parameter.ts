@@ -25,6 +25,7 @@ import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 import { WERTUNG_PARAMETER, type WertungParameterId } from '../wertung/parameter.ts';
+import { SPIELSTART_PARAMETER } from './spielstart.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
 
@@ -611,24 +612,7 @@ export const SPIELER_PARAMETER = {
     quelle: 'Z5-Auftrag (Plausibilitätsgrenze für Eingaben)',
     stand: PROFIL_STAND,
   },
-  'spiel.start.jahr': {
-    id: 'spiel.start.jahr',
-    titel: 'Startjahr des freien Spiels',
-    wert: 2026,
-    einheit: 'jahre',
-    status: 'DESIGN',
-    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
-    stand: PROFIL_STAND,
-  },
-  'spiel.start.monat': {
-    id: 'spiel.start.monat',
-    titel: 'Startmonat des freien Spiels (Kalendermonat)',
-    wert: 11,
-    einheit: 'monate',
-    status: 'DESIGN',
-    quelle: '02 §1.1 (Nov. 2026 = Monat 322)',
-    stand: PROFIL_STAND,
-  },
+  ...SPIELSTART_PARAMETER,
   'spiel.weiter.bisEreignisLimit': {
     id: 'spiel.weiter.bisEreignisLimit',
     titel: 'Höchstzahl Monate je „Weiter bis Ereignis“',

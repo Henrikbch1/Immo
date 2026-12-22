@@ -7,26 +7,26 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
-import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/ansicht.ts';
+import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/suche.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
-import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/ansicht.ts';
-import { Cockpit } from './seiten/cockpit/Cockpit.tsx';
+import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/suche.ts';
 import { type EinheitenFilter, filterAus } from './seiten/einheiten/filter.ts';
 import { Fehlerseite, FehlerseiteOhneRahmen } from './seiten/Fehlerseite.tsx';
 import { type FinanzenSuche, finanzenSucheAus } from './seiten/finanzen/suche.ts';
-import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/ansicht.ts';
-import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jahresabschluss/ansicht.ts';
-import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/ansicht.ts';
+import { type AnfrageSuche, anfrageSucheAus } from './seiten/finanzierung/suche.ts';
+import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jahresabschluss/suche.ts';
+import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/suche.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
-import { marktSucheAus } from './seiten/markt/ansicht.ts';
+import { marktSucheAus } from './seiten/markt/suche.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche.ts';
+import { SeiteLaedt } from './seiten/SeiteLaedt.tsx';
 import { Start } from './seiten/Start.tsx';
-import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/ansicht.ts';
+import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/suche.ts';
 import { AppShell } from './shell/AppShell.tsx';
 import { SPIEL_ID } from './shell/navigation.ts';
-import { type PostFilter, postFilterAusSuche } from './spiel/auswertung.ts';
+import { type PostFilter, postFilterAusSuche } from './spiel/suche.ts';
 
 const FinanzenSeite = lazyRouteComponent(() => import('./seiten/Finanzen.tsx'), 'Finanzen');
 
@@ -133,7 +133,7 @@ const cockpitRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/cockpit',
   beforeLoad: nurAktuellesSpiel,
-  component: Cockpit,
+  component: lazyRouteComponent(() => import('./seiten/cockpit/Cockpit.tsx'), 'Cockpit'),
 });
 const akademie = createRoute({
   getParentRoute: () => wurzel,
@@ -714,6 +714,15 @@ export const router = createRouter({
   history: createHashHistory(),
   defaultPreload: 'intent',
   defaultErrorComponent: Fehlerseite,
+  // Beim ersten Aufruf steht der Rahmen sofort, die Seite kommt nach (P-03). Danach bleibt beim Wechsel die alte Seite
+  // stehen, bis die neue da ist.
+  defaultPendingComponent: SeiteLaedt,
+  defaultPendingMs: 0,
+  defaultPendingMinMs: 0,
+});
+const ersteSeiteDa = router.subscribe('onResolved', () => {
+  router.options.defaultPendingMs = Number.POSITIVE_INFINITY;
+  ersteSeiteDa();
 });
 
 declare module '@tanstack/react-router' {

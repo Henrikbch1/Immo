@@ -14,8 +14,9 @@ vi.mock('./seiten/Start.tsx', () => ({
   },
 }));
 vi.mock('./shell/PwaHinweis.tsx', () => ({ PwaHinweis: () => null }));
-vi.mock('./komponenten/KapitelBanner.tsx', () => ({
-  KapitelBanner: () => {
+// Immer im Rahmen, auch ohne Spiel (kommt mit `SpielTeile` nach, P-03).
+vi.mock('./komponenten/KrisenBanner.tsx', () => ({
+  KrisenBanner: () => {
     if (wurf.wo === 'rahmen') throw new Error('Rahmen kaputt');
     return null;
   },

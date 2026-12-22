@@ -35,6 +35,7 @@ import {
 } from '@immo/sim-core';
 import type { LadeErgebnis, LadeGrund } from '@immo/storage';
 import { weltDerApp } from './welt.ts';
+import { ANFANG } from './zustand.ts';
 
 export type Ladezustand = 'laedt' | 'bereit' | 'fehler';
 /** `konflikt`: ein anderer Tab hat dazwischen gespeichert, dieser Stand ist nur im Speicher (B-04). */
@@ -63,8 +64,8 @@ export interface SpielZustand {
   /** Rückblicke auf verworfene Läufe (Lernmodus, „Zurück zum Entscheidungspunkt“); liegen neben dem Spielstand. */
   rueckblicke: readonly Rueckblick[];
   ladezustand: Ladezustand;
-  /** Gesetzt bei `ladezustand === 'fehler'`. */
-  ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | null;
+  /** Gesetzt bei `ladezustand === 'fehler'`. PROGRAMM: Der Rechenkern selbst ließ sich nicht laden, der Stand ist unberührt. */
+  ladefehler: Exclude<LadeGrund, 'KEIN_SPIEL'> | 'LESEN' | 'PROGRAMM' | null;
   speicherstatus: Speicherstatus;
   /** Technische Meldung des letzten Speicherfehlers (für die Fehlerzeile). */
   speicherfehler: string | null;
@@ -161,21 +162,6 @@ export function neuerSeed(): string {
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
-
-const ANFANG: SpielZustand = {
-  stand: null,
-  monatsanfang: null,
-  keyframes: [],
-  rueckblicke: [],
-  ladezustand: 'laedt',
-  ladefehler: null,
-  speicherstatus: 'ruhe',
-  speicherfehler: null,
-  loeschfehler: null,
-  meldung: null,
-  konflikt: null,
-  uebernommen: null,
-};
 
 function text(e: unknown): string {
   return e instanceof Error ? e.message : String(e);

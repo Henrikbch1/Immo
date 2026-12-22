@@ -158,7 +158,7 @@ export function SpielHinweise() {
       <p role="status" aria-live="polite" className="sr-only">
         {ansage}
       </p>
-      {ladezustand === 'fehler' && ladefehler ? (
+      {ladezustand === 'fehler' && ladefehler && ladefehler !== 'PROGRAMM' ? (
         <div
           role="alert"
           className="mt-2 flex flex-wrap items-start gap-3 border-l-3 border-critical bg-critical-tint p-3"

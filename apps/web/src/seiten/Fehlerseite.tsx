@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../komponenten/knopf.ts';
 import { spielStore, useSpiel } from '../spiel/app.ts';
 import { herunterladen } from '../spiel/herunterladen.ts';
-import { dateiname, exportiereLaufendes } from '../spiel/spielstaende.ts';
 import type { SpielZustand } from '../spiel/store.ts';
 
 /** Was mit dem Spiel ist, in einem Satz; `null` ohne laufendes Spiel. */
@@ -20,6 +19,7 @@ function Inhalt({ titel, text, error }: { titel: string; text: string; error: un
   const [meldung, setMeldung] = useState('');
   const sichern = async () => {
     try {
+      const { dateiname, exportiereLaufendes } = await import('../spiel/spielstaende.ts');
       const blob = await exportiereLaufendes(spielStore.get());
       if (!blob) return setMeldung('Es läuft kein Spiel, das du sichern könntest.');
       const name = dateiname('Immo-Sicherung');

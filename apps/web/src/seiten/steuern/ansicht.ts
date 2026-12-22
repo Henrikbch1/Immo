@@ -35,20 +35,10 @@ import {
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { nachNummer, objektName } from '../../spiel/namen.ts';
-import { jahrAusSuche } from '../../spiel/suche.ts';
 import { BUCHUNG_TEXT, euro, monatLang } from '../../spiel/texte.ts';
+import type { SteuernSuche } from './suche.ts';
 
-export interface SteuernSuche {
-  jahr?: number;
-  objekt?: string;
-}
-
-export function steuernSucheAus(s: Record<string, unknown>): SteuernSuche {
-  return {
-    ...jahrAusSuche(s),
-    ...(typeof s.objekt === 'string' && /^[\w-]{1,32}$/.test(s.objekt) ? { objekt: s.objekt } : {}),
-  };
-}
+export { type SteuernSuche, steuernSucheAus } from './suche.ts';
 
 export interface TabellenZeile {
   id: string;

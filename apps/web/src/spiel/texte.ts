@@ -20,74 +20,30 @@ import {
   plusMonate,
   pw,
   type Spielstand,
-  type StartprofilId,
 } from '@immo/sim-core';
-import { formatEuro, formatMonat, formatMonatLang, formatProzentAusBp, formatZahl } from '@immo/ui';
+import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { objektName } from '../spiel/namen.ts';
 import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
+import { anzahlMonate, euro, monatKurz, monatLang } from './anzeige.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
+import { PROFIL_TEXTE } from './profilTexte.ts';
 import type { WeiterMeldung } from './store.ts';
+
+export {
+  anzahlMonate,
+  anzahlMonaten,
+  euro,
+  euroMitVorzeichen,
+  monatKurz,
+  monatLang,
+} from './anzeige.ts';
+export { PROFIL_TEXTE };
 
 const NBSP = ' ';
 
 function katalogEintragZu(n: Nachricht) {
   return katalogDerApp().find((e) => e.id === n.params.katalogId);
 }
-
-export function monatLang(m: MonthIndex): string {
-  return formatMonatLang(jahrVon(m), monatVon(m));
-}
-
-export function monatKurz(m: MonthIndex): string {
-  return formatMonat(jahrVon(m), monatVon(m));
-}
-
-/** Betrag mit Vorzeichen: „+750,00 €“ bzw. „−120,00 €“ (echtes Minuszeichen). */
-export function euroMitVorzeichen(cent: number, ganz = false): string {
-  if (cent === 0) return formatEuro(0, { ganz });
-  return `${cent > 0 ? '+' : '−'}${formatEuro(Math.abs(cent), { ganz })}`;
-}
-
-/** Betrag, negativ mit echtem Minuszeichen. */
-export function euro(cent: number, ganz = false): string {
-  return cent < 0 ? `−${formatEuro(-cent, { ganz })}` : formatEuro(cent, { ganz });
-}
-
-export function anzahlMonate(n: number): string {
-  return n === 1 ? `1${NBSP}Monat` : `${formatZahl(n)}${NBSP}Monate`;
-}
-
-/** Dativ, für „nach“, „seit“ und „in“: „24 Monaten“. */
-export function anzahlMonaten(n: number): string {
-  return n === 1 ? anzahlMonate(1) : `${anzahlMonate(n)}n`;
-}
-
-export const PROFIL_TEXTE: Readonly<Record<StartprofilId, { name: string; kurz: string }>> = {
-  S1: {
-    name: 'Einsteiger 2026',
-    kurz: 'Angestellt und unbefristet. Die erste Wohnung mit genug Puffer.',
-  },
-  S2: {
-    name: 'Paar mit zwei Einkommen',
-    kurz: 'Zwei Gehälter und mehr Eigenkapital. Größere Objekte sind früher erreichbar.',
-  },
-  S3: {
-    name: 'Wenig Eigenkapital, gutes Einkommen',
-    kurz: 'Das Eigenkapital reicht kaum für die Kaufnebenkosten. Hier lernst du Kreditrahmen und Hebel.',
-  },
-  S4: {
-    name: 'Selbständig',
-    kurz: 'Das Netto schwankt von Monat zu Monat. Banken prüfen strenger, ein Puffer zählt doppelt.',
-  },
-  S5: {
-    name: 'Mit Bestand',
-    kurz: 'Ihr habt eine schuldenfreie Eigentumswohnung geerbt. Sie ist vermietet und steht von Anfang an im Bestand.',
-  },
-  S6: {
-    name: 'Mein echtes Profil',
-    kurz: 'Du trägst deine eigenen Zahlen ein. Sie bleiben auf diesem Gerät.',
-  },
-};
 
 export const HAUSHALT_TEXT: Readonly<Record<Haushalt, string>> = { SINGLE: 'Single', PAAR: 'Paar' };
 export const BESCHAEFTIGUNG_TEXT: Readonly<Record<Beschaeftigung, string>> = {

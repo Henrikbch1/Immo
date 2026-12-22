@@ -9,12 +9,13 @@ import type { BankProfilId } from '../bank/typen.ts';
 import { erbeAnlegen } from '../bestand/erbe.ts';
 import { leereEreignisse } from '../ereignisse/zustand.ts';
 import { cents } from '../kern/geld.ts';
-import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { startMonat } from '../parameter/spielstart.ts';
 import { regionenStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
 import {
@@ -83,11 +84,6 @@ function pruefeAngaben(a: EigeneAngaben): void {
     throw new RangeError(`Lebenshaltung ${a.lebenshaltungMonatCent} über der Obergrenze ${max} (Cent)`);
   }
   if (!a.regionId || !a.regionArs) throw new RangeError('Region fehlt');
-}
-
-/** Startmonat des freien Spiels (Nov. 2026 = 322). */
-export function startMonat() {
-  return monthIndex(pw('spiel.start.jahr'), pw('spiel.start.monat'));
 }
 
 export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {

@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { seedFuerNeuesSpiel, spielStore, useSpiel } from '../../spiel/app.ts';
+import { spielStore, useSpiel } from '../../spiel/app.ts';
 import { historischesSpiel } from '../../spiel/marktreihen.ts';
+import { seedFuerNeuesSpiel } from '../../spiel/maschine.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { datenstandText, ersatzTexte, startbarkeit, zeitraumText } from './ansicht.ts';
 

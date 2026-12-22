@@ -4,7 +4,7 @@
  * `MODELL` startet im Spielstart. `HISTORISCH` und `GEMISCHT` starten im Startmonat der Datei und brauchen die Marktreihen
  * der Welt (Replay bis zum Ende bzw. bis `replayBis`) und einen Rechtsjahrgang für jeden Bereich (oder erklärten Ersatz).
  */
-import { type NeuesSpielEingabe, neuesSpiel, startMonat } from '../befehle/neuesSpiel.ts';
+import { type NeuesSpielEingabe, neuesSpiel } from '../befehle/neuesSpiel.ts';
 import { jahrVon, type MonthIndex, monatVon, monthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { makroStart } from '../makro/logik.ts';
@@ -13,6 +13,7 @@ import { type MakroReihen, reihenSchluessel, replayLuecken, replayZustand } from
 import { schockOverrides } from '../makro/schocks.ts';
 import type { MakroOverride } from '../makro/typen.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
+import { startMonat } from '../parameter/spielstart.ts';
 import { jahrgangLuecken, jahrgangVon } from '../regeln/jahrgang.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import { nachrichtenId } from '../spieler/engine.ts';

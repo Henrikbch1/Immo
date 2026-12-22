@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { type Spielstand, spielstandHash } from '@immo/sim-core';
 import { ImmoDb, ladeSpiel, listeSlots, speichereSpiel } from '@immo/storage';
 import { afterEach, describe, expect, it } from 'vitest';
-import { autosaveSpeicher } from './app.ts';
+import { autosaveSpeicher } from './maschine.ts';
 import { erzeugeSpielStore, type SpielStore } from './store.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
