@@ -5,9 +5,11 @@
 import {
   type AngebotSicht,
   type Hilfestufe,
+  type KontaktRolle,
   type Objektart,
   pw,
   roundHalfAwayFromZero,
+  teileKontaktId,
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
@@ -56,24 +58,42 @@ export const KANAL_TEXT = {
   OFFMARKET: 'Ohne öffentliches Inserat',
 } as const;
 
+/** Rolle des Kontakts, der dir das Angebot genannt hat; null bei allem, was im offenen Markt steht. */
+export function kontaktRolle(a: Pick<AngebotSicht, 'kontaktId'>): KontaktRolle | null {
+  return a.kontaktId === undefined ? null : (teileKontaktId(a.kontaktId)?.rolle ?? null);
+}
+
+/** Weg, auf dem du das Angebot gefunden hast, für die Liste. */
+export function wegText(kanal: AngebotSicht['kanal'], rolle: KontaktRolle | null): string {
+  if (rolle === 'MAKLER') return 'Über deinen Makler, ohne Inserat';
+  if (rolle === 'BANKBERATER') return 'Über deinen Bankberater, ohne Inserat';
+  return KANAL_TEXT[kanal];
+}
+
 /** Wer anbietet und ob für dich Maklerprovision anfällt (Kaufnebenkosten, `knk.makler.kaeuferSatz`). */
 export function anbieterText(
   kanal: AngebotSicht['kanal'],
   preisCent: number,
   art: Objektart = 'ETW',
+  rolle: KontaktRolle | null = null,
 ): string {
   const objekt = art === 'MFH' ? 'das Haus' : 'die Wohnung';
-  if (kanal === 'MAKLER') {
+  if (kanal === 'MAKLER' || rolle === 'MAKLER') {
     const satz = pw(art === 'MFH' ? 'knk.makler.kaeuferSatzMfh' : 'knk.makler.kaeuferSatz');
     const betrag = formatEuro(roundHalfAwayFromZero((preisCent * satz) / 10_000), { ganz: true });
     const halbteilung =
       art === 'MFH'
         ? ' Beim Mehrfamilienhaus gibt es keine gesetzliche Halbteilung, der Satz ist frei verhandelbar. Im Spiel trägst du ihn allein.'
         : '';
-    return `Ein Makler bietet ${objekt} an. Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
+    const wer =
+      rolle === 'MAKLER'
+        ? `Dein Makler bietet dir ${objekt} an, bevor ${art === 'MFH' ? 'es' : 'sie'} inseriert wird.`
+        : `Ein Makler bietet ${objekt} an.`;
+    return `${wer} Du zahlst ihm ${formatProzentAusBp(satz)} vom Kaufpreis, beim Angebotspreis etwa ${betrag}. Die Provision gehört zu deinen Kaufnebenkosten.${halbteilung}`;
   }
   if (kanal === 'OFFMARKET') {
-    return `${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
+    const tipp = rolle === 'BANKBERATER' ? 'Den Hinweis hast du von deinem Bankberater. ' : '';
+    return `${tipp}${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
   }
   return `Der Eigentümer bietet ${objekt} selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.`;
 }
@@ -83,6 +103,8 @@ export interface MarktZeile {
   regionId: string;
   regionName: string;
   kanal: AngebotSicht['kanal'];
+  /** Kontakt, der dir das Angebot genannt hat. */
+  kontakt: KontaktRolle | null;
   titel: string;
   art: Objektart;
   /** Einheiten des Hauses (bei einer Wohnung 1). */
@@ -111,6 +133,7 @@ export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
     regionId: a.regionId,
     regionName,
     kanal: a.kanal,
+    kontakt: kontaktRolle(a),
     titel: titelAus(a, flaecheX100),
     art: a.objektart,
     einheiten: a.einheiten?.length ?? 1,

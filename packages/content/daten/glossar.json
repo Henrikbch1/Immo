@@ -514,6 +514,16 @@
     "vault": ["[[Nutzen-Lasten-Wechsel]]"]
   },
   {
+    "id": "off-market-angebot",
+    "wort": "Off-Market-Angebot",
+    "synonyme": ["Off-Market", "Angebot ohne Inserat", "Off-Market-Deal"],
+    "kurz": "Ein Objekt, das nirgends öffentlich inseriert ist. Du erfährst davon über Kontakte, etwa einen Makler oder deinen Bankberater. Es gibt weniger Mitbewerber, prüfen musst du es trotzdem: Wer vermittelt, hat oft ein eigenes Interesse am Abschluss.",
+    "stand": "2026-09",
+    "quelleUndatiert": true,
+    "verwandt": ["kaufnebenkosten", "bierdeckelrechnung"],
+    "vault": ["[[Off-Market-Deal]]"]
+  },
+  {
     "id": "operativer-cashflow",
     "wort": "Operativer Cashflow",
     "synonyme": ["Cashflow vor Finanzierung"],

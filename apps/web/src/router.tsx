@@ -153,6 +153,13 @@ const zieleRoute = createRoute({
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/ziele/Ziele.tsx'), 'Ziele'),
 });
+// Kontakte (02 §2.7): erreichbar aus Cockpit, Markt und Bank, kein eigener Bereich in der Navigation.
+const kontakteRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/kontakte',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/kontakte/Kontakte.tsx'), 'Kontakte'),
+});
 const post = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/post',
@@ -648,6 +655,7 @@ const routeTree = wurzel.addChildren([
   lernpfadRoute,
   akademie,
   zieleRoute,
+  kontakteRoute,
   glossarRoute,
   begriffRoute,
   akademieRoute,

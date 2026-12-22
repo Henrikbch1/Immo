@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kontoauszug } from '../../komponenten/Kontoauszug.tsx';
-import { textLink } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { BESCHAEFTIGUNG_TEXT, HAUSHALT_TEXT, monatLang, PROFIL_TEXTE } from '../../spiel/texte.ts';
@@ -33,6 +33,11 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
           {PROFIL_TEXTE[stand.meta.profilId].name}: {HAUSHALT_TEXT[sp.haushalt]},{' '}
           {BESCHAEFTIGUNG_TEXT[sp.beschaeftigung]}, in {sp.regionName}. Spielmonat{' '}
           {monatLang(stand.uhr.monat)}.
+        </p>
+        <p className="mt-2 mb-0">
+          <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+            Deine Kontakte
+          </Link>
         </p>
       </header>
 

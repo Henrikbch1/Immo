@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { alterText, bierdeckelHinweis, KANAL_TEXT, type MarktZeile } from './ansicht.ts';
+import { alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
 import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
 
 const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as const;
@@ -140,7 +140,7 @@ function Zeile({ z, hilfestufe }: { z: MarktZeile; hilfestufe: Hilfestufe }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <KanalIcon aria-hidden size={16} strokeWidth={1.75} />
-          {KANAL_TEXT[z.kanal]}
+          {wegText(z.kanal, z.kontakt)}
         </span>
         {z.preisgesenkt ? (
           <span className="inline-flex items-center gap-1.5">

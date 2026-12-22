@@ -7,7 +7,8 @@ import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 import type { KontaktRolle } from './typen.ts';
 
 const STAND = '2026-12-22';
-const Q = '02 §2.7 Netzwerk (DESIGN), 01 §6 (Fallstudien, nur dem Grunde nach); Zahlenwert Annahme';
+const Q =
+  '02 §2.7 Netzwerk (DESIGN), [[Off-Market-Deal]] (Recherche 13 §3.5, 14 §4.4; nur dem Grunde nach); Zahlenwert Annahme';
 
 function p(
   id: string,

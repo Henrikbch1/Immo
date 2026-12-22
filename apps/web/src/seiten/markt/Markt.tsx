@@ -9,7 +9,8 @@ import { monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { kaeufeAnsicht } from '../kauf/ansicht.ts';
-import { AngebotsListe } from './AngebotsListe.tsx';
+import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
+import { AngebotLink, AngebotsListe } from './AngebotsListe.tsx';
 import {
   leerZustand,
   type MarktSuche,
@@ -59,6 +60,8 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const leer = leerZustand(alle, suche);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);
 
+  const hinweise = useMemo(() => offeneHinweiseAller(stand, welt), [stand, welt]);
+
   const setze = (neu: MarktSuche) => {
     void navigate({ to: '.', search: neu as never, replace: true });
   };
@@ -94,6 +97,13 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
           >
             Deine Käufe{laufend.length > 0 ? ` (${laufend.length} laufend)` : ''}
           </Link>
+          <Link
+            to="/spiel/$spielId/kontakte"
+            params={{ spielId: SPIEL_ID }}
+            className="text-primary underline hover:no-underline"
+          >
+            Kontakte
+          </Link>
         </p>
       </header>
 
@@ -113,6 +123,27 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
                   {z.titel}
                 </Link>
                 <span className="block text-sm text-muted">Nächster Schritt: {z.naechster}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {hinweise.length > 0 ? (
+        <section aria-labelledby="hinweise-titel" className="mb-6 border-l-3 border-primary bg-surface p-4">
+          <h2 id="hinweise-titel" className="mt-0 mb-2 text-xl">
+            Über deine Kontakte
+          </h2>
+          <ul className="m-0 list-none space-y-2 p-0">
+            {hinweise.map((h) => (
+              <li key={h.angebotId}>
+                <AngebotLink
+                  angebotId={h.angebotId}
+                  className="font-medium text-primary underline hover:no-underline"
+                >
+                  {h.text}
+                </AngebotLink>
+                <span className="block text-sm text-muted">{h.von}. Ohne Inserat, nur du siehst es.</span>
               </li>
             ))}
           </ul>

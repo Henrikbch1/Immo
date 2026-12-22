@@ -12,6 +12,7 @@ import { euro } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { formatWert, ZEITBEZUG } from '../../texte/kennzahlen.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
+import { AngebotLink } from '../markt/AngebotsListe.tsx';
 import { type BankAnsicht, bankAnsicht } from './ansicht.ts';
 
 /** S-29 Bank: Kreditrahmen je Bank, Haushaltsrechnung, Beleihung je Objekt, Portfoliobetrachtung. Nur lesen, nichts buchen. */
@@ -210,17 +211,45 @@ function BankMitAnsicht({ a }: { a: BankAnsicht }) {
         )}
       </section>
 
-      <section aria-labelledby="vermittler-titel" className="mt-8">
-        <h2 id="vermittler-titel" className="mt-0 mb-2 text-xl">
-          Off-Market und Vermittler
+      <section aria-labelledby="berater-titel" className="mt-8">
+        <h2 id="berater-titel" className="mt-0 mb-1 text-xl">
+          Deine Bankberater
         </h2>
-        <div className="max-w-prose rounded-blatt border border-dashed border-border-control p-4">
-          <p className="m-0 font-medium">Noch nicht freigeschaltet</p>
-          <p className="mt-1 mb-0 text-muted">
-            Kreditvermittler und Angebote, die nicht öffentlich laufen, kommen in Phase P7. Bis dahin fragst
-            du bei den drei Banken des Spiels an.
-          </p>
-        </div>
+        <p className="mt-0 mb-2 max-w-prose text-muted">
+          Wer dich gut kennt, nennt dir auch ein{' '}
+          <Begriff id="off-market-angebot">Angebot ohne Inserat</Begriff>. Auf Kreditrahmen und Prüfung hat
+          die Beziehung keinen Einfluss.
+        </p>
+        <ul className="m-0 max-w-2xl list-none border-b border-border-decor p-0">
+          {a.berater.map((k) => (
+            <li key={k.id} className="border-t border-border-decor py-3">
+              <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4">
+                <span>
+                  <span className="font-medium">{k.name}</span>, {k.bank}
+                </span>
+                <span className="tabular">{k.stand}</span>
+              </p>
+              <p className="mt-1 mb-0 text-sm text-muted">{k.heute}</p>
+              {k.hinweise.map((h) => (
+                <p key={h.angebotId} className="mt-1 mb-0 text-sm">
+                  Aktueller Hinweis:{' '}
+                  <AngebotLink angebotId={h.angebotId} className={textLinkZiel}>
+                    {h.text}
+                  </AngebotLink>
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 mb-0">
+          <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+            Kontakte treffen
+          </Link>
+        </p>
+        <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
+          Einen Kreditvermittler gibt es im Spiel nicht. Du kannst mit einer Anfrage alle Banken zugleich
+          fragen und die Antworten vergleichen.
+        </p>
       </section>
       <ErklaerKarte kennzahlen={a.erklaerung} start={offen} onClose={() => setOffen(null)} />
     </div>
