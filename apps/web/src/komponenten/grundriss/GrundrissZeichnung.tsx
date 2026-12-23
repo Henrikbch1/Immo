@@ -284,7 +284,7 @@ function verdeckt(x: number, y: number, b: number, h: number, hindernisse: reado
 function Beschriftung({
   r,
   hindernisse,
-  schrift,
+  schrift: normal,
 }: {
   r: Raum;
   hindernisse: readonly Hindernis[];
@@ -294,7 +294,12 @@ function Beschriftung({
   const m2 = formatRaum(raumM2(r));
   // Bei L-Form der größte Teil.
   const feld = raumTeile(r).reduce((a, b) => (b.b * b.t > a.b * a.t ? b : a));
-  const lang = Math.max(name.length, m2.length) * schrift * 0.54;
+  // Fette Namen laufen breiter als die Zahl darunter.
+  const breiteBei = (groesse: number) => Math.max(name.length * 0.58, m2.length * 0.5) * groesse;
+  // Knapp zu breit: etwas kleiner schreiben, statt in die Wand zu ragen.
+  const passend = (normal * (feld.b - 12)) / breiteBei(normal);
+  const schrift = passend < normal && passend >= normal * 0.75 ? passend : normal;
+  const lang = breiteBei(schrift);
   const einzeilig = `${name} ${m2}`;
   const flach = feld.t < schrift * 2.6;
   const passtQuer = lang <= feld.b - 10;

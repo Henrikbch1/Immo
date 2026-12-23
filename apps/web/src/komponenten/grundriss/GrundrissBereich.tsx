@@ -3,7 +3,14 @@ import { useMemo, useState } from 'react';
 import { type Befund, befunde, HIMMEL } from './befunde.ts';
 import { formatRaum, GrundrissZeichnung, raumM2, raumName } from './GrundrissZeichnung.tsx';
 import { Lageplan } from './Lageplan.tsx';
-import { lichtflecken, type Sonnenstand, STUNDE, sonnenstand, type Tageszeit } from './sonne.ts';
+import {
+  lichtflecken,
+  type Sonnenstand,
+  STUNDE,
+  sonnenstand,
+  sonnigeRaeume,
+  type Tageszeit,
+} from './sonne.ts';
 
 const ZEITEN: readonly [Tageszeit, string][] = [
   ['MORGENS', '8 Uhr'],
@@ -32,15 +39,16 @@ function raumliste(g: Grundriss): string {
   return `Grundriss. ${[...erst, ...rest].map((r) => `${raumName(r)} ${formatRaum(raumM2(r))}`).join(', ')}.`;
 }
 
-/** Was die Lichtflecken zeigen, als Satz: „Um 16 Uhr scheint die Sonne in Wohnen und Küche.“ */
+/** Was die Lichtflecken zeigen, als Satz: „Um 16 Uhr scheint die Sonne hier herein: Wohnen und Küche.“ */
 function sonnenSatz(g: Grundriss, sonne: Sonnenstand, stunde: number): string {
-  const raeume = new Set(lichtflecken(g, sonne).map((f) => f.raum));
-  const namen = [
-    ...new Set(g.raeume.filter((r) => raeume.has(r.id)).map((r) => raumName(r).replace(', ', ' und '))),
-  ];
-  if (namen.length === 0) return `Um ${stunde}\u00a0Uhr scheint keine Sonne in die Wohnung.`;
+  const um = `Um ${stunde}\u00a0Uhr`;
+  const namen = [...new Set(sonnigeRaeume(g, sonne).map((r) => raumName(r).replace(', ', ' und ')))];
+  if (namen.length === 0)
+    return lichtflecken(g, sonne).length > 0
+      ? `${um} streift die Sonne nur die Wände.`
+      : `${um} scheint keine Sonne in die Wohnung.`;
   const liste = namen.length === 1 ? namen[0] : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`;
-  return `Um ${stunde}\u00a0Uhr scheint die Sonne hier herein: ${liste}.`;
+  return `${um} scheint die Sonne hier herein: ${liste}.`;
 }
 
 /** Grundriss, Lageplan und Schnitt eines Angebots, gezeichnet aus Fläche und Baujahr laut Exposé. */

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { befunde } from './befunde.ts';
 import { GrundrissBereich } from './GrundrissBereich.tsx';
-import { aufBlatt, lichtflecken, sonnenstand } from './sonne.ts';
+import { aufBlatt, lichtflecken, sonnenstand, sonnigeRaeume } from './sonne.ts';
 
 afterEach(cleanup);
 
@@ -38,6 +38,33 @@ describe('Sonne', () => {
   });
 });
 
+describe('Sonnige Räume', () => {
+  const g = (b: number, x: number) => ({
+    strasse: 4 as const,
+    raeume: [{ id: 'z', art: 'ZIMMER' as const, x: 0, y: 0, b, t: 400 }],
+    fenster: [
+      {
+        raum: 'z',
+        seite: 'STRASSE' as const,
+        art: 'FENSTER' as const,
+        lage: 'W' as const,
+        x,
+        y: 400,
+        b: 100,
+        t: 30,
+      },
+    ],
+  });
+
+  it('mittags fällt Licht auf den Boden, bei flacher Sonne im schmalen Zimmer nur auf die Wand', () => {
+    expect(sonnigeRaeume(g(200, 50), sonnenstand(12)).map((r) => r.id)).toEqual(['z']);
+    // 16 Uhr: Die Sonne steht im Westen (links) und wirft den Fleck mehr als zwei Meter nach rechts.
+    expect(lichtflecken(g(200, 50), sonnenstand(16)).length).toBe(1);
+    expect(sonnigeRaeume(g(200, 50), sonnenstand(16))).toEqual([]);
+    expect(sonnigeRaeume(g(700, 50), sonnenstand(16)).map((r) => r.id)).toEqual(['z']);
+  });
+});
+
 describe('Befunde zum Schnitt', () => {
   it('jeder Satz ist vollständig, ohne Gedankenstrich, und steht nur auf einer Seite', () => {
     for (const baujahr of [1905, 1965, 1990, 2012])
@@ -66,6 +93,6 @@ describe('Bereich Grundriss', () => {
     expect(frueh.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(frueh);
     expect(frueh.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText(/^Um 8.Uhr scheint/)).toBeTruthy();
+    expect(screen.getByText(/^Um 8.Uhr (scheint|streift)/)).toBeTruthy();
   });
 });

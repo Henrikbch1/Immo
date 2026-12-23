@@ -57,6 +57,61 @@ export function lichtflecken(g: Pick<Grundriss, 'fenster' | 'strasse'>, s: Sonne
   });
 }
 
+type Punkte = readonly (readonly [number, number])[];
+
+/** Fläche eines Vielecks (cm²), Gaußsche Trapezformel. */
+function inhalt(p: Punkte): number {
+  let n = 0;
+  p.forEach(([x, y], i) => {
+    const [x2, y2] = p[(i + 1) % p.length] as readonly [number, number];
+    n += x * y2 - x2 * y;
+  });
+  return Math.abs(n) / 2;
+}
+
+/** Schneidet ein Vieleck an einer Rechteckseite ab: Was `tiefe` negativ macht, fällt weg. */
+function kappe(p: Punkte, tiefe: (q: readonly [number, number]) => number): Punkte {
+  return p.flatMap((a, i) => {
+    const b = p[(i + 1) % p.length] as readonly [number, number];
+    const ta = tiefe(a);
+    const tb = tiefe(b);
+    const f = ta / (ta - tb);
+    const schnitt: [number, number][] =
+      ta >= 0 !== tb >= 0 ? [[a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]] : [];
+    return ta >= 0 ? [a, ...schnitt] : schnitt;
+  });
+}
+
+/** Ab dieser Fläche (cm²) gilt ein Lichtfleck als sichtbar. */
+const SICHTBAR = 1_500;
+
+/** Räume, in denen Sonne auf den Boden fällt. Bei flacher Sonne trifft sie oft nur die Wand. */
+export function sonnigeRaeume(g: Pick<Grundriss, 'fenster' | 'strasse' | 'raeume'>, s: Sonnenstand): Raum[] {
+  const flecken = lichtflecken(g, s);
+  return g.raeume.filter((r) => {
+    const boden = flecken
+      .filter((f) => f.raum === r.id)
+      .flatMap((f) =>
+        raumTeile(r).map((t) =>
+          inhalt(
+            kappe(
+              kappe(
+                kappe(
+                  kappe(f.punkte, (q) => q[0] - t.x),
+                  (q) => t.x + t.b - q[0],
+                ),
+                (q) => q[1] - t.y,
+              ),
+              (q) => t.y + t.t - q[1],
+            ),
+          ),
+        ),
+      )
+      .reduce((n, x) => n + x, 0);
+    return boden >= SICHTBAR;
+  });
+}
+
 function innenkante(f: Fenster): [[number, number], [number, number]] {
   switch (f.seite) {
     case 'STRASSE':
