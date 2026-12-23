@@ -59,6 +59,8 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/markt/A-R03-0-1/muster?stufe=1',
 ];
 
+const TEILE = 3;
+
 for (const thema of ['hell', 'dunkel'] as const) {
   test.describe(`axe, Thema ${thema}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -77,10 +79,13 @@ for (const thema of ['hell', 'dunkel'] as const) {
       });
     }
 
-    test('mit Spiel, alle Spielrouten', async ({ page }) => {
-      await neuesSpiel(page);
-      for (const route of SPIEL_ROUTEN) await pruefe(page, route);
-    });
+    // In Teilen, sonst sprengen rund 40 Seiten in einem Test auf langsamen Rechnern die Zeitgrenze.
+    for (let teil = 0; teil < TEILE; teil++) {
+      test(`mit Spiel, alle Spielrouten, Teil ${teil + 1} von ${TEILE}`, async ({ page }) => {
+        await neuesSpiel(page);
+        for (const route of SPIEL_ROUTEN.filter((_, i) => i % TEILE === teil)) await pruefe(page, route);
+      });
+    }
 
     test('Markt und echtes Exposé, vor und nach Besichtigung und Unterlagen', async ({ page }) => {
       await neuesSpiel(page);
