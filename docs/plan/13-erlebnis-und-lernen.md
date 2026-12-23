@@ -114,6 +114,10 @@ Bestand, im Kontoauszug und in der Akte. Straßennamen sind häufige Namen ohne 
 **Leak-Schutz:** Die Oberfläche bekommt nur Hinweise für Stellen, die du angesehen hast, nie die Wahrheit im DOM
 (INV-09, Property-Test). Bedienung auch als Liste mit Tastatur und Screenreader, die Zeichnung ist Zugabe.
 
+**Stand 22.12.2026 (Entwurf zum Ansehen, ADR 0014):** Grundriss, Lageplan von oben, Sonnenstand und Bewertung des Schnitts stehen im
+Exposé jeder Eigentumswohnung. Auf Wunsch des Nutzers vorgezogen. Offen in dieser Reihenfolge: Aussehen freigeben, Rundgang auf dem
+Grundriss, Wirkung des Schnitts auf Nachfrage und Miete (LR-92), Lageplan für Mehrfamilienhäuser, Plan im Bestand und in der Marktliste.
+
 ### Paket 3 – Papier: Unterlagen selbst lesen
 *Umfang: ein Sprint.*
 

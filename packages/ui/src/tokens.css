@@ -124,6 +124,10 @@
   --karte-offen: #f6f7f4;
   --elevation-kante: 0 1px 0 var(--papierkante);
   --elevation-schwebend: 0 1px 0 var(--papierkante), 0 14px 28px -18px rgb(27 42 53 / 0.45);
+  /* Sonnenfleck in der Grundrisszeichnung, die einzige Farbe neben der Tinte */
+  --zeichnung-licht: #ffe08a;
+  --zeichnung-schatten: #1b2a35;
+  --zeichnung-licht-mischen: multiply;
   --focus-width: 2px;
 }
 
@@ -167,6 +171,9 @@
   --karte-offen: #1b282f;
   --elevation-kante: 0 1px 0 var(--papierkante);
   --elevation-schwebend: 0 1px 0 var(--papierkante), 0 16px 32px -16px rgb(0 0 0 / 0.6);
+  --zeichnung-licht: #6b5a22;
+  --zeichnung-schatten: #000000;
+  --zeichnung-licht-mischen: screen;
 }
 
 /* Hoher Kontrast (03 §4.1 Regel 5): Schwarz auf Weiß, Text 7:1, Rahmen 4,5:1, Fokusring 3 px, keine Tönungsflächen. */
@@ -209,6 +216,9 @@
   --karte-offen: #ffffff;
   --elevation-kante: none;
   --elevation-schwebend: 0 0 0 1px #000000;
+  --zeichnung-licht: #ffd24d;
+  --zeichnung-schatten: #000000;
+  --zeichnung-licht-mischen: multiply;
   --focus-width: 3px;
 }
 

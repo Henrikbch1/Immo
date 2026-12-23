@@ -1,0 +1,186 @@
+/* Tuschezeichnung (ADR 0012, 0014): eine Tinte in drei Strichstärken, dazu nur das Sonnenlicht als Farbe. */
+.grundriss {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+.grundriss .wand {
+  fill: var(--text-default);
+}
+.grundriss .boden {
+  fill: var(--bg-raised);
+}
+.grundriss .fliese,
+.grundriss .diele {
+  fill: none;
+  stroke: var(--border-decor);
+  stroke-width: 1.4;
+}
+.grundriss .hervor {
+  fill: var(--action-primary-tint);
+}
+.grundriss .licht {
+  fill: var(--zeichnung-licht);
+  mix-blend-mode: var(--zeichnung-licht-mischen);
+}
+.grundriss .glas,
+.grundriss .blatt,
+.grundriss .bogen {
+  fill: none;
+  stroke: var(--text-default);
+  stroke-width: 2.6;
+}
+.grundriss .blatt {
+  stroke-width: 5;
+}
+.grundriss .bogen {
+  stroke: var(--text-subtle);
+  stroke-width: 1.8;
+}
+.grundriss .moebel {
+  fill: var(--bg-raised);
+  stroke: var(--text-subtle);
+  stroke-width: 2.4;
+}
+.grundriss .moebelgruppe {
+  opacity: 0.82;
+}
+.grundriss .moebel-linie {
+  fill: none;
+  stroke: var(--text-subtle);
+  stroke-width: 1.8;
+}
+.grundriss .moebel-dick {
+  stroke-width: 5;
+}
+.grundriss .treppenhaus rect {
+  fill: var(--bg-surface);
+  stroke: var(--border-control);
+  stroke-width: 2.4;
+}
+.grundriss .treppenhaus path {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 1.6;
+}
+.grundriss .balkon rect {
+  fill: var(--bg-surface);
+  stroke: var(--text-default);
+  stroke-width: 3;
+}
+.grundriss .balkon path {
+  fill: none;
+  stroke: var(--border-decor);
+  stroke-width: 1.6;
+}
+.grundriss .balkon .gelaender {
+  fill: none;
+  stroke-width: 1.6;
+}
+.grundriss .raumname {
+  fill: var(--text-default);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg-raised);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+.grundriss .raumgroesse {
+  fill: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.grundriss .strasse {
+  fill: var(--text-muted);
+}
+.grundriss .nordpfeil path {
+  fill: var(--text-default);
+}
+.grundriss .nordpfeil .halb {
+  fill: var(--bg-raised);
+  stroke: var(--text-default);
+  stroke-width: 2;
+}
+.grundriss .nordpfeil text {
+  fill: var(--text-default);
+  font-weight: 600;
+}
+
+/* Lageplan von oben, in den Farben der Flurkarte */
+.lageplan {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-sans);
+}
+.lageplan .grund {
+  fill: var(--bg-page);
+}
+.lageplan .weg {
+  fill: var(--bg-surface);
+}
+.lageplan .fahrbahn {
+  fill: var(--bg-raised);
+}
+.lageplan .bordstein,
+.lageplan .grenze {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 10;
+}
+.lageplan .grenze {
+  stroke-width: 8;
+  stroke-dasharray: 60 40;
+}
+.lageplan .schatten {
+  fill: var(--zeichnung-schatten);
+  opacity: 0.2;
+}
+[data-theme="dunkel"] .lageplan .schatten {
+  opacity: 0.45;
+}
+.lageplan .haus {
+  fill: var(--bg-raised);
+  stroke: var(--text-subtle);
+  stroke-width: 16;
+}
+.lageplan .first {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 9;
+}
+.lageplan .eigen {
+  fill: var(--action-primary-tint);
+  stroke: var(--action-primary);
+  stroke-width: 34;
+}
+.lageplan .wohnung {
+  fill: var(--action-primary);
+}
+.lageplan .baum circle {
+  fill: var(--bg-surface);
+  fill-opacity: 0.75;
+  stroke: var(--text-subtle);
+  stroke-width: 12;
+}
+.lageplan .baum .stamm {
+  fill: var(--text-subtle);
+  fill-opacity: 1;
+  stroke: none;
+}
+.lageplan .kompass circle,
+.lageplan .massstab rect {
+  fill: var(--bg-raised);
+}
+.lageplan .kompass path {
+  fill: var(--text-default);
+}
+.lageplan .massstab path {
+  fill: none;
+  stroke: var(--text-default);
+  stroke-width: 26;
+}
+.lageplan .massstab text {
+  fill: var(--text-default);
+}

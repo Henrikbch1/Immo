@@ -119,7 +119,9 @@ export type StromName =
   /** Verkauf (Z16): Interessenten und Gebote je Vorgang und Monat, Absprünge und Finanzierung der Käufer. */
   | 'SALE'
   /** Netzwerk (02 §2.7): Namen der Kontakte, Hinweise je Kontakt und Monat; ohne Kontakte wird nie gezogen. */
-  | 'NETZWERK';
+  | 'NETZWERK'
+  /** Grundriss und Lageplan (13 §4 Paket 2): nur Zeichnung aus öffentlichen Angaben, ändert keinen anderen Strom. */
+  | 'GRUNDRISS';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {
