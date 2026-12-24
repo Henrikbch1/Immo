@@ -32,6 +32,8 @@ const OHNE_SPIEL = [
   '#/glossar',
   '#/glossar/cashflow',
   '#/lektion/l01',
+  '#/lektion/l24',
+  '#/uebung/schnitt',
 ];
 const MIT_SPIEL = [
   'cockpit',

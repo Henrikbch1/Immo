@@ -7,6 +7,7 @@ import {
   type RaumArt,
   type Rechteck,
   type Tuer,
+  zimmerVon,
 } from '@immo/sim-core';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { MoebelZeichen } from './Moebel.tsx';
@@ -83,6 +84,8 @@ export interface GrundrissZeichnungProps {
   belegung: Belegung;
   /** Umgebung in denselben Achsen; ohne sie steht der Grundriss allein. */
   lageplan?: Lageplan;
+  /** Klick oder Tipp auf einen Raum. Nur als Abkürzung: Dieselbe Auswahl steht daneben als Liste für Tastatur und Vorlesen. */
+  waehleRaum?: ((raum: string) => void) | undefined;
   className?: string;
 }
 
@@ -97,6 +100,7 @@ export function GrundrissZeichnung({
   hervor = null,
   belegung,
   lageplan,
+  waehleRaum,
   className,
 }: GrundrissZeichnungProps) {
   const id = useId();
@@ -211,6 +215,22 @@ export function GrundrissZeichnung({
       >
         Straße
       </text>
+      {waehleRaum
+        ? zimmerVon(g).flatMap((r) =>
+            raumTeile(r).map((t) => (
+              // biome-ignore lint/a11y/noStaticElementInteractions: Abkürzung mit der Maus, die Liste daneben ist bedienbar
+              <rect
+                key={`w-${r.id}-${t.x}-${t.y}`}
+                x={t.x}
+                y={t.y}
+                width={t.b}
+                height={t.t}
+                className="waehlbar"
+                onClick={() => waehleRaum(r.id)}
+              />
+            )),
+          )
+        : null}
       <Nordpfeil g={g} x={vb.x + vb.b - 74} y={vb.y + vb.t - 58} schrift={schrift} />
     </svg>
   );

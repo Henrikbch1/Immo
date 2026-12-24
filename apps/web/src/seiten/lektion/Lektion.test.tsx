@@ -15,6 +15,9 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('../../spiel/app.ts', () => ({ useSpiel: () => ({ stand: null }) }));
 
 const { Lektion } = await import('./Lektion.tsx');
+const { naechsteLektion } = await import('./ansicht.ts');
+const { SchnittUebung } = await import('../uebung/SchnittUebung.tsx');
+const { uebungSpeicher } = await import('../../uebung/fortschritt.ts');
 const { Akademie } = await import('../akademie/Akademie.tsx');
 
 beforeAll(() => {
@@ -32,7 +35,7 @@ describe('S-35 Lektion (Z20 T3)', () => {
   it('führt Schritt für Schritt bis zur Abschlussfrage und speichert den Fortschritt', () => {
     render(<Lektion id="l01" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Erst rechnen, dann anrufen' })).toBeTruthy();
-    expect(screen.getByText(/Lektion 1 von 23/)).toBeTruthy();
+    expect(screen.getByText(/Rechnen, Lektion 1 von 12/)).toBeTruthy();
     const l = LEKTIONEN[0];
     for (let i = 1; i < (l?.schritte.length ?? 0); i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
@@ -73,6 +76,52 @@ describe('S-35 Lektion (Z20 T3)', () => {
     expect(screen.queryByText(/Mit einem laufenden Spiel/)).toBeNull();
   });
 
+  const bisSchritt = (n: number) => {
+    for (let i = 1; i < n; i++) fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+  };
+
+  it('Lektion mit Zeichnungen: keine Rechenzeile, Vergleich löst mit Befunden auf, Faustregeln stehen als geschätzt', () => {
+    render(<Lektion id="l24" />);
+    expect(screen.queryByText(/Rechnet mit/)).toBeNull();
+    bisSchritt(4);
+    expect(
+      screen.getAllByRole('img', { name: /^Wohnung [AB]\. Grundriss\..*Türen:.*Fenster nach/ }),
+    ).toHaveLength(2);
+    // Vor der Antwort verrät nichts an den Plänen die Lösung.
+    const vorher = screen.getAllByText('Spricht dagegen').length;
+    fireEvent.click(screen.getByRole('radio', { name: 'Wohnung A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Antwort prüfen' }));
+    expect(screen.getByText('Nicht ganz. Richtig ist: Wohnung B')).toBeTruthy();
+    expect(screen.getAllByText('Spricht dagegen')).toHaveLength(vorher + 2);
+    expect(screen.getByText(/^Geschätzt:/)).toBeTruthy();
+  });
+
+  it('Suchbild: Tipp in den Plan wählt das Zimmer, die Lösung kommt aus der Zeichnung', () => {
+    const { container } = render(<Lektion id="l25" />);
+    bisSchritt(3);
+    const flaechen = container.querySelectorAll('.waehlbar');
+    // Nur die drei Zimmer der Liste, nicht Flur, Küche oder Bad: Jeder Klick hat eine Wirkung.
+    expect(flaechen).toHaveLength(3);
+    for (const f of flaechen) {
+      const vorher = container.querySelector<HTMLInputElement>('input:checked');
+      fireEvent.click(f);
+      expect(container.querySelectorAll('input:checked')).toHaveLength(1);
+      expect(container.querySelector('input:checked')).not.toBe(vorher);
+    }
+    fireEvent.click(screen.getByRole('radio', { name: /^Schlafen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Antwort prüfen' }));
+    expect(screen.getByText('Richtig.')).toBeTruthy();
+    expect(container.querySelectorAll('.waehlbar')).toHaveLength(0);
+  });
+
+  it('eigenes Beispiel steht in der Rechenzeile, die letzte Lektion eines Bereichs führt in den nächsten', () => {
+    render(<Lektion id="l33" />);
+    expect(screen.getByText(/dem Beispiel: 32\sm² für 95\.000\s€/)).toBeTruthy();
+    expect(naechsteLektion('l20')?.id).toBe('l21');
+    expect(naechsteLektion('l21')?.id).toBe('l24');
+    expect(naechsteLektion('l34')?.id).toBe('l19');
+  });
+
   it('unbekannte Lektion: Hinweis mit Weg zur Akademie', () => {
     render(<Lektion id="l99" />);
     expect(screen.getByRole('heading', { name: 'Diese Lektion gibt es nicht' })).toBeTruthy();
@@ -80,14 +129,32 @@ describe('S-35 Lektion (Z20 T3)', () => {
 });
 
 describe('Akademie (Z20)', () => {
-  it('listet alle 23 Lektionen mit Status als Wort', () => {
+  it('listet alle 34 Lektionen nach Bereichen mit Status als Wort', () => {
     lektionSpeicher.schreibe({ lektionen: { l02: { abgeschlossen: true, ersteAntwortRichtig: false } } });
     render(<Akademie />);
     const liste = screen.getByRole('heading', { name: 'Mikro-Lektionen' }).parentElement as HTMLElement;
-    expect(liste.querySelectorAll('ol > li')).toHaveLength(23);
-    expect(screen.getByText(/Abgeschlossen: 1 von 23/)).toBeTruthy();
+    expect(liste.querySelectorAll('ol > li')).toHaveLength(34);
+    expect(liste.querySelectorAll('details')).toHaveLength(6);
+    expect(screen.getByText(/Abgeschlossen: 1 von 34/)).toBeTruthy();
     expect(screen.getAllByText('abgeschlossen')).toHaveLength(1);
-    expect(screen.getAllByText('offen')).toHaveLength(22);
-    expect(screen.getByText(/23 Kernlektionen/)).toBeTruthy();
+    expect(screen.getAllByText('offen')).toHaveLength(33);
+    expect(screen.getByText(/34 kurze Lektionen in 6 Bereichen/)).toBeTruthy();
+    expect(screen.getByText('1 von 12 abgeschlossen')).toBeTruthy();
+  });
+});
+
+describe('Übung Schnitt erkennen', () => {
+  it('fragt, löst auf, zählt die Antwort und zeigt ein neues Paar mit Fokus auf der Überschrift', () => {
+    uebungSpeicher.vergiss();
+    render(<SchnittUebung />);
+    expect(screen.getByRole('heading', { name: /^Paar 1:/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Nächstes Paar' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Wohnung A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Antwort prüfen' }));
+    expect(screen.getByText(/Den größten Unterschied macht hier/)).toBeTruthy();
+    expect(uebungSpeicher.lese().letzte).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Nächstes Paar' }));
+    expect(document.activeElement?.textContent).toMatch(/^Paar 2:/);
+    expect(screen.queryByText('Spricht dagegen')).toBeNull();
   });
 });

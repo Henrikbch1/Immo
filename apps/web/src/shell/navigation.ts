@@ -67,7 +67,7 @@ export const BEREICHE: readonly Bereich[] = [
     titel: 'Akademie',
     kurz: 'Akademie',
     icon: GraduationCap,
-    beschreibung: 'Lernpfad, Glossar, Mikro-Lektionen und Challenges.',
+    beschreibung: 'Lernpfad, Lektionen, Übungen, Glossar und Challenges.',
     nurMenueMobil: true,
   },
 ];

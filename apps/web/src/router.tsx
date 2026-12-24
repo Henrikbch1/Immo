@@ -641,6 +641,12 @@ const lektionRoute = createRoute({
   component: LektionRoute,
 });
 
+const schnittUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/schnitt',
+  component: lazyRouteComponent(() => import('./seiten/uebung/SchnittUebung.tsx'), 'SchnittUebung'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -654,6 +660,7 @@ const routeTree = wurzel.addChildren([
   begriffRoute,
   akademieRoute,
   lektionRoute,
+  schnittUebungRoute,
   archivRoute,
   kapitelStartRoute,
   kapitelEndeRoute,

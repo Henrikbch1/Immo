@@ -1,4 +1,4 @@
-import { LEKTIONEN, lektionPerId } from '@immo/content';
+import { type Lektion as LektionDaten, lektionPerId } from '@immo/content';
 import type { Kennzahl as K } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -10,9 +10,21 @@ import { fallWert } from '../../lektion/rechnungen.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
-import { standText } from '../glossar/ansicht.ts';
-import { dauerText, eigenerFall, mitObjekt, naechsteLektion, setzeFeld, startFall } from './ansicht.ts';
-import { FrageSchritt, RechnungSchritt, ReglerSchritt } from './Schritte.tsx';
+import { standText, vaultName } from '../glossar/ansicht.ts';
+import {
+  BEREICH,
+  dauerText,
+  eigenerFall,
+  mitObjekt,
+  mitRechnung,
+  naechsteLektion,
+  platz,
+  schrittTitel,
+  setzeFeld,
+  startFall,
+} from './ansicht.ts';
+import { PlanSchritt, SuchbildSchritt, VergleichSchritt } from './Planschritte.tsx';
+import { FrageSchritt, ListeSchritt, RechnungSchritt, ReglerSchritt, TabelleSchritt } from './Schritte.tsx';
 
 /**
  * S-35 Mikro-Lektion (Z20 T3): Schritte nacheinander, ohne Maus und ohne Ton nutzbar (AK-S35-1). „Weiter“ zeigt den
@@ -61,6 +73,8 @@ export function Lektion({ id }: { id: string }) {
   const objekt = mitObjekt(l);
   const beispiel = startFall(l);
   const naechste = naechsteLektion(l.id);
+  const { nr, von } = platz(l);
+  const eigenesBeispiel = Boolean(l.fall?.kaufpreis || l.fall?.flaeche);
   const letzter = sichtbar === l.schritte.length;
 
   return (
@@ -71,37 +85,42 @@ export function Lektion({ id }: { id: string }) {
         </Link>
       </nav>
       <p className="m-0 text-muted">
-        Lektion {l.nummer} von {LEKTIONEN.length}, {dauerText(l.minuten)}
+        {BEREICH[l.bereich].titel}, Lektion {nr} von {von}, {dauerText(l.minuten)}
       </p>
       <h1 id="lektion-titel" className="mt-1 mb-0 text-3xl">
         {l.titel}
       </h1>
       <p className="mt-2 max-w-prose text-lg">{l.kernaussage}</p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-border-decor py-3">
-        <p className="m-0">
-          Rechnet mit{' '}
-          {!objekt ? (
-            <span className="font-medium">
-              dem Beispiel: {fallWert('ueberschussJahr', beispiel.ueberschussJahr)} Überschuss und{' '}
-              {fallWert('einkommenJahr', beispiel.einkommenJahr)} übriges Einkommen im Jahr
-            </span>
-          ) : mitEigenen && eigen ? (
-            <span className="font-medium">{eigen.herkunft}</span>
-          ) : (
-            <span className="font-medium">dem Beispiel: 65&nbsp;m² in Bremen für 200.000&nbsp;€</span>
-          )}
-        </p>
-        {!objekt ? null : eigen ? (
-          <button type="button" className={knopfUmriss} aria-pressed={mitEigenen} onClick={umschalten}>
-            {mitEigenen ? 'Mit dem Beispiel rechnen' : 'Mit meinen Zahlen rechnen'}
-          </button>
-        ) : (
-          <p className="m-0 text-sm text-muted">
-            Mit einem laufenden Spiel kannst du hier mit deinen Zahlen rechnen.
+      {mitRechnung(l) ? (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-border-decor py-3">
+          <p className="m-0">
+            Rechnet mit{' '}
+            {!objekt ? (
+              <span className="font-medium">
+                dem Beispiel: {fallWert('ueberschussJahr', beispiel.ueberschussJahr)} Überschuss und{' '}
+                {fallWert('einkommenJahr', beispiel.einkommenJahr)} übriges Einkommen im Jahr
+              </span>
+            ) : mitEigenen && eigen ? (
+              <span className="font-medium">{eigen.herkunft}</span>
+            ) : (
+              <span className="font-medium">
+                dem Beispiel: {fallWert('flaeche', beispiel.flaeche)}
+                {eigenesBeispiel ? '' : ' in Bremen'} für {fallWert('kaufpreis', beispiel.kaufpreis)}
+              </span>
+            )}
           </p>
-        )}
-      </div>
+          {!objekt ? null : eigen ? (
+            <button type="button" className={knopfUmriss} aria-pressed={mitEigenen} onClick={umschalten}>
+              {mitEigenen ? 'Mit dem Beispiel rechnen' : 'Mit meinen Zahlen rechnen'}
+            </button>
+          ) : (
+            <p className="m-0 text-sm text-muted">
+              Mit einem laufenden Spiel kannst du hier mit deinen Zahlen rechnen.
+            </p>
+          )}
+        </div>
+      ) : null}
 
       <ol className="mt-4 list-none p-0">
         {l.schritte.slice(0, sichtbar).map((s, i) => (
@@ -114,7 +133,7 @@ export function Lektion({ id }: { id: string }) {
               className="m-0 mb-2 text-base text-muted"
             >
               Schritt {i + 1} von {l.schritte.length}
-              {s.art === 'RECHNUNG' ? `: ${s.titel}` : s.art === 'FRAGE' ? ': Abschlussfrage' : ''}
+              {schrittTitel(s)}
             </h2>
             {s.art === 'TEXT' ? (
               <p className="m-0 max-w-prose text-lg">
@@ -128,6 +147,16 @@ export function Lektion({ id }: { id: string }) {
                 fall={fall}
                 erklaere={(kennzahlen, start) => setErkl({ kennzahlen, start })}
               />
+            ) : s.art === 'LISTE' ? (
+              <ListeSchritt s={s} />
+            ) : s.art === 'TABELLE' ? (
+              <TabelleSchritt s={s} />
+            ) : s.art === 'PLAN' ? (
+              <PlanSchritt s={s} />
+            ) : s.art === 'SUCHBILD' ? (
+              <SuchbildSchritt s={s} />
+            ) : s.art === 'VERGLEICH' ? (
+              <VergleichSchritt s={s} />
             ) : (
               <FrageSchritt s={s} onBeantwortet={setAntwort} />
             )}
@@ -182,20 +211,49 @@ export function Lektion({ id }: { id: string }) {
         </section>
       ) : null}
 
-      <p className="mt-6 max-w-prose text-sm text-muted">
-        Quelle: IC-Wissensvault,{' '}
-        {l.quelle.vault.map((v) => v.replace(/^\[\[|\]\]$/g, '').replace(/-/g, ' ')).join(', ')}, Stand{' '}
-        {l.quelle.undatiert
-          ? `des Vault-Eintrags ${standText(l.quelle.stand)}, Quelle undatiert`
-          : standText(l.quelle.stand)}
-        . Die Lektion erklärt unter den Annahmen des Beispiels und ist keine Anlage-, Steuer- oder
-        Rechtsberatung.
-      </p>
+      <Quellen l={l} />
       <ErklaerKarte
         kennzahlen={erkl?.kennzahlen ?? {}}
         start={erkl?.start ?? null}
         onClose={() => setErkl(null)}
       />
     </article>
+  );
+}
+
+/** Woher die Aussagen kommen, was geschätzt ist und was die Lektion nicht leistet. */
+function Quellen({ l }: { l: LektionDaten }) {
+  const { vault, web = [], undatiert, stand, geschaetzt } = l.quelle;
+  return (
+    <footer className="mt-6 max-w-prose text-sm text-muted">
+      {geschaetzt ? <p className="mt-0 mb-2">Geschätzt: {geschaetzt}</p> : null}
+      {vault.length > 0 ? (
+        <p className="mt-0 mb-2">
+          Quelle: IC-Wissensvault, {vault.map(vaultName).join(', ')}
+          {web.length > 0
+            ? '.'
+            : undatiert
+              ? `, Stand des Vault-Eintrags ${standText(stand)}, Quelle undatiert.`
+              : `, Stand ${standText(stand)}.`}
+        </p>
+      ) : null}
+      {web.length > 0 ? (
+        <ul className="mt-0 mb-2 list-none p-0">
+          {web.map((w) => (
+            <li key={w.url}>
+              <a href={w.url} target="_blank" rel="noreferrer" className={textLinkZiel}>
+                {w.titel}
+              </a>
+              , Stand {standText(w.stand)}
+              {w.auszug ? ', nur im Auszug gelesen' : ''}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="m-0">
+        Die Lektion erklärt unter den Annahmen des Beispiels und ist keine Anlage-, Steuer- oder
+        Rechtsberatung.
+      </p>
+    </footer>
   );
 }

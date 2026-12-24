@@ -1,4 +1,4 @@
-import type { Grundriss, RaumArt, Schnitt, SchnittMerkmal } from '@immo/sim-core';
+import { type Grundriss, pw, type RaumArt, type Schnitt, type SchnittMerkmal } from '@immo/sim-core';
 import { raumName } from './GrundrissZeichnung.tsx';
 
 const eine = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -142,6 +142,8 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
       return zeilen;
     }
     case 'FLUR': {
+      // Im üblichen Rahmen spricht der Flur weder dafür noch dagegen.
+      if (!gut && n('anteilBp') <= pw('grundriss.flur.viel')) return null;
       const anteil = `${Math.round(n('anteilBp') / 100)}${NBSP}%`;
       return {
         code: m.code,

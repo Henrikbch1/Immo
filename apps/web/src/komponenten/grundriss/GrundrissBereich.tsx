@@ -1,3 +1,4 @@
+import { LEKTION_TITEL } from '@immo/content';
 import type {
   Belegung,
   Grundriss,
@@ -6,7 +7,10 @@ import type {
   ObjektBild,
   Schnitt,
 } from '@immo/sim-core';
+import { richtungVon } from '@immo/sim-core';
+import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { textLink } from '../knopf.ts';
 import { type Befund, befunde, HIMMEL } from './befunde.ts';
 import { formatRaum, GrundrissZeichnung, raumM2, raumName } from './GrundrissZeichnung.tsx';
 import { etageName, Hausansicht, lageText } from './Hausansicht.tsx';
@@ -47,7 +51,7 @@ function einrichtungSatz(b: Belegung): string {
 }
 
 /** Räume mit Größe als Text für alle, die die Zeichnung nicht sehen. */
-function raumliste(g: Grundriss): string {
+export function raumliste(g: Grundriss): string {
   const gross = [...g.raeume].sort((a, b) => raumM2(b) - raumM2(a));
   const erst = gross.filter((r) => r.art === 'WOHNEN' || r.art === 'WOHNKUECHE');
   const rest = gross.filter((r) => !erst.includes(r));
@@ -64,6 +68,19 @@ function sonnenSatz(g: Grundriss, sonne: Sonnenstand, stunde: number): string {
       : `${um} scheint keine Sonne in die Wohnung.`;
   const liste = namen.length === 1 ? namen[0] : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`;
   return `${um} scheint die Sonne hier herein: ${liste}.`;
+}
+
+const ORT: Readonly<Record<string, string>> = { TREPPENHAUS: 'Treppenhaus' };
+
+/** Zeichnung in Worten für Übungen: Räume, Türen und Fensterseiten, ohne zu verraten, was gut oder schlecht ist. */
+export function planText(g: Grundriss): string {
+  const name = (id: string) => {
+    const r = g.raeume.find((x) => x.id === id);
+    return r ? raumName(r) : (ORT[id] ?? id);
+  };
+  const tueren = g.tueren.map((t) => `${name(t.von)} zu ${name(t.nach)}`).join(', ');
+  const seiten = [...new Set(g.fenster.map((f) => HIMMEL[richtungVon(g.strasse, f.seite)]))].join(' und ');
+  return `${raumliste(g)} Türen: ${tueren}. Fenster nach ${seiten}.`;
 }
 
 type Ebene = 2 | 3;
@@ -179,7 +196,6 @@ function PlanTafel({
   const [zeit, setZeit] = useState<Tageszeit>('MITTAGS');
   const [hervor, setHervor] = useState<string | null>(null);
   const sonne = useMemo(() => sonnenstand(STUNDE[zeit]), [zeit]);
-  const { dafuer, dagegen } = useMemo(() => befunde(g, schnitt), [g, schnitt]);
   const strasse = HIMMEL[g.strasse];
   const hof = HIMMEL[(g.strasse + 4) % 8];
 
@@ -207,48 +223,86 @@ function PlanTafel({
           <p className="mt-2 mb-0 text-sm text-muted">
             Von oben: Ausgefüllt ist die Wohnung, umrandet das Haus.
           </p>
-          <fieldset className="mt-4 mb-0 border-0 p-0">
-            <legend className="mb-2 font-medium">Sonne um</legend>
-            <div className="flex flex-wrap gap-2">
-              {ZEITEN.map(([z, name]) => (
-                <button
-                  key={z}
-                  type="button"
-                  aria-pressed={zeit === z}
-                  onClick={() => setZeit(z)}
-                  className={`min-h-11 rounded-bedien border px-4 ${
-                    zeit === z
-                      ? 'border-primary bg-primary font-semibold text-on-primary'
-                      : 'border-border-control bg-raised hover:bg-surface'
-                  }`}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-            <p aria-live="polite" className="mt-3 mb-0">
-              {sonnenSatz(g, sonne, STUNDE[zeit])}
-            </p>
-            <p className="mt-1 mb-0 text-sm text-muted">
-              Sonnenstand im März. Schatten der Nachbarhäuser siehst du nur im Lageplan.
-            </p>
-          </fieldset>
+          <SonnenWahl g={g} zeit={zeit} setZeit={setZeit} />
         </div>
       </div>
 
       <details open={erklaeren} className="mt-5 border-t border-border-decor pt-2">
         <summary className="min-h-11 cursor-pointer py-2 font-medium">Was am Schnitt auffällt</summary>
         <p className="mt-1 mb-3 text-lg font-medium">{URTEIL[schnitt.urteil]}</p>
-        <div className="grid grid-cols-1 gap-x-10 gap-y-5 erweitert:grid-cols-2">
-          <Liste titel="Spricht dafür" zeilen={dafuer} hervor={hervor} setHervor={setHervor} />
-          <Liste titel="Spricht dagegen" zeilen={dagegen} hervor={hervor} setHervor={setHervor} />
-        </div>
+        <Befunde g={g} schnitt={schnitt} hervor={hervor} setHervor={setHervor} />
         <p className="mt-4 mb-0 text-sm text-muted">
           Gezeichnet nach Fläche und Baujahr aus dem Exposé. Die Einschätzung folgt Faustregeln und ist
-          geschätzt.
+          geschätzt.{' '}
+          <Link to="/lektion/$id" params={{ id: 'l24' }} className={textLink}>
+            Lektion: {LEKTION_TITEL.l24}
+          </Link>
         </p>
       </details>
     </>
+  );
+}
+
+/** Uhrzeit wählen; darunter als Satz, in welche Räume die Sonne scheint. */
+export function SonnenWahl({
+  g,
+  zeit,
+  setZeit,
+}: {
+  g: Grundriss;
+  zeit: Tageszeit;
+  setZeit: (z: Tageszeit) => void;
+}) {
+  return (
+    <fieldset className="mt-4 mb-0 border-0 p-0">
+      <legend className="mb-2 font-medium">Sonne um</legend>
+      <div className="flex flex-wrap gap-2">
+        {ZEITEN.map(([z, name]) => (
+          <button
+            key={z}
+            type="button"
+            aria-pressed={zeit === z}
+            onClick={() => setZeit(z)}
+            className={`min-h-11 rounded-bedien border px-4 ${
+              zeit === z
+                ? 'border-primary bg-primary font-semibold text-on-primary'
+                : 'border-border-control bg-raised hover:bg-surface'
+            }`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="mt-3 mb-0">
+        {sonnenSatz(g, sonnenstand(STUNDE[zeit]), STUNDE[zeit])}
+      </p>
+      <p className="mt-1 mb-0 text-sm text-muted">
+        Sonnenstand im März. Schatten der Nachbarhäuser siehst du nur im Lageplan.
+      </p>
+    </fieldset>
+  );
+}
+
+/** Was am Schnitt dafür und dagegen spricht. */
+export function Befunde({
+  g,
+  schnitt,
+  hervor,
+  setHervor,
+  untereinander = false,
+}: {
+  g: Grundriss;
+  schnitt: Schnitt;
+  hervor: string | null;
+  setHervor: (raum: string | null) => void;
+  untereinander?: boolean;
+}) {
+  const { dafuer, dagegen } = useMemo(() => befunde(g, schnitt), [g, schnitt]);
+  return (
+    <div className={`grid grid-cols-1 gap-x-10 gap-y-5 ${untereinander ? '' : 'erweitert:grid-cols-2'}`}>
+      <Liste titel="Spricht dafür" zeilen={dafuer} hervor={hervor} setHervor={setHervor} />
+      <Liste titel="Spricht dagegen" zeilen={dagegen} hervor={hervor} setHervor={setHervor} />
+    </div>
   );
 }
 

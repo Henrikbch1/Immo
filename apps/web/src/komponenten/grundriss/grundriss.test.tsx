@@ -1,10 +1,18 @@
 // @vitest-environment jsdom
 import { hausAufteilung, hausBild, objektBild } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { befunde } from './befunde.ts';
-import { GrundrissBereich, HausBereich } from './GrundrissBereich.tsx';
 import { aufBlatt, lichtflecken, sonnenstand, sonnigeRaeume } from './sonne.ts';
+
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<typeof import('@tanstack/react-router')>()),
+  Link: ({ children, params }: { children: ReactNode; params?: { id?: string } }) => (
+    <a href={`#/lektion/${params?.id ?? ''}`}>{children}</a>
+  ),
+}));
+const { GrundrissBereich, HausBereich } = await import('./GrundrissBereich.tsx');
 
 afterEach(cleanup);
 
@@ -79,6 +87,9 @@ describe('Befunde zum Schnitt', () => {
           }
           const codes = [...dafuer, ...dagegen].map((z) => z.code);
           expect(new Set(codes).size).toBe(codes.length);
+          // „Üblich sind 10 bis 15 %“ und zugleich ein Nachteil: das wäre ein Widerspruch.
+          for (const z of dagegen.filter((x) => x.code === 'FLUR'))
+            expect(Number(/(\d+)/.exec(z.text)?.[1])).toBeGreaterThanOrEqual(15);
         }
   });
 });

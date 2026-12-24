@@ -20,6 +20,14 @@
 .grundriss .hervor {
   fill: var(--action-primary-tint);
 }
+.grundriss .waehlbar {
+  fill: transparent;
+  cursor: pointer;
+}
+.grundriss .waehlbar:hover {
+  fill: var(--action-primary-tint);
+  fill-opacity: 0.5;
+}
 .grundriss .licht {
   fill: var(--zeichnung-licht);
   mix-blend-mode: var(--zeichnung-licht-mischen);

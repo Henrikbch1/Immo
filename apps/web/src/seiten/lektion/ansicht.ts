@@ -2,7 +2,13 @@
  * Ansicht des Lektionsspielers (S-35, Z20 T3). Der Fall der Lektion kommt aus dem Beispiel oder, auf Wunsch, aus dem
  * eigenen Spiel (nur Spieler-Sicht, INV-09). Rechnungen laufen über `lektion/rechnungen.ts`.
  */
-import { type FallFeld, LEKTIONEN, type Lektion, type LektionSchritt } from '@immo/content';
+import {
+  type FallFeld,
+  LEKTIONEN_JE_BEREICH,
+  type Lektion,
+  type LektionBereich,
+  type LektionSchritt,
+} from '@immo/content';
 import { type RegionStatisch, type Spielstand, spielerSicht } from '@immo/sim-core';
 import { BEISPIEL_FALL, type Fall, fallAusSicht } from '../../lektion/rechnungen.ts';
 
@@ -19,6 +25,52 @@ export function reglerWert(s: Extract<LektionSchritt, { art: 'REGLER' }>, wert: 
 
 export function setzeFeld(f: Fall, feld: FallFeld, wert: number): Fall {
   return { ...f, [feld]: wert };
+}
+
+/** Bereiche der Akademie mit Namen und einem Satz, was man dort lernt. */
+export const BEREICH: Readonly<Record<LektionBereich, { titel: string; text: string }>> = {
+  RECHNEN: { titel: 'Rechnen', text: 'Rendite, Cashflow, Nebenkosten und was der Zins damit macht.' },
+  WOHNUNG: {
+    titel: 'Wohnung und Haus lesen',
+    text: 'Grundriss, Licht, Fläche, Ausstattung und die Bauteile, die Geld kosten.',
+  },
+  LAGE: { titel: 'Lage lesen', text: 'Vom Leerstand der Stadt bis zum Lärm vor dem Schlafzimmer.' },
+  VERMIETEN: { titel: 'Vermieten', text: 'Wer welche Wohnung sucht und was sich wo gut vermieten lässt.' },
+  UNTERLAGEN: { titel: 'Unterlagen lesen', text: 'Protokolle, Rücklage und Sonderumlage.' },
+  FINANZIEREN: {
+    titel: 'Finanzieren und entscheiden',
+    text: 'Was die Bank sehen will, wie viel Puffer bleibt und wann du absagst.',
+  },
+};
+
+/** Braucht die Lektion einen Fall? Lektionen nur mit Zeichnungen und Tabellen zeigen keine Rechenzeile. */
+export function mitRechnung(l: Lektion): boolean {
+  return l.schritte.some((s) => s.art === 'RECHNUNG');
+}
+
+/** Überschrift eines Schritts nach „Schritt 2 von 6“. */
+export function schrittTitel(s: LektionSchritt): string {
+  switch (s.art) {
+    case 'RECHNUNG':
+    case 'LISTE':
+    case 'TABELLE':
+    case 'PLAN':
+      return `: ${s.titel}`;
+    case 'SUCHBILD':
+      return ': Suchbild';
+    case 'VERGLEICH':
+      return ': Vergleich';
+    case 'FRAGE':
+      return ': Abschlussfrage';
+    default:
+      return '';
+  }
+}
+
+/** Platz der Lektion in ihrem Bereich: „Lektion 2 von 5“. */
+export function platz(l: Lektion): { nr: number; von: number } {
+  const liste = LEKTIONEN_JE_BEREICH.find((b) => b.bereich === l.bereich)?.lektionen ?? [];
+  return { nr: liste.findIndex((x) => x.id === l.id) + 1, von: liste.length };
 }
 
 /** Rechnet die Lektion mit einer Wohnung? Der Rechtsform-Vergleich nutzt nur Überschuss und Einkommen (Z22). */
@@ -58,9 +110,11 @@ export function eigenerFall(s: Spielstand | null, regionen: readonly RegionStati
   return null;
 }
 
+/** Nächste Lektion im selben Bereich, danach die erste des nächsten Bereichs. */
 export function naechsteLektion(id: string): Lektion | undefined {
-  const i = LEKTIONEN.findIndex((l) => l.id === id);
-  return i >= 0 ? LEKTIONEN[i + 1] : undefined;
+  const alle = LEKTIONEN_JE_BEREICH.flatMap((b) => b.lektionen);
+  const i = alle.findIndex((l) => l.id === id);
+  return i >= 0 ? alle[i + 1] : undefined;
 }
 
 export function dauerText(minuten: number): string {

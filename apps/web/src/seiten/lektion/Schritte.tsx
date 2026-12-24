@@ -1,5 +1,5 @@
 import type { LektionSchritt } from '@immo/content';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
 import { TextMitBegriffen } from '../../komponenten/TextMitBegriffen.tsx';
 import { type Fall, fallWert, rechne } from '../../lektion/rechnungen.ts';
@@ -93,17 +93,40 @@ export function RechnungSchritt({
   );
 }
 
-/** Abschlussfrage: Auswahl als Radiogruppe, „Antwort prüfen“ zeigt richtig oder nicht in Worten und die Erklärung. */
-export function FrageSchritt({ s, onBeantwortet }: { s: Frage; onBeantwortet: (richtig: boolean) => void }) {
+/**
+ * Frage mit Auswahl als Radiogruppe. „Antwort prüfen“ zeigt richtig oder nicht in Worten und die Erklärung. `children` steht
+ * zwischen Frage und Antworten, etwa eine Zeichnung.
+ */
+export function Auswahl({
+  frage,
+  antworten,
+  richtig,
+  erklaerung,
+  onBeantwortet,
+  wahl,
+  setWahl,
+  reihe = false,
+  children,
+}: {
+  frage: string;
+  antworten: readonly string[];
+  richtig: number;
+  erklaerung: string;
+  onBeantwortet?: ((richtig: boolean) => void) | undefined;
+  wahl: number | null;
+  setWahl: (i: number) => void;
+  /** Kurze Antworten nebeneinander. */
+  reihe?: boolean;
+  children?: ReactNode;
+}) {
   const name = useId();
-  const [wahl, setWahl] = useState<number | null>(null);
   const [geprueft, setGeprueft] = useState<number | null>(null);
-  const richtig = geprueft === s.richtig;
   return (
-    <fieldset className="m-0 border-0 p-0">
-      <legend className="max-w-prose p-0 font-medium">{s.frage}</legend>
-      <div className="mt-2 grid gap-1">
-        {s.antworten.map((a, i) => (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="max-w-prose p-0 font-medium">{frage}</legend>
+      {children}
+      <div className={reihe ? 'mt-3 flex flex-wrap gap-x-6 gap-y-1' : 'mt-2 grid gap-1'}>
+        {antworten.map((a, i) => (
           <label
             key={a}
             className="flex min-h-11 max-w-prose items-center gap-3 rounded-bedien px-2 hover:bg-surface"
@@ -128,7 +151,7 @@ export function FrageSchritt({ s, onBeantwortet }: { s: Frage; onBeantwortet: (r
           onClick={() => {
             if (wahl === null) return;
             setGeprueft(wahl);
-            onBeantwortet(wahl === s.richtig);
+            onBeantwortet?.(wahl === richtig);
           }}
         >
           Antwort prüfen
@@ -136,11 +159,98 @@ export function FrageSchritt({ s, onBeantwortet }: { s: Frage; onBeantwortet: (r
       ) : (
         <div role="status" className="mt-3 max-w-prose border-l-4 border-l-primary pl-3">
           <p className="m-0 font-medium">
-            {richtig ? 'Richtig.' : `Nicht ganz. Richtig ist: ${s.antworten[s.richtig]}`}
+            {geprueft === richtig ? 'Richtig.' : `Nicht ganz. Richtig ist: ${antworten[richtig]}`}
           </p>
-          <p className="mt-1 mb-0">{s.erklaerung}</p>
+          <p className="mt-1 mb-0">
+            <TextMitBegriffen text={erklaerung} />
+          </p>
         </div>
       )}
     </fieldset>
+  );
+}
+
+/** Abschlussfrage der Lektion. */
+export function FrageSchritt({ s, onBeantwortet }: { s: Frage; onBeantwortet: (richtig: boolean) => void }) {
+  const [wahl, setWahl] = useState<number | null>(null);
+  return (
+    <Auswahl
+      frage={s.frage}
+      antworten={s.antworten}
+      richtig={s.richtig}
+      erklaerung={s.erklaerung}
+      onBeantwortet={onBeantwortet}
+      wahl={wahl}
+      setWahl={setWahl}
+    />
+  );
+}
+
+/** Merkliste: Stichwort und ein, zwei Sätze dazu. */
+export function ListeSchritt({ s }: { s: Extract<LektionSchritt, { art: 'LISTE' }> }) {
+  return (
+    <dl className="m-0 max-w-prose">
+      {s.punkte.map((p) => (
+        <div
+          key={p.titel}
+          className="grid gap-x-6 border-b border-border-decor py-2 last:border-b-0 erweitert:grid-cols-[10rem_minmax(0,1fr)]"
+        >
+          <dt className="font-semibold">{p.titel}</dt>
+          <dd className="m-0">
+            <TextMitBegriffen text={p.text} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Kleine Tabelle mit Zeilenköpfen; auf schmalen Geräten bricht der Text um, statt zu scrollen. */
+export function TabelleSchritt({ s }: { s: Extract<LektionSchritt, { art: 'TABELLE' }> }) {
+  return (
+    <div>
+      <table className="w-full max-w-2xl border-collapse text-left">
+        <caption className="sr-only">{s.titel}</caption>
+        <thead>
+          <tr>
+            {s.kopf.map((k) => (
+              <th
+                key={k}
+                scope="col"
+                className="border-b border-border-control py-2 pr-4 align-bottom font-medium text-muted last:pr-0"
+              >
+                {k}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {s.zeilen.map((z) => (
+            <tr key={z[0]}>
+              {z.map((x, i) =>
+                i === 0 ? (
+                  <th
+                    key={i}
+                    scope="row"
+                    className="border-b border-border-decor py-2 pr-4 align-top font-semibold"
+                  >
+                    {x}
+                  </th>
+                ) : (
+                  <td key={i} className="tabular border-b border-border-decor py-2 pr-4 align-top last:pr-0">
+                    {x}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {s.text ? (
+        <p className="mt-3 mb-0 max-w-prose">
+          <TextMitBegriffen text={s.text} />
+        </p>
+      ) : null}
+    </div>
   );
 }

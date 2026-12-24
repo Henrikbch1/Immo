@@ -46,7 +46,40 @@ test.describe('Akademie, Mentor und Archiv (Z20)', () => {
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { name: 'Lektion abgeschlossen' })).toBeVisible();
       await page.goto('./#/akademie');
-      await expect(page.getByText(/Abgeschlossen: 1 von 23/)).toBeVisible();
+      await expect(page.getByText(/Abgeschlossen: 1 von\s34/)).toBeVisible();
+    });
+  }
+
+  for (const thema of ['hell', 'dunkel'] as const) {
+    test(`Grundriss lesen: Suchbild, Vergleich und Übung (${thema})`, async ({ page }) => {
+      await setzeThema(page, thema);
+      await page.goto('./#/akademie');
+      await page.locator('summary').filter({ hasText: 'Wohnung und Haus lesen' }).click();
+      await page.getByRole('link', { name: 'Gefangene Zimmer und Schläuche' }).click();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Gefangene Zimmer und Schläuche' }),
+      ).toBeVisible();
+      const weiter = page.getByRole('button', { name: 'Weiter', exact: true });
+      while (await weiter.isVisible()) await weiter.click();
+      // Das gesuchte Zimmer lässt sich direkt in der Zeichnung wählen.
+      await page.locator('.waehlbar').first().click();
+      await expect(page.getByRole('radio', { checked: true })).toHaveCount(1);
+      await page.getByRole('radio', { name: /^Schlafen/ }).check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).first().click();
+      await expect(page.getByText('Richtig.')).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(/[–—]/);
+      await axePruefen(page, `lektion-grundriss-${thema}`);
+
+      await page.goto('./#/uebung/schnitt');
+      await expect(page.getByRole('heading', { level: 1, name: 'Schnitt erkennen' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: /^Paar 1/ })).toBeVisible();
+      await page.getByRole('radio', { name: 'Wohnung A' }).check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+      await expect(page.getByText('Spricht dafür').first()).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(/[–—]/);
+      await axePruefen(page, `uebung-schnitt-${thema}`);
+      await page.getByRole('button', { name: 'Nächstes Paar' }).click();
+      await expect(page.getByRole('heading', { level: 2, name: /^Paar 2/ })).toBeVisible();
     });
   }
 

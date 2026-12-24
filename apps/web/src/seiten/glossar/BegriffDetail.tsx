@@ -80,7 +80,20 @@ export function BegriffDetail({ id }: { id: string }) {
           {b.status === 'GESCHÄTZT' ? ', geschätzt' : ''}
         </dd>
         <dt className="text-muted">Quelle</dt>
-        <dd className="m-0">IC-Wissensvault: {b.vault.map(vaultName).join(', ')}</dd>
+        <dd className="m-0">
+          {b.vault.length > 0 ? (
+            <p className="m-0">IC-Wissensvault: {b.vault.map(vaultName).join(', ')}</p>
+          ) : null}
+          {b.web?.map((w) => (
+            <p key={w.url} className="m-0">
+              <a href={w.url} target="_blank" rel="noreferrer" className={textLinkZiel}>
+                {w.titel}
+              </a>
+              {w.auszug ? ', nur im Auszug gelesen' : ''}
+            </p>
+          ))}
+          {b.vault.length === 0 && !b.web?.length ? <p className="m-0">Faustregel, ohne Beleg</p> : null}
+        </dd>
       </dl>
       <p className="mt-2 max-w-prose text-sm text-muted">
         Das Glossar erklärt Begriffe für das Spiel. Es ersetzt keine Steuer- oder Rechtsberatung.
