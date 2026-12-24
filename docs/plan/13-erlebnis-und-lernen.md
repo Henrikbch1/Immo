@@ -182,6 +182,11 @@ Akte **[V]**. Exposés bekommen mehr Varianten je Baustein (F6, `10` G-05).
 ### Paket 6 – Akademie und Fälle
 *Umfang: zwei Sprints, viel Inhalt. Braucht vorher einen Wissens-Block im Vault (§6).*
 
+**Stand 24.12.2026, vorgezogen auf Wunsch des Nutzers:** sechs Bereiche in der Akademie, Lektionen 24 bis 34 (Schnitt, Licht,
+Fläche, Bad und Küche, Gewerke, Mikrolage, Leerstand, Mietergruppen, Vermietbarkeit nach Ort), Übungsformen *Suchbild* und
+*Vergleich*, dazu Liste, Tabelle und Plan, Übungsseite `/uebung/schnitt` (`docs/berichte/akademie-schnitt-lage.md`). Offen:
+Übung *Dokument* und *Schätzen*, Lektionen zu Feuchte, Unterlagen, Verwaltung und Bankgespräch, alle Fälle.
+
 **Akademie in sechs Bereichen** statt einer Liste von 1 bis 23. Jeder Bereich hat Lektionen, eine Übung und einen Fall:
 
 | Bereich | Heute | Neu |
