@@ -225,6 +225,47 @@ const LISTE = [
     'DESIGN',
     'Punkte von 0 bis 100.',
   ),
+  p(
+    'grundriss.uebung.abstand',
+    'Mindestabstand in Punkten zwischen zwei Wohnungen der Übung',
+    20,
+    'anzahl',
+    'DESIGN',
+    'Damit die Übung eine klare Antwort hat.',
+  ),
+  p(
+    'grundriss.uebung.versuche',
+    'Höchstens so viele Paare probiert die Übung',
+    40,
+    'anzahl',
+    'DESIGN',
+    'Danach zählt das deutlichste Paar.',
+  ),
+  p(
+    'grundriss.uebung.flaeche.min',
+    'Kleinste Wohnung der Übung (m²)',
+    45,
+    'anzahl',
+    'DESIGN',
+    'Darunter gibt es kaum Unterschiede im Schnitt.',
+  ),
+  p(
+    'grundriss.uebung.flaeche.max',
+    'Größte Wohnung der Übung (m²)',
+    105,
+    'anzahl',
+    'DESIGN',
+    'Größere Pläne sind auf dem Handy schwer zu lesen.',
+  ),
+  p(
+    'grundriss.uebung.baujahr.min',
+    'Ältestes Baujahr der Übung',
+    1895,
+    'anzahl',
+    'DESIGN',
+    'Gründerzeit mit Seitenflügel.',
+  ),
+  p('grundriss.uebung.baujahr.max', 'Jüngstes Baujahr der Übung', 2020, 'anzahl', 'DESIGN', 'Neubau.'),
 ] as const;
 
 export type GrundrissParameterId = (typeof LISTE)[number][0];

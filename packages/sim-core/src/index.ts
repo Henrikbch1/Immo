@@ -101,6 +101,7 @@ export * from './grundriss/parameter.ts';
 export * from './grundriss/schnitt.ts';
 export * from './grundriss/select.ts';
 export * from './grundriss/typen.ts';
+export * from './grundriss/uebung.ts';
 export * from './historie/interpolation.ts';
 export * from './historie/reihen.ts';
 export * from './kalkulation/bankkennzahlen.ts';
