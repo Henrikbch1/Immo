@@ -18,6 +18,7 @@ import { WegBereich } from '../weg/Weg.tsx';
 import { CASHFLOW_OFFEN, ERSTER_MONAT, kopfZeile } from './ansicht.ts';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
+import { ObjektPlan } from './ObjektPlan.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
 import { SteuernReiter } from './SteuernReiter.tsx';
 import { Ueberblick } from './Ueberblick.tsx';
@@ -179,6 +180,7 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
               </p>
             ) : null}
             <EinheitenTabelle zeilen={zeilen(stand, welt, d.objektId)} />
+            <ObjektPlan key={d.objektId} stand={stand} d={d} />
           </>
         ) : null}
         {reiter === 'finanzierung' ? <FinanzierungReiter d={d} /> : null}

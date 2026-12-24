@@ -40,6 +40,8 @@ describe('Hash je Szenario (Golden)', () => {
     for (let i = 0; i < 18; i++) s = monatsSchritt(s, welt);
     // ZF: neuer Hash. Im Vergleich beider Stände ändern sich nur `angebote.*.preisCent` (Preis nach sichtbarem Zustand statt nach
     // verdeckten Mängeln) und das neue Feld `wahr.maengel[].bauteil`.
-    expect(spielstandHash(s)).toBe('a35b291ae72d77576014284566692cec3fc3364fc5c343cf7ed3ed31b0c7fe69');
+    // ZG: neuer Hash. Im Vergleich beider Stände ändern sich nur Angebote der Art MFH: Wohnungen übereinander sind gleich groß
+    // (`hausAufteilung`), dazu die daraus folgenden Mieten, Hauskosten, Mängelkosten und Preise. Eigentumswohnungen bleiben gleich.
+    expect(spielstandHash(s)).toBe('7f9262c8ce3e501a090821cf20071ef7e44c4dbc047b31bd8308fde60f6039ef');
   });
 });

@@ -116,7 +116,11 @@ Bestand, im Kontoauszug und in der Akte. Straßennamen sind häufige Namen ohne 
 
 **Stand 22.12.2026 (Entwurf zum Ansehen, ADR 0014):** Grundriss, Lageplan von oben, Sonnenstand und Bewertung des Schnitts stehen im
 Exposé jeder Eigentumswohnung. Auf Wunsch des Nutzers vorgezogen. Offen in dieser Reihenfolge: Aussehen freigeben, Rundgang auf dem
-Grundriss, Wirkung des Schnitts auf Nachfrage und Miete (LR-92), Lageplan für Mehrfamilienhäuser, Plan im Bestand und in der Marktliste.
+Grundriss, Wirkung des Schnitts auf Nachfrage und Miete (LR-92), Plan in der Marktliste.
+
+**Stand 24.12.2026:** Auf Rückmeldung des Nutzers ist die Umgebung farbig (Bäume, Gärten, Dächer), leere Wohnungen zeigen nur Bad und
+Einbauküche, Mehrfamilienhäuser haben Fassade und Grundriss je Wohnung, und die Pläne stehen auch im Bestand. Mehr Vielfalt für kleine
+Wohnungen (30 m²: vier Raumanordnungen) ist offen.
 
 ### Paket 3 – Papier: Unterlagen selbst lesen
 *Umfang: ein Sprint.*

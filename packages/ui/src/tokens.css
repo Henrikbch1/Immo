@@ -124,10 +124,41 @@
   --karte-offen: #f6f7f4;
   --elevation-kante: 0 1px 0 var(--papierkante);
   --elevation-schwebend: 0 1px 0 var(--papierkante), 0 14px 28px -18px rgb(27 42 53 / 0.45);
-  /* Sonnenfleck in der Grundrisszeichnung, die einzige Farbe neben der Tinte */
+  /* Sonnenfleck in der Grundrisszeichnung */
   --zeichnung-licht: #ffe08a;
   --zeichnung-schatten: #1b2a35;
   --zeichnung-licht-mischen: multiply;
+  /* Kolorierte Flurkarte: Grün, Wege, Dächer und Fassaden (ADR 0014). Nur für Lageplan, Umgebung und Hausansicht. */
+  --plan-rasen: #dbe6c4;
+  --plan-weg: #ece5d5;
+  --plan-fahrbahn: #cfd2d1;
+  --plan-markierung: #ffffff;
+  --plan-grenze: #93a878;
+  --plan-kontur: #46535c;
+  --plan-himmel: #eaf1f3;
+  --plan-baum-1: #93b865;
+  --plan-baum-2: #74a154;
+  --plan-baum-3: #55864a;
+  --plan-baum-licht: #b8d38b;
+  --plan-stamm: #6d5440;
+  --plan-dach-ziegel: #cf8465;
+  --plan-dach-rot: #b2594a;
+  --plan-dach-braun: #96735c;
+  --plan-dach-schiefer: #7b8b97;
+  --plan-dach-ocker: #d9b46f;
+  --plan-dach-kupfer: #83ab9b;
+  --plan-dach-kies: #c4beb0;
+  --plan-dach-gruen: #a4b985;
+  --plan-wand-1: #efd9a7;
+  --plan-wand-2: #e9b9a6;
+  --plan-wand-3: #bcd0da;
+  --plan-wand-4: #c6d3b4;
+  --plan-wand-5: #ece7da;
+  --plan-wand-6: #c98b73;
+  --plan-rahmen: #ffffff;
+  --plan-glas: #a9c3cf;
+  --plan-glas-leer: #5b6c78;
+  --plan-vorhang: #fbf4e2;
   --focus-width: 2px;
 }
 
@@ -174,6 +205,36 @@
   --zeichnung-licht: #6b5a22;
   --zeichnung-schatten: #000000;
   --zeichnung-licht-mischen: screen;
+  --plan-rasen: #26392d;
+  --plan-weg: #3a4142;
+  --plan-fahrbahn: #2c363b;
+  --plan-markierung: #6b777b;
+  --plan-grenze: #4c6547;
+  --plan-kontur: #0d161b;
+  --plan-himmel: #1a2930;
+  --plan-baum-1: #5f8748;
+  --plan-baum-2: #4c733f;
+  --plan-baum-3: #3b5f38;
+  --plan-baum-licht: #7fa45c;
+  --plan-stamm: #8a705a;
+  --plan-dach-ziegel: #a5634a;
+  --plan-dach-rot: #8c4439;
+  --plan-dach-braun: #745846;
+  --plan-dach-schiefer: #5f6f7b;
+  --plan-dach-ocker: #a58449;
+  --plan-dach-kupfer: #5d8475;
+  --plan-dach-kies: #7d7a70;
+  --plan-dach-gruen: #5f7648;
+  --plan-wand-1: #a89263;
+  --plan-wand-2: #a07363;
+  --plan-wand-3: #6e8794;
+  --plan-wand-4: #778763;
+  --plan-wand-5: #98948a;
+  --plan-wand-6: #8a5946;
+  --plan-rahmen: #d9dedb;
+  --plan-glas: #e6c878;
+  --plan-glas-leer: #17242b;
+  --plan-vorhang: #f6e6b8;
 }
 
 /* Hoher Kontrast (03 §4.1 Regel 5): Schwarz auf Weiß, Text 7:1, Rahmen 4,5:1, Fokusring 3 px, keine Tönungsflächen. */
@@ -219,6 +280,36 @@
   --zeichnung-licht: #ffd24d;
   --zeichnung-schatten: #000000;
   --zeichnung-licht-mischen: multiply;
+  --plan-rasen: #e4f0cc;
+  --plan-weg: #ece5d5;
+  --plan-fahrbahn: #cfd2d1;
+  --plan-markierung: #ffffff;
+  --plan-grenze: #3d4550;
+  --plan-kontur: #000000;
+  --plan-himmel: #eaf1f3;
+  --plan-baum-1: #93b865;
+  --plan-baum-2: #74a154;
+  --plan-baum-3: #55864a;
+  --plan-baum-licht: #b8d38b;
+  --plan-stamm: #6d5440;
+  --plan-dach-ziegel: #cf8465;
+  --plan-dach-rot: #b2594a;
+  --plan-dach-braun: #96735c;
+  --plan-dach-schiefer: #7b8b97;
+  --plan-dach-ocker: #d9b46f;
+  --plan-dach-kupfer: #83ab9b;
+  --plan-dach-kies: #c4beb0;
+  --plan-dach-gruen: #a4b985;
+  --plan-wand-1: #efd9a7;
+  --plan-wand-2: #e9b9a6;
+  --plan-wand-3: #bcd0da;
+  --plan-wand-4: #c6d3b4;
+  --plan-wand-5: #ece7da;
+  --plan-wand-6: #c98b73;
+  --plan-rahmen: #ffffff;
+  --plan-glas: #a9c3cf;
+  --plan-glas-leer: #5b6c78;
+  --plan-vorhang: #fbf4e2;
   --focus-width: 3px;
 }
 

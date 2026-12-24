@@ -29,6 +29,8 @@ export interface Auftrag {
   baujahr: number;
   klasse: Baujahrklasse;
   zimmer: number;
+  /** Nur im Mehrfamilienhaus: Alle Wohnungen eines Hauses teilen sich Tiefe und Lage des Treppenhauses. */
+  haus?: { tiefe: number; treppe: 'HOF' | 'STRASSE' };
 }
 
 /** Rohbau einer Variante, noch ohne Möbel und Himmelsrichtung. */

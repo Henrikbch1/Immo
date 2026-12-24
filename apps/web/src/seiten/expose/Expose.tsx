@@ -1,15 +1,13 @@
 import {
   type AngebotSicht,
   EXPOSE_BAUSTEINE,
-  objektBild,
   offenerDealZu,
   type Spielstand,
-  START_REGION,
   spielerSicht,
 } from '@immo/sim-core';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo } from 'react';
-import { GrundrissBereich } from '../../komponenten/grundriss/GrundrissBereich.tsx';
+import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.tsx';
 import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -70,19 +68,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   const frueher = fruehereGebote(stand, angebotId);
   const seed = stand.meta.seed;
   // Nur Angaben aus dem Exposé: Die Zeichnung verrät nichts, was erst eine Prüfung zeigt.
-  const bild = useMemo(
-    () =>
-      sicht && sicht.objektart === 'ETW'
-        ? objektBild({
-            seed,
-            id: sicht.id,
-            bremen: sicht.regionId === START_REGION.id,
-            flaecheM2x100: sicht.expose.flaecheM2x100,
-            baujahr: sicht.expose.baujahr,
-          })
-        : null,
-    [seed, sicht?.id],
-  );
+  const plan = useMemo(() => (sicht ? planAus(seed, sicht) : null), [seed, sicht?.id]);
 
   if (!sicht) {
     return (
@@ -129,7 +115,13 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
         </p>
       ) : null}
 
-      {bild ? <GrundrissBereich bild={bild} erklaeren={hilfestufe === 1} /> : null}
+      {plan ? (
+        <PlanAnsicht
+          plan={plan}
+          bewohnt={(nr) => (sicht.einheiten?.[nr - 1]?.exposeMieteCent ?? sicht.expose.istMieteCent) > 0}
+          erklaeren={hilfestufe === 1}
+        />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-x-10 gap-y-8 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 space-y-8">

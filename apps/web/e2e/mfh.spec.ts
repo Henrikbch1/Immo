@@ -42,6 +42,13 @@ test('Markt: Mehrfamilienhaus finden, Exposé mit Einheiten, Unterlagen prüfen 
   await expect(tabelle).toBeVisible();
   const n = await tabelle.getByRole('rowheader').count();
   expect(n).toBeGreaterThanOrEqual(3);
+  // Das Haus von der Straße: jede Einheit ist ein Knopf, der ihren Grundriss zeigt.
+  const knoepfe = page.getByRole('button', { name: /^Einheit \d, / });
+  await expect(knoepfe).toHaveCount(n);
+  await knoepfe.last().click();
+  await expect(knoepfe.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: /^Grundriss\. / })).toBeVisible();
+  await axePruefen(page, 'Exposé Mehrfamilienhaus');
   // Vor der Prüfung ist alles unbekannt, es gibt kein Merkmal Sonderumlage (kein WEG).
   await expect(tabelle.getByText('unbekannt, Unterlagen prüfen')).toHaveCount(n);
   await expect(page.getByText('Sonderumlage der Eigentümergemeinschaft')).toHaveCount(0);
@@ -70,6 +77,7 @@ test('Objekt-Detail Mehrfamilienhaus: vermietet als Text, Einheiten, Kosten des 
   const einheiten = page.getByRole('table', { name: /Einheiten mit Status/ });
   await expect(einheiten).toBeVisible();
   expect(await einheiten.getByRole('rowheader').count()).toBeGreaterThanOrEqual(3);
+  await expect(page.getByRole('heading', { level: 3, name: 'Das Haus' })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Kosten und Instandhaltung' }).click();
   await expect(page.getByRole('heading', { name: 'Kosten des Hauses' })).toBeVisible();

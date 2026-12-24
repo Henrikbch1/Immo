@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { objektBild } from '@immo/sim-core';
+import { hausAufteilung, hausBild, objektBild } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { befunde } from './befunde.ts';
-import { GrundrissBereich } from './GrundrissBereich.tsx';
+import { GrundrissBereich, HausBereich } from './GrundrissBereich.tsx';
 import { aufBlatt, lichtflecken, sonnenstand, sonnigeRaeume } from './sonne.ts';
 
 afterEach(cleanup);
@@ -85,7 +85,7 @@ describe('Befunde zum Schnitt', () => {
 
 describe('Bereich Grundriss', () => {
   it('zeigt Plan und Lageplan mit Namen und schaltet die Uhrzeit um', () => {
-    render(<GrundrissBereich bild={bild(1)} erklaeren />);
+    render(<GrundrissBereich bild={bild(1)} bewohnt erklaeren />);
     expect(screen.getByRole('heading', { level: 2, name: 'Grundriss' })).toBeTruthy();
     expect(screen.getByRole('img', { name: /^Grundriss\. Wohnen/ })).toBeTruthy();
     expect(screen.getByRole('img', { name: /Lageplan/ })).toBeTruthy();
@@ -94,5 +94,42 @@ describe('Bereich Grundriss', () => {
     fireEvent.click(frueh);
     expect(frueh.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText(/^Um 8.Uhr (scheint|streift)/)).toBeTruthy();
+  });
+});
+
+describe('Leere Wohnung', () => {
+  it('sagt, was fest eingebaut ist, und zeichnet weniger Möbel', () => {
+    const { container, rerender } = render(<GrundrissBereich bild={bild(1)} bewohnt erklaeren={false} />);
+    const zahl = () => container.querySelector('.moebelgruppe')?.childElementCount ?? 0;
+    const moebliert = zahl();
+    expect(screen.getByText(/Die Möbel sind ein Beispiel/)).toBeTruthy();
+    rerender(
+      <GrundrissBereich bild={{ ...bild(1), einbaukueche: false }} bewohnt={false} erklaeren={false} />,
+    );
+    expect(screen.getByText(/steht leer\. Fest eingebaut ist nur das Bad, eine Küche fehlt/)).toBeTruthy();
+    expect(zahl()).toBeGreaterThan(0);
+    expect(zahl()).toBeLessThan(moebliert);
+  });
+});
+
+describe('Bereich Haus', () => {
+  it('zeigt jede Einheit als Knopf, beginnt mit der leeren und wechselt den Grundriss', () => {
+    const haus = hausBild({
+      seed: 'web',
+      id: 'A-R01-9-1',
+      bremen: true,
+      baujahr: 1965,
+      flaechenM2x100: hausAufteilung(5).map((l) => (l.stapel === 0 ? 6_100 : 7_900)),
+    });
+    render(<HausBereich bild={haus} bewohnt={(nr) => nr !== 3} erklaeren={false} />);
+    expect(screen.getAllByRole('button', { name: /^Einheit \d/ }).length).toBe(5);
+    const leer = screen.getByRole('button', { name: 'Einheit 3, 1. Obergeschoss rechts, leer' });
+    expect(leer.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Einheit 3, 1. Obergeschoss rechts')).toBeTruthy();
+    expect(screen.getByText(/steht leer\. Fest/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Einheit 1, Erdgeschoss links, vermietet' }));
+    expect(screen.getByText('Einheit 1, Erdgeschoss links')).toBeTruthy();
+    expect(screen.getByText(/Die Möbel sind ein Beispiel/)).toBeTruthy();
+    expect(screen.getByText(/Keller- und Fahrradräume/)).toBeTruthy();
   });
 });

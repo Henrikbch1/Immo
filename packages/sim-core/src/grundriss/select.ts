@@ -1,6 +1,8 @@
 /** Grundriss, Lageplan und Schnitt zu einem Angebot. Liest nur öffentliche Angaben aus dem Exposé (INV-09). */
 import { strom } from '../kern/zufall.ts';
-import { erzeugeGrundriss } from './erzeuge.ts';
+import { pw } from '../parameter/parameter.ts';
+import { erzeugeGrundriss, type GrundrissZufall } from './erzeuge.ts';
+import { erzeugeHaus, type Hausplan, type HausWohnung, hausUmriss } from './haus.ts';
 import { erzeugeLageplan, type Lageplan } from './lageplan.ts';
 import { bewerteSchnitt, type Schnitt } from './schnitt.ts';
 import type { Grundriss } from './typen.ts';
@@ -9,6 +11,8 @@ export interface ObjektBild {
   grundriss: Grundriss;
   lageplan: Lageplan;
   schnitt: Schnitt;
+  /** Die Küche gehört zur Wohnung und steht auch dann noch da, wenn sie leer ist. */
+  einbaukueche: boolean;
 }
 
 export interface ObjektBildAuftrag {
@@ -30,5 +34,57 @@ export function objektBild(a: ObjektBildAuftrag): ObjektBild {
     grundriss,
     lageplan: erzeugeLageplan(grundriss, strom(a.seed, 'GRUNDRISS', a.id, 'lageplan')),
     schnitt: bewerteSchnitt(grundriss),
+    einbaukueche: hatEinbaukueche(a, 'kueche'),
+  };
+}
+
+function hatEinbaukueche(a: { seed: string; id: string }, ...schluessel: (string | number)[]): boolean {
+  return strom(a.seed, 'GRUNDRISS', a.id, ...schluessel).ganz(0, 9_999) < pw('grundriss.einbaukueche.anteil');
+}
+
+export interface HausBildWohnung extends HausWohnung {
+  schnitt: Schnitt;
+  einbaukueche: boolean;
+}
+
+/** Anstrich der Fassade: Nummer einer von sechs Farben (die Oberfläche ordnet sie zu). */
+export const FASSADEN = 6;
+
+export interface HausBild extends Omit<Hausplan, 'wohnungen'> {
+  wohnungen: HausBildWohnung[];
+  /** Außenkanten des Hauses in denselben Achsen wie die Grundrisse. */
+  umriss: [number, number][];
+  lageplan: Lageplan;
+  fassade: number;
+}
+
+export interface HausBildAuftrag extends Omit<ObjektBildAuftrag, 'flaecheM2x100'> {
+  /** Flächen laut Exposé in der Reihenfolge der Einheiten. */
+  flaechenM2x100: readonly number[];
+}
+
+/** Ein ganzes Mehrfamilienhaus: alle Wohnungen, Fassade und Lageplan. */
+export function hausBild(a: HausBildAuftrag): HausBild {
+  const zufall: GrundrissZufall = (...s) => strom(a.seed, 'GRUNDRISS', a.id, ...s);
+  const h = erzeugeHaus(a, zufall);
+  const umriss = hausUmriss(h);
+  const erste = h.wohnungen[0] as HausWohnung;
+  // Übereinander liegende Wohnungen teilen sich den Plan, also auch die Bewertung.
+  const schnitte = new Map<Grundriss['raeume'], Schnitt>();
+  const schnittVon = (g: Grundriss): Schnitt => {
+    const da = schnitte.get(g.raeume) ?? bewerteSchnitt(g);
+    schnitte.set(g.raeume, da);
+    return da;
+  };
+  return {
+    ...h,
+    umriss,
+    lageplan: erzeugeLageplan(erste.grundriss, zufall('lageplan'), umriss),
+    fassade: zufall('fassade').ganz(0, FASSADEN - 1),
+    wohnungen: h.wohnungen.map((w) => ({
+      ...w,
+      schnitt: schnittVon(w.grundriss),
+      einbaukueche: hatEinbaukueche(a, 'kueche', w.nr),
+    })),
   };
 }

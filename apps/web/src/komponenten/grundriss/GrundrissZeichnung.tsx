@@ -1,7 +1,17 @@
-import type { Grundriss, Raum, RaumArt, Rechteck, Tuer } from '@immo/sim-core';
+import {
+  type Belegung,
+  einrichtung,
+  type Grundriss,
+  type Lageplan,
+  type Raum,
+  type RaumArt,
+  type Rechteck,
+  type Tuer,
+} from '@immo/sim-core';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { MoebelZeichen } from './Moebel.tsx';
 import { aufBlatt, lichtflecken, raumTeile, type Sonnenstand } from './sonne.ts';
+import { Umgebung } from './Umgebung.tsx';
 import './grundriss.css';
 
 export const RAUM_NAME: Readonly<Record<RaumArt, string>> = {
@@ -32,9 +42,11 @@ export function formatRaum(m2: number): string {
 }
 
 const RAND = 50;
+/** Breiterer Rand, wenn draußen etwas zu sehen ist: Garten, Bäume, Nachbarhaus, Gehweg. */
+const RAND_DRAUSSEN = 170;
 
 /** Maßstab der Zeichnung in cm je Pixel, damit Beschriftungen auf jedem Gerät gleich groß bleiben. */
-function useMassstab(b: number, t: number) {
+export function useMassstab(b: number, t: number) {
   const ref = useRef<SVGSVGElement>(null);
   const [jePx, setJePx] = useState(b / 520);
   useLayoutEffect(() => {
@@ -67,25 +79,36 @@ export interface GrundrissZeichnungProps {
   sonne?: Sonnenstand | null;
   /** Hebt einen Raum hervor (Auswahl in der Liste). */
   hervor?: string | null;
+  /** Leere Wohnungen zeigen nur Bad und Einbauküche. */
+  belegung: Belegung;
+  /** Umgebung in denselben Achsen; ohne sie steht der Grundriss allein. */
+  lageplan?: Lageplan;
   className?: string;
 }
 
-/** Grundriss als Zeichnung: Wände voll, Räume weiß, Möbel als feine Linien. Die Straße liegt immer unten. */
+/**
+ * Grundriss als Zeichnung: Wände voll, Räume weiß, Möbel als feine Linien, draußen Garten, Bäume und Nachbarn in Farbe. Die Straße
+ * liegt immer unten.
+ */
 export function GrundrissZeichnung({
   g,
   titel,
   sonne = null,
   hervor = null,
+  belegung,
+  lageplan,
   className,
 }: GrundrissZeichnungProps) {
   const id = useId();
   const box = grenzen(g);
-  const vb = { x: box.x - RAND, y: box.y - RAND, b: box.b + 2 * RAND, t: box.t + 2 * RAND + 74 };
+  const rand = lageplan ? RAND_DRAUSSEN : RAND;
+  const vb = { x: box.x - rand, y: box.y - rand, b: box.b + 2 * rand, t: box.t + 2 * rand + 74 };
+  const moebel = einrichtung(g.moebel, belegung);
   const [ref, jePx] = useMassstab(vb.b, vb.t);
   // Etwa 13 Pixel; auf dem Handy bei großen Wohnungen weniger, sonst passt der Name nicht ins Zimmer.
   const schrift = Math.min(13 * jePx, 44);
   const flecken = sonne ? lichtflecken(g, sonne) : [];
-  const hindernisse: Hindernis[] = [...g.moebel, ...g.tueren.filter((t) => t.art !== 'OFFEN').map(schwenk)];
+  const hindernisse: Hindernis[] = [...moebel, ...g.tueren.filter((t) => t.art !== 'OFFEN').map(schwenk)];
   const umriss = `M${g.umriss.map((p) => p.join(' ')).join('L')}Z`;
   return (
     <svg
@@ -111,6 +134,12 @@ export function GrundrissZeichnung({
         ))}
       </defs>
 
+      {lageplan ? (
+        <>
+          <rect x={vb.x - vb.b} y={vb.y - vb.t} width={3 * vb.b} height={3 * vb.t} className="rasen" />
+          <Umgebung plan={lageplan} aufgeschnitten />
+        </>
+      ) : null}
       <Treppenhaus r={g.treppenhaus} />
       {g.balkon ? <BalkonZeichen g={g} /> : null}
       <path d={umriss} className="wand" />
@@ -155,7 +184,7 @@ export function GrundrissZeichnung({
         </g>
       ))}
       <g className="moebelgruppe">
-        {g.moebel.map((m) => (
+        {moebel.map((m) => (
           <MoebelZeichen key={`${m.raum}-${m.art}-${m.x}-${m.y}`} m={m} />
         ))}
       </g>

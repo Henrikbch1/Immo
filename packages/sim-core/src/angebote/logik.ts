@@ -22,6 +22,7 @@ import {
 } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
+import { hausAufteilung } from '../grundriss/aufteilung.ts';
 import { expDet } from '../kern/detmath.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -205,7 +206,7 @@ export function ziehWahrheit(
 
 /**
  * Wahrheit eines Mehrfamilienhauses (Z14): Objektmerkmale (Mikrolage, Baujahr, Zustand, Mängel) wie bei einer ETW, dazu
- * 3 bis 8 Einheiten (Strom OFFER_TRUTH, Schlüssel je Einheit und Merkmal). Fläche, Ist- und Marktmiete im Kopf sind die
+ * 3 bis 8 Einheiten (Strom OFFER_TRUTH, Schlüssel je Einheit und Merkmal; Fläche je Stapel, `hausAufteilung`). Fläche, Ist- und Marktmiete im Kopf sind die
  * Summen der Einheiten; ein Mangel „Mietrückstand“ ist die Summe der Rückstände. Es gibt keine WEG, also keine
  * Sonderumlage. Die laufenden Kosten des Hauses (`hausgeldCent`) folgen der Gesamtfläche.
  */
@@ -222,10 +223,14 @@ export function ziehWahrheitMfh(
   const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
   const mikroMieteBp = EINS + ((basis.mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
   const einheiten: EinheitWahrheit[] = [];
-  for (let i = 1; i <= n; i++) {
-    const r = (merkmal: string) => rng('OFFER_TRUTH', id, `mfh.${i}.${merkmal}`);
+  for (const { nr, stapel } of hausAufteilung(n)) {
+    const r = (merkmal: string) => rng('OFFER_TRUTH', id, `mfh.${nr}.${merkmal}`);
+    // Wohnungen übereinander sind gleich groß: ein Wurf je Stapel (ADR 0014).
     const flaecheM2x100 = begrenze(
-      roundHalfAwayFromZero(p.flaecheMittel + p.flaecheStreuung * normalZahl(r('flaeche'))),
+      roundHalfAwayFromZero(
+        p.flaecheMittel +
+          p.flaecheStreuung * normalZahl(rng('OFFER_TRUTH', id, `mfh.stapel.${stapel}.flaeche`)),
+      ),
       p.flaecheMin,
       p.flaecheMax,
     );

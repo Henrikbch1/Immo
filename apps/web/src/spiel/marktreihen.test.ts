@@ -50,7 +50,9 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // Z21: neuer Hash, weil die Szenariodatei H4 jetzt `bewertung.raster` trägt (`meta.szenario.hash`); der Lauf ist unverändert.
     // ZF: neuer Hash, weil sichtbare Zustandsmerkmale statt verdeckter Mängel den Angebotspreis bestimmen und ein Gewerk-Mangel
     // jetzt sein Bauteil trägt. Marktreihen und Zufallsströme sind unverändert.
-    expect(spielstandHash(s)).toBe('5fe341c5b7f67e01659bfb808f33d2554c8de28dd3edc8672b4efc9c749b789b');
+    // ZG: neuer Hash, weil Wohnungen übereinander in Mehrfamilienhäusern gleich groß sind. Im Vergleich beider Stände ändern sich nur
+    // Angebote der Art MFH (Flächen und was daraus folgt).
+    expect(spielstandHash(s)).toBe('4f96c90744722e32204b975ee8753ff17f033ff5835c78ed85352d79fd751986');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

@@ -61,3 +61,6 @@ export const FENSTER_B: Readonly<Record<Baujahrklasse, readonly [number, number]
   MODERN: [150, 220],
   JUNG: [170, 260],
 };
+
+/** Größte Fläche in m², darüber wird eine Variante verworfen: Bad und Küche sind keine Säle. */
+export const MAX_FLAECHE: Readonly<Partial<Record<RaumArt, number>>> = { BAD: 10, KUECHE: 15 };

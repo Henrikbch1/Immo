@@ -83,7 +83,7 @@ export function baueZeile(a: Auftrag, w: Wurf, einseitig = false): Rohbau | null
   const aw = AUSSENWAND[a.klasse];
   const [tMin, tMax] = TIEFE[a.klasse];
   const flurT = w.ganz(108, 150);
-  const tiefe = einseitig ? w.ganz(780, 960) : w.ganz(tMin, tMax);
+  const tiefe = a.haus?.tiefe ?? (einseitig ? w.ganz(780, 960) : w.ganz(tMin, tMax));
   const tH = einseitig ? w.ganz(200, 250) : Math.round(((tiefe - flurT - 2 * WAND) * w.ganz(42, 54)) / 100);
   const tS = tiefe - flurT - 2 * WAND - tH;
   const { zimmer, nass } = programm(a, w);
@@ -174,7 +174,7 @@ export function baueZeile(a: Auftrag, w: Wurf, einseitig = false): Rohbau | null
   const diele = flur.dazu?.[0];
   const treppe: Rechteck = diele
     ? { x: diele.x - 60, y: -aw - 200, b: diele.b + 120, t: 200 }
-    : w.trifft(6_500)
+    : (a.haus ? a.haus.treppe === 'HOF' : w.trifft(6_500))
       ? { x: breite + TRENNWAND, y: 0, b: 235, t: tH + WAND + flurT }
       : { x: breite + TRENNWAND, y: tH + WAND, b: 235, t: tiefe - tH - WAND };
   const bau: Rohbau = {

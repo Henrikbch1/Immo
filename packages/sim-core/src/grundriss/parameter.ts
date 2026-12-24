@@ -43,6 +43,14 @@ const LISTE = [
     'Mehr Varianten, mehr Abwechslung.',
   ),
   p(
+    'grundriss.einbaukueche.anteil',
+    'Anteil der Wohnungen, deren Küche zur Wohnung gehört und beim Auszug bleibt',
+    5_000,
+    'bp',
+    'DESIGN',
+    'Nur für die Zeichnung leerer Wohnungen. Keine Wirkung auf Miete oder Preis.',
+  ),
+  p(
     'grundriss.form.verhaeltnis',
     'Ab diesem Verhältnis von Länge zu Breite gilt ein Zimmer als Schlauch',
     200,

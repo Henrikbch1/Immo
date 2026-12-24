@@ -1,7 +1,15 @@
-import type { Grundriss, ObjektBild } from '@immo/sim-core';
+import type {
+  Belegung,
+  Grundriss,
+  HausBild,
+  Lageplan as LageplanDaten,
+  ObjektBild,
+  Schnitt,
+} from '@immo/sim-core';
 import { useMemo, useState } from 'react';
 import { type Befund, befunde, HIMMEL } from './befunde.ts';
 import { formatRaum, GrundrissZeichnung, raumM2, raumName } from './GrundrissZeichnung.tsx';
+import { etageName, Hausansicht, lageText } from './Hausansicht.tsx';
 import { Lageplan } from './Lageplan.tsx';
 import {
   lichtflecken,
@@ -27,8 +35,15 @@ const URTEIL = {
 function etage(g: Grundriss): string {
   const oben = g.geschosse - 1;
   if (g.etage === 0) return 'Erdgeschoss';
-  if (g.etage === oben) return `${g.etage}. Obergeschoss, ganz oben`;
-  return `${g.etage}. Obergeschoss von ${oben}`;
+  return g.etage === oben ? `${etageName(g.etage)}, ganz oben` : `${etageName(g.etage)} von ${oben}`;
+}
+
+/** Warum Möbel zu sehen sind oder nicht. */
+function einrichtungSatz(b: Belegung): string {
+  if (b.bewohnt) return 'Die Wohnung ist vermietet. Die Möbel sind ein Beispiel.';
+  return b.einbaukueche
+    ? 'Die Wohnung steht leer. Fest eingebaut sind Bad und Küche.'
+    : 'Die Wohnung steht leer. Fest eingebaut ist nur das Bad, eine Küche fehlt.';
 }
 
 /** Räume mit Größe als Text für alle, die die Zeichnung nicht sehen. */
@@ -51,9 +66,116 @@ function sonnenSatz(g: Grundriss, sonne: Sonnenstand, stunde: number): string {
   return `${um} scheint die Sonne hier herein: ${liste}.`;
 }
 
-/** Grundriss, Lageplan und Schnitt eines Angebots, gezeichnet aus Fläche und Baujahr laut Exposé. */
-export function GrundrissBereich({ bild, erklaeren }: { bild: ObjektBild; erklaeren: boolean }) {
-  const { grundriss: g, lageplan, schnitt } = bild;
+type Ebene = 2 | 3;
+
+function Titel({ ebene, id, children }: { ebene: Ebene; id: string; children: string }) {
+  return ebene === 2 ? (
+    <h2 id={id} className="mt-0 mb-1 text-xl">
+      {children}
+    </h2>
+  ) : (
+    <h3 id={id} className="mt-0 mb-1 text-lg">
+      {children}
+    </h3>
+  );
+}
+
+/** Grundriss, Lageplan und Schnitt einer Eigentumswohnung, gezeichnet aus Fläche und Baujahr laut Exposé. */
+export function GrundrissBereich({
+  bild,
+  bewohnt,
+  erklaeren,
+  ebene = 2,
+}: {
+  bild: ObjektBild;
+  bewohnt: boolean;
+  erklaeren: boolean;
+  ebene?: Ebene;
+}) {
+  return (
+    <section aria-labelledby="grundriss-titel" className="mb-8">
+      <Titel ebene={ebene} id="grundriss-titel">
+        Grundriss
+      </Titel>
+      <PlanTafel
+        g={bild.grundriss}
+        lageplan={bild.lageplan}
+        schnitt={bild.schnitt}
+        belegung={{ bewohnt, einbaukueche: bild.einbaukueche }}
+        erklaeren={erklaeren}
+      />
+    </section>
+  );
+}
+
+/** Ein ganzes Mehrfamilienhaus: Ansicht von der Straße, darunter der Grundriss der gewählten Wohnung. */
+export function HausBereich({
+  bild,
+  bewohnt,
+  erklaeren,
+  ebene = 2,
+}: {
+  bild: HausBild;
+  /** Ist die Einheit mit dieser Nummer vermietet? */
+  bewohnt: (nr: number) => boolean;
+  erklaeren: boolean;
+  ebene?: Ebene;
+}) {
+  const leer = bild.wohnungen.filter((w) => !bewohnt(w.nr));
+  const [nr, setNr] = useState(() => leer[0]?.nr ?? 1);
+  const w = bild.wohnungen.find((x) => x.nr === nr) ?? bild.wohnungen[0];
+  if (!w) return null;
+  return (
+    <section aria-labelledby="haus-titel" className="mb-8">
+      <Titel ebene={ebene} id="haus-titel">
+        Das Haus
+      </Titel>
+      <p className="mt-0 mb-4 max-w-prose text-muted">
+        {bild.wohnungen.length} Wohnungen auf {bild.geschosse} Geschossen,{' '}
+        {leer.length === 0
+          ? 'alle vermietet'
+          : leer.length === 1
+            ? 'eine steht leer'
+            : `${leer.length} stehen leer`}
+        .{bild.nebenraeume ? ' Im Erdgeschoss rechts liegen Keller- und Fahrradräume.' : ''} Wähle eine
+        Wohnung, dann siehst du ihren Grundriss.
+      </p>
+      <Hausansicht h={bild} bewohnt={bewohnt} gewaehlt={w.nr} waehle={setNr} />
+      <div className="mt-6" aria-live="polite">
+        <p className="mt-0 mb-1 text-lg font-medium">
+          Einheit {w.nr}, {lageText(bild, w)}
+        </p>
+      </div>
+      <PlanTafel
+        key={w.nr}
+        g={w.grundriss}
+        lageplan={bild.lageplan}
+        schnitt={w.schnitt}
+        belegung={{ bewohnt: bewohnt(w.nr), einbaukueche: w.einbaukueche }}
+        erklaeren={erklaeren}
+        imHaus
+      />
+    </section>
+  );
+}
+
+/** Die Zeichnungen zu einer Wohnung und was am Schnitt auffällt. */
+function PlanTafel({
+  g,
+  lageplan,
+  schnitt,
+  belegung,
+  erklaeren,
+  imHaus = false,
+}: {
+  g: Grundriss;
+  lageplan: LageplanDaten;
+  schnitt: Schnitt;
+  belegung: Belegung;
+  erklaeren: boolean;
+  /** Die Etage steht schon in der Überschrift. */
+  imHaus?: boolean;
+}) {
   const [zeit, setZeit] = useState<Tageszeit>('MITTAGS');
   const [hervor, setHervor] = useState<string | null>(null);
   const sonne = useMemo(() => sonnenstand(STUNDE[zeit]), [zeit]);
@@ -62,13 +184,11 @@ export function GrundrissBereich({ bild, erklaeren }: { bild: ObjektBild; erklae
   const hof = HIMMEL[(g.strasse + 4) % 8];
 
   return (
-    <section aria-labelledby="grundriss-titel" className="mb-8">
-      <h2 id="grundriss-titel" className="mt-0 mb-1 text-xl">
-        Grundriss
-      </h2>
-      <p className="mt-0 mb-4 text-muted">
-        {g.zimmer === 1 ? '1 Zimmer' : `${g.zimmer} Zimmer`}, {etage(g)}. Die Straße liegt im {strasse}, der
-        Hof im {hof}.
+    <>
+      <p className="mt-0 mb-4 max-w-prose text-muted">
+        {g.zimmer === 1 ? '1 Zimmer' : `${g.zimmer} Zimmer`}
+        {imHaus ? '' : `, ${etage(g)}`}. {einrichtungSatz(belegung)} Die Straße liegt im {strasse}, der Hof im{' '}
+        {hof}.
       </p>
       <div className="grid grid-cols-1 gap-6 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0">
@@ -76,6 +196,8 @@ export function GrundrissBereich({ bild, erklaeren }: { bild: ObjektBild; erklae
             g={g}
             sonne={sonne}
             hervor={hervor}
+            belegung={belegung}
+            lageplan={lageplan}
             titel={raumliste(g)}
             className="mx-auto max-h-[70vh] max-w-xl"
           />
@@ -126,7 +248,7 @@ export function GrundrissBereich({ bild, erklaeren }: { bild: ObjektBild; erklae
           geschätzt.
         </p>
       </details>
-    </section>
+    </>
   );
 }
 

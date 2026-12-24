@@ -1,6 +1,7 @@
 # ADR 0014: Grundriss und Lageplan aus dem Seed
 
-**Status:** Entwurf (22.12.2026). Der Nutzer beurteilt zuerst das Aussehen, dann folgt der Rundgang (`plan/13` Paket 2).
+**Status:** Entwurf (22.12.2026), ergänzt am 24.12.2026 nach Rückmeldung des Nutzers: Farbe draußen, Einrichtung nach Belegung,
+Mehrfamilienhäuser. Danach folgt der Rundgang (`plan/13` Paket 2).
 
 ## Kontext
 Ein Angebot bestand aus Zahlen. Der Nutzer will sehen, wie eine Wohnung geschnitten ist, von oben, im Browser erzeugt, und der
@@ -16,8 +17,16 @@ Schnitt soll zählen. Echte Grundrisse oder Portalbilder scheiden aus (Urheberre
    und Stellflächen. Jeder Satz in der Oberfläche lässt sich in der Zeichnung nachmessen.
 4. **Nur öffentliche Angaben** (Seed, Kennung, Fläche und Baujahr laut Exposé, Bremen ja oder nein). Kein Hinweis auf Mängel oder Mikrolage
    (INV-09). Eigener Zufallsstrom `GRUNDRISS`, bestehende Angebote bleiben gleich. Nichts davon steht im Spielstand.
-5. **Zeichnung als SVG** im Stil von ADR 0012: eine Tinte, einzige Zusatzfarbe ist das Sonnenlicht. Der Sonnenstand ist gerechnet
-   (Tagundnachtgleiche, 52° Nord, Sonnenzeit).
+5. **Zeichnung als SVG.** Drinnen Tusche und Sonnenlicht, draußen die Farben einer kolorierten Flurkarte: grüne Gärten und Bäume,
+   Dächer in Ziegel, Rot, Braun, Schiefer, Ocker, Kupfer, Kies oder Grün (`--plan-*` in `tokens.css`, je Thema). Der Grundriss liegt in
+   derselben Umgebung wie der Lageplan. Der Sonnenstand ist gerechnet (Tagundnachtgleiche, 52° Nord, Sonnenzeit).
+6. **Einrichtung nach Belegung.** Bewohnt: mit Möbeln als Beispiel. Leer: nur das Bad und, wenn sie zur Wohnung gehört, die
+   Einbauküche (`grundriss.einbaukueche.anteil`, DESIGN). Die Bewertung des Schnitts rechnet weiter mit allen Möbeln, denn sie fragt,
+   ob diese Platz hätten.
+7. **Mehrfamilienhaus: erst das Haus, dann die Wohnungen** (`haus.ts`, `aufteilung.ts`). Bis drei Einheiten eine Wohnung je Geschoss,
+   sonst zwei am gemeinsamen Treppenhaus; bei ungerader Zahl liegen im Erdgeschoss rechts Nebenräume. Wohnungen übereinander haben
+   denselben Grundriss. Deshalb würfelt der Angebotsgenerator die Fläche je Stapel statt je Einheit. Die Fassade zeigt Fenster und
+   Balkone dort, wo der Grundriss sie hat.
 
 ## Alternativen
 - Freies Aufteilen eines Rechtecks (Treemap, BSP): einfach, ergibt aber unglaubwürdige Räume ohne Flurlogik.
@@ -27,4 +36,7 @@ Schnitt soll zählen. Echte Grundrisse oder Portalbilder scheiden aus (Urheberre
 ## Folgen
 - Miete, Nachfrage und Preis hängen **noch nicht** am Schnitt. Eine belastbare Zahl dafür fehlt (LR-92).
 - Ändert sich der Generator, sehen Wohnungen in laufenden Spielen anders aus. Vor dem Rundgang die Fassung festlegen oder speichern.
-- Mehrfamilienhäuser haben noch keine Zeichnung.
+- Neue Mehrfamilienhäuser haben andere Flächen als vorher (zwei Golden-Hashes geändert, Ursache im Test). Angebote in laufenden
+  Spielen behalten ihre Flächen. Haben dort Wohnungen übereinander verschiedene Flächen, bekommt jede ihren eigenen Plan.
+- Passen eine sehr kleine und eine sehr große Wohnung nicht in dieselbe Haustiefe, springt die Hofseite zurück.
+- Der Plan steht auch im Bestand (Reiter „Einheiten und Mieter“), gezeichnet nach dem Exposé. Zieht ein Mieter aus, ist die Wohnung leer.

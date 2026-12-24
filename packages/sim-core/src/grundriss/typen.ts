@@ -109,3 +109,10 @@ export interface Grundriss {
   etage: number;
   geschosse: number;
 }
+
+/** Was in einer Wohnung steht: Eine bewohnte ist eingerichtet, eine leere hat nur, was fest eingebaut ist. */
+export interface Belegung {
+  bewohnt: boolean;
+  /** Einbauküche, die zur Wohnung gehört und bei einem Auszug bleibt. */
+  einbaukueche: boolean;
+}

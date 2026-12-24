@@ -1,4 +1,4 @@
-/* Tuschezeichnung (ADR 0012, 0014): eine Tinte in drei Strichstärken, dazu nur das Sonnenlicht als Farbe. */
+/* Drinnen Tusche in drei Strichstärken, draußen die Farben einer kolorierten Flurkarte (ADR 0012, 0014). */
 .grundriss {
   display: block;
   width: 100%;
@@ -91,8 +91,16 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+.grundriss .strasse,
+.grundriss .nordpfeil text {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg-raised);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
 .grundriss .strasse {
-  fill: var(--text-muted);
+  fill: var(--text-default);
 }
 .grundriss .nordpfeil path {
   fill: var(--text-default);
@@ -107,67 +115,141 @@
   font-weight: 600;
 }
 
-/* Lageplan von oben, in den Farben der Flurkarte */
+/* Umgebung von oben: gleich in Lageplan und Grundriss */
+.rasen {
+  fill: var(--plan-rasen);
+}
+.umgebung .weg {
+  fill: var(--plan-weg);
+}
+.umgebung .fahrbahn {
+  fill: var(--plan-fahrbahn);
+}
+.umgebung .bordstein,
+.umgebung .mittellinie,
+.umgebung .grenze,
+.umgebung .first,
+.umgebung .kontur {
+  fill: none;
+}
+.umgebung .bordstein {
+  stroke: var(--plan-kontur);
+  stroke-width: 7;
+  opacity: 0.5;
+}
+.umgebung .mittellinie {
+  stroke: var(--plan-markierung);
+  stroke-width: 14;
+  stroke-dasharray: 300 300;
+}
+.umgebung .grenze {
+  stroke: var(--plan-grenze);
+  stroke-width: 16;
+}
+.umgebung .schatten {
+  fill: var(--zeichnung-schatten);
+  opacity: 0.2;
+}
+[data-theme="dunkel"] .umgebung .schatten {
+  opacity: 0.45;
+}
+.umgebung .dach-schatten {
+  fill: var(--zeichnung-schatten);
+  opacity: 0.13;
+}
+.umgebung .first {
+  stroke: var(--plan-kontur);
+  stroke-width: 10;
+  opacity: 0.55;
+}
+.umgebung .kontur {
+  stroke: var(--plan-kontur);
+  stroke-width: 14;
+}
+.umgebung .haus-offen {
+  fill: var(--bg-surface);
+  stroke: var(--plan-kontur);
+  stroke-width: 8;
+}
+.dach-ziegel {
+  fill: var(--plan-dach-ziegel);
+}
+.dach-rot {
+  fill: var(--plan-dach-rot);
+}
+.dach-braun {
+  fill: var(--plan-dach-braun);
+}
+.dach-schiefer {
+  fill: var(--plan-dach-schiefer);
+}
+.dach-ocker {
+  fill: var(--plan-dach-ocker);
+}
+.dach-kupfer {
+  fill: var(--plan-dach-kupfer);
+}
+.dach-kies {
+  fill: var(--plan-dach-kies);
+}
+.dach-gruen {
+  fill: var(--plan-dach-gruen);
+}
+.wand-1 {
+  fill: var(--plan-wand-1);
+}
+.wand-2 {
+  fill: var(--plan-wand-2);
+}
+.wand-3 {
+  fill: var(--plan-wand-3);
+}
+.wand-4 {
+  fill: var(--plan-wand-4);
+}
+.wand-5 {
+  fill: var(--plan-wand-5);
+}
+.wand-6 {
+  fill: var(--plan-wand-6);
+}
+.baum.ton-0 {
+  fill: var(--plan-baum-1);
+}
+.baum.ton-1 {
+  fill: var(--plan-baum-2);
+}
+.baum.ton-2 {
+  fill: var(--plan-baum-3);
+}
+.baum .krone {
+  stroke: var(--plan-kontur);
+  stroke-width: 6;
+  stroke-opacity: 0.55;
+}
+.baum .baum-licht {
+  fill: var(--plan-baum-licht);
+  stroke: none;
+  opacity: 0.55;
+}
+.baum .stamm {
+  fill: var(--plan-stamm);
+}
+
+/* Lageplan: dazu das eigene Haus in Petrol */
 .lageplan {
   display: block;
   width: 100%;
   height: auto;
   font-family: var(--font-sans);
 }
-.lageplan .grund {
-  fill: var(--bg-page);
-}
-.lageplan .weg {
-  fill: var(--bg-surface);
-}
-.lageplan .fahrbahn {
-  fill: var(--bg-raised);
-}
-.lageplan .bordstein,
-.lageplan .grenze {
-  fill: none;
-  stroke: var(--border-control);
-  stroke-width: 10;
-}
-.lageplan .grenze {
-  stroke-width: 8;
-  stroke-dasharray: 60 40;
-}
-.lageplan .schatten {
-  fill: var(--zeichnung-schatten);
-  opacity: 0.2;
-}
-[data-theme="dunkel"] .lageplan .schatten {
-  opacity: 0.45;
-}
-.lageplan .haus {
-  fill: var(--bg-raised);
-  stroke: var(--text-subtle);
-  stroke-width: 16;
-}
-.lageplan .first {
-  fill: none;
-  stroke: var(--border-control);
-  stroke-width: 9;
-}
 .lageplan .eigen {
-  fill: var(--action-primary-tint);
+  fill: none;
   stroke: var(--action-primary);
-  stroke-width: 34;
+  stroke-width: 50;
 }
 .lageplan .wohnung {
   fill: var(--action-primary);
-}
-.lageplan .baum circle {
-  fill: var(--bg-surface);
-  fill-opacity: 0.75;
-  stroke: var(--text-subtle);
-  stroke-width: 12;
-}
-.lageplan .baum .stamm {
-  fill: var(--text-subtle);
-  fill-opacity: 1;
-  stroke: none;
 }
 .lageplan .kompass circle,
 .lageplan .massstab rect {
@@ -183,4 +265,136 @@
 }
 .lageplan .massstab text {
   fill: var(--text-default);
+}
+
+/* Das Haus von der Straße aus */
+.hausansicht {
+  font-family: var(--font-sans);
+}
+.hausansicht .himmel {
+  fill: var(--plan-himmel);
+}
+.hausansicht .gehweg {
+  fill: var(--plan-weg);
+}
+.hausansicht .strich {
+  stroke: var(--plan-kontur);
+  stroke-width: 5;
+}
+.hausansicht .sockel {
+  fill: var(--zeichnung-schatten);
+  opacity: 0.16;
+}
+.hausansicht .gesims {
+  fill: none;
+  stroke: var(--plan-kontur);
+  stroke-width: 3;
+  opacity: 0.35;
+}
+.hausansicht .altbau {
+  stroke: var(--plan-rahmen);
+  stroke-width: 14;
+  opacity: 0.8;
+}
+.hausansicht .ziegelreihe {
+  fill: none;
+  stroke: var(--plan-kontur);
+  stroke-width: 3;
+  opacity: 0.3;
+}
+.hausansicht .kamin {
+  fill: var(--plan-dach-rot);
+  stroke: var(--plan-kontur);
+  stroke-width: 5;
+}
+.hausansicht .scheibe {
+  fill: var(--plan-glas);
+}
+.hausansicht .kahl {
+  fill: var(--plan-glas-leer);
+}
+.hausansicht .vorhang {
+  fill: var(--plan-vorhang);
+}
+.hausansicht .sprosse {
+  fill: none;
+  stroke: var(--plan-rahmen);
+  stroke-width: 9;
+}
+.hausansicht .verdachung,
+.hausansicht .fensterbank {
+  fill: none;
+  stroke: var(--plan-rahmen);
+  stroke-width: 12;
+}
+.hausansicht .fensterbank {
+  stroke-width: 8;
+}
+.hausansicht .bruestung {
+  fill: var(--plan-rahmen);
+  fill-opacity: 0.55;
+  stroke: var(--plan-kontur);
+  stroke-width: 5;
+}
+.hausansicht .balkonfront path {
+  fill: none;
+  stroke: var(--plan-kontur);
+  stroke-width: 3;
+  opacity: 0.6;
+}
+.hausansicht .platte,
+.hausansicht .stufe {
+  fill: var(--plan-dach-kies);
+  stroke: var(--plan-kontur);
+  stroke-width: 4;
+}
+.hausansicht .haustuer {
+  fill: var(--action-primary);
+  stroke: var(--plan-rahmen);
+  stroke-width: 10;
+}
+.hausansicht .klinke {
+  fill: var(--plan-rahmen);
+}
+.hausansicht .tor rect {
+  fill: var(--plan-dach-braun);
+  stroke: var(--plan-kontur);
+  stroke-width: 5;
+}
+.hausansicht .tor path {
+  fill: none;
+  stroke: var(--plan-kontur);
+  stroke-width: 3;
+  opacity: 0.5;
+}
+.hausansicht .nachbarhaus {
+  opacity: 0.6;
+}
+.hausansicht .leer-schild rect {
+  fill: var(--bg-raised);
+  stroke: var(--plan-kontur);
+  stroke-width: 3;
+}
+.hausansicht .leer-schild text {
+  fill: var(--text-default);
+  font-weight: 600;
+}
+.wohnungsknopf {
+  position: absolute;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-blatt);
+}
+.wohnungsknopf:hover {
+  box-shadow: inset 0 0 0 2px var(--action-primary);
+}
+.wohnungsknopf[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 3px var(--action-primary),
+    0 0 0 2px var(--bg-raised);
+}
+.wohnungsknopf:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }

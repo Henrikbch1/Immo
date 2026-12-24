@@ -4,7 +4,14 @@
  */
 import type { Rohbau } from './bau.ts';
 import { enthaelt, fensterZone, rechts, tuerZone, ueberlappt, unten } from './geometrie.ts';
-import { type Moebel, type MoebelArt, type Raum, type Rechteck, ZIMMER_ARTEN } from './typen.ts';
+import {
+  type Belegung,
+  type Moebel,
+  type MoebelArt,
+  type Raum,
+  type Rechteck,
+  ZIMMER_ARTEN,
+} from './typen.ts';
 
 type Wand = Moebel['wand'];
 const WAENDE: readonly Wand[] = ['LINKS', 'RECHTS', 'OBEN', 'UNTEN'];
@@ -289,6 +296,18 @@ export function moebliere(bau: Rohbau): Moebel[] {
       });
   }
   return alle;
+}
+
+/** Fest eingebaut: bleibt auch in einer leeren Wohnung. */
+const SANITAER: ReadonlySet<MoebelArt> = new Set<MoebelArt>(['WANNE', 'DUSCHE', 'WC', 'WASCHTISCH']);
+
+/**
+ * Was davon wirklich in der Wohnung steht. `Grundriss.moebel` bleibt vollständig, denn der Schnitt fragt, ob die Möbel Platz
+ * hätten. Leer bleiben nur das Bad und, wenn sie zur Wohnung gehört, die Einbauküche.
+ */
+export function einrichtung(moebel: readonly Moebel[], b: Belegung): Moebel[] {
+  if (b.bewohnt) return [...moebel];
+  return moebel.filter((m) => SANITAER.has(m.art) || (b.einbaukueche && m.art === 'KUECHENZEILE'));
 }
 
 export function istZimmer(r: Raum): boolean {
