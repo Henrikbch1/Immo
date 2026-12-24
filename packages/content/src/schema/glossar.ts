@@ -7,11 +7,21 @@ import { z } from 'zod';
 export const BegriffId = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Begriff-ID in Kleinbuchstaben mit Bindestrich');
-export const LektionId = z.string().regex(/^l(0[1-9]|1\d|2\d)$/, 'Lektions-ID l01 bis l29');
+export const LektionId = z.string().regex(/^l(0[1-9]|[1-9]\d)$/, 'Lektions-ID l01 bis l99');
 /** Stand als JJJJ-MM oder JJJJ-MM-TT. */
 export const Stand = z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, 'Stand als JJJJ-MM oder JJJJ-MM-TT');
 /** Vault-Verweis als Wikilink. */
 export const VaultLink = z.string().regex(/^\[\[[^\]]+\]\]$/, 'Vault-Verweis als [[Notiz]]');
+
+/** Quelle außerhalb des Vaults: amtliche Statistik, Gesetz oder Recherche. */
+export const WebQuelle = z.object({
+  titel: z.string().min(5),
+  url: z.url({ protocol: /^https$/ }),
+  stand: Stand,
+  /** Nur aus einem Suchauszug bekannt, die Seite selbst war nicht abrufbar. */
+  auszug: z.literal(true).optional(),
+});
+export type WebQuelle = z.infer<typeof WebQuelle>;
 
 export const Begriff = z.object({
   id: BegriffId,
@@ -27,7 +37,9 @@ export const Begriff = z.object({
   quelleUndatiert: z.literal(true).optional(),
   verwandt: z.array(BegriffId),
   lektion: LektionId.optional(),
-  vault: z.array(VaultLink).min(1),
+  /** Leer nur, wenn `web` die Quelle nennt oder der Begriff eine Faustregel ist (`status` GESCHÄTZT). */
+  vault: z.array(VaultLink),
+  web: z.array(WebQuelle).optional(),
 });
 export type Begriff = z.infer<typeof Begriff>;
 export type BegriffId = z.infer<typeof BegriffId>;

@@ -1,6 +1,7 @@
 {
   "id": "l05",
   "nummer": 5,
+  "bereich": "RECHNEN",
   "titel": "Tilgung baut Vermögen, kostet aber Liquidität",
   "kernaussage": "Die Tilgung mindert den Cashflow, nicht das steuerliche Ergebnis; bei der AfA ist es umgekehrt.",
   "minuten": 3,

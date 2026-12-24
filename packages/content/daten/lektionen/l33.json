@@ -1,0 +1,84 @@
+{
+  "id": "l33",
+  "nummer": 33,
+  "bereich": "VERMIETEN",
+  "titel": "Ein Zimmer: hohe Miete je m², mehr Wechsel",
+  "kernaussage": "Kleine Wohnungen bringen mehr Miete je Quadratmeter, dafür ziehen Mieter öfter aus, und jeder Auszug kostet dich Zeit und Geld.",
+  "minuten": 4,
+  "fall": {
+    "kaufpreis": 95000,
+    "mieteMonat": 400,
+    "flaeche": 32,
+    "nichtUmlagefaehigMonat": 45,
+    "eigenkapital": 25000
+  },
+  "schritte": [
+    {
+      "art": "TABELLE",
+      "titel": "Kaltmiete je m² im Zensus 2022",
+      "kopf": ["Wohnung", "Miete"],
+      "zeilen": [["unter 60 m²", "8,01 € je m²"], ["ab 60 m²", "6,93 € je m²"]],
+      "text": "Das sind Bestandsmieten, auch aus alten Verträgen. Neue Mieten liegen meist höher. Der Abstand zeigt trotzdem: Kleine Wohnungen sind je m² teurer."
+    },
+    {
+      "art": "TEXT",
+      "text": "Ein [[mikroapartment|Mikroapartment]] ist eine Einzimmerwohnung mit etwa 18 bis 42 m². Gesucht wird es von Studierenden, Berufsanfängern und Pendlern, vor allem zentral und gut angebunden. Weit draußen fällt diese Gruppe weg."
+    },
+    {
+      "art": "REGLER",
+      "feld": "leerstandMonate",
+      "beschriftung": "Monate ohne Miete im Jahr",
+      "spanne": [0, 4],
+      "schritt": 1,
+      "text": "Das Beispiel ist eine erfundene Einzimmerwohnung. Wer jedes Jahr neu vermietet, verliert schnell einen Monat."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "LEERSTAND",
+      "titel": "Was der Wechsel kostet"
+    },
+    {
+      "art": "LISTE",
+      "titel": "Was bei jedem Auszug anfällt",
+      "punkte": [
+        {
+          "titel": "Zeit",
+          "text": "Anzeige, Besichtigungen, Unterlagen, Vertrag, zwei Übergaben. Von weit weg brauchst du jemanden vor Ort."
+        },
+        {
+          "titel": "Geld",
+          "text": "Ein leerer Monat, Streichen, kleine Reparaturen."
+        },
+        {
+          "titel": "Möbel",
+          "text": "Möbliert vermietet es sich an Pendler leichter. Dafür musst du Einrichtung kaufen, ersetzen und versichern."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wo passt eine Einzimmerwohnung am besten?",
+      "antworten": [
+        "Im Dorf, 40 Minuten von der Stadt",
+        "Nahe Hochschule, Klinik oder Bahnhof",
+        "Im Neubaugebiet mit Einfamilienhäusern"
+      ],
+      "richtig": 1,
+      "erklaerung": "Alleinlebende in Ausbildung und Beruf suchen kurze Wege. Dort findest du nach einem Auszug schnell jemanden Neues."
+    }
+  ],
+  "begriffe": ["mikroapartment", "leerstand"],
+  "quelle": {
+    "vault": ["[[Mikroapartment]]", "[[Ready-to-move-in-Prinzip]]"],
+    "web": [
+      {
+        "titel": "Destatis, Zensus 2022: Mieten von Singlehaushalten",
+        "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/04/PD25_N016_12.html",
+        "stand": "2025-04"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2025-04",
+    "geschaetzt": "Dass Mieter kleiner Wohnungen öfter wechseln, ist verbreitete Erfahrung, eine amtliche Zahl dazu haben wir nicht gefunden. Das Rechenbeispiel ist erfunden."
+  }
+}

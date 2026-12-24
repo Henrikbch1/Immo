@@ -1,0 +1,87 @@
+{
+  "id": "l28",
+  "nummer": 28,
+  "bereich": "WOHNUNG",
+  "titel": "Bad, Küche, Stauraum: was Mieter jeden Tag nutzen",
+  "kernaussage": "Ein Bad mit Fenster, eine Küche mit Platz und ein Ort für den Staubsauger entscheiden oft mehr als ein schönes Foto vom Wohnzimmer.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Der [[schnitt|Schnitt]] zeigt sich im Alltag: Wo steht die Waschmaschine? Wohin mit Fahrrad und Koffer? Passt ein Esstisch? Geh in Gedanken einen Tag durch die Wohnung."
+    },
+    {
+      "art": "PLAN",
+      "titel": "Einzimmerwohnung mit innenliegendem Bad",
+      "plan": {
+        "id": "p5",
+        "flaecheM2x100": 3200,
+        "baujahr": 1972
+      },
+      "hervor": "bad",
+      "befunde": true,
+      "text": "Typisch für kleine Wohnungen der 1970er: Das Bad liegt innen am Schacht. Das spart Fassade, braucht aber einen Lüfter, der wirklich läuft."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Darauf achten",
+      "punkte": [
+        {
+          "titel": "Bad",
+          "text": "Fenster oder Lüfter? Halte ein Blatt Papier vor das Gitter: Bleibt es hängen, zieht der Lüfter. Schau in Ecken und Fugen nach Schimmel."
+        },
+        {
+          "titel": "Waschmaschine",
+          "text": "Gibt es einen Anschluss im Bad, in der Küche oder im Keller? Ohne Platz dafür springen viele Interessenten ab."
+        },
+        {
+          "titel": "Küche",
+          "text": "Frage, wem die Einbauküche gehört. Gehört sie dem Mieter, ist die Wohnung nach dem Auszug ohne Küche."
+        },
+        {
+          "titel": "Balkon",
+          "text": "Ab etwa 1,40 m Tiefe passt ein Tisch mit Stühlen. Schmalere Balkone taugen für Pflanzen und Wäsche."
+        },
+        {
+          "titel": "Stauraum",
+          "text": "Eine Kammer oder ein Keller mit Licht zählt mehr, als das Exposé vermuten lässt."
+        }
+      ]
+    },
+    {
+      "art": "TEXT",
+      "text": "In Berlin steht ein Bad ohne Fenster auf der Liste der Merkmale, die die Miete drücken können. Ausstattung und Beschaffenheit gehören überall zur ortsüblichen Vergleichsmiete."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Das Bad hat kein Fenster. Was prüfst du?",
+      "antworten": [
+        "Ob der Lüfter zieht und ob es Schimmel gibt",
+        "Ob die Fliesen modern aussehen",
+        "Ob ein größerer Spiegel hineinpasst"
+      ],
+      "richtig": 0,
+      "erklaerung": "Feuchte Luft muss hinaus. Läuft der Lüfter nicht, wird aus einem normalen Bad ein Schaden."
+    }
+  ],
+  "begriffe": ["schnitt"],
+  "quelle": {
+    "vault": ["[[Detailpruefung]]"],
+    "web": [
+      {
+        "titel": "§ 558 BGB",
+        "url": "https://www.gesetze-im-internet.de/bgb/__558.html",
+        "stand": "2026-12-24"
+      },
+      {
+        "titel": "Berliner Mietspiegel 2024, Orientierungshilfe",
+        "url": "https://www.berlin.de/sen/wohnen/_assets/service/mietspiegel2024.pdf",
+        "stand": "2024-05",
+        "auszug": true
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2026-12-24",
+    "geschaetzt": "Papiertest, Balkontiefe und das Verhalten von Interessenten sind Erfahrungswerte ohne belastbare Quelle."
+  }
+}

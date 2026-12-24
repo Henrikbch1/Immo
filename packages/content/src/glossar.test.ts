@@ -14,7 +14,7 @@ describe('Glossar der Daten (Z20 T1)', () => {
     expect(lintGlossar(GLOSSAR)).toEqual([]);
     expect(GLOSSAR.length).toBeGreaterThanOrEqual(60);
     for (const b of GLOSSAR) {
-      expect(b.vault.length).toBeGreaterThan(0);
+      expect(b.vault.length > 0 || Boolean(b.web?.length) || b.status === 'GESCHÄTZT', b.id).toBe(true);
       expect(b.stand).toMatch(/^\d{4}-\d{2}/);
     }
   });

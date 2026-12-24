@@ -28,6 +28,8 @@ export function lintGlossar(begriffe: readonly Begriff[]): string[] {
       if (schon && schon !== b.id) p(`„${w}“ gehört schon zu ${schon}`);
       woerter.set(n, b.id);
     }
+    if (b.vault.length === 0 && !b.web?.length && b.status !== 'GESCHÄTZT')
+      p('Quelle fehlt: Vault-Notiz, Web-Quelle oder Status GESCHÄTZT');
     if (saetze(b.kurz) > 3) p('kurz hat mehr als drei Sätze');
     for (const v of b.verwandt) {
       if (v === b.id) p('verwandt mit sich selbst');

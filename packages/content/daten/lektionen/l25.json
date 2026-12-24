@@ -1,0 +1,85 @@
+{
+  "id": "l25",
+  "nummer": 25,
+  "bereich": "WOHNUNG",
+  "titel": "Gefangene Zimmer und Schläuche",
+  "kernaussage": "Ein Zimmer, das nur durch ein anderes erreichbar ist, zählt im Exposé voll und lässt sich trotzdem nur halb nutzen.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Ein [[gefangenes-zimmer|gefangenes Zimmer]] hat keine eigene Tür zum Flur. Für eine Wohngemeinschaft oder ein Kinderzimmer fällt es oft aus, für ein Paar kann es als Ankleide oder Büro passen."
+    },
+    {
+      "art": "PLAN",
+      "titel": "Das Berliner Zimmer",
+      "plan": {
+        "id": "p2",
+        "flaecheM2x100": 8600,
+        "baujahr": 1908
+      },
+      "hervor": "berliner",
+      "text": "In vielen Gründerzeithäusern verbindet ein großes Durchgangszimmer das Vorderhaus mit dem Seitenflügel. Es hat meist nur ein Fenster zur Ecke des Hofs, und jeder Weg nach hinten führt hindurch."
+    },
+    {
+      "art": "SUCHBILD",
+      "frage": "Welches Zimmer in dieser Wohnung ist gefangen?",
+      "plan": {
+        "id": "p9",
+        "flaecheM2x100": 8600,
+        "baujahr": 1908
+      },
+      "suche": "GEFANGEN",
+      "erklaerung": "Folge den Türen von der Wohnungstür aus. In dieses Zimmer kommst du nur durch ein anderes, zum Flur hat es keine Tür."
+    },
+    {
+      "art": "TEXT",
+      "text": "Der Berliner Mietspiegel führt einen schlechten Schnitt als Merkmal, das die Miete drückt. Ein Berliner Amtsgericht hat 2025 ein Durchgangszimmer dazu gezählt. Andere Städte haben eigene Listen, schau in den Mietspiegel deiner Stadt."
+    },
+    {
+      "art": "REGLER",
+      "feld": "mieteMonat",
+      "beschriftung": "Miete im Monat",
+      "spanne": [550, 850],
+      "schritt": 10,
+      "text": "Was wäre, wenn die Wohnung wegen des Schnitts weniger Miete bringt? Probiere es am Beispiel aus."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Rendite mit dieser Miete"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Wann stört ein gefangenes Zimmer am wenigsten?",
+      "antworten": [
+        "Bei einer Wohngemeinschaft aus zwei Personen",
+        "Bei einer Familie mit zwei Schulkindern",
+        "Bei einem Paar, das es als Arbeitszimmer nutzt"
+      ],
+      "richtig": 2,
+      "erklaerung": "Wer zusammenlebt und denselben Tagesablauf hat, stört sich weniger am Durchgang. Für getrennte Haushalte fehlt die eigene Tür."
+    }
+  ],
+  "begriffe": ["gefangenes-zimmer", "schnitt"],
+  "quelle": {
+    "vault": [],
+    "web": [
+      {
+        "titel": "Berliner Mietspiegel 2024, Orientierungshilfe",
+        "url": "https://www.berlin.de/sen/wohnen/_assets/service/mietspiegel2024.pdf",
+        "stand": "2024-05",
+        "auszug": true
+      },
+      {
+        "titel": "Berliner Mieterverein: Urteile zum Merkmal Schnitt",
+        "url": "https://www.berliner-mieterverein.de/recht/mieturteile/mietspiegel-2024-merkmalgruppe-3.htm",
+        "stand": "2025-05",
+        "auszug": true
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2025-05",
+    "geschaetzt": "Für wen ein gefangenes Zimmer passt, ist unsere Einschätzung."
+  }
+}

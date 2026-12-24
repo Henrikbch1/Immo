@@ -1,0 +1,71 @@
+{
+  "id": "l29",
+  "nummer": 29,
+  "bereich": "WOHNUNG",
+  "titel": "Erst die teuren Gewerke, dann die Wandfarbe",
+  "kernaussage": "Heizung, Fenster, Elektrik und Dach entscheiden über dein Geld; vergilbte Wände sind kein Grund für eine Absage.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine vergilbte Wohnung schreckt andere Käufer ab und kostet dich einen Maler. Eine frisch gestrichene Wohnung kann alte Leitungen haben. Schau deshalb zuerst auf die vier großen [[gewerke|Gewerke]]."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Vier Fragen, die Geld wert sind",
+      "punkte": [
+        {
+          "titel": "Heizung",
+          "text": "Wie alt ist sie, was verbrennt sie, wann war die letzte Wartung? Das Typenschild nennt das Baujahr."
+        },
+        {
+          "titel": "Fenster",
+          "text": "Das Jahr steht oft auf der Leiste zwischen den Scheiben. Schließen sie dicht, ist das Holz am unteren Rand fest?"
+        },
+        {
+          "titel": "Elektrik",
+          "text": "Öffne den Sicherungskasten. Schraubsicherungen und wenige Steckdosen deuten auf alte Leitungen hin."
+        },
+        {
+          "titel": "Dach und Keller",
+          "text": "Wann wurde das Dach gemacht? Riecht der Keller feucht, gibt es Ränder an den Wänden?"
+        }
+      ]
+    },
+    {
+      "art": "TEXT",
+      "text": "Bei feuchten Flecken oder Rissen klärt ein Gutachter die Ursache. Auch eine frische Sanierung kann das Problem sein, siehe [[uebersanierung|Übersanierung]]. In einer Eigentümergemeinschaft zahlst du Dach und Fassade anteilig mit."
+    },
+    {
+      "art": "REGLER",
+      "feld": "kaufpreis",
+      "beschriftung": "Kaufpreis und fällige Arbeiten zusammen",
+      "spanne": [200000, 240000],
+      "schritt": 2000,
+      "text": "Rechne fällige Arbeiten zum Kaufpreis dazu. So siehst du, was sie mit der Rendite machen."
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "BIERDECKEL",
+      "titel": "Rendite mit den Arbeiten"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Zwei Wohnungen, gleicher Preis. Welche schaust du dir genauer an?",
+      "antworten": [
+        "Frisch gestrichen, Sicherungskasten von 1965",
+        "Vergilbte Tapeten, Elektrik und Fenster zehn Jahre alt"
+      ],
+      "richtig": 1,
+      "erklaerung": "Tapeten sind schnell erneuert. Neue Leitungen heißen offene Wände und eine leere Wohnung."
+    }
+  ],
+  "begriffe": ["gewerke", "uebersanierung"],
+  "quelle": {
+    "vault": ["[[Detailpruefung]]", "[[Prozess-Objektpruefung]]"],
+    "recherche": "Recherche 28",
+    "stand": "2026-09",
+    "undatiert": true,
+    "geschaetzt": "Die Erkennungszeichen an Fenster und Sicherungskasten sind Erfahrungswerte, sie ersetzen keinen Fachbetrieb."
+  }
+}

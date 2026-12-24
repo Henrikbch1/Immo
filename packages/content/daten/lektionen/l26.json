@@ -1,0 +1,85 @@
+{
+  "id": "l26",
+  "nummer": 26,
+  "bereich": "WOHNUNG",
+  "titel": "Licht, Luft und Himmelsrichtung",
+  "kernaussage": "Wohin die Fenster zeigen, steht selten im Exposé, entscheidet aber jeden Tag über Sonne, Wärme und frische Luft.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Suche auf jedem Grundriss zuerst den Nordpfeil. Fehlt er, hilft die Karte: Wo liegt die Straße, wo der Hof? Zum guten [[schnitt|Schnitt]] gehört Licht: Räume zum Wohnen gewinnen durch Süden und Westen, ein Schlafzimmer verträgt Osten gut."
+    },
+    {
+      "art": "PLAN",
+      "titel": "Sonne über den Tag",
+      "plan": {
+        "id": "p8",
+        "flaecheM2x100": 8600,
+        "baujahr": 1908
+      },
+      "sonne": true,
+      "text": "Stelle die Uhrzeit um und schau, in welche Räume die Sonne fällt."
+    },
+    {
+      "art": "VERGLEICH",
+      "frage": "Gleiche Größe, ähnlicher Schnitt, Fenster nur auf einer Seite. Welche Wohnung ist heller?",
+      "a": {
+        "id": "p10",
+        "flaecheM2x100": 4800,
+        "baujahr": 1958
+      },
+      "b": {
+        "id": "p0",
+        "flaecheM2x100": 4800,
+        "baujahr": 1958
+      },
+      "richtig": "B",
+      "kriterium": "LICHT",
+      "erklaerung": "Der Nordpfeil verrät es: Bei Wohnung A schauen alle Fenster nach Norden, bei Wohnung B nach Süden. Wohnung A bekommt kaum direkte Sonne."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Bei der Besichtigung",
+      "punkte": [
+        {
+          "titel": "Kompass am Handy",
+          "text": "Stell dich ans Wohnzimmerfenster und prüfe die Richtung selbst. Im Exposé steht oft nur sonnig, ohne die Richtung."
+        },
+        {
+          "titel": "Was davor steht",
+          "text": "Bäume, Nachbarhaus und Balkon darüber nehmen Licht, das der Grundriss verspricht."
+        },
+        {
+          "titel": "Durchzug",
+          "text": "Öffne Fenster auf zwei Seiten. Geht das nicht, dauert Lüften länger, und feuchte Luft bleibt eher in der Wohnung."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was verlangt die Bauordnung in NRW für Aufenthaltsräume?",
+      "antworten": [
+        "Fenster nach Süden",
+        "Fenster mit mindestens einem Achtel der Grundfläche",
+        "Mindestens zwei Fenster je Zimmer"
+      ],
+      "richtig": 1,
+      "erklaerung": "Ein Zimmer mit 16 m² braucht dort also mindestens 2 m² Fenster. Ältere Häuser können darunter liegen."
+    }
+  ],
+  "begriffe": ["schnitt"],
+  "quelle": {
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 46 BauO NRW",
+        "url": "https://recht.nrw.de/system/files/BH/39224-24953.htm",
+        "stand": "2026-12-22"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2026-12-22",
+    "geschaetzt": "Welche Himmelsrichtung zu welchem Raum passt, ist eine verbreitete Faustregel."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "l32",
+  "nummer": 32,
+  "bereich": "VERMIETEN",
+  "titel": "Wer mietet welche Wohnung?",
+  "kernaussage": "Bevor du kaufst, stell dir den Mieter vor: Wie viele Personen, welcher Tagesablauf, welcher Weg zur Arbeit?",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TABELLE",
+      "titel": "So wohnen Mieterhaushalte in Deutschland",
+      "kopf": ["Personen", "Im Schnitt", "Häufigste Größe"],
+      "zeilen": [
+        ["1", "62 m²", "40 bis 60 m²"],
+        ["2", "81 m²", "60 bis 80 m²"],
+        ["3", "90 m²", "60 bis 80 m²"],
+        ["4 und mehr", "101 m²", "80 bis 100 m²"]
+      ],
+      "text": "Durchschnitte enthalten auch Mieter, die seit Jahrzehnten in großen Wohnungen leben. Die häufigste Größe sagt mehr darüber, was gesucht wird."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Was die Gruppen brauchen",
+      "punkte": [
+        {
+          "titel": "Alleinlebende",
+          "text": "Nähe zu Bahn, Arbeit und Stadt. Ein bis zwei Zimmer, Platz für einen Tisch, gern ein Balkon."
+        },
+        {
+          "titel": "Paare",
+          "text": "Zwei bis drei Zimmer. Eines davon wird oft zum Arbeitszimmer, also zählt eine Tür, die man schließen kann."
+        },
+        {
+          "titel": "Familien",
+          "text": "Drei bis vier Zimmer, Schule und Spielplatz in der Nähe, Wanne, Keller, Platz für den Kinderwagen."
+        },
+        {
+          "titel": "Wohngemeinschaft",
+          "text": "Ähnlich große Zimmer, alle vom Flur aus erreichbar, und eine Küche zum Sitzen."
+        },
+        {
+          "titel": "Ältere",
+          "text": "Wenige Stufen oder ein Aufzug, ein Bad ohne hohen Rand, Arzt und Laden zu Fuß."
+        }
+      ]
+    },
+    {
+      "art": "VERGLEICH",
+      "frage": "Zwei Studierende suchen eine Wohnung für eine Wohngemeinschaft. Welche passt?",
+      "a": {
+        "id": "p8",
+        "flaecheM2x100": 8600,
+        "baujahr": 1908
+      },
+      "b": {
+        "id": "p13",
+        "flaecheM2x100": 8600,
+        "baujahr": 1908
+      },
+      "richtig": "A",
+      "kriterium": "WEGE",
+      "erklaerung": "In Wohnung A geht jedes Zimmer vom Flur ab. In Wohnung B führt der Weg in ein Zimmer durch das Wohnzimmer. Ein [[gefangenes-zimmer|gefangenes Zimmer]] lässt sich an zwei getrennte Haushalte kaum vermieten."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Welche Wohnung passt für die meisten Haushalte in einer Großstadt?",
+      "antworten": [
+        "Zwei Zimmer mit 55 m² nahe der Bahn",
+        "Fünf Zimmer mit 140 m²",
+        "Drei Zimmer im vierten Stock ohne Aufzug"
+      ],
+      "richtig": 0,
+      "erklaerung": "Alleinlebende und Paare sind die größten Gruppen. Beide kommen für zwei Zimmer in Frage, das macht die Neuvermietung leichter."
+    }
+  ],
+  "begriffe": ["gefangenes-zimmer"],
+  "quelle": {
+    "vault": ["[[Haushaltsstrukturentwicklung]]"],
+    "web": [
+      {
+        "titel": "Destatis, Mikrozensus 2022: Wohnfläche nach Haushaltsgröße",
+        "url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/Tabellen/tabelle-wo4-wohnflaeche.html",
+        "stand": "2022-12"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2022-12",
+    "geschaetzt": "Was die Gruppen brauchen, ist unsere Einschätzung. Jeder Haushalt ist anders."
+  }
+}

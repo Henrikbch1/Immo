@@ -1,0 +1,72 @@
+{
+  "id": "l31",
+  "nummer": 31,
+  "bereich": "LAGE",
+  "titel": "Leerstand lesen: stehen Wohnungen leer oder wechseln nur die Mieter?",
+  "kernaussage": "Nicht jede leere Wohnung ist ein Warnsignal; entscheidend ist, wie lange sie leer steht und ob sie überhaupt zu haben ist.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Beim Zensus 2022 standen in Deutschland 4,3 % der Wohnungen leer. Nur 38 % davon waren innerhalb von drei Monaten zu beziehen. Von 100 Wohnungen waren also nicht einmal zwei wirklich zu haben. Mehr dazu unter [[leerstandsquote|Leerstandsquote]]."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Leere Wohnungen, die seit mindestens einem Jahr leer stehen",
+      "kopf": ["Land", "Anteil"],
+      "zeilen": [["Berlin", "29 %"], ["Hamburg", "35 %"], ["Sachsen-Anhalt", "64 %"], ["Thüringen", "68 %"]],
+      "text": "Kurzer Leerstand heißt oft nur Umzug oder Renovierung. Langer Leerstand heißt häufig, dass Mieter fehlen oder das Haus nicht bewohnbar ist."
+    },
+    {
+      "art": "LISTE",
+      "titel": "So prüfst du einen Ort",
+      "punkte": [
+        {
+          "titel": "Quote der Gemeinde",
+          "text": "Der Zensus nennt den Leerstand für jede Gemeinde. Vergleiche mit den Nachbarorten, nicht mit Berlin."
+        },
+        {
+          "titel": "Anzeigen beobachten",
+          "text": "Merke dir fünf Mietwohnungen wie deine. Wie viele sind nach drei Wochen noch da?"
+        },
+        {
+          "titel": "Bevölkerung und Arbeit",
+          "text": "Wächst der Ort? Gibt es eine Hochschule, eine Klinik oder mehrere große Betriebe, nicht nur einen?"
+        },
+        {
+          "titel": "Vor Ort fragen",
+          "text": "Hausverwaltungen wissen, wie lange sie für eine Neuvermietung brauchen."
+        }
+      ]
+    },
+    {
+      "art": "TEXT",
+      "text": "Ein sehr niedriger Kaufpreis ist kein Geschenk, wenn niemand einziehen will. Zum [[standort|lohnenswerten Standort]] gehören beide: ein passender Preis und Mieter, die bleiben."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Welcher Ort macht dir am meisten Sorgen?",
+      "antworten": [
+        "3 % Leerstand, die meisten Wohnungen nach zwei Monaten vermietet",
+        "5 % Leerstand, viele Häuser werden gerade saniert",
+        "9 % Leerstand, die meisten Wohnungen leer seit über einem Jahr"
+      ],
+      "richtig": 2,
+      "erklaerung": "Hohe Quote und lange Dauer zusammen zeigen, dass Mieter fehlen. Dann findest du auch für deine Wohnung schwer jemanden."
+    }
+  ],
+  "begriffe": ["leerstandsquote", "standort"],
+  "quelle": {
+    "vault": ["[[Lohnenswerter-Standort]]"],
+    "web": [
+      {
+        "titel": "Destatis, Zensus 2022: Leerstand",
+        "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/Zensus2022-Pressemitteilungen/PM_zenus2022_46.html",
+        "stand": "2024-07"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2024-07",
+    "geschaetzt": "Der Test mit den fünf Anzeigen ist ein Erfahrungswert. Knapp zwei von 100 Wohnungen ist aus den beiden Zensuswerten gerechnet."
+  }
+}

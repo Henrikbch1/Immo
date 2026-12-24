@@ -412,13 +412,13 @@
   {
     "id": "standort",
     "wort": "Lohnenswerter Standort",
-    "synonyme": ["Standort", "Lage", "Mikrolage"],
+    "synonyme": ["Standort", "Lage"],
     "kurz": "Ein Ort, an dem der Kaufpreis zur Miete passt und die Nachfrage dauerhaft trägt. Ein günstiger Preis ohne Nachfrage führt zu Leerstand.",
     "stand": "2026-09",
     "quelleUndatiert": true,
-    "verwandt": ["risikostreuung", "leerstand"],
+    "verwandt": ["risikostreuung", "leerstand", "mikrolage"],
     "lektion": "l18",
-    "vault": ["[[Lohnenswerter-Standort]]", "[[Mikrolage]]"]
+    "vault": ["[[Lohnenswerter-Standort]]"]
   },
   {
     "id": "mietausfallreserve",
@@ -798,5 +798,110 @@
     "status": "ABGELEITET",
     "verwandt": ["afa", "degressive-afa"],
     "vault": ["[[AfA]]"]
+  },
+  {
+    "id": "schnitt",
+    "wort": "Schnitt einer Wohnung",
+    "synonyme": ["Grundriss", "Wohnungsschnitt", "Raumaufteilung"],
+    "kurz": "Wie die Räume zueinander liegen und geformt sind. Gut ist ein Schnitt, wenn jedes Zimmer vom Flur aus erreichbar ist, sich möblieren lässt und Licht bekommt.",
+    "stand": "2026-12-24",
+    "status": "GESCHÄTZT",
+    "verwandt": ["gefangenes-zimmer", "wohnflaeche"],
+    "lektion": "l24",
+    "vault": []
+  },
+  {
+    "id": "gefangenes-zimmer",
+    "wort": "Gefangenes Zimmer",
+    "synonyme": ["Durchgangszimmer", "Berliner Zimmer"],
+    "kurz": "Ein Zimmer ohne eigene Tür zum Flur. Du erreichst es nur durch ein anderes Zimmer, das Durchgangszimmer. Mietspiegel können das als Nachteil werten.",
+    "stand": "2025-05",
+    "status": "GESCHÄTZT",
+    "verwandt": ["schnitt"],
+    "lektion": "l25",
+    "vault": [],
+    "web": [
+      {
+        "titel": "Berliner Mieterverein: Urteile zum Merkmal Schnitt",
+        "url": "https://www.berliner-mieterverein.de/recht/mieturteile/mietspiegel-2024-merkmalgruppe-3.htm",
+        "stand": "2025-05",
+        "auszug": true
+      }
+    ]
+  },
+  {
+    "id": "wohnflaeche",
+    "wort": "Wohnfläche",
+    "synonyme": ["Quadratmeter", "Wohnflächenverordnung"],
+    "kurz": "Grundfläche der Räume, die zur Wohnung gehören. Balkone zählen in der Regel zu einem Viertel, Dachschrägen unter einem Meter Höhe gar nicht. Keller außerhalb der Wohnung bleiben draußen.",
+    "rechtsgrundlage": "§§ 2 bis 4 WoFlV",
+    "stand": "2026-12-24",
+    "verwandt": ["schnitt"],
+    "lektion": "l27",
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 4 WoFlV",
+        "url": "https://www.gesetze-im-internet.de/woflv/__4.html",
+        "stand": "2026-12-24"
+      },
+      {
+        "titel": "§ 2 WoFlV",
+        "url": "https://www.gesetze-im-internet.de/woflv/__2.html",
+        "stand": "2026-12-24"
+      }
+    ]
+  },
+  {
+    "id": "gewerke",
+    "wort": "Große Gewerke",
+    "synonyme": ["Gewerke"],
+    "kurz": "Heizung, Fenster, Elektrik und Dach. Diese vier kosten bei einer Erneuerung am meisten, deshalb prüfst du sie vor allen Schönheitsmängeln.",
+    "stand": "2026-09",
+    "quelleUndatiert": true,
+    "verwandt": ["instandhaltungsreserve", "uebersanierung"],
+    "lektion": "l29",
+    "vault": ["[[Detailpruefung]]"]
+  },
+  {
+    "id": "mikrolage",
+    "wort": "Mikrolage",
+    "synonyme": ["Wohnumfeld", "Nachbarschaft"],
+    "kurz": "Das direkte Umfeld eines Hauses: Straße, Lärm, Wege, Läden und Nachbarn. Auch in einer guten Stadt kann eine einzelne Wohnung schlecht liegen.",
+    "stand": "2026-09",
+    "verwandt": ["standort", "leerstandsquote"],
+    "lektion": "l30",
+    "vault": ["[[Mikrolage]]"]
+  },
+  {
+    "id": "leerstandsquote",
+    "wort": "Leerstandsquote",
+    "synonyme": ["Leerstand am Ort"],
+    "kurz": "Anteil der Wohnungen eines Orts, die leer stehen. In Deutschland waren es beim Zensus 2022 4,3 %. Wichtig ist auch, wie lange sie leer stehen.",
+    "formel": {
+      "text": "Leere Wohnungen / alle Wohnungen × 100",
+      "beispiel": "430 von 10.000 Wohnungen leer: 4,3 %"
+    },
+    "stand": "2024-07",
+    "verwandt": ["leerstand", "standort"],
+    "lektion": "l31",
+    "vault": [],
+    "web": [
+      {
+        "titel": "Destatis, Zensus 2022: Leerstand",
+        "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/Zensus2022-Pressemitteilungen/PM_zenus2022_46.html",
+        "stand": "2024-07"
+      }
+    ]
+  },
+  {
+    "id": "mikroapartment",
+    "wort": "Mikroapartment",
+    "synonyme": ["Einzimmerwohnung", "Apartment"],
+    "kurz": "Einzimmerwohnung mit etwa 18 bis 42 m², oft möbliert. Gefragt vor allem zentral und gut angebunden, bei Studierenden, Berufsanfängern und Pendlern.",
+    "stand": "2021-12",
+    "verwandt": ["leerstand", "mikrolage"],
+    "lektion": "l33",
+    "vault": ["[[Mikroapartment]]"]
   }
 ]

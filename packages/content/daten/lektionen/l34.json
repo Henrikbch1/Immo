@@ -1,0 +1,114 @@
+{
+  "id": "l34",
+  "nummer": 34,
+  "bereich": "VERMIETEN",
+  "titel": "Was sich wo gut vermieten lässt",
+  "kernaussage": "Zur Wohnung gehört der passende Ort: Klein geht in der Stadt, groß geht dort, wo Familien bleiben wollen.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TABELLE",
+      "titel": "Anteil der Haushalte, in denen nur eine Person lebt",
+      "kopf": ["Ort", "Anteil"],
+      "zeilen": [
+        ["Großstadt ab 100.000 Einwohner", "52 %"],
+        ["Stadt mit 50.000 bis 100.000", "46 %"],
+        ["Gemeinde unter 10.000", "35 %"]
+      ],
+      "text": "Zensus 2022. In der Großstadt lebt in jeder zweiten Wohnung nur ein Mensch, im kleinen Ort in jeder dritten."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Welche Wohnung wohin passt",
+      "kopf": ["Wohnung", "Gut in", "Schwierig in"],
+      "zeilen": [
+        [
+          "1 Zimmer, bis 40 m²",
+          "Hochschulstadt, Zentrum, nahe Klinik oder Bahnhof",
+          "Dorf, Stadtrand ohne Bahn"
+        ],
+        [
+          "2 Zimmer, 45 bis 65 m²",
+          "fast überall, wo Arbeit und Bahn nah sind",
+          "Orte, aus denen Junge wegziehen"
+        ],
+        [
+          "3 Zimmer, 65 bis 85 m²",
+          "Stadtteil und Kleinstadt mit Schule, ruhige Straße",
+          "Partyviertel, Hauptstraße"
+        ],
+        [
+          "4 Zimmer, ab 85 m²",
+          "Viertel mit Schule und Grün, Umland mit Bahn",
+          "Hochhaus ohne Spielplatz, Lage nur mit Auto"
+        ],
+        [
+          "Oberstes Geschoss ohne Aufzug",
+          "Zentrum mit jungen Mietern",
+          "Orte mit vielen Älteren und Familien"
+        ]
+      ],
+      "text": "Eine Orientierung, keine Regel. Ob es an deinem Ort stimmt, zeigen dir [[mikrolage|Mikrolage]] und [[leerstandsquote|Leerstandsquote]]."
+    },
+    {
+      "art": "VERGLEICH",
+      "frage": "Eine Familie mit zwei Schulkindern sucht im Umland. Beide Wohnungen haben 78 m². Welche passt besser?",
+      "a": {
+        "id": "p7",
+        "flaecheM2x100": 7800,
+        "baujahr": 1968
+      },
+      "b": {
+        "id": "p6",
+        "flaecheM2x100": 7800,
+        "baujahr": 1968
+      },
+      "richtig": "B",
+      "kriterium": "ZIMMER",
+      "erklaerung": "Wohnung B bringt auf derselben Fläche ein Zimmer mehr unter, und jedes hat eine Tür zum Flur. Wohnung A hat größere Zimmer und passt besser zu einem Paar."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Drei Fragen vor dem Kauf",
+      "punkte": [
+        {
+          "titel": "Wer zieht hier ein?",
+          "text": "Beschreibe den Haushalt in einem Satz. Fällt dir niemand ein, ist das eine Antwort."
+        },
+        {
+          "titel": "Wie viele davon gibt es am Ort?",
+          "text": "Hochschule, Betriebe, Schulen und die Einwohnerzahlen der letzten Jahre helfen bei der Schätzung."
+        },
+        {
+          "titel": "Was hat er sonst zur Wahl?",
+          "text": "Schau dir an, was gerade zur Miete angeboten wird, und vergleiche Größe, Zustand und Preis."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Du bekommst eine Vierzimmerwohnung im fünften Stock ohne Aufzug angeboten, mitten in der Kneipenmeile. Was fällt auf?",
+      "antworten": [
+        "Nichts, vier Zimmer sind immer gefragt",
+        "Größe und Lage sprechen verschiedene Mieter an",
+        "Vier Zimmer sind zu wenig"
+      ],
+      "richtig": 1,
+      "erklaerung": "Vier Zimmer suchen vor allem Familien, die Kneipenmeile zieht Junge ohne Kinder an. Eine Wohngemeinschaft kann passen, wenn alle Zimmer vom Flur abgehen."
+    }
+  ],
+  "begriffe": ["mikrolage", "leerstandsquote", "mikroapartment"],
+  "quelle": {
+    "vault": ["[[Lohnenswerter-Standort]]", "[[Mikrolage]]", "[[Mikroapartment]]"],
+    "web": [
+      {
+        "titel": "Destatis, Zensus 2022: Mieten von Singlehaushalten",
+        "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/04/PD25_N016_12.html",
+        "stand": "2025-04"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2025-04",
+    "geschaetzt": "Die Tabelle, welche Wohnung wohin passt, ist unsere Einschätzung, keine Statistik."
+  }
+}

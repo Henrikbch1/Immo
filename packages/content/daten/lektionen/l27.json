@@ -1,0 +1,91 @@
+{
+  "id": "l27",
+  "nummer": 27,
+  "bereich": "WOHNUNG",
+  "titel": "Gleiche Fläche, weniger Wohnung",
+  "kernaussage": "Du zahlst je Quadratmeter, auch für Flur und Balkon; nutzbar ist nur, was in den Zimmern ankommt.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Die [[wohnflaeche|Wohnfläche]] ist die Zahl, auf der Kaufpreis und Miete beruhen. Zwei Wohnungen mit gleicher Zahl können sich sehr verschieden anfühlen."
+    },
+    {
+      "art": "PLAN",
+      "titel": "Wenn der Flur die Fläche frisst",
+      "plan": {
+        "id": "p6",
+        "flaecheM2x100": 6500,
+        "baujahr": 2016
+      },
+      "hervor": "flur",
+      "befunde": true,
+      "text": "Alle Zimmer haben eine eigene Tür, das ist gut. Bezahlt wird es mit einem langen Flur und kleinen Zimmern."
+    },
+    {
+      "art": "VERGLEICH",
+      "frage": "Beide haben 72 m² und zwei Zimmer. Welche nutzt ihre Fläche besser?",
+      "a": {
+        "id": "p7",
+        "flaecheM2x100": 7200,
+        "baujahr": 1995
+      },
+      "b": {
+        "id": "p9",
+        "flaecheM2x100": 7200,
+        "baujahr": 1995
+      },
+      "richtig": "A",
+      "kriterium": "FLUR",
+      "erklaerung": "In Wohnung B nimmt der Flur mehr als ein Viertel der Fläche ein, in Wohnung A etwa ein Zehntel. Der Unterschied ist so groß wie ein ganzes Zimmer."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Was die Wohnfläche mitzählt",
+      "punkte": [
+        {
+          "titel": "Balkon und Terrasse",
+          "text": "In der Regel zu einem Viertel, höchstens zur Hälfte. Von 8 m² Balkon stehen also meist 2 m² in der Rechnung."
+        },
+        {
+          "titel": "Dachschräge",
+          "text": "Unter einem Meter Höhe zählt nichts, von einem bis zwei Metern die Hälfte, erst darüber alles."
+        },
+        {
+          "titel": "Keller",
+          "text": "Kellerräume außerhalb der Wohnung zählen nicht zur Wohnfläche. Mieter schätzen sie trotzdem."
+        },
+        {
+          "titel": "Nachmessen",
+          "text": "Vergleiche die Zahl im Exposé mit Teilungserklärung oder Bauplan und miss bei Zweifeln nach."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Im Exposé steht: 70 m² mit 12 m² Balkon, zur Hälfte angerechnet. Was heißt das?",
+      "antworten": ["Drinnen sind es 64 m²", "Drinnen sind es 70 m²", "Drinnen sind es 58 m²"],
+      "richtig": 0,
+      "erklaerung": "Zur Hälfte angerechnet stecken 6 m² Balkon in der Zahl. Üblich ist ein Viertel, das wären nur 3 m²."
+    }
+  ],
+  "begriffe": ["wohnflaeche", "schnitt"],
+  "quelle": {
+    "vault": ["[[Detailpruefung]]"],
+    "web": [
+      {
+        "titel": "§ 4 WoFlV",
+        "url": "https://www.gesetze-im-internet.de/woflv/__4.html",
+        "stand": "2026-12-24"
+      },
+      {
+        "titel": "§ 2 WoFlV",
+        "url": "https://www.gesetze-im-internet.de/woflv/__2.html",
+        "stand": "2026-12-24"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2026-12-24",
+    "geschaetzt": "Der übliche Fluranteil von 10 bis 15 % ist eine Faustregel."
+  }
+}

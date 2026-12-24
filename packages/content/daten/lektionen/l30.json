@@ -1,0 +1,81 @@
+{
+  "id": "l30",
+  "nummer": 30,
+  "bereich": "LAGE",
+  "titel": "Einmal um den Block: die Mikrolage",
+  "kernaussage": "Eine gute Stadt rettet keine Wohnung an der lauten Durchgangsstraße; die Mikrolage prüfst du zu Fuß.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Die Makrolage ist die Stadt, die [[mikrolage|Mikrolage]] ist der Weg vom Bett zur Haltestelle. Beide entscheiden mit, ob sich eine Wohnung auf Dauer gut vermieten lässt."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Vor dem Anruf: die Karte",
+      "punkte": [
+        {
+          "titel": "Lärm",
+          "text": "Autobahn, Bahnstrecke, Hauptstraße, Kneipe, Feuerwache in der Nähe?"
+        },
+        {
+          "titel": "Wege",
+          "text": "Wie weit ist es zu Haltestelle, Supermarkt, Schule und Arzt? Miss den Fußweg, nicht die Luftlinie."
+        },
+        {
+          "titel": "Seite des Hauses",
+          "text": "Liegt das Schlafzimmer zur Straße oder zum Hof? Dieselbe Adresse kann laut und leise sein."
+        }
+      ]
+    },
+    {
+      "art": "LISTE",
+      "titel": "Vor Ort: drei Runden",
+      "punkte": [
+        {
+          "titel": "Morgens an einem Werktag",
+          "text": "Wie voll ist die Straße, wie laut ist es bei offenem Fenster?"
+        },
+        {
+          "titel": "Abends",
+          "text": "Gibt es Licht, Leute und einen freien Parkplatz? Würdest du hier allein nach Hause gehen?"
+        },
+        {
+          "titel": "Am Klingelschild",
+          "text": "Viele leere Schilder, volle Briefkästen und Müll im Hof zeigen, wie das Haus geführt wird."
+        }
+      ]
+    },
+    {
+      "art": "REGLER",
+      "feld": "leerstandMonate",
+      "beschriftung": "Monate, bis ein neuer Mieter einzieht",
+      "spanne": [0, 8],
+      "schritt": 1,
+      "text": "An einer lauten Straße dauert die Suche oft länger. Was kosten die Monate dazwischen?"
+    },
+    {
+      "art": "RECHNUNG",
+      "funktion": "LEERSTAND",
+      "titel": "Was die Suche kostet"
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Der Makler sagt: ruhige Lage. Was machst du?",
+      "antworten": [
+        "Das reicht, er kennt die Gegend",
+        "Selbst hingehen, zu zwei verschiedenen Zeiten",
+        "Einen Abschlag vom Preis verlangen"
+      ],
+      "richtig": 1,
+      "erklaerung": "Der Makler möchte verkaufen. Die Karte und zwei Besuche kosten dich nur Zeit."
+    }
+  ],
+  "begriffe": ["mikrolage", "leerstand"],
+  "quelle": {
+    "vault": ["[[Mikrolage]]"],
+    "recherche": "Recherche 28",
+    "stand": "2026-09",
+    "geschaetzt": "Die Uhrzeiten und die Zeichen am Haus sind Erfahrungswerte."
+  }
+}

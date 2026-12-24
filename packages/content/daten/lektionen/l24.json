@@ -1,0 +1,85 @@
+{
+  "id": "l24",
+  "nummer": 24,
+  "bereich": "WOHNUNG",
+  "titel": "Einen guten Schnitt in vier Blicken erkennen",
+  "kernaussage": "Wege, Raumform, Flur und Licht verraten schon auf dem Papier, ob sich in einer Wohnung gut leben lässt.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Den [[schnitt|Schnitt]] kannst du nach dem Kauf kaum ändern. Farbe, Boden und Bad schon. Deshalb kommt der Grundriss vor den schönen Fotos."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Vier Blicke auf den Grundriss",
+      "punkte": [
+        {
+          "titel": "Wege",
+          "text": "Fahre mit dem Finger von der Wohnungstür in jedes Zimmer. Gut ist: Jedes Zimmer hat eine eigene Tür zum Flur."
+        },
+        {
+          "titel": "Form",
+          "text": "Teile die Länge eines Zimmers durch seine Breite. Bis etwa 1,6 lässt es sich gut einrichten, ab 2 wird es ein Schlauch."
+        },
+        {
+          "titel": "Flur",
+          "text": "Üblich sind 10 bis 15 % der Wohnfläche. Mehr Flur zahlt dein Mieter mit, ohne darin zu wohnen."
+        },
+        {
+          "titel": "Licht",
+          "text": "Zähle die Seiten mit Fenstern. Zwei Seiten bringen länger Sonne und Durchzug beim Lüften."
+        }
+      ]
+    },
+    {
+      "art": "PLAN",
+      "titel": "Ein guter Schnitt",
+      "plan": {
+        "id": "p7",
+        "flaecheM2x100": 7800,
+        "baujahr": 1968
+      },
+      "befunde": true,
+      "text": "Drei Zimmer, Küche, Bad. Geh die vier Blicke hier einmal durch und lies danach, was an der Zeichnung auffällt."
+    },
+    {
+      "art": "VERGLEICH",
+      "frage": "Beide Wohnungen haben 78 m², drei Zimmer und dasselbe Baujahr. Welche ist besser geschnitten?",
+      "a": {
+        "id": "p11",
+        "flaecheM2x100": 7800,
+        "baujahr": 1968
+      },
+      "b": {
+        "id": "p7",
+        "flaecheM2x100": 7800,
+        "baujahr": 1968
+      },
+      "richtig": "B",
+      "kriterium": "GESAMT",
+      "erklaerung": "In Wohnung A liegt das Schlafzimmer hinter dem Wohnzimmer, und ein Zimmer ist lang und schmal. In Wohnung B gehen alle Zimmer vom Flur ab. Im Exposé stünde bei beiden: drei Zimmer, 78 m²."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Was lässt sich nach dem Kauf am schwersten ändern?",
+      "antworten": ["Der Bodenbelag", "Die Lage der Zimmer zueinander", "Die Farbe der Wände"],
+      "richtig": 1,
+      "erklaerung": "Wände zu versetzen ist teuer, und in einer Eigentümergemeinschaft gehören tragende Wände allen. Boden und Farbe tauschst du zwischen zwei Mietern."
+    }
+  ],
+  "begriffe": ["schnitt"],
+  "quelle": {
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 46 BauO NRW",
+        "url": "https://recht.nrw.de/system/files/BH/39224-24953.htm",
+        "stand": "2026-12-22"
+      }
+    ],
+    "recherche": "Recherche 28",
+    "stand": "2026-12-22",
+    "geschaetzt": "Die Grenzen für Raumform und Fluranteil sind Faustregeln. Eine belastbare Zahl, was der Schnitt an Miete ausmacht, haben wir nicht gefunden."
+  }
+}

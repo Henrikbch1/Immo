@@ -1,6 +1,7 @@
 {
   "id": "l04",
   "nummer": 4,
+  "bereich": "RECHNEN",
   "titel": "Cashflow in drei Stufen",
   "kernaussage": "Der Cashflow wird operativ, nach Finanzierung und nach Steuern gerechnet; Rücklagen stehen getrennt, Monat und Jahr werden nie gemischt.",
   "minuten": 3,

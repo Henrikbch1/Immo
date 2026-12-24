@@ -1,6 +1,7 @@
 {
   "id": "l01",
   "nummer": 1,
+  "bereich": "RECHNEN",
   "titel": "Erst rechnen, dann anrufen",
   "kernaussage": "Die Bierdeckelrechnung sortiert Angebote in Sekunden aus, ersetzt aber keine Vollkalkulation.",
   "minuten": 2,
