@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { axePruefen, naechsterMonat, neuesSpielMitProfil } from './hilfen.ts';
+import { axePruefen, naechsterMonat, neuesSpielMitProfil, SEED_A, setzeSeed } from './hilfen.ts';
 
 test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und lässt sich öffnen (B-07)', async ({
   page,
 }) => {
   test.setTimeout(90_000);
+  // Fester Seed: In rund 3 % der Spiele zahlt der Mieter im ersten Monat nicht, dann fehlt die Miete im Bericht.
+  await setzeSeed(page, SEED_A);
   await neuesSpielMitProfil(page, 'Mit Bestand');
   await page.goto('./#/spiel/aktuell/bestand');
   const eintrag = page.getByRole('link', { name: /^Wohnung Bremen, \d+ m²$/ }).first();
