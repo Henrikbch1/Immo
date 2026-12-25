@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { standPortfolio } from './bestandStand.ts';
-import { legeStandAb, liesOffeneNachrichten, naechsterMonat } from './hilfen.ts';
+import { legeStandAb, liesOffeneNachrichten, naechsterMonat, neuLaden } from './hilfen.ts';
 
 /**
  * Meilenstein D: ein Portfolio mit zehn Einheiten (zwei Mehrfamilienhäuser) über anderthalb Spieljahre. Der Marktpfad mit
@@ -36,7 +36,7 @@ test('Zehn Einheiten, anderthalb Jahre, speichern und neu laden, Krise und Labor
     if (monat === 9) {
       await page.goto('./#/spiel/aktuell/cockpit');
       vorReload = await kopf();
-      await page.reload();
+      await neuLaden(page);
       await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
       expect(await kopf()).toBe(vorReload);
     }

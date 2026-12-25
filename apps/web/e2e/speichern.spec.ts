@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { naechsterMonat, neuesSpiel } from './hilfen.ts';
+import { naechsterMonat, neuesSpiel, neuLaden } from './hilfen.ts';
 
 /** Prüfsumme der Fußzeile (die ersten zwölf Zeichen). */
 async function fusszeilenHash(page: import('@playwright/test').Page): Promise<string> {
@@ -65,7 +65,7 @@ test('Spielstände: speichern, exportieren, löschen, importieren, laden mit gle
   expect(await fusszeilenHash(page)).toBe(hash);
 
   // Nach dem Neuladen bleibt der Stand bestehen.
-  await page.reload();
+  await neuLaden(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Spielstände' })).toBeVisible();
   expect(await fusszeilenHash(page)).toBe(hash);
 });

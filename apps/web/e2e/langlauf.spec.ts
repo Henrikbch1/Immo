@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { standMitMieter } from './bestandStand.ts';
-import { legeStandAb, liesOffeneNachrichten, naechsterMonat } from './hilfen.ts';
+import { legeStandAb, liesOffeneNachrichten, naechsterMonat, neuLaden } from './hilfen.ts';
 
 /**
  * Meilenstein C: zwei Spieljahre mit Bestandsmieter. Weiter, Nachrichten lesen, Verwaltung abgeben, speichern und
@@ -29,7 +29,7 @@ test('Zwei Jahre durchspielen: Verwaltung abgeben, speichern, neu laden', async 
     if (monat % 6 === 0) await liesOffeneNachrichten(page);
     if (monat === 12) {
       // Zur Jahresmitte speichern und neu laden: der Stand bleibt derselbe.
-      await page.reload();
+      await neuLaden(page);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.goto('./#/spiel/aktuell/bestand/O1?reiter=kosten');
       await expect(page.getByText(/Es arbeitet für dich: Hausverwaltung/)).toBeVisible();

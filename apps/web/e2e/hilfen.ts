@@ -49,6 +49,20 @@ export async function naechsterMonat(page: Page): Promise<void> {
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
 }
 
+/**
+ * Wartet, bis der Autosave durch ist. Er läuft nach der Anzeige weiter; wer vorher neu lädt, bricht ihn ab und sieht den
+ * Stand davor. `data-speicherstatus` setzt nur der Build `--mode e2e` (Test-Hook in `src/spiel/app.ts`).
+ */
+export async function warteAufSpeichern(page: Page): Promise<void> {
+  await expect(page.locator('html')).toHaveAttribute('data-speicherstatus', 'gespeichert');
+}
+
+/** Lädt die Seite nach einer Änderung am Spiel neu, sobald sie gespeichert ist. */
+export async function neuLaden(page: Page): Promise<void> {
+  await warteAufSpeichern(page);
+  await page.reload();
+}
+
 /** Bucht im offenen Exposé einen Prüfschritt über den Bestätigungsdialog. */
 export async function bucheSchritt(
   page: Page,

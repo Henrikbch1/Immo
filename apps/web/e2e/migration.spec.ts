@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pruefsumme } from '@immo/sim-core';
 import { expect, test } from '@playwright/test';
+import { neuLaden } from './hilfen.ts';
 
 /** Spielstand aus Z5 (Schema 1), derselbe wie im Migrationstest von `sim-core`. */
 const V1 = JSON.parse(
@@ -60,7 +61,7 @@ test('Spielstand aus Z5 (Schema 1) lädt weiter: Cockpit erscheint, Monat und Ko
   await weiter.click();
   await expect(weiter).not.toHaveAttribute('aria-busy', 'true');
   await expect(page.getByRole('main')).toContainText('März 2027');
-  await page.reload();
+  await neuLaden(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('März 2027');
 });

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { standMitLeererEinheit } from './bestandStand.ts';
-import { legeStandAb, neuesSpiel } from './hilfen.ts';
+import { legeStandAb, neuesSpiel, neuLaden, warteAufSpeichern } from './hilfen.ts';
 
 test('Neues Spiel S1 in drei Klicks, zwölf Monate weiter, Reload behält das Spiel', async ({ page }) => {
   await page.goto('./');
@@ -22,13 +22,14 @@ test('Neues Spiel S1 in drei Klicks, zwölf Monate weiter, Reload behält das Sp
   await expect(kontostand.first()).not.toHaveText(vorher);
   const nachher = (await kontostand.first().textContent()) ?? '';
 
-  await page.reload();
+  await neuLaden(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
   await expect(kontostand.first()).toHaveText(nachher);
 });
 
 test('Gespeichertes Spiel erscheint auf der Startseite als Weiterspielen', async ({ page }) => {
   await neuesSpiel(page);
+  await warteAufSpeichern(page);
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Weiterspielen' })).toBeVisible();
 });

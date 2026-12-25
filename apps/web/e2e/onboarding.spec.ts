@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { naechsterMonat } from './hilfen.ts';
+import { naechsterMonat, neuLaden } from './hilfen.ts';
 
 async function starteGefuehrt(page: import('@playwright/test').Page) {
   await page.goto('./#/lernpfad/K2');
@@ -26,7 +26,7 @@ test('K2: geführter Start, Hinweis erscheint einmal je Bildschirm und bleibt na
 
   await hinweis.getByRole('button', { name: 'Verstanden' }).click();
   await expect(hinweis).toBeHidden();
-  await page.reload();
+  await neuLaden(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
   await expect(hinweis).toBeHidden();
 });
@@ -35,7 +35,7 @@ test('K2: Hinweise lassen sich ganz überspringen', async ({ page }) => {
   await starteGefuehrt(page);
   await page.getByRole('button', { name: 'Hinweise überspringen' }).click();
   await expect(page.getByRole('complementary', { name: 'Hinweis zum Einstieg' })).toBeHidden();
-  await page.reload();
+  await neuLaden(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Cockpit' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Hinweis zum Einstieg' })).toBeHidden();
 });

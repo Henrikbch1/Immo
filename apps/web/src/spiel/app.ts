@@ -31,6 +31,11 @@ function ladeKern(): Promise<SpielStore> {
       const store = kern;
       store.subscribe(() => merke(store.get()));
       store.subscribe(melde);
+      // Test-Hook wie der Seed in `maschine.ts`: E2E wartet damit vor dem Neuladen, bis der Autosave geschrieben ist.
+      if (import.meta.env.MODE === 'e2e')
+        store.subscribe(() => {
+          document.documentElement.dataset.speicherstatus = store.get().speicherstatus;
+        });
       return store;
     },
     (e) => {

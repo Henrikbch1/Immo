@@ -4,6 +4,7 @@ import {
   legeStandAb,
   naechsterMonat,
   neuesSpiel,
+  neuLaden,
   SEED_A,
   setzeSeed,
   setzeThema,
@@ -55,7 +56,7 @@ test('Kennenlernen: aus dem Cockpit ins Adressbuch, Kosten, Rückgängig, Monats
   await treffen.click();
   await expect(buch).toContainText('Flüchtig bekannt, 18 von 100');
 
-  await page.reload();
+  await neuLaden(page);
   await expect(buch).toContainText('Flüchtig bekannt, 18 von 100');
   await page.goto('./#/spiel/aktuell/finanzen');
   await expect(page.getByText('Treffen mit einem Kontakt').first()).toBeVisible();
