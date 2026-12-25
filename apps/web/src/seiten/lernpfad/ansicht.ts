@@ -55,6 +55,12 @@ export const GEPLANTE_KAPITEL: readonly {
   },
 ];
 
+/** Geplante Kapitel, die es noch nicht als spielbares Kapitel gibt. */
+export function nochGeplant(kapitel: readonly { id: string }[]) {
+  const bekannt = new Set(kapitel.map((k) => k.id));
+  return GEPLANTE_KAPITEL.filter((g) => !bekannt.has(g.id));
+}
+
 export function dauerText(d: readonly [number, number]): string {
   return `${d[0]} bis ${d[1]} Minuten`;
 }
@@ -116,8 +122,7 @@ export function lernpfadAnsicht(
       hinweis: null,
     };
   });
-  const bekannt = new Set(kapitel.map((k) => k.id));
-  const geplant: KarteAnsicht[] = GEPLANTE_KAPITEL.filter((g) => !bekannt.has(g.id)).map((g) => ({
+  const geplant: KarteAnsicht[] = nochGeplant(kapitel).map((g) => ({
     id: g.id,
     titel: g.titel,
     beschreibung: g.beschreibung,

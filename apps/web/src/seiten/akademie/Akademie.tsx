@@ -1,4 +1,5 @@
 import { CHALLENGES, KAPITEL, LEKTIONEN, LEKTIONEN_JE_BEREICH } from '@immo/content';
+import { HISTORISCHE_SZENARIEN } from '@immo/data';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { challengeSpeicher } from '../../challenge/fortschritt.ts';
@@ -10,6 +11,7 @@ import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { lokalerSpeicher } from '../../spiel/lokal.ts';
 import { uebungSpeicher } from '../../uebung/fortschritt.ts';
 import { BEREICH, dauerText } from '../lektion/ansicht.ts';
+import { nochGeplant } from '../lernpfad/ansicht.ts';
 import { uebungStand } from '../uebung/ansicht.ts';
 
 /** Aufgeklappte Bereiche, damit die Liste nach einer Lektion so dasteht wie vorher. */
@@ -25,6 +27,7 @@ export function Akademie() {
   const lektionen = lektionSpeicher.use();
   const { offen } = offenSpeicher.use();
   const uebung = uebungSpeicher.use();
+  const geplant = nochGeplant(KAPITEL).length;
   const kapitelFertig = KAPITEL.filter((k) => lernpfad.kapitel[k.id]?.abgeschlossen).length;
   const challenges = challengeSpeicher.use();
   const challengesFertig = CHALLENGES.filter((c) => challenges.challenges[c.id]?.erreicht).length;
@@ -34,7 +37,7 @@ export function Akademie() {
       <h1 className="mt-0 text-3xl">Akademie</h1>
       <p className="max-w-prose text-lg text-muted">
         Hier lernst du die Werkzeuge, mit denen du im Spiel entscheidest: in Kapiteln, Challenges, kurzen
-        Lektionen und im Glossar.
+        Lektionen, einer Übung am Grundriss und im Glossar.
       </p>
 
       <section aria-labelledby="akademie-lernpfad" className="mt-6 border-t border-border-decor pt-4">
@@ -43,7 +46,9 @@ export function Akademie() {
         </h2>
         <p className="mt-1 max-w-prose">
           Jedes Kapitel ist ein kurzes Spiel mit festem Start und ein bis zwei Lernzielen. Du hast{' '}
-          {kapitelFertig} von {KAPITEL.length} Kapiteln abgeschlossen.
+          {kapitelFertig} von {KAPITEL.length} spielbaren Kapiteln abgeschlossen
+          {geplant > 0 ? `, ${geplant} ${geplant === 1 ? 'weiteres ist' : 'weitere sind'} geplant` : ''}. Dazu
+          kommen {HISTORISCHE_SZENARIEN.length} historische Szenarien.
         </p>
         <Link to="/lernpfad" className={knopfUmriss}>
           Zum Lernpfad
