@@ -86,7 +86,7 @@ export function Bauteilplan({ bauteile }: { bauteile: BauteilZeile[] }) {
         </Scrollbereich>
       </div>
       <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
-        Die Kosten sind der Austausch gleichartig. Bei Gemeinschaftseigentum steht dein Anteil.
+        Kosten für den Austausch in gleicher Art. Bei Gemeinschaftseigentum steht dein Anteil.
       </p>
     </section>
   );

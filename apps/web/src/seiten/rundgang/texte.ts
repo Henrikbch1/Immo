@@ -57,7 +57,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
   TREPPENHAUS: {
     UNAUFFAELLIG: [
       'Sauber und hell, die Briefkästen sind heil.',
-      'Die Stufen sind ausgetreten, aber gepflegt.',
+      'Das Geländer ist abgegriffen, die Stufen sind gepflegt.',
       'Es riecht nach Putzmittel, das Licht geht an.',
     ],
     HINWEIS: [
@@ -142,7 +142,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
     ],
     HINWEIS: [
       'Die Arbeitsplatte ist an der Spüle aufgequollen.',
-      'Fettige Fliesen und ein altes Muster aus den Siebzigern.',
+      'Die Fliesen sind fettig, zwei haben einen Sprung.',
       'Zwei Schranktüren hängen schief.',
     ],
   },
@@ -179,7 +179,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
     UNAUFFAELLIG: [
       'Der Boden ist eben, nichts knarrt.',
       'Laminat mit Gebrauchsspuren, alles liegt fest.',
-      'Alte Dielen, abgeschliffen und fest.',
+      'Das Parkett ist abgeschliffen und fest.',
     ],
     HINWEIS: [
       'Der Teppich ist fleckig und muss raus.',
@@ -191,7 +191,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
 
 const KELLER_OK: Drei = [
   'Trocken und kühl, die Wände sind sauber.',
-  'Es riecht nach altem Haus, aber nicht muffig.',
+  'Es riecht nach Keller, aber nicht muffig.',
   'Die Kartons der Nachbarn stehen am Boden und sind trocken.',
 ];
 

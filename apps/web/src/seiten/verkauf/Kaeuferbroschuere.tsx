@@ -101,7 +101,7 @@ function Seite({ stand, objektId }: { stand: Spielstand; objektId: string }) {
         </p>
         {fehlt.length > 0 ? (
           <div className="mb-4 max-w-prose">
-            <h2 className="mt-0 mb-1 text-xl">Das wird ein Käufer fragen</h2>
+            <h2 className="mt-0 mb-1 text-xl">Bevor du sie weitergibst</h2>
             <ul className="m-0 list-disc pl-5">
               {fehlt.map((f) => (
                 <li key={f}>{f}</li>
@@ -297,6 +297,9 @@ function Blatt({ stand, b, preisCent }: { stand: Spielstand; b: Broschuere; prei
               ['Anteil an der Rücklage der Gemeinschaft', euro(ruecklage, true)],
             ]}
           />
+        ) : !haus ? (
+          // Die Gemeinschaft rechnet erst mit dem ersten Monatsabschluss nach der Übergabe.
+          <p className="m-0 max-w-prose">Das Hausgeld steht nach dem ersten Monatsabschluss hier.</p>
         ) : (
           <p className="m-0 max-w-prose">
             Das Haus gehört einem einzigen Eigentümer. Es gibt kein Hausgeld und keine gemeinsame Rücklage.

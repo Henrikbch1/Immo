@@ -3,7 +3,12 @@ import { cents, type Spielstand, type VerkaufsAbschluss } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { MPB_GILT, weltMit } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
+import {
+  MPB_GILT,
+  monate,
+  startMitObjekt,
+  weltMit,
+} from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { standMitDarlehen } from '../../../../../packages/sim-core/src/testhelfer/darlehen.ts';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
 
@@ -37,6 +42,7 @@ vi.mock('../../spiel/hooks.ts', async () => {
 });
 
 const { Verkauf } = await import('./Verkauf.tsx');
+const { Kaeuferbroschuere } = await import('./Kaeuferbroschuere.tsx');
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
@@ -53,8 +59,7 @@ afterEach(cleanup);
 const WELT = weltMit(MPB_GILT);
 const aktuell = (): Spielstand => (holder.store as SpielStore).get().stand as Spielstand;
 
-async function store(): Promise<SpielStore> {
-  const stand = standMitDarlehen(WELT, 24);
+async function store(stand = standMitDarlehen(WELT, 24)): Promise<SpielStore> {
   const s = erzeugeSpielStore(
     { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
     () => stand.meta.seed,
@@ -141,5 +146,20 @@ describe('Verkauf-Assistent (S-26)', () => {
     holder.store = await store();
     const { container } = render(<Verkauf />);
     expect(container.textContent).not.toMatch(/[–—]| · /);
+  });
+});
+
+describe('Käuferbroschüre (S-26)', () => {
+  it('nennt bei einer Eigentumswohnung das Hausgeld und behauptet vor der ersten Abrechnung nichts Falsches', async () => {
+    const abgerechnet = monate(startMitObjekt(WELT), WELT, 2);
+    holder.store = await store(abgerechnet);
+    render(<Kaeuferbroschuere />);
+    expect(screen.getByText('Hausgeld im Monat')).toBeTruthy();
+    cleanup();
+    // Die Gemeinschaft entsteht erst mit dem ersten Monatsabschluss nach der Übergabe.
+    holder.store = await store({ ...abgerechnet, weg: {} });
+    render(<Kaeuferbroschuere />);
+    expect(screen.getByText(/Das Hausgeld steht nach dem ersten Monatsabschluss hier/)).toBeTruthy();
+    expect(screen.queryByText(/einzigen Eigentümer/)).toBeNull();
   });
 });

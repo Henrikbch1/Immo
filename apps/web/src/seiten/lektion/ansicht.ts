@@ -35,8 +35,14 @@ export const BEREICH: Readonly<Record<LektionBereich, { titel: string; text: str
     text: 'Grundriss, Licht, Fläche, Ausstattung und die Bauteile, die Geld kosten.',
   },
   LAGE: { titel: 'Lage lesen', text: 'Vom Leerstand der Stadt bis zum Lärm vor dem Schlafzimmer.' },
-  VERMIETEN: { titel: 'Vermieten', text: 'Wer welche Wohnung sucht und was sich wo gut vermieten lässt.' },
-  UNTERLAGEN: { titel: 'Unterlagen lesen', text: 'Protokolle, Rücklage und Sonderumlage.' },
+  VERMIETEN: {
+    titel: 'Vermieten',
+    text: 'Wer welche Wohnung sucht, wie du Mieter findest und wann du die Miete erhöhst.',
+  },
+  UNTERLAGEN: {
+    titel: 'Unterlagen lesen',
+    text: 'Energieausweis, Hausgeld, Handwerkerangebote und Verkaufsunterlagen.',
+  },
   FINANZIEREN: {
     titel: 'Finanzieren und entscheiden',
     text: 'Was die Bank sehen will, wie viel Puffer bleibt und wann du absagst.',

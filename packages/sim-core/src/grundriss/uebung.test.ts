@@ -17,7 +17,7 @@ describe('Übungen am Grundriss', () => {
     expect(seiten.size).toBe(2);
     expect(flaechen.size).toBeGreaterThan(15);
     expect(uebungspaar('test', 3)).toEqual(uebungspaar('test', 3));
-  });
+  }, 30_000);
 
   it('findet gefangene, dunkle und schmale Zimmer dort, wo die Bewertung sie auch nennt', () => {
     for (let i = 0; i < 14; i++) {

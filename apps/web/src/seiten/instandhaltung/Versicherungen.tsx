@@ -107,7 +107,7 @@ export function Versicherungen({ a, onFertig }: { a: InstandhaltungAnsicht; onFe
       {a.leerstandMelden ? (
         <div className="max-w-prose">
           <p className="mt-0 mb-2">
-            Die Wohnung steht seit{' '}
+            Dein Objekt steht seit{' '}
             {a.leerstandMelden.monate === 1 ? '1 Monat' : `${a.leerstandMelden.monate} Monaten`} leer. Viele
             Versicherer verlangen die Meldung längerer Leerstände. Wer nicht meldet, bekommt bei einem Schaden
             weniger.
@@ -124,7 +124,7 @@ export function Versicherungen({ a, onFertig }: { a: InstandhaltungAnsicht; onFe
         <p className="m-0 max-w-prose text-muted">
           {a.leerstandGemeldet
             ? 'Der Leerstand ist gemeldet. Die Meldung gilt, bis du wieder vermietest.'
-            : 'Die Wohnung ist vermietet. Eine Meldung ist nicht nötig.'}
+            : 'Zurzeit gibt es keinen Leerstand zu melden.'}
         </p>
       )}
 

@@ -34,7 +34,7 @@
         [
           "Verbrauchsausweis",
           "gemessener Verbrauch der letzten Jahre",
-          "Wer wenig heizt, drückt den Wert. Leerstand auch."
+          "Wer wenig heizt, drückt den Wert. Lange leere Wohnungen muss der Aussteller rechnerisch ausgleichen."
         ],
         [
           "Bedarfsausweis",
@@ -67,14 +67,14 @@
     },
     {
       "art": "FRAGE",
-      "frage": "Ein Haus von 1960 hat laut Verbrauchsausweis 70 kWh, Klasse B. Zwei von sechs Wohnungen standen lange leer. Was heißt das?",
+      "frage": "Ein Haus von 1960 hat laut Verbrauchsausweis 70 kWh, Klasse B. Zwei von sechs Wohnungen standen lange leer. Was fragst du den Verkäufer?",
       "antworten": [
-        "Das Haus ist gut gedämmt",
-        "Der Wert kann zu gut sein, weil wenig geheizt wurde",
-        "Der Ausweis ist ungültig"
+        "Nichts, mit Klasse B ist das Haus gut gedämmt",
+        "Ob der Leerstand im Kennwert berücksichtigt ist",
+        "Wann der neue Ausweis kommt, denn dieser ist ungültig"
       ],
       "richtig": 1,
-      "erklaerung": "Der Verbrauchsausweis misst auch das Verhalten der Bewohner. Frag nach Baujahr der Heizung, Fenstern und Dämmung und nach den Abrechnungen einer bewohnten Wohnung."
+      "erklaerung": "Längerer Leerstand muss im Kennwert ausgeglichen sein. Fehlt das, sieht das Haus besser aus, als es ist. Frag auch nach dem Alter der Heizung, nach Fenstern und Dämmung und lass dir die Heizkostenabrechnungen zeigen."
     }
   ],
   "begriffe": ["energieausweis", "endenergie"],
