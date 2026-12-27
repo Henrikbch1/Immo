@@ -201,7 +201,7 @@ function Frist({ f, onGeloest }: Schrittprops) {
       frage={`Bis wann muss die Abrechnung für ${f.jahr} beim Mieter sein, damit du eine Nachzahlung verlangen kannst?`}
       antworten={[`31. März ${f.jahr + 1}`, `31. Dezember ${f.jahr + 1}`, `31. Dezember ${f.jahr + 2}`]}
       richtig={1}
-      erklaerung={`Zwölf Monate nach Ende des Zeitraums muss sie angekommen sein, nicht nur abgeschickt. Danach ist eine Nachzahlung ausgeschlossen, ein Guthaben steht dem Mieter trotzdem zu. Dass die Hausverwaltung spät abrechnet, hilft dir nicht.`}
+      erklaerung={`Zwölf Monate nach Ende des Zeitraums muss sie angekommen sein, nicht nur abgeschickt. Danach ist eine Nachzahlung ausgeschlossen, ein Guthaben steht dem Mieter trotzdem zu. Dass die Hausverwaltung spät abrechnet, reicht als Entschuldigung in der Regel nicht.`}
       wahl={wahl}
       setWahl={setWahl}
       onBeantwortet={onGeloest}

@@ -54,7 +54,7 @@
         },
         {
           "titel": "Schlüssel",
-          "text": "Wonach du verteilst. Ohne Vereinbarung gilt die Wohnfläche, bei erfasstem Verbrauch der Verbrauch."
+          "text": "Wonach du verteilst. Steht in deinem Vertrag nichts, gilt bei der Eigentumswohnung der Schlüssel der Gemeinschaft, oft der Miteigentumsanteil."
         },
         {
           "titel": "Anteil",
@@ -75,7 +75,7 @@
         ["Abrechnung kommt beim Mieter an", "12 Monate nach Ende des Zeitraums"],
         ["Mieter kann Einwände erheben", "12 Monate ab Zugang"]
       ],
-      "text": "Kommt die Abrechnung zu spät, ist eine Nachzahlung ausgeschlossen. Ein Guthaben bekommt der Mieter trotzdem."
+      "text": "Kommt die Abrechnung zu spät, ist eine Nachzahlung ausgeschlossen, außer du kannst nichts dafür. Ein Guthaben bekommt der Mieter trotzdem."
     },
     {
       "art": "FRAGE",

@@ -39,14 +39,14 @@
       "zeilen": [
         ["Zahlung", "Die Vergütung wird fällig"],
         ["Mängel am Bauwerk", "5 Jahre lang Ansprüche ab der Abnahme"],
-        ["Wartung und kleine Arbeiten", "2 Jahre ab der Abnahme"],
+        ["Wartung und Arbeiten, die nicht das Bauwerk betreffen", "2 Jahre ab der Abnahme"],
         ["Bekannter Mangel", "Ohne Vorbehalt verlierst du wichtige Rechte"]
       ],
       "text": "Wegen kleiner, unwesentlicher Mängel darfst du die Abnahme nicht verweigern. Ins Protokoll gehören sie trotzdem."
     },
     {
       "art": "TEXT",
-      "text": "Ist nach der Abnahme noch etwas nachzubessern, darfst du einen Teil der Rechnung zurückhalten. Angemessen ist in der Regel das Doppelte der Kosten, die der Mangel verursacht."
+      "text": "Ist nach der Abnahme noch etwas nachzubessern, darfst du einen Teil der Rechnung zurückhalten. Angemessen ist in der Regel das Doppelte der Kosten, den Mangel zu beseitigen."
     },
     {
       "art": "FRAGE",

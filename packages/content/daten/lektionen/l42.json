@@ -3,7 +3,7 @@
   "nummer": 42,
   "bereich": "VERMIETEN",
   "titel": "Die Miete erhöhen: Grenze, Frist, Schreiben",
-  "kernaussage": "Es gilt immer die kleinere Grenze: Vergleichsmiete oder Kappung. Ohne Zustimmung des Mieters ändert sich nichts.",
+  "kernaussage": "Es gilt immer die kleinere Grenze: Vergleichsmiete oder Kappung. Ohne Zustimmung des Mieters bleibt die Miete, außer bei Staffel oder Index.",
   "minuten": 4,
   "schritte": [
     {

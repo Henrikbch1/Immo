@@ -134,8 +134,7 @@ function Seite({ stand, objektId }: { stand: Spielstand; objektId: string }) {
 /** Was in der Broschüre auffällt, bevor ein Käufer es anspricht. */
 function luecken(b: Broschuere, monat: number): string[] {
   const aus: string[] = [];
-  if (!b.ausweis)
-    aus.push('Der Energieausweis fehlt. Käufer dürfen ihn spätestens bei der Besichtigung sehen.');
+  if (!b.ausweis) aus.push('Der Energieausweis fehlt. Du musst ihn spätestens bei der Besichtigung zeigen.');
   else if (b.ausweis.gueltigBis < monat) aus.push('Der Energieausweis ist abgelaufen.');
   if (b.maengel.length > 0)
     aus.push(
@@ -310,7 +309,7 @@ function Blatt({ stand, b, preisCent }: { stand: Spielstand; b: Broschuere; prei
         {b.ausweis ? (
           <AusweisBlatt a={b.ausweis} flaecheM2x100={b.flaecheM2x100} />
         ) : (
-          <p className="m-0">Der Energieausweis wird nachgereicht.</p>
+          <p className="m-0">Der Energieausweis liegt noch nicht vor.</p>
         )}
       </Abschnitt>
 
