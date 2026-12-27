@@ -91,14 +91,14 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     for (const art of PRUEF_ARTEN) {
       const erwartet = Object.fromEntries(MATRIX_DOKU.filter(([x]) => x === art).map(([, m, w]) => [m, w]));
       expect(AUFDECKUNGSMATRIX[art]).toEqual(erwartet);
-      const erg = aufdecken(a, art, 0 as never, strom(SEED, 'INSPECTION', 'matrix', art), sicher);
+      const erg = aufdecken(a, art, 0 as never, strom(SEED, 'INSPECTION', 'matrix', art), SEED, sicher);
       expect(Object.keys(erg.merkmale).sort()).toEqual(Object.keys(erwartet).sort());
     }
   });
 
   it.each(MATRIX_DOKU)('%s deckt %s auf (%s)', (art, m, wie) => {
     const monat = start().uhr.monat;
-    const erg = aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'zelle', art, m), sicher);
+    const erg = aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'zelle', art, m), SEED, sicher);
     const w = erg.merkmale[m];
     const t = wahrerWert(a, m);
     if (wie === 'VOLL') {
@@ -113,6 +113,12 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
       expect(w?.stufe).toBe('SCHAETZUNG');
       if (w?.stufe !== 'SCHAETZUNG') return;
       expect(w.basis).toBe(art);
+      if (art === 'UNTERLAGEN') {
+        // ZR: Das Alter ergibt einen Rahmen aus öffentlichen Kostensätzen, nie eine Spanne um den wahren Betrag.
+        expect(w.spanne[0]).toBe(0);
+        expect(w.spanne[1]).toBeGreaterThan(0);
+        return;
+      }
       expect(w.spanne[0]).toBeLessThanOrEqual(t);
       expect(w.spanne[1]).toBeGreaterThanOrEqual(t);
       expect(w.spanne[1]).toBeGreaterThan(w.spanne[0]);
@@ -149,21 +155,24 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
   it('Feuchte: kein Verdacht ohne Mangel oder wenn nicht bemerkt', () => {
     const z = () => strom(SEED, 'INSPECTION', 'feuchte');
     const ohne = { ...a, wahr: { ...a.wahr, maengel: a.wahr.maengel.filter((x) => x.code !== 'FEUCHTE') } };
-    expect(aufdecken(ohne, 'BESICHTIGUNG', 0 as never, z(), sicher).merkmale.FEUCHTE).toBeUndefined();
+    expect(aufdecken(ohne, 'BESICHTIGUNG', 0 as never, z(), SEED, sicher).merkmale.FEUCHTE).toBeUndefined();
     expect(
-      aufdecken(a, 'BESICHTIGUNG', 0 as never, z(), { ...P, verdachtFeuchteBp: 0 }).merkmale.FEUCHTE,
+      aufdecken(a, 'BESICHTIGUNG', 0 as never, z(), SEED, { ...P, verdachtFeuchteBp: 0 }).merkmale.FEUCHTE,
     ).toBeUndefined();
   });
 
   it('Befunde: Unterlagen belegen Sonderumlage, Baulast, Mietrückstand; Gewerk und Feuchte erst der Gutachter', () => {
     const z = strom(SEED, 'INSPECTION', 'befunde');
-    expect(aufdecken(a, 'UNTERLAGEN', 0 as never, z).befunde).toEqual({
+    expect(aufdecken(a, 'UNTERLAGEN', 0 as never, z, SEED).befunde).toEqual({
       SONDERUMLAGE: 700_000,
       BAULAST: 400_000,
       MIETRUECKSTAND: 150_000,
     });
-    expect(aufdecken(a, 'GUTACHTER', 0 as never, z).befunde).toEqual({ GEWERK: 1_800_000, FEUCHTE: 900_000 });
-    expect(aufdecken(a, 'BESICHTIGUNG', 0 as never, z).befunde).toEqual({});
+    expect(aufdecken(a, 'GUTACHTER', 0 as never, z, SEED).befunde).toEqual({
+      GEWERK: 1_800_000,
+      FEUCHTE: 900_000,
+    });
+    expect(aufdecken(a, 'BESICHTIGUNG', 0 as never, z, SEED).befunde).toEqual({});
   });
 
   it('Rang: eine spätere Schätzung überschreibt keinen geprüften Wert', () => {
@@ -173,9 +182,9 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     const b = auftrag('BESICHTIGUNG');
     const g = auftrag('GUTACHTER');
     let w = { ...leeresWissen(), laufend: [g, u, b] };
-    w = einarbeiten(w, aufdecken(a, 'GUTACHTER', monat, strom(SEED, 'INSPECTION', 'g')), g);
-    w = einarbeiten(w, aufdecken(a, 'UNTERLAGEN', monat, strom(SEED, 'INSPECTION', 'u')), u);
-    w = einarbeiten(w, aufdecken(a, 'BESICHTIGUNG', monat, strom(SEED, 'INSPECTION', 'b')), b);
+    w = einarbeiten(w, aufdecken(a, 'GUTACHTER', monat, strom(SEED, 'INSPECTION', 'g'), SEED), g);
+    w = einarbeiten(w, aufdecken(a, 'UNTERLAGEN', monat, strom(SEED, 'INSPECTION', 'u'), SEED), u);
+    w = einarbeiten(w, aufdecken(a, 'BESICHTIGUNG', monat, strom(SEED, 'INSPECTION', 'b'), SEED), b);
     expect(w.merkmale.WOHNFLAECHE?.stufe).toBe('GEPRUEFT');
     expect(w.merkmale.GEWERKE?.stufe).toBe('GEPRUEFT');
     expect(w.merkmale.MIKROLAGE?.stufe).toBe('GEPRUEFT');
@@ -187,13 +196,17 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     ]);
   });
 
-  it('Zwei Schätzungen: Die engere Spanne bleibt, egal in welcher Reihenfolge (ZF)', () => {
+  it('Zwei Schätzungen: Dein eigener Eindruck zählt mehr als das Alter laut Papier, egal in welcher Reihenfolge (ZR)', () => {
     const monat = start().uhr.monat;
     const auftrag = (art: PruefArt) => ({ art, beauftragt: monat, fertig: monat, kostenCent: cents(0) });
     const nach = (reihe: readonly PruefArt[]) => {
       let w = { ...leeresWissen(), laufend: reihe.map(auftrag) };
       for (const art of reihe)
-        w = einarbeiten(w, aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'eng', art)), auftrag(art));
+        w = einarbeiten(
+          w,
+          aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'eng', art), SEED),
+          auftrag(art),
+        );
       return w.merkmale.GEWERKE;
     };
     const eins = nach(['UNTERLAGEN', 'BESICHTIGUNG']);

@@ -79,7 +79,14 @@ export const akquiseEngine: Engine = {
           const p = akquiseParameter();
           let neu = w;
           for (const l of faellig) {
-            const erg = aufdecken(a, l.art, monat, rng('INSPECTION', l.beauftragt, id, l.art), p);
+            const erg = aufdecken(
+              a,
+              l.art,
+              monat,
+              rng('INSPECTION', l.beauftragt, id, l.art),
+              s.meta.seed,
+              p,
+            );
             neu = einarbeiten(neu, erg, l);
             melde(info(ERGEBNIS_CODE[l.art], monat, id, ergebnisParams(a, l.art, erg)));
           }

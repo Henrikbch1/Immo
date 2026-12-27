@@ -8,12 +8,14 @@ import { kommtVomMakler } from '../angebote/select.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
 import type { Fehler } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
+import { bauteileVorKauf } from '../gebaeude/bauteile.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { bp, type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom, type Zufall } from '../kern/zufall.ts';
-import { bauteilZu } from '../maengel/logik.ts';
+import { bauteilZu } from '../maengel/bauteil.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { einbauJahre, spanneAusAlter } from './kostenrahmen.ts';
 import { type AkquiseParameter, akquiseParameter } from './parameter.ts';
 import {
   type AngebotsWissen,
@@ -96,6 +98,8 @@ export interface AufdeckungsErgebnis {
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Betroffenes Bauteil je Befund. */
   bauteile: Partial<Record<MangelCode, BauteilTyp>>;
+  /** Nur Unterlagen: Einbaujahre der Bauteile, die du selbst zahlst. */
+  einbauJahre?: Partial<Record<BauteilTyp, number>>;
 }
 
 /** Ein Prüfschritt am Angebot: Wissen nach Matrix, Zufall aus dem Strom `INSPECTION` (Ziehung k = Merkmalsindex). */
@@ -104,10 +108,13 @@ export function aufdecken(
   art: PruefArt,
   monat: MonthIndex,
   z: Zufall,
+  /** Weltseed: Die Unterlagen nennen die Einbaujahre der Bauteile, die auch nach dem Kauf gelten (ZR). */
+  seed: string,
   p: AkquiseParameter = akquiseParameter(),
 ): AufdeckungsErgebnis {
   const merkmale: Partial<Record<Merkmal, Wissensstand>> = {};
   const spalte = AUFDECKUNGSMATRIX[art];
+  const jahre = art === 'UNTERLAGEN' ? einbauJahre(a.objektart, bauteileVorKauf(a, seed, monat)) : undefined;
   MERKMALE.forEach((m, k) => {
     const wie = spalte[m];
     if (!wie) return;
@@ -122,12 +129,15 @@ export function aufdecken(
       };
       return;
     }
-    const g =
-      m === 'WOHNFLAECHE'
-        ? p.genauigkeitFlaecheBp
-        : art === 'UNTERLAGEN'
-          ? p.genauigkeitUnterlagenBp
-          : p.genauigkeitBesichtigungBp;
+    if (jahre) {
+      merkmale[m] = {
+        stufe: 'SCHAETZUNG',
+        spanne: spanneAusAlter(jahre, a.expose.flaecheM2x100, monat),
+        basis: 'UNTERLAGEN',
+      };
+      return;
+    }
+    const g = m === 'WOHNFLAECHE' ? p.genauigkeitFlaecheBp : p.genauigkeitBesichtigungBp;
     if (wie === 'VERDACHT') {
       // Nur ein vorhandener Mangel kann bemerkt werden; Ziehung k + Merkmalsanzahl, damit sie unabhängig von der Spanne ist.
       if (t === 0 || z.ganz(0, EINS - 1, k + MERKMALE.length) >= p.verdachtFeuchteBp) return;
@@ -135,7 +145,7 @@ export function aufdecken(
     merkmale[m] = {
       stufe: 'SCHAETZUNG',
       spanne: schaetzSpanne(t, g, z, k),
-      basis: art === 'UNTERLAGEN' ? 'UNTERLAGEN' : 'BESICHTIGUNG',
+      basis: 'BESICHTIGUNG',
     };
   });
   const befunde: Partial<Record<MangelCode, Cents>> = {};
@@ -162,7 +172,13 @@ export function aufdecken(
           }),
         )
       : undefined;
-  return { merkmale, befunde, bauteile, ...(einheiten ? { einheiten } : {}) };
+  return {
+    merkmale,
+    befunde,
+    bauteile,
+    ...(jahre ? { einbauJahre: jahre } : {}),
+    ...(einheiten ? { einheiten } : {}),
+  };
 }
 
 /** Leeres Wissen zu einem Angebot. */
@@ -170,11 +186,11 @@ export function leeresWissen(): AngebotsWissen {
   return { merkmale: {}, laufend: [], erledigt: [], befunde: {} };
 }
 
-/** Ersetzt Neues das Alte? Höherer Rang ja; bei zwei Schätzungen bleibt die engere Spanne. */
+/** Ersetzt Neues das Alte? Höherer Rang ja; bei zwei Schätzungen zählt, was du selbst gesehen hast, vor dem Alter laut Papier. */
 function istBesser(neu: Wissensstand, alt: Wissensstand | undefined): boolean {
   if (!alt) return true;
   if (neu.stufe === 'SCHAETZUNG' && alt.stufe === 'SCHAETZUNG')
-    return neu.spanne[1] - neu.spanne[0] <= alt.spanne[1] - alt.spanne[0];
+    return neu.basis === 'BESICHTIGUNG' || alt.basis !== 'BESICHTIGUNG';
   return wissensRang(neu) >= wissensRang(alt);
 }
 
@@ -195,6 +211,7 @@ export function einarbeiten(
     erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
     befunde: { ...w.befunde, ...erg.befunde },
     befundBauteile: { ...w.befundBauteile, ...erg.bauteile },
+    ...(erg.einbauJahre || w.einbauJahre ? { einbauJahre: { ...w.einbauJahre, ...erg.einbauJahre } } : {}),
     ...(erg.einheiten ? { einheiten: erg.einheiten } : w.einheiten ? { einheiten: w.einheiten } : {}),
   };
 }
@@ -223,6 +240,7 @@ export function ergebnisParams(
   }
   for (const [code, kosten] of Object.entries(erg.befunde)) params[`MANGEL_${code}`] = kosten;
   for (const [code, bauteil] of Object.entries(erg.bauteile)) params[`BAUTEIL_${code}`] = bauteil;
+  for (const [typ, jahr] of Object.entries(erg.einbauJahre ?? {})) params[`EINBAU_${typ}`] = jahr;
   return params;
 }
 

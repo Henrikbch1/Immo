@@ -85,6 +85,8 @@ export interface AngebotsWissen {
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Bauteil zum belegten Mangel (ZR): Gewerk vom Gutachter, Sonderumlage aus den Protokollen. */
   befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
+  /** Einbaujahre aus den Unterlagen und vom Typenschild (ZR). */
+  einbauJahre?: Partial<Record<BauteilTyp, number>>;
   /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
   einheiten?: EinheitWissen[];
 }

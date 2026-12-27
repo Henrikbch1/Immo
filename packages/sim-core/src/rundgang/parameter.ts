@@ -57,6 +57,14 @@ const LISTE = [
     'Alte Flecken, vergilbte Schalter: Sie sehen nach Schaden aus und sind keiner.',
   ),
   p(
+    'rundgang.harmlos.deutlich',
+    'Anteil der Stellen ohne Mangel, die trotzdem deutlich nach Schaden aussehen',
+    100,
+    'bp',
+    'GESCHÄTZT',
+    'Auch ein deutliches Zeichen ist kein Beweis.',
+  ),
+  p(
     'rundgang.genauer.treffer',
     'Trefferquote beim genaueren Hinsehen',
     8_000,

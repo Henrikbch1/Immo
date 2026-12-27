@@ -3,22 +3,16 @@
  * Funktionen; den Ablauf im Monat führt `engine.ts`.
  */
 import { type AngebotsWissen, MANGEL_JE_MERKMAL, type PruefArt } from '../akquise/typen.ts';
-import type { AngebotWahrheit, Mangel, MangelCode } from '../angebote/typen.ts';
+import type { AngebotWahrheit, MangelCode } from '../angebote/typen.ts';
 import type { Objekt } from '../bestand/typen.ts';
-import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
 import { info } from '../vermietung/meldung.ts';
+import { bauteilZu } from './bauteil.ts';
 import type { MangelFund, ObjektMangel } from './typen.ts';
 
 const EINS = 10_000;
-
-/** Bauteil eines Mangels. Angebote von vor ZF nennen keins: dann die Heizung beziehungsweise das Dach. */
-export function bauteilZu(m: Pick<Mangel, 'code' | 'bauteil'>): BauteilTyp | undefined {
-  if (m.bauteil) return m.bauteil;
-  return m.code === 'GEWERK' ? 'HEIZUNG' : m.code === 'SONDERUMLAGE' ? 'DACH' : undefined;
-}
 
 /** Was sich schon bei der Schlüsselübergabe zeigt: das Typenschild der Heizung und das Mietkonto. */
 const BEI_UEBERGABE: readonly MangelCode[] = ['GEWERK', 'MIETRUECKSTAND'];

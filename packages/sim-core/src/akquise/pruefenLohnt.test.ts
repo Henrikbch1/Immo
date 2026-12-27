@@ -22,7 +22,9 @@ const angebote = (n: number): Angebot[] => vieleAngebote(n).filter((a) => a.obje
 function befunde(a: Angebot, arten: readonly PruefArt[]): AngebotsWissen['befunde'] {
   return Object.assign(
     {},
-    ...arten.map((art) => aufdecken(a, art, 322 as MonthIndex, strom(SEED, 'INSPECTION', a.id, art)).befunde),
+    ...arten.map(
+      (art) => aufdecken(a, art, 322 as MonthIndex, strom(SEED, 'INSPECTION', a.id, art), SEED).befunde,
+    ),
   );
 }
 

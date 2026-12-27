@@ -161,6 +161,26 @@ function besichtigungText(p: Param): string[] {
   return absaetze;
 }
 
+const EINBAU_TEXT = [
+  ['HEIZUNG', 'die Heizung'],
+  ['ELEKTRIK', 'die Elektrik'],
+  ['DACH', 'das Dach'],
+  ['FENSTER', 'die Fenster'],
+] as const;
+
+/** „die Heizung von 1998, die Elektrik von 1974“, dazu der mögliche Aufwand allein aus dem Alter (ZR). */
+function einbauText(p: Param): string[] {
+  const teile = EINBAU_TEXT.filter(([k]) => hat(p, `EINBAU_${k}`)).map(
+    ([k, name]) => `${name} von ${zahl(p, `EINBAU_${k}`)}`,
+  );
+  const saetze: string[] = [];
+  if (teile.length > 0) saetze.push(`Energieausweis und Rechnungen nennen das Alter: ${teile.join(', ')}.`);
+  saetze.push(
+    `Nach dem Alter geschätzt kann ein Austausch bis zu ${euro(zahl(p, 'GEWERKE_BIS'), true)} kosten. Wie es den Bauteilen wirklich geht, steht nicht in den Papieren.`,
+  );
+  return [saetze.join(' ')];
+}
+
 function unterlagenText(p: Param): string[] {
   const absaetze = [`Die Unterlagen für ${wohnung(p)} sind da.`];
   const wf = zahl(p, 'WOHNFLAECHE');
@@ -183,12 +203,7 @@ function unterlagenText(p: Param): string[] {
     );
   }
   if (hat(p, 'GEWERKE_BIS')) {
-    const bis = zahl(p, 'GEWERKE_BIS');
-    absaetze.push(
-      bis > 0
-        ? `Laut Energieausweis und Rechnungen ist die Heizung alt. Ein Austausch dürfte ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)} kosten. Wie es ihr wirklich geht, steht nicht in den Papieren.`
-        : 'Energieausweis und Rechnungen nennen keinen großen Sanierungsbedarf.',
-    );
+    absaetze.push(...einbauText(p));
   } else {
     // Nachrichten aus Spielständen vor ZF: Damals belegten die Unterlagen den Sanierungsbedarf.
     const gewerke = zahl(p, 'GEWERKE');

@@ -20,7 +20,6 @@ export type AkquiseParameterId =
   | 'acq.kosten.gutachter'
   | 'acq.dauer.gutachter'
   | 'acq.mfh.gutachter.jeEinheit'
-  | 'acq.genauigkeit.unterlagen'
   | 'acq.verhandlung.befund.anteil'
   | 'acq.mfh.unterlagen.jeEinheit'
   | 'acq.mfh.unterlagen.dauerPlus'
@@ -377,18 +376,6 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     { quelle: MATRIX, hinweis: 'Annahme Z6.' },
   ),
   p(
-    'acq.genauigkeit.unterlagen',
-    'Schätzspanne der Unterlagen für den Sanierungsbedarf (Alter bekannt, Zustand nicht), ±',
-    4_000,
-    'bp',
-    'DESIGN',
-    {
-      quelle: MATRIX,
-      hinweis:
-        'ZF: Papier belegt Baujahr und Beschlüsse, den Zustand zeigt erst der Besuch oder der Gutachter.',
-    },
-  ),
-  p(
     'acq.genauigkeit.geprueft',
     'Genauigkeit geprüfter Werte (Unterlage, Mikrolage vor Ort), ±',
     0,
@@ -424,7 +411,6 @@ export interface AkquiseParameter {
   kostenGutachterCent: number;
   dauerGutachter: number;
   mfhGutachterJeEinheitBp: number;
-  genauigkeitUnterlagenBp: number;
   befundAnteilBp: number;
   mfhUnterlagenJeEinheitBp: number;
   mfhUnterlagenDauerPlus: number;
@@ -468,7 +454,6 @@ export function akquiseParameter(): AkquiseParameter {
     kostenGutachterCent: wert('acq.kosten.gutachter'),
     dauerGutachter: wert('acq.dauer.gutachter'),
     mfhGutachterJeEinheitBp: wert('acq.mfh.gutachter.jeEinheit'),
-    genauigkeitUnterlagenBp: wert('acq.genauigkeit.unterlagen'),
     befundAnteilBp: wert('acq.verhandlung.befund.anteil'),
     mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
     mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),

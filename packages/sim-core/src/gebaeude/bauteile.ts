@@ -1,12 +1,14 @@
 /**
  * Bauteile und Bauteilplan (02 §2.11, 12 §4.1, §4.2). Alter, Zustand und Restnutzung folgen deterministisch aus dem
- * Einbaujahr; der Startzustand eines Gebäudes entsteht beim ersten Monat nach dem Nutzen-Lasten-Wechsel aus Baujahr und
- * Zustandsstufe des Angebots (Strom `BUILDING`, Schlüssel Objekt und Bauteil). Unterlagen ändern nur das Spielerwissen (INV-32).
+ * Einbaujahr; der Startzustand entsteht aus Baujahr und Zustandsstufe des Angebots
+ * (Strom `BUILDING`, Schlüssel Angebot und Bauteil) und steht damit schon vor dem Kauf fest (`bauteileVorKauf`, ZR). Unterlagen ändern nur das Spielerwissen (INV-32).
  */
+import type { Angebot } from '../angebote/typen.ts';
 import { archetypKgx10 } from '../betriebskosten/co2.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
-import type { Zufall } from '../kern/zufall.ts';
+import { strom, type Zufall } from '../kern/zufall.ts';
+import { bauteilZu } from '../maengel/bauteil.ts';
 import { type ParameterId, pw } from '../parameter/parameter.ts';
 import {
   BAUTEIL_TYPEN,
@@ -66,12 +68,12 @@ export function altere(b: Bauteil, monat: MonthIndex): Bauteil {
 
 /** Bauteil neu eingebaut (Austausch): Alter 0, Notreparaturen und Ausfall zurückgesetzt. */
 export function ersetze(b: Bauteil, monat: MonthIndex): Bauteil {
-  const { ausgefallenSeit: _a, notreparaturen: _n, mangel, ...rest } = b;
+  const { ausgefallenSeit: _a, notreparaturen: _n, mangel: _m, ...rest } = b;
   void _a;
   void _n;
-  // Nach einem Mangel gelten für das neue Bauteil wieder Lebensdauer und Kosten der Registry (ZF).
-  const neu = mangel ? { ...rest, ...registerWerte(b.typ) } : rest;
-  return altere({ ...neu, einbauJahr: jahrVon(monat) }, monat);
+  void _m;
+  // Für das neue Bauteil gelten wieder Lebensdauer und Kosten der Registry, was auch immer das alte hatte (ZF, ZR).
+  return altere({ ...rest, ...registerWerte(b.typ), einbauJahr: jahrVon(monat) }, monat);
 }
 
 /** Lebensdauer und Austauschkosten eines Bauteils ohne Besonderheit. */
@@ -169,6 +171,11 @@ function nachMangel(
   }
   if (!GEPRUEFTE_BAUTEILE.includes(b.typ)) return b;
   const mindest = pw('mangel.start.restMindest');
+  if (b.restnutzungWahrMonate >= mindest) return b;
+  // Manches hält länger als die Tabelle sagt (ZR): Ein altes Typenschild allein beweist deshalb noch keinen Mangel.
+  const alterJ = Math.floor(alterMonate(b, monat) / 12);
+  if (alterJ * EINS <= b.lebensdauerJ * pw('mangel.start.ueberalt'))
+    return altere({ ...b, lebensdauerJ: alterJ + 1 + Math.ceil(mindest / 12) }, monat);
   let x = b;
   while (x.restnutzungWahrMonate < mindest && x.einbauJahr < jahrVon(monat))
     x = altere({ ...x, einbauJahr: x.einbauJahr + 1 }, monat);
@@ -183,9 +190,69 @@ function traegerFuer(baujahr: number, z: Zufall): Heizungstraeger {
   return 'WP';
 }
 
-/** Startzustand des Gebäudes (deterministisch aus Seed, Objekt und Angebotswahrheit). */
+/** Startzustand aller Bauteile (Strom `BUILDING`, Schlüssel `schluessel` und Bauteil). */
+function bauteileErzeugen(a: {
+  schluessel: string;
+  baujahr: number;
+  zustand: 'GUT' | 'MITTEL' | 'SCHLECHT';
+  flaecheM2x100: number;
+  monat: MonthIndex;
+  rng: Rng;
+  alleineigentum?: boolean;
+  maengel?: readonly BauteilMangel[];
+}): Bauteil[] {
+  return BAUTEIL_TYPEN.map((t) => {
+    const start = bauteilStart(
+      t,
+      a.baujahr,
+      jahrVon(a.monat),
+      a.zustand,
+      a.rng('BUILDING', 'erzeugen', a.schluessel, t),
+      a.monat,
+    );
+    const b = a.maengel ? nachMangel(start, a.maengel, a.baujahr, a.flaecheM2x100, a.monat) : start;
+    return a.alleineigentum ? { ...b, eigentum: 'SE' as const } : b;
+  });
+}
+
+/**
+ * Bauteile eines Angebots im Monat `monat`, wie sie auch nach dem Kauf dastehen (ZR): Schlüssel ist das Angebot, erzeugt wird
+ * zum Monat der Einstellung. Liest `wahr`; nach außen darf nur, was ein Prüfschritt zeigt (INV-09).
+ */
+export function bauteileVorKauf(
+  a: Pick<Angebot, 'id' | 'eingestellt' | 'objektart' | 'wahr'>,
+  seed: string,
+  monat: MonthIndex,
+): Bauteil[] {
+  return bauteileErzeugen({
+    schluessel: a.id,
+    baujahr: a.wahr.baujahr,
+    zustand: a.wahr.zustand,
+    flaecheM2x100: a.wahr.flaecheM2x100,
+    monat: a.eingestellt,
+    rng: (name, ...k) => strom(seed, name, ...k),
+    alleineigentum: a.objektart === 'MFH',
+    maengel: a.wahr.maengel.flatMap((m) => {
+      const bauteil = bauteilZu(m);
+      return bauteil ? [{ bauteil, kostenCent: m.kostenCent }] : [];
+    }),
+  }).map((b) => altere(b, monat));
+}
+
+/** Ein einzelnes Bauteil eines Angebots im Monat der Einstellung. */
+export function bauteilVorKauf(
+  a: Pick<Angebot, 'id' | 'eingestellt' | 'objektart' | 'wahr'>,
+  seed: string,
+  typ: BauteilTyp,
+): Bauteil {
+  return bauteileVorKauf(a, seed, a.eingestellt).find((b) => b.typ === typ) as Bauteil;
+}
+
+/** Startzustand des Gebäudes (deterministisch aus Seed, Schlüssel und Angebotswahrheit). */
 export function gebaeudeErzeugen(a: {
   objektId: string;
+  /** Angebot, aus dem das Objekt kommt (ZR): Schlüssel und Erzeugungsmonat der Bauteile wie in `bauteileVorKauf`. Ohne: das Objekt. */
+  angebot?: Pick<Angebot, 'id' | 'eingestellt'>;
   baujahr: number;
   zustand: 'GUT' | 'MITTEL' | 'SCHLECHT';
   flaecheM2x100: number;
@@ -196,19 +263,11 @@ export function gebaeudeErzeugen(a: {
   /** Bauteilmängel des Angebots (ZF). Ohne Angabe (Erbe, Spielstände davor) bleibt der Startzustand reiner Zufall. */
   maengel?: readonly BauteilMangel[];
 }): Gebaeude {
-  const startJahr = jahrVon(a.monat);
-  const bauteile = BAUTEIL_TYPEN.map((t) => {
-    const start = bauteilStart(
-      t,
-      a.baujahr,
-      startJahr,
-      a.zustand,
-      a.rng('BUILDING', 'erzeugen', a.objektId, t),
-      a.monat,
-    );
-    const b = a.maengel ? nachMangel(start, a.maengel, a.baujahr, a.flaecheM2x100, a.monat) : start;
-    return a.alleineigentum ? { ...b, eigentum: 'SE' as const } : b;
-  });
+  const { angebot, ...rest } = a;
+  const schluessel = angebot?.id ?? a.objektId;
+  const bauteile = bauteileErzeugen({ ...rest, schluessel, monat: angebot?.eingestellt ?? a.monat }).map(
+    (b) => altere(b, a.monat),
+  );
   const heizung = bauteile.find((b) => b.typ === 'HEIZUNG') as Bauteil;
   return {
     objektId: a.objektId,
@@ -216,7 +275,7 @@ export function gebaeudeErzeugen(a: {
     flaecheM2x100: a.flaecheM2x100,
     bauteile,
     heizung: {
-      traeger: traegerFuer(a.baujahr, a.rng('BUILDING', 'erzeugen', a.objektId, 'traeger')),
+      traeger: traegerFuer(a.baujahr, a.rng('BUILDING', 'erzeugen', schluessel, 'traeger')),
       einbauJahr: heizung.einbauJahr,
     },
     co2Kgx10: archetypKgx10(a.baujahr).kgx10,

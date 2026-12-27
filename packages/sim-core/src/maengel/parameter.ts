@@ -41,6 +41,14 @@ const LISTE = [
     'Ein Haus, eine Wahrheit: Wenn Unterlagen und Gutachter nichts finden, wird kurz danach auch nichts fällig.',
   ),
   p(
+    'mangel.start.ueberalt',
+    'So alt kann ein Bauteil werden, das noch in Ordnung ist (Anteil der üblichen Lebensdauer)',
+    12_500,
+    'bp',
+    'GESCHÄTZT',
+    'Manche Heizung hält länger als die Tabelle sagt. Alter allein beweist keinen Mangel.',
+  ),
+  p(
     'mangel.gewerk.ausfallrate',
     'Ausfallrate je Monat einer Heizung oder eines Dachs im eigenen Haus, das beim Kauf schon am Ende war (mindestens)',
     500,
