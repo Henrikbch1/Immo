@@ -7,9 +7,9 @@ auffällt. Mängel gibt es auch an Elektrik, Fenstern und Dach. Was du nicht ang
 Wahrheit. Jeder Blick ist ein Befehl. Erst er schreibt das Zeichen ins `wissen`, die Oberfläche bekommt nie mehr als das. Der Spielstand
 speichert nur Codes. Wo eine Stelle im Plan liegt, berechnet `grundriss/stellen.ts` beim Zeichnen.
 
-**Vorbedingungen:** Grundriss, Lageplan und Hausansicht auf `main` (erledigt 24.12.2026, ADR 0014). Q22 ist beantwortet, Teil A kann
-starten. Teil B wartet auf Q23 (Aussehen). **Neue Abhängigkeiten:** keine. **Detailgrad:** fein.
-**Umfang:** zwei Sitzungen, **Teil A Kern (T1 bis T6)** und **Teil B Oberfläche (T7 bis T10)**. Nach Teil A läuft das Spiel vollständig,
+**Vorbedingungen:** Grundriss, Lageplan und Hausansicht auf `main` (erledigt 24.12.2026, ADR 0014). Q22 und Q23 sind beantwortet,
+Teil A kann starten. Teil B braucht vorher die Liste der Änderungen am Aussehen (T7a). **Neue Abhängigkeiten:** keine. **Detailgrad:** fein.
+**Umfang:** zwei Sitzungen, **Teil A Kern (T1 bis T6)** und **Teil B Oberfläche (T7a bis T10)**. Nach Teil A läuft das Spiel vollständig,
 der Termin wird dann noch automatisch nach der Checkliste abgearbeitet.
 
 ## Entscheidungen von Henrik
@@ -17,7 +17,7 @@ der Termin wird dann noch automatisch nach der Checkliste abgearbeitet.
 | Frage | Stand | Folge |
 |---|---|---|
 | **Q22** Etwa 8 von 14 Stellen ansehen oder alles? | **Beantwortet 27.12.2026: „Alles ansehen“** | Kein Limit und kein zweiter Termin. Der Termin kostet dafür 3 statt 1 Aktionspunkt (von 12 im Monat). Was zählt, lernst du beim Deuten und Anstreichen statt beim Auswählen |
-| **Q23** Gefällt das Aussehen von Grundriss, Karte und Hausansicht? | **offen**, geplant mit „ja, unverändert“ | Kleine Änderungen werden Aufgabe T7a vor T7. Ein neuer Entwurf verschiebt Teil B, Teil A bleibt gültig |
+| **Q23** Gefällt das Aussehen von Grundriss, Karte und Hausansicht? | **Beantwortet 27.12.2026: „Ja, mit kleinen Änderungen“** | Die Änderungen sind Aufgabe T7a, vor den Marken. Die Liste von Henrik steht noch aus |
 
 ## Befund im Code (27.12.2026, Stand `95b192e`)
 
@@ -207,8 +207,13 @@ Die Häufigkeit des Mangels `GEWERK` bleibt gleich, er verteilt sich nur auf meh
 
 Vor T7 den Skill `frontend-design` laden, verbindlich gegen ADR 0012.
 
+### T7a – Kleine Änderungen am Aussehen
+- **Abhängig von:** Liste von Henrik (**steht noch aus**, hier eintragen)
+- **Akzeptanz:** jeder Punkt der Liste umgesetzt, Bilder vorher und nachher im Bericht, Freigabe durch Henrik vor T7.
+- **Commit:** `ZR: Aussehen nach Rückmeldung`
+
 ### T7 – Marken auf Grundriss, Lageplan und Hausansicht
-- **Abhängig von:** T4, Q23
+- **Abhängig von:** T4, T7a
 - **Schnittstelle:** `stellenImPlan(g: Grundriss, objektart): Partial<Record<Stelle, { raum: string; x: number; y: number }>>` in
   `grundriss/stellen.ts`; `Marken` als Ebene über den bestehenden Zeichnungen
 - **Regeln:** offen als Ring, gesehen als gefüllter Punkt, angestrichen als Haken in Karmin. Form und Vorlesetext sagen dasselbe wie die
