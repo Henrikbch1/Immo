@@ -1,0 +1,113 @@
+{
+  "id": "l42",
+  "nummer": 42,
+  "bereich": "VERMIETEN",
+  "titel": "Die Miete erhöhen: Grenze, Frist, Schreiben",
+  "kernaussage": "Es gilt immer die kleinere Grenze: Vergleichsmiete oder Kappung. Ohne Zustimmung des Mieters ändert sich nichts.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Im laufenden Vertrag kannst du die Miete nicht einfach festsetzen. Du verlangst eine [[mieterhoehung|Mieterhöhung]], begründest sie, und der Mieter stimmt zu."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Drei Hürden",
+      "punkte": [
+        {
+          "titel": "Zeit",
+          "text": "Seit der letzten Erhöhung ist ein Jahr vorbei, bevor dein Schreiben ankommt. Bis die neue Miete gilt, war die alte 15 Monate unverändert."
+        },
+        {
+          "titel": "Höhe",
+          "text": "Nicht mehr als die ortsübliche Vergleichsmiete, etwa laut Mietspiegel."
+        },
+        {
+          "titel": "Kappung",
+          "text": "In drei Jahren höchstens 20 % mehr, in vielen Städten 15 %. Das ist die [[kappungsgrenze|Kappungsgrenze]]."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Ein Beispiel mit 60 m²",
+      "kopf": ["Rechnung", "Betrag"],
+      "zeilen": [
+        ["Miete heute", "540 €"],
+        ["Miete vor drei Jahren", "500 €"],
+        ["Kappung: 500 € plus 15 %", "575 €"],
+        ["Vergleichsmiete: 10,00 € × 60 m²", "600 €"],
+        ["Höchstens erlaubt", "575 €"]
+      ],
+      "text": "Die Kappung rechnet ab der Miete vor drei Jahren, nicht ab der heutigen. Deshalb bleiben hier nur 35 €."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Was im Schreiben steht",
+      "punkte": [
+        {
+          "titel": "Beträge",
+          "text": "Alte Miete, neue Miete und ab wann sie gelten soll."
+        },
+        {
+          "titel": "Begründung",
+          "text": "Mietspiegel, Gutachten oder mindestens drei vergleichbare Wohnungen."
+        },
+        {
+          "titel": "Bitte",
+          "text": "Die Zustimmung des Mieters. Textform genügt, etwa eine E-Mail."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Staffel und Index laufen anders",
+      "kopf": ["Vertrag", "So steigt die Miete"],
+      "zeilen": [
+        ["Staffelmiete", "Beträge stehen schon im Vertrag, mindestens ein Jahr Abstand"],
+        ["Indexmiete", "folgt den Verbraucherpreisen, höchstens einmal im Jahr"],
+        ["ohne beides", "nur bis zur Vergleichsmiete, mit Zustimmung"]
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Die Miete lag vor drei Jahren bei 600 €, heute bei 630 €. Die Kappung beträgt 20 %, die Vergleichsmiete 700 €. Was darfst du höchstens verlangen?",
+      "antworten": ["756 €", "720 €", "700 €"],
+      "richtig": 2,
+      "erklaerung": "Die Kappung erlaubt 600 € plus 20 %, also 720 €. Die Vergleichsmiete ist mit 700 € kleiner und gilt deshalb."
+    }
+  ],
+  "begriffe": ["mieterhoehung", "kappungsgrenze", "sollmiete"],
+  "quelle": {
+    "vault": ["[[Mieterhoehung]]"],
+    "web": [
+      {
+        "titel": "§ 558 BGB: Mieterhöhung bis zur Vergleichsmiete",
+        "url": "https://www.gesetze-im-internet.de/bgb/__558.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 558a BGB: Form und Begründung",
+        "url": "https://www.gesetze-im-internet.de/bgb/__558a.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 558b BGB: Zustimmung",
+        "url": "https://www.gesetze-im-internet.de/bgb/__558b.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 557a BGB: Staffelmiete",
+        "url": "https://www.gesetze-im-internet.de/bgb/__557a.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 557b BGB: Indexmiete",
+        "url": "https://www.gesetze-im-internet.de/bgb/__557b.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §1.4",
+    "stand": "2026-09-30"
+  }
+}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { standMitLeererEinheit } from './bestandStand.ts';
-import { naechsterMonat } from './hilfen.ts';
+import { axePruefen, naechsterMonat } from './hilfen.ts';
 
 test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einheit vermietet', async ({
   page,
@@ -47,23 +47,31 @@ test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einhe
   await expect(page.getByText(/Inserat für .* kalt geschaltet/)).toBeVisible();
 
   // Bewerber kommen im Lauf der Monate.
-  const tabelle = page.getByRole('table', { name: /Bewerber auf das Inserat/ });
-  for (let i = 0; i < 6 && !(await tabelle.isVisible()); i++) {
+  const liste = page.getByRole('list', { name: 'Bewerber auf das Inserat' });
+  for (let i = 0; i < 6 && !(await liste.isVisible()); i++) {
     await naechsterMonat(page);
     await page.goto('./#/spiel/aktuell/bestand/O1/vermieten/E1');
   }
-  await expect(tabelle).toBeVisible();
-  await expect(tabelle).toContainText('Risiko');
+  await expect(liste).toBeVisible();
+  await expect(liste).toContainText('Risiko');
+  await axePruefen(page, 'vermieten, Bewerber');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
   // Prüfen: eine Prüfung anstoßen, Ergebnis nach dem nächsten Monat.
-  await tabelle.getByRole('button', { name: 'Gehaltsnachweis prüfen' }).first().click();
+  await liste
+    .getByRole('button', { name: /^Gehaltsnachweis prüfen/ })
+    .first()
+    .click();
   await expect(page.getByText(/wird geprüft\. Das Ergebnis liegt im nächsten Monat vor/)).toBeVisible();
   await naechsterMonat(page);
   await page.goto('./#/spiel/aktuell/bestand/O1/vermieten/E1');
-  await expect(tabelle).toContainText(/geprüft: .* netto/);
+  await expect(liste).toContainText(/geprüft: .* netto/);
 
   // Mietvertrag schließen.
-  await tabelle.getByRole('button', { name: 'Mieter wählen' }).first().click();
+  await liste
+    .getByRole('button', { name: /^Mieter wählen/ })
+    .first()
+    .click();
   const vertrag = page.getByRole('dialog');
   await expect(vertrag.getByText(/Kaution .* Treuhandkonto/)).toBeVisible();
   await vertrag.getByRole('button', { name: /^Mietvertrag mit Bewerber .* schließen: / }).click();

@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import {
   angebotsUebung,
   ausweisUebung,
+  mieterhoehungsUebung,
   nebenkostenUebung,
   uebungSpeicher,
 } from '../../uebung/fortschritt.ts';
@@ -21,6 +22,7 @@ export function Uebungen() {
   const ausweis = ausweisUebung.speicher.use();
   const nebenkosten = nebenkostenUebung.speicher.use();
   const angebote = angebotsUebung.speicher.use();
+  const mieterhoehung = mieterhoehungsUebung.speicher.use();
   const liste: Eintrag[] = [
     {
       zu: '/uebung/schnitt',
@@ -45,6 +47,12 @@ export function Uebungen() {
       titel: 'Handwerkerangebote vergleichen',
       text: 'Drei Angebote für dieselbe Arbeit, jedes anders aufgeschrieben. Welches ist wirklich das günstigste?',
       stand: uebungStand(angebote.letzte, 'Vergleichen'),
+    },
+    {
+      zu: '/uebung/mieterhoehung',
+      titel: 'Miete erhöhen',
+      text: 'Ein Mietvertrag, drei Fragen: Darfst du schon, wie hoch höchstens und ab wann?',
+      stand: uebungStand(mieterhoehung.letzte, 'Fällen'),
     },
   ];
   return (

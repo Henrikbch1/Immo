@@ -89,6 +89,9 @@ export function Vermietung() {
             zeilen={a.bewerber}
             onFertig={setMeldung}
           />
+          <p className="mt-3 mb-0 text-sm">
+            Worauf es ankommt: <LektionLink id="l41" titel="Mieter finden" />
+          </p>
         </section>
       ) : null}
 

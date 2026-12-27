@@ -14,4 +14,5 @@ export function uebungsFortschritt(id: string) {
 export const { speicher: uebungSpeicher, melde: meldeUebung } = uebungsFortschritt('schnitt');
 export const ausweisUebung = uebungsFortschritt('energieausweis');
 export const angebotsUebung = uebungsFortschritt('angebote');
+export const mieterhoehungsUebung = uebungsFortschritt('mieterhoehung');
 export const nebenkostenUebung = uebungsFortschritt('nebenkosten');

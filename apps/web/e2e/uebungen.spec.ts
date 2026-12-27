@@ -71,5 +71,23 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await page.getByRole('button', { name: 'Nächste Runde' }).click();
       await expect(page.getByRole('heading', { level: 2, name: /^Runde 2/ })).toBeFocused();
     });
+
+    test('Miete erhöhen: drei Fragen zu einem Vertrag, dann der nächste Fall', async ({ page }) => {
+      await page.goto('./#/uebung/mieterhoehung');
+      await page.getByRole('radio').first().check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+      await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+      await expect(page.getByRole('heading', { level: 2, name: /^Frage 2 von 3/ })).toBeFocused();
+      await page.getByRole('textbox', { name: 'Dein Ergebnis' }).fill('500');
+      await page.getByRole('button', { name: 'Ergebnis prüfen' }).click();
+      await textUndBreite(page);
+      await axePruefen(page, `uebung-mieterhoehung-${thema}`);
+      await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+      await page.getByRole('radio').nth(2).check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+      await expect(page.getByRole('status').filter({ hasText: /^Richtig/ })).toBeVisible();
+      await page.getByRole('button', { name: 'Nächster Fall' }).click();
+      await expect(page.getByRole('heading', { level: 2, name: /^Frage 1 von 3/ })).toBeFocused();
+    });
   });
 }

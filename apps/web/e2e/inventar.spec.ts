@@ -38,6 +38,7 @@ const OHNE_SPIEL = [
   '#/uebung/nebenkosten',
   '#/rechner/nebenkosten',
   '#/uebung/angebote',
+  '#/uebung/mieterhoehung',
 ];
 const MIT_SPIEL = [
   'cockpit',

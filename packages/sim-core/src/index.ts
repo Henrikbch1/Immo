@@ -212,6 +212,7 @@ export * from './verkauf/vollzug.ts';
 export * from './verkauf/wasserfall.ts';
 export * from './vermietung/bewerber.ts';
 export * from './vermietung/engine.ts';
+export * from './vermietung/erhoehungsUebung.ts';
 export * from './vermietung/eskalation.ts';
 export * from './vermietung/lebenszyklus.ts';
 export * from './vermietung/meldung.ts';

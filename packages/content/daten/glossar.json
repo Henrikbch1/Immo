@@ -345,7 +345,8 @@
     "rechtsgrundlage": "§ 558 Abs. 3 BGB",
     "stand": "2026-09-30",
     "verwandt": ["mieterhoehung"],
-    "vault": ["[[Mieterhoehung]]"]
+    "vault": ["[[Mieterhoehung]]"],
+    "lektion": "l42"
   },
   {
     "id": "kaufnebenkosten",
@@ -437,7 +438,8 @@
     "rechtsgrundlage": "§§ 558 bis 558b BGB",
     "stand": "2026-09-30",
     "verwandt": ["kappungsgrenze", "sollmiete"],
-    "vault": ["[[Mieterhoehung]]"]
+    "vault": ["[[Mieterhoehung]]"],
+    "lektion": "l42"
   },
   {
     "id": "kaution",
@@ -447,7 +449,8 @@
     "rechtsgrundlage": "§ 551 BGB",
     "stand": "2026-12",
     "verwandt": ["mieterhoehung"],
-    "vault": ["[[Mietkaution]]"]
+    "vault": ["[[Mietkaution]]"],
+    "lektion": "l41"
   },
   {
     "id": "nebenkostenabrechnung",

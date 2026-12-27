@@ -1,10 +1,9 @@
 import { LEKTION_TITEL } from '@immo/content';
 import { startMonat } from '@immo/sim-core';
-import { formatProzentAusBp, formatZahl, parseDeZahl } from '@immo/ui';
+import { formatProzentAusBp, formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { neuerSeed } from '../../spiel/store.ts';
@@ -13,6 +12,7 @@ import { nebenkostenUebung } from '../../uebung/fortschritt.ts';
 import { KOSTENART_TEXT } from '../abrechnung/texte.ts';
 import { Auswahl } from '../lektion/Schritte.tsx';
 import { abrechnungsStand, briefAusFall, grundText } from './ansicht.ts';
+import { Angaben, Rechnen, Unterlage, Urteil } from './Bausteine.tsx';
 import { AbrechnungsBrief } from './Brief.tsx';
 import { type NkErgebnis, type NkFall, nkErgebnis, nkFall } from './nebenkostenFall.ts';
 import { LektionLink, UebungsRahmen } from './UebungsRahmen.tsx';
@@ -24,52 +24,7 @@ const SCHRITTE = [
   'Saldo ziehen',
   'Frist',
 ] as const;
-/** So weit darf eine Eingabe neben dem Ergebnis liegen: Wer auf ganze Euro rundet, liegt richtig. */
-const TOLERANZ_CENT = 100;
-
 type Schrittprops = { f: NkFall; e: NkErgebnis; onGeloest: (richtig: boolean) => void };
-
-/** Eine Unterlage auf dem Tisch: Absender und Betreff, darunter der Inhalt. */
-function Unterlage({ von, betreff, children }: { von: string; betreff: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section
-      aria-labelledby={id}
-      className="mb-5 max-w-2xl rounded-blatt border border-border-control bg-raised p-4 shadow-kante"
-    >
-      <p className="m-0 text-sm text-muted">{von}</p>
-      <h3 id={id} className="mt-0 mb-3 text-lg">
-        {betreff}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-function Angaben({ zeilen }: { zeilen: readonly (readonly [string, string])[] }) {
-  return (
-    <dl className="m-0">
-      {zeilen.map(([name, wert]) => (
-        <div
-          key={name}
-          className="flex justify-between gap-4 border-b border-border-decor py-1.5 last:border-b-0"
-        >
-          <dt>{name}</dt>
-          <dd className="tabular m-0 shrink-0 text-right">{wert}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Urteil({ richtig, children }: { richtig: boolean; children: ReactNode }) {
-  return (
-    <div role="status" className="mt-3 max-w-prose border-l-4 border-l-primary pl-3">
-      <p className="m-0 font-medium">{richtig ? 'Richtig.' : 'Nicht ganz.'}</p>
-      <p className="mt-1 mb-0">{children}</p>
-    </div>
-  );
-}
 
 function Sortieren({ f, onGeloest }: Schrittprops) {
   const [an, setAn] = useState<ReadonlySet<string>>(new Set());
@@ -135,56 +90,6 @@ function Sortieren({ f, onGeloest }: Schrittprops) {
         </button>
       )}
     </>
-  );
-}
-
-/** Eine Zahl ausrechnen: Eingabe in Euro, danach der Rechenweg. */
-function Rechnen({
-  frage,
-  loesungCent,
-  weg,
-  onGeloest,
-  hilfe,
-}: {
-  frage: string;
-  loesungCent: number;
-  weg: ReactNode;
-  hilfe: string;
-  onGeloest: (richtig: boolean) => void;
-}) {
-  const [wert, setWert] = useState('');
-  const [ergebnis, setErgebnis] = useState<boolean | null>(null);
-  const zahl = parseDeZahl(wert);
-  return (
-    <form
-      onSubmit={(x) => {
-        x.preventDefault();
-        if (zahl === null || ergebnis !== null) return;
-        const richtig = Math.abs(zahl * 100 - loesungCent) <= TOLERANZ_CENT;
-        setErgebnis(richtig);
-        onGeloest(richtig);
-      }}
-    >
-      <p className="mt-0 mb-2 max-w-prose font-medium">{frage}</p>
-      <div className="max-w-xs">
-        <Zahlenfeld
-          label="Dein Ergebnis"
-          wert={wert}
-          onChange={setWert}
-          einheit="€"
-          min={0}
-          max={100_000}
-          hinweis={hilfe}
-        />
-      </div>
-      {ergebnis === null ? (
-        <button type="submit" className={`${knopfPrimaer} mt-2`} aria-disabled={zahl === null}>
-          Ergebnis prüfen
-        </button>
-      ) : (
-        <Urteil richtig={ergebnis}>{weg}</Urteil>
-      )}
-    </form>
   );
 }
 

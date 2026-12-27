@@ -1,0 +1,104 @@
+{
+  "id": "l41",
+  "nummer": 41,
+  "bereich": "VERMIETEN",
+  "titel": "Mieter finden: vom Inserat bis zum Vertrag",
+  "kernaussage": "Ein Monat Leerstand kostet weniger als ein Mieter, der nicht zahlt. Prüfe erst, dann unterschreibe.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine leere Wohnung kostet jeden Monat Geld, und schnell den Ersten zu nehmen ist verlockend. Ein Mieter bleibt aber oft viele Jahre. Die Auswahl ist deshalb eine der wichtigsten Entscheidungen beim Vermieten."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Der Weg zum Vertrag",
+      "punkte": [
+        {
+          "titel": "Inserat",
+          "text": "Ehrliche Bilder, Grundriss, Kaltmiete, Nebenkosten und die Angaben aus dem [[energieausweis|Energieausweis]]."
+        },
+        {
+          "titel": "Besichtigung",
+          "text": "Kontaktdaten genügen. Mehr brauchst du für einen Termin noch nicht."
+        },
+        {
+          "titel": "Prüfung",
+          "text": "Erst wenn jemand die Wohnung nehmen will: Einkommen und Zahlungsfähigkeit."
+        },
+        {
+          "titel": "Vertrag",
+          "text": "Schriftlich, mit vereinbarten Nebenkosten und [[kaution|Kaution]]."
+        },
+        {
+          "titel": "Übergabe",
+          "text": "Protokoll mit Zählerständen, Schlüsseln und Mängeln, von beiden unterschrieben."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Passt die Miete zum Einkommen?",
+      "kopf": ["Netto im Monat", "Kaltmiete 750 €", "Einschätzung"],
+      "zeilen": [
+        ["3.000 €", "25 %", "gut tragbar"],
+        ["2.100 €", "36 %", "knapp, genauer hinsehen"],
+        ["1.700 €", "44 %", "wird bei jeder Rechnung eng"]
+      ],
+      "text": "Das ist eine Faustregel, kein Gesetz. Mit den Nebenkosten ist die Belastung noch höher."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Das zählt nicht",
+      "punkte": [
+        {
+          "titel": "Herkunft",
+          "text": "Eine Absage wegen der ethnischen Herkunft verbietet das Gesetz."
+        },
+        {
+          "titel": "Privates",
+          "text": "Fragen nach Religion oder Kinderwunsch gehören nicht in den Fragebogen."
+        },
+        {
+          "titel": "Bauchgefühl",
+          "text": "Vergleiche alle nach denselben Punkten und notiere den Grund."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Deine Wohnung steht einen Monat leer. Ein Bewerber will sofort einziehen, zeigt aber keine Nachweise. Was machst du?",
+      "antworten": [
+        "Sofort zusagen, Leerstand ist teuer",
+        "Nachweise verlangen und so lange weiter besichtigen",
+        "Eine höhere Kaution als drei Monatsmieten verlangen"
+      ],
+      "richtig": 1,
+      "erklaerung": "Ein Monat Leerstand kostet eine Miete. Zahlt ein Mieter nicht, fehlen oft viele. Mehr als drei Kaltmieten Kaution sind bei Wohnraum nicht erlaubt."
+    }
+  ],
+  "begriffe": ["kaution", "energieausweis", "leerstand", "mietausfallreserve"],
+  "quelle": {
+    "vault": ["[[Mietkaution]]", "[[Mietausfallreserve]]", "[[Prozess-Mietausfall-bearbeiten]]"],
+    "web": [
+      {
+        "titel": "§ 551 BGB: Mietsicherheiten",
+        "url": "https://www.gesetze-im-internet.de/bgb/__551.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 19 AGG: Benachteiligungsverbot",
+        "url": "https://www.gesetze-im-internet.de/agg/__19.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "Haufe: Selbstauskunft des Mieters",
+        "url": "https://www.haufe.de/immobilien/verwalterpraxis-gold/selbstauskunft-des-mieters_idesk_PI44806_HI639333.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §1.2",
+    "stand": "2026-09-30",
+    "geschaetzt": "Die Einschätzung nach Einkommen ist eine Faustregel. Welche Nachweise du wann verlangen darfst, regelt der Datenschutz, hier vereinfacht."
+  }
+}

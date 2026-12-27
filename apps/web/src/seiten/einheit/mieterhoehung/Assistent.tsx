@@ -105,6 +105,11 @@ export function Assistent({
         ) : null}
       </div>
       <p className="mt-6 mb-0 text-sm text-muted">Vereinfachte Spielregel, keine Rechtsberatung.</p>
+      <p className="mt-1 mb-0 text-sm">
+        <Link to="/uebung/mieterhoehung" className={textLink}>
+          Mieterhöhungen in der Akademie üben
+        </Link>
+      </p>
     </section>
   );
 }

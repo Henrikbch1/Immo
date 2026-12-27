@@ -1,7 +1,13 @@
 import { cents, type Spielstand } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { monate, tue } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
-import { bewerberZeilen, risikoVon, vermietungAnsicht, vertragsVorschlag } from './ansicht.ts';
+import {
+  bewerberZeilen,
+  offenePruefungen,
+  risikoVon,
+  vermietungAnsicht,
+  vertragsVorschlag,
+} from './ansicht.ts';
 import { mitLeererEinheit, TEST_WELT } from './testHilfe.ts';
 
 function mitBewerbern(): Spielstand {
@@ -36,6 +42,22 @@ describe('Vermietungsansicht', () => {
       expect(JSON.stringify(z)).not.toMatch(/zahlungsneigung|zahlungsfaehigkeit|latent/i);
     }
     expect(zeilen.some((z) => z.risiko.stufe === 'UNKLAR' || z.risiko.stufe === 'HOCH')).toBe(true);
+  });
+
+  it('Alles prüfen: ein Befehl für alle offenen Prüfungen; danach steht das kleinste Risiko oben', () => {
+    let s = mitBewerbern();
+    const miete = s.einheiten.E1?.inserat?.kaltmieteCent ?? 0;
+    for (const z of bewerberZeilen(s, 'E1', miete)) {
+      const { arten, kostenCent } = offenePruefungen(z);
+      expect(arten).toHaveLength(3);
+      expect(kostenCent).toBe(0);
+      s = tue(s, TEST_WELT, { typ: 'bewerberPruefen', bewerberId: z.id, pruefungen: arten });
+    }
+    const laeuft = bewerberZeilen(s, 'E1', miete);
+    expect(laeuft.every((z) => offenePruefungen(z).arten.length === 0)).toBe(true);
+    const rang = { NIEDRIG: 0, MITTEL: 1, UNKLAR: 2, HOCH: 3 };
+    const stufen = bewerberZeilen(monate(s, TEST_WELT, 1), 'E1', miete).map((z) => rang[z.risiko.stufe]);
+    expect(stufen).toEqual([...stufen].sort((x, y) => x - y));
   });
 
   it('AK-S23-2: ein auffälliges Prüfergebnis hebt das Risiko an und nennt den Grund', () => {

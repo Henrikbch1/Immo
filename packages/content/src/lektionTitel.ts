@@ -42,4 +42,6 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l38: 'Vom Hausgeld zur Nebenkostenabrechnung',
   l39: 'Handwerkerangebote vergleichen',
   l40: 'Vom Auftrag bis zur Abnahme',
+  l41: 'Mieter finden: vom Inserat bis zum Vertrag',
+  l42: 'Die Miete erhöhen: Grenze, Frist, Schreiben',
 };
