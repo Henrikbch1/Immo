@@ -51,7 +51,25 @@ Die Sachentscheidungen O-1…O-19 des Querlesens stehen in `plan/10-…` §5 –
 
 | # | Frage | Standard |
 |---|---|---|
-| **Q19** | Reihenfolge aus `plan/13-erlebnis-und-lernen.md` §7: erst Folgen, Besichtigung, Unterlagen, Auflösung und Menschen, dann Design-Durchgang (ZD), dann Akademie, GmbH (Z23) zuletzt? | **Beantwortet 22.12.2026: „Mit Folgen starten“** (Sprint ZF erledigt). Rest der Reihenfolge wie vorgeschlagen |
+| **Q19** | Reihenfolge aus `plan/13-erlebnis-und-lernen.md` §7: erst Folgen, Besichtigung, Unterlagen, Auflösung und Menschen, dann Design-Durchgang (ZD), dann Akademie, GmbH (heute Z34, früher Z23) zuletzt? | **Beantwortet 22.12.2026: „Mit Folgen starten“** (Sprint ZF erledigt). Rest der Reihenfolge wie vorgeschlagen |
 | **Q20** | Objekte als Tuschezeichnung (Fassade und Grundriss aus dem Seed) statt Fotos oder 3D? | ja |
 | **Q21** | Wissens-Block „Baukunde“ im Vault (höchstens 20 Notizen, Freigabe durch dich) und dafür die Hosts von BBSR und Umweltbundesamt freischalten? | ja, neben Paket 1 |
 | **Q22** | Besichtigung mit begrenzten Blicken (etwa 8 von 14 Stellen, DESIGN), damit du Prioritäten lernst? Alternative: alles ansehen dürfen, dafür kostet jeder Termin mehr Aktionspunkte | begrenzte Blicke, Zweittermin möglich |
+
+## Nachtrag Gesamtplanung (27.12.)
+
+Die Sprints Z23 bis Z38 (`plan/11-umsetzung-sprints.md` §3.1) rechnen mit diesen Annahmen, bis du etwas anderes sagst: **Q20** ja, Aussehen von
+Grundriss und Karte bleibt. **Q22** begrenzte Blicke mit Zweittermin.
+
+| # | Frage | Standard | Wann nötig |
+|---|---|---|---|
+| **Q23** | Reihenfolge ab Z23 so recht? Alternative: der kurze Weg zur Veröffentlichung (Z23, Z24, Z25, ZD, ZQ2, Z37), alles andere später als Update | wie geplant | vor Z28 |
+| **Q24** | Drei Entwicklungs-Werkzeuge für ZQ2 (`size-limit`, `knip`, `dependency-cruiser`)? Sie landen nicht in der App | ja, wie ADR 0013 | vor ZQ2 |
+| **Q25** | Lebensereignisse mit Geldwirkung (Krankheit, Trennung, Kind, Kurzarbeit) im Spiel? | ja, abschaltbar, sachlicher Ton | vor Z29 |
+
+**Nur du kannst das erledigen:**
+1. GitHub, Settings, Pages: Quelle auf „GitHub Actions“ stellen.
+2. Hosts `www.bbsr.bund.de` und `www.umweltbundesamt.de` freigeben (Q21), damit der Rundgang belegte Zeichen bekommt.
+3. Usability-Test 2 nach `docs/qa/usability/test-2-leitfaden.md`, am besten vor ZD.
+4. Q14 (öffentliche Daten) bestätigen, spätestens vor Z37. Dann auch Name des Spiels, Impressum, Hosting.
+5. Repo `henrikbch1/ic` an eine Sitzung anhängen, wenn der Rückfluss in den Vault dran ist (ZW W5).

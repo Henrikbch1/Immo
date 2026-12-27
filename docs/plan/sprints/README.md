@@ -3,7 +3,7 @@
 **Stand:** 03.12.2026 · Überblick und Reihenfolge: `../11-umsetzung-sprints.md` · Qualitätsstandard:
 `../12-qualitaet.md` · Werkzeuge: ADR 0013.
 
-Je Sprint gibt es eine Datei (`ZQ.md`, `Z06.md` … `Z21.md`). Jede Aufgabe darin ist so geschrieben, dass sie
+Je Sprint gibt es eine Datei (`ZQ.md`, `Z06.md` … `Z38.md`, dazu `ZF.md`, `ZD.md`, `ZQ2.md`, `ZW.md`). Jede Aufgabe darin ist so geschrieben, dass sie
 **ohne weiteren Kontext** umsetzbar ist: Dateien, Schnittstellen, Tests, Akzeptanz und Commit stehen im
 Aufgabenblock. Seit 04.12.2026 setzt eine Sonnet-Sitzung alle Blöcke eines Sprints selbst um; Opus prüft am Ende
 in einer eigenen Sitzung (§3). Die Zeile „Agent:“ in älteren Blöcken gilt nur noch für `fach-pruefer` und

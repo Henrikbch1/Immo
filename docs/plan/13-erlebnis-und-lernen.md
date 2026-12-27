@@ -267,7 +267,10 @@ Beide Hosts sind in der Umgebung nicht freigeschaltet. Bis dahin tragen Hinweise
 | 6 | **5 Menschen und Momente** | Feinschliff am fertigen Ablauf |
 | 7 | **ZD Design-Durchgang** | einmal über alles, auch die neuen Bildschirme |
 | 8 | **6 Akademie und Fälle**, danach K6 bis K9, H1, H3 | Inhalt auf fertigen Übungsformen |
-| 9 | **Z23 GmbH** | Profi-Thema, hilft beim ersten Kauf nicht |
+| 9 | **Z34 GmbH** (früher Z23) | Profi-Thema, hilft beim ersten Kauf nicht |
+
+**Sprints (27.12.2026):** Paket 2 Teil 2 ist Z23, Paket 3 Z25, Paket 4 Z26, Paket 5 Z27, ZD danach, Paket 6 Z31 und Z32, K6 bis K9 mit H1 und H3
+Z33, GmbH Z34, Baukunde ZW W1. Dazwischen liegen Z24 und Z28 bis Z30. Gesamte Reihenfolge: `11-umsetzung-sprints.md` §3.1.
 
 **Kleinster sinnvoller Anfang:** Paket 1 und der Rundgang für einen einzigen Haustyp (Nachkriegsblock, Drei-Zimmer-Wohnung).
 Danach spielst du einen Kauf und entscheidest, ob es sich richtig anfühlt, bevor mehr gebaut wird.
