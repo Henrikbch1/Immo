@@ -9,6 +9,10 @@ Aufgabenblock. Seit 04.12.2026 setzt eine Sonnet-Sitzung alle Blöcke eines Spri
 in einer eigenen Sitzung (§3). Die Zeile „Agent:“ in älteren Blöcken gilt nur noch für `fach-pruefer` und
 `ux-reviewer`; alle anderen Blöcke setzt die Sitzung selbst um.
 
+**Issues:** Ab Z24 gibt es je Sprint ein GitHub-Issue, der Titel beginnt mit dem Kürzel (`Z24: …`). Maßgeblich bleibt die Sprintdatei, das Issue fasst
+sie zusammen. Wünscht Henrik einen Pull Request, steht darin `Closes #<Nummer>`, damit der Merge das Issue schließt. Braucht ein Sprint mehrere Pull
+Requests, bekommt nur der letzte diese Zeile, die anderen nennen das Issue mit `Teil von #<Nummer>`.
+
 ## 1. Aufbau einer Sprintdatei
 
 1. **Kopf:** Ziel (ein Satz), Architektur (2 bis 4 Sätze), Vorbedingungen, neue Abhängigkeiten, Detailgrad.
