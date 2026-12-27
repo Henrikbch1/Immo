@@ -8,8 +8,8 @@ import type { Objekt } from '../bestand/typen.ts';
 import { sichtSpieler, sichtWahr } from '../bewertung/sichten.ts';
 import { bauteilVon } from '../gebaeude/bauteile.ts';
 import { wertzuwachsCent } from '../gebaeude/massnahmen.ts';
-import { gebaeudeOrNull, mangelMinderungBp } from '../gebaeude/select.ts';
-import type { Bauprojekt } from '../gebaeude/typen.ts';
+import { bauteilSichten, gebaeudeOrNull, mangelMinderungBp } from '../gebaeude/select.ts';
+import type { Bauprojekt, Gebaeude } from '../gebaeude/typen.ts';
 import { cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
@@ -173,6 +173,21 @@ describe('Kein Verrat (INV-09)', () => {
     expect(schnappschuss(mit, WELT, mit.uhr.monat)).toEqual(schnappschuss(ohne, WELT, ohne.uhr.monat));
     expect(sichtSpieler(mit, STATISCH, 'O1')).toEqual(sichtSpieler(ohne, STATISCH, 'O1'));
     expect(sichtWahr(mit, STATISCH, 'O1')).toBeLessThan(sichtWahr(ohne, STATISCH, 'O1'));
+  });
+
+  it('Der Bauteilplan nennt Kosten und Lebensdauer einer verdeckten Sonderumlage erst nach der Einladung', () => {
+    const dach = (s: Spielstand) =>
+      bauteilSichten(gebaeudeOrNull(s, 'O1') as Gebaeude, s.uhr.monat, objekt(s)).find(
+        (b) => b.typ === 'DACH',
+      );
+    const verdeckt = monate(kauf(M.SONDERUMLAGE), WELT, 1);
+    const ohne = monate(kauf(), WELT, 1);
+    expect(mangel(verdeckt)?.status).toBe('VERDECKT');
+    expect(dach(verdeckt)).toMatchObject({
+      kostenCent: dach(ohne)?.kostenCent,
+      lebensdauerJ: pw('building.lebensdauer.DACH'),
+    });
+    expect(dach(mitStatus(verdeckt, 'BEKANNT'))?.kostenCent).toBeGreaterThanOrEqual(KOSTEN);
   });
 
   it('Bekannte Mängel stehen im Marktwert', () => {

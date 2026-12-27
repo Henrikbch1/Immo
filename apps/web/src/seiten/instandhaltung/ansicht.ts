@@ -185,7 +185,7 @@ function spannenText(von: number, bis: number): string {
 function bauteilZeilen(s: Spielstand, objektId: string): BauteilZeile[] {
   const g = gebaeudeOrNull(s, objektId);
   if (!g) return [];
-  return bauteilSichten(g, s.uhr.monat).map((b) => {
+  return bauteilSichten(g, s.uhr.monat, s.objekte[objektId]).map((b) => {
     const offen = offenesProjekt(s, objektId, b.typ);
     const se = b.eigentum === 'SE';
     return {

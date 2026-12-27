@@ -2,11 +2,18 @@
  * Lesesichten des Gebäudemodells (Z11). Die Sicht für den Spieler enthält nur Wissen und sichtbare Merkmale, nie
  * `zustandWahr` oder `restnutzungWahrMonate` (INV-09, INV-32).
  */
+import type { Objekt } from '../bestand/typen.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
-import { alterMonate, austauschKostenCent, bauteilVon, lebensdauerMonate } from './bauteile.ts';
+import {
+  alterMonate,
+  austauschKostenCent,
+  bauteilVon,
+  lebensdauerMonate,
+  registerWerte,
+} from './bauteile.ts';
 import type { Bauprojekt, BauteilTyp, BauteilWissen, Gebaeude, ProjektStatus } from './typen.ts';
 
 export function gebaeudeOrNull(s: Pick<Spielstand, 'gebaeude'>, objektId: string): Gebaeude | undefined {
@@ -82,9 +89,18 @@ export interface BauteilSicht {
   ausgefallen: boolean;
 }
 
-/** Sicht ohne verdeckte Wahrheit: Alter und Wissen sichtbar, `zustandWahr` nie. */
-export function bauteilSichten(g: Gebaeude, monat: MonthIndex): BauteilSicht[] {
-  return g.bauteile.map((b) => {
+/**
+ * Sicht ohne verdeckte Wahrheit: Alter und Wissen sichtbar, `zustandWahr` nie. Steckt in einem Bauteil ein Mangel, den du noch
+ * nicht kennst (`objekt.maengel`), stehen hier Lebensdauer und Kosten der Registry statt der des Mangels (ZF).
+ */
+export function bauteilSichten(
+  g: Gebaeude,
+  monat: MonthIndex,
+  objekt: Pick<Objekt, 'maengel'> | undefined,
+): BauteilSicht[] {
+  return g.bauteile.map((wahr) => {
+    const verdeckt = objekt?.maengel?.some((m) => m.status === 'VERDECKT' && m.bauteil === wahr.typ);
+    const b = verdeckt ? { ...wahr, ...registerWerte(wahr.typ) } : wahr;
     const wissen = g.wissen[b.typ] ?? null;
     const alterJ = Math.floor(alterMonate(b, monat) / 12);
     const lebJ = Math.round(lebensdauerMonate(b) / 12);

@@ -197,7 +197,7 @@ function zeile(
   const vv = ergebnis?.ergebnisCent ?? 0;
   const afa = ergebnis?.afaCent ?? 0;
   const g = Object.hasOwn(s.gebaeude, o.id) ? s.gebaeude[o.id] : undefined;
-  const sichten = g ? bauteilSichten(g, s.uhr.monat) : [];
+  const sichten = g ? bauteilSichten(g, s.uhr.monat, o) : [];
   const zustaende = sichten.flatMap((b) => (b.wissen ? [b.wissen.zustandGeschaetzt] : []));
   const zustandMin = zustaende.length > 0 ? Math.min(...zustaende) : null;
   const ausgefallen = sichten.some((b) => b.ausgefallen);

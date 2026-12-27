@@ -157,7 +157,7 @@ describe('Spielerwissen (INV-32)', () => {
       rng('b'),
     );
     expect(g.wissen.HEIZUNG?.spanne).toBeLessThan(g.wissen.DACH?.spanne as number);
-    const sichten = bauteilSichten(g, T0);
+    const sichten = bauteilSichten(g, T0, undefined);
     expect(JSON.stringify(sichten)).not.toContain('zustandWahr');
     expect(JSON.stringify(sichten)).not.toContain('restnutzungWahr');
     const dach = sichten.find((x) => x.typ === 'DACH');

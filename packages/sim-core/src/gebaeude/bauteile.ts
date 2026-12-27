@@ -75,7 +75,7 @@ export function ersetze(b: Bauteil, monat: MonthIndex): Bauteil {
 }
 
 /** Lebensdauer und Austauschkosten eines Bauteils ohne Besonderheit. */
-function registerWerte(typ: BauteilTyp): Pick<Bauteil, 'lebensdauerJ' | 'kostenAustauschCentProQm'> {
+export function registerWerte(typ: BauteilTyp): Pick<Bauteil, 'lebensdauerJ' | 'kostenAustauschCentProQm'> {
   return {
     lebensdauerJ: pw(`building.lebensdauer.${typ}`),
     kostenAustauschCentProQm: cents(pw(`building.kosten.${typ}`)),
