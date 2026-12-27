@@ -3,6 +3,7 @@ import type { Spielstand } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startMitObjekt, weltMit } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
 import { imJanuar } from '../abrechnung/testHilfe.ts';
 import { instandhaltungAnsicht } from './ansicht.ts';
@@ -63,6 +64,14 @@ describe('Instandhaltung und Modernisierung (S-24)', () => {
     expect(dach?.planbar).toBe(false);
     expect(dach?.planGrund).toMatch(/Gemeinschaft/);
     expect(JSON.stringify(a)).not.toMatch(/zustandWahr|restnutzungWahr/);
+  });
+
+  it('im Mehrfamilienhaus gehört dir das Haus, in der Eigentumswohnung nur die Wohnung', () => {
+    const haus = instandhaltungAnsicht(startMitObjekt(weltMit(), undefined, 'MFH'), 'O1')?.bauteile ?? [];
+    expect(new Set(haus.map((b) => b.eigentumText))).toEqual(new Set(['dein Haus']));
+    const wohnung = instandhaltungAnsicht(imJanuar(), 'O1')?.bauteile ?? [];
+    expect(wohnung.find((b) => b.typ === 'HEIZUNG')?.eigentumText).toBe('deine Wohnung');
+    expect([...haus, ...wohnung].map((b) => b.erneuerungText).join()).not.toMatch(/bis zu \d+ Jahre(,|$)/);
   });
 
   it('Bauteilplan ist eine Tabelle, die Seite hat keine Gedankenstriche oder Mittelpunkte', async () => {

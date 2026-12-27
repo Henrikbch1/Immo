@@ -17,6 +17,7 @@ import {
   leerstandMonate,
   type MassnahmeUmfang,
   type ModernisierungsUmlage,
+  objektArt,
   offenesProjekt,
   POLICE_WAEHLBAR,
   type Police,
@@ -178,23 +179,30 @@ function jahre(n: number): string {
   return n === 1 ? '1 Jahr' : `${n} Jahre`;
 }
 
+/** Nach „in“ und „in bis zu“. */
+function jahren(n: number): string {
+  return n === 1 ? '1 Jahr' : `${n} Jahren`;
+}
+
 function spannenText(von: number, bis: number): string {
   if (bis <= 0) return 'jetzt oder bald';
-  if (von === bis) return `in etwa ${jahre(bis)}`;
-  if (von <= 0) return `in bis zu ${jahre(bis)}`;
+  if (von === bis) return `in etwa ${jahren(bis)}`;
+  if (von <= 0) return `in bis zu ${jahren(bis)}`;
   return `in ${von} bis ${bis} Jahren`;
 }
 
 function bauteilZeilen(s: Spielstand, objektId: string): BauteilZeile[] {
   const g = gebaeudeOrNull(s, objektId);
   if (!g) return [];
-  return bauteilSichten(g, s.uhr.monat, s.objekte[objektId]).map((b) => {
+  const o = s.objekte[objektId];
+  const deins = o && objektArt(o) === 'MFH' ? 'dein Haus' : 'deine Wohnung';
+  return bauteilSichten(g, s.uhr.monat, o).map((b) => {
     const offen = offenesProjekt(s, objektId, b.typ);
     const se = b.eigentum === 'SE';
     return {
       typ: b.typ,
       name: BAUTEIL_NAME[b.typ],
-      eigentumText: se ? 'deine Wohnung' : 'Gemeinschaft',
+      eigentumText: se ? deins : 'Gemeinschaft',
       alterText: jahre(b.alterJahre),
       lebensdauerText: `Nutzungsdauer etwa ${jahre(b.lebensdauerJ)}`,
       wissenText: b.wissen
