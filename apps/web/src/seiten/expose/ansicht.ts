@@ -127,8 +127,18 @@ const PRUEF_QUELLE: Readonly<Record<PruefArt, 'BESICHTIGUNG' | 'UNTERLAGE' | 'GU
  * Erledigter Prüfschritt, der ein Merkmal nur bei Verdacht aufdeckt (Feuchte bei der Besichtigung) und nichts
  * bemerkt hat. Ohne Verdacht bleibt das Merkmal unbekannt, die Anzeige nennt aber, dass geschaut wurde.
  */
-function ohneVerdacht(m: Merkmal, erledigt: ErledigtePruefungen): ErledigtePruefungen[number] | undefined {
-  return erledigt.find((e) => e.ergebnis === 'FERTIG' && AUFDECKUNGSMATRIX[e.art][m] === 'VERDACHT');
+function ohneVerdacht(
+  m: Merkmal,
+  erledigt: ErledigtePruefungen,
+  rundgang: RundgangSicht | null,
+): ErledigtePruefungen[number] | undefined {
+  return erledigt.find(
+    (e) =>
+      e.ergebnis === 'FERTIG' &&
+      AUFDECKUNGSMATRIX[e.art][m] === 'VERDACHT' &&
+      // Mit Rundgang zählt nur, was du angesehen hast. Vor ZR sagte die Besichtigung nichts zum Gemeinschaftseigentum.
+      !(e.art === 'BESICHTIGUNG' && (rundgang !== null || m === 'WEG')),
+  );
 }
 
 /** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
@@ -172,10 +182,9 @@ function rundgangEindruck(
   if (!r || !(m === 'GEWERKE' || m === 'FEUCHTE' || m === 'WEG')) return null;
   if (w.stufe !== 'UNBEKANNT' && w.stufe !== 'ANGABE') return null;
   const { stand } = r.urteil[m];
-  if (r.offen && stand === 'NICHT_ANGESEHEN') return null;
   return {
     art: 'unbekannt',
-    text: `bei der Besichtigung ${STAND_TEXT[stand]}`,
+    text: r.offen && r.gesehen === 0 ? 'Besichtigung steht an' : `bei der Besichtigung ${STAND_TEXT[stand]}`,
     quelle: w.stufe === 'ANGABE' ? `${formatMerkmal(m, w.wert)} laut ${QUELLE_NAME[w.quelle]}` : null,
     hinweis:
       hilfestufe === 3
@@ -203,7 +212,7 @@ export function anzeigeFuer(
   if (eindruck) return eindruck;
   switch (w.stufe) {
     case 'UNBEKANNT': {
-      const geschaut = ohneVerdacht(m, erledigt);
+      const geschaut = ohneVerdacht(m, erledigt, rundgang);
       if (geschaut) {
         const quelle = PRUEF_QUELLE[geschaut.art];
         return {

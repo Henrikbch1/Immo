@@ -51,12 +51,14 @@ export function blickAuf(
       : pw('rundgang.harmlos.deutlich');
   const hinweis = pw(mangel ? 'rundgang.mangel.hinweis' : 'rundgang.harmlos.hinweis');
   const stufe: ZeichenStufe = u < deutlich ? 'DEUTLICH' : u < deutlich + hinweis ? 'HINWEIS' : 'UNAUFFAELLIG';
+  // Rohre sind nur in der Wohnung ein Posten (Sonderumlage), im eigenen Haus gäbe es dazu keinen Mangel.
+  const rohre = a.objektart === 'ETW' && z.ganz(0, 1, 2) === 1;
   return {
     stufe,
     variante,
     ...(stelle === 'HEIZUNG' ? { einbauJahr: bauteilVorKauf(a, seed, 'HEIZUNG').einbauJahr } : {}),
     ...(stelle === 'KELLER' && stufe !== 'UNAUFFAELLIG'
-      ? { wo: mangel ? (mangel.code === 'FEUCHTE' ? 'WAND' : 'ROHRE') : z.ganz(0, 1, 2) ? 'ROHRE' : 'WAND' }
+      ? { wo: mangel ? (mangel.code === 'FEUCHTE' ? 'WAND' : 'ROHRE') : rohre ? 'ROHRE' : 'WAND' }
       : {}),
   };
 }

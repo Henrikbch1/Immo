@@ -32,7 +32,7 @@ export function StellenListe({
     <ul className="m-0 list-none border-t border-border-decor p-0">
       {stellen.map((s) => {
         const name = STELLEN_NAME[s.stelle];
-        const zweiter = zweiterBlick(s);
+        const zweiter = zweiterBlick(s, sicht.objektart);
         const zeichen = s.blick !== null && s.blick.stufe !== 'UNAUFFAELLIG';
         return (
           <li

@@ -51,6 +51,23 @@ describe('Nächster Schritt (U-01)', () => {
     expect(jetzt(gelesen(s))).toMatchObject({ id: 'warten', ziel: { typ: 'kauf', dealId: 'D1' } });
   });
 
+  it('offener Besichtigungstermin (ZR): nur solange er offen und das Angebot aktiv ist', () => {
+    const s = gelesen(reichesSpiel(welt));
+    const id = aktiveAngebotIds(s, 'R01')[0] as string;
+    const mit = (r: object): Spielstand => ({
+      ...s,
+      wissen: {
+        ...s.wissen,
+        [id]: { ...s.wissen[id], rundgang: { gesehen: {}, angestrichen: [], ...r } } as never,
+      },
+    });
+    expect(jetzt(mit({ offenSeit: s.uhr.monat, selbst: true }))).toMatchObject({
+      titel: 'Geh zu deinem Besichtigungstermin',
+      ziel: { typ: 'besichtigung', angebotId: id },
+    });
+    expect(jetzt(mit({ selbst: true })).id).not.toBe(`besichtigung-${id}`);
+  });
+
   it('mit Bestand und ohne offene Punkte: Portfolio statt Markt', () => {
     expect(jetzt(gelesen(startMitObjekt(welt))).ziel).toEqual({ typ: 'portfolio' });
   });

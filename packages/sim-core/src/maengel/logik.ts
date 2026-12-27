@@ -66,8 +66,10 @@ export function fundNachricht(
     !w?.rundgang && stand?.stufe === 'SCHAETZUNG' && stand.basis === 'BESICHTIGUNG' && stand.spanne[1] > 0;
   const stellen = STELLEN.filter((x) =>
     m.code === 'FEUCHTE'
-      ? (FEUCHTE_STELLEN as readonly Stelle[]).includes(x)
-      : m.bauteil !== undefined && STELLE_BAUTEIL[x] === m.bauteil,
+      ? (FEUCHTE_STELLEN as readonly Stelle[]).includes(x) &&
+        // Rostige Rohre im Keller sind kein Hinweis auf Feuchte in der Wand.
+        w?.rundgang?.gesehen[x]?.wo !== 'ROHRE'
+      : m.bauteil !== undefined && STELLE_BAUTEIL[x] === m.bauteil && w?.rundgang?.gesehen[x]?.wo !== 'WAND',
   );
   return {
     ...info('MANGEL_ENTDECKT', monat, `${o.id}-${m.code}`, {

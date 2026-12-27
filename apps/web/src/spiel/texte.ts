@@ -134,7 +134,7 @@ const PRUEF_ART_TEXT: Readonly<Record<string, string>> = {
 function besichtigungText(p: Param): string[] {
   const haus = p.objektart === 'MFH';
   // Seit ZR nennt die Nachricht die Stellen mit Zeichen; ältere Nachrichten kennen nur die Spannen.
-  const checkliste = hat(p, 'zeichen');
+  const checkliste = typeof p.zeichen === 'string';
   const absaetze = [
     checkliste
       ? `Du hast ${haus ? 'das Haus' : wohnung(p)} nach deiner Checkliste besichtigt.`
@@ -188,15 +188,20 @@ const EINBAU_TEXT = [
 
 /** „die Heizung von 1998, die Elektrik von 1974“, dazu der mögliche Aufwand allein aus dem Alter (ZR). */
 function einbauText(p: Param): string[] {
+  const bis = zahl(p, 'GEWERKE_BIS');
+  // Nachrichten von vor ZR kennen kein Einbaujahr, nur die Spanne für die Heizung.
+  if (!EINBAU_TEXT.some(([k]) => hat(p, `EINBAU_${k}`)))
+    return [
+      bis > 0
+        ? `Laut Energieausweis und Rechnungen ist die Heizung alt. Ein Austausch dürfte ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)} kosten. Wie es ihr wirklich geht, steht nicht in den Papieren.`
+        : 'Energieausweis und Rechnungen nennen keinen großen Sanierungsbedarf.',
+    ];
   const teile = EINBAU_TEXT.filter(([k]) => hat(p, `EINBAU_${k}`)).map(
     ([k, name]) => `${name} von ${zahl(p, `EINBAU_${k}`)}`,
   );
-  const saetze: string[] = [];
-  if (teile.length > 0) saetze.push(`Energieausweis und Rechnungen nennen das Alter: ${teile.join(', ')}.`);
-  saetze.push(
-    `Nach dem Alter geschätzt kann ein Austausch bis zu ${euro(zahl(p, 'GEWERKE_BIS'), true)} kosten. Wie es den Bauteilen wirklich geht, steht nicht in den Papieren.`,
-  );
-  return [saetze.join(' ')];
+  return [
+    `Energieausweis und Rechnungen nennen das Alter: ${teile.join(', ')}. Nach dem Alter geschätzt kann ein Austausch bis zu ${euro(bis, true)} kosten. Wie es den Bauteilen wirklich geht, steht nicht in den Papieren.`,
+  ];
 }
 
 function unterlagenText(p: Param): string[] {

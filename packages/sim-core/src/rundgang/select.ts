@@ -42,11 +42,21 @@ export function standDer(r: RundgangWissen, stellen: readonly Stelle[]): Stellen
 
 /** Stand einer Zeile der Akte. Der Keller zählt nur dort mit, wo sein Zeichen sitzt: an der Wand oder an den Rohren. */
 function standMerkmal(r: RundgangWissen, m: RundgangMerkmal, art: Angebot['objektart']): StellenStand {
-  const passt = stellenZu(m, art).filter((s) => {
-    const wo = r.gesehen[s]?.wo;
-    return wo === undefined || merkmalZu(s, art, wo) === m;
-  });
-  return standDer(r, passt);
+  return standDer(
+    r,
+    stellenZu(m, art).filter((s) => zeichenPasst(r, s, m, art)),
+  );
+}
+
+/** Ein Zeichen im Keller gehört je nach Ort zu einer anderen Zeile. Ohne Zeichen passt jede. */
+export function zeichenPasst(
+  r: RundgangWissen,
+  s: Stelle,
+  m: RundgangMerkmal,
+  art: Angebot['objektart'],
+): boolean {
+  const wo = r.gesehen[s]?.wo;
+  return wo === undefined || merkmalZu(s, art, wo) === m;
 }
 
 export function sichtAus(

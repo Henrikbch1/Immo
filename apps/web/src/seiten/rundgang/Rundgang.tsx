@@ -171,7 +171,7 @@ function MitTermin({
       <p className="tabular mt-0 mb-4 text-lg font-medium">{zaehler(r)}</p>
       <p className="sr-only" role="status">
         {angesagt
-          ? `${STELLEN_NAME[angesagt.stelle]}: ${zweiterBlick(angesagt) ?? stelleText(angesagt, sicht)} ${zaehler(r)}.`
+          ? `${STELLEN_NAME[angesagt.stelle]}: ${zweiterBlick(angesagt, art) ?? stelleText(angesagt, sicht)} ${zaehler(r)}.`
           : ''}
       </p>
       {fehler ? (
@@ -272,7 +272,12 @@ function MitTermin({
         <h2 id="ergebnis-titel" className="mt-0 mb-2 text-xl">
           Mögliche Kosten
         </h2>
-        <Ergebnis r={r} art={art} {...(sicht.status === 'AKTIV' ? { preisCent: sicht.preisCent } : {})} />
+        <Ergebnis
+          r={r}
+          art={art}
+          wissen={sicht.wissen}
+          {...(sicht.status === 'AKTIV' ? { preisCent: sicht.preisCent } : {})}
+        />
         <p className="mt-3 mb-0">
           <Link to="/lektion/$id" params={{ id: 'l29' }} className={textLink}>
             Lektion: Erst die teuren Gewerke, dann die Wandfarbe

@@ -98,7 +98,7 @@ export function NachrichtDetail({
         </aside>
       ) : null}
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
-      <NachrichtZiel n={n} />
+      <NachrichtZiel n={n} stand={stand} />
       {zusatz?.standard ? (
         <p className="mt-4 mb-0 max-w-prose text-sm text-muted">{zusatz.standard}</p>
       ) : null}
@@ -108,7 +108,7 @@ export function NachrichtDetail({
 }
 
 /** Link von einer Nachricht zum Kauf oder zur Bankentscheidung, wenn sie einen Kauf betrifft. */
-function NachrichtZiel({ n }: { n: Nachricht }) {
+function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
   const abrechnungId = typeof n.params.abrechnungId === 'string' ? n.params.abrechnungId : null;
   if (abrechnungId && n.code.startsWith('NKA_')) {
     const jahr = Number(n.params.jahr);
@@ -199,7 +199,8 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
     );
   if (
     (n.code === 'BESICHTIGUNG_TERMIN' || n.code === 'BESICHTIGUNG_ERGEBNIS') &&
-    typeof n.params.angebotId === 'string'
+    typeof n.params.angebotId === 'string' &&
+    stand.wissen[n.params.angebotId]?.rundgang
   )
     return (
       <p className="mt-0 mb-4">

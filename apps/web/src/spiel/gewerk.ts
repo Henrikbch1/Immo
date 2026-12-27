@@ -1,4 +1,4 @@
-/** Texte zum Mangel `GEWERK` je Bauteil (ZR): Heizung und Elektrik gehören immer dir, Dach und Fenster nur im eigenen Haus. */
+/** Texte zum Mangel `GEWERK` je Bauteil (ZR): Im Spiel gehören Heizung (Therme) und Elektrik der Wohnung dir, Dach und Fenster nur im eigenen Haus. */
 import type { BauteilTyp, MangelCode } from '@immo/sim-core';
 
 export type Gewerk = 'HEIZUNG' | 'ELEKTRIK' | 'DACH' | 'FENSTER';
@@ -49,10 +49,10 @@ export const GEWERK_TEXT: Readonly<Record<Gewerk, GewerkText>> = {
       mieter: 'Ein Mieter meldet, dass die Sicherung immer wieder fällt. Ab jetzt ist die Miete gemindert.',
       selbst: 'In der leeren Wohnung fällt die Sicherung immer wieder.',
     },
-    haelt: 'Der Strom läuft noch. Macht die Elektrik Ärger, sinkt die Miete, bis sie erneuert ist.',
+    haelt:
+      'Der Strom läuft noch. Alte Elektrik kann aber gefährlich sein. Lass sie von einer Elektrofachkraft prüfen.',
     akut: 'Die Sicherung fällt immer wieder.',
-    weiter:
-      'Du kannst den Austausch in Ruhe planen. Wartest du, bis es Ärger gibt, fehlt dir ein Teil der Miete.',
+    weiter: 'Plane den Austausch bald. Wartest du, bis es Ärger gibt, fehlt dir ein Teil der Miete.',
   },
   DACH: {
     name: 'Dach am Ende seiner Lebensdauer',

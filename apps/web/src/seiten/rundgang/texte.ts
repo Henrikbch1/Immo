@@ -87,7 +87,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
     UNAUFFAELLIG: [
       'Kippschalter, sauber beschriftet, mit einem Schutzschalter für Fehlerstrom.',
       'Ein ordentlicher Kasten, jeder Raum hat seine eigene Sicherung.',
-      'Der Kasten ist aufgeräumt, ein Prüfsiegel klebt an der Tür.',
+      'Der Kasten ist aufgeräumt, die Klappe schließt sauber.',
     ],
     HINWEIS: [
       'Neben neuen Schaltern sitzen noch zwei alte Schraubsicherungen.',
@@ -107,7 +107,7 @@ export const BEFUND: Readonly<Record<Zeichenstelle, Saetze>> = {
       'Die Rahmen sind fest, es zieht nicht.',
     ],
     HINWEIS: [
-      'Eine Scheibe ist innen beschlagen.',
+      'Ein Doppelglas ist zwischen den Scheiben beschlagen.',
       'Der Griff klemmt, und am Rahmen spürst du einen Luftzug.',
       'Am unteren Rand blättert der Lack, das Holz ist rau.',
     ],
@@ -224,23 +224,22 @@ export const KELLER: Readonly<Record<'WAND' | 'ROHRE', { HINWEIS: Drei; DEUTLICH
 
 /** Zweiter Blick: spricht für einen Schaden oder für eine harmlose Ursache. Beides kann falsch sein. */
 export const GENAUER: Readonly<
-  Record<Exclude<Stelle, 'UMGEBUNG' | 'FLAECHE'>, Record<'SCHADEN' | 'HARMLOS', string>>
+  Record<
+    Exclude<Stelle, 'UMGEBUNG' | 'FLAECHE' | 'TREPPENHAUS' | 'KUECHE' | 'WAENDE' | 'BODEN'>,
+    Record<'SCHADEN' | 'HARMLOS', string>
+  >
 > = {
   FASSADE: {
     SCHADEN: 'Der Schaden geht tiefer als der Anstrich.',
-    HARMLOS: 'Nur die oberste Schicht ist betroffen.',
+    HARMLOS: 'Vielleicht ist nur der Putz betroffen und das Mauerwerk heil.',
   },
   DACH: {
     SCHADEN: 'Auch im Treppenhaus ganz oben ist die Decke fleckig.',
-    HARMLOS: 'Darunter ist die Decke trocken, die Stelle ist klein.',
-  },
-  TREPPENHAUS: {
-    SCHADEN: 'Hier kümmert sich seit Längerem niemand.',
-    HARMLOS: 'Ein Aushang kündigt die Reparatur an.',
+    HARMLOS: 'Von innen siehst du darunter keine Flecken.',
   },
   KELLER: {
     SCHADEN: 'Die Stelle ist frisch und größer, als sie zuerst aussah.',
-    HARMLOS: 'Die Stelle ist alt und trocken.',
+    HARMLOS: 'Die Spuren wirken älter.',
   },
   HEIZUNG: {
     SCHADEN: 'Im Wartungsheft stehen mehrere Störungen.',
@@ -252,33 +251,32 @@ export const GENAUER: Readonly<
   },
   FENSTER: {
     SCHADEN: 'Bei den anderen Fenstern ist es genauso.',
-    HARMLOS: 'Die anderen Fenster sind in Ordnung.',
+    HARMLOS: 'Die übrigen Rahmen wirken ordentlich.',
   },
   BAD: {
     SCHADEN: 'Die Stelle fühlt sich feucht an.',
-    HARMLOS: 'Die Stelle ist trocken, hier wurde wohl nur selten gelüftet.',
-  },
-  KUECHE: {
-    SCHADEN: 'Die Küche muss wohl raus.',
-    HARMLOS: 'Mit etwas Arbeit hält sie noch.',
-  },
-  WAENDE: {
-    SCHADEN: 'Unter der Farbe ist der Putz stellenweise lose.',
-    HARMLOS: 'Darunter ist die Wand glatt, das ist Arbeit für einen Maler.',
+    HARMLOS: 'Vielleicht liegt es nur an der Oberfläche oder am Lüften.',
   },
   AUSSENECKE: {
     SCHADEN: 'Die Wand fühlt sich feucht an.',
-    HARMLOS: 'Die Wand ist trocken, wahrscheinlich stand hier nur ein Möbel zu dicht.',
+    HARMLOS: 'Vielleicht fehlte hier nur Luft, weil ein Möbel zu dicht stand.',
   },
-  BODEN: {
-    SCHADEN: 'Darunter ist der Estrich uneben.',
-    HARMLOS: 'Darunter ist der Boden fest.',
-  },
+};
+
+/** Zweiter Blick, wo kein großer Posten dahintersteckt: kein Urteil über einen Schaden. */
+export const GENAUER_EINDRUCK: Readonly<
+  Record<'FASSADE' | 'TREPPENHAUS' | 'KUECHE' | 'WAENDE' | 'BODEN', string>
+> = {
+  FASSADE: 'Der Putz braucht Arbeit, das Mauerwerk darunter wirkt fest.',
+  TREPPENHAUS: 'Das sagt etwas über die Pflege im Haus, ist aber kein großer Posten.',
+  KUECHE: 'Das kannst du reparieren oder austauschen, ein großer Posten ist es nicht.',
+  WAENDE: 'Das ist Arbeit für einen Maler, kein großer Posten.',
+  BODEN: 'Der Belag braucht Arbeit, ein großer Posten ist es nicht.',
 };
 
 const DEUTUNG = {
   SCHADEN: 'Das spricht für einen Schaden.',
-  HARMLOS: 'Das sieht harmlos aus.',
+  HARMLOS: 'Das kann harmlos sein.',
 } as const;
 
 /** Satz zum Blick; Umgebung und Fläche haben eigene Sätze in `ansicht.ts`, weil sie etwas messen. */
@@ -290,11 +288,18 @@ export function befundText(stelle: Exclude<Stelle, 'UMGEBUNG' | 'FLAECHE'>, b: B
   return b.einbauJahr ? `Auf dem Typenschild steht ${b.einbauJahr}. ${satz}` : satz;
 }
 
+/** Satz zum zweiten Blick. `posten`: Hinter dieser Stelle kann ein großer Posten stecken. */
 export function genauerText(
   stelle: Exclude<Stelle, 'UMGEBUNG' | 'FLAECHE'>,
   g: 'SCHADEN' | 'HARMLOS',
+  posten: boolean,
 ): string {
-  return `${GENAUER[stelle][g]} ${DEUTUNG[g]}`;
+  if (!posten && Object.hasOwn(GENAUER_EINDRUCK, stelle))
+    return GENAUER_EINDRUCK[stelle as keyof typeof GENAUER_EINDRUCK];
+  // Alte Elektrik kann gefährlich sein: nie Entwarnung geben.
+  if (stelle === 'SICHERUNGSKASTEN' && g === 'HARMLOS')
+    return `${GENAUER.SICHERUNGSKASTEN.HARMLOS} Den Kasten muss trotzdem eine Elektrofachkraft prüfen.`;
+  return `${GENAUER[stelle as keyof typeof GENAUER][g]} ${DEUTUNG[g]}`;
 }
 
 export const STAND_TEXT: Readonly<Record<StellenStand, string>> = {

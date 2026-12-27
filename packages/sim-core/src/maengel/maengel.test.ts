@@ -16,6 +16,7 @@ import { pw } from '../parameter/parameter.ts';
 import { objektDetail } from '../projektion/objektDetail.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
+import { pruefeDeckung } from '../versicherung/deckung.ts';
 import { regionStatisch } from '../welt/typen.ts';
 import { schnappschuss } from '../zeit/jahresabschluss.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
@@ -91,7 +92,7 @@ describe('Übergabe', () => {
     for (const typ of ['DACH', 'FASSADE', 'FENSTER', 'HEIZUNG', 'LEITUNGEN', 'ELEKTRIK'] as const) {
       const b = bauteilVon(g as NonNullable<typeof g>, typ);
       expect(b.mangel).toBeUndefined();
-      expect(b.restnutzungWahrMonate).toBeGreaterThanOrEqual(pw('mangel.start.restMindest') - 12);
+      expect(b.restnutzungWahrMonate).toBeGreaterThanOrEqual(pw('mangel.start.restMindest') - 1);
     }
   });
 });
@@ -145,7 +146,15 @@ describe('Folgen kosten Geld', () => {
     expect(mangel(s)?.status).toBe('AKUT');
     if (bauteil === 'DACH') {
       // Der Schaden am eigenen Dach steht auf deiner Rechnung, nicht auf der einer Gemeinschaft.
-      expect(Object.values(s.versicherung.schaeden).some((x) => x.bauteil === 'DACH')).toBe(true);
+      const x = Object.values(s.versicherung.schaeden).find((y) => y.bauteil === 'DACH');
+      expect(x?.verschleiss).toBe(true);
+      // Verschleiß zahlt auch eine laufende Gebäudeversicherung nicht.
+      const police = { id: 'P', art: 'GEBAEUDE', abgeschlossenMonat: 0, selbstbehaltCent: 0, summeCent: 1e9 };
+      const zustand = { monat: s.uhr.monat, leerstandMonate: 0, leerstandGemeldet: true, neuwertCent: 1e9 };
+      expect(pruefeDeckung(x as never, [police] as never, zustand as never)).toMatchObject({
+        gedeckt: false,
+        grund: 'VERSCHLEISS',
+      });
     } else {
       expect(mangelMinderungBp(s, 'O1')).toBe(pw(`mangel.gewerk.minderung.${bauteil}`));
       expect(post(s, 'MANGEL_ENTDECKT')).toHaveLength(2);

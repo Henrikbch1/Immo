@@ -182,6 +182,14 @@ function nachMangel(
   return x;
 }
 
+/** Zwischen Inserat und Übergabe vergehen Monate: Die zugesagte Restnutzung gilt ab der Übergabe, das Einbaujahr bleibt (ZR). */
+function mitMindestrest(b: Bauteil, monat: MonthIndex): Bauteil {
+  const mindest = pw('mangel.start.restMindest');
+  if (!GEPRUEFTE_BAUTEILE.includes(b.typ) || b.restnutzungWahrMonate >= mindest) return b;
+  const alterJ = Math.floor(alterMonate(b, monat) / 12);
+  return altere({ ...b, lebensdauerJ: alterJ + 1 + Math.ceil(mindest / 12) }, monat);
+}
+
 /** Heizungsträger nach Baujahr (Rechenannahme); Fernwärme mit fester Chance. */
 function traegerFuer(baujahr: number, z: Zufall): Heizungstraeger {
   if (z.ganz(0, EINS - 1, 50) < pw('building.heizung.fernwaermeAnteil')) return 'FERNWAERME';
@@ -236,7 +244,10 @@ export function bauteileVorKauf(
       const bauteil = bauteilZu(m);
       return bauteil ? [{ bauteil, kostenCent: m.kostenCent }] : [];
     }),
-  }).map((b) => altere(b, monat));
+  }).map((b) => {
+    const heute = altere(b, monat);
+    return b.mangel ? heute : mitMindestrest(heute, monat);
+  });
 }
 
 /** Ein einzelnes Bauteil eines Angebots im Monat der Einstellung. */
@@ -266,7 +277,10 @@ export function gebaeudeErzeugen(a: {
   const { angebot, ...rest } = a;
   const schluessel = angebot?.id ?? a.objektId;
   const bauteile = bauteileErzeugen({ ...rest, schluessel, monat: angebot?.eingestellt ?? a.monat }).map(
-    (b) => altere(b, a.monat),
+    (b) => {
+      const heute = altere(b, a.monat);
+      return a.maengel && !b.mangel ? mitMindestrest(heute, a.monat) : heute;
+    },
   );
   const heizung = bauteile.find((b) => b.typ === 'HEIZUNG') as Bauteil;
   return {

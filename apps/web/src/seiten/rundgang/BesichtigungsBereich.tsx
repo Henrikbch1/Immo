@@ -82,6 +82,7 @@ export function BesichtigungsBereich({ stand, sicht }: { stand: Spielstand; sich
           <Ergebnis
             r={r}
             art={sicht.objektart}
+            wissen={sicht.wissen}
             {...(sicht.status === 'AKTIV' ? { preisCent: sicht.preisCent } : {})}
           />
           <p className="mt-2 mb-0">

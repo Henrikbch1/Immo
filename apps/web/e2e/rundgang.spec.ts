@@ -29,6 +29,7 @@ const ueberlauf = (page: Page) =>
 /** Klickt alle Knöpfe mit diesem Namen, bis keiner mehr da ist. */
 async function alle(page: Page, name: RegExp): Promise<void> {
   const knoepfe = page.getByRole('button', { name });
+  await expect(knoepfe.first()).toBeVisible();
   for (let n = await knoepfe.count(); n > 0; n--) {
     await knoepfe.first().click();
     await expect(knoepfe).toHaveCount(n - 1);

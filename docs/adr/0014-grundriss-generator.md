@@ -1,7 +1,7 @@
 # ADR 0014: Grundriss und Lageplan aus dem Seed
 
-**Status:** Entwurf (22.12.2026), ergänzt am 24.12.2026 nach Rückmeldung des Nutzers: Farbe draußen, Einrichtung nach Belegung,
-Mehrfamilienhäuser. Danach folgt der Rundgang (`plan/13` Paket 2).
+**Status:** angenommen (27.12.2026, Aussehen von Henrik freigegeben, Q23). Entwurf vom 22.12.2026, ergänzt am 24.12.2026 nach Rückmeldung des Nutzers: Farbe draußen, Einrichtung nach Belegung,
+Mehrfamilienhäuser. Der Rundgang (`sprints/ZR.md`) baut darauf auf.
 
 ## Kontext
 Ein Angebot bestand aus Zahlen. Der Nutzer will sehen, wie eine Wohnung geschnitten ist, von oben, im Browser erzeugt, und der
@@ -35,7 +35,8 @@ Schnitt soll zählen. Echte Grundrisse oder Portalbilder scheiden aus (Urheberre
 
 ## Folgen
 - Miete, Nachfrage und Preis hängen **noch nicht** am Schnitt. Eine belastbare Zahl dafür fehlt (LR-92).
-- Ändert sich der Generator, sehen Wohnungen in laufenden Spielen anders aus. Vor dem Rundgang die Fassung festlegen oder speichern.
+- Ändert sich der Generator, sehen Wohnungen in laufenden Spielen anders aus. Der Rundgang speichert deshalb nur
+  Stellen, keine Koordinaten; `grundriss/stellen.ts` berechnet die Lage beim Zeichnen, sechs Referenzpläne machen eine Verschiebung sichtbar.
 - Neue Mehrfamilienhäuser haben andere Flächen als vorher (zwei Golden-Hashes geändert, Ursache im Test). Angebote in laufenden
   Spielen behalten ihre Flächen. Haben dort Wohnungen übereinander verschiedene Flächen, bekommt jede ihren eigenen Plan.
 - Passen eine sehr kleine und eine sehr große Wohnung nicht in dieselbe Haustiefe, springt die Hofseite zurück.

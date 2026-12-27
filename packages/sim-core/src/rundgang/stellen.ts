@@ -82,8 +82,9 @@ export function merkmalZu(
   if (stelle === 'BAD' || stelle === 'AUSSENECKE') return 'FEUCHTE';
   if (stelle === 'KELLER') return wo === 'ROHRE' ? (objektart === 'ETW' ? 'WEG' : 'GEWERKE') : 'FEUCHTE';
   if (stelle === 'HEIZUNG' || stelle === 'SICHERUNGSKASTEN') return 'GEWERKE';
-  if (stelle === 'DACH' || stelle === 'FASSADE' || stelle === 'FENSTER')
-    return objektart === 'ETW' ? 'WEG' : 'GEWERKE';
+  // Im eigenen Haus gibt es (noch) keinen Mangel an der Fassade: Ein Zeichen dort ist nur ein Eindruck.
+  if (stelle === 'FASSADE') return objektart === 'ETW' ? 'WEG' : null;
+  if (stelle === 'DACH' || stelle === 'FENSTER') return objektart === 'ETW' ? 'WEG' : 'GEWERKE';
   return null;
 }
 

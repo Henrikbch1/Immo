@@ -1,7 +1,7 @@
 import { type Blick, istMessung, pw, STELLEN, type Stelle } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { STELLEN_NAME, stellenAufzaehlung } from '../../spiel/stellen.ts';
-import { BEFUND, befundText, GENAUER, genauerText, KELLER, MENTOR_FRAGE } from './texte.ts';
+import { BEFUND, befundText, GENAUER, GENAUER_EINDRUCK, genauerText, KELLER, MENTOR_FRAGE } from './texte.ts';
 
 const ZEICHENSTELLEN = STELLEN.filter((s): s is Exclude<Stelle, 'UMGEBUNG' | 'FLAECHE'> => !istMessung(s));
 
@@ -10,6 +10,7 @@ describe('Texte im Rundgang', () => {
     ...Object.values(BEFUND).flatMap((b) => Object.values(b).flat()),
     ...Object.values(KELLER).flatMap((b) => Object.values(b).flat()),
     ...Object.values(GENAUER).flatMap((b) => Object.values(b)),
+    ...Object.values(GENAUER_EINDRUCK),
     ...Object.values(MENTOR_FRAGE),
   ];
 
@@ -28,7 +29,14 @@ describe('Texte im Rundgang', () => {
         );
         expect(new Set(saetze).size, `${s} ${stufe}`).toBe(varianten);
       }
-    expect(genauerText('BAD', 'HARMLOS')).toContain('harmlos');
+    expect(genauerText('BAD', 'HARMLOS', true)).toContain('harmlos');
+  });
+
+  it('kein Schadensurteil bei Kosmetik, keine Entwarnung bei Elektrik', () => {
+    expect(genauerText('KUECHE', 'SCHADEN', false)).not.toContain('Schaden');
+    expect(genauerText('FASSADE', 'SCHADEN', true)).toContain('Schaden');
+    expect(genauerText('SICHERUNGSKASTEN', 'HARMLOS', true)).toMatch(/Elektrofachkraft/);
+    expect(genauerText('SICHERUNGSKASTEN', 'HARMLOS', true)).not.toMatch(/harmlos/);
   });
 
   it('das Baujahr vom Typenschild steht vorn', () => {

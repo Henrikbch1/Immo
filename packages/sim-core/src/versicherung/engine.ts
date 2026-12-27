@@ -116,9 +116,8 @@ function schadenA04(ctx: SchrittKontext): void {
         ['DACH', 'STURM_HAGEL'],
       ] as const) {
         if (bauteilVon(g, typ).ausgefallenSeit === monat) {
-          fuegeHinzu(
-            neuerSchaden(gefahr, o.id, monat, ctx.rng('INSURANCE', monat, o.id, gefahr), typ, skala),
-          );
+          const x = neuerSchaden(gefahr, o.id, monat, ctx.rng('INSURANCE', monat, o.id, gefahr), typ, skala);
+          fuegeHinzu(typ === 'DACH' && bauteilVon(g, typ).mangel ? { ...x, verschleiss: true } : x);
         }
       }
     }

@@ -73,6 +73,8 @@ export const DECKUNG_TEXT: Readonly<Record<DeckungsCode, string>> = {
   POLICE_GEKUENDIGT: 'Die Police war schon gekündigt. Du trägst den Schaden allein.',
   FRIST_VERSAEUMT:
     'Die Meldefrist im Spiel ist abgelaufen, der Versicherer zahlt nichts. Im echten Fall hängt eine Kürzung davon ab, wie schwer das Versäumnis wiegt.',
+  VERSCHLEISS:
+    'Das Dach ist am Ende seiner Lebensdauer. Schäden durch Verschleiß zahlt die Versicherung nicht.',
   UNTER_SELBSTBEHALT: 'Der Schaden liegt unter dem Selbstbehalt. Die Meldung bringt dir nichts.',
   UNTERVERSICHERT: 'Die Versicherungssumme ist zu niedrig. Der Versicherer kürzt die Leistung.',
   LEERSTAND_NICHT_GEMELDET: 'Du hast den Leerstand nicht gemeldet. Der Versicherer kürzt die Leistung.',

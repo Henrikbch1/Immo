@@ -289,6 +289,27 @@ describe('Texte zum Spielzustand', () => {
     );
     for (const a of u) sauber(a);
     expect(u.join(' ')).toContain('steht nicht in den Papieren');
+    // Nachricht aus einem Spielstand vor ZR ohne Befund: kein „bis zu 0 €“.
+    const alt = NACHRICHT_TEXTE.UNTERLAGEN_ERGEBNIS.text(
+      {
+        ...basis,
+        code: 'UNTERLAGEN_ERGEBNIS',
+        params: { ...p, WOHNFLAECHE: 6_400, IST_MIETE: 50_000, GEWERKE_VON: 0, GEWERKE_BIS: 0 },
+      } as Nachricht,
+      s,
+    );
+    expect(alt.join(' ')).toContain('keinen großen Sanierungsbedarf');
+    const besichtigung = (params: Nachricht['params']) =>
+      NACHRICHT_TEXTE.BESICHTIGUNG_ERGEBNIS.text(
+        { ...basis, code: 'BESICHTIGUNG_ERGEBNIS', params: { ...p, ...params } } as Nachricht,
+        s,
+      ).join(' ');
+    const check = besichtigung({ objektart: 'MFH', zeichen: 'DACH,BAD' });
+    sauber(check);
+    expect(check).toContain('das Haus nach deiner Checkliste');
+    expect(check).toContain('Dach und Bad');
+    expect(besichtigung({ objektart: 'ETW', zeichen: '' })).toContain('Aufgefallen ist dir nichts');
+    expect(besichtigung({})).not.toContain('Checkliste');
   });
 
   it('Krisentexte: jede Stufe, jeder Schritt der Bank und das Ende sind sachlich und ohne verbotene Zeichen', () => {

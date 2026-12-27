@@ -1,6 +1,13 @@
 /** Ansichtslogik des Rundgangs (ZR T8): liest nur die Spielersicht, nie `wahr` (INV-09). */
 import type { AngebotSicht, RundgangMerkmal, RundgangSicht, StelleSicht } from '@immo/sim-core';
-import { istMessung, merkmalZu, STATIONEN, type Station, type Stelle } from '@immo/sim-core';
+import {
+  istMessung,
+  merkmalZu,
+  RUNDGANG_MERKMALE,
+  STATIONEN,
+  type Station,
+  type Stelle,
+} from '@immo/sim-core';
 import { formatProzentAusBp, formatZahl } from '@immo/ui';
 import { euro, flaeche } from '../../spiel/texte.ts';
 import { befundText, genauerText, MENTOR_FRAGE, STAND_TEXT } from './texte.ts';
@@ -12,8 +19,9 @@ export function stelleText(s: StelleSicht, sicht: AngebotSicht): string {
   return befundText(s.stelle, s.blick);
 }
 
-export function zweiterBlick(s: StelleSicht): string | null {
-  return s.blick?.genauer && !istMessung(s.stelle) ? genauerText(s.stelle, s.blick.genauer) : null;
+export function zweiterBlick(s: StelleSicht, art: AngebotSicht['objektart']): string | null {
+  if (!s.blick?.genauer || istMessung(s.stelle)) return null;
+  return genauerText(s.stelle, s.blick.genauer, merkmalZu(s.stelle, art, s.blick.wo) !== null);
 }
 
 function umgebungText(sicht: AngebotSicht): string {
@@ -36,8 +44,11 @@ function flaecheText(sicht: AngebotSicht): string {
 /** Was ein Anstrich an dieser Stelle bedeutet, für den Lernmodus. */
 export function anstrichFolge(s: StelleSicht, art: AngebotSicht['objektart']): string {
   const m = merkmalZu(s.stelle, art, s.blick?.wo);
-  if (m === null) return 'Das ist Kosmetik und ändert deine Kostenspanne nicht.';
-  if (m === 'WEG') return 'Das zahlt die Gemeinschaft, du anteilig. Lies die Protokolle.';
+  if (m === null) return 'Das ist nur ein Eindruck und ändert deine Kostenspanne nicht.';
+  if (m === 'WEG')
+    return 'Das gehört meist der Gemeinschaft, dann zahlst du anteilig. Was gilt, steht in der Teilungserklärung.';
+  if (s.stelle === 'KELLER' && art === 'ETW')
+    return 'Das zählt in deine Kostenspanne. Der Keller gehört meist der Gemeinschaft, lies auch die Protokolle.';
   return 'Das zählt in deine Kostenspanne.';
 }
 
@@ -68,29 +79,46 @@ const ZEILE: Readonly<Record<RundgangMerkmal, string>> = {
   WEG: 'Gemeinschaftseigentum',
 };
 
-/** Zeilen des Ergebnisses: Stand in Worten und Kostenspanne aus den Anstrichen. */
-export function ergebnisZeilen(r: RundgangSicht, art: AngebotSicht['objektart']) {
+type Wissen = Partial<AngebotSicht['wissen']>;
+
+/** Belegter Betrag aus Unterlagen oder Gutachten: Er ersetzt die Schätzung aus deinen Anstrichen. */
+function belegt(wissen: Wissen, m: RundgangMerkmal): number | null {
+  const w = wissen[m];
+  return w && (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH') ? w.wert : null;
+}
+
+/** Zeilen des Ergebnisses: Stand in Worten und Kostenspanne aus den Anstrichen, sobald geprüft der belegte Betrag. */
+export function ergebnisZeilen(r: RundgangSicht, art: AngebotSicht['objektart'], wissen: Wissen = {}) {
   const merkmale: RundgangMerkmal[] = art === 'MFH' ? ['GEWERKE', 'FEUCHTE'] : ['GEWERKE', 'FEUCHTE', 'WEG'];
   return merkmale.map((m) => {
     const { stand, spanne } = r.urteil[m];
+    const wert = belegt(wissen, m);
     return {
       merkmal: m,
-      name: m === 'GEWERKE' && art === 'MFH' ? 'Heizung, Elektrik, Dach, Fassade, Fenster' : ZEILE[m],
-      stand: STAND_TEXT[stand],
-      kosten: spanne ? `${euro(spanne[0], true)} bis ${euro(spanne[1], true)}` : null,
+      name: m === 'GEWERKE' && art === 'MFH' ? 'Heizung, Elektrik, Dach und Fenster' : ZEILE[m],
+      stand: wert === null ? STAND_TEXT[stand] : `${STAND_TEXT[stand]}, inzwischen geprüft`,
+      kosten:
+        wert !== null
+          ? euro(wert, true)
+          : spanne
+            ? `${euro(spanne[0], true)} bis ${euro(spanne[1], true)}`
+            : null,
     };
   });
 }
 
-/** Angebotspreis plus Summe der Spannen, „Kaufpreis und fällige Arbeiten zusammen“ aus Lektion 29; null ohne Anstrich. */
-export function mitArbeiten(r: RundgangSicht, preisCent: number): string | null {
-  const spannen = Object.values(r.urteil).flatMap((u) => (u.spanne ? [u.spanne] : []));
+/** Angebotspreis plus Kosten, „Kaufpreis und fällige Arbeiten zusammen“ aus Lektion 29; null ohne Anstrich und ohne Beleg. */
+export function mitArbeiten(r: RundgangSicht, preisCent: number, wissen: Wissen = {}): string | null {
+  const spannen = RUNDGANG_MERKMALE.flatMap((m): (readonly [number, number])[] => {
+    const wert = belegt(wissen, m);
+    if (wert !== null) return [[wert, wert]];
+    const { spanne } = r.urteil[m];
+    return spanne ? [spanne] : [];
+  });
   if (spannen.length === 0) return null;
-  const [von, bis] = spannen.reduce<[number, number]>(
-    (n, x) => [n[0] + x[0], n[1] + x[1]],
-    [preisCent, preisCent],
-  );
-  return `${euro(von, true)} bis ${euro(bis, true)}`;
+  const von = spannen.reduce((n, x) => n + x[0], preisCent);
+  const bis = spannen.reduce((n, x) => n + x[1], preisCent);
+  return von === bis ? euro(von, true) : `${euro(von, true)} bis ${euro(bis, true)}`;
 }
 
 /** „1 von 14 Stellen angesehen“ */
