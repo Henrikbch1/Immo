@@ -1,5 +1,6 @@
 import {
   type AngebotSicht,
+  ausweisVomAngebot,
   EXPOSE_BAUSTEINE,
   type MangelCode,
   offenerDealZu,
@@ -8,6 +9,7 @@ import {
 } from '@immo/sim-core';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { AusweisBereich } from '../../komponenten/energie/AusweisBereich.tsx';
 import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.tsx';
 import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -20,7 +22,7 @@ import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { BesichtigungsBereich } from '../rundgang/BesichtigungsBereich.tsx';
-import { geprueftAnzahl, wissensZeilen } from './ansicht.ts';
+import { ausweisSichtbar, geprueftAnzahl, wissensZeilen } from './ansicht.ts';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
 import { ExposeText } from './ExposeText.tsx';
@@ -194,6 +196,10 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
 
         <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">
           <ExposeText sicht={sicht} haus={haus} hilfestufe={hilfestufe} />
+          <AusweisBereich
+            a={ausweisSichtbar(stand, sicht) ? ausweisVomAngebot(stand, sicht.id) : null}
+            flaecheM2x100={sicht.expose.flaecheM2x100}
+          />
 
           <section aria-labelledby="rechnen-titel">
             <h2 id="rechnen-titel" className="mt-0 mb-2 text-xl">

@@ -36,4 +36,7 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l32: 'Wer mietet welche Wohnung?',
   l33: 'Ein Zimmer: hohe Miete je m², mehr Wechsel',
   l34: 'Was sich wo gut vermieten lässt',
+  l35: 'Den Energieausweis lesen',
+  l36: 'Wann der Energieausweis dabei sein muss',
+  l37: 'Was der energetische Zustand dich kostet',
 };

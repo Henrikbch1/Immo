@@ -1,0 +1,56 @@
+import { Link } from '@tanstack/react-router';
+import { ChevronRight } from 'lucide-react';
+import { ausweisUebung, uebungSpeicher } from '../../uebung/fortschritt.ts';
+import { uebungStand } from '../uebung/ansicht.ts';
+
+interface Eintrag {
+  zu: string;
+  titel: string;
+  text: string;
+  stand: string;
+}
+
+/** Übungen der Akademie: jede ist eine Aufgabe zum Ausprobieren, Runde für Runde neu erzeugt. */
+export function Uebungen() {
+  const schnitt = uebungSpeicher.use();
+  const ausweis = ausweisUebung.speicher.use();
+  const liste: Eintrag[] = [
+    {
+      zu: '/uebung/schnitt',
+      titel: 'Schnitt erkennen',
+      text: 'Zwei Grundrisse mit gleicher Fläche. Welcher ist besser geschnitten?',
+      stand: uebungStand(schnitt.letzte),
+    },
+    {
+      zu: '/uebung/energieausweis',
+      titel: 'Energieausweis prüfen',
+      text: 'Ein Ausweis liegt auf dem Tisch. Gilt er noch, und passen die Angaben zusammen?',
+      stand: uebungStand(ausweis.letzte, 'Ausweisen'),
+    },
+  ];
+  return (
+    <section aria-labelledby="akademie-uebung" className="mt-8 border-t border-border-decor pt-4">
+      <h2 id="akademie-uebung" className="m-0 text-2xl">
+        Übungen
+      </h2>
+      <p className="mt-1 mb-3 max-w-prose">Hier prüfst du selbst. Jede Runde bringt neue Zahlen.</p>
+      <ul className="m-0 list-none border-t border-border-decor p-0">
+        {liste.map((u) => (
+          <li key={u.zu} className="border-b border-border-decor">
+            <Link
+              to={u.zu}
+              className="grid grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-3 py-3 text-fg no-underline hover:bg-surface"
+            >
+              <span>
+                <span className="block font-display text-lg font-semibold text-primary">{u.titel}</span>
+                <span className="block max-w-prose">{u.text}</span>
+                {u.stand ? <span className="block text-sm text-muted">{u.stand}</span> : null}
+              </span>
+              <ChevronRight aria-hidden className="size-5 text-primary" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

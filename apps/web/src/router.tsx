@@ -655,6 +655,12 @@ const schnittUebungRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/uebung/SchnittUebung.tsx'), 'SchnittUebung'),
 });
 
+const ausweisUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/energieausweis',
+  component: lazyRouteComponent(() => import('./seiten/uebung/AusweisUebung.tsx'), 'AusweisUebung'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -669,6 +675,7 @@ const routeTree = wurzel.addChildren([
   akademieRoute,
   lektionRoute,
   schnittUebungRoute,
+  ausweisUebungRoute,
   archivRoute,
   kapitelStartRoute,
   kapitelEndeRoute,

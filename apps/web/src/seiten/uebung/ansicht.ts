@@ -10,13 +10,13 @@ const MERKMAL: Readonly<Record<SchnittCode, string>> = {
   MOEBEL: 'der Platz für Möbel',
 };
 
-/** „Von den letzten 10 Paaren hast du 7 richtig.“ */
-export function uebungStand(letzte: readonly boolean[]): string {
+/** „Von den letzten 10 Paaren hast du 7 richtig.“ `mehrzahl` nennt die Aufgaben im dritten Fall. */
+export function uebungStand(letzte: readonly boolean[], mehrzahl = 'Paaren'): string {
   if (letzte.length === 0) return '';
   const richtig = letzte.filter(Boolean).length;
   if (letzte.length === 1)
-    return richtig ? 'Dein erstes Paar war richtig.' : 'Beim ersten Paar lagst du daneben.';
-  return `Von den letzten ${letzte.length} Paaren hast du ${richtig} richtig.`;
+    return richtig ? 'Deine erste Antwort war richtig.' : 'Mit der ersten Antwort lagst du daneben.';
+  return `Von den letzten ${letzte.length} ${mehrzahl} hast du ${richtig} richtig.`;
 }
 
 /** Welches Merkmal die beiden Wohnungen am stärksten trennt, gewichtet wie in der Bewertung. */

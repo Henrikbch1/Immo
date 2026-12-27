@@ -9,16 +9,15 @@ import { lektionSpeicher } from '../../lektion/fortschritt.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { lokalerSpeicher } from '../../spiel/lokal.ts';
-import { uebungSpeicher } from '../../uebung/fortschritt.ts';
 import { BEREICH, dauerText } from '../lektion/ansicht.ts';
 import { nochGeplant } from '../lernpfad/ansicht.ts';
-import { uebungStand } from '../uebung/ansicht.ts';
+import { Uebungen } from './Uebungen.tsx';
 
 /** Aufgeklappte Bereiche, damit die Liste nach einer Lektion so dasteht wie vorher. */
 const offenSpeicher = lokalerSpeicher<{ offen: string[] }>('immo.akademie', { offen: [] });
 
 /**
- * Akademie (Z20, 03 S-33 bis S-35): Lernpfad (Kapitel als kurze Spiele), Challenges, Übung am Grundriss, Glossar und
+ * Akademie (Z20, 03 S-33 bis S-35): Lernpfad (Kapitel als kurze Spiele), Challenges, Übungen, Glossar und
  * Mikro-Lektionen (zwei bis vier Minuten), nach Bereichen aufklappbar (13 §4 Paket 6). Status steht als Wort, nie nur als Farbe.
  */
 export function Akademie() {
@@ -26,7 +25,6 @@ export function Akademie() {
   const lernpfad = useLernpfadFortschritt();
   const lektionen = lektionSpeicher.use();
   const { offen } = offenSpeicher.use();
-  const uebung = uebungSpeicher.use();
   const geplant = nochGeplant(KAPITEL).length;
   const kapitelFertig = KAPITEL.filter((k) => lernpfad.kapitel[k.id]?.abgeschlossen).length;
   const challenges = challengeSpeicher.use();
@@ -37,7 +35,7 @@ export function Akademie() {
       <h1 className="mt-0 text-3xl">Akademie</h1>
       <p className="max-w-prose text-lg text-muted">
         Hier lernst du die Werkzeuge, mit denen du im Spiel entscheidest: in Kapiteln, Challenges, kurzen
-        Lektionen, einer Übung am Grundriss und im Glossar.
+        Lektionen, Übungen und im Glossar.
       </p>
 
       <section aria-labelledby="akademie-lernpfad" className="mt-6 border-t border-border-decor pt-4">
@@ -68,18 +66,7 @@ export function Akademie() {
         </Link>
       </section>
 
-      <section aria-labelledby="akademie-uebung" className="mt-8 border-t border-border-decor pt-4">
-        <h2 id="akademie-uebung" className="m-0 text-2xl">
-          Übung: Schnitt erkennen
-        </h2>
-        <p className="mt-1 max-w-prose">
-          Zwei Grundrisse mit gleicher Fläche, eine Entscheidung. Jede Runde zeigt neue Wohnungen.{' '}
-          {uebungStand(uebung.letzte)}
-        </p>
-        <Link to="/uebung/schnitt" className={knopfUmriss}>
-          Grundrisse vergleichen
-        </Link>
-      </section>
+      <Uebungen />
 
       <section aria-labelledby="akademie-glossar" className="mt-8 border-t border-border-decor pt-4">
         <h2 id="akademie-glossar" className="m-0 text-2xl">

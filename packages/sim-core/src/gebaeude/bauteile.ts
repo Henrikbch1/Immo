@@ -198,6 +198,11 @@ function traegerFuer(baujahr: number, z: Zufall): Heizungstraeger {
   return 'WP';
 }
 
+/** Heizungsträger zum Schlüssel (Angebot oder Objekt), vor und nach dem Kauf derselbe. */
+export function heizungstraeger(seed: string, schluessel: string, baujahr: number): Heizungstraeger {
+  return traegerFuer(baujahr, strom(seed, 'BUILDING', 'erzeugen', schluessel, 'traeger'));
+}
+
 /** Startzustand aller Bauteile (Strom `BUILDING`, Schlüssel `schluessel` und Bauteil). */
 function bauteileErzeugen(a: {
   schluessel: string;

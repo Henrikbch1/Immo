@@ -5,6 +5,7 @@
 import {
   type AngebotSicht,
   AUFDECKUNGSMATRIX,
+  fehltImInserat,
   type Hilfestufe,
   type Merkmal,
   type MonthIndex,
@@ -12,6 +13,7 @@ import {
   type PruefArt,
   plusMonate,
   type RundgangSicht,
+  type Spielstand,
   type Wissensstand,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
@@ -328,4 +330,13 @@ export function dauerText(min: number, max: number): string {
 export function fertigText(jetzt: MonthIndex, min: number, max: number): string {
   const von = monatLang(plusMonate(jetzt, min));
   return min === max ? von : `zwischen ${von} und ${monatLang(plusMonate(jetzt, max))}`;
+}
+
+/** Den Energieausweis nennt das Inserat, oder du siehst ihn bei der Besichtigung und in den Unterlagen. */
+export function ausweisSichtbar(stand: Spielstand, sicht: AngebotSicht): boolean {
+  return (
+    !fehltImInserat(stand.meta.seed, sicht.id) ||
+    sicht.erledigt.some((e) => e.art !== 'GUTACHTER' && e.ergebnis === 'FERTIG') ||
+    (sicht.rundgang?.gesehen ?? 0) > 0
+  );
 }

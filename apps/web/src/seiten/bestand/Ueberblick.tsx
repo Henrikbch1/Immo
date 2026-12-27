@@ -1,6 +1,13 @@
-import { monatsbericht, type ObjektDetail, offeneEntscheidungen, type Spielstand } from '@immo/sim-core';
+import {
+  ausweisVomObjekt,
+  monatsbericht,
+  type ObjektDetail,
+  offeneEntscheidungen,
+  type Spielstand,
+} from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { Wasserfall } from '../../komponenten/diagramme/Wasserfall.tsx';
+import { AusweisBereich } from '../../komponenten/energie/AusweisBereich.tsx';
 import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
@@ -28,6 +35,7 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
   const ids = new Set([objekt?.dealId, ...d.einheiten.map((e) => e.id)]);
   const demnaechst = monatsbericht(stand, stand.uhr.monat).demnaechst.filter((t) => ids.has(t.id));
   const offen = offeneEntscheidungen(stand);
+  const ausweis = ausweisVomObjekt(stand, d.objektId);
   const rev = stand.review[d.objektId];
   const beschreibung = `Cashflow nach Finanzierung im ${monatLang(c.monat)}: ${euroMitVorzeichen(c.nachFinanzierungCent, true)}.`;
 
@@ -67,6 +75,13 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
         )}
       </section>
       {objekt?.maengel ? <Maengel stand={stand} objekt={objekt} /> : null}
+      {ausweis ? (
+        <AusweisBereich
+          a={ausweis}
+          flaecheM2x100={d.einheiten.reduce((n, e) => n + e.flaecheM2x100, 0)}
+          titelEbene="h3"
+        />
+      ) : null}
       <section aria-labelledby="dn-titel">
         <h3 id="dn-titel" className="mt-0 mb-2 text-lg">
           Demnächst

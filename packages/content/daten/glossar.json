@@ -903,5 +903,45 @@
     "verwandt": ["leerstand", "mikrolage"],
     "lektion": "l33",
     "vault": ["[[Mikroapartment]]"]
+  },
+  {
+    "id": "energieausweis",
+    "wort": "Energieausweis",
+    "synonyme": ["Verbrauchsausweis", "Bedarfsausweis", "Energiepass"],
+    "kurz": "Dokument zum Energiebedarf oder Verbrauch eines Hauses mit einer Klasse von A+ bis H. Er gilt zehn Jahre und muss bei Verkauf und Neuvermietung spätestens zur Besichtigung vorliegen, ab 2027 auch bei der Verlängerung eines Mietvertrags.",
+    "rechtsgrundlage": "§§ 79 bis 88 GModG",
+    "stand": "2026-12-27",
+    "verwandt": ["endenergie", "co2-kostenaufteilung"],
+    "lektion": "l35",
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, § 80: Energieausweise",
+        "url": "https://www.gesetze-im-internet.de/geg/__80.html",
+        "stand": "2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "endenergie",
+    "wort": "Endenergie",
+    "synonyme": ["Endenergiekennwert", "Energiekennwert"],
+    "kurz": "Die Energie, die im Haus für Heizung und Warmwasser ankommt, etwa als Gas, Öl oder Strom. Der Kennwert gibt sie in Kilowattstunden je Quadratmeter Nutzfläche und Jahr an und bestimmt die Klasse im Energieausweis.",
+    "formel": {
+      "text": "Endenergie im Jahr / Gebäudenutzfläche",
+      "beispiel": "14.500 kWh auf 100 m²: 145 kWh je m², Klasse E"
+    },
+    "rechtsgrundlage": "§ 86 GModG, Anlage 10",
+    "stand": "2026-12-27",
+    "verwandt": ["energieausweis", "nebenkostenabrechnung"],
+    "lektion": "l35",
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, Anlage 10: Energieeffizienzklassen",
+        "url": "https://www.gesetze-im-internet.de/geg/anlage_10.html",
+        "stand": "2026-12-27"
+      }
+    ]
   }
 ]
