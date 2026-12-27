@@ -62,7 +62,8 @@ export function briefAusEingabe(f: NkEingabe): BriefDaten | null {
     co2VermieterCent: co2,
     kostenCent: zeilen.reduce((n, z) => n + z.anteilCent, 0),
     vorausCent: cent('voraus') * monate,
-    vorausText: `${monate} × ${euro(cent('voraus'))}`,
+    monate,
+    vorausText: `${monate} × ${euro(cent('voraus'), cent('voraus') % 100 === 0)}`,
   };
 }
 
