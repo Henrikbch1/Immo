@@ -243,9 +243,9 @@ function Quellen({ l }: { l: LektionDaten }) {
             <li key={w.url}>
               <a href={w.url} target="_blank" rel="noreferrer" className={textLinkZiel}>
                 {w.titel}
-              </a>
-              , Stand {standText(w.stand)}
-              {w.auszug ? ', nur im Auszug gelesen' : ''}
+              </a>{' '}
+              (Stand {standText(w.stand)}
+              {w.auszug ? ', nur im Auszug gelesen' : ''})
             </li>
           ))}
         </ul>
