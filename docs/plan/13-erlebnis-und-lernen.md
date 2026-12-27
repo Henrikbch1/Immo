@@ -122,7 +122,8 @@ Grundriss, Wirkung des Schnitts auf Nachfrage und Miete (LR-92), Plan in der Mar
 Einbauküche, Mehrfamilienhäuser haben Fassade und Grundriss je Wohnung, und die Pläne stehen auch im Bestand. Mehr Vielfalt für kleine
 Wohnungen (30 m²: vier Raumanordnungen) ist offen.
 
-**Stand 27.12.2026:** Der Rundgang ist geplant in `sprints/ZR.md`. Name, Straße und Fassade der Wohnung („Gesicht“) folgen später.
+**Stand 27.12.2026:** Der Rundgang ist geplant in `sprints/ZR.md`. Abweichend von oben darfst du alle 14 Stellen ansehen (Q22), der Termin kostet
+dafür mehr Aktionspunkte. Name, Straße und Fassade der Wohnung („Gesicht“) folgen später.
 
 ### Paket 3 – Papier: Unterlagen selbst lesen
 *Umfang: ein Sprint.*
