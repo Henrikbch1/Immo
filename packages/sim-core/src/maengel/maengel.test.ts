@@ -132,6 +132,33 @@ describe('Folgen kosten Geld', () => {
     );
   });
 
+  it.each([
+    ['ELEKTRIK', 'ETW'],
+    ['ELEKTRIK', 'MFH'],
+    ['FENSTER', 'MFH'],
+    ['DACH', 'MFH'],
+  ] as const)('%s (%s): macht Ärger, der Austausch kostet und beendet ihn', (bauteil, art) => {
+    const m: Mangel = { code: 'GEWERK', kostenCent: KOSTEN, bauteil };
+    let s = startMitObjekt(WELT, undefined, art, [m]);
+    expect(mangel(s)).toMatchObject({ status: 'BEKANNT', bauteil });
+    for (let i = 0; i < 200 && mangel(s)?.status !== 'AKUT'; i++) s = monate(s, WELT, 1);
+    expect(mangel(s)?.status).toBe('AKUT');
+    if (bauteil === 'DACH') {
+      // Der Schaden am eigenen Dach steht auf deiner Rechnung, nicht auf der einer Gemeinschaft.
+      expect(Object.values(s.versicherung.schaeden).some((x) => x.bauteil === 'DACH')).toBe(true);
+    } else {
+      expect(mangelMinderungBp(s, 'O1')).toBe(pw(`mangel.gewerk.minderung.${bauteil}`));
+      expect(post(s, 'MANGEL_ENTDECKT')).toHaveLength(2);
+    }
+    s = tue(s, WELT, { typ: 'massnahmePlanen', objektId: 'O1', bauteil, umfang: 'INSTANDSETZUNG' });
+    s = tue(s, WELT, { typ: 'angeboteEinholen', projektId: 'PRJ-O1-1' });
+    s = tue(s, WELT, { typ: 'beauftragen', projektId: 'PRJ-O1-1', angebotNr: 1 });
+    for (let i = 0; i < 24 && s.projekte['PRJ-O1-1']?.status !== 'ABGENOMMEN'; i++) s = monate(s, WELT, 1);
+    expect(mangel(s)).toMatchObject({ status: 'ERLEDIGT', projektId: 'PRJ-O1-1' });
+    expect(mangelMinderungBp(s, 'O1')).toBe(0);
+    expect(pruefeInvarianten(s)).toEqual([]);
+  });
+
   it('Feuchte: zeigt sich, mindert die Miete, die Sanierung kostet und behebt sie', () => {
     let s = kauf(M.FEUCHTE);
     for (let i = 0; i < 120 && mangel(s)?.status === 'VERDECKT'; i++) s = monate(s, WELT, 1);

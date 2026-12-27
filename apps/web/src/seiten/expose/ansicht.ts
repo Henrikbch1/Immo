@@ -6,7 +6,6 @@ import {
   type AngebotSicht,
   AUFDECKUNGSMATRIX,
   type Hilfestufe,
-  type MangelCode,
   type Merkmal,
   type MonthIndex,
   type Objektart,
@@ -55,14 +54,6 @@ export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string
   BESICHTIGUNG: { name: 'Besichtigung', knopf: 'Besichtigung buchen', erledigt: 'Besichtigt' },
   UNTERLAGEN: { name: 'Unterlagen', knopf: 'Unterlagen anfordern', erledigt: 'Unterlagen erhalten' },
   GUTACHTER: { name: 'Gutachter', knopf: 'Gutachter bestellen', erledigt: 'Bericht erhalten' },
-};
-
-export const MANGEL_NAME: Readonly<Record<MangelCode, string>> = {
-  GEWERK: 'Heizung am Ende ihrer Lebensdauer',
-  FEUCHTE: 'Feuchte',
-  SONDERUMLAGE: 'Sonderumlage der Eigentümergemeinschaft',
-  BAULAST: 'Baulast, sie mindert den Wert',
-  MIETRUECKSTAND: 'Mietrückstand des Mieters',
 };
 
 const QUELLE_NAME = {

@@ -31,6 +31,8 @@ export interface AngebotSicht {
   erledigt: AngebotsWissen['erledigt'];
   /** Belegte Mängel mit Kosten (aus Unterlagen). */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Bauteil zum belegten Mangel; fehlt bei Prüfungen von vor ZR. */
+  befundBauteile: NonNullable<AngebotsWissen['befundBauteile']>;
   /** Nur MFH: Einheitenliste des Exposés mit dem Prüfstand je Einheit (Mieterliste aus den Unterlagen). */
   einheiten?: readonly EinheitSicht[];
 }
@@ -88,6 +90,7 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     laufend: w?.laufend ?? [],
     erledigt: w?.erledigt ?? [],
     befunde: w?.befunde ?? {},
+    befundBauteile: w?.befundBauteile ?? {},
     ...(a.expose.einheiten ? { einheiten: einheitenSicht(a.expose.einheiten, w) } : {}),
   };
 }

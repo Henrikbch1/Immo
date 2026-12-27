@@ -42,6 +42,8 @@ describe('Hash je Szenario (Golden)', () => {
     // verdeckten Mängeln) und das neue Feld `wahr.maengel[].bauteil`.
     // ZG: neuer Hash. Im Vergleich beider Stände ändern sich nur Angebote der Art MFH: Wohnungen übereinander sind gleich groß
     // (`hausAufteilung`), dazu die daraus folgenden Mieten, Hauskosten, Mängelkosten und Preise. Eigentumswohnungen bleiben gleich.
-    expect(spielstandHash(s)).toBe('7f9262c8ce3e501a090821cf20071ef7e44c4dbc047b31bd8308fde60f6039ef');
+    // ZR T2: neuer Hash. Im Vergleich beider Stände ändert sich nur `angebote.*.wahr.maengel[].bauteil`: Das Gewerk trifft nicht mehr
+    // immer die Heizung. Preise, Kosten und Zufallsströme sind gleich.
+    expect(spielstandHash(s)).toBe('3c122f511f7a848323d8252917886c7034cb5e9ee37b7e89d0af4d554c174c4a');
   });
 });

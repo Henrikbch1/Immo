@@ -2,7 +2,8 @@
  * Mängel-Engine (Sprint ZF, A09 nach Gebäude, Versammlung und Verkauf): Verdeckte Mängel zeigen sich, und behobene
  * verschwinden. Die Engine liest nur, was die anderen Engines im Monat getan haben, und führt den Stand am Objekt nach.
  *
- * - Gewerk: bekannt seit der Übergabe; `AKUT`, solange das Bauteil ausgefallen ist; erledigt, sobald es ersetzt ist.
+ * - Gewerk: bekannt seit der Übergabe; `AKUT`, solange Heizung oder Dach ausgefallen sind, bei Elektrik und Fenstern nach einem
+ *   Monatswurf mit Mietminderung; erledigt, sobald das Bauteil ersetzt ist.
  * - Feuchte: Monatswurf (Strom `BUILDING`), danach `AKUT` mit Mietminderung, bis die Sanierung fertig ist.
  * - Sonderumlage: bekannt mit der Einladung, erledigt, sobald die Gemeinschaft das Bauteil ersetzt hat.
  * - Baulast: Ein Kaufinteressent sieht im Baulastenverzeichnis nach.
@@ -13,6 +14,7 @@ import type { Objekt } from '../bestand/typen.ts';
 import { bauteilVon } from '../gebaeude/bauteile.ts';
 import { gebaeudeOrNull } from '../gebaeude/select.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { info } from '../vermietung/meldung.ts';
 import { wegIdFuer } from '../weg/hausgeld.ts';
@@ -52,6 +54,15 @@ function naechsterStand(
       if (!b.mangel) {
         const projektId = abgenommen(s, o.id, m.bauteil, monat);
         return { mangel: { ...m, status: 'ERLEDIGT', ...(projektId ? { projektId } : {}) } };
+      }
+      if (m.bauteil === 'ELEKTRIK' || m.bauteil === 'FENSTER') {
+        // Beide fallen nicht ganz aus: Ab dem ersten Ärger mindert der Mieter, bis das Bauteil ersetzt ist (ZR).
+        if (m.status === 'AKUT') return { mangel: m };
+        const aerger =
+          ctx.rng('BUILDING', monat, o.id, 'gewerk').ganz(0, EINS - 1, 0) <
+          pw(`mangel.gewerk.rate.${m.bauteil}`);
+        if (!aerger) return { mangel: m };
+        return { mangel: { ...m, status: 'AKUT' }, fund: istVermietet(s, o.id) ? 'MIETER' : 'SELBST' };
       }
       const status = b.ausgefallenSeit !== undefined ? 'AKUT' : 'BEKANNT';
       return { mangel: m.status === status ? m : { ...m, status } };

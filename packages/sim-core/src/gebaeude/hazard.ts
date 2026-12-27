@@ -18,7 +18,10 @@ export function hazard(b: Bauteil, monat: MonthIndex): Bp {
   if (!hatHazard(b.typ) || b.ausgefallenSeit !== undefined) return bp(0);
   const verhaeltnis = alterMonate(b, monat) / lebensdauerMonate(b);
   const h = pw(`building.hazard.h0.${b.typ}`) * powInt(verhaeltnis, pw('building.hazard.k'));
-  // Eine Heizung, die beim Kauf schon am Ende war, fällt deutlich öfter aus (ZF).
-  const mindest = b.mangel && b.typ === 'HEIZUNG' ? pw('mangel.gewerk.ausfallrate') : 0;
+  // Was dir gehört und beim Kauf schon am Ende war, fällt deutlich öfter aus: Heizung (ZF), im eigenen Haus auch das Dach (ZR).
+  const mindest =
+    b.mangel && b.eigentum === 'SE' && (b.typ === 'HEIZUNG' || b.typ === 'DACH')
+      ? pw('mangel.gewerk.ausfallrate')
+      : 0;
   return bp(Math.max(mindest, Math.min(pw('building.hazard.max'), roundHalfAwayFromZero(h))));
 }

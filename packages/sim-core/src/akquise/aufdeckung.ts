@@ -8,9 +8,11 @@ import { kommtVomMakler } from '../angebote/select.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
 import type { Fehler } from '../befehle/befehle.ts';
 import { bucheSofort } from '../buch/konto.ts';
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { bp, type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom, type Zufall } from '../kern/zufall.ts';
+import { bauteilZu } from '../maengel/logik.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { type AkquiseParameter, akquiseParameter } from './parameter.ts';
 import {
@@ -92,6 +94,8 @@ export interface AufdeckungsErgebnis {
   einheiten?: EinheitWissen[];
   /** Mängel, deren Merkmal dieser Schritt voll aufdeckt (✓), mit Kosten. */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Betroffenes Bauteil je Befund. */
+  bauteile: Partial<Record<MangelCode, BauteilTyp>>;
 }
 
 /** Ein Prüfschritt am Angebot: Wissen nach Matrix, Zufall aus dem Strom `INSPECTION` (Ziehung k = Merkmalsindex). */
@@ -135,9 +139,12 @@ export function aufdecken(
     };
   });
   const befunde: Partial<Record<MangelCode, Cents>> = {};
+  const bauteile: Partial<Record<MangelCode, BauteilTyp>> = {};
   for (const mangel of a.wahr.maengel) {
     if (spalte[MANGEL_JE_MERKMAL[mangel.code]] !== 'VOLL') continue;
     befunde[mangel.code] = cents((befunde[mangel.code] ?? 0) + mangel.kostenCent);
+    const bauteil = bauteilZu(mangel);
+    if (bauteil) bauteile[mangel.code] = bauteil;
   }
   // Mieterliste und Mietverträge: Unterlagen decken je Einheit Ist-Miete und Rückstand auf (INV-09: nur hier gelesen).
   const einheiten =
@@ -155,7 +162,7 @@ export function aufdecken(
           }),
         )
       : undefined;
-  return { merkmale, befunde, ...(einheiten ? { einheiten } : {}) };
+  return { merkmale, befunde, bauteile, ...(einheiten ? { einheiten } : {}) };
 }
 
 /** Leeres Wissen zu einem Angebot. */
@@ -187,6 +194,7 @@ export function einarbeiten(
     laufend: w.laufend.filter((l) => l !== auftrag),
     erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
     befunde: { ...w.befunde, ...erg.befunde },
+    befundBauteile: { ...w.befundBauteile, ...erg.bauteile },
     ...(erg.einheiten ? { einheiten: erg.einheiten } : w.einheiten ? { einheiten: w.einheiten } : {}),
   };
 }
@@ -214,6 +222,7 @@ export function ergebnisParams(
     }
   }
   for (const [code, kosten] of Object.entries(erg.befunde)) params[`MANGEL_${code}`] = kosten;
+  for (const [code, bauteil] of Object.entries(erg.bauteile)) params[`BAUTEIL_${code}`] = bauteil;
   return params;
 }
 

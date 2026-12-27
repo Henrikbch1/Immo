@@ -11,6 +11,7 @@
  * - GEWERKE, FEUCHTE, WEG, GRUNDBUCH: Kosten des zugehörigen Mangels in Cent (0 = keiner), siehe `MANGEL_JE_MERKMAL`.
  */
 import type { MangelCode } from '../angebote/typen.ts';
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -82,6 +83,8 @@ export interface AngebotsWissen {
   erledigt: (Pruefauftrag & { ergebnis: 'FERTIG' | 'ABGEBROCHEN' })[];
   /** Belegte Mängel mit Kosten in Cent (aus Unterlagen oder vom Gutachter). Fehlt ein Code, ist nichts belegt. */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Bauteil zum belegten Mangel (ZR): Gewerk vom Gutachter, Sonderumlage aus den Protokollen. */
+  befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
   /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
   einheiten?: EinheitWissen[];
 }

@@ -25,7 +25,7 @@ import {
   wegkaufRateBp,
   type Ziehung,
 } from './logik.ts';
-import { ANGEBOT_PARAMETER, type AngebotParameter, angebotParameter } from './parameter.ts';
+import { ANGEBOT_PARAMETER, type AngebotParameter, angebotParameter, GEWERK_BAUTEILE } from './parameter.ts';
 import { aktiveAngebotIds, anzahlAktiverAngebote } from './select.ts';
 import type { Angebot } from './typen.ts';
 
@@ -157,10 +157,10 @@ describe('Generator ETW (02 §2.3)', () => {
     expect(wahr).toBeLessThan(sichtbar);
   });
 
-  it('ZF: Gewerk nennt die Heizung, Sonderumlage ein Bauteil der Gemeinschaft, andere Mängel keins', () => {
+  it('Gewerk nennt ein Bauteil, das dir gehört (ZR), Sonderumlage ein Bauteil der Gemeinschaft, andere Mängel keins', () => {
     for (const a of BREMEN_2000)
       for (const m of a.wahr.maengel) {
-        if (m.code === 'GEWERK') expect(m.bauteil).toBe('HEIZUNG');
+        if (m.code === 'GEWERK') expect(GEWERK_BAUTEILE[a.objektart]).toContain(m.bauteil);
         else if (m.code === 'SONDERUMLAGE')
           expect(['DACH', 'FASSADE', 'FENSTER', 'LEITUNGEN']).toContain(m.bauteil);
         else expect(m.bauteil).toBeUndefined();
@@ -506,6 +506,8 @@ describe('Parameter', () => {
     const summe = (xs: Record<string, number>) => Object.values(xs).reduce((a, b) => a + b, 0);
     expect(summe(P.motivAnteilBp)).toBe(EINS);
     expect(summe(P.baujahrAnteilBp)).toBe(EINS);
+    expect(summe(P.gewerkEtwBp)).toBe(EINS);
+    expect(summe(P.gewerkMfhBp)).toBe(EINS);
     for (const k of ['ALTBAU', 'NACHKRIEG', 'MODERN', 'JUNG'] as const) {
       expect(P.zustandGutBp[k] + P.zustandSchlechtBp[k]).toBeLessThanOrEqual(EINS);
     }

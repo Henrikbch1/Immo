@@ -22,7 +22,8 @@ function ap(
 
 /** AP je Befehl; Befehle ohne Eintrag kosten nichts. */
 export const AP_KOSTEN = {
-  besichtigungBuchen: 1,
+  /** Q22 (ZR): Du siehst dir alles selbst an, das kostet mehr Zeit als ein Anruf. */
+  besichtigungBuchen: 3,
   unterlagenAnfordern: 1,
   gutachterBestellen: 1,
   mangelBeheben: 1,

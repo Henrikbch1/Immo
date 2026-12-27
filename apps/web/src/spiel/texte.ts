@@ -26,6 +26,7 @@ import { objektName } from '../spiel/namen.ts';
 import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
 import { anzahlMonate, euro, monatKurz, monatLang } from './anzeige.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
+import { gewerkText } from './gewerk.ts';
 import { PROFIL_TEXTE } from './profilTexte.ts';
 import type { WeiterMeldung } from './store.ts';
 
@@ -213,7 +214,7 @@ function unterlagenText(p: Param): string[] {
 }
 
 function gutachterText(p: Param): string[] {
-  const heizung = zahl(p, 'GEWERKE');
+  const gewerk = zahl(p, 'GEWERKE');
   const feuchte = zahl(p, 'FEUCHTE');
   const absaetze = [`Der Gutachter war in ${wohnung(p).replace(/^die /, 'der ')}. Sein Bericht liegt vor.`];
   absaetze.push(
@@ -222,11 +223,11 @@ function gutachterText(p: Param): string[] {
       : 'Die Messung zeigt keine Feuchte.',
   );
   absaetze.push(
-    heizung > 0
-      ? `Die Heizung ist am Ende ihrer Lebensdauer. Der Austausch kostet rund ${euro(heizung, true)}.`
+    gewerk > 0
+      ? `${gewerkText(p.BAUTEIL_GEWERK).bericht} Der Austausch kostet rund ${euro(gewerk, true)}.`
       : 'Heizung, Fenster, Elektrik und Dach machen in den nächsten Jahren voraussichtlich keine großen Sorgen.',
   );
-  if (feuchte + heizung > 0)
+  if (feuchte + gewerk > 0)
     absaetze.push(
       'Der Bericht ist ein Beleg. In der Verhandlung geht der Verkäufer deshalb mit dem Preis herunter, trägt die Kosten aber meist nicht ganz.',
     );
@@ -234,12 +235,29 @@ function gutachterText(p: Param): string[] {
 }
 
 const MANGEL_TITEL: Readonly<Record<string, string>> = {
-  GEWERK: 'Die Heizung ist am Ende',
   FEUCHTE: 'Feuchte in der Wand',
   SONDERUMLAGE: 'Eine Sonderumlage kommt auf dich zu',
   BAULAST: 'Auf deinem Grundstück liegt eine Baulast',
   MIETRUECKSTAND: 'Dein Mieter war schon beim Verkäufer im Rückstand',
 };
+
+/** Hat sich das Gewerk nach der Übergabe gemeldet? Dann kennst du den Mangel schon, neu ist nur der Ärger. */
+const meldetSich = (p: Param): boolean =>
+  p.mangel === 'GEWERK' && (p.durch === 'MIETER' || p.durch === 'SELBST');
+
+function gewerkSatz(p: Param): string {
+  const t = gewerkText(p.bauteil);
+  if (p.durch === 'MIETER') return t.aerger.mieter;
+  return p.durch === 'SELBST' ? t.aerger.selbst : t.uebergabe;
+}
+
+function mangelTitel(p: Param): string {
+  if (p.mangel === 'GEWERK') {
+    const t = gewerkText(p.bauteil);
+    return meldetSich(p) ? t.aerger.titel : t.titel;
+  }
+  return MANGEL_TITEL[String(p.mangel)] ?? 'Ein Mangel an deinem Objekt';
+}
 
 /** Wie der Mangel herauskam, in einem Satz mit den Kosten. */
 function mangelText(p: Param): string {
@@ -247,7 +265,7 @@ function mangelText(p: Param): string {
   const durch = String(p.durch);
   switch (p.mangel) {
     case 'GEWERK':
-      return `Bei der Schlüsselübergabe stehst du vor dem Typenschild der Heizung. Sie ist älter, als sie werden sollte. Der Austausch kostet rund ${kosten}, und bis dahin kann sie jeden Winter ausfallen.`;
+      return `${gewerkSatz(p)} Der Austausch kostet rund ${kosten}.`;
     case 'FEUCHTE':
       if (durch === 'MIETER')
         return `Dein Mieter meldet dunkle Flecken an der Außenwand. Es ist Feuchte. Er mindert ab jetzt die Miete, die Sanierung kostet rund ${kosten}.`;
@@ -291,7 +309,6 @@ function rueckblickText(p: Param): string {
 }
 
 const MANGEL_WEITER: Readonly<Record<string, string>> = {
-  GEWERK: 'Du kannst den Austausch in Ruhe planen oder warten, bis sie ausfällt. Dann drängt die Zeit.',
   FEUCHTE: 'Je länger du wartest, desto länger fehlt dir ein Teil der Miete.',
   SONDERUMLAGE: 'Du stimmst in der Versammlung mit ab. Halte das Geld bereit.',
   BAULAST: 'Eine Baulast lässt sich selten löschen. Rechne beim Verkauf mit einem niedrigeren Preis.',
@@ -484,11 +501,17 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n) => gutachterText(n.params),
   },
   MANGEL_ENTDECKT: {
-    titel: (n) => MANGEL_TITEL[String(n.params.mangel)] ?? 'Ein Mangel an deinem Objekt',
+    titel: (n) => mangelTitel(n.params),
     text: (n, s) => [
       `Es geht um „${objektName(s, String(n.params.objektId))}“. ${mangelText(n.params)}`,
-      rueckblickText(n.params),
-      MANGEL_WEITER[String(n.params.mangel)] ?? '',
+      ...(meldetSich(n.params)
+        ? ['Dass es so kommen kann, wusstest du seit der Übergabe. Der Austausch beendet den Ärger.']
+        : [
+            rueckblickText(n.params),
+            n.params.mangel === 'GEWERK'
+              ? gewerkText(n.params.bauteil).weiter
+              : (MANGEL_WEITER[String(n.params.mangel)] ?? ''),
+          ]),
     ],
   },
   MANGEL_BEHOBEN: {
