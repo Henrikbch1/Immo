@@ -185,6 +185,14 @@ const exposeRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
+// Rundgang (ZR): der Besichtigungstermin zu einem Angebot.
+const rundgangRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId/besichtigung',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/rundgang/Rundgang.tsx'), 'Rundgang'),
+});
+
 const merkliste = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/markt/merkliste',
@@ -681,6 +689,7 @@ const routeTree = wurzel.addChildren([
   cockpitRoute,
   markt,
   exposeRoute,
+  rundgangRoute,
   merkliste,
   kaeufe,
   kauf,

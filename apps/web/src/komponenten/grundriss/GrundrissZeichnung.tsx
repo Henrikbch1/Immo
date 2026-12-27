@@ -6,10 +6,12 @@ import {
   type Raum,
   type RaumArt,
   type Rechteck,
+  type Stelle,
   type Tuer,
   zimmerVon,
 } from '@immo/sim-core';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { type Marke, Marken } from './Marken.tsx';
 import { MoebelZeichen } from './Moebel.tsx';
 import { aufBlatt, lichtflecken, raumTeile, type Sonnenstand } from './sonne.ts';
 import { Umgebung } from './Umgebung.tsx';
@@ -86,6 +88,9 @@ export interface GrundrissZeichnungProps {
   lageplan?: Lageplan;
   /** Klick oder Tipp auf einen Raum. Nur als Abkürzung: Dieselbe Auswahl steht daneben als Liste für Tastatur und Vorlesen. */
   waehleRaum?: ((raum: string) => void) | undefined;
+  /** Stellen des Rundgangs. */
+  marken?: readonly Marke[];
+  waehleMarke?: (stelle: Stelle) => void;
   className?: string;
 }
 
@@ -101,6 +106,8 @@ export function GrundrissZeichnung({
   belegung,
   lageplan,
   waehleRaum,
+  marken,
+  waehleMarke,
   className,
 }: GrundrissZeichnungProps) {
   const id = useId();
@@ -112,7 +119,12 @@ export function GrundrissZeichnung({
   // Etwa 13 Pixel; auf dem Handy bei großen Wohnungen weniger, sonst passt der Name nicht ins Zimmer.
   const schrift = Math.min(13 * jePx, 44);
   const flecken = sonne ? lichtflecken(g, sonne) : [];
-  const hindernisse: Hindernis[] = [...moebel, ...g.tueren.filter((t) => t.art !== 'OFFEN').map(schwenk)];
+  const hindernisse: Hindernis[] = [
+    ...moebel,
+    ...g.tueren.filter((t) => t.art !== 'OFFEN').map(schwenk),
+    // Raumnamen weichen den Marken aus.
+    ...(marken ?? []).map((m) => ({ x: m.x - 11 * jePx, y: m.y - 11 * jePx, b: 22 * jePx, t: 22 * jePx })),
+  ];
   const umriss = `M${g.umriss.map((p) => p.join(' ')).join('L')}Z`;
   return (
     <svg
@@ -204,7 +216,7 @@ export function GrundrissZeichnung({
         <TuerZeichen key={`${t.von}-${t.nach}-${t.x}-${t.y}`} t={t} />
       ))}
       {g.raeume.map((r) => (
-        <Beschriftung key={r.id} r={r} hindernisse={hindernisse} schrift={schrift} />
+        <Beschriftung key={r.id} r={r} hindernisse={hindernisse} schrift={schrift} nurName={!!marken} />
       ))}
       <text
         x={box.x + box.b / 2}
@@ -231,6 +243,7 @@ export function GrundrissZeichnung({
             )),
           )
         : null}
+      {marken ? <Marken marken={marken} jePx={jePx} waehle={waehleMarke} /> : null}
       <Nordpfeil g={g} x={vb.x + vb.b - 74} y={vb.y + vb.t - 58} schrift={schrift} />
     </svg>
   );
@@ -334,13 +347,16 @@ function Beschriftung({
   r,
   hindernisse,
   schrift: normal,
+  nurName = false,
 }: {
   r: Raum;
   hindernisse: readonly Hindernis[];
   schrift: number;
+  /** Ohne Quadratmeter, damit neben den Marken Platz bleibt. */
+  nurName?: boolean;
 }) {
   const name = raumName(r);
-  const m2 = formatRaum(raumM2(r));
+  const m2 = nurName ? '' : formatRaum(raumM2(r));
   // Bei L-Form der größte Teil.
   const feld = raumTeile(r).reduce((a, b) => (b.b * b.t > a.b * a.t ? b : a));
   // Fette Namen laufen breiter als die Zahl darunter.
@@ -349,8 +365,8 @@ function Beschriftung({
   const passend = (normal * (feld.b - 12)) / breiteBei(normal);
   const schrift = passend < normal && passend >= normal * 0.75 ? passend : normal;
   const lang = breiteBei(schrift);
-  const einzeilig = `${name} ${m2}`;
-  const flach = feld.t < schrift * 2.6;
+  const einzeilig = `${name} ${m2}`.trim();
+  const flach = nurName || feld.t < schrift * 2.6;
   const passtQuer = lang <= feld.b - 10;
   const hochkant = !passtQuer && feld.t > lang + 10;
   const b = flach ? einzeilig.length * schrift * 0.52 : lang;

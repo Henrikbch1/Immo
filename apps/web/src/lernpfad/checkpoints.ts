@@ -8,6 +8,8 @@ import { euro, monatKurz } from '../spiel/texte.ts';
 
 const NAME: Partial<Record<BefehlTyp, string>> = {
   besichtigungBuchen: 'Besichtigung',
+  stelleAnsehen: 'Rundgang',
+  genauerHinsehen: 'Rundgang',
   unterlagenAnfordern: 'Unterlagenanforderung',
   gutachterBestellen: 'Bestellung des Gutachters',
   kaufangebot: 'Kaufangebot',

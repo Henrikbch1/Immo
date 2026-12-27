@@ -406,3 +406,44 @@
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
+
+/* Stellen des Rundgangs: Ring, Punkt, Haken. Die Form sagt dasselbe wie die Farbe. */
+.marken .ziel {
+  fill: transparent;
+}
+.waehlbar-marken {
+  cursor: pointer;
+}
+.marken .punkt {
+  fill: var(--action-primary);
+  stroke: var(--bg-raised);
+  stroke-width: 2.5;
+}
+.marken .offen .punkt {
+  fill: var(--bg-raised);
+  stroke: var(--action-primary);
+  stroke-width: 3;
+}
+.marken .wahl {
+  fill: var(--bg-raised);
+  fill-opacity: 0.75;
+  stroke: var(--text-default);
+  stroke-width: 2;
+}
+.marken .haken,
+.marken .hof {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.marken .hof {
+  stroke: var(--bg-raised);
+  stroke-width: 9;
+}
+.marken .haken {
+  stroke: var(--akzent-karmin);
+  stroke-width: 4.5;
+}
+.waehlbar-marken .marke:hover .punkt {
+  stroke-width: 4.5;
+}

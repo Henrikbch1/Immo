@@ -11,6 +11,7 @@ import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
 import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
 import { statusIcon } from './statusIcon.ts';
@@ -194,6 +195,15 @@ function NachrichtZiel({ n }: { n: Nachricht }) {
         <ObjektLink objektId={n.params.objektId} className={textLink}>
           Zum Objekt
         </ObjektLink>
+      </p>
+    );
+  if (
+    (n.code === 'BESICHTIGUNG_TERMIN' || n.code === 'BESICHTIGUNG_ERGEBNIS') &&
+    typeof n.params.angebotId === 'string'
+  )
+    return (
+      <p className="mt-0 mb-4">
+        <RundgangLink id={n.params.angebotId} text="Zur Besichtigung" className={textLink} />
       </p>
     );
   if (n.code === 'GUTACHTER_ERGEBNIS' && typeof n.params.angebotId === 'string')

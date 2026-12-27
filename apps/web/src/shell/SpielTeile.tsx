@@ -80,6 +80,8 @@ function useRueckgaengigHinweis(pfad: string) {
     const gewachsen = r.befehlNr > vorher.current;
     vorher.current = r.befehlNr;
     if (!r.moeglich || !r.letzter) setZeige(null);
+    // Im Rundgang nimmt derselbe Knopf den Anstrich zurück; ein Hinweis nach jeder Stelle wäre lästig (ZR).
+    else if (gewachsen && r.letzter === 'stelleAnstreichen') setZeige(null);
     else if (gewachsen) {
       seit.current = performance.now();
       setZeige({ nr: r.befehlNr, text: BEFEHL_AKTION[r.letzter].tat });

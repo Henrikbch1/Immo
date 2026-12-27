@@ -19,6 +19,7 @@ import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
+import { BesichtigungsBereich } from '../rundgang/BesichtigungsBereich.tsx';
 import { geprueftAnzahl, wissensZeilen } from './ansicht.ts';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
@@ -116,6 +117,8 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             : 'Der Verkäufer hat das Angebot zurückgezogen. Du siehst, was du geprüft hast, kannst aber nichts mehr buchen.'}
         </p>
       ) : null}
+
+      <BesichtigungsBereich stand={stand} sicht={sicht} />
 
       {plan ? (
         <PlanAnsicht

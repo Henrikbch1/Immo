@@ -15,6 +15,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { gewerkText, mangelName } from '../../spiel/gewerk.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { FehlerZeile, useBefehlMitFehler } from '../instandhaltung/befehlMitFehler.tsx';
+import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
 
 /**
  * Mängel am eigenen Objekt (S-21, ZF): nur was du kennst, mit Kosten, Folge und nächstem Schritt. Auch ohne bekannten Mangel
@@ -79,6 +80,15 @@ export function Maengel({ stand, objekt }: { stand: Spielstand; objekt: Objekt }
           ))}
         </ul>
       )}
+      {Object.hasOwn(stand.wissen, objekt.angebotId) && stand.wissen[objekt.angebotId]?.rundgang ? (
+        <p className="mt-2 mb-0">
+          <RundgangLink
+            id={objekt.angebotId}
+            text="Deine Besichtigung vor dem Kauf"
+            className={textLinkZiel}
+          />
+        </p>
+      ) : null}
     </section>
   );
 }

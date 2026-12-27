@@ -101,6 +101,7 @@ export { einrichtung } from './grundriss/moebel.ts';
 export * from './grundriss/parameter.ts';
 export * from './grundriss/schnitt.ts';
 export * from './grundriss/select.ts';
+export { type StellenPunkt, stellenImPlan } from './grundriss/stellen.ts';
 export * from './grundriss/typen.ts';
 export * from './grundriss/uebung.ts';
 export * from './historie/interpolation.ts';
