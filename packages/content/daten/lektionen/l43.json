@@ -1,0 +1,122 @@
+{
+  "id": "l43",
+  "nummer": 43,
+  "bereich": "UNTERLAGEN",
+  "titel": "Verkaufsunterlagen: was in die Käuferbroschüre gehört",
+  "kernaussage": "Zeig alles, was ein Käufer ohnehin prüft, auch die Mängel. Was offen auf dem Tisch liegt, kann dir später niemand vorwerfen.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Eine Käuferbroschüre, im Alltag oft Exposé genannt, fasst dein Objekt auf wenigen Seiten zusammen. Gute Unterlagen sparen Rückfragen, und die Bank des Käufers braucht viele davon ohnehin."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Das gehört hinein",
+      "punkte": [
+        {
+          "titel": "Objekt",
+          "text": "Lage, Fläche, Baujahr, Grundriss und ehrliche Bilder."
+        },
+        {
+          "titel": "Miete",
+          "text": "Kaltmiete je Wohnung, Beginn der Verträge, Rückstände und laufende Kündigungen."
+        },
+        {
+          "titel": "Kosten",
+          "text": "[[hausgeld|Hausgeld]], was davon auf Mieter umlegbar ist, und dein Anteil an der [[erhaltungsruecklage|Rücklage]]."
+        },
+        {
+          "titel": "Zustand",
+          "text": "Wann Heizung, Dach und Fenster erneuert wurden, und welche Mängel du kennst."
+        },
+        {
+          "titel": "Energie",
+          "text": "Der [[energieausweis|Energieausweis]]. Spätestens bei der Besichtigung musst du ihn zeigen."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "So rechnet ein Käufer",
+      "kopf": ["Rechnung", "Betrag"],
+      "zeilen": [
+        ["Kaufpreis", "180.000 €"],
+        ["Kaltmiete im Jahr: 12 × 600 €", "7.200 €"],
+        ["Bruttomietrendite: 7.200 € ÷ 180.000 €", "4,0 %"],
+        ["Kaufpreisfaktor: 180.000 € ÷ 7.200 €", "25"]
+      ],
+      "text": "[[bruttomietrendite|Bruttomietrendite]] und [[kaufpreisfaktor|Kaufpreisfaktor]] stehen in fast jedem Angebot. Nimm nur Mieten, die wirklich fließen, keine erhofften."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Mängel offen nennen",
+      "punkte": [
+        {
+          "titel": "Üblicher Vertrag",
+          "text": "Bei gebrauchten Immobilien schließen Verkäufer die Haftung für Mängel meist aus."
+        },
+        {
+          "titel": "Grenze",
+          "text": "Wer einen Mangel arglistig verschweigt, kann sich auf den Ausschluss nicht berufen."
+        },
+        {
+          "titel": "Vorteil",
+          "text": "Kennt der Käufer den Mangel beim Vertragsschluss, hat er deswegen keine Rechte mehr."
+        }
+      ]
+    },
+    {
+      "art": "LISTE",
+      "titel": "Das bleibt bei dir",
+      "punkte": [
+        {
+          "titel": "Dein Kaufpreis",
+          "text": "Er sagt nichts über den Wert heute und schwächt deine Verhandlung."
+        },
+        {
+          "titel": "Dein Darlehen",
+          "text": "Es wird aus dem Kaufpreis abgelöst und geht den Käufer vorher nichts an."
+        },
+        {
+          "titel": "Namen der Mieter",
+          "text": "In einem Blatt für viele Interessenten haben sie nichts verloren."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Im Keller war vor zwei Jahren eine Wand feucht, die Ursache ist nicht behoben. Der Kaufvertrag soll die Haftung ausschließen. Was machst du?",
+      "antworten": [
+        "Nichts sagen, die Haftung ist ja ausgeschlossen",
+        "Die Feuchte in den Unterlagen nennen, mit Kostenschätzung",
+        "Die Wand streichen und auf Nachfragen warten"
+      ],
+      "richtig": 1,
+      "erklaerung": "Verschweigst du den Mangel arglistig, hilft dir der Ausschluss nicht. Nennst du ihn, kennt der Käufer ihn und kann später daraus nichts mehr ableiten."
+    }
+  ],
+  "begriffe": ["hausgeld", "erhaltungsruecklage", "bruttomietrendite", "kaufpreisfaktor", "energieausweis"],
+  "quelle": {
+    "vault": ["[[Hausgeld-und-Nebenkosten]]"],
+    "web": [
+      {
+        "titel": "§ 444 BGB: Haftungsausschluss",
+        "url": "https://www.gesetze-im-internet.de/bgb/__444.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 442 BGB: Kenntnis des Käufers",
+        "url": "https://www.gesetze-im-internet.de/bgb/__442.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "GModG, § 80: Ausstellung und Verwendung von Energieausweisen",
+        "url": "https://www.gesetze-im-internet.de/geg/__80.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §1.2",
+    "stand": "2026-09-30"
+  }
+}

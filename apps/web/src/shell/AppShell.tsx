@@ -51,7 +51,7 @@ export function AppShell() {
 
   return (
     <div
-      className={`flex min-h-dvh flex-col bg-page text-fg ${mentorOffen ? 'mittel:pr-[22rem]' : ''} mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]`}
+      className={`flex min-h-dvh flex-col bg-page text-fg ${mentorOffen ? 'mittel:pr-[22rem]' : ''} print:block mittel:grid mittel:grid-cols-[88px_minmax(0,1fr)] mittel:grid-rows-[auto_auto_1fr_auto] gross:grid-cols-[224px_minmax(0,1fr)]`}
     >
       {/* biome-ignore lint/a11y/useValidAnchor: Sprunglink; der Klick setzt nur den Fokus, damit die Hash-Route bleibt. */}
       <a
@@ -66,7 +66,7 @@ export function AppShell() {
         Zum Inhalt springen
       </a>
 
-      <header className="sticky top-0 z-20 col-span-2 flex h-14 items-center gap-3 bg-page pr-2 pl-4 mittel:h-[76px] mittel:pr-6 mittel:pl-0 gross:pr-8">
+      <header className="sticky top-0 z-20 col-span-2 flex print:hidden h-14 items-center gap-3 bg-page pr-2 pl-4 mittel:h-[76px] mittel:pr-6 mittel:pl-0 gross:pr-8">
         <Link
           to="/"
           className="flex items-center gap-2 text-fg no-underline mittel:w-[88px] mittel:justify-center gross:w-[224px] gross:justify-start gross:pl-[29px]"
@@ -82,7 +82,7 @@ export function AppShell() {
         </div>
       </header>
 
-      <div className="col-start-2 px-4 pb-3 mittel:px-0 mittel:pr-6 gross:pr-8">
+      <div className="col-start-2 px-4 pb-3 print:hidden mittel:px-0 mittel:pr-6 gross:pr-8">
         <p role="note" className="m-0 text-sm text-muted">
           Lernspiel, keine Anlage-, Steuer- oder Rechtsberatung. Werte vereinfacht, teils geschätzt.{' '}
           <Link to="/quellen" className="text-muted underline hover:text-fg">
@@ -98,7 +98,7 @@ export function AppShell() {
 
       <nav
         aria-label="Hauptnavigation"
-        className="sticky top-[76px] col-start-1 row-start-3 hidden flex-col self-start pt-6 pl-2 mittel:flex gross:pl-3"
+        className="sticky top-[76px] col-start-1 row-start-3 hidden flex-col self-start pt-6 pl-2 mittel:flex print:hidden gross:pl-3"
       >
         {BEREICHE.map((b) => (
           <Link
@@ -124,18 +124,18 @@ export function AppShell() {
         id="inhalt"
         tabIndex={-1}
         // Solange der Stand lädt, füllt das Blatt den Bildschirm: Sonst rutschte die Fußzeile hoch und gleich wieder weg.
-        className={`col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10${ladezustand === 'laedt' ? ' min-h-dvh' : ''}`}
+        className={`col-start-2 row-start-3 min-w-0 max-w-[1280px] flex-1 border-y border-border-decor bg-raised px-4 py-6 shadow-kante mittel:mr-6 mittel:rounded-blatt mittel:border mittel:px-8 mittel:py-8 gross:mr-8 gross:px-12 gross:py-10 print:m-0 print:max-w-none print:border-0 print:bg-transparent print:p-0 print:shadow-none${ladezustand === 'laedt' ? ' min-h-dvh' : ''}`}
       >
-        <div ref={stelle('vorInhalt')} />
+        <div ref={stelle('vorInhalt')} className="print:hidden" />
         <Outlet />
       </main>
 
       <Fusszeile />
       {/* Platz unter dem Seitenende: auf dem Handy für die Leiste (104 px) und die Zeile darüber, sonst für den Hinweis. */}
-      <div aria-hidden className="h-[calc(149px+env(safe-area-inset-bottom))] mittel:hidden" />
+      <div aria-hidden className="print:hidden h-[calc(149px+env(safe-area-inset-bottom))] mittel:hidden" />
       <div ref={stelle('ende')} className="contents" />
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 print:hidden border-t border-border-decor bg-page pb-[env(safe-area-inset-bottom)] mittel:hidden">
         <div ref={stelle('leiste')} className="min-h-[47px]" />
         <nav aria-label="Hauptnavigation" className="grid h-14 grid-cols-5 border-t border-border-decor">
           {BEREICHE.filter((b) => !b.nurMenueMobil).map((b) => (

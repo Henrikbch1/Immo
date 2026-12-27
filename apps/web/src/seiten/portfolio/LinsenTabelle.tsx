@@ -61,7 +61,7 @@ export function LinsenTabelle({
       >
         <table
           aria-rowcount={eintraege.length + 1}
-          className="w-full min-w-[64rem] border-collapse text-left"
+          className="w-full min-w-[54rem] border-collapse text-left"
         >
           <caption className="sr-only">
             Objekte mit den Werten und der Bewertung der Linse {LINSE_TITEL[linse]}
@@ -79,15 +79,15 @@ export function LinsenTabelle({
                   />
                 </label>
               </th>
-              <th scope="col" className={`${kopf} min-w-60`}>
+              <th scope="col" className={`${kopf} min-w-52`}>
                 Objekt
               </th>
               {spalten.map((s) => (
-                <th key={s.id} scope="col" className={`${kopf} min-w-32`}>
+                <th key={s.id} scope="col" className={`${kopf} min-w-28`}>
                   {s.titel}
                 </th>
               ))}
-              <th scope="col" className={`${kopf} min-w-56`}>
+              <th scope="col" className={`${kopf} min-w-44`}>
                 Bewertung: {LINSE_TITEL[linse]}
               </th>
             </tr>

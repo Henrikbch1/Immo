@@ -13,6 +13,7 @@ import { PortfolioKarten } from './PortfolioKarten.tsx';
 import { Summenleiste } from './Summenleiste.tsx';
 import { GRUPPEN_IDS, type GruppeId, LINSEN_IDS, type PortfolioSuche, STANDARD_SUCHE } from './suche.ts';
 import { GRUPPE_TITEL, LINSE_FRAGE, LINSE_TITEL, SORT_TITEL } from './texte.ts';
+import { Vermoegen } from './Vermoegen.tsx';
 
 const feld = 'min-h-11 rounded-bedien border border-border-control bg-raised px-3 text-base font-normal';
 
@@ -92,6 +93,7 @@ export function Portfolio({
         summe={p.summe}
         ersterMonat={p.zeilen.every((z) => z.bewertung.CASHFLOW.code === 'cashflow.offen')}
       />
+      <Vermoegen zeilen={p.zeilen} />
       <Klumpen klumpen={p.klumpen} regionName={regionName} />
 
       <section aria-labelledby="register-titel">

@@ -14,6 +14,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { terminText } from '../monatsbericht/ansicht.ts';
+import { BroschuereLink } from '../verkauf/BroschuereLink.tsx';
 import { Maengel } from './Maengel.tsx';
 
 /** Überblick (S-21): Cashflow-Wasserfall des Objekts, offene Entscheidungen, Demnächst, Erwartet gegen Ist. */
@@ -133,6 +134,9 @@ export function Ueberblick({ stand, d }: { stand: Spielstand; d: ObjektDetail })
           >
             Verkauf vorbereiten
           </Link>
+        </p>
+        <p className="mt-1 mb-0">
+          <BroschuereLink objektId={d.objektId} />
         </p>
       </section>
     </div>

@@ -44,4 +44,5 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l40: 'Vom Auftrag bis zur Abnahme',
   l41: 'Mieter finden: vom Inserat bis zum Vertrag',
   l42: 'Die Miete erhöhen: Grenze, Frist, Schreiben',
+  l43: 'Verkaufsunterlagen: was in die Käuferbroschüre gehört',
 };

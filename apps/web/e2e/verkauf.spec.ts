@@ -5,6 +5,28 @@ import { axePruefen, legeStandAb, naechsterMonat, setzeThema } from './hilfen.ts
 /** Objekt O1 mit Darlehen L1 (Restschuld 125.000 €), Zinsbindung weit entfernt. */
 const stand = () => standMitBindungsende(60).envelope;
 
+test('Käuferbroschüre: Preis ändern, Angaben auf dem Blatt, Druck ohne App-Rahmen', async ({ page }) => {
+  await legeStandAb(page, stand());
+  await page.goto('./#/spiel/aktuell/bestand/O1/verkauf');
+  await page.getByRole('link', { name: 'Käuferbroschüre ansehen' }).click();
+  const blatt = page.getByRole('article');
+  await expect(blatt.getByRole('heading', { name: 'Bekannte Mängel' })).toBeVisible();
+  await page.getByLabel('Kaufpreis in der Broschüre').fill('200000');
+  await expect(blatt).toContainText('200.000');
+  // Dein Darlehen geht den Käufer nichts an.
+  await expect(blatt).not.toContainText(/Restschuld|Darlehen|125\.000/);
+  await expect(page.locator('main')).not.toContainText(/[–—]| · /);
+  for (const thema of ['hell', 'dunkel'] as const) {
+    await setzeThema(page, thema);
+    await axePruefen(page, `broschuere ${thema}`);
+  }
+  await page.emulateMedia({ media: 'print' });
+  await expect(blatt).toBeVisible();
+  await expect(page.getByRole('button', { name: /Drucken/ })).toBeHidden();
+  await expect(page.locator('header').first()).toBeHidden();
+  await expect(page.locator('footer')).toBeHidden();
+});
+
 test.describe('Verkauf ohne Gratis-Gewinn (Z16)', () => {
   test('Gutachten, Netto-Vorschau, Inserat, Gebot, Vollzug: der Verkauf läuft bis zum Ende, Restschuld und Makler fließen ab', async ({
     page,
