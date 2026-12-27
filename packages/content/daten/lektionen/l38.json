@@ -1,0 +1,106 @@
+{
+  "id": "l38",
+  "nummer": 38,
+  "bereich": "UNTERLAGEN",
+  "titel": "Vom Hausgeld zur Nebenkostenabrechnung",
+  "kernaussage": "Die Hausgeldabrechnung ist an dich gerichtet, nicht an deinen Mieter: Einen Teil davon trägst du immer selbst.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Die Hausverwaltung schickt dir einmal im Jahr die Abrechnung über das [[hausgeld|Hausgeld]]. Für deinen Mieter machst du daraus eine eigene [[nebenkostenabrechnung|Nebenkostenabrechnung]]. Einfach weiterleiten geht nicht."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Was auf den Mieter darf",
+      "kopf": ["Umlagefähig", "Bleibt bei dir"],
+      "zeilen": [
+        ["Grundsteuer, Wasser, Müll", "Verwaltung und Kontoführung"],
+        ["Reinigung, Garten, Hauswart", "Reparaturen und Instandhaltung"],
+        ["Versicherung, Allgemeinstrom", "Zuführung zur Rücklage"],
+        ["Aufzug, Heizung, Warmwasser", "dein Anteil an den CO₂-Kosten"]
+      ],
+      "text": "Umlagefähig ist nur, was im Katalog der [[betriebskosten|Betriebskosten]] steht und im Mietvertrag vereinbart ist."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Diese Unterlagen brauchst du",
+      "punkte": [
+        {
+          "titel": "Mietvertrag",
+          "text": "Was ist vereinbart, wie wird verteilt, wie hoch ist die Vorauszahlung?"
+        },
+        {
+          "titel": "Hausgeld",
+          "text": "Die Einzelabrechnung deiner Wohnung mit allen Positionen."
+        },
+        {
+          "titel": "Messdienst",
+          "text": "Heizung und Warmwasser nach Verbrauch, mit der Aufteilung der CO₂-Kosten."
+        },
+        {
+          "titel": "Grundsteuer",
+          "text": "Der Bescheid kommt von der Stadt direkt an dich."
+        }
+      ]
+    },
+    {
+      "art": "LISTE",
+      "titel": "Das muss in jeder Abrechnung stehen",
+      "punkte": [
+        {
+          "titel": "Gesamtkosten",
+          "text": "Der Betrag für das ganze Haus, je Kostenart."
+        },
+        {
+          "titel": "Schlüssel",
+          "text": "Wonach du verteilst. Ohne Vereinbarung gilt die Wohnfläche, bei erfasstem Verbrauch der Verbrauch."
+        },
+        {
+          "titel": "Anteil",
+          "text": "Die Rechnung für diese Wohnung."
+        },
+        {
+          "titel": "Vorauszahlungen",
+          "text": "Was der Mieter im Zeitraum schon gezahlt hat."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Die Fristen",
+      "kopf": ["Was", "Wie lange"],
+      "zeilen": [
+        ["Abrechnungszeitraum", "höchstens 12 Monate"],
+        ["Abrechnung kommt beim Mieter an", "12 Monate nach Ende des Zeitraums"],
+        ["Mieter kann Einwände erheben", "12 Monate ab Zugang"]
+      ],
+      "text": "Kommt die Abrechnung zu spät, ist eine Nachzahlung ausgeschlossen. Ein Guthaben bekommt der Mieter trotzdem."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Deine Hausgeldabrechnung nennt 2.900 € für die Wohnung. Darin sind 340 € Verwaltung und 610 € Rücklage. Was davon kann höchstens auf den Mieter?",
+      "antworten": ["2.900 €", "2.560 €", "1.950 €"],
+      "richtig": 2,
+      "erklaerung": "2.900 € minus 340 € minus 610 € sind 1.950 €. Reparaturen und dein Anteil an den CO₂-Kosten kämen noch weg. Die Grundsteuer kommt dazu, weil sie nicht im Hausgeld steckt."
+    }
+  ],
+  "begriffe": ["nebenkostenabrechnung", "hausgeld", "betriebskosten", "umlageschluessel"],
+  "quelle": {
+    "vault": [
+      "[[Nebenkostenabrechnung]]",
+      "[[Hausgeld-und-Nebenkosten]]",
+      "[[Umlageschluessel]]",
+      "[[Betriebskosten]]"
+    ],
+    "web": [
+      {
+        "titel": "§ 556 BGB: Vereinbarungen über Betriebskosten",
+        "url": "https://www.gesetze-im-internet.de/bgb/__556.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §2",
+    "stand": "2026-09-30"
+  }
+}

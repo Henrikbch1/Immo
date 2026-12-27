@@ -457,6 +457,7 @@
     "rechtsgrundlage": "§ 556 Abs. 3 BGB",
     "stand": "2026-09-30",
     "verwandt": ["betriebskosten", "umlageschluessel"],
+    "lektion": "l38",
     "vault": ["[[Nebenkostenabrechnung]]"]
   },
   {
@@ -674,6 +675,7 @@
     "rechtsgrundlage": "§ 556a BGB, HeizkostenV",
     "stand": "2026-09-30",
     "verwandt": ["betriebskosten", "nebenkostenabrechnung"],
+    "lektion": "l38",
     "vault": ["[[Umlageschluessel]]"]
   },
   {

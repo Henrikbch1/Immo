@@ -6,7 +6,7 @@ import { Begriff } from '../../komponenten/Begriff.tsx';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { ErklaerLink } from '../../komponenten/ErklaerLink.tsx';
-import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -61,7 +61,10 @@ export function Abrechnung() {
         Du rechnest die <Begriff id="betriebskosten">Betriebskosten</Begriff> des Jahres mit deinem Mieter ab,
         verteilt nach dem <Begriff id="umlageschluessel">Umlageschlüssel</Begriff>. Er hat dafür
         Vorauszahlungen geleistet. Spielvereinfachung: Die Kosten kommen aus dem Hausgeld deiner Wohnung, die
-        Regeln stammen aus § 2 BetrKV und § 556 BGB. Das ist keine Rechtsberatung.
+        Regeln stammen aus § 2 BetrKV und § 556 BGB. Das ist keine Rechtsberatung.{' '}
+        <Link to="/uebung/nebenkosten" className={textLink}>
+          Schritt für Schritt üben
+        </Link>
       </p>
       <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
         {meldung}

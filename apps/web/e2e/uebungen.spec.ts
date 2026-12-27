@@ -23,5 +23,38 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await page.getByRole('button', { name: 'Nächster Ausweis' }).click();
       await expect(page.getByRole('heading', { level: 2, name: /^Ausweis 2/ })).toBeVisible();
     });
+
+    test('Nebenkosten abrechnen: fünf Schritte bis zum Schreiben, dann mit eigenen Zahlen', async ({
+      page,
+    }) => {
+      await page.goto('./#/uebung/nebenkosten');
+      await page.getByRole('checkbox').first().check();
+      await page.getByRole('button', { name: 'Auswahl prüfen' }).click();
+      await textUndBreite(page);
+      await axePruefen(page, `uebung-nebenkosten-1-${thema}`);
+      await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+      for (const n of [2, 3, 4]) {
+        await expect(
+          page.getByRole('heading', { level: 2, name: new RegExp(`^Schritt ${n} von 5`) }),
+        ).toBeFocused();
+        await page.getByRole('textbox', { name: 'Dein Ergebnis' }).fill('100');
+        await page.getByRole('button', { name: 'Ergebnis prüfen' }).click();
+        await textUndBreite(page);
+        await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+      }
+      await page.getByRole('radio').nth(1).check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+      await page.getByRole('button', { name: 'Abrechnung ansehen' }).click();
+      await expect(page.getByRole('article', { name: 'Betriebskostenabrechnung' })).toBeVisible();
+      await textUndBreite(page);
+      await axePruefen(page, `uebung-nebenkosten-brief-${thema}`);
+
+      await page.getByRole('link', { name: 'Mit eigenen Zahlen rechnen' }).click();
+      await page.getByRole('textbox', { name: 'Gebäudereinigung' }).fill('2.340');
+      // 2.340 € × 62 ÷ 780 = 186 €
+      await expect(page.getByRole('row', { name: /Gebäudereinigung.*186,00\s€/ })).toBeVisible();
+      await textUndBreite(page);
+      await axePruefen(page, `rechner-nebenkosten-${thema}`);
+    });
   });
 }

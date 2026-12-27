@@ -39,4 +39,5 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l35: 'Den Energieausweis lesen',
   l36: 'Wann der Energieausweis dabei sein muss',
   l37: 'Was der energetische Zustand dich kostet',
+  l38: 'Vom Hausgeld zur Nebenkostenabrechnung',
 };

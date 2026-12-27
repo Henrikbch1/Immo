@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { ausweisUebung, uebungSpeicher } from '../../uebung/fortschritt.ts';
-import { uebungStand } from '../uebung/ansicht.ts';
+import { ausweisUebung, nebenkostenUebung, uebungSpeicher } from '../../uebung/fortschritt.ts';
+import { abrechnungsStand, uebungStand } from '../uebung/ansicht.ts';
 
 interface Eintrag {
   zu: string;
@@ -14,6 +14,7 @@ interface Eintrag {
 export function Uebungen() {
   const schnitt = uebungSpeicher.use();
   const ausweis = ausweisUebung.speicher.use();
+  const nebenkosten = nebenkostenUebung.speicher.use();
   const liste: Eintrag[] = [
     {
       zu: '/uebung/schnitt',
@@ -26,6 +27,12 @@ export function Uebungen() {
       titel: 'Energieausweis prüfen',
       text: 'Ein Ausweis liegt auf dem Tisch. Gilt er noch, und passen die Angaben zusammen?',
       stand: uebungStand(ausweis.letzte, 'Ausweisen'),
+    },
+    {
+      zu: '/uebung/nebenkosten',
+      titel: 'Nebenkosten abrechnen',
+      text: 'Aus vier Unterlagen machst du die Abrechnung für deinen Mieter, danach auch mit eigenen Zahlen.',
+      stand: abrechnungsStand(nebenkosten.letzte),
     },
   ];
   return (
