@@ -1,23 +1,28 @@
 import {
   type AngebotSicht,
+  ausweisVomAngebot,
   EXPOSE_BAUSTEINE,
+  type MangelCode,
   offenerDealZu,
   type Spielstand,
   spielerSicht,
 } from '@immo/sim-core';
 import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { AusweisBereich } from '../../komponenten/energie/AusweisBereich.tsx';
 import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.tsx';
 import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { mangelName } from '../../spiel/gewerk.ts';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
-import { geprueftAnzahl, MANGEL_NAME, wissensZeilen } from './ansicht.ts';
+import { BesichtigungsBereich } from '../rundgang/BesichtigungsBereich.tsx';
+import { ausweisSichtbar, geprueftAnzahl, wissensZeilen } from './ansicht.ts';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
 import { ExposeText } from './ExposeText.tsx';
@@ -88,7 +93,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   const zeilen = wissensZeilen(sicht, hilfestufe);
   const befunde = Object.entries(sicht.befunde).filter(
     ([, kosten]) => kosten !== undefined && kosten > 0,
-  ) as [keyof typeof MANGEL_NAME, number][];
+  ) as [MangelCode, number][];
   // Belege liefern nur Unterlagen und Gutachter; die Besichtigung gibt einen Eindruck.
   const belegDa = sicht.erledigt.some((e) => e.art !== 'BESICHTIGUNG' && e.ergebnis === 'FERTIG');
   const summe = befunde.reduce((n, [, k]) => n + k, 0);
@@ -114,6 +119,8 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             : 'Der Verkäufer hat das Angebot zurückgezogen. Du siehst, was du geprüft hast, kannst aber nichts mehr buchen.'}
         </p>
       ) : null}
+
+      <BesichtigungsBereich stand={stand} sicht={sicht} />
 
       {plan ? (
         <PlanAnsicht
@@ -153,7 +160,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
                         key={code}
                         className="flex items-baseline justify-between gap-4 border-b border-border-decor py-2"
                       >
-                        <span>{MANGEL_NAME[code]}</span>
+                        <span>{mangelName(code, sicht.befundBauteile[code])}</span>
                         <span className="tabular shrink-0 font-medium">{euro(kosten, true)}</span>
                       </li>
                     ))}
@@ -189,6 +196,10 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
 
         <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">
           <ExposeText sicht={sicht} haus={haus} hilfestufe={hilfestufe} />
+          <AusweisBereich
+            a={ausweisSichtbar(stand, sicht) ? ausweisVomAngebot(stand, sicht.id) : null}
+            flaecheM2x100={sicht.expose.flaecheM2x100}
+          />
 
           <section aria-labelledby="rechnen-titel">
             <h2 id="rechnen-titel" className="mt-0 mb-2 text-xl">

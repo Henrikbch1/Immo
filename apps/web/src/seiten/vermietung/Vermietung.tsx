@@ -1,5 +1,7 @@
+import { ausweisVomObjekt } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { pflichtangaben } from '../../komponenten/energie/texte.ts';
 import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -7,6 +9,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { objektName } from '../../spiel/namen.ts';
 import { euro, flaeche, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { LektionLink } from '../uebung/UebungsRahmen.tsx';
 import { vermietungAnsicht } from './ansicht.ts';
 import { BewerberListe } from './BewerberListe.tsx';
 import { Inserat } from './Inserat.tsx';
@@ -39,6 +42,7 @@ export function Vermietung() {
   }
 
   const e = a.einheit;
+  const ausweis = ausweisVomObjekt(stand, e.objektId);
   const inseriert = e.status === 'INSERIERT' || e.status === 'AUSWAHL';
   return (
     <div className="max-w-5xl">
@@ -60,6 +64,19 @@ export function Vermietung() {
 
       {e.status === 'LEER_HERRICHTUNG' ? <Inserat stand={stand} a={a} onFertig={setMeldung} /> : null}
 
+      {ausweis && (inseriert || e.status === 'LEER_HERRICHTUNG') ? (
+        <section aria-labelledby="pflicht-titel" className="mt-8">
+          <h2 id="pflicht-titel" className="mt-0 mb-1 text-xl">
+            Energieausweis im Inserat
+          </h2>
+          <p className="m-0 max-w-prose">{pflichtangaben(ausweis, stand.uhr.monat)}</p>
+          <p className="mt-1 mb-0 max-w-prose text-sm text-muted">
+            Den Ausweis legst du spätestens bei der Besichtigung vor. Das Spiel erledigt das für dich.{' '}
+            <LektionLink id="l36" titel="Wann er dabei sein muss" />
+          </p>
+        </section>
+      ) : null}
+
       {inseriert ? (
         <section aria-labelledby="bewerber-titel" className="mt-8">
           <h2 id="bewerber-titel" className="mt-0 mb-2 text-xl">
@@ -72,6 +89,9 @@ export function Vermietung() {
             zeilen={a.bewerber}
             onFertig={setMeldung}
           />
+          <p className="mt-3 mb-0 text-sm">
+            Worauf es ankommt: <LektionLink id="l41" titel="Mieter finden" />
+          </p>
         </section>
       ) : null}
 

@@ -3,6 +3,7 @@ import { formatZahl } from '@immo/ui';
 import { useState } from 'react';
 import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { Kennzahl } from '../../komponenten/Kennzahl.tsx';
+import { euro } from '../../spiel/texte.ts';
 import { formatWert, titelVon } from '../../texte/kennzahlen.ts';
 
 /**
@@ -36,7 +37,7 @@ export function Summenleiste({ summe, ersterMonat = false }: { summe: SummeTyp; 
           <Kennzahl
             key={k.schluessel}
             titel={titelVon(k.schluessel)}
-            wert={`${formatWert(k.wert, k.einheit)}${k.zeitbezug === 'MONAT' ? ' im Monat' : ''}`}
+            wert={`${k.einheit === 'EUR' ? euro(k.wert, true) : formatWert(k.wert, k.einheit)}${k.zeitbezug === 'MONAT' ? ' im Monat' : ''}`}
             status={k.status}
             onErklaeren={() => setStart(k.schluessel)}
           />

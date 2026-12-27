@@ -66,13 +66,13 @@ export function objektNameMitStand(s: Quelle, objektId: string): string {
   return Object.hasOwn(s.verkauf.vollzogen, objektId) ? `${name} (verkauft)` : name;
 }
 
-/** Einheit innerhalb ihres Objekts: „Einheit 2“ im Haus, „Wohnung“ bei einer Eigentumswohnung. */
+/** Einheit innerhalb ihres Objekts: „Wohnung 2“ im Haus, „Wohnung“ bei einer Eigentumswohnung. */
 export function einheitKurz(einheitId: string): string {
   const nr = einheitId.split('-')[1];
-  return nr ? `Einheit ${nr}` : 'Wohnung';
+  return nr ? `Wohnung ${nr}` : 'Wohnung';
 }
 
-/** Einheit für sich allein: „Einheit 2, Haus Bremen, 7 Einheiten“ oder der Name der Wohnung. */
+/** Einheit für sich allein: „Wohnung 2, Haus Bremen, 7 Einheiten“ oder der Name der Wohnung. */
 export function einheitName(s: Quelle, einheitId: string): string {
   const objekt = objektName(s, `O${einheitId.slice(1).split('-')[0]}`);
   return einheitId.includes('-') ? `${einheitKurz(einheitId)}, ${objekt}` : objekt;

@@ -52,7 +52,9 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // jetzt sein Bauteil trägt. Marktreihen und Zufallsströme sind unverändert.
     // ZG: neuer Hash, weil Wohnungen übereinander in Mehrfamilienhäusern gleich groß sind. Im Vergleich beider Stände ändern sich nur
     // Angebote der Art MFH (Flächen und was daraus folgt).
-    expect(spielstandHash(s)).toBe('4f96c90744722e32204b975ee8753ff17f033ff5835c78ed85352d79fd751986');
+    // ZR T2: neuer Hash. Es ändert sich nur `angebote.*.wahr.maengel[].bauteil` (Gewerk auch an Elektrik, Dach und Fenstern).
+    // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('63124136835da9b5d8b305ffe7957a626e84d3c6d70ce6044581be6e186f8e08');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

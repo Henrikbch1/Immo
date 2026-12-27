@@ -24,6 +24,7 @@ export type SchrittZiel =
   | { typ: 'anschluss'; darlehenId: string }
   | { typ: 'abrechnung'; objektId: string; jahr: number }
   | { typ: 'steuern' }
+  | { typ: 'besichtigung'; angebotId: string }
   | { typ: 'markt' }
   | { typ: 'portfolio' };
 
@@ -153,6 +154,19 @@ export function naechsteSchritte(s: Spielstand): SchrittAnsicht {
   for (const d of laufende) {
     const k = kaufSchritt(s, d);
     if (k) alle.push(k);
+  }
+
+  // Termin ohne Rundgang (ZR): Er gilt nur diesen Monat.
+  for (const id of Object.keys(s.wissen).sort()) {
+    const r = s.wissen[id]?.rundgang;
+    if (r?.offenSeit === undefined || s.angebote[id]?.status !== 'AKTIV') continue;
+    alle.push({
+      id: `besichtigung-${id}`,
+      titel: 'Geh zu deinem Besichtigungstermin',
+      grund: 'Der Termin gilt bis zum Monatsende. Danach arbeitet ihn deine Checkliste ab.',
+      linkText: 'Zur Besichtigung',
+      ziel: { typ: 'besichtigung', angebotId: id },
+    });
   }
 
   const einheiten = Object.values(s.einheiten).filter((e) => s.objekte[e.objektId]);

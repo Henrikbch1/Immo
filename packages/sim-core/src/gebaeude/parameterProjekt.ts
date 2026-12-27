@@ -122,6 +122,14 @@ const EINZEL = Object.fromEntries([
     'LR-43',
   ),
   p(
+    'building.umsatzsteuer',
+    'Umsatzsteuer auf Handwerkerleistungen (Regelsatz)',
+    1_900,
+    'bp',
+    'BELEGT',
+    '§ 12 Abs. 1 UStG, https://www.gesetze-im-internet.de/ustg_1980/__12.html (Abruf 2026-12-27)',
+  ),
+  p(
     'building.angebote.dauerStreuung',
     'Streuung der Bauzeit der Angebote (zusätzliche Monate, 0 bis Wert)',
     1,
@@ -319,6 +327,7 @@ export type ProjektParameterId =
   | 'building.angebote.zusatzRisiko.2'
   | 'building.angebote.zusatzRisiko.3'
   | 'building.angebote.mehrkostenMax'
+  | 'building.umsatzsteuer'
   | 'building.angebote.dauerStreuung'
   | 'building.modernisierung.aufschlag'
   | 'building.abschlag.einbehalt'

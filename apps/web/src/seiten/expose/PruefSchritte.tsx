@@ -5,6 +5,7 @@ import {
   PRUEF_ARTEN,
   type PruefArt,
   pruefVorschau,
+  type RundgangSicht,
   type Spielstand,
 } from '@immo/sim-core';
 import { useMemo, useState } from 'react';
@@ -27,12 +28,19 @@ function deckAuf(art: PruefArt): string {
 
 function kurzAufdeckt(art: PruefArt, haus: boolean): string {
   if (art === 'BESICHTIGUNG')
-    return 'Mikrolage, Wohnfläche und Sanierungsbedarf als Spanne, Verdacht auf Feuchte.';
+    return 'Du gehst selbst durch und siehst dir 14 Stellen an: Umgebung, Fläche und was an Heizung, Elektrik, Dach, Fenstern und Wänden auffällt.';
   if (art === 'GUTACHTER')
     return 'Feuchte und Sanierungsbedarf mit Ursache und Kosten. Was er belegt, zählt in der Verhandlung.';
   return haus
     ? 'Wohnfläche, Ist-Miete und Baulast mit Beleg, für jede Einheit. Den Sanierungsbedarf nur grob.'
     : 'Wohnfläche, Ist-Miete, Sonderumlage und Baulast mit Beleg. Den Sanierungsbedarf nur grob.';
+}
+
+function besichtigtText(r: RundgangSicht): string {
+  if (r.offen) return 'Dein Termin ist diesen Monat. Oben beginnst du den Rundgang.';
+  const fehlt = r.gesamt - r.gesehen;
+  if (fehlt === 0) return 'Besichtigt, alle Stellen angesehen.';
+  return `Besichtigt, ${fehlt === 1 ? 'eine Stelle' : `${fehlt} Stellen`} nicht angesehen.`;
 }
 
 /**
@@ -72,7 +80,10 @@ export function PruefSchritte({
     if (v) {
       setMeldung({
         art,
-        text: `${PRUEF_NAME[art].name} ${art === 'GUTACHTER' ? 'bestellt' : 'gebucht'}. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
+        text:
+          art === 'BESICHTIGUNG'
+            ? `Besichtigung gebucht. Dein Termin ist im ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}.`
+            : `${PRUEF_NAME[art].name} ${art === 'GUTACHTER' ? 'bestellt' : 'gebucht'}. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
       });
     }
   };
@@ -136,12 +147,16 @@ export function PruefSchritte({
               </div>
               {laufend ? (
                 <p id={grundId} className="m-0 font-medium">
-                  Angefordert, das Ergebnis kommt im {monatLang(laufend.fertig)}.
+                  {v.art === 'BESICHTIGUNG'
+                    ? `Termin gebucht für ${monatLang(laufend.fertig)}.`
+                    : `Angefordert, das Ergebnis kommt im ${monatLang(laufend.fertig)}.`}
                 </p>
               ) : fertig ? (
                 <p id={grundId} className="m-0 font-medium">
                   {fertig.ergebnis === 'FERTIG'
-                    ? `${PRUEF_NAME[v.art].erledigt}, Ergebnis im ${monatLang(fertig.fertig)}. Es steht in der Tabelle.`
+                    ? v.art === 'BESICHTIGUNG' && sicht.rundgang
+                      ? besichtigtText(sicht.rundgang)
+                      : `${PRUEF_NAME[v.art].erledigt}, Ergebnis im ${monatLang(fertig.fertig)}. Es steht in der Tabelle.`
                     : 'Abgebrochen, weil das Angebot nicht mehr verfügbar war.'}
                 </p>
               ) : (

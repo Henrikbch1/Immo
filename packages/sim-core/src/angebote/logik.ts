@@ -32,7 +32,7 @@ import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import type { RegionStatisch, Welt } from '../welt/typen.ts';
-import { type AngebotParameter, angebotParameter } from './parameter.ts';
+import { type AngebotParameter, angebotParameter, GEWERK_BAUTEILE } from './parameter.ts';
 import {
   type Angebot,
   type AngebotExpose,
@@ -116,18 +116,13 @@ function baujahrSpanne(k: Baujahrklasse, p: AngebotParameter, pb: BewertungParam
   return [pb.grenzeJung, p.baujahrMax];
 }
 
-/**
- * Bauteile, die ein Mangel treffen kann (ZF): Das Gewerk ist die Heizung, denn sie gehört immer dir (`EIGENTUM` in
- * `gebaeude/bauteile.ts`). Eine Sonderumlage trifft ein Bauteil der Gemeinschaft.
- */
-const MANGEL_BAUTEILE: Readonly<Partial<Record<MangelCode, readonly [BauteilTyp, ...BauteilTyp[]]>>> = {
-  GEWERK: ['HEIZUNG'],
-  SONDERUMLAGE: ['DACH', 'FASSADE', 'FENSTER', 'LEITUNGEN'],
-};
+/** Bauteile der Gemeinschaft, die eine Sonderumlage auslösen (ZF). Das Gewerk trifft nur, was dir gehört (`GEWERK_BAUTEILE`). */
+const UMLAGE_BAUTEILE = ['DACH', 'FASSADE', 'FENSTER', 'LEITUNGEN'] as const;
 
-function mangelBauteil(code: MangelCode, wurf: Zufall): BauteilTyp | undefined {
-  const liste = MANGEL_BAUTEILE[code];
-  return liste?.[wurf.ganz(0, liste.length - 1)];
+function mangelBauteil(code: MangelCode, wurf: Zufall, p: AngebotParameter): BauteilTyp | undefined {
+  if (code === 'GEWERK') return wahl(GEWERK_BAUTEILE.ETW, p.gewerkEtwBp, wurf.zahl(0));
+  if (code === 'SONDERUMLAGE') return UMLAGE_BAUTEILE[wurf.ganz(0, UMLAGE_BAUTEILE.length - 1)];
+  return undefined;
 }
 
 const MOTIVE: readonly VerkaeuferMotiv[] = ['EILIG', 'NORMAL', 'FISHING', 'ERBE'];
@@ -184,7 +179,7 @@ export function ziehWahrheit(
       (p.maengelRateBp[code] * p.maengelAlterBp[bjk] * p.maengelZustandBp[zustand]) / (EINS * EINS);
     if (w.zahl(0) * EINS < rateBp) {
       const kosten = streue(p.maengelKostenCentJeM2[code] * flaecheM2, p.maengelKostenStreuungBp, w.zahl(1));
-      const bauteil = mangelBauteil(code, r(`mangel.${code}.bauteil`));
+      const bauteil = mangelBauteil(code, r(`mangel.${code}.bauteil`), p);
       maengel.push({
         code,
         kostenCent: cents(roundHalfAwayFromZero(kosten)),
@@ -259,7 +254,20 @@ export function ziehWahrheitMfh(
   const faktor = flaecheM2x100 / basis.flaecheM2x100;
   const maengel: Mangel[] = basis.maengel
     .filter((m) => m.code !== 'SONDERUMLAGE' && m.code !== 'MIETRUECKSTAND')
-    .map((m) => ({ ...m, kostenCent: cents(roundHalfAwayFromZero(m.kostenCent * faktor)) }));
+    .map((m) => ({
+      ...m,
+      kostenCent: cents(roundHalfAwayFromZero(m.kostenCent * faktor)),
+      // Das ganze Haus gehört dir: Hier kann das Gewerk auch Dach oder Fenster sein (ZR).
+      ...(m.code === 'GEWERK'
+        ? {
+            bauteil: wahl(
+              GEWERK_BAUTEILE.MFH,
+              p.gewerkMfhBp,
+              rng('OFFER_TRUTH', id, 'mfh.gewerk.bauteil').zahl(0),
+            ),
+          }
+        : {}),
+    }));
   if (rueckstand > 0) maengel.push({ code: 'MIETRUECKSTAND', kostenCent: cents(rueckstand) });
   const hausgeldCent = cents(
     roundHalfAwayFromZero(

@@ -11,11 +11,12 @@ import { wertzuwachsCent } from '../gebaeude/massnahmen.ts';
 import { bauteilSichten, gebaeudeOrNull, mangelMinderungBp } from '../gebaeude/select.ts';
 import type { Bauprojekt, Gebaeude } from '../gebaeude/typen.ts';
 import { cents } from '../kern/geld.ts';
-import type { MonthIndex } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { objektDetail } from '../projektion/objektDetail.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
+import { pruefeDeckung } from '../versicherung/deckung.ts';
 import { regionStatisch } from '../welt/typen.ts';
 import { schnappschuss } from '../zeit/jahresabschluss.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
@@ -91,7 +92,7 @@ describe('Übergabe', () => {
     for (const typ of ['DACH', 'FASSADE', 'FENSTER', 'HEIZUNG', 'LEITUNGEN', 'ELEKTRIK'] as const) {
       const b = bauteilVon(g as NonNullable<typeof g>, typ);
       expect(b.mangel).toBeUndefined();
-      expect(b.restnutzungWahrMonate).toBeGreaterThanOrEqual(pw('mangel.start.restMindest') - 12);
+      expect(b.restnutzungWahrMonate).toBeGreaterThanOrEqual(pw('mangel.start.restMindest') - 1);
     }
   });
 });
@@ -130,6 +131,41 @@ describe('Folgen kosten Geld', () => {
     expect(sichtWahr(s, STATISCH, 'O1') - sichtWahr(heil, STATISCH, 'O1')).toBe(
       Math.max(0, wertzuwachsCent(p) - KOSTEN),
     );
+  });
+
+  it.each([
+    ['ELEKTRIK', 'ETW'],
+    ['ELEKTRIK', 'MFH'],
+    ['FENSTER', 'MFH'],
+    ['DACH', 'MFH'],
+  ] as const)('%s (%s): macht Ärger, der Austausch kostet und beendet ihn', (bauteil, art) => {
+    const m: Mangel = { code: 'GEWERK', kostenCent: KOSTEN, bauteil };
+    let s = startMitObjekt(WELT, undefined, art, [m]);
+    expect(mangel(s)).toMatchObject({ status: 'BEKANNT', bauteil });
+    for (let i = 0; i < 200 && mangel(s)?.status !== 'AKUT'; i++) s = monate(s, WELT, 1);
+    expect(mangel(s)?.status).toBe('AKUT');
+    if (bauteil === 'DACH') {
+      // Der Schaden am eigenen Dach steht auf deiner Rechnung, nicht auf der einer Gemeinschaft.
+      const x = Object.values(s.versicherung.schaeden).find((y) => y.bauteil === 'DACH');
+      expect(x?.verschleiss).toBe(true);
+      // Verschleiß zahlt auch eine laufende Gebäudeversicherung nicht.
+      const police = { id: 'P', art: 'GEBAEUDE', abgeschlossenMonat: 0, selbstbehaltCent: 0, summeCent: 1e9 };
+      const zustand = { monat: s.uhr.monat, leerstandMonate: 0, leerstandGemeldet: true, neuwertCent: 1e9 };
+      expect(pruefeDeckung(x as never, [police] as never, zustand as never)).toMatchObject({
+        gedeckt: false,
+        grund: 'VERSCHLEISS',
+      });
+    } else {
+      expect(mangelMinderungBp(s, 'O1')).toBe(pw(`mangel.gewerk.minderung.${bauteil}`));
+      expect(post(s, 'MANGEL_ENTDECKT')).toHaveLength(2);
+    }
+    s = tue(s, WELT, { typ: 'massnahmePlanen', objektId: 'O1', bauteil, umfang: 'INSTANDSETZUNG' });
+    s = tue(s, WELT, { typ: 'angeboteEinholen', projektId: 'PRJ-O1-1' });
+    s = tue(s, WELT, { typ: 'beauftragen', projektId: 'PRJ-O1-1', angebotNr: 1 });
+    for (let i = 0; i < 24 && s.projekte['PRJ-O1-1']?.status !== 'ABGENOMMEN'; i++) s = monate(s, WELT, 1);
+    expect(mangel(s)).toMatchObject({ status: 'ERLEDIGT', projektId: 'PRJ-O1-1' });
+    expect(mangelMinderungBp(s, 'O1')).toBe(0);
+    expect(pruefeInvarianten(s)).toEqual([]);
   });
 
   it('Feuchte: zeigt sich, mindert die Miete, die Sanierung kostet und behebt sie', () => {
@@ -188,6 +224,29 @@ describe('Kein Verrat (INV-09)', () => {
       lebensdauerJ: pw('building.lebensdauer.DACH'),
     });
     expect(dach(mitStatus(verdeckt, 'BEKANNT'))?.kostenCent).toBeGreaterThanOrEqual(KOSTEN);
+  });
+
+  it('Ein überaltertes Dach sieht im Bauteilplan gleich aus, ob es noch hält oder am Ende ist (ZR)', () => {
+    const s = monate(kauf(M.SONDERUMLAGE), WELT, 1);
+    const g = gebaeudeOrNull(s, 'O1') as Gebaeude;
+    const leb = pw('building.lebensdauer.DACH');
+    const mitDach = (extra: Partial<Gebaeude['bauteile'][number]>): Gebaeude => ({
+      ...g,
+      bauteile: g.bauteile.map((b) =>
+        b.typ === 'DACH' ? { ...b, einbauJahr: jahrVon(s.uhr.monat) - leb - 3, ...extra } : b,
+      ),
+    });
+    const registerKosten = cents(pw('building.kosten.DACH'));
+    // Gesund, aber alt: Der Kern gibt ihm mehr Lebensdauer als die Tabelle. Das darf man nicht sehen.
+    const haelt = bauteilSichten(
+      mitDach({ lebensdauerJ: leb + 7, kostenAustauschCentProQm: registerKosten }),
+      s.uhr.monat,
+      { maengel: [] },
+    );
+    const amEnde = bauteilSichten(mitDach({ lebensdauerJ: leb }), s.uhr.monat, objekt(s));
+    const dach = (l: typeof haelt) => l.find((b) => b.typ === 'DACH');
+    expect(mangel(s)?.status).toBe('VERDECKT');
+    expect(dach(amEnde)).toEqual(dach(haelt));
   });
 
   it('Bekannte Mängel stehen im Marktwert', () => {

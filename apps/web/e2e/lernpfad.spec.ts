@@ -128,7 +128,7 @@ test('K3: Stufe 2, Banner „Neu: …“ und unveränderte Navigation', async ({
   // Verglichen werden die Einträge; wie viele Nachrichten offen sind, hängt am Spielstand.
   const nav = async () =>
     ((await page.getByRole('navigation', { name: 'Hauptnavigation' }).textContent()) ?? '').replace(
-      /\(\d+\)/g,
+      /\s*\(\d+\)\s*offene Entscheidung(en)?/g,
       '',
     );
   const navVorher = await nav();

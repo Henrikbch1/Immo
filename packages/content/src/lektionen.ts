@@ -35,6 +35,15 @@ import l31 from '../daten/lektionen/l31.json' with { type: 'json' };
 import l32 from '../daten/lektionen/l32.json' with { type: 'json' };
 import l33 from '../daten/lektionen/l33.json' with { type: 'json' };
 import l34 from '../daten/lektionen/l34.json' with { type: 'json' };
+import l35 from '../daten/lektionen/l35.json' with { type: 'json' };
+import l36 from '../daten/lektionen/l36.json' with { type: 'json' };
+import l37 from '../daten/lektionen/l37.json' with { type: 'json' };
+import l38 from '../daten/lektionen/l38.json' with { type: 'json' };
+import l39 from '../daten/lektionen/l39.json' with { type: 'json' };
+import l40 from '../daten/lektionen/l40.json' with { type: 'json' };
+import l41 from '../daten/lektionen/l41.json' with { type: 'json' };
+import l42 from '../daten/lektionen/l42.json' with { type: 'json' };
+import l43 from '../daten/lektionen/l43.json' with { type: 'json' };
 import { begriffPerId } from './glossar.ts';
 import { InhaltFehler } from './glossarPruefung.ts';
 import { lintInhalt } from './linter.ts';
@@ -171,6 +180,15 @@ export const LEKTIONEN: readonly Lektion[] = ladeLektionen([
   l32,
   l33,
   l34,
+  l35,
+  l36,
+  l37,
+  l38,
+  l39,
+  l40,
+  l41,
+  l42,
+  l43,
 ]);
 
 export function lektionPerId(id: string): Lektion | undefined {

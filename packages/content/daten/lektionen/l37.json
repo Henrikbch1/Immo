@@ -1,0 +1,89 @@
+{
+  "id": "l37",
+  "nummer": 37,
+  "bereich": "WOHNUNG",
+  "titel": "Was der energetische Zustand dich kostet",
+  "kernaussage": "Ein schlechtes Haus kostet zweimal: Der Mieter zahlt mehr fürs Heizen und du mehr CO₂-Kosten und Erneuerung.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Heizkosten zahlt zwar der Mieter. Für ihn zählt aber, was er am Ende im Monat überweist. Hohe Heizkosten lassen weniger Platz für die Kaltmiete und erhöhen das Risiko von Nachzahlungen."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Dein Anteil an den CO₂-Kosten",
+      "kopf": ["CO₂ je m² und Jahr", "Mieter", "Du"],
+      "zeilen": [
+        ["unter 12 kg", "100 %", "0 %"],
+        ["17 bis unter 22 kg", "80 %", "20 %"],
+        ["32 bis unter 37 kg", "50 %", "50 %"],
+        ["ab 52 kg", "5 %", "95 %"]
+      ],
+      "text": "Vier von zehn Stufen der [[co2-kostenaufteilung|CO₂-Kostenaufteilung]]. Je schlechter das Haus, desto mehr zahlst du. Diesen Teil darfst du nicht umlegen."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Danach fragst du vor dem Kauf",
+      "punkte": [
+        {
+          "titel": "Heizung",
+          "text": "Baujahr, Energieträger und letzte Wartung."
+        },
+        {
+          "titel": "Fenster",
+          "text": "Das Baujahr steht oft klein zwischen den Scheiben."
+        },
+        {
+          "titel": "Dach und Fassade",
+          "text": "Was ist gedämmt, was steht im Protokoll der Eigentümerversammlung als nächstes an?"
+        },
+        {
+          "titel": "Energieausweis",
+          "text": "Der [[energieausweis|Ausweis]] nennt Kennwert und Vorschläge zur Modernisierung."
+        },
+        {
+          "titel": "Heizkosten",
+          "text": "Die letzte Abrechnung zeigt, was eine bewohnte Wohnung wirklich braucht."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Wer entscheidet",
+      "kopf": ["Bauteil", "Eigentumswohnung", "Ganzes Haus"],
+      "zeilen": [
+        ["Fassade, Dach", "Eigentümergemeinschaft", "du"],
+        ["Fenster", "meist Eigentümergemeinschaft", "du"],
+        ["Zentrale Heizung", "Eigentümergemeinschaft", "du"],
+        ["Etagenheizung", "meist du", "du"]
+      ],
+      "text": "In einer Eigentumswohnung kannst du den Zustand des Hauses nicht allein verbessern. Was gilt, steht in der Teilungserklärung."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Zwei gleiche Wohnungen, gleicher Preis: Klasse C und Klasse G. Beide sind für 600 Euro kalt vermietet. Was spricht gegen G?",
+      "antworten": [
+        "Nichts, der Mieter zahlt die Heizung",
+        "Dein CO₂-Anteil und die nächste Sanierung",
+        "Klasse G darf man nicht vermieten"
+      ],
+      "richtig": 1,
+      "erklaerung": "Klasse G ist vermietbar. Du trägst aber mehr CO₂-Kosten, und Heizung oder Dämmung stehen eher an. Das gehört in deinen Kaufpreis."
+    }
+  ],
+  "begriffe": ["co2-kostenaufteilung", "energieausweis"],
+  "quelle": {
+    "vault": ["[[CO2-Kostenaufteilung]]", "[[Foerderung-Heizungsumstieg]]"],
+    "web": [
+      {
+        "titel": "GModG, § 80: Energieausweise",
+        "url": "https://www.gesetze-im-internet.de/geg/__80.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §2.5 und §4",
+    "stand": "2026-09-30",
+    "geschaetzt": "Wer in der Eigentumswohnung was bezahlt, kann die Teilungserklärung anders regeln. Die Tabelle zeigt den üblichen Fall."
+  }
+}

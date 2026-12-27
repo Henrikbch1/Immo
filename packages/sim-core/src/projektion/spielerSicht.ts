@@ -9,6 +9,7 @@ import { aktiveAngebotIds } from '../angebote/select.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
 import { anteil, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { type RundgangSicht, sichtAus } from '../rundgang/select.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 
 export interface AngebotSicht {
@@ -31,6 +32,12 @@ export interface AngebotSicht {
   erledigt: AngebotsWissen['erledigt'];
   /** Belegte Mängel mit Kosten (aus Unterlagen). */
   befunde: Partial<Record<MangelCode, Cents>>;
+  /** Bauteil zum belegten Mangel; fehlt bei Prüfungen von vor ZR. */
+  befundBauteile: NonNullable<AngebotsWissen['befundBauteile']>;
+  /** Dein Rundgang (ZR); null ohne Termin und bei Besichtigungen von vor ZR. */
+  rundgang: RundgangSicht | null;
+  /** Einbaujahre laut Unterlagen, leer vor der Prüfung. */
+  einbauJahre: NonNullable<AngebotsWissen['einbauJahre']>;
   /** Nur MFH: Einheitenliste des Exposés mit dem Prüfstand je Einheit (Mieterliste aus den Unterlagen). */
   einheiten?: readonly EinheitSicht[];
 }
@@ -88,6 +95,9 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     laufend: w?.laufend ?? [],
     erledigt: w?.erledigt ?? [],
     befunde: w?.befunde ?? {},
+    befundBauteile: w?.befundBauteile ?? {},
+    rundgang: sichtAus(w?.rundgang, a),
+    einbauJahre: w?.einbauJahre ?? {},
     ...(a.expose.einheiten ? { einheiten: einheitenSicht(a.expose.einheiten, w) } : {}),
   };
 }

@@ -26,7 +26,9 @@ import { objektName } from '../spiel/namen.ts';
 import { EREIGNIS_TEXTE } from '../texte/ereignisse.ts';
 import { anzahlMonate, euro, monatKurz, monatLang } from './anzeige.ts';
 import { katalogDerApp } from './ereigniskatalog.ts';
+import { gewerkText } from './gewerk.ts';
 import { PROFIL_TEXTE } from './profilTexte.ts';
+import { stellenAufzaehlung } from './stellen.ts';
 import type { WeiterMeldung } from './store.ts';
 
 export {
@@ -130,13 +132,28 @@ const PRUEF_ART_TEXT: Readonly<Record<string, string>> = {
 };
 
 function besichtigungText(p: Param): string[] {
-  const absaetze = [`Du hast ${wohnung(p)} besichtigt.`];
+  const haus = p.objektart === 'MFH';
+  // Seit ZR nennt die Nachricht die Stellen mit Zeichen; ältere Nachrichten kennen nur die Spannen.
+  const checkliste = typeof p.zeichen === 'string';
+  const absaetze = [
+    checkliste
+      ? `Du hast ${haus ? 'das Haus' : wohnung(p)} nach deiner Checkliste besichtigt.`
+      : `Du hast ${wohnung(p)} besichtigt.`,
+  ];
+  if (checkliste) {
+    const stellen = stellenAufzaehlung(String(p.zeichen));
+    absaetze.push(
+      stellen
+        ? `Aufgefallen ist dir etwas an diesen Stellen: ${stellen}. Ob es harmlos ist, hast du nicht genauer geprüft.`
+        : 'Aufgefallen ist dir nichts. Sicher weißt du es damit nicht, denn nicht jeder Schaden ist zu sehen.',
+    );
+  }
   if (hat(p, 'WOHNFLAECHE_VON')) {
     const von = zahl(p, 'WOHNFLAECHE_VON');
     const bis = zahl(p, 'WOHNFLAECHE_BIS');
     const expose = zahl(p, 'EXPOSE_WOHNFLAECHE');
     absaetze.push(
-      `Beim Abschreiten schätzt du die Wohnfläche auf ${formatZahl(Math.floor(von / 100))} bis ${flaeche(Math.ceil(bis / 100) * 100)}, im Exposé stehen ${flaeche(expose)}.${expose > bis ? ' Die Wohnung wirkt kleiner als angegeben.' : ''}`,
+      `Beim Abschreiten schätzt du die Wohnfläche auf ${formatZahl(Math.floor(von / 100))} bis ${flaeche(Math.ceil(bis / 100) * 100)}, im Exposé stehen ${flaeche(expose)}.${expose > bis ? ` ${haus ? 'Das Haus' : 'Die Wohnung'} wirkt kleiner als angegeben.` : ''}`,
     );
   }
   if (hat(p, 'MIKROLAGE')) {
@@ -144,12 +161,14 @@ function besichtigungText(p: Param): string[] {
       `Die direkte Umgebung liegt bei ${formatProzentAusBp(zahl(p, 'MIKROLAGE'), 0)} des Schnitts der Region.`,
     );
   }
-  if (hat(p, 'GEWERKE_VON')) {
-    const bis = zahl(p, 'GEWERKE_BIS');
+  if (hat(p, 'GEWERKE_VON') && zahl(p, 'GEWERKE_BIS') > 0) {
     absaetze.push(
-      bis === 0
-        ? 'An Heizung, Fenstern, Elektrik und Dach fällt dir kein großer Sanierungsbedarf auf.'
-        : `Sichtbarer Sanierungsbedarf an Heizung, Fenstern, Elektrik oder Dach: geschätzt ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)}.`,
+      `Möglicher Sanierungsbedarf an ${checkliste && !haus ? 'Heizung oder Elektrik' : 'Heizung, Fenstern, Elektrik oder Dach'}: geschätzt ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(zahl(p, 'GEWERKE_BIS'), true)}.`,
+    );
+  }
+  if (hat(p, 'WEG_VON')) {
+    absaetze.push(
+      `Am Gemeinschaftseigentum könnte eine Sonderumlage drohen, geschätzt ${euro(zahl(p, 'WEG_VON'), true)} bis ${euro(zahl(p, 'WEG_BIS'), true)} für dich. Das zahlt die Gemeinschaft, lies die Protokolle.`,
     );
   }
   if (hat(p, 'FEUCHTE_VON')) {
@@ -158,6 +177,31 @@ function besichtigungText(p: Param): string[] {
     );
   }
   return absaetze;
+}
+
+const EINBAU_TEXT = [
+  ['HEIZUNG', 'die Heizung'],
+  ['ELEKTRIK', 'die Elektrik'],
+  ['DACH', 'das Dach'],
+  ['FENSTER', 'die Fenster'],
+] as const;
+
+/** „die Heizung von 1998, die Elektrik von 1974“, dazu der mögliche Aufwand allein aus dem Alter (ZR). */
+function einbauText(p: Param): string[] {
+  const bis = zahl(p, 'GEWERKE_BIS');
+  // Nachrichten von vor ZR kennen kein Einbaujahr, nur die Spanne für die Heizung.
+  if (!EINBAU_TEXT.some(([k]) => hat(p, `EINBAU_${k}`)))
+    return [
+      bis > 0
+        ? `Laut Energieausweis und Rechnungen ist die Heizung alt. Ein Austausch dürfte ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)} kosten. Wie es ihr wirklich geht, steht nicht in den Papieren.`
+        : 'Energieausweis und Rechnungen nennen keinen großen Sanierungsbedarf.',
+    ];
+  const teile = EINBAU_TEXT.filter(([k]) => hat(p, `EINBAU_${k}`)).map(
+    ([k, name]) => `${name} von ${zahl(p, `EINBAU_${k}`)}`,
+  );
+  return [
+    `Energieausweis und Rechnungen nennen das Alter: ${teile.join(', ')}. Nach dem Alter geschätzt kann ein Austausch bis zu ${euro(bis, true)} kosten. Wie es den Bauteilen wirklich geht, steht nicht in den Papieren.`,
+  ];
 }
 
 function unterlagenText(p: Param): string[] {
@@ -182,12 +226,7 @@ function unterlagenText(p: Param): string[] {
     );
   }
   if (hat(p, 'GEWERKE_BIS')) {
-    const bis = zahl(p, 'GEWERKE_BIS');
-    absaetze.push(
-      bis > 0
-        ? `Laut Energieausweis und Rechnungen ist die Heizung alt. Ein Austausch dürfte ${euro(zahl(p, 'GEWERKE_VON'), true)} bis ${euro(bis, true)} kosten. Wie es ihr wirklich geht, steht nicht in den Papieren.`
-        : 'Energieausweis und Rechnungen nennen keinen großen Sanierungsbedarf.',
-    );
+    absaetze.push(...einbauText(p));
   } else {
     // Nachrichten aus Spielständen vor ZF: Damals belegten die Unterlagen den Sanierungsbedarf.
     const gewerke = zahl(p, 'GEWERKE');
@@ -213,7 +252,7 @@ function unterlagenText(p: Param): string[] {
 }
 
 function gutachterText(p: Param): string[] {
-  const heizung = zahl(p, 'GEWERKE');
+  const gewerk = zahl(p, 'GEWERKE');
   const feuchte = zahl(p, 'FEUCHTE');
   const absaetze = [`Der Gutachter war in ${wohnung(p).replace(/^die /, 'der ')}. Sein Bericht liegt vor.`];
   absaetze.push(
@@ -222,11 +261,11 @@ function gutachterText(p: Param): string[] {
       : 'Die Messung zeigt keine Feuchte.',
   );
   absaetze.push(
-    heizung > 0
-      ? `Die Heizung ist am Ende ihrer Lebensdauer. Der Austausch kostet rund ${euro(heizung, true)}.`
+    gewerk > 0
+      ? `${gewerkText(p.BAUTEIL_GEWERK).bericht} Der Austausch kostet rund ${euro(gewerk, true)}.`
       : 'Heizung, Fenster, Elektrik und Dach machen in den nächsten Jahren voraussichtlich keine großen Sorgen.',
   );
-  if (feuchte + heizung > 0)
+  if (feuchte + gewerk > 0)
     absaetze.push(
       'Der Bericht ist ein Beleg. In der Verhandlung geht der Verkäufer deshalb mit dem Preis herunter, trägt die Kosten aber meist nicht ganz.',
     );
@@ -234,12 +273,29 @@ function gutachterText(p: Param): string[] {
 }
 
 const MANGEL_TITEL: Readonly<Record<string, string>> = {
-  GEWERK: 'Die Heizung ist am Ende',
   FEUCHTE: 'Feuchte in der Wand',
   SONDERUMLAGE: 'Eine Sonderumlage kommt auf dich zu',
   BAULAST: 'Auf deinem Grundstück liegt eine Baulast',
   MIETRUECKSTAND: 'Dein Mieter war schon beim Verkäufer im Rückstand',
 };
+
+/** Hat sich das Gewerk nach der Übergabe gemeldet? Dann kennst du den Mangel schon, neu ist nur der Ärger. */
+const meldetSich = (p: Param): boolean =>
+  p.mangel === 'GEWERK' && (p.durch === 'MIETER' || p.durch === 'SELBST');
+
+function gewerkSatz(p: Param): string {
+  const t = gewerkText(p.bauteil);
+  if (p.durch === 'MIETER') return t.aerger.mieter;
+  return p.durch === 'SELBST' ? t.aerger.selbst : t.uebergabe;
+}
+
+function mangelTitel(p: Param): string {
+  if (p.mangel === 'GEWERK') {
+    const t = gewerkText(p.bauteil);
+    return meldetSich(p) ? t.aerger.titel : t.titel;
+  }
+  return MANGEL_TITEL[String(p.mangel)] ?? 'Ein Mangel an deinem Objekt';
+}
 
 /** Wie der Mangel herauskam, in einem Satz mit den Kosten. */
 function mangelText(p: Param): string {
@@ -247,7 +303,7 @@ function mangelText(p: Param): string {
   const durch = String(p.durch);
   switch (p.mangel) {
     case 'GEWERK':
-      return `Bei der Schlüsselübergabe stehst du vor dem Typenschild der Heizung. Sie ist älter, als sie werden sollte. Der Austausch kostet rund ${kosten}, und bis dahin kann sie jeden Winter ausfallen.`;
+      return `${gewerkSatz(p)} Der Austausch kostet rund ${kosten}.`;
     case 'FEUCHTE':
       if (durch === 'MIETER')
         return `Dein Mieter meldet dunkle Flecken an der Außenwand. Es ist Feuchte. Er mindert ab jetzt die Miete, die Sanierung kostet rund ${kosten}.`;
@@ -276,12 +332,29 @@ const MANGEL_BELEG: Readonly<Record<string, string>> = {
 };
 
 /** Rückblick auf die Prüfung vor dem Kauf: nur, was in deiner Akte steht, ohne Vorwurf. */
+/** Was dein Rundgang zu dem Fund in deiner Akte hinterlassen hat (ZR). */
+const RUNDGANG_RUECKBLICK: Readonly<Record<string, string>> = {
+  NICHT_ANGESEHEN: 'Bei der Besichtigung hast du nicht jede Stelle angesehen, an der man es bemerken kann.',
+  NICHTS_AUFGEFALLEN:
+    'Bei der Besichtigung hast du nachgesehen, und es war nichts zu erkennen. Das hätte nur ein Gutachter gefunden.',
+  AUFGEFALLEN:
+    'Bei der Besichtigung ist dir dort etwas aufgefallen, angestrichen hast du es nicht. Ein Gutachter hätte die Kosten belegt.',
+  ANGESTRICHEN:
+    'Du hattest es bei der Besichtigung angestrichen. Ein Gutachter hätte die Kosten belegt, und mit dem Beleg hättest du den Preis drücken können.',
+};
+
+function alterRueckblick(p: Param): string {
+  return hat(p, 'einbauJahr') ? ` Das Einbaujahr ${String(p.einbauJahr)} stand in deiner Akte.` : '';
+}
+
 function rueckblickText(p: Param): string {
   const ja = (k: string) => zahl(p, k) === 1;
   if (p.mangel === 'GEWERK' || p.mangel === 'FEUCHTE') {
     if (ja('gutachter')) return 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.';
     if (ja('hinweis'))
       return 'In deiner Akte stand vor dem Kauf ein Hinweis darauf. Ein Gutachter hätte die Kosten belegt, und mit dem Beleg hättest du den Preis drücken können.';
+    const stand = RUNDGANG_RUECKBLICK[String(p.stellenStand)];
+    if (stand) return `${stand}${alterRueckblick(p)}`;
     if (ja('besichtigt'))
       return 'Bei deiner Besichtigung ist es dir nicht aufgefallen. Einen Gutachter hattest du nicht bestellt.';
     return 'Du hast ohne Besichtigung gekauft. Dort hättest du mindestens einen Hinweis bekommen können.';
@@ -291,7 +364,6 @@ function rueckblickText(p: Param): string {
 }
 
 const MANGEL_WEITER: Readonly<Record<string, string>> = {
-  GEWERK: 'Du kannst den Austausch in Ruhe planen oder warten, bis sie ausfällt. Dann drängt die Zeit.',
   FEUCHTE: 'Je länger du wartest, desto länger fehlt dir ein Teil der Miete.',
   SONDERUMLAGE: 'Du stimmst in der Versammlung mit ab. Halte das Geld bereit.',
   BAULAST: 'Eine Baulast lässt sich selten löschen. Rechne beim Verkauf mit einem niedrigeren Preis.',
@@ -471,6 +543,13 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       'Deine Lebenshaltung ist höher als dein Netto, das Minus wächst jeden Monat weiter. Die Bank gewährt dir nur einen begrenzten Rahmen. Auf der Seite Krise siehst du, wie weit er reicht und was du tun kannst.',
     ],
   },
+  BESICHTIGUNG_TERMIN: {
+    titel: () => 'Dein Termin ist diesen Monat',
+    text: (n) => [
+      `Du kannst ${n.params.objektart === 'MFH' ? 'das Haus' : wohnung(n.params)} diesen Monat besichtigen. Geh durch, sieh dir die 14 Stellen an und streiche an, was dir auffällt.`,
+      'Gehst du nicht selbst, arbeitet deine Checkliste den Termin am Monatsende ab. Sie streicht jedes Zeichen an, auch die harmlosen.',
+    ],
+  },
   BESICHTIGUNG_ERGEBNIS: {
     titel: () => 'Ergebnis deiner Besichtigung',
     text: (n) => besichtigungText(n.params),
@@ -484,11 +563,17 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n) => gutachterText(n.params),
   },
   MANGEL_ENTDECKT: {
-    titel: (n) => MANGEL_TITEL[String(n.params.mangel)] ?? 'Ein Mangel an deinem Objekt',
+    titel: (n) => mangelTitel(n.params),
     text: (n, s) => [
       `Es geht um „${objektName(s, String(n.params.objektId))}“. ${mangelText(n.params)}`,
-      rueckblickText(n.params),
-      MANGEL_WEITER[String(n.params.mangel)] ?? '',
+      ...(meldetSich(n.params)
+        ? ['Dass es so kommen kann, wusstest du seit der Übergabe. Der Austausch beendet den Ärger.']
+        : [
+            rueckblickText(n.params),
+            n.params.mangel === 'GEWERK'
+              ? gewerkText(n.params.bauteil).weiter
+              : (MANGEL_WEITER[String(n.params.mangel)] ?? ''),
+          ]),
     ],
   },
   MANGEL_BEHOBEN: {
@@ -981,6 +1066,13 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ANGEBOT_NICHT_AKTIV: 'Dieses Angebot ist nicht mehr auf dem Markt.',
   PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
+  KEIN_TERMIN: 'Für dieses Angebot hast du gerade keinen Termin.',
+  STELLE_UNBEKANNT: 'Diese Stelle gibt es im Rundgang nicht.',
+  STELLE_GESEHEN: 'Das hast du dir schon angesehen.',
+  STELLE_UNGESEHEN: 'Sieh dir die Stelle erst an.',
+  STELLE_OHNE_ZEICHEN: 'An dieser Stelle ist dir nichts aufgefallen.',
+  CHECKLISTE_GESPERRT:
+    'Nach der Checkliste kannst du besichtigen, wenn du oft genug selbst durchgegangen bist und diesen Rundgang noch nicht begonnen hast.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
   MODUS_UNGUELTIG: 'Wähle, wann der Monatsbericht erscheinen soll.',
@@ -1121,6 +1213,10 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   entmerken: { tat: 'Angebot von der Merkliste genommen', knopf: 'Angebot entmerken' },
   merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },
   besichtigungBuchen: { tat: 'Besichtigung gebucht', knopf: 'Besichtigung buchen' },
+  stelleAnsehen: { tat: 'Stelle angesehen', knopf: 'Ansehen' },
+  genauerHinsehen: { tat: 'Genauer hingesehen', knopf: 'Genauer hinsehen' },
+  stelleAnstreichen: { tat: 'Anstrich geändert', knopf: 'Anstreichen' },
+  rundgangBeenden: { tat: 'Rundgang beendet', knopf: 'Rundgang beenden' },
   unterlagenAnfordern: { tat: 'Unterlagen angefordert', knopf: 'Unterlagen anfordern' },
   gutachterBestellen: { tat: 'Gutachter bestellt', knopf: 'Gutachter bestellen' },
   mangelBeheben: { tat: 'Sanierung beauftragt', knopf: 'Feuchte sanieren lassen' },

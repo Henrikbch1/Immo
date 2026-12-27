@@ -12,9 +12,10 @@ import { useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { gewerkText, mangelName } from '../../spiel/gewerk.ts';
 import { euro, monatLang } from '../../spiel/texte.ts';
-import { MANGEL_NAME } from '../expose/ansicht.ts';
 import { FehlerZeile, useBefehlMitFehler } from '../instandhaltung/befehlMitFehler.tsx';
+import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
 
 /**
  * Mängel am eigenen Objekt (S-21, ZF): nur was du kennst, mit Kosten, Folge und nächstem Schritt. Auch ohne bekannten Mangel
@@ -42,7 +43,7 @@ export function Maengel({ stand, objekt }: { stand: Spielstand; objekt: Objekt }
           {offen.map((m) => (
             <li key={m.code} className="border-b border-border-decor py-3 first:pt-0">
               <p className="m-0 flex items-baseline justify-between gap-4">
-                <span className="font-medium">{MANGEL_NAME[m.code]}</span>
+                <span className="font-medium">{mangelName(m.code, m.bauteil)}</span>
                 <span className="tabular shrink-0 font-semibold">{euro(m.kostenCent, true)}</span>
               </p>
               <p className="mt-1 mb-2 text-muted">{folge(m, vermietet(stand, objekt.id))}</p>
@@ -79,6 +80,15 @@ export function Maengel({ stand, objekt }: { stand: Spielstand; objekt: Objekt }
           ))}
         </ul>
       )}
+      {Object.hasOwn(stand.wissen, objekt.angebotId) && stand.wissen[objekt.angebotId]?.rundgang ? (
+        <p className="mt-2 mb-0">
+          <RundgangLink
+            id={objekt.angebotId}
+            text="Deine Besichtigung vor dem Kauf"
+            className={textLinkZiel}
+          />
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -98,10 +108,13 @@ export function folge(m: ObjektMangel, istVermietet: boolean): string {
       return istVermietet
         ? `Dein Mieter mindert die Miete um ${minderung} (geschätzt), bis die Wand trocken ist.`
         : `Ein neuer Mieter würde die Miete um ${minderung} (geschätzt) mindern.`;
-    case 'GEWERK':
-      return m.status === 'AKUT'
-        ? 'Die Heizung ist ausgefallen.'
-        : 'Die Heizung läuft noch, kann aber jederzeit ausfallen.';
+    case 'GEWERK': {
+      const t = gewerkText(m.bauteil);
+      if (m.status !== 'AKUT') return t.haelt;
+      if (m.bauteil !== 'ELEKTRIK' && m.bauteil !== 'FENSTER') return t.akut;
+      const satz = formatProzentAusBp(pw(`mangel.gewerk.minderung.${m.bauteil}`), 0);
+      return `${t.akut} Die Miete ist um ${satz} (geschätzt) gemindert, bis du das Bauteil erneuern lässt.`;
+    }
     case 'SONDERUMLAGE':
       return 'So viel wird dein Anteil etwa kosten, wenn die Gemeinschaft die Erneuerung beschließt.';
     case 'BAULAST':

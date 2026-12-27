@@ -56,8 +56,12 @@ describe('anzeigeFuer', () => {
       kostenCent: 5000 as never,
       ergebnis: 'FERTIG' as const,
     });
-    expect(t(anzeigeFuer('WEG', w, expose, 1).hinweis)).toBe('noch nicht geprüft, prüfen mit: Unterlagen');
-    expect(t(anzeigeFuer('WEG', w, expose, 1, [fertig('UNTERLAGEN')]).hinweis)).toBe('noch nicht geprüft');
+    expect(t(anzeigeFuer('WEG', w, expose, 1).hinweis)).toBe(
+      'noch nicht geprüft, prüfen mit: Besichtigung oder Unterlagen',
+    );
+    expect(t(anzeigeFuer('WEG', w, expose, 1, [fertig('BESICHTIGUNG'), fertig('UNTERLAGEN')]).hinweis)).toBe(
+      'noch nicht geprüft',
+    );
   });
 
   it('Angabe laut Exposé, Hinweis nach Hilfestufe', () => {

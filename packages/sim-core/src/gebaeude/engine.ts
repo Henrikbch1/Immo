@@ -46,6 +46,7 @@ function gebaeudeA04(ctx: SchrittKontext): void {
       vorhanden ??
       gebaeudeErzeugen({
         objektId: o.id,
+        angebot: a,
         baujahr: a.wahr.baujahr,
         zustand: a.wahr.zustand,
         flaecheM2x100: a.wahr.flaecheM2x100,

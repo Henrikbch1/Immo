@@ -5,6 +5,7 @@ import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { DIENSTLEISTER_PARAMETER, type DienstleisterParameterId } from '../dienstleister/parameter.ts';
+import { ENERGIE_PARAMETER, type EnergieParameterId } from '../energie/parameter.ts';
 import { KATALOG_PARAMETER, type KatalogParameterId } from '../ereignisse/katalogParameter.ts';
 import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/parameter.ts';
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
@@ -18,6 +19,7 @@ import { PORTFOLIO_PARAMETER, type PortfolioParameterId } from '../projektion/po
 import { STRESS_PARAMETER, type StressParameterId } from '../projektion/stressParameter.ts';
 import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
+import { RUNDGANG_PARAMETER, type RundgangParameterId } from '../rundgang/parameter.ts';
 import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/checkpointParameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
@@ -805,6 +807,8 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...NETZWERK_PARAMETER,
   ...MANGEL_PARAMETER,
   ...GRUNDRISS_PARAMETER,
+  ...RUNDGANG_PARAMETER,
+  ...ENERGIE_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
   ...DIENSTLEISTER_PARAMETER,
@@ -842,6 +846,8 @@ export type ParameterId =
   | NetzwerkParameterId
   | MangelParameterId
   | GrundrissParameterId
+  | RundgangParameterId
+  | EnergieParameterId
   | StressParameterId
   | CheckpointParameterId
   | DienstleisterParameterId

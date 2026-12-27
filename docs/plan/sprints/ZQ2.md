@@ -11,7 +11,7 @@ schon vorgesehen). **Detailgrad:** grob mit fertigen Akzeptanzwerten. **Umfang:*
 ## Aufgaben
 | Block | Inhalt | Akzeptanz |
 |---|---|---|
-| T1 | **Testkorrektur geerbte Wohnung** (`02ba85e`) | erledigt am 27.12.2026 auf dem Arbeitsbranch, fehlt nur in `main` |
+| T1 | **Testkorrektur geerbte Wohnung** (`02ba85e`) | erledigt, im Arbeitsbranch und als PR 4, fehlt nur in `main` |
 | T2 | Mutationstest als eigener GitHub-Workflow, wöchentlich und von Hand, je Ordner ein Job: `wertung`, `szenario`, `makro`, `regeln`, `krise`, `maengel`, `projektion/stresstest` | Bericht als Artefakt; Ziel 75 % je Ordner; Lauf stört keine Sitzung |
 | T3 | Überlebende Mutanten in `wertung` und `krise` mit gezielten Tests schließen | Wert vorher und nachher im Bericht |
 | T4 | Größengrenzen: Einstieg 180 KB, Weg bis zum Cockpit erst messen, dann Grenze (heute 406 KB) | `pnpm size` in `verify` |

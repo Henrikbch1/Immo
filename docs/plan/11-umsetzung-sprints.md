@@ -48,7 +48,9 @@
 | **Z18–Z21** | P6: Lernpfad K1–K5 · Szenarien H2/H4 · Akademie/Mentor · Challenges/Ziele | 6.1–6.8 | Lernpfad + historische Szenarien | **M-E** |
 | **Z22** | P7, erster Teil: Rechner Privat, GmbH und Holding, Neubau-AfA | 7 (Teil) | zwei Profi-Rechner | – |
 | **ZF** und Grundriss | Folgen übersehener Mängel · Grundriss, Karte, Akademie in sechs Bereichen (`13` Pakete 1, 2 und 6 zum Teil) | – | Mängel zeigen sich nach dem Kauf, jede Wohnung hat einen Plan | – |
-| **ab Z23** | siehe §3.1 | – | – | M13 in Z34 |
+| **ZR** | Rundgang durch die Wohnung, Mängel an Elektrik, Fenstern, Dach (`sprints/ZR.md`) | – | Besichtigung zum Selbstgehen | – |
+| Features 27.12. | Energieausweis, Nebenkosten üben, Handwerkerangebote, Mieter und Miete, Portfolio und Käuferbroschüre (`docs/berichte/features-2026-12-27.md`) | – | fünf Pull Requests | – |
+| **ab Z24** | siehe §3.1 | – | – | M13 in Z34 |
 
 ### 3.1 Offene Punkte und ihre Sprints (Stand 27.12.2026)
 
@@ -57,34 +59,34 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 
 | Reihenfolge | Sprint | Inhalt | Punkte | Detailgrad |
 |---|---|---|---|---|
-| 1 | **Z23** | Rundgang durch die Wohnung, Gewerk-Mangel auch an Elektrik, Fenster, Dach | 1, 2, 6 | fein |
-| 2 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | fein |
-| 3 | **Z25** | Unterlagen selbst lesen | 8 | grob |
-| 4 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
-| 5 | **Z27** | Menschen und sechs Momente | 10 | grob |
-| 6 | **Z28** | Suchaufträge, Vergleich, der Schnitt zählt | 7, 16 | grob |
-| 7 | **Z29** | Staffel und Index, selbst einziehen, Weiterbildung, Lebensereignisse | 18, 19 | grob |
-| 8 | **Z30** | Zins senkt Wert, Nachkalibrierung, Krise vollständig, Nachbeleihung | 20 | grob |
-| 9 | **ZD** | Design-Durchgang | 11 | grob |
-| 10 | **Z31** | Akademie: Unterlagen, Feuchte, Verwaltung, Bankgespräch, zwei Übungsformen | 12 | grob |
-| 11 | **Z32** | Neun Fälle | 12 | grob |
-| 12 | **Z33** | Lernpfad K6 bis K9, Szenarien H1 und H3 | 13 | grob |
-| 13 | **Z34** | GmbH im Spielstand (M13) | 14 | grob |
-| 14 | **Z35** | Modernisierung mit Förderung, Aufteilung | 25 | grob |
-| 15 | **Z36** | Neubau, möbliert, Wohn- und Geschäftshaus, Gemeinde-Karte, K10 | 25 | grob |
-| 16 | **Z37** | Veröffentlichung im Web | 26 | grob |
-| 17 | **Z38** | App fürs Handy | 26 | grob |
+| 1 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | fein |
+| 2 | **Z25** | Unterlagen selbst lesen | 8 | grob |
+| 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
+| 4 | **Z27** | Menschen und sechs Momente | 10 | grob |
+| 5 | **Z28** | Suchaufträge, Vergleich, der Schnitt zählt | 7, 16 | grob |
+| 6 | **Z29** | Staffel und Index, selbst einziehen, Weiterbildung, Lebensereignisse | 18, 19 | grob |
+| 7 | **Z30** | Zins senkt Wert, Nachkalibrierung, Krise vollständig, Nachbeleihung | 20 | grob |
+| 8 | **ZD** | Design-Durchgang | 11 | grob |
+| 9 | **Z31** | Akademie: Unterlagen, Feuchte, Verwaltung, Bankgespräch, zwei Übungsformen | 12 | grob |
+| 10 | **Z32** | Neun Fälle | 12 | grob |
+| 11 | **Z33** | Lernpfad K6 bis K9, Szenarien H1 und H3 | 13 | grob |
+| 12 | **Z34** | GmbH im Spielstand (M13) | 14 | grob |
+| 13 | **Z35** | Modernisierung mit Förderung, Aufteilung | 25 | grob |
+| 14 | **Z36** | Neubau, möbliert, Wohn- und Geschäftshaus, Gemeinde-Karte, K10 | 25 | grob |
+| 15 | **Z37** | Veröffentlichung im Web | 26 | grob |
+| 16 | **Z38** | App fürs Handy | 26 | grob |
 | daneben | **ZQ2** | Mutationstests, Größengrenzen, Safari und Firefox, kleine Fehler | 22, 23 | grob |
 | daneben | **ZW** | Baukunde, Marktanker, regionale Indizes, historische Regelstände, Vault | 3, 24 | grob |
 
-**Ohne Sprint, nur Henrik:** Pages-Quelle auf „GitHub Actions“ (Punkt 4), Usability-Test 2 vor ZD (Punkt 5). **Erledigt:** Abschlussreview von
+**Ohne Sprint, nur Henrik:** Pages-Quelle auf „GitHub Actions“ (Punkt 4), Usability-Test 2 vor ZD (Punkt 5). **Erledigt am 27.12.2026:**
+Aussehen von Grundriss und Karte (Punkt 1, Q23), Besichtigung ohne Limit (Punkt 2, Q22), Rundgang (Punkt 6, als **ZR** gebaut) und das Abschlussreview von
 Folgen, Grundriss und Akademie (Punkt 21, `docs/berichte/review-folgen-grundriss-akademie.md`).
 
-**Warum diese Reihenfolge:** Z23 bis Z27 folgen `13` §7 und geben dem Kauf ein Gefühl. Z24 ist vorgezogen, weil du die Bestätigung schon beim Test von Z8
-wolltest und sie jeden Kauf verbessert. ZQ2 T2, T4 und T10 laufen vor Z25, ZW W1 neben Z23. Danach zählt Tiefe (Z28 bis Z30), dann Aussehen,
-dann Inhalt, zuletzt Profi-Themen und Veröffentlichung. Der kürzeste Weg zur Veröffentlichung: Z23, Z24, Z25, ZD, ZQ2, Z37. Alles andere kann als Update folgen.
+**Warum diese Reihenfolge:** Z25 bis Z27 folgen `13` §7 und geben dem Kauf ein Gefühl. Z24 ist vorgezogen, weil du die Bestätigung schon beim Test von Z8
+wolltest und sie jeden Kauf verbessert. ZQ2 T2, T4 und T10 laufen vor Z25, ZW W1 so früh wie möglich. Danach zählt Tiefe (Z28 bis Z30), dann Aussehen,
+dann Inhalt, zuletzt Profi-Themen und Veröffentlichung. Der kürzeste Weg zur Veröffentlichung: Z24, Z25, ZD, ZQ2, Z37. Alles andere kann als Update folgen.
 
-**Umbenannt:** Die GmbH hieß in älteren Berichten Z23, sie ist jetzt Z34.
+**Umbenannt:** Die GmbH hieß in älteren Berichten Z23, sie ist jetzt Z34. Die Nummer Z23 ist nicht vergeben.
 
 Strang W läuft nicht als eigener Sprint, sondern **als Vorbedingung/Teilaufgabe** (Abschnitte unten); größere Vault-Batches bekommen bei Bedarf einen halben Sprint („Z3W“) und dein Freigabe-Okay je Batch (O10).
 

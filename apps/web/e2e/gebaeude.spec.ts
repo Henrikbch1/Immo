@@ -116,7 +116,13 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
     await page.getByRole('button', { name: /Heizung: Modernisierung planen/ }).click();
     await page.getByRole('button', { name: 'Drei Angebote einholen' }).click();
     const projekt = page.getByRole('article');
-    await expect(projekt.locator('dt', { hasText: 'Mehrmiete' })).toHaveCount(3);
+    const vergleich = projekt.getByRole('table', { name: /Drei Angebote für dieselbe Arbeit/ });
+    await expect(vergleich.getByRole('columnheader')).toHaveCount(3);
+    for (const zeile of [/^Du zahlst/, /^Mehrmiete/, /^Mehrkosten im Bau/])
+      await expect(vergleich.getByRole('row', { name: zeile })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    );
     await expect(projekt).toContainText('Mieter');
     await axePruefen(page, INSTANDHALTUNG);
     await projekt.getByRole('button', { name: /^Angebot 2 beauftragen/ }).click();

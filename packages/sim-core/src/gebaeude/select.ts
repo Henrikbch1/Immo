@@ -60,8 +60,8 @@ export function bauMinderungBp(s: Pick<Spielstand, 'projekte'>, objektId: string
 }
 
 /**
- * Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel): Heizungsausfall, sichtbare Feuchte (ZF) oder
- * Bauarbeiten, der größte Wert.
+ * Mietminderung wegen Mangel in Basispunkten der Kaltmiete (0 ohne Mangel): Heizungsausfall, sichtbare Feuchte (ZF),
+ * Ärger mit Elektrik oder Fenstern (ZR) oder Bauarbeiten, der größte Wert.
  */
 export function mangelMinderungBp(
   s: Pick<Spielstand, 'gebaeude' | 'projekte'> & Partial<Pick<Spielstand, 'objekte'>>,
@@ -69,9 +69,14 @@ export function mangelMinderungBp(
 ): Bp {
   const g = gebaeudeOrNull(s, objektId);
   const heizung = g && heizungAusgefallen(g) ? pw('building.minderung.HEIZUNG') : 0;
-  const nass = s.objekte?.[objektId]?.maengel?.some((m) => m.code === 'FEUCHTE' && m.status === 'AKUT');
-  const feuchte = nass ? pw('mangel.feuchte.minderung') : 0;
-  return bp(Math.max(heizung, feuchte, bauMinderungBp(s, objektId)));
+  let max = Math.max(heizung, bauMinderungBp(s, objektId));
+  for (const m of s.objekte?.[objektId]?.maengel ?? []) {
+    if (m.status !== 'AKUT') continue;
+    if (m.code === 'FEUCHTE') max = Math.max(max, pw('mangel.feuchte.minderung'));
+    if (m.code === 'GEWERK' && (m.bauteil === 'ELEKTRIK' || m.bauteil === 'FENSTER'))
+      max = Math.max(max, pw(`mangel.gewerk.minderung.${m.bauteil}`));
+  }
+  return bp(max);
 }
 
 export interface BauteilSicht {
@@ -90,8 +95,9 @@ export interface BauteilSicht {
 }
 
 /**
- * Sicht ohne verdeckte Wahrheit: Alter und Wissen sichtbar, `zustandWahr` nie. Steckt in einem Bauteil ein Mangel, den du noch
- * nicht kennst (`objekt.maengel`), stehen hier Lebensdauer und Kosten der Registry statt der des Mangels (ZF).
+ * Sicht ohne verdeckte Wahrheit: Alter und Wissen sichtbar, `zustandWahr` nie. Lebensdauer und Kosten kommen aus der Registry, außer du
+ * kennst einen Mangel am Bauteil (`objekt.maengel`). Sonst verriete der Plan einen verdeckten Mangel (ZF), oder dass ein altes
+ * Bauteil noch hält: Dafür verlängert der Kern die Lebensdauer (ZR, `mangel.start.ueberalt`).
  */
 export function bauteilSichten(
   g: Gebaeude,
@@ -99,8 +105,8 @@ export function bauteilSichten(
   objekt: Pick<Objekt, 'maengel'> | undefined,
 ): BauteilSicht[] {
   return g.bauteile.map((wahr) => {
-    const verdeckt = objekt?.maengel?.some((m) => m.status === 'VERDECKT' && m.bauteil === wahr.typ);
-    const b = verdeckt ? { ...wahr, ...registerWerte(wahr.typ) } : wahr;
+    const bekannt = objekt?.maengel?.some((m) => m.status !== 'VERDECKT' && m.bauteil === wahr.typ);
+    const b = bekannt ? wahr : { ...wahr, ...registerWerte(wahr.typ) };
     const wissen = g.wissen[b.typ] ?? null;
     const alterJ = Math.floor(alterMonate(b, monat) / 12);
     const lebJ = Math.round(lebensdauerMonate(b) / 12);

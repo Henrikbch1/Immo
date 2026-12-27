@@ -29,6 +29,7 @@ test('Objekte und Einheiten heißen überall nach Ort und Größe, nie nach ihre
     `${objekt}?reiter=kosten`,
     `${objekt}/instandhaltung`,
     `${objekt}/verkauf`,
+    `${objekt}/broschuere`,
   ];
   const funde: string[] = [];
   for (const stand of [standPortfolio(4), standMitSchaeden()]) {

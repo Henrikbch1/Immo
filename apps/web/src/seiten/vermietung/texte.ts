@@ -8,8 +8,6 @@ function standText(stand: string): string {
   return m ? formatMonatLang(Number(m[1]), Number(m[2])) : stand;
 }
 
-import type { RisikoStufe } from './ansicht.ts';
-
 export const BERUF_TEXT = {
   ANGESTELLT: 'angestellt',
   BEAMTER: 'verbeamtet',
@@ -25,13 +23,6 @@ export const PRUEFUNG_TEXT: Readonly<Record<BewerberPruefung, { titel: string; w
   GEHALT: { titel: 'Gehalt', was: 'Gehaltsnachweis prüfen' },
   SCHUFA: { titel: 'SCHUFA', was: 'SCHUFA-Auskunft einholen' },
   VORVERMIETER: { titel: 'Vorvermieter', was: 'Vorvermieter nach Zahlungsverhalten fragen' },
-};
-
-export const RISIKO_TEXT: Readonly<Record<RisikoStufe, string>> = {
-  NIEDRIG: 'niedrig',
-  MITTEL: 'mittel',
-  HOCH: 'hoch',
-  UNKLAR: 'unklar',
 };
 
 export const EINHEIT_STATUS_TEXT: Readonly<Record<EinheitStatus, string>> = {

@@ -89,6 +89,8 @@ export function pruefeDeckung(
     return NULL(policen.length > 0 ? 'GEFAHR_NICHT_VERSICHERT' : 'KEINE_POLICE');
   }
   const police = aktive[0] as Police;
+  // Ein Dach am Ende seiner Lebensdauer wird undicht, ohne dass es stürmt: Das ist Instandhaltung (ZR).
+  if (schaden.verschleiss) return NULL('VERSCHLEISS', police);
   if (z.monat > schaden.meldefristMonat) return NULL('FRIST_VERSAEUMT', police);
   let quote = summenQuoteBp(police.summeCent, z.neuwertCent);
   let grund: DeckungsErgebnis['grund'] = quote < EINS ? 'UNTERVERSICHERT' : 'GEDECKT';

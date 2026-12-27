@@ -4,36 +4,27 @@
  * Angebote einer Region: je Prüfschritt und für die ganze Prüfung.
  */
 import { describe, expect, it } from 'vitest';
-import { erzeugeAngebote } from '../angebote/logik.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import { cents } from '../kern/geld.ts';
-import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
-import { strom } from '../kern/zufall.ts';
-import { regionStart } from '../region/logik.ts';
-import { regionParameter } from '../region/parameter.ts';
-import { bremen, SEED } from '../testhelfer/bestand.ts';
-import { aufdecken, pruefEinheiten, pruefKosten } from './aufdeckung.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+
+import { vieleAngebote } from '../testhelfer/angebote.ts';
+import { SEED } from '../testhelfer/bestand.ts';
+import { aufdecken, type PapierArt, pruefEinheiten, pruefKosten } from './aufdeckung.ts';
 import { akquiseParameter } from './parameter.ts';
 import type { AngebotsWissen, Deal, PruefArt } from './typen.ts';
 import { befundHebelCent, verkaeuferAntwort, wirksamerReservationspreis } from './verkaeufer.ts';
 
 const P = akquiseParameter();
 
-function angebote(n: number): Angebot[] {
-  const statisch = bremen();
-  const region = { ...regionStart(statisch, regionParameter()), phase: 'ERHOLUNG' as const };
-  const alle: Angebot[] = [];
-  for (let m = 322 as MonthIndex; alle.length < n; m = plusMonate(m, 1))
-    alle.push(
-      ...erzeugeAngebote({ monat: m, statisch, region, rng: (name, ...k) => strom(SEED, name, ...k) }),
-    );
-  return alle.filter((a) => a.objektart === 'ETW');
-}
+const angebote = (n: number): Angebot[] => vieleAngebote(n).filter((a) => a.objektart === 'ETW');
 
 function befunde(a: Angebot, arten: readonly PruefArt[]): AngebotsWissen['befunde'] {
   return Object.assign(
     {},
-    ...arten.map((art) => aufdecken(a, art, 322 as MonthIndex, strom(SEED, 'INSPECTION', a.id, art)).befunde),
+    ...arten
+      .filter((art): art is PapierArt => art !== 'BESICHTIGUNG')
+      .map((art) => aufdecken(a, art, 322 as MonthIndex, SEED).befunde),
   );
 }
 

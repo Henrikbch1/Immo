@@ -345,7 +345,8 @@
     "rechtsgrundlage": "§ 558 Abs. 3 BGB",
     "stand": "2026-09-30",
     "verwandt": ["mieterhoehung"],
-    "vault": ["[[Mieterhoehung]]"]
+    "vault": ["[[Mieterhoehung]]"],
+    "lektion": "l42"
   },
   {
     "id": "kaufnebenkosten",
@@ -437,7 +438,8 @@
     "rechtsgrundlage": "§§ 558 bis 558b BGB",
     "stand": "2026-09-30",
     "verwandt": ["kappungsgrenze", "sollmiete"],
-    "vault": ["[[Mieterhoehung]]"]
+    "vault": ["[[Mieterhoehung]]"],
+    "lektion": "l42"
   },
   {
     "id": "kaution",
@@ -447,7 +449,8 @@
     "rechtsgrundlage": "§ 551 BGB",
     "stand": "2026-12",
     "verwandt": ["mieterhoehung"],
-    "vault": ["[[Mietkaution]]"]
+    "vault": ["[[Mietkaution]]"],
+    "lektion": "l41"
   },
   {
     "id": "nebenkostenabrechnung",
@@ -457,6 +460,7 @@
     "rechtsgrundlage": "§ 556 Abs. 3 BGB",
     "stand": "2026-09-30",
     "verwandt": ["betriebskosten", "umlageschluessel"],
+    "lektion": "l38",
     "vault": ["[[Nebenkostenabrechnung]]"]
   },
   {
@@ -674,6 +678,7 @@
     "rechtsgrundlage": "§ 556a BGB, HeizkostenV",
     "stand": "2026-09-30",
     "verwandt": ["betriebskosten", "nebenkostenabrechnung"],
+    "lektion": "l38",
     "vault": ["[[Umlageschluessel]]"]
   },
   {
@@ -903,5 +908,81 @@
     "verwandt": ["leerstand", "mikrolage"],
     "lektion": "l33",
     "vault": ["[[Mikroapartment]]"]
+  },
+  {
+    "id": "energieausweis",
+    "wort": "Energieausweis",
+    "synonyme": ["Verbrauchsausweis", "Bedarfsausweis", "Energiepass"],
+    "kurz": "Dokument zum Energiebedarf oder Verbrauch eines Hauses mit einer Klasse von A+ bis H. Er gilt zehn Jahre und muss bei Verkauf und Neuvermietung spätestens zur Besichtigung vorliegen, ab 2027 auch bei der Verlängerung eines Mietvertrags.",
+    "rechtsgrundlage": "§§ 79 bis 88 GModG",
+    "stand": "2026-12-27",
+    "verwandt": ["endenergie", "co2-kostenaufteilung"],
+    "lektion": "l35",
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, § 80: Energieausweise",
+        "url": "https://www.gesetze-im-internet.de/geg/__80.html",
+        "stand": "2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "endenergie",
+    "wort": "Endenergie",
+    "synonyme": ["Endenergiekennwert", "Energiekennwert"],
+    "kurz": "Die Energie, die im Haus für Heizung und Warmwasser ankommt, etwa als Gas, Öl oder Strom. Der Kennwert gibt sie in Kilowattstunden je Quadratmeter Nutzfläche und Jahr an und bestimmt die Klasse im Energieausweis.",
+    "formel": {
+      "text": "Endenergie im Jahr / Gebäudenutzfläche",
+      "beispiel": "14.500 kWh auf 100 m²: 145 kWh je m², Klasse E"
+    },
+    "rechtsgrundlage": "§ 86 GModG, Anlage 10",
+    "stand": "2026-12-27",
+    "verwandt": ["energieausweis", "nebenkostenabrechnung"],
+    "lektion": "l35",
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, Anlage 10: Energieeffizienzklassen",
+        "url": "https://www.gesetze-im-internet.de/geg/anlage_10.html",
+        "stand": "2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "kostenanschlag",
+    "wort": "Kostenanschlag",
+    "synonyme": ["Kostenvoranschlag", "Handwerkerangebot"],
+    "kurz": "Die Schätzung eines Handwerkers, was eine Arbeit kosten wird. Ohne Gewähr für die Richtigkeit ist sie nicht verbindlich. Eine wesentliche Überschreitung muss der Betrieb dir sofort anzeigen.",
+    "rechtsgrundlage": "§ 649 BGB",
+    "stand": "2026-12-27",
+    "verwandt": ["abnahme", "gewerke"],
+    "lektion": "l39",
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 649 BGB: Kostenanschlag",
+        "url": "https://www.gesetze-im-internet.de/bgb/__649.html",
+        "stand": "2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "abnahme",
+    "wort": "Abnahme",
+    "synonyme": ["Bauabnahme"],
+    "kurz": "Du bestätigst, dass die Arbeit im Wesentlichen wie vereinbart fertig ist. Damit wird die Vergütung fällig und die Frist für Mängelansprüche beginnt, bei Bauwerken fünf Jahre.",
+    "rechtsgrundlage": "§§ 640, 641 und 634a BGB",
+    "stand": "2026-12-27",
+    "verwandt": ["kostenanschlag"],
+    "lektion": "l40",
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 640 BGB: Abnahme",
+        "url": "https://www.gesetze-im-internet.de/bgb/__640.html",
+        "stand": "2026-12-27"
+      }
+    ]
   }
 ]

@@ -54,18 +54,18 @@ Die Sachentscheidungen O-1…O-19 des Querlesens stehen in `plan/10-…` §5 –
 | **Q19** | Reihenfolge aus `plan/13-erlebnis-und-lernen.md` §7: erst Folgen, Besichtigung, Unterlagen, Auflösung und Menschen, dann Design-Durchgang (ZD), dann Akademie, GmbH (heute Z34, früher Z23) zuletzt? | **Beantwortet 22.12.2026: „Mit Folgen starten“** (Sprint ZF erledigt). Rest der Reihenfolge wie vorgeschlagen |
 | **Q20** | Objekte als Tuschezeichnung (Fassade und Grundriss aus dem Seed) statt Fotos oder 3D? | ja |
 | **Q21** | Wissens-Block „Baukunde“ im Vault (höchstens 20 Notizen, Freigabe durch dich) und dafür die Hosts von BBSR und Umweltbundesamt freischalten? | ja, neben Paket 1 |
-| **Q22** | Besichtigung mit begrenzten Blicken (etwa 8 von 14 Stellen, DESIGN), damit du Prioritäten lernst? Alternative: alles ansehen dürfen, dafür kostet jeder Termin mehr Aktionspunkte | begrenzte Blicke, Zweittermin möglich |
+| **Q22** | Besichtigung mit begrenzten Blicken (etwa 8 von 14 Stellen, DESIGN), damit du Prioritäten lernst? Alternative: alles ansehen dürfen, dafür kostet jeder Termin mehr Aktionspunkte | **Beantwortet 27.12.2026: „Alles ansehen“**, der Termin kostet mehr Aktionspunkte (`plan/sprints/ZR.md`) |
+| **Q23** | Gefällt das Aussehen von Grundriss, Karte und Hausansicht (ADR 0014)? Darauf baut der Rundgang auf | **Beantwortet 27.12.2026: „Ja, mit kleinen Änderungen“**: weniger Text, kurze Etage, keine beweglichen Möbel (`plan/sprints/ZR.md`, T7a) |
 
 ## Nachtrag Gesamtplanung (27.12.)
 
-Die Sprints Z23 bis Z38 (`plan/11-umsetzung-sprints.md` §3.1) rechnen mit diesen Annahmen, bis du etwas anderes sagst: **Q20** ja, Aussehen von
-Grundriss und Karte bleibt. **Q22** begrenzte Blicke mit Zweittermin.
+Alle offenen Punkte haben einen Sprint: `plan/11-umsetzung-sprints.md` §3.1. Der Rundgang (Z23 im ersten Entwurf) ist als ZR gebaut.
 
 | # | Frage | Standard | Wann nötig |
 |---|---|---|---|
-| **Q23** | Reihenfolge ab Z23 so recht? Alternative: der kurze Weg zur Veröffentlichung (Z23, Z24, Z25, ZD, ZQ2, Z37), alles andere später als Update | wie geplant | vor Z28 |
-| **Q24** | Drei Entwicklungs-Werkzeuge für ZQ2 (`size-limit`, `knip`, `dependency-cruiser`)? Sie landen nicht in der App | ja, wie ADR 0013 | vor ZQ2 |
-| **Q25** | Lebensereignisse mit Geldwirkung (Krankheit, Trennung, Kind, Kurzarbeit) im Spiel? | ja, abschaltbar, sachlicher Ton | vor Z29 |
+| **Q24** | Reihenfolge ab Z24 so recht? Alternative: der kurze Weg zur Veröffentlichung (Z24, Z25, ZD, ZQ2, Z37), alles andere später als Update | wie geplant | vor Z28 |
+| **Q25** | Drei Entwicklungs-Werkzeuge für ZQ2 (`size-limit`, `knip`, `dependency-cruiser`)? Sie landen nicht in der App | ja, wie ADR 0013 | vor ZQ2 |
+| **Q26** | Lebensereignisse mit Geldwirkung (Krankheit, Trennung, Kind, Kurzarbeit) im Spiel? | ja, abschaltbar, sachlicher Ton | vor Z29 |
 
 **Nur du kannst das erledigen:**
 1. GitHub, Settings, Pages: Quelle auf „GitHub Actions“ stellen.

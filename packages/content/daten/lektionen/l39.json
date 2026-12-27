@@ -1,0 +1,81 @@
+{
+  "id": "l39",
+  "nummer": 39,
+  "bereich": "UNTERLAGEN",
+  "titel": "Handwerkerangebote vergleichen",
+  "kernaussage": "Vergleiche nie die Endsummen, sondern den Preis für dieselbe Arbeit: vollständig und mit Umsatzsteuer.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Drei Betriebe, drei Preise, und das billigste [[kostenanschlag|Angebot]] gewinnt? Oft ist es nur kürzer. Was darin fehlt, zahlst du später als Nachtrag."
+    },
+    {
+      "art": "LISTE",
+      "titel": "So holst du Angebote ein",
+      "punkte": [
+        {
+          "titel": "Beschreiben",
+          "text": "Schreib auf, was gemacht werden soll, und gib allen denselben Text."
+        },
+        {
+          "titel": "Zeigen",
+          "text": "Lass jeden Betrieb die Wohnung sehen. Ein Preis nach Fotos ist eine Schätzung."
+        },
+        {
+          "titel": "Festhalten",
+          "text": "Bitte um einzelne Positionen mit Menge und Preis statt einer Gesamtsumme."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Hier täuschen Angebote",
+      "kopf": ["Im Angebot steht", "Das bedeutet"],
+      "zeilen": [
+        ["zuzüglich Umsatzsteuer", "19 % kommen noch dazu"],
+        ["keine Entsorgung", "Du zahlst sie extra"],
+        ["nach Aufwand", "Der Preis steht erst am Ende fest"],
+        ["Material bauseits", "Du kaufst es selbst"]
+      ],
+      "text": "Als Vermieter einer Wohnung bekommst du die Umsatzsteuer in aller Regel nicht zurück. Für dich zählt der Preis mit Steuer."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Zwei Angebote auf gleichem Stand",
+      "kopf": ["Rechnung", "Betrieb A", "Betrieb B"],
+      "zeilen": [
+        ["Summe im Angebot", "11.900 €", "9.800 €"],
+        ["Umsatzsteuer", "enthalten", "1.862 €"],
+        ["Entsorgung", "enthalten", "714 €"],
+        ["Vergleichspreis", "11.900 €", "12.376 €"]
+      ],
+      "text": "Auf dem Papier ist B um 2.100 € billiger. Für dieselbe Arbeit ist B am Ende 476 € teurer."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Betrieb A verlangt 8.330 € inklusive Umsatzsteuer. Betrieb B nennt 7.200 € zuzüglich Umsatzsteuer für dieselbe Arbeit. Wer ist günstiger?",
+      "antworten": ["Betrieb A", "Betrieb B", "Beide gleich"],
+      "richtig": 0,
+      "erklaerung": "7.200 € plus 19 % sind 8.568 €. Betrieb A ist 238 € günstiger, obwohl die Zahl auf dem Papier größer ist."
+    }
+  ],
+  "begriffe": ["kostenanschlag", "gewerke", "instandhaltungsreserve"],
+  "quelle": {
+    "vault": ["[[Prozess-Renovierung-planen]]", "[[Renovierungskosten]]"],
+    "web": [
+      {
+        "titel": "§ 12 UStG: Steuersätze",
+        "url": "https://www.gesetze-im-internet.de/ustg_1980/__12.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 649 BGB: Kostenanschlag",
+        "url": "https://www.gesetze-im-internet.de/bgb/__649.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §4.3",
+    "stand": "2026-09-30"
+  }
+}

@@ -34,6 +34,11 @@ const OHNE_SPIEL = [
   '#/lektion/l01',
   '#/lektion/l24',
   '#/uebung/schnitt',
+  '#/uebung/energieausweis',
+  '#/uebung/nebenkosten',
+  '#/rechner/nebenkosten',
+  '#/uebung/angebote',
+  '#/uebung/mieterhoehung',
 ];
 const MIT_SPIEL = [
   'cockpit',

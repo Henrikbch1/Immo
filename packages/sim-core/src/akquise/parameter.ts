@@ -20,14 +20,11 @@ export type AkquiseParameterId =
   | 'acq.kosten.gutachter'
   | 'acq.dauer.gutachter'
   | 'acq.mfh.gutachter.jeEinheit'
-  | 'acq.genauigkeit.unterlagen'
   | 'acq.verhandlung.befund.anteil'
   | 'acq.mfh.unterlagen.jeEinheit'
   | 'acq.mfh.unterlagen.dauerPlus'
-  | 'acq.genauigkeit.besichtigung'
   | 'acq.genauigkeit.besichtigung.flaeche'
   | 'acq.genauigkeit.geprueft'
-  | 'acq.besichtigung.verdacht.feuchte'
   | 'acq.dauer.notar'
   | 'acq.dauer.faelligkeit.min'
   | 'acq.dauer.faelligkeit.max'
@@ -361,32 +358,12 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     'DESIGN',
   ),
   p(
-    'acq.genauigkeit.besichtigung',
-    'Schätzspanne der Besichtigung für Kosten sichtbarer Mängel, ±',
-    2_000,
-    'bp',
-    'DESIGN',
-    { quelle: MATRIX, hinweis: '02 §2.4 nennt für die Besichtigung ±20 %.' },
-  ),
-  p(
     'acq.genauigkeit.besichtigung.flaeche',
     'Schätzspanne der Besichtigung für die Wohnfläche (grob abgeschritten), ±',
     500,
     'bp',
     'DESIGN',
     { quelle: MATRIX, hinweis: 'Annahme Z6.' },
-  ),
-  p(
-    'acq.genauigkeit.unterlagen',
-    'Schätzspanne der Unterlagen für den Sanierungsbedarf (Alter bekannt, Zustand nicht), ±',
-    4_000,
-    'bp',
-    'DESIGN',
-    {
-      quelle: MATRIX,
-      hinweis:
-        'ZF: Papier belegt Baujahr und Beschlüsse, den Zustand zeigt erst der Besuch oder der Gutachter.',
-    },
   ),
   p(
     'acq.genauigkeit.geprueft',
@@ -398,17 +375,6 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
       quelle: MATRIX,
       hinweis:
         'Unterlagen nennen den Wert selbst (Mietvertrag, Aufmaß nach WoFlV); 0 heißt exakt laut Unterlage.',
-    },
-  ),
-  p(
-    'acq.besichtigung.verdacht.feuchte',
-    'Wahrscheinlichkeit, dass eine Besichtigung vorhandene Feuchte bemerkt (Verdacht)',
-    7_000,
-    'bp',
-    'DESIGN',
-    {
-      quelle: MATRIX,
-      hinweis: 'Annahme Z6. Die Ursache klärt erst ein Gutachter (Matrix: Besichtigung „Verdacht“).',
     },
   ),
   ...kaufprozessParameter(),
@@ -424,14 +390,11 @@ export interface AkquiseParameter {
   kostenGutachterCent: number;
   dauerGutachter: number;
   mfhGutachterJeEinheitBp: number;
-  genauigkeitUnterlagenBp: number;
   befundAnteilBp: number;
   mfhUnterlagenJeEinheitBp: number;
   mfhUnterlagenDauerPlus: number;
-  genauigkeitBesichtigungBp: number;
   genauigkeitFlaecheBp: number;
   genauigkeitGeprueftBp: number;
-  verdachtFeuchteBp: number;
   dauerNotar: number;
   dauerFaelligkeitMin: number;
   dauerFaelligkeitMax: number;
@@ -468,14 +431,11 @@ export function akquiseParameter(): AkquiseParameter {
     kostenGutachterCent: wert('acq.kosten.gutachter'),
     dauerGutachter: wert('acq.dauer.gutachter'),
     mfhGutachterJeEinheitBp: wert('acq.mfh.gutachter.jeEinheit'),
-    genauigkeitUnterlagenBp: wert('acq.genauigkeit.unterlagen'),
     befundAnteilBp: wert('acq.verhandlung.befund.anteil'),
     mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
     mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),
-    genauigkeitBesichtigungBp: wert('acq.genauigkeit.besichtigung'),
     genauigkeitFlaecheBp: wert('acq.genauigkeit.besichtigung.flaeche'),
     genauigkeitGeprueftBp: wert('acq.genauigkeit.geprueft'),
-    verdachtFeuchteBp: wert('acq.besichtigung.verdacht.feuchte'),
     dauerNotar: wert('acq.dauer.notar'),
     dauerFaelligkeitMin: wert('acq.dauer.faelligkeit.min'),
     dauerFaelligkeitMax: wert('acq.dauer.faelligkeit.max'),

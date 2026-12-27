@@ -81,6 +81,7 @@ export type DeckungsCode =
   | 'POLICE_GEKUENDIGT'
   | 'FRIST_VERSAEUMT'
   | 'UNTER_SELBSTBEHALT'
+  | 'VERSCHLEISS'
   | 'UNTERVERSICHERT'
   | 'LEERSTAND_NICHT_GEMELDET';
 
@@ -112,6 +113,8 @@ export interface Schadenfall {
   regulierungMonat?: MonthIndex;
   /** Bauteil, dessen Ausfall den Schaden ausgelöst hat (Dach, Leitungen). */
   bauteil?: BauteilTyp;
+  /** Das Bauteil war schon beim Kauf am Ende (ZR): Verschleiß, kein Versicherungsfall. */
+  verschleiss?: boolean;
   /** Der Schaden wird durch dich repariert (Kosten gebucht). */
   repariert?: boolean;
 }

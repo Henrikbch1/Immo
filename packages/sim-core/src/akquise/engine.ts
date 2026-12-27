@@ -1,21 +1,20 @@
 /**
  * Akquise-Engine, Aufdeckungsteil (02 §2.4). Schritt B08 (Posteingang, 02 §1.5): läuft nach dem Angebotsmarkt
  * (B07), damit ein Wegkauf im selben Übergang die laufende Prüfung beendet. Fertige Prüfaufträge (`fertig` ≤ Monat)
- * werden nach Matrix aufgedeckt (Strom `INSPECTION`, Schlüssel Beauftragungsmonat, Angebot, Art) und als Nachricht
- * gemeldet. Ist das Angebot nicht mehr aktiv, enden alle laufenden Aufträge mit „Angebot nicht mehr verfügbar“;
+ * werden nach Matrix aufgedeckt und als Nachricht gemeldet; bei der Besichtigung öffnet der Schritt den Termin (ZR). Ist das Angebot nicht mehr aktiv, enden alle laufenden Aufträge mit „Angebot nicht mehr verfügbar“;
  * die gebuchten Kosten bleiben.
  */
 import type { Draft } from 'immer';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { beende, nachCheckliste, neuerRundgang } from '../rundgang/logik.ts';
 import type { Nachricht, NachrichtCode } from '../speichern/spielstand.ts';
-import type { Engine } from '../zeit/engine.ts';
-import { aufdecken, einarbeiten, ergebnisParams } from './aufdeckung.ts';
+import type { Engine, SchrittKontext } from '../zeit/engine.ts';
+import { aufdecken, einarbeiten, ergebnisParams, type PapierArt } from './aufdeckung.ts';
 import { kaufprozessSchritte } from './kaufprozess.ts';
 import { akquiseParameter } from './parameter.ts';
-import type { AngebotsWissen, PruefArt } from './typen.ts';
+import type { AngebotsWissen } from './typen.ts';
 
-const ERGEBNIS_CODE: Readonly<Record<PruefArt, NachrichtCode>> = {
-  BESICHTIGUNG: 'BESICHTIGUNG_ERGEBNIS',
+const ERGEBNIS_CODE: Readonly<Record<PapierArt, NachrichtCode>> = {
   UNTERLAGEN: 'UNTERLAGEN_ERGEBNIS',
   GUTACHTER: 'GUTACHTER_ERGEBNIS',
 };
@@ -37,13 +36,51 @@ function info(
   };
 }
 
+/**
+ * A01 (ZR): Der Termin ist vorbei. Warst du nicht da, arbeitet deine Checkliste alle Stellen ab; einen begonnenen Rundgang schließt der
+ * Schritt so ab, wie du ihn verlassen hast. Läuft vor dem Wegkauf (B07), das Ergebnis geht also nie verloren.
+ */
+function termineA01({ s, monat, melde, aendere }: SchrittKontext): void {
+  const neu: [string, AngebotsWissen][] = [];
+  for (const id of Object.keys(s.wissen).sort()) {
+    const w = s.wissen[id] as AngebotsWissen;
+    const a = s.angebote[id];
+    if (!a || w.rundgang?.offenSeit === undefined) continue;
+    if (Object.keys(w.rundgang.gesehen).length > 0) {
+      neu.push([id, beende(w)]);
+      continue;
+    }
+    const fertig = nachCheckliste(w, a, s.meta.seed, monat);
+    const merkmale = Object.fromEntries(
+      Object.entries(fertig.merkmale).filter(
+        ([, m]) =>
+          (m.stufe === 'SCHAETZUNG' && m.basis === 'BESICHTIGUNG') ||
+          (m.stufe === 'GEPRUEFT' && m.quelle === 'BESICHTIGUNG'),
+      ),
+    );
+    melde(
+      info('BESICHTIGUNG_ERGEBNIS', monat, id, {
+        ...ergebnisParams(a, 'BESICHTIGUNG', { merkmale }),
+        objektart: a.objektart,
+        zeichen: fertig.rundgang?.angestrichen.join(',') ?? '',
+      }),
+    );
+    neu.push([id, fertig]);
+  }
+  if (neu.length === 0) return;
+  aendere((e) => {
+    for (const [id, w] of neu) e.wissen[id] = w as Draft<AngebotsWissen>;
+  });
+}
+
 export const akquiseEngine: Engine = {
   id: 'akquise',
   schritte: [
+    { id: 'A01', lauf: termineA01 },
     ...kaufprozessSchritte,
     {
       id: 'B08',
-      lauf: ({ s, monat, rng, melde, aendere }) => {
+      lauf: ({ s, monat, melde, aendere }) => {
         const geaendert: [string, AngebotsWissen][] = [];
         for (const id of Object.keys(s.wissen).sort()) {
           const w = s.wissen[id] as AngebotsWissen;
@@ -79,7 +116,24 @@ export const akquiseEngine: Engine = {
           const p = akquiseParameter();
           let neu = w;
           for (const l of faellig) {
-            const erg = aufdecken(a, l.art, monat, rng('INSPECTION', l.beauftragt, id, l.art), p);
+            if (l.art === 'BESICHTIGUNG') {
+              // Der Termin ist da: Du gehst selbst durch (Befehle `rundgang/befehle.ts`), sonst schließt ihn A01 im nächsten Übergang.
+              neu = {
+                ...neu,
+                laufend: neu.laufend.filter((x) => x !== l),
+                erledigt: [...neu.erledigt, { ...l, ergebnis: 'FERTIG' }],
+                rundgang: neuerRundgang(monat),
+              };
+              melde(
+                info('BESICHTIGUNG_TERMIN', monat, id, {
+                  angebotId: id,
+                  objektart: a.objektart,
+                  EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100,
+                }),
+              );
+              continue;
+            }
+            const erg = aufdecken(a, l.art, monat, s.meta.seed, p);
             neu = einarbeiten(neu, erg, l);
             melde(info(ERGEBNIS_CODE[l.art], monat, id, ergebnisParams(a, l.art, erg)));
           }

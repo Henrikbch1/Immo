@@ -559,6 +559,16 @@ const ZEILEN = [
     'IC-Vault [[Mieterhoehung]] (Stand 2026-12-06)',
   ],
   [
+    'lease.mieterhoehung.kappungGebiet',
+    'Kappungsgrenze in Gebieten mit angespanntem Wohnungsmarkt (§ 558 Abs. 3 Satz 2)',
+    1_500,
+    'bp',
+    'BELEGT',
+    undefined,
+    'Nur für die Übung in der Akademie. Im Spiel kommt die Kappung je Gemeinde aus den Regeldaten.',
+    '§ 558 Abs. 3 BGB, https://www.gesetze-im-internet.de/bgb/__558.html (Abruf 2026-12-27)',
+  ],
+  [
     'lease.mieterhoehung.kappungJahre',
     'Jahre, über die die Kappungsgrenze gerechnet wird',
     3,

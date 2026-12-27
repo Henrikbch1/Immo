@@ -21,7 +21,7 @@ export async function neuesSpielMitProfil(page: Page, profilName: string): Promi
 }
 
 /** Setzt das Thema wie in den Einstellungen (Speicher und `data-theme`), vor dem ersten Laden. */
-export async function setzeThema(page: Page, thema: 'hell' | 'dunkel'): Promise<void> {
+export async function setzeThema(page: Page, thema: 'hell' | 'dunkel' | 'kontrast'): Promise<void> {
   await page.addInitScript((t) => {
     localStorage.setItem('immo.thema', t);
   }, thema);

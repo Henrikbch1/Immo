@@ -84,8 +84,10 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
 
   // Unterlagen brauchen ein bis zwei Monate.
   await naechsterMonat(page);
-  if (!(await page.getByText(/^Unterlagen erhalten/).isVisible())) await naechsterMonat(page);
-  await expect(page.getByText(/^Besichtigt, Ergebnis im/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dein Termin ist diesen Monat' })).toBeVisible();
+  // Ohne eigenen Rundgang arbeitet die Checkliste den Termin beim Monatswechsel ab (ZR).
+  await naechsterMonat(page);
+  await expect(page.getByText('Besichtigt, alle Stellen angesehen.')).toBeVisible();
   await expect(page.getByText(/^Unterlagen erhalten, Ergebnis im/)).toBeVisible();
 
   await page.goto('./#/spiel/aktuell/post');
@@ -93,7 +95,9 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
     .getByRole('link', { name: /Ergebnis deiner Besichtigung/ })
     .first()
     .click();
-  await expect(page.getByText(/^Du hast die Wohnung mit .* laut Exposé besichtigt\.$/)).toBeVisible();
+  await expect(
+    page.getByText(/^Du hast die Wohnung mit .* laut Exposé nach deiner Checkliste besichtigt\.$/),
+  ).toBeVisible();
   await page.goto('./#/spiel/aktuell/post');
   await page
     .getByRole('link', { name: /Die Unterlagen sind da/ })
@@ -106,7 +110,7 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   await expect(wissen.getByRole('row', { name: /^Wohnfläche/ })).toContainText('laut Aufmaß');
   await expect(wissen.getByRole('row', { name: /^Ist-Miete/ })).toContainText('laut Mietvertrag');
   await expect(wissen.getByRole('row', { name: /^Feuchte/ })).toContainText(
-    'bei der Besichtigung kein Verdacht',
+    /bei der Besichtigung (nichts aufgefallen|aufgefallen)|zwischen/,
   );
   await expect(wissen).not.toContainText('prüfen mit: Besichtigung');
   // Den Sanierungsbedarf belegt seit ZF nur der Gutachter; Unterlagen nennen eine Spanne (Feuchte: nur ein Eindruck).
@@ -128,15 +132,15 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   // Erst lesen, wenn die Liste gerendert ist (auf dem CI-Runner dauert das länger).
   const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
   await expect(karten.first()).toBeVisible();
-  // Zeitbudget (Z13, INV-31): 12 Aktionspunkte je Monat reichen für 6 Angebote mit je 2 Prüfungen.
+  // Zeitbudget (Z13, INV-31): 12 Aktionspunkte reichen für die Unterlagen von 6 Angeboten und 2 Besichtigungen zu je 3 Punkten (ZR).
   const ids = (await karten.evaluateAll((a) => a.map((e) => e.getAttribute('data-angebot-id') ?? ''))).slice(
     0,
     6,
   );
   expect(ids.length).toBe(6);
-  for (const id of ids) {
+  for (const [i, id] of ids.entries()) {
     await page.goto(`./#/spiel/aktuell/markt/${id}`);
-    await bucheSchritt(page, 'Besichtigung buchen');
+    if (i < 2) await bucheSchritt(page, 'Besichtigung buchen');
     await bucheSchritt(page, 'Unterlagen anfordern');
   }
   // Unterlagen brauchen ein bis zwei Monate; manche Angebote kauft vorher jemand anderes.

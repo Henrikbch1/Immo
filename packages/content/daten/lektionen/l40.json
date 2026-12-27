@@ -1,0 +1,91 @@
+{
+  "id": "l40",
+  "nummer": 40,
+  "bereich": "UNTERLAGEN",
+  "titel": "Vom Auftrag bis zur Abnahme",
+  "kernaussage": "Die Abnahme ist der wichtigste Termin am Bau: Mit ihr wird der Rest fällig und die Frist für Mängel beginnt.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Mit dem Auftrag ist die Arbeit für dich nicht vorbei. Zahle nach Fortschritt, halte Änderungen schriftlich fest und nimm dir für die [[abnahme|Abnahme]] Zeit."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Die Schritte",
+      "punkte": [
+        {
+          "titel": "Auftrag",
+          "text": "Umfang, Preis, Beginn und Ende stehen schriftlich fest."
+        },
+        {
+          "titel": "Abschläge",
+          "text": "Du zahlst für das, was fertig ist, nicht im Voraus für alles."
+        },
+        {
+          "titel": "Mehrkosten",
+          "text": "Wird ein Kostenanschlag wesentlich überschritten, muss der Betrieb dir das sofort sagen. Du kannst dann kündigen und zahlst die geleistete Arbeit."
+        },
+        {
+          "titel": "Abnahme",
+          "text": "Du gehst die Arbeit mit dem Betrieb durch und lässt Mängel ins Protokoll schreiben."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Was die Abnahme auslöst",
+      "kopf": ["Thema", "Folge"],
+      "zeilen": [
+        ["Zahlung", "Die Vergütung wird fällig"],
+        ["Mängel am Bauwerk", "5 Jahre lang Ansprüche ab der Abnahme"],
+        ["Wartung und Arbeiten, die nicht das Bauwerk betreffen", "2 Jahre ab der Abnahme"],
+        ["Bekannter Mangel", "Ohne Vorbehalt verlierst du wichtige Rechte"]
+      ],
+      "text": "Wegen kleiner, unwesentlicher Mängel darfst du die Abnahme nicht verweigern. Ins Protokoll gehören sie trotzdem."
+    },
+    {
+      "art": "TEXT",
+      "text": "Ist nach der Abnahme noch etwas nachzubessern, darfst du einen Teil der Rechnung zurückhalten. Angemessen ist in der Regel das Doppelte der Kosten, den Mangel zu beseitigen."
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Bei der Abnahme siehst du eine undichte Fuge. Die Reparatur kostet etwa 300 €. Was machst du?",
+      "antworten": [
+        "Nichts sagen und später anrufen",
+        "Mangel ins Protokoll schreiben und etwa 600 € zurückhalten",
+        "Die ganze Rechnung nicht bezahlen"
+      ],
+      "richtig": 1,
+      "erklaerung": "Mit dem Vorbehalt im Protokoll behältst du deine Rechte. Das Doppelte der Reparatur, hier 600 €, darfst du in der Regel zurückhalten, bis der Mangel weg ist."
+    }
+  ],
+  "begriffe": ["abnahme", "kostenanschlag"],
+  "quelle": {
+    "vault": ["[[Prozess-Renovierung-planen]]"],
+    "web": [
+      {
+        "titel": "§ 640 BGB: Abnahme",
+        "url": "https://www.gesetze-im-internet.de/bgb/__640.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 641 BGB: Fälligkeit der Vergütung",
+        "url": "https://www.gesetze-im-internet.de/bgb/__641.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 634a BGB: Verjährung der Mängelansprüche",
+        "url": "https://www.gesetze-im-internet.de/bgb/__634a.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 649 BGB: Kostenanschlag",
+        "url": "https://www.gesetze-im-internet.de/bgb/__649.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche 12 §4.3",
+    "stand": "2026-09-30"
+  }
+}

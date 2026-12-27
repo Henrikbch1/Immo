@@ -185,6 +185,14 @@ const exposeRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/expose/Expose.tsx'), 'Expose'),
 });
 
+// Rundgang (ZR): der Besichtigungstermin zu einem Angebot.
+const rundgangRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId/besichtigung',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/rundgang/Rundgang.tsx'), 'Rundgang'),
+});
+
 const merkliste = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/markt/merkliste',
@@ -492,6 +500,13 @@ const verkaufRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/verkauf/Verkauf.tsx'), 'Verkauf'),
 });
 
+const broschuereRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/bestand/$objektId/broschuere',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/verkauf/Kaeuferbroschuere.tsx'), 'Kaeuferbroschuere'),
+});
+
 const krisenRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/krise',
@@ -647,6 +662,39 @@ const schnittUebungRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/uebung/SchnittUebung.tsx'), 'SchnittUebung'),
 });
 
+const ausweisUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/energieausweis',
+  component: lazyRouteComponent(() => import('./seiten/uebung/AusweisUebung.tsx'), 'AusweisUebung'),
+});
+
+const mieterhoehungsUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/mieterhoehung',
+  component: lazyRouteComponent(
+    () => import('./seiten/uebung/MieterhoehungsUebung.tsx'),
+    'MieterhoehungsUebung',
+  ),
+});
+
+const angebotsUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/angebote',
+  component: lazyRouteComponent(() => import('./seiten/uebung/AngebotsUebung.tsx'), 'AngebotsUebung'),
+});
+
+const nebenkostenUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/nebenkosten',
+  component: lazyRouteComponent(() => import('./seiten/uebung/NebenkostenUebung.tsx'), 'NebenkostenUebung'),
+});
+
+const nebenkostenRechnerRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/rechner/nebenkosten',
+  component: lazyRouteComponent(() => import('./seiten/uebung/NebenkostenRechner.tsx'), 'NebenkostenRechner'),
+});
+
 const routeTree = wurzel.addChildren([
   start,
   neu,
@@ -661,6 +709,11 @@ const routeTree = wurzel.addChildren([
   akademieRoute,
   lektionRoute,
   schnittUebungRoute,
+  ausweisUebungRoute,
+  nebenkostenUebungRoute,
+  angebotsUebungRoute,
+  mieterhoehungsUebungRoute,
+  nebenkostenRechnerRoute,
   archivRoute,
   kapitelStartRoute,
   kapitelEndeRoute,
@@ -681,6 +734,7 @@ const routeTree = wurzel.addChildren([
   cockpitRoute,
   markt,
   exposeRoute,
+  rundgangRoute,
   merkliste,
   kaeufe,
   kauf,
@@ -699,6 +753,7 @@ const routeTree = wurzel.addChildren([
   einheitRoute,
   reviewRoute,
   verkaufRoute,
+  broschuereRoute,
   krisenRoute,
   laborRoute,
   instandhaltungRoute,

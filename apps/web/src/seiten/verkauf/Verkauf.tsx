@@ -17,6 +17,7 @@ import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KANAL_NAME, type KanalVorschau, verkaufAnsicht } from './ansicht.ts';
+import { BroschuereLink } from './BroschuereLink.tsx';
 
 type Kanal = 'MAKLER' | 'PRIVAT';
 
@@ -207,6 +208,16 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
           )}
           {fehler && !pruef ? <p className="mt-2 mb-0 text-critical">{fehler}</p> : null}
         </div>
+      </section>
+
+      <section aria-labelledby="unterlagen-titel" className="mb-8">
+        <h2 id="unterlagen-titel" className="mt-0 mb-1 text-xl">
+          Unterlagen für Käufer
+        </h2>
+        <p className="m-0 max-w-prose text-muted">
+          Grundriss, Miete, Kosten, Energieausweis und bekannte Mängel auf einem Blatt.{' '}
+          <BroschuereLink objektId={objektId} />
+        </p>
       </section>
 
       {v ? (

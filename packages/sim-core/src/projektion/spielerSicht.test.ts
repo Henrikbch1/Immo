@@ -132,6 +132,7 @@ describe('Beste Schätzung je Kennzahl', () => {
     const a = s.angebote[id] as Angebot;
     s = anwenden(s, befehl(s, { typ: 'besichtigungBuchen', angebotId: id }));
     s = monatsSchritt(s, WELT);
+    s = anwenden(s, befehl(s, { typ: 'stelleAnsehen', angebotId: id, stelle: 'FLAECHE' }));
     const nachBesichtigung = besteSchaetzung(spielerSicht(s, id), 'WOHNFLAECHE');
     expect(nachBesichtigung?.stufe).toBe('SCHAETZUNG');
     expect(nachBesichtigung?.geschaetzt).toBe(true);

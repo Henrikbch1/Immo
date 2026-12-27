@@ -36,4 +36,13 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l32: 'Wer mietet welche Wohnung?',
   l33: 'Ein Zimmer: hohe Miete je m², mehr Wechsel',
   l34: 'Was sich wo gut vermieten lässt',
+  l35: 'Den Energieausweis lesen',
+  l36: 'Wann der Energieausweis dabei sein muss',
+  l37: 'Was der energetische Zustand dich kostet',
+  l38: 'Vom Hausgeld zur Nebenkostenabrechnung',
+  l39: 'Handwerkerangebote vergleichen',
+  l40: 'Vom Auftrag bis zur Abnahme',
+  l41: 'Mieter finden: vom Inserat bis zum Vertrag',
+  l42: 'Die Miete erhöhen: Grenze, Frist, Schreiben',
+  l43: 'Verkaufsunterlagen: was in die Käuferbroschüre gehört',
 };

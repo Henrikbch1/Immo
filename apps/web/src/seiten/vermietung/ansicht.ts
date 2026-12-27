@@ -7,6 +7,7 @@ import {
   type BewerberPruefung,
   type BewerberSicht,
   bewerberDerEinheit,
+  bewerberPruefKosten,
   cents,
   type Einheit,
   einheitOrNull,
@@ -99,11 +100,11 @@ export function risikoVon(zeile: Omit<BewerberZeile, 'risiko'>, kaltmieteCent: n
   const netto = zeile.geprueftEinkommenCent ?? zeile.angabeEinkommenCent;
   const belastung = netto > 0 ? Math.round((kaltmieteCent * 10_000) / netto) : 10_000;
   const warnungen: string[] = [];
-  if (belastung > BELASTUNG_MITTEL_BP) warnungen.push('die Miete frisst mehr als 40 Prozent des Nettos');
+  if (belastung > BELASTUNG_MITTEL_BP) warnungen.push('die Miete mehr als 40 Prozent des Nettos frisst');
   if (schufa?.status === 'FERTIG' && (schufa.wert ?? 0) < SICHER_BP)
-    warnungen.push('die SCHUFA-Auskunft ist auffällig');
+    warnungen.push('die SCHUFA-Auskunft auffällig ist');
   if (vorvermieter?.status === 'FERTIG' && (vorvermieter.wert ?? 0) < SICHER_BP)
-    warnungen.push('der Vorvermieter berichtet von Zahlungsproblemen');
+    warnungen.push('der Vorvermieter von Zahlungsproblemen berichtet');
   if (warnungen.length > 0) return { stufe: 'HOCH', grund: `Hoch, weil ${warnungen.join(' und ')}.` };
   const offen = [gehalt, schufa, vorvermieter].filter((p) => p?.status !== 'FERTIG').length;
   if (offen === 3)
@@ -118,8 +119,17 @@ export function risikoVon(zeile: Omit<BewerberZeile, 'risiko'>, kaltmieteCent: n
       };
 }
 
+const RANG: Readonly<Record<RisikoStufe, number>> = { NIEDRIG: 0, MITTEL: 1, UNKLAR: 2, HOCH: 3 };
+
+/** Prüfungen, die noch niemand angestoßen hat, mit den Kosten dafür. */
+export function offenePruefungen(b: BewerberZeile): { arten: BewerberPruefung[]; kostenCent: number } {
+  const arten = b.pruefungen.filter((p) => p.status === 'OFFEN').map((p) => p.art);
+  return { arten, kostenCent: arten.reduce((summe, art) => summe + bewerberPruefKosten(art), 0) };
+}
+
+/** Alle Bewerber der Einheit, das kleinste Risiko zuerst, bei gleichem Risiko die kleinere Mietbelastung. */
 export function bewerberZeilen(s: Spielstand, einheitId: string, kaltmieteCent: number): BewerberZeile[] {
-  return bewerberDerEinheit(s, einheitId).map((b) => {
+  const zeilen = bewerberDerEinheit(s, einheitId).map((b) => {
     const pruefungen = PRUEFUNGEN.map((art) => pruefStandVon(b, art));
     const gehalt = pruefungen.find((p) => p.art === 'GEHALT');
     const basis = {
@@ -135,6 +145,9 @@ export function bewerberZeilen(s: Spielstand, einheitId: string, kaltmieteCent: 
     };
     return { ...basis, risiko: risikoVon(basis, kaltmieteCent) };
   });
+  return zeilen.sort(
+    (a, b) => RANG[a.risiko.stufe] - RANG[b.risiko.stufe] || a.mietbelastungBp - b.mietbelastungBp,
+  );
 }
 
 /** Erwartete Bewerber je Monat für eine Miete (aus dem Kern, gleiche Formel wie die Engine). */

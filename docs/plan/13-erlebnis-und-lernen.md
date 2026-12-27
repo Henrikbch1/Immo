@@ -122,6 +122,9 @@ Grundriss, Wirkung des Schnitts auf Nachfrage und Miete (LR-92), Plan in der Mar
 Einbauküche, Mehrfamilienhäuser haben Fassade und Grundriss je Wohnung, und die Pläne stehen auch im Bestand. Mehr Vielfalt für kleine
 Wohnungen (30 m²: vier Raumanordnungen) ist offen.
 
+**Stand 27.12.2026:** Der Rundgang ist gebaut (`sprints/ZR.md`, `docs/berichte/sprint-ZR.md`). Abweichend von oben darfst du alle 14 Stellen ansehen (Q22), der Termin kostet
+dafür mehr Aktionspunkte. Name, Straße und Fassade der Wohnung („Gesicht“) folgen in Z27, die Wirkung des Schnitts in Z28.
+
 ### Paket 3 – Papier: Unterlagen selbst lesen
 *Umfang: ein Sprint.*
 
@@ -269,7 +272,7 @@ Beide Hosts sind in der Umgebung nicht freigeschaltet. Bis dahin tragen Hinweise
 | 8 | **6 Akademie und Fälle**, danach K6 bis K9, H1, H3 | Inhalt auf fertigen Übungsformen |
 | 9 | **Z34 GmbH** (früher Z23) | Profi-Thema, hilft beim ersten Kauf nicht |
 
-**Sprints (27.12.2026):** Paket 2 Teil 2 ist Z23, Paket 3 Z25, Paket 4 Z26, Paket 5 Z27, ZD danach, Paket 6 Z31 und Z32, K6 bis K9 mit H1 und H3
+**Sprints (27.12.2026):** Paket 2 ist gebaut (ZR, der Rest „Gesicht“ in Z27), Paket 3 Z25, Paket 4 Z26, Paket 5 Z27, ZD danach, Paket 6 Z31 und Z32, K6 bis K9 mit H1 und H3
 Z33, GmbH Z34, Baukunde ZW W1. Dazwischen liegen Z24 und Z28 bis Z30. Gesamte Reihenfolge: `11-umsetzung-sprints.md` §3.1.
 
 **Kleinster sinnvoller Anfang:** Paket 1 und der Rundgang für einen einzigen Haustyp (Nachkriegsblock, Drei-Zimmer-Wohnung).

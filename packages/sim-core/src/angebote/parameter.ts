@@ -7,6 +7,7 @@
  */
 
 import { BAUJAHRKLASSEN, type Baujahrklasse } from '../bewertung/parameter.ts';
+import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Parameter, ParameterStatus } from '../parameter/parameter.ts';
 import type { MarktPhase } from '../region/typen.ts';
 import type { Lageklasse } from '../welt/typen.ts';
@@ -28,6 +29,15 @@ const MOTIVE: readonly VerkaeuferMotiv[] = ['EILIG', 'NORMAL', 'FISHING', 'ERBE'
 const KANAELE: readonly AngebotsKanal[] = ['PORTAL', 'MAKLER', 'OFFMARKET'];
 const ZUSTAENDE: readonly Zustand[] = ['GUT', 'MITTEL', 'SCHLECHT'];
 
+/**
+ * Bauteile, die der Mangel `GEWERK` treffen kann (ZR): nur, was dir gehört. In der Wohnung sind das Heizung und Elektrik, im
+ * Mehrfamilienhaus auch Dach und Fenster.
+ */
+export const GEWERK_BAUTEILE = {
+  ETW: ['HEIZUNG', 'ELEKTRIK'],
+  MFH: ['HEIZUNG', 'DACH', 'FENSTER', 'ELEKTRIK'],
+} as const satisfies Record<string, readonly BauteilTyp[]>;
+
 export type AngebotParameterId =
   | `offers.lambda.${Lageklasse}`
   | 'offers.lambda.druck.ref'
@@ -43,6 +53,8 @@ export type AngebotParameterId =
   | `offers.maengel.rate.${MangelCode}`
   | `offers.maengel.kosten.${MangelCode}`
   | 'offers.maengel.kosten.streuung'
+  | `offers.maengel.gewerk.anteil.etw.${(typeof GEWERK_BAUTEILE.ETW)[number]}`
+  | `offers.maengel.gewerk.anteil.mfh.${(typeof GEWERK_BAUTEILE.MFH)[number]}`
   | `offers.maengel.alter.${Baujahrklasse}`
   | `offers.maengel.zustand.${Zustand}`
   | `offers.wegkauf.basis.${AngebotsKanal}`
@@ -217,6 +229,21 @@ export const ANGEBOT_PARAMETER = Object.fromEntries([
     { einheit: 'cent', hinweis: 'Cent je m² Wohnfläche.' },
   ),
   p('offers.maengel.kosten.streuung', 'Streuung der Mängelkosten (±)', 5_000, 'GESCHÄTZT'),
+  ...je(
+    GEWERK_BAUTEILE.ETW,
+    (b) => `offers.maengel.gewerk.anteil.etw.${b}`,
+    (b) => `Anteil des Mangels GEWERK in einer Wohnung, Bauteil ${b}`,
+    { HEIZUNG: 6_000, ELEKTRIK: 4_000 },
+    'GESCHÄTZT',
+    { hinweis: 'Dach, Fenster und Fassade einer Wohnung treffen dich über die Sonderumlage.' },
+  ),
+  ...je(
+    GEWERK_BAUTEILE.MFH,
+    (b) => `offers.maengel.gewerk.anteil.mfh.${b}`,
+    (b) => `Anteil des Mangels GEWERK in einem Mehrfamilienhaus, Bauteil ${b}`,
+    { HEIZUNG: 3_500, DACH: 2_500, FENSTER: 2_000, ELEKTRIK: 2_000 },
+    'GESCHÄTZT',
+  ),
   ...je(
     BAUJAHRKLASSEN,
     (b) => `offers.maengel.alter.${b}`,
@@ -441,6 +468,8 @@ export interface AngebotParameter {
   renditeSeltenBp: number;
   renditeSeltenAnteilBp: number;
   mfhAnteilBp: number;
+  gewerkEtwBp: Record<(typeof GEWERK_BAUTEILE.ETW)[number], number>;
+  gewerkMfhBp: Record<(typeof GEWERK_BAUTEILE.MFH)[number], number>;
   mfhEinheitenMin: number;
   mfhEinheitenMax: number;
   mfhLeerstandBp: number;
@@ -474,6 +503,8 @@ export function angebotParameter(): AngebotParameter {
     maengelRateBp: tabelle(MANGEL_CODES, (m) => `offers.maengel.rate.${m}`),
     maengelKostenCentJeM2: tabelle(MANGEL_CODES, (m) => `offers.maengel.kosten.${m}`),
     maengelKostenStreuungBp: wert('offers.maengel.kosten.streuung'),
+    gewerkEtwBp: tabelle(GEWERK_BAUTEILE.ETW, (b) => `offers.maengel.gewerk.anteil.etw.${b}`),
+    gewerkMfhBp: tabelle(GEWERK_BAUTEILE.MFH, (b) => `offers.maengel.gewerk.anteil.mfh.${b}`),
     maengelAlterBp: tabelle(BAUJAHRKLASSEN, (b) => `offers.maengel.alter.${b}`),
     maengelZustandBp: tabelle(ZUSTAENDE, (z) => `offers.maengel.zustand.${z}`),
     wegkaufBasisBp: tabelle(KANAELE, (k) => `offers.wegkauf.basis.${k}`),

@@ -5,17 +5,20 @@
 import {
   type AngebotSicht,
   AUFDECKUNGSMATRIX,
+  fehltImInserat,
   type Hilfestufe,
-  type MangelCode,
   type Merkmal,
   type MonthIndex,
   type Objektart,
   type PruefArt,
   plusMonate,
+  type RundgangSicht,
+  type Spielstand,
   type Wissensstand,
 } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { STAND_TEXT } from '../rundgang/texte.ts';
 
 export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
   WOHNFLAECHE: 'Wohnfläche',
@@ -55,14 +58,6 @@ export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string
   BESICHTIGUNG: { name: 'Besichtigung', knopf: 'Besichtigung buchen', erledigt: 'Besichtigt' },
   UNTERLAGEN: { name: 'Unterlagen', knopf: 'Unterlagen anfordern', erledigt: 'Unterlagen erhalten' },
   GUTACHTER: { name: 'Gutachter', knopf: 'Gutachter bestellen', erledigt: 'Bericht erhalten' },
-};
-
-export const MANGEL_NAME: Readonly<Record<MangelCode, string>> = {
-  GEWERK: 'Heizung am Ende ihrer Lebensdauer',
-  FEUCHTE: 'Feuchte',
-  SONDERUMLAGE: 'Sonderumlage der Eigentümergemeinschaft',
-  BAULAST: 'Baulast, sie mindert den Wert',
-  MIETRUECKSTAND: 'Mietrückstand des Mieters',
 };
 
 const QUELLE_NAME = {
@@ -134,8 +129,18 @@ const PRUEF_QUELLE: Readonly<Record<PruefArt, 'BESICHTIGUNG' | 'UNTERLAGE' | 'GU
  * Erledigter Prüfschritt, der ein Merkmal nur bei Verdacht aufdeckt (Feuchte bei der Besichtigung) und nichts
  * bemerkt hat. Ohne Verdacht bleibt das Merkmal unbekannt, die Anzeige nennt aber, dass geschaut wurde.
  */
-function ohneVerdacht(m: Merkmal, erledigt: ErledigtePruefungen): ErledigtePruefungen[number] | undefined {
-  return erledigt.find((e) => e.ergebnis === 'FERTIG' && AUFDECKUNGSMATRIX[e.art][m] === 'VERDACHT');
+function ohneVerdacht(
+  m: Merkmal,
+  erledigt: ErledigtePruefungen,
+  rundgang: RundgangSicht | null,
+): ErledigtePruefungen[number] | undefined {
+  return erledigt.find(
+    (e) =>
+      e.ergebnis === 'FERTIG' &&
+      AUFDECKUNGSMATRIX[e.art][m] === 'VERDACHT' &&
+      // Mit Rundgang zählt nur, was du angesehen hast. Vor ZR sagte die Besichtigung nichts zum Gemeinschaftseigentum.
+      !(e.art === 'BESICHTIGUNG' && (rundgang !== null || m === 'WEG')),
+  );
 }
 
 /** Wie die Prüfung den Wert nennt („laut Aufmaß“ statt „laut Unterlagen“). */
@@ -167,6 +172,32 @@ function exposeWert(m: Merkmal, expose: AngebotSicht['expose']): number | null {
 }
 
 /**
+ * Was der Rundgang zu einer Zeile ohne Kostenspanne sagt (ZR): nicht angesehen, nichts aufgefallen oder aufgefallen. „Kein Verdacht“
+ * gibt es nicht mehr, denn nicht jeder Schaden ist zu sehen.
+ */
+function rundgangEindruck(
+  m: Merkmal,
+  w: Wissensstand,
+  r: RundgangSicht | null,
+  hilfestufe: Hilfestufe,
+): Anzeige | null {
+  if (!r || !(m === 'GEWERKE' || m === 'FEUCHTE' || m === 'WEG')) return null;
+  if (w.stufe !== 'UNBEKANNT' && w.stufe !== 'ANGABE') return null;
+  const { stand } = r.urteil[m];
+  return {
+    art: 'unbekannt',
+    text: r.offen && r.gesehen === 0 ? 'Besichtigung steht an' : `bei der Besichtigung ${STAND_TEXT[stand]}`,
+    quelle: w.stufe === 'ANGABE' ? `${formatMerkmal(m, w.wert)} laut ${QUELLE_NAME[w.quelle]}` : null,
+    hinweis:
+      hilfestufe === 3
+        ? null
+        : m === 'WEG'
+          ? 'Sicher klären das erst die Unterlagen.'
+          : 'Sicher klärt das erst ein Gutachter.',
+  };
+}
+
+/**
  * Anzeige eines Merkmals nach Wissensstand (Z06 T7): Angabe „laut Exposé“, Spanne „zwischen … und …“, Prüfergebnis
  * mit Quelle und Monat und, wo das Exposé etwas anderes behauptet hatte, mit der Abweichung. Hilfestufe 1 erklärt,
  * 2 nennt den Stand knapp, 3 zeigt nur die Werte.
@@ -177,10 +208,13 @@ export function anzeigeFuer(
   expose: AngebotSicht['expose'],
   hilfestufe: Hilfestufe,
   erledigt: ErledigtePruefungen = [],
+  rundgang: RundgangSicht | null = null,
 ): Anzeige {
+  const eindruck = rundgangEindruck(m, w, rundgang, hilfestufe);
+  if (eindruck) return eindruck;
   switch (w.stufe) {
     case 'UNBEKANNT': {
-      const geschaut = ohneVerdacht(m, erledigt);
+      const geschaut = ohneVerdacht(m, erledigt, rundgang);
       if (geschaut) {
         const quelle = PRUEF_QUELLE[geschaut.art];
         return {
@@ -252,13 +286,23 @@ export function anzeigeFuer(
 
 /** Zeilen der Wissenstabelle in fester Reihenfolge. */
 export function wissensZeilen(
-  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> & { objektart?: Objektart },
+  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> & {
+    objektart?: Objektart;
+    rundgang?: RundgangSicht | null;
+  },
   hilfestufe: Hilfestufe,
 ): { merkmal: Merkmal; name: string; anzeige: Anzeige }[] {
   return merkmaleFuer(sicht.objektart).map((m) => ({
     merkmal: m,
     name: merkmalName(m, sicht.objektart),
-    anzeige: anzeigeFuer(m, sicht.wissen[m], sicht.expose, hilfestufe, sicht.erledigt),
+    anzeige: anzeigeFuer(
+      m,
+      sicht.wissen[m],
+      sicht.expose,
+      hilfestufe,
+      sicht.erledigt,
+      sicht.rundgang ?? null,
+    ),
   }));
 }
 
@@ -286,4 +330,13 @@ export function dauerText(min: number, max: number): string {
 export function fertigText(jetzt: MonthIndex, min: number, max: number): string {
   const von = monatLang(plusMonate(jetzt, min));
   return min === max ? von : `zwischen ${von} und ${monatLang(plusMonate(jetzt, max))}`;
+}
+
+/** Den Energieausweis nennt das Inserat, oder du siehst ihn bei der Besichtigung und in den Unterlagen. */
+export function ausweisSichtbar(stand: Spielstand, sicht: AngebotSicht): boolean {
+  return (
+    !fehltImInserat(stand.meta.seed, sicht.id) ||
+    sicht.erledigt.some((e) => e.art !== 'GUTACHTER' && e.ergebnis === 'FERTIG') ||
+    (sicht.rundgang?.gesehen ?? 0) > 0
+  );
 }

@@ -250,6 +250,7 @@ Regeln:
 | S-38 | `/spiel/$spielId/markt/region/$ars` | `kennzahl=` |
 | S-12 | `/spiel/$spielId/markt/suchauftraege(/$suchId)` | – |
 | S-13 | `/spiel/$spielId/markt/angebot/$angebotId` | `reiter=ueberblick\|lage\|zahlen\|pruefung\|risiken\|verlauf` |
+| S-13b | `/spiel/$spielId/markt/$angebotId/besichtigung` (Rundgang, ZR) | – |
 | S-14 | `/spiel/$spielId/markt/angebot/$angebotId/kalkulation` und `/spiel/$spielId/rechner` (ohne Objekt) | `szenario=A\|B\|C`, `zeitraum=monat\|jahr`, `horizont=` |
 | S-15 | `/spiel/$spielId/markt/vergleich` | `ids=a,b,c`, `nurUnterschiede=1` |
 | S-16 | `/spiel/$spielId/markt/merkliste` | – |
@@ -639,6 +640,10 @@ erste Angebotskarte beginnt oberhalb der Falz (Audit 5.2).
 | **Unterlagen & Prüfung** | Checkliste nach Aufdeckungsmatrix (Recherche 13, 3.4 und 4.1): je Punkt Status (nicht angefordert / angefordert / erhalten / geprüft), Quelle (Verkäufer = Parteivortrag · Amt · Notar · Gutachter), Kosten, Dauer, Befund. Aktionen: „Unterlagen beim Makler anfordern“, „Besichtigung vereinbaren“, „Standorttour“, „Gutachter beauftragen“, „Grundbuchauszug anfordern“ |
 | **Risiken** | Liste bekannter, vermuteter und **unbekannter** Risiken mit Schwere (Risiko-Indikator K-07) und Herkunft; „Unbekannt ist auch ein Risiko“-Abschnitt aus offenen Prüfpunkten |
 | **Verlauf & Notizen** | Pipeline-Entscheidungen mit Datum, Gebote, Notizen, Tagebuch-Einträge; „Begründete Absage“ als Aktion |
+
+**Rundgang (S-13b, ZR):** Im Monat des Termins drei Stationen (Draußen, Im Haus, In der Wohnung) mit Zeichnung und Marken links, dem Protokoll der
+Stellen rechts, auf dem Handy untereinander. Die Liste ist die vollständige Bedienung, Marken sind die Abkürzung für Maus und Finger. Zustände: offen, beendet
+(nur lesen), nach der Checkliste, kein Termin.
 
 **Aktionen:** Primär (kontextabhängig, max. eine): **„Kalkulieren“** (vor Prüfung) → **„Finanzierung anfragen“** (nach Kalkulation) → **„Gebot abgeben“** (nach Zusage oder bewusst ohne). Sekundär: Prüfaktionen (mit Kosten und Dauer im Knopf: „Gutachter beauftragen – 650 €, ca. 1 Monat“), Merken, Vergleichen, „Absagen und begründen“.
 

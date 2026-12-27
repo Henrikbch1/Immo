@@ -5,8 +5,9 @@ import { Check, Circle, CircleDot } from 'lucide-react';
 import { useId, useState } from 'react';
 import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { anzahlMonate, euro } from '../../spiel/texte.ts';
+import { euro } from '../../spiel/texte.ts';
 import { Fristen } from '../steuern/Fristen.tsx';
+import { Angebotsvergleich } from './Angebotsvergleich.tsx';
 import type { InstandhaltungAnsicht, ProjektAnsicht } from './ansicht.ts';
 import { FehlerZeile, useBefehlMitFehler } from './befehlMitFehler.tsx';
 import { BAUTEIL_NAME, UMFANG_ERKLAERUNG, UMFANG_NAME } from './texte.ts';
@@ -193,58 +194,7 @@ function Projekt({ p, los }: { p: ProjektAnsicht; los: (d: BefehlDaten, ok: stri
         </div>
       ) : null}
 
-      {p.angebote.length > 0 ? (
-        <ul className="m-0 mt-3 grid list-none gap-4 p-0">
-          {p.angebote.map((o) => (
-            <li key={o.nr} className="border-t border-border-decor pt-3">
-              <p className="m-0 font-medium">
-                Angebot {o.nr}, {o.qualitaetText}: {euro(o.kostenCent, true)}, etwa{' '}
-                {anzahlMonate(o.dauerMonate)}
-              </p>
-              <dl className="m-0 mt-1 grid max-w-xl grid-cols-[max-content_1fr] gap-x-6 gap-y-0.5 text-sm">
-                {o.foerderungCent > 0 ? (
-                  <>
-                    <dt className="text-muted">Förderung</dt>
-                    <dd className="tabular m-0">
-                      {euro(o.foerderungCent, true)}, du zahlst netto {euro(o.nettoCent, true)}
-                    </dd>
-                  </>
-                ) : null}
-                <dt className="text-muted">Mehrmiete</dt>
-                <dd className="m-0">
-                  {o.umlageMonatCent !== null ? (
-                    <>
-                      <span className="tabular">
-                        bis zu {euro(o.umlageMonatCent, true)} im Monat, {euro(o.umlageMonatCent * 12, true)}{' '}
-                        im Jahr
-                      </span>
-                      . {o.umlageHinweis}
-                    </>
-                  ) : (
-                    o.umlageHinweis
-                  )}
-                </dd>
-                <dt className="text-muted">Wert</dt>
-                <dd className="m-0">
-                  <span className="tabular">bis zu {euro(o.wertzuwachsCent, true)}</span> mehr Wert der
-                  Wohnung, rechnerisch nach der Abnahme
-                </dd>
-                <dt className="text-muted">Risiko</dt>
-                <dd className="m-0">{o.risikoHinweis}</dd>
-              </dl>
-              <button
-                type="button"
-                className={`${knopfUmriss} mt-2`}
-                onClick={() =>
-                  los({ typ: 'beauftragen', projektId: p.id, angebotNr: o.nr }, `Angebot ${o.nr} beauftragt.`)
-                }
-              >
-                Angebot {o.nr} beauftragen: {euro(o.kostenCent, true)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {p.angebote.length > 0 ? <Angebotsvergleich p={p} los={los} /> : null}
 
       {p.status === 'ABGENOMMEN' && p.wertzuwachs !== null && p.wertzuwachs > 0 ? (
         <p className="mt-2 mb-0">Rechnerischer Wertzuwachs: bis zu {euro(p.wertzuwachs, true)}.</p>

@@ -36,6 +36,8 @@ describe('Pipeline-Registrierung', () => {
 
   it('registrierte Engines: Makro B02 vor Region B03 vor Angeboten B07 vor Akquise B08 (02 §1.5)', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
+      // ZR: Akquise schließt Besichtigungstermine im selben Schritt.
+      'A01',
       'A01',
       'A02',
       'A02',

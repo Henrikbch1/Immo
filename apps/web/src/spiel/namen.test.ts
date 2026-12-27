@@ -36,7 +36,7 @@ describe('Namen von Objekten und Einheiten (U-06)', () => {
       { 'E2-1': { ...e1, id: 'E2-1', objektId: 'O2' }, 'E2-2': { ...e1, id: 'E2-2', objektId: 'O2' } },
     );
     expect(objektName(s, 'O2')).toBe('Haus Bremen, 2 Einheiten');
-    expect(einheitName(s, 'E2-2')).toBe('Einheit 2, Haus Bremen, 2 Einheiten');
+    expect(einheitName(s, 'E2-2')).toBe('Wohnung 2, Haus Bremen, 2 Einheiten');
   });
 
   it('gleiche Namen bekommen ihre Nummer, verkaufte Objekte zählen mit und bleiben benannt', () => {

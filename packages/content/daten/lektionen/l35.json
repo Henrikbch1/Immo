@@ -1,0 +1,103 @@
+{
+  "id": "l35",
+  "nummer": 35,
+  "bereich": "UNTERLAGEN",
+  "titel": "Den Energieausweis lesen",
+  "kernaussage": "Der Kennwert zählt, nicht der Buchstabe: Er sagt dir, wie viel Energie das Haus je Quadratmeter braucht.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Der [[energieausweis|Energieausweis]] beschreibt das ganze Haus, nicht deine Wohnung. Die wichtigste Zahl ist die [[endenergie|Endenergie]] in Kilowattstunden je Quadratmeter und Jahr. Aus ihr folgt die Klasse von A+ bis H."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Klassen für Wohngebäude",
+      "kopf": ["Klasse", "Endenergie in kWh je m² und Jahr"],
+      "zeilen": [
+        ["A+ und A", "bis 50"],
+        ["B", "bis 75"],
+        ["C", "bis 100"],
+        ["D", "bis 130"],
+        ["E", "bis 160"],
+        ["F", "bis 200"],
+        ["G", "bis 250"],
+        ["H", "über 250"]
+      ],
+      "text": "Der Wert gilt je Quadratmeter Gebäudenutzfläche. Die ist rechnerisch meist 1,2 mal so groß wie die Wohnfläche. Auf deine Wohnfläche gerechnet liegt der Verbrauch also höher."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Zwei Arten von Ausweis",
+      "kopf": ["Art", "Woher die Zahl kommt", "Worauf du achtest"],
+      "zeilen": [
+        [
+          "Verbrauchsausweis",
+          "gemessener Verbrauch der letzten Jahre",
+          "Wer wenig heizt, drückt den Wert. Leerstand auch."
+        ],
+        [
+          "Bedarfsausweis",
+          "berechnet aus Wänden, Fenstern, Dach und Heizung",
+          "Unabhängig von den Bewohnern, dafür nur so gut wie die Angaben zum Haus."
+        ]
+      ]
+    },
+    {
+      "art": "LISTE",
+      "titel": "Vier Blicke auf den Ausweis",
+      "punkte": [
+        {
+          "titel": "Gültig bis",
+          "text": "Ein Ausweis gilt zehn Jahre. Danach braucht es für Verkauf oder Vermietung einen neuen."
+        },
+        {
+          "titel": "Kennwert und Klasse",
+          "text": "Beide müssen zusammenpassen. 145 kWh sind Klasse E, nicht C."
+        },
+        {
+          "titel": "Energieträger",
+          "text": "Öl, Gas, Fernwärme oder Strom für die Wärmepumpe. Davon hängen Kosten und CO₂-Anteil ab."
+        },
+        {
+          "titel": "Empfehlungen",
+          "text": "Der Ausweis nennt mögliche Modernisierungen. Das ist eine Liste zum Nachfragen, kein Angebot mit Preisen."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Ein Haus von 1960 hat laut Verbrauchsausweis 70 kWh, Klasse B. Zwei von sechs Wohnungen standen lange leer. Was heißt das?",
+      "antworten": [
+        "Das Haus ist gut gedämmt",
+        "Der Wert kann zu gut sein, weil wenig geheizt wurde",
+        "Der Ausweis ist ungültig"
+      ],
+      "richtig": 1,
+      "erklaerung": "Der Verbrauchsausweis misst auch das Verhalten der Bewohner. Frag nach Baujahr der Heizung, Fenstern und Dämmung und nach den Abrechnungen einer bewohnten Wohnung."
+    }
+  ],
+  "begriffe": ["energieausweis", "endenergie"],
+  "quelle": {
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, Anlage 10: Energieeffizienzklassen von Wohngebäuden",
+        "url": "https://www.gesetze-im-internet.de/geg/anlage_10.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "GModG, § 82: Energieverbrauchsausweis",
+        "url": "https://www.gesetze-im-internet.de/geg/__82.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "Haufe: Energieausweis, Pflichten und Fristen",
+        "url": "https://www.haufe.de/immobilien/wirtschaft-politik/energieausweis-pflichten-und-fristen_84342_534562.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche Energieausweis 27.12.2026",
+    "stand": "2026-12-27"
+  }
+}

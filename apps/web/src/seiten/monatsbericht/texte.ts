@@ -69,6 +69,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   MONATSABSCHLUSS: 'Monatsabschluss',
   NEUES_JAHR: 'Neues Jahr begonnen',
   KONTO_NEGATIV: 'Konto im Minus',
+  BESICHTIGUNG_TERMIN: 'Besichtigungstermin',
   BESICHTIGUNG_ERGEBNIS: 'Ergebnis einer Besichtigung',
   UNTERLAGEN_ERGEBNIS: 'Ergebnis der Unterlagenprüfung',
   GUTACHTER_ERGEBNIS: 'Bericht des Gutachters',

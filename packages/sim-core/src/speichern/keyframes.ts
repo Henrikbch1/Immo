@@ -7,7 +7,7 @@
  * genau diesen Stand (gleicher Hash). Alle anderen Modi haben keine Checkpoints.
  */
 import type { Befehl, BefehlTyp } from '../befehle/befehle.ts';
-import { istIrreversibel } from '../befehle/katalog.ts';
+import { istIrreversibel, KATALOG } from '../befehle/katalog.ts';
 import { type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from './spielstand.ts';
@@ -66,6 +66,7 @@ export function checkpointsAktiv(stand: Spielstand): boolean {
 /** Anlass für einen Checkpoint vor dem Befehl, oder `null` (kein Lernmodus oder umkehrbarer Befehl). */
 export function anlassVorBefehl(stand: Spielstand, b: Befehl): CheckpointAnlass | null {
   if (!checkpointsAktiv(stand) || !istIrreversibel(stand, b)) return null;
+  if (KATALOG[b.typ].ohneCheckpoint?.(stand, b)) return null;
   const angebotId =
     'angebotId' in b ? b.angebotId : 'dealId' in b ? stand.deals[b.dealId]?.angebotId : undefined;
   return { art: 'ENTSCHEIDUNG', befehlTyp: b.typ, ...(angebotId ? { angebotId } : {}) };

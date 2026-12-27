@@ -17,14 +17,15 @@
 ## Aufgaben
 | Block | Inhalt | Wirkung | Wann |
 |---|---|---|---|
-| W1 | **Baukunde:** höchstens 20 Notizen zu Baualter, Zeichen und harmlosen Doppelgängern, Nutzungsdauern, groben Kosten | LR-43, LR-91, LR-94 von GESCHÄTZT auf BELEGT oder ABGELEITET | neben Z23, vor Z31 |
+| W1 | **Baukunde:** höchstens 20 Notizen zu Baualter, Zeichen und harmlosen Doppelgängern, Nutzungsdauern, groben Kosten | LR-43, LR-91, LR-94 von GESCHÄTZT auf BELEGT oder ABGELEITET | so früh wie möglich, vor Z31 |
 | W2 | **Marktanker** aus `docs/berichte/offen-marktdaten.md` Schritte 1 bis 6: Stufe Land in der Kaskade, Mietanker trennen, Kaufpreis aus Miete | realistischere Preise je Region, Goldens mit Ursache | vor Z30 |
 | W3 | **Regionale Indizes:** Quelle und Lizenz klären (LR-03), sonst Ableitung aus Landeswerten | Preise laufen je Region verschieden | vor Z33 |
 | W4 | **Historische Regelstände** 2008, 2012, 2020, 2021: Tarif, AfA, Mietrecht (LR-22, LR-40) | weniger Ersatz in H1 bis H4 | vor Z33 |
 | W5 | **Vault-Rückfluss:** Körperschaftsteuer ab 2028, Fristen § 558b, § 7b, Kaution (Branch im IC-Repo mergen), Werte aus dem Web | LR-86, LR-87, LR-88 | sobald das IC-Repo angehängt ist |
 | W6 | **IC-Export** und Abnahme aus Z3, Prüfung der Daten für die Referenzregionen | Daten nachvollziehbar aus dem Vault | nach W5 |
 | W7 | **Mieterschutz bundesweit** (LR-41, LR-67), Zahl der Bewerber, Leerstand und Wechsel nach Wohnungsgröße (LR-93) | Vermietung nach Ort | vor Z36 |
-| W8 | **Jährliche Pflege** (G-09): Liste der Werte mit Ablaufdatum, Erinnerung im Januar | Stand bleibt aktuell | jedes Jahr |
+| W8 | **Energieausweis und Baukosten:** Streuung der Kennwerte, Anteil der Inserate ohne Angaben (LR-95), höchste Mehrkosten bei Handwerkern; Auskunft beim Vorvermieter nach der Orientierungshilfe der Datenschutzkonferenz am Original prüfen | weniger Schätzung, richtiger Ablauf bei der Mieterwahl | nach W1 |
+| W9 | **Jährliche Pflege** (G-09): Liste der Werte mit Ablaufdatum, Erinnerung im Januar | Stand bleibt aktuell | jedes Jahr |
 
 ## Akzeptanz
 - Anteil geschätzter Parameter je Bereich vor und nach jedem Block im Bericht, Ziel zum Release unter 20 % in den Kernbereichen (`06` Strang W).

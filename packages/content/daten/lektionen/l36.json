@@ -1,0 +1,109 @@
+{
+  "id": "l36",
+  "nummer": 36,
+  "bereich": "UNTERLAGEN",
+  "titel": "Wann der Energieausweis dabei sein muss",
+  "kernaussage": "Bei Verkauf und Neuvermietung ist der Ausweis längst Pflicht, ab 2027 auch, wenn ein Mietvertrag verlängert wird.",
+  "minuten": 3,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Wer verkauft oder neu vermietet, braucht einen gültigen [[energieausweis|Energieausweis]] und zeigt ihn spätestens bei der Besichtigung unaufgefordert vor. Nach dem Vertrag bekommt der Käufer oder Mieter eine Kopie oder das Original."
+    },
+    {
+      "art": "TABELLE",
+      "titel": "Was sich am 1. Januar 2027 ändert",
+      "kopf": ["Anlass", "bis Ende 2026", "ab 2027"],
+      "zeilen": [
+        ["Verkauf", "Pflicht", "Pflicht"],
+        ["Neuer Mietvertrag", "Pflicht", "Pflicht"],
+        ["Verlängerung eines Mietvertrags", "keine Pflicht", "Pflicht, wenn kein gültiger Ausweis da ist"],
+        ["Laufender Mietvertrag", "keine Pflicht", "keine Pflicht"]
+      ],
+      "text": "Alte Ausweise bleiben bis zu ihrem Ablauf gültig. Für Baudenkmäler gelten Ausnahmen."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Das gehört ins Inserat, wenn der Ausweis vorliegt",
+      "punkte": [
+        {
+          "titel": "Art",
+          "text": "Verbrauchsausweis oder Bedarfsausweis."
+        },
+        {
+          "titel": "Endenergie",
+          "text": "Der Kennwert in Kilowattstunden je Quadratmeter und Jahr."
+        },
+        {
+          "titel": "Energieträger",
+          "text": "Womit das Haus vor allem heizt."
+        },
+        {
+          "titel": "Baujahr und Klasse",
+          "text": "Beides steht im Ausweis."
+        },
+        {
+          "titel": "Datum",
+          "text": "Ab 2027 kommt das Ausstellungsdatum dazu."
+        }
+      ]
+    },
+    {
+      "art": "LISTE",
+      "titel": "Typische Fehler",
+      "punkte": [
+        {
+          "titel": "Zu spät",
+          "text": "Der Ausweis taucht erst beim Notar auf. Er muss schon bei der Besichtigung da sein."
+        },
+        {
+          "titel": "Verzicht",
+          "text": "Käufer und Verkäufer einigen sich, dass es ohne geht. Diese Absprache hilft nicht, die Pflicht bleibt."
+        },
+        {
+          "titel": "Abgelaufen",
+          "text": "Der Ausweis von 2015 liegt noch in der Akte. Er gilt nur zehn Jahre."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Du vermietest im März 2027 neu. Der Ausweis liegt bei der Hausverwaltung. Wann muss ihn der Interessent sehen?",
+      "antworten": [
+        "Spätestens bei der Besichtigung",
+        "Bei der Schlüsselübergabe",
+        "Nur wenn er danach fragt"
+      ],
+      "richtig": 0,
+      "erklaerung": "Du legst ihn spätestens bei der Besichtigung vor, auch ohne Nachfrage. Ein Aushang vor Ort reicht. Verstöße können ein Bußgeld kosten."
+    }
+  ],
+  "begriffe": ["energieausweis"],
+  "quelle": {
+    "vault": [],
+    "web": [
+      {
+        "titel": "GModG, § 80: Ausstellung und Verwendung von Energieausweisen",
+        "url": "https://www.gesetze-im-internet.de/geg/__80.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "GModG, § 87: Pflichtangaben in einer Immobilienanzeige",
+        "url": "https://www.gesetze-im-internet.de/geg/__87.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "Haufe: Energieausweis, Pflichten und Fristen",
+        "url": "https://www.haufe.de/immobilien/wirtschaft-politik/energieausweis-pflichten-und-fristen_84342_534562.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "Haufe: Vorlagepflicht nach dem GModG",
+        "url": "https://www.haufe.de/id/beitrag/energieausweis-gmodg-7-vorlagepflicht-HI16021431.html",
+        "stand": "2026-12-27"
+      }
+    ],
+    "recherche": "Recherche Energieausweis 27.12.2026",
+    "stand": "2026-12-27"
+  }
+}

@@ -52,7 +52,7 @@ describe('Zeitbudget (INV-31)', () => {
     s = { ...s, zeit: { ...s.zeit, apFrei: 0 } };
     const a = angebotIds(s)[0] as string;
     const b = befehl(s, { typ: 'besichtigungBuchen', angebotId: a });
-    expect(validieren(s, b)).toMatchObject({ code: 'AP_REICHT_NICHT', params: { kosten: 1, frei: 0 } });
+    expect(validieren(s, b)).toMatchObject({ code: 'AP_REICHT_NICHT', params: { kosten: 3, frei: 0 } });
     expect(() => anwenden(s, b)).toThrow(BefehlFehler);
     expect(apPruefen(s, 0)).toBeNull();
   });

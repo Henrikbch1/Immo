@@ -3,22 +3,19 @@
  * Funktionen; den Ablauf im Monat führt `engine.ts`.
  */
 import { type AngebotsWissen, MANGEL_JE_MERKMAL, type PruefArt } from '../akquise/typen.ts';
-import type { AngebotWahrheit, Mangel, MangelCode } from '../angebote/typen.ts';
+import type { AngebotWahrheit, MangelCode } from '../angebote/typen.ts';
 import type { Objekt } from '../bestand/typen.ts';
-import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
+import { standDer } from '../rundgang/select.ts';
+import { FEUCHTE_STELLEN, STELLE_BAUTEIL } from '../rundgang/stellen.ts';
+import { STELLEN, type Stelle } from '../rundgang/typen.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
 import { info } from '../vermietung/meldung.ts';
+import { bauteilZu } from './bauteil.ts';
 import type { MangelFund, ObjektMangel } from './typen.ts';
 
 const EINS = 10_000;
-
-/** Bauteil eines Mangels. Angebote von vor ZF nennen keins: dann die Heizung beziehungsweise das Dach. */
-export function bauteilZu(m: Pick<Mangel, 'code' | 'bauteil'>): BauteilTyp | undefined {
-  if (m.bauteil) return m.bauteil;
-  return m.code === 'GEWERK' ? 'HEIZUNG' : m.code === 'SONDERUMLAGE' ? 'DACH' : undefined;
-}
 
 /** Was sich schon bei der Schlüsselübergabe zeigt: das Typenschild der Heizung und das Mietkonto. */
 const BEI_UEBERGABE: readonly MangelCode[] = ['GEWERK', 'MIETRUECKSTAND'];
@@ -53,7 +50,7 @@ function gemacht(w: AngebotsWissen | undefined, art: PruefArt): boolean {
 
 /**
  * Nachricht zum Fund mit den Angaben für den Rückblick: welche Prüfschritte du vor dem Kauf gemacht hattest und ob es einen
- * Hinweis gab (Spanne über null). Den Satz formuliert die Oberfläche; er sagt nur, was in der Akte steht.
+ * Hinweis gab: ob du die Stelle im Rundgang gar nicht angesehen, gesehen oder angestrichen hattest (ZR). Den Satz formuliert die Oberfläche; er sagt nur, was in der Akte steht.
  */
 export function fundNachricht(
   o: Pick<Objekt, 'id' | 'angebotId'>,
@@ -64,7 +61,16 @@ export function fundNachricht(
   vermietet: boolean,
 ): Nachricht {
   const stand = w?.merkmale[MANGEL_JE_MERKMAL[m.code]];
-  const hinweis = stand?.stufe === 'SCHAETZUNG' && stand.spanne[1] > 0;
+  // Prüfungen von vor ZR kennen keinen Rundgang: Dort war eine Spanne über null der Hinweis.
+  const hinweis =
+    !w?.rundgang && stand?.stufe === 'SCHAETZUNG' && stand.basis === 'BESICHTIGUNG' && stand.spanne[1] > 0;
+  const stellen = STELLEN.filter((x) =>
+    m.code === 'FEUCHTE'
+      ? (FEUCHTE_STELLEN as readonly Stelle[]).includes(x) &&
+        // Rostige Rohre im Keller sind kein Hinweis auf Feuchte in der Wand.
+        w?.rundgang?.gesehen[x]?.wo !== 'ROHRE'
+      : m.bauteil !== undefined && STELLE_BAUTEIL[x] === m.bauteil && w?.rundgang?.gesehen[x]?.wo !== 'WAND',
+  );
   return {
     ...info('MANGEL_ENTDECKT', monat, `${o.id}-${m.code}`, {
       objektId: o.id,
@@ -77,6 +83,10 @@ export function fundNachricht(
       unterlagen: gemacht(w, 'UNTERLAGEN') ? 1 : 0,
       gutachter: gemacht(w, 'GUTACHTER') ? 1 : 0,
       hinweis: hinweis ? 1 : 0,
+      ...(w?.rundgang && stellen.length > 0 ? { stellenStand: standDer(w.rundgang, stellen) } : {}),
+      ...(m.bauteil && w?.einbauJahre?.[m.bauteil] !== undefined
+        ? { einbauJahr: w.einbauJahre[m.bauteil] as number }
+        : {}),
       vermietet: vermietet ? 1 : 0,
     }),
   };

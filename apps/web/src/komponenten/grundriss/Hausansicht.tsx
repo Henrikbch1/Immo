@@ -1,5 +1,6 @@
-import type { Fenster, HausBild, HausBildWohnung } from '@immo/sim-core';
+import type { Fenster, HausBild, HausBildWohnung, Stelle } from '@immo/sim-core';
 import { useMassstab } from './GrundrissZeichnung.tsx';
+import { type Marke, Marken } from './Marken.tsx';
 import { krone } from './Umgebung.tsx';
 import './grundriss.css';
 
@@ -12,31 +13,36 @@ const HOECHSTENS = 420;
 /** Höhe des Fußbodens über der Straße; y wächst nach unten. */
 const boden = (etage: number) => -(SOCKEL + etage * GESCHOSS);
 
-export function etageName(etage: number): string {
-  return etage === 0 ? 'Erdgeschoss' : `${etage}. Obergeschoss`;
+/** „EG“, „5. OG“ */
+export function etageKurz(etage: number): string {
+  return etage === 0 ? 'EG' : `${etage}.\u00a0OG`;
 }
 
-/** „1. Obergeschoss links“; liegt nur eine Wohnung im Geschoss, entfällt die Seite. */
+/** „1. OG links“; liegt nur eine Wohnung im Geschoss, entfällt die Seite. */
 export function lageText(
   h: Pick<HausBild, 'wohnungen'>,
   w: Pick<HausBildWohnung, 'etage' | 'stapel'>,
 ): string {
   const zweiSeiten = h.wohnungen.some((x) => x.stapel === 1);
-  return `${etageName(w.etage)}${zweiSeiten ? (w.stapel === 0 ? ' links' : ' rechts') : ''}`;
+  return `${etageKurz(w.etage)}${zweiSeiten ? (w.stapel === 0 ? ' links' : ' rechts') : ''}`;
 }
 
 export interface HausansichtProps {
   h: HausBild;
   bewohnt: (nr: number) => boolean;
-  gewaehlt: number;
-  waehle: (nr: number) => void;
+  /** Ohne Auswahl sind die Wohnungen keine Knöpfe. */
+  gewaehlt?: number;
+  waehle?: (nr: number) => void;
+  /** Stellen des Rundgangs; die Lage kennt die Zeichnung selbst. */
+  marken?: readonly Omit<Marke, 'x' | 'y'>[];
+  waehleMarke?: (stelle: Stelle) => void;
 }
 
 /**
  * Das Haus von der Straße aus. Fenster und Balkone sitzen dort, wo der Grundriss sie hat. Hinter Vorhängen wohnt jemand, leere
  * Wohnungen haben kahle Fenster und tragen das Wort „leer“. Die Wohnungen sind Knöpfe über der Zeichnung.
  */
-export function Hausansicht({ h, bewohnt, gewaehlt, waehle }: HausansichtProps) {
+export function Hausansicht({ h, bewohnt, gewaehlt, waehle, marken, waehleMarke }: HausansichtProps) {
   const xs = h.umriss.map((p) => p[0]);
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
@@ -49,6 +55,11 @@ export function Hausansicht({ h, bewohnt, gewaehlt, waehle }: HausansichtProps) 
   const treppe = h.treppenhaus.x + h.treppenhaus.b / 2;
   const dachfarbe = eigen?.farbe.toLowerCase() ?? 'ziegel';
   const nebenan = h.lageplan.bebauung !== 'OFFEN';
+  const lage: Partial<Record<Stelle, { x: number; y: number }>> = {
+    DACH: { x: (x0 + x1) / 2, y: traufe - Math.max(dach, 40) / 2 },
+    FASSADE: { x: x0 + 45, y: boden(1) + 10 },
+    UMGEBUNG: { x: x1 + RAND / 2, y: 55 },
+  };
   const prozent = (n: number, von: number) => `${(100 * n) / von}%`;
 
   return (
@@ -122,16 +133,26 @@ export function Hausansicht({ h, bewohnt, gewaehlt, waehle }: HausansichtProps) 
               </g>
             );
           })}
+        {marken ? (
+          <Marken
+            marken={marken.flatMap((m) => {
+              const l = lage[m.stelle];
+              return l ? [{ ...m, ...l }] : [];
+            })}
+            jePx={jePx}
+            waehle={waehleMarke}
+          />
+        ) : null}
       </svg>
-      {h.wohnungen.map((w) => {
+      {(waehle ? h.wohnungen : []).map((w) => {
         const [a, b] = breite(w);
         return (
           <button
             key={w.nr}
             type="button"
             aria-pressed={gewaehlt === w.nr}
-            aria-label={`Einheit ${w.nr}, ${lageText(h, w)}, ${bewohnt(w.nr) ? 'vermietet' : 'leer'}`}
-            onClick={() => waehle(w.nr)}
+            aria-label={`Wohnung ${w.nr}, ${lageText(h, w)}, ${bewohnt(w.nr) ? 'vermietet' : 'leer'}`}
+            onClick={() => waehle?.(w.nr)}
             className="wohnungsknopf"
             style={{
               left: prozent(a - vb.x, vb.b),

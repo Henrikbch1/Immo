@@ -119,7 +119,7 @@ describe('S-35 Lektion (Z20 T3)', () => {
     expect(screen.getByText(/dem Beispiel: 32\sm² für 95\.000\s€/)).toBeTruthy();
     expect(naechsteLektion('l20')?.id).toBe('l21');
     expect(naechsteLektion('l21')?.id).toBe('l24');
-    expect(naechsteLektion('l34')?.id).toBe('l19');
+    expect(naechsteLektion('l42')?.id).toBe('l19');
   });
 
   it('unbekannte Lektion: Hinweis mit Weg zur Akademie', () => {
@@ -129,16 +129,16 @@ describe('S-35 Lektion (Z20 T3)', () => {
 });
 
 describe('Akademie (Z20)', () => {
-  it('listet alle 34 Lektionen nach Bereichen mit Status als Wort', () => {
+  it('listet alle Lektionen nach Bereichen mit Status als Wort', () => {
     lektionSpeicher.schreibe({ lektionen: { l02: { abgeschlossen: true, ersteAntwortRichtig: false } } });
     render(<Akademie />);
     const liste = screen.getByRole('heading', { name: 'Mikro-Lektionen' }).parentElement as HTMLElement;
-    expect(liste.querySelectorAll('ol > li')).toHaveLength(34);
+    expect(liste.querySelectorAll('ol > li')).toHaveLength(LEKTIONEN.length);
     expect(liste.querySelectorAll('details')).toHaveLength(6);
-    expect(screen.getByText(/Abgeschlossen: 1 von 34/)).toBeTruthy();
+    expect(screen.getByText(new RegExp(`Abgeschlossen: 1 von\\s${LEKTIONEN.length}`))).toBeTruthy();
     expect(screen.getAllByText('abgeschlossen')).toHaveLength(1);
-    expect(screen.getAllByText('offen')).toHaveLength(33);
-    expect(screen.getByText(/34 kurze Lektionen in 6 Bereichen/)).toBeTruthy();
+    expect(screen.getAllByText('offen')).toHaveLength(LEKTIONEN.length - 1);
+    expect(screen.getByText(new RegExp(`${LEKTIONEN.length} kurze Lektionen in 6 Bereichen`))).toBeTruthy();
     expect(screen.getByText('1 von 12 abgeschlossen')).toBeTruthy();
   });
 });
