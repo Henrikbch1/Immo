@@ -34,7 +34,7 @@ import type { Weg } from '../weg/typen.ts';
 import type { WertungZustand } from '../wertung/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -83,6 +83,8 @@ export type NachrichtCode =
   | 'KONTO_NEGATIV'
   /** Ergebnis eines Prüfschritts (Parameter siehe `akquise/aufdeckung.ts` `ergebnisParams`). */
   | 'BESICHTIGUNG_ERGEBNIS'
+  /** ZR: Der Besichtigungstermin ist diesen Monat, der Rundgang ist offen. */
+  | 'BESICHTIGUNG_TERMIN'
   | 'UNTERLAGEN_ERGEBNIS'
   /** ZF: Bericht des Gutachters vor dem Kauf (Parameter wie bei den anderen Prüfschritten). */
   | 'GUTACHTER_ERGEBNIS'

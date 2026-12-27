@@ -53,7 +53,8 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // ZG: neuer Hash, weil Wohnungen übereinander in Mehrfamilienhäusern gleich groß sind. Im Vergleich beider Stände ändern sich nur
     // Angebote der Art MFH (Flächen und was daraus folgt).
     // ZR T2: neuer Hash. Es ändert sich nur `angebote.*.wahr.maengel[].bauteil` (Gewerk auch an Elektrik, Dach und Fenstern).
-    expect(spielstandHash(s)).toBe('4016d872bbfa8b91dbd6ea93884df606c767cb0f2e429acbf06aba76924a69bf');
+    // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('63124136835da9b5d8b305ffe7957a626e84d3c6d70ce6044581be6e186f8e08');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

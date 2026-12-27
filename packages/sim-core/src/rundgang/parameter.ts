@@ -51,7 +51,7 @@ const LISTE = [
   p(
     'rundgang.harmlos.hinweis',
     'Anteil der Stellen ohne Mangel, an denen trotzdem etwas auffällt',
-    500,
+    300,
     'bp',
     'GESCHÄTZT',
     'Alte Flecken, vergilbte Schalter: Sie sehen nach Schaden aus und sind keiner.',
@@ -59,7 +59,7 @@ const LISTE = [
   p(
     'rundgang.harmlos.deutlich',
     'Anteil der Stellen ohne Mangel, die trotzdem deutlich nach Schaden aussehen',
-    100,
+    50,
     'bp',
     'GESCHÄTZT',
     'Auch ein deutliches Zeichen ist kein Beweis.',

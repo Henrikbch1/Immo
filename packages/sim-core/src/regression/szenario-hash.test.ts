@@ -44,6 +44,7 @@ describe('Hash je Szenario (Golden)', () => {
     // (`hausAufteilung`), dazu die daraus folgenden Mieten, Hauskosten, Mängelkosten und Preise. Eigentumswohnungen bleiben gleich.
     // ZR T2: neuer Hash. Im Vergleich beider Stände ändert sich nur `angebote.*.wahr.maengel[].bauteil`: Das Gewerk trifft nicht mehr
     // immer die Heizung. Preise, Kosten und Zufallsströme sind gleich.
-    expect(spielstandHash(s)).toBe('3c122f511f7a848323d8252917886c7034cb5e9ee37b7e89d0af4d554c174c4a');
+    // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('54ca1b394ac02098622575875ae4bee73f3e387a5390d90461a53306a15ebe27');
   });
 });

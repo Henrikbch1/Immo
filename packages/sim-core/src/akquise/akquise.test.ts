@@ -19,11 +19,11 @@ import {
   aufdecken,
   einarbeiten,
   leeresWissen,
-  schaetzSpanne,
   wahrerWert,
 } from './aufdeckung.ts';
 import { akquiseParameter } from './parameter.ts';
 import { pruefVorschau } from './select.ts';
+import { schaetzSpanne } from './spanne.ts';
 import { MERKMALE, type Merkmal, PRUEF_ARTEN, type PruefArt } from './typen.ts';
 
 const SEED = '00112233445566778899aabbccddeeff';
@@ -72,8 +72,9 @@ function mitAllenMaengeln(a: Angebot): Angebot {
 const MATRIX_DOKU: readonly [PruefArt, Merkmal, Aufdeckung][] = [
   ['BESICHTIGUNG', 'MIKROLAGE', 'VOLL'], // ✓
   ['BESICHTIGUNG', 'WOHNFLAECHE', 'SPANNE'], // grob
-  ['BESICHTIGUNG', 'GEWERKE', 'SPANNE'], // ◐ sichtbar
-  ['BESICHTIGUNG', 'FEUCHTE', 'VERDACHT'], // Verdacht
+  ['BESICHTIGUNG', 'GEWERKE', 'VERDACHT'], // ◐ nur, was du anstreichst (ZR)
+  ['BESICHTIGUNG', 'FEUCHTE', 'VERDACHT'],
+  ['BESICHTIGUNG', 'WEG', 'VERDACHT'], // Zeichen an Dach, Fassade, Fenstern, Rohren
   ['UNTERLAGEN', 'IST_MIETE', 'VOLL'], // ✓ Mietverträge, Mieterliste, Zahlungseingang
   ['UNTERLAGEN', 'WOHNFLAECHE', 'VOLL'], // ✓ WoFlV
   ['UNTERLAGEN', 'GEWERKE', 'SPANNE'], // ◐ Alter laut Nachweis, Zustand offen (ZF)
@@ -85,20 +86,21 @@ const MATRIX_DOKU: readonly [PruefArt, Merkmal, Aufdeckung][] = [
 
 describe('Aufdeckungsmatrix (02 §2.4)', () => {
   const a = mitAllenMaengeln(erstesAngebot(start()));
-  const sicher = { ...P, verdachtFeuchteBp: 10_000 };
 
   it('Kernmatrix entspricht der Doku, „–“-Zellen decken nichts auf', () => {
     for (const art of PRUEF_ARTEN) {
       const erwartet = Object.fromEntries(MATRIX_DOKU.filter(([x]) => x === art).map(([, m, w]) => [m, w]));
       expect(AUFDECKUNGSMATRIX[art]).toEqual(erwartet);
-      const erg = aufdecken(a, art, 0 as never, strom(SEED, 'INSPECTION', 'matrix', art), SEED, sicher);
+      if (art === 'BESICHTIGUNG') continue; // füllt der Rundgang, siehe rundgang/rundgang.test.ts
+      const erg = aufdecken(a, art, 0 as never, SEED);
       expect(Object.keys(erg.merkmale).sort()).toEqual(Object.keys(erwartet).sort());
     }
   });
 
-  it.each(MATRIX_DOKU)('%s deckt %s auf (%s)', (art, m, wie) => {
+  it.each(MATRIX_DOKU.filter(([art]) => art !== 'BESICHTIGUNG'))('%s deckt %s auf (%s)', (art, m, wie) => {
+    if (art === 'BESICHTIGUNG') return;
     const monat = start().uhr.monat;
-    const erg = aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'zelle', art, m), SEED, sicher);
+    const erg = aufdecken(a, art, monat, SEED);
     const w = erg.merkmale[m];
     const t = wahrerWert(a, m);
     if (wie === 'VOLL') {
@@ -106,7 +108,7 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
         stufe: 'GEPRUEFT',
         wert: t,
         genauigkeitBp: P.genauigkeitGeprueftBp,
-        quelle: { BESICHTIGUNG: 'BESICHTIGUNG', UNTERLAGEN: 'UNTERLAGE', GUTACHTER: 'GUTACHTEN' }[art],
+        quelle: { UNTERLAGEN: 'UNTERLAGE', GUTACHTER: 'GUTACHTEN' }[art],
         monat,
       });
     } else {
@@ -152,66 +154,33 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
     }
   });
 
-  it('Feuchte: kein Verdacht ohne Mangel oder wenn nicht bemerkt', () => {
-    const z = () => strom(SEED, 'INSPECTION', 'feuchte');
-    const ohne = { ...a, wahr: { ...a.wahr, maengel: a.wahr.maengel.filter((x) => x.code !== 'FEUCHTE') } };
-    expect(aufdecken(ohne, 'BESICHTIGUNG', 0 as never, z(), SEED, sicher).merkmale.FEUCHTE).toBeUndefined();
-    expect(
-      aufdecken(a, 'BESICHTIGUNG', 0 as never, z(), SEED, { ...P, verdachtFeuchteBp: 0 }).merkmale.FEUCHTE,
-    ).toBeUndefined();
-  });
-
   it('Befunde: Unterlagen belegen Sonderumlage, Baulast, Mietrückstand; Gewerk und Feuchte erst der Gutachter', () => {
-    const z = strom(SEED, 'INSPECTION', 'befunde');
-    expect(aufdecken(a, 'UNTERLAGEN', 0 as never, z, SEED).befunde).toEqual({
+    expect(aufdecken(a, 'UNTERLAGEN', 0 as never, SEED).befunde).toEqual({
       SONDERUMLAGE: 700_000,
       BAULAST: 400_000,
       MIETRUECKSTAND: 150_000,
     });
-    expect(aufdecken(a, 'GUTACHTER', 0 as never, z, SEED).befunde).toEqual({
+    expect(aufdecken(a, 'GUTACHTER', 0 as never, SEED).befunde).toEqual({
       GEWERK: 1_800_000,
       FEUCHTE: 900_000,
     });
-    expect(aufdecken(a, 'BESICHTIGUNG', 0 as never, z, SEED).befunde).toEqual({});
   });
 
   it('Rang: eine spätere Schätzung überschreibt keinen geprüften Wert', () => {
     const monat = start().uhr.monat;
     const auftrag = (art: PruefArt) => ({ art, beauftragt: monat, fertig: monat, kostenCent: cents(0) });
     const u = auftrag('UNTERLAGEN');
-    const b = auftrag('BESICHTIGUNG');
     const g = auftrag('GUTACHTER');
-    let w = { ...leeresWissen(), laufend: [g, u, b] };
-    w = einarbeiten(w, aufdecken(a, 'GUTACHTER', monat, strom(SEED, 'INSPECTION', 'g'), SEED), g);
-    w = einarbeiten(w, aufdecken(a, 'UNTERLAGEN', monat, strom(SEED, 'INSPECTION', 'u'), SEED), u);
-    w = einarbeiten(w, aufdecken(a, 'BESICHTIGUNG', monat, strom(SEED, 'INSPECTION', 'b'), SEED), b);
+    let w = { ...leeresWissen(), laufend: [g, u] };
+    w = einarbeiten(w, aufdecken(a, 'GUTACHTER', monat, SEED), g);
+    w = einarbeiten(w, aufdecken(a, 'UNTERLAGEN', monat, SEED), u);
     expect(w.merkmale.WOHNFLAECHE?.stufe).toBe('GEPRUEFT');
     expect(w.merkmale.GEWERKE?.stufe).toBe('GEPRUEFT');
-    expect(w.merkmale.MIKROLAGE?.stufe).toBe('GEPRUEFT');
     expect(w.laufend).toEqual([]);
     expect(w.erledigt.map((e) => [e.art, e.ergebnis])).toEqual([
       ['GUTACHTER', 'FERTIG'],
       ['UNTERLAGEN', 'FERTIG'],
-      ['BESICHTIGUNG', 'FERTIG'],
     ]);
-  });
-
-  it('Zwei Schätzungen: Dein eigener Eindruck zählt mehr als das Alter laut Papier, egal in welcher Reihenfolge (ZR)', () => {
-    const monat = start().uhr.monat;
-    const auftrag = (art: PruefArt) => ({ art, beauftragt: monat, fertig: monat, kostenCent: cents(0) });
-    const nach = (reihe: readonly PruefArt[]) => {
-      let w = { ...leeresWissen(), laufend: reihe.map(auftrag) };
-      for (const art of reihe)
-        w = einarbeiten(
-          w,
-          aufdecken(a, art, monat, strom(SEED, 'INSPECTION', 'eng', art), SEED),
-          auftrag(art),
-        );
-      return w.merkmale.GEWERKE;
-    };
-    const eins = nach(['UNTERLAGEN', 'BESICHTIGUNG']);
-    expect(eins).toEqual(nach(['BESICHTIGUNG', 'UNTERLAGEN']));
-    expect(eins).toMatchObject({ stufe: 'SCHAETZUNG', basis: 'BESICHTIGUNG' });
   });
 
   it('Schätzspanne enthält immer den wahren Wert (Property)', () => {
@@ -230,7 +199,7 @@ describe('Aufdeckungsmatrix (02 §2.4)', () => {
 });
 
 describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
-  it('Besichtigung: Kosten sofort, Ergebnis im Folgemonat, wahr unverändert (INV-16)', () => {
+  it('Besichtigung: Kosten sofort, Termin im Folgemonat, wahr unverändert (INV-16)', () => {
     const s0 = start();
     const a = erstesAngebot(s0);
     expect(pruefVorschau(s0, a.id, 'BESICHTIGUNG')).toEqual({
@@ -258,10 +227,10 @@ describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
     const s2 = monatsSchritt(s1, WELT);
     expect(pruefeInvarianten(s2)).toEqual([]);
     expect(kontoErklaerung(s2).wert).toBe(s2.konten.giroCent);
-    const n = s2.posteingang[`BESICHTIGUNG_ERGEBNIS-${s2.uhr.monat}-${a.id}`];
-    expect(n?.params).toMatchObject({ angebotId: a.id, EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100 });
-    expect(n?.params.MIKROLAGE).toBe(a.wahr.mikrolageBp);
-    expect(Number(n?.params.WOHNFLAECHE_VON)).toBeLessThanOrEqual(a.wahr.flaecheM2x100);
+    const n = s2.posteingang[`BESICHTIGUNG_TERMIN-${s2.uhr.monat}-${a.id}`];
+    expect(n).toMatchObject({ stoppt: false, params: { angebotId: a.id } });
+    expect(s2.wissen[a.id]?.rundgang?.offenSeit).toBe(s2.uhr.monat);
+    expect(s2.wissen[a.id]?.merkmale).toEqual({});
     expect(s2.wissen[a.id]?.laufend).toEqual([]);
     expect(s2.angebote[a.id]?.wahr).toEqual(a.wahr);
     expect(s2.angebote[a.id]?.status).toBe('AKTIV');
@@ -321,7 +290,7 @@ describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
       arten: 'BESICHTIGUNG,UNTERLAGEN',
       kostenCent: P.kostenBesichtigungCent + P.kostenUnterlagenCent,
     });
-    expect(Object.values(t.posteingang).some((x) => x.code === 'BESICHTIGUNG_ERGEBNIS')).toBe(false);
+    expect(Object.values(t.posteingang).some((x) => x.code === 'BESICHTIGUNG_TERMIN')).toBe(false);
     expect(t.wissen[a.id]?.laufend).toEqual([]);
     expect(t.wissen[a.id]?.erledigt.map((e) => e.ergebnis)).toEqual(['ABGEBROCHEN', 'ABGEBROCHEN']);
     expect(t.angebote[a.id]?.status).toBe('WEGGEKAUFT');

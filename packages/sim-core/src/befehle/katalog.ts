@@ -8,6 +8,8 @@ import { type Befehl, type BefehlTyp, folgebefehl } from './befehle.ts';
 
 export interface KatalogEintrag {
   irreversibel: boolean | ((s: Spielstand, b: Befehl) => boolean);
+  /** Im Lernmodus kein Entscheidungspunkt vor diesem Befehl (Stand VOR dem Befehl). Sonst verdrängen 14 Blicke alle anderen (ZR). */
+  ohneCheckpoint?: (s: Spielstand, b: Befehl) => boolean;
 }
 
 export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
@@ -54,6 +56,15 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   besichtigungBuchen: { irreversibel: true },
   unterlagenAnfordern: { irreversibel: true },
   gutachterBestellen: { irreversibel: true },
+  /** ZR: Ein Blick gibt Information. Nur vor dem ersten Blick eines Termins entsteht ein Entscheidungspunkt. */
+  stelleAnsehen: {
+    irreversibel: true,
+    ohneCheckpoint: (s, b) =>
+      b.typ === 'stelleAnsehen' && Object.keys(s.wissen[b.angebotId]?.rundgang?.gesehen ?? {}).length > 0,
+  },
+  genauerHinsehen: { irreversibel: true, ohneCheckpoint: () => true },
+  stelleAnstreichen: { irreversibel: false },
+  rundgangBeenden: { irreversibel: (_s, b) => b.typ === 'rundgangBeenden' && b.checkliste === true },
   /** ZF: Kosten und Dauer stehen in der Vorschau, es fällt kein Wurf. */
   mangelBeheben: { irreversibel: false },
   dealStarten: { irreversibel: false },

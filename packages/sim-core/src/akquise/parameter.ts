@@ -23,10 +23,8 @@ export type AkquiseParameterId =
   | 'acq.verhandlung.befund.anteil'
   | 'acq.mfh.unterlagen.jeEinheit'
   | 'acq.mfh.unterlagen.dauerPlus'
-  | 'acq.genauigkeit.besichtigung'
   | 'acq.genauigkeit.besichtigung.flaeche'
   | 'acq.genauigkeit.geprueft'
-  | 'acq.besichtigung.verdacht.feuchte'
   | 'acq.dauer.notar'
   | 'acq.dauer.faelligkeit.min'
   | 'acq.dauer.faelligkeit.max'
@@ -360,14 +358,6 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
     'DESIGN',
   ),
   p(
-    'acq.genauigkeit.besichtigung',
-    'Schätzspanne der Besichtigung für Kosten sichtbarer Mängel, ±',
-    2_000,
-    'bp',
-    'DESIGN',
-    { quelle: MATRIX, hinweis: '02 §2.4 nennt für die Besichtigung ±20 %.' },
-  ),
-  p(
     'acq.genauigkeit.besichtigung.flaeche',
     'Schätzspanne der Besichtigung für die Wohnfläche (grob abgeschritten), ±',
     500,
@@ -387,17 +377,6 @@ export const AKQUISE_PARAMETER = Object.fromEntries([
         'Unterlagen nennen den Wert selbst (Mietvertrag, Aufmaß nach WoFlV); 0 heißt exakt laut Unterlage.',
     },
   ),
-  p(
-    'acq.besichtigung.verdacht.feuchte',
-    'Wahrscheinlichkeit, dass eine Besichtigung vorhandene Feuchte bemerkt (Verdacht)',
-    7_000,
-    'bp',
-    'DESIGN',
-    {
-      quelle: MATRIX,
-      hinweis: 'Annahme Z6. Die Ursache klärt erst ein Gutachter (Matrix: Besichtigung „Verdacht“).',
-    },
-  ),
   ...kaufprozessParameter(),
 ]) as Record<AkquiseParameterId, Parameter>;
 
@@ -414,10 +393,8 @@ export interface AkquiseParameter {
   befundAnteilBp: number;
   mfhUnterlagenJeEinheitBp: number;
   mfhUnterlagenDauerPlus: number;
-  genauigkeitBesichtigungBp: number;
   genauigkeitFlaecheBp: number;
   genauigkeitGeprueftBp: number;
-  verdachtFeuchteBp: number;
   dauerNotar: number;
   dauerFaelligkeitMin: number;
   dauerFaelligkeitMax: number;
@@ -457,10 +434,8 @@ export function akquiseParameter(): AkquiseParameter {
     befundAnteilBp: wert('acq.verhandlung.befund.anteil'),
     mfhUnterlagenJeEinheitBp: wert('acq.mfh.unterlagen.jeEinheit'),
     mfhUnterlagenDauerPlus: wert('acq.mfh.unterlagen.dauerPlus'),
-    genauigkeitBesichtigungBp: wert('acq.genauigkeit.besichtigung'),
     genauigkeitFlaecheBp: wert('acq.genauigkeit.besichtigung.flaeche'),
     genauigkeitGeprueftBp: wert('acq.genauigkeit.geprueft'),
-    verdachtFeuchteBp: wert('acq.besichtigung.verdacht.feuchte'),
     dauerNotar: wert('acq.dauer.notar'),
     dauerFaelligkeitMin: wert('acq.dauer.faelligkeit.min'),
     dauerFaelligkeitMax: wert('acq.dauer.faelligkeit.max'),

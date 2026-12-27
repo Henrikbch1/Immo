@@ -14,6 +14,7 @@ import type { MangelCode } from '../angebote/typen.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import type { RundgangWissen } from '../rundgang/typen.ts';
 
 export const MERKMALE = [
   'MIKROLAGE',
@@ -85,7 +86,9 @@ export interface AngebotsWissen {
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Bauteil zum belegten Mangel (ZR): Gewerk vom Gutachter, Sonderumlage aus den Protokollen. */
   befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
-  /** Einbaujahre aus den Unterlagen und vom Typenschild (ZR). */
+  /** Dein Rundgang (ZR). Fehlt vor dem Termin und bei Besichtigungen von vor ZR. */
+  rundgang?: RundgangWissen;
+  /** Einbaujahre aus den Unterlagen (ZR). */
   einbauJahre?: Partial<Record<BauteilTyp, number>>;
   /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
   einheiten?: EinheitWissen[];

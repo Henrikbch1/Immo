@@ -98,7 +98,7 @@ Belegt ist nur, dass Heizung, Fenster, Elektrik und Dach über das Geld entschei
 | `offers.maengel.gewerk.anteil.etw.*` | Heizung 60 %, Elektrik 40 % | GESCHÄTZT, LR-12 |
 | `offers.maengel.gewerk.anteil.mfh.*` | Heizung 35 %, Dach 25 %, Fenster 20 %, Elektrik 20 % | GESCHÄTZT, LR-12 |
 | `rundgang.mangel.deutlich`, `rundgang.mangel.hinweis` | 50 %, 35 % (Rest: nichts zu sehen) | GESCHÄTZT, LR-94 |
-| `rundgang.harmlos.hinweis`, `rundgang.harmlos.deutlich` | 5 %, 1 % je Stelle ohne Mangel (deutlich nur, wo ein großer Posten möglich ist) | GESCHÄTZT, LR-94 |
+| `rundgang.harmlos.hinweis`, `rundgang.harmlos.deutlich` | 3 %, 0,5 % je Stelle ohne Mangel (deutlich nur, wo ein großer Posten möglich ist; mit 5 % und 1 % waren nur 37 % der Zeichen echt) | GESCHÄTZT, LR-94 |
 | `rundgang.genauer.treffer` | 80 % | DESIGN |
 | `rundgang.checkliste.ab` | 3 Rundgänge | DESIGN |
 | `mangel.gewerk.rate.ELEKTRIK`, `mangel.gewerk.rate.FENSTER` | 3 % je Monat | GESCHÄTZT, LR-91 |

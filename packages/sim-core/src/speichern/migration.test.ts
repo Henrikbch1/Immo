@@ -54,7 +54,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 10', () => {
+describe('Migration auf Schema 11', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -301,7 +301,7 @@ describe('Migration auf Schema 10', () => {
 
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 11 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 12 } })).toThrow(SchemaFehler);
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);

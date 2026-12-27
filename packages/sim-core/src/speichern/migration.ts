@@ -49,6 +49,11 @@ export type SpielstandV1 = Omit<
   meta: Omit<Spielstand['meta'], 'schemaVersion' | 'weltHash'> & { schemaVersion: 1 };
 };
 
+/** Schema 10 (Z16): Besichtigungen ohne Rundgang. */
+export type SpielstandV10 = Omit<Spielstand, 'meta'> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 10 };
+};
+
 /** Schema 3 (Z7): ohne Einheiten, Bewerber, Mieter, Mietverträge, Treuhand, Monatsbericht-Einstellungen und Review. */
 export type SpielstandV3 = Omit<
   Spielstand,
@@ -343,24 +348,36 @@ function v8ZuV9(alt: SpielstandV8): SpielstandV9 {
 }
 
 /** v9 → v10 (Z16): keine Gutachten, keine Verkaufsvorgänge. */
-function v9ZuV10(alt: SpielstandV9): Spielstand {
+function v9ZuV10(alt: SpielstandV9): SpielstandV10 {
   return { ...alt, meta: { ...alt.meta, schemaVersion: 10 }, verkauf: leererVerkauf() };
+}
+
+/**
+ * v10 → v11 (ZR): nur die Version. Eine laufende Besichtigung öffnet im Monat `fertig` einen Termin wie jede neue; eine fertige behält
+ * ihr altes Ergebnis und hat keinen Rundgang.
+ */
+function v10ZuV11(alt: SpielstandV10): Spielstand {
+  return { ...alt, meta: { ...alt.meta, schemaVersion: 11 } };
 }
 
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
   if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 9) return v9ZuV10(roh as SpielstandV9);
-  if (version === 8) return v9ZuV10(v8ZuV9(roh as SpielstandV8));
-  if (version === 7) return v9ZuV10(v8ZuV9(v7ZuV8(roh as SpielstandV7)));
-  if (version === 6) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(roh as SpielstandV6))));
-  if (version === 5) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(roh as SpielstandV5)))));
-  if (version === 4) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4))))));
-  if (version === 3) return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3)))))));
+  if (version === 10) return v10ZuV11(roh as SpielstandV10);
+  if (version === 9) return v10ZuV11(v9ZuV10(roh as SpielstandV9));
+  if (version === 8) return v10ZuV11(v9ZuV10(v8ZuV9(roh as SpielstandV8)));
+  if (version === 7) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(roh as SpielstandV7))));
+  if (version === 6) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(roh as SpielstandV6)))));
+  if (version === 5) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(roh as SpielstandV5))))));
+  if (version === 4) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4)))))));
+  if (version === 3)
+    return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3))))))));
   if (version === 2)
-    return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2))))))));
+    return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2)))))))));
   if (version === 1)
-    return v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1)))))))));
+    return v10ZuV11(
+      v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1))))))))),
+    );
   throw new SchemaFehler(version);
 }

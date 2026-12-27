@@ -34,6 +34,8 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
     erledigt: [],
     befunde: {},
     befundBauteile: {},
+    rundgang: null,
+    einbauJahre: {},
     ...teil,
   };
 }

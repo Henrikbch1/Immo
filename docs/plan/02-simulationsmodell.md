@@ -887,7 +887,7 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | `acq.genauigkeit.*` (Schätzspanne je Schritt/Kenntnis) | z. B. Besichtigung ±20 %, Gutachten ±5 % | `[DES]` |
 | `acq.verhandlung.*` (Nachlassspanne je Phase), `acq.wegkauf.*` | TAL 3–10 %, BOOM 0–3 % | `[GES]` LR-14 |
 | `acq.ap.*` (AP je Schritt) | Matrix 1.4 | `[DES]` |
-| `rundgang.*` (Zeichen bei Mangel und Fehlalarm, Treffer beim genaueren Hinsehen) | 50 % deutlich, 35 % Hinweis; Fehlalarm 5 % Hinweis, 1 % deutlich; 80 % | `[GES]`/`[DES]` LR-94 |
+| `rundgang.*` (Zeichen bei Mangel und Fehlalarm, Treffer beim genaueren Hinsehen) | 50 % deutlich, 35 % Hinweis; Fehlalarm 3 % Hinweis, 0,5 % deutlich; 80 % | `[GES]`/`[DES]` LR-94 |
 
 **Folgen nach dem Kauf (ZF, `maengel/`).** Beim Nutzen-Lasten-Wechsel gehen die Mängel der Angebotswahrheit an das Objekt (`Objekt.maengel`, Stand `VERDECKT`, `BEKANNT`, `AKUT`, `ERLEDIGT`). Gewerk (Heizung oder Elektrik, im eigenen Haus auch Dach und Fenster, ZR) und Mietrückstand zeigen sich bei der Übergabe; Elektrik und Fenster machen später per Monatswurf Ärger und mindern die Miete, Heizung und Dach fallen öfter aus, Feuchte über einen Monatswurf (im Winter häufiger, Minderung bis zur Sanierung), die Sonderumlage in der Versammlung, die Baulast beim ersten Gebot im Verkauf. Ein Verkehrswertgutachten und das Ende eines Szenarios decken den Rest auf. Je Fund eine Nachricht mit Rückblick auf die eigene Prüfung. Objekte aus älteren Spielständen haben das Feld nicht und bleiben ohne Folgen. Parameter `mangel.*`, LR-91.
 

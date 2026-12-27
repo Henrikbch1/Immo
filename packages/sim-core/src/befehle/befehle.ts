@@ -23,6 +23,7 @@ import type { Glaeubiger, OptionId } from '../krise/typen.ts';
 import { mangelFehler, wendeMangelBefehlAn } from '../maengel/befehle.ts';
 import { netzwerkFehler, wendeNetzwerkBefehlAn } from '../netzwerk/befehle.ts';
 import { pw } from '../parameter/parameter.ts';
+import { type RundgangBefehlDaten, rundgangFehler, wendeRundgangAn } from '../rundgang/befehle.ts';
 import type {
   Annahmen,
   Hilfestufe,
@@ -60,8 +61,9 @@ export type Befehl =
   | (BefehlBasis & { typ: 'nachrichtLesen'; nachrichtId: string })
   | (BefehlBasis & { typ: 'ereignisEntscheiden'; nachrichtId: string; optionId: string })
   | (BefehlBasis & { typ: 'lebenshaltungAnpassen'; neuCent: number })
-  /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, Ergebnis nach `acq.dauer.besichtigung`. */
+  /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, der Termin ist nach `acq.dauer.besichtigung`. */
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
+  | (BefehlBasis & RundgangBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -353,7 +355,13 @@ export type FehlerCode =
   | 'MANGEL_UNBEKANNT'
   | 'MANGEL_IN_ARBEIT'
   | 'KONTAKT_UNBEKANNT'
-  | 'KONTAKT_PAUSE';
+  | 'KONTAKT_PAUSE'
+  | 'KEIN_TERMIN'
+  | 'STELLE_UNBEKANNT'
+  | 'STELLE_GESEHEN'
+  | 'STELLE_UNGESEHEN'
+  | 'STELLE_OHNE_ZEICHEN'
+  | 'CHECKLISTE_GESPERRT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -610,6 +618,11 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'unterlagenAnfordern':
     case 'gutachterBestellen':
       return pruefFehler(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
+    case 'stelleAnsehen':
+    case 'genauerHinsehen':
+    case 'stelleAnstreichen':
+    case 'rundgangBeenden':
+      return rundgangFehler(stand, b);
   }
 }
 
@@ -854,6 +867,13 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'unterlagenAnfordern':
     case 'gutachterBestellen': {
       neu = beauftrage(stand, b.angebotId, PRUEF_BEFEHL[b.typ]);
+      break;
+    }
+    case 'stelleAnsehen':
+    case 'genauerHinsehen':
+    case 'stelleAnstreichen':
+    case 'rundgangBeenden': {
+      neu = wendeRundgangAn(stand, b);
       break;
     }
   }
