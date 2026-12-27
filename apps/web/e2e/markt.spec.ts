@@ -84,7 +84,7 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
 
   // Unterlagen brauchen ein bis zwei Monate.
   await naechsterMonat(page);
-  await expect(page.getByRole('heading', { name: 'Dein Termin ist heute' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dein Termin ist diesen Monat' })).toBeVisible();
   // Ohne eigenen Rundgang arbeitet die Checkliste den Termin beim Monatswechsel ab (ZR).
   await naechsterMonat(page);
   await expect(page.getByText('Besichtigt, alle Stellen angesehen.')).toBeVisible();

@@ -29,7 +29,6 @@ const ueberlauf = (page: Page) =>
 /** Klickt alle Knöpfe mit diesem Namen, bis keiner mehr da ist. */
 async function alle(page: Page, name: RegExp): Promise<void> {
   const knoepfe = page.getByRole('button', { name });
-  await expect(knoepfe.first()).toBeVisible();
   for (let n = await knoepfe.count(); n > 0; n--) {
     await knoepfe.first().click();
     await expect(knoepfe).toHaveCount(n - 1);
@@ -40,7 +39,7 @@ test('Post meldet den Termin; alle 14 Stellen ansehen, anstreichen, neu laden, b
   test.setTimeout(120_000);
   const adresse = await zumTermin(page);
   await page.goto('./#/spiel/aktuell/post');
-  await page.getByRole('link', { name: /Dein Termin ist heute/ }).click();
+  await page.getByRole('link', { name: /Dein Termin ist diesen Monat/ }).click();
   await page.getByRole('link', { name: 'Zur Besichtigung' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: /^Besichtigung, Eigentumswohnung/ }),
@@ -80,6 +79,7 @@ test('früh beendet: Der Mentor fragt nach, der Rest bleibt „nicht angesehen�
   test.setTimeout(90_000);
   const adresse = await zumTermin(page);
   await page.goto(`${adresse}/besichtigung`);
+  await expect(page.getByText('0 von 14 Stellen angesehen', { exact: true })).toBeVisible();
   await alle(page, / ansehen$/);
   await page.getByRole('button', { name: 'Rundgang beenden' }).click();
   const dialog = page.getByRole('dialog');

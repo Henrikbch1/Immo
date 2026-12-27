@@ -20,7 +20,7 @@ import { useBefehl } from '../../spiel/hooks.ts';
 import { STELLEN_NAME, stellenAufzaehlung } from '../../spiel/stellen.ts';
 import { FEHLER_TEXTE, flaeche } from '../../spiel/texte.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
-import { gruppen, mentorFrage, stelleText, zaehler, zweiterBlick } from './ansicht.ts';
+import { gruppen, mentorFrage, stelleText, strichAnsage, zaehler, zweiterBlick } from './ansicht.ts';
 import { Ergebnis } from './Ergebnis.tsx';
 import { RundgangPlan } from './RundgangPlan.tsx';
 import { StellenListe, zeilenId } from './StellenListe.tsx';
@@ -94,9 +94,12 @@ function MitTermin({
   const [fehler, setFehler] = useState<string | null>(null);
   const [frage, setFrage] = useState(false);
   const [ansage, setAnsage] = useState<Stelle | null>(null);
+  /** Die letzte Aktion war ein Anstrich: Angesagt wird dann die neue Kostenspanne. */
+  const [strich, setStrich] = useState(false);
   const fokus = useRef<string | null>(null);
   const stationTitel = useRef<HTMLHeadingElement>(null);
   const kopf = useRef<HTMLHeadingElement>(null);
+  const raster = useRef<HTMLDivElement>(null);
 
   // Nach jedem Blick bleibt der Fokus auf der Stelle, auch wenn der Knopf „Ansehen“ verschwunden ist.
   useEffect(() => {
@@ -117,6 +120,7 @@ function MitTermin({
   const haus = art === 'MFH';
 
   const zeige = (stelle: Stelle) => {
+    setStrich(false);
     setGewaehlt(stelle);
     setAnsage(stelle);
     fokus.current = zeilenId(stelle);
@@ -133,7 +137,8 @@ function MitTermin({
     anstreichen: (s: StelleSicht, an: boolean) => {
       if (los({ typ: 'stelleAnstreichen', angebotId: id, stelle: s.stelle, an })) {
         setGewaehlt(s.stelle);
-        setAnsage(null);
+        setAnsage(s.stelle);
+        setStrich(true);
       }
     },
   };
@@ -170,9 +175,11 @@ function MitTermin({
       </p>
       <p className="tabular mt-0 mb-4 text-lg font-medium">{zaehler(r)}</p>
       <p className="sr-only" role="status">
-        {angesagt
-          ? `${STELLEN_NAME[angesagt.stelle]}: ${zweiterBlick(angesagt, art) ?? stelleText(angesagt, sicht)} ${zaehler(r)}.`
-          : ''}
+        {angesagt && strich
+          ? strichAnsage(angesagt, r, sicht)
+          : angesagt
+            ? `${STELLEN_NAME[angesagt.stelle]}: ${zweiterBlick(angesagt, art) ?? stelleText(angesagt, sicht)} ${zaehler(r)}.`
+            : ''}
       </p>
       {fehler ? (
         <p role="alert" className="mt-0 mb-4 font-medium text-critical">
@@ -216,8 +223,11 @@ function MitTermin({
         })}
       </fieldset>
 
-      <div className="grid grid-cols-1 items-start gap-6 erweitert:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 erweitert:sticky erweitert:top-4">
+      <div
+        ref={raster}
+        className="grid scroll-mt-20 grid-cols-1 items-start gap-6 erweitert:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+      >
+        <div className="min-w-0 erweitert:sticky erweitert:top-24">
           <RundgangPlan
             plan={plan}
             r={r}
@@ -249,7 +259,11 @@ function MitTermin({
                 onClick={() => {
                   setStation(naechste);
                   setGewaehlt(null);
-                  setTimeout(() => stationTitel.current?.focus(), 0);
+                  // Fokus auf die neue Station, aber die neue Zeichnung bleibt im Bild.
+                  setTimeout(() => {
+                    stationTitel.current?.focus({ preventScroll: true });
+                    raster.current?.scrollIntoView?.({ block: 'start' });
+                  }, 0);
                 }}
               >
                 {WEITER[station]}
@@ -272,12 +286,7 @@ function MitTermin({
         <h2 id="ergebnis-titel" className="mt-0 mb-2 text-xl">
           Mögliche Kosten
         </h2>
-        <Ergebnis
-          r={r}
-          art={art}
-          wissen={sicht.wissen}
-          {...(sicht.status === 'AKTIV' ? { preisCent: sicht.preisCent } : {})}
-        />
+        <Ergebnis r={r} sicht={sicht} />
         <p className="mt-3 mb-0">
           <Link to="/lektion/$id" params={{ id: 'l29' }} className={textLink}>
             Lektion: Erst die teuren Gewerke, dann die Wandfarbe

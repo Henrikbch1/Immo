@@ -544,7 +544,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     ],
   },
   BESICHTIGUNG_TERMIN: {
-    titel: () => 'Dein Termin ist heute',
+    titel: () => 'Dein Termin ist diesen Monat',
     text: (n) => [
       `Du kannst ${n.params.objektart === 'MFH' ? 'das Haus' : wohnung(n.params)} diesen Monat besichtigen. Geh durch, sieh dir die 14 Stellen an und streiche an, was dir auffällt.`,
       'Gehst du nicht selbst, arbeitet deine Checkliste den Termin am Monatsende ab. Sie streicht jedes Zeichen an, auch die harmlosen.',

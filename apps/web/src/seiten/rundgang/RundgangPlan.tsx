@@ -78,7 +78,7 @@ export function RundgangPlan({
         titel={`Grundriss der Wohnung, die Straße liegt im ${HIMMEL[richtungVon(g.strasse, 'STRASSE')]}`}
         marken={an(imPlan)}
         {...wahl}
-        className="mx-auto max-h-[70vh] max-w-xl"
+        className="mx-auto max-h-[min(70vh,calc(100vh-11rem))] max-w-xl"
       />
       <p className="mt-2 mb-0 text-sm text-muted">
         {plan.art === 'MFH' && wohnung

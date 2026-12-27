@@ -36,7 +36,7 @@ export function BesichtigungsBereich({ stand, sicht }: { stand: Spielstand; sich
       className={r.offen ? 'mb-8 border-l-4 border-l-karmin bg-surface p-4' : 'mb-8'}
     >
       <h2 id="besichtigung-titel" className="mt-0 mb-1 text-xl">
-        {r.offen ? 'Dein Termin ist heute' : 'Deine Besichtigung'}
+        {r.offen ? 'Dein Termin ist diesen Monat' : 'Deine Besichtigung'}
       </h2>
       {r.offen ? (
         <>
@@ -79,12 +79,7 @@ export function BesichtigungsBereich({ stand, sicht }: { stand: Spielstand; sich
               ? `Angestrichen: ${stellenAufzaehlung(angestrichen.join(','))}.`
               : 'Du hast nichts angestrichen.'}
           </p>
-          <Ergebnis
-            r={r}
-            art={sicht.objektart}
-            wissen={sicht.wissen}
-            {...(sicht.status === 'AKTIV' ? { preisCent: sicht.preisCent } : {})}
-          />
+          <Ergebnis r={r} sicht={sicht} />
           <p className="mt-2 mb-0">
             <RundgangLink id={sicht.id} text="Alle Stellen auf dem Plan ansehen" className={textLinkZiel} />
           </p>

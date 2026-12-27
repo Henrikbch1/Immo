@@ -9,6 +9,7 @@ import {
   type Stelle,
 } from '@immo/sim-core';
 import { formatProzentAusBp, formatZahl } from '@immo/ui';
+import { STELLEN_NAME } from '../../spiel/stellen.ts';
 import { euro, flaeche } from '../../spiel/texte.ts';
 import { befundText, genauerText, MENTOR_FRAGE, STAND_TEXT } from './texte.ts';
 
@@ -119,6 +120,14 @@ export function mitArbeiten(r: RundgangSicht, preisCent: number, wissen: Wissen 
   const von = spannen.reduce((n, x) => n + x[0], preisCent);
   const bis = spannen.reduce((n, x) => n + x[1], preisCent);
   return von === bis ? euro(von, true) : `${euro(von, true)} bis ${euro(bis, true)}`;
+}
+
+/** Ansage nach einem Anstrich: was jetzt in der Zeile steht. */
+export function strichAnsage(s: StelleSicht, r: RundgangSicht, sicht: AngebotSicht): string {
+  const tat = `${STELLEN_NAME[s.stelle]} ${s.angestrichen ? 'angestrichen' : 'nicht mehr angestrichen'}.`;
+  const m = merkmalZu(s.stelle, sicht.objektart, s.blick?.wo);
+  const zeile = ergebnisZeilen(r, sicht.objektart, sicht.wissen).find((z) => z.merkmal === m);
+  return zeile ? `${tat} ${zeile.name}: ${zeile.kosten ?? 'keine Schätzung'}.` : tat;
 }
 
 /** „1 von 14 Stellen angesehen“ */
