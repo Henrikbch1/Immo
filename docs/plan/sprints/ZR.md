@@ -8,7 +8,7 @@ Wahrheit. Jeder Blick ist ein Befehl. Erst er schreibt das Zeichen ins `wissen`,
 speichert nur Codes. Wo eine Stelle im Plan liegt, berechnet `grundriss/stellen.ts` beim Zeichnen.
 
 **Vorbedingungen:** Grundriss, Lageplan und Hausansicht auf `main` (erledigt 24.12.2026, ADR 0014). Q22 und Q23 sind beantwortet,
-Teil A kann starten. Teil B braucht vorher die Liste der Änderungen am Aussehen (T7a). **Neue Abhängigkeiten:** keine. **Detailgrad:** fein.
+beide Teile können der Reihe nach starten. **Neue Abhängigkeiten:** keine. **Detailgrad:** fein.
 **Umfang:** zwei Sitzungen, **Teil A Kern (T1 bis T6)** und **Teil B Oberfläche (T7a bis T10)**. Nach Teil A läuft das Spiel vollständig,
 der Termin wird dann noch automatisch nach der Checkliste abgearbeitet.
 
@@ -17,7 +17,7 @@ der Termin wird dann noch automatisch nach der Checkliste abgearbeitet.
 | Frage | Stand | Folge |
 |---|---|---|
 | **Q22** Etwa 8 von 14 Stellen ansehen oder alles? | **Beantwortet 27.12.2026: „Alles ansehen“** | Kein Limit und kein zweiter Termin. Der Termin kostet dafür 3 statt 1 Aktionspunkt (von 12 im Monat). Was zählt, lernst du beim Deuten und Anstreichen statt beim Auswählen |
-| **Q23** Gefällt das Aussehen von Grundriss, Karte und Hausansicht? | **Beantwortet 27.12.2026: „Ja, mit kleinen Änderungen“** | Die Änderungen sind Aufgabe T7a, vor den Marken. Die Liste von Henrik steht noch aus |
+| **Q23** Gefällt das Aussehen von Grundriss, Karte und Hausansicht? | **Beantwortet 27.12.2026: „Ja, mit kleinen Änderungen“** | Weniger Text über dem Plan, Etage als kurze Angabe, keine beweglichen Möbel: Aufgabe T7a, vor den Marken |
 
 ## Befund im Code (27.12.2026, Stand `95b192e`)
 
@@ -207,10 +207,26 @@ Die Häufigkeit des Mangels `GEWERK` bleibt gleich, er verteilt sich nur auf meh
 
 Vor T7 den Skill `frontend-design` laden, verbindlich gegen ADR 0012.
 
-### T7a – Kleine Änderungen am Aussehen
-- **Abhängig von:** Liste von Henrik (**steht noch aus**, hier eintragen)
-- **Akzeptanz:** jeder Punkt der Liste umgesetzt, Bilder vorher und nachher im Bericht, Freigabe durch Henrik vor T7.
-- **Commit:** `ZR: Aussehen nach Rückmeldung`
+### T7a – Aussehen nach Henriks Rückmeldung (27.12.2026)
+- **Abhängig von:** nichts, kann auch vorgezogen werden
+- **Dateien:** `komponenten/grundriss/{GrundrissBereich,Hausansicht,GrundrissZeichnung}.tsx`, `grundriss.test.tsx`,
+  `sim-core/src/grundriss/{moebel,typen}.ts`, ADR 0014 Punkt 6
+- **Änderungen:**
+
+| Rückmeldung | Umsetzung |
+|---|---|
+| Zimmerzahl steht doppelt, man sieht sie im Plan | Der Absatz über dem Plan entfällt samt „2 Zimmer“. Straße und Hof stehen schon in der Zeichnung und am Nordpfeil |
+| Etage nicht als Satz, sondern kurz | Angabe direkt an der Zeichnung: „5. OG von 7“, „EG“, „3. OG, ganz oben“. Im Mehrfamilienhaus „Wohnung 7, 2. OG links“ statt „Einheit 7, 2. Obergeschoss links“ |
+| „Die Möbel sind ein Beispiel“ raus | Der Satz entfällt ersatzlos |
+| Bewegliche Möbel weglassen | Gezeichnet wird nur, was fest ist: Bad immer, Küchenzeile bei vermieteter Wohnung oder Einbauküche. Bett, Sofa, Schrank, Tische und Balkonmöbel fallen im Exposé und im Bestand weg |
+
+- **Bleibt:** Bei einer leeren Wohnung ohne Küche steht kurz „ohne Küche“ an der Zeichnung, denn das kostet Geld. Die Bewertung des Schnitts rechnet
+  weiter mit Stellflächen, nur unsichtbar. In Akademie und Übung bleiben die Möbel, weil es dort darum geht, was hineinpasst. Der
+  Vorlesetext der Zeichnung nennt Zimmer, Etage und Himmelsrichtung weiterhin, sonst fehlen sie ohne Bild.
+- **Tests:** Exposé und Bestand zeigen kein bewegliches Möbel; der Beispielsatz kommt nirgends vor; Zimmerzahl nur im Vorlesetext;
+  Raumnamen verdecken Bad und Küche nicht (Desktop und 360 px).
+- **Akzeptanz:** Bilder vorher und nachher im Bericht, Henrik sieht sie bei der Abnahme.
+- **Commit:** `ZR: Grundriss ohne Möbel und mit kurzer Etage`
 
 ### T7 – Marken auf Grundriss, Lageplan und Hausansicht
 - **Abhängig von:** T4, T7a
