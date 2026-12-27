@@ -84,7 +84,7 @@ export function NebenkostenRechner() {
       {...extra}
     />
   );
-  const raster = 'grid items-end gap-x-4 mittel:grid-cols-2';
+  const raster = 'grid items-end gap-x-4 gap-y-3 mittel:grid-cols-2';
   return (
     <div className="max-w-6xl">
       <nav aria-label="Brotkrume" className="mb-2 text-sm">
@@ -145,12 +145,16 @@ export function NebenkostenRechner() {
             className={knopfUmriss}
             onClick={() => rechnerSpeicher.schreibe({ felder: LEER })}
           >
-            Eingaben leeren
+            Auf die Beispielwerte zurücksetzen
           </button>
         </div>
         <div className="gross:sticky gross:top-24">
-          {brief ? (
+          {brief && brief.zeilen.length > 0 ? (
             <AbrechnungsBrief d={brief} />
+          ) : brief ? (
+            <p className="m-0 max-w-prose">
+              Trag die erste Kostenart ein, dann erscheint hier das Schreiben.
+            </p>
           ) : (
             <p className="m-0 max-w-prose">
               Für das Schreiben fehlen noch Jahr, Mietmonate oder Flächen. Die Fläche des Hauses ist
