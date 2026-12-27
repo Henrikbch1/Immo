@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react';
 import { textLink } from '../knopf.ts';
 import { type Befund, befunde, HIMMEL } from './befunde.ts';
 import { formatRaum, GrundrissZeichnung, raumM2, raumName } from './GrundrissZeichnung.tsx';
-import { etageName, Hausansicht, lageText } from './Hausansicht.tsx';
+import { etageKurz, Hausansicht, lageText } from './Hausansicht.tsx';
 import { Lageplan } from './Lageplan.tsx';
 import {
   lichtflecken,
@@ -36,18 +36,11 @@ const URTEIL = {
   SCHWACH: 'Ein schwieriger Schnitt',
 } as const;
 
+/** „5. OG von 7“ */
 function etage(g: Grundriss): string {
   const oben = g.geschosse - 1;
-  if (g.etage === 0) return 'Erdgeschoss';
-  return g.etage === oben ? `${etageName(g.etage)}, ganz oben` : `${etageName(g.etage)} von ${oben}`;
-}
-
-/** Warum Möbel zu sehen sind oder nicht. */
-function einrichtungSatz(b: Belegung): string {
-  if (b.bewohnt) return 'Die Wohnung ist vermietet. Die Möbel sind ein Beispiel.';
-  return b.einbaukueche
-    ? 'Die Wohnung steht leer. Fest eingebaut sind Bad und Küche.'
-    : 'Die Wohnung steht leer. Fest eingebaut ist nur das Bad, eine Küche fehlt.';
+  if (g.etage === 0 || oben === 0) return etageKurz(g.etage);
+  return g.etage === oben ? `${etageKurz(g.etage)}, ganz oben` : `${etageKurz(g.etage)} von ${oben}`;
 }
 
 /** Räume mit Größe als Text für alle, die die Zeichnung nicht sehen. */
@@ -148,19 +141,12 @@ export function HausBereich({
         Das Haus
       </Titel>
       <p className="mt-0 mb-4 max-w-prose text-muted">
-        {bild.wohnungen.length} Wohnungen auf {bild.geschosse} Geschossen,{' '}
-        {leer.length === 0
-          ? 'alle vermietet'
-          : leer.length === 1
-            ? 'eine steht leer'
-            : `${leer.length} stehen leer`}
-        .{bild.nebenraeume ? ' Im Erdgeschoss rechts liegen Keller- und Fahrradräume.' : ''} Wähle eine
-        Wohnung, dann siehst du ihren Grundriss.
+        Wähle eine Wohnung.{bild.nebenraeume ? ' Im EG rechts liegen Keller- und Fahrradräume.' : ''}
       </p>
       <Hausansicht h={bild} bewohnt={bewohnt} gewaehlt={w.nr} waehle={setNr} />
       <div className="mt-6" aria-live="polite">
         <p className="mt-0 mb-1 text-lg font-medium">
-          Einheit {w.nr}, {lageText(bild, w)}
+          Wohnung {w.nr}, {lageText(bild, w)}
         </p>
       </div>
       <PlanTafel
@@ -196,25 +182,28 @@ function PlanTafel({
   const [zeit, setZeit] = useState<Tageszeit>('MITTAGS');
   const [hervor, setHervor] = useState<string | null>(null);
   const sonne = useMemo(() => sonnenstand(STUNDE[zeit]), [zeit]);
-  const strasse = HIMMEL[g.strasse];
-  const hof = HIMMEL[(g.strasse + 4) % 8];
+  // Kurz an der Zeichnung; alles andere sieht man im Plan. Eine fehlende Küche steht dabei, weil sie Geld kostet.
+  const angaben = [
+    ...(imHaus ? [] : [etage(g)]),
+    ...(belegung.bewohnt || belegung.einbaukueche ? [] : ['ohne Küche']),
+  ];
 
   return (
     <>
-      <p className="mt-0 mb-4 max-w-prose text-muted">
-        {g.zimmer === 1 ? '1 Zimmer' : `${g.zimmer} Zimmer`}
-        {imHaus ? '' : `, ${etage(g)}`}. {einrichtungSatz(belegung)} Die Straße liegt im {strasse}, der Hof im{' '}
-        {hof}.
-      </p>
       <div className="grid grid-cols-1 gap-6 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="min-w-0">
+        <div className="relative mx-auto w-full min-w-0 max-w-xl">
+          {angaben.length > 0 ? (
+            <p className="absolute top-2 left-2 z-10 m-0 rounded-bedien bg-raised px-2 py-1 font-medium">
+              {angaben.join(', ')}
+            </p>
+          ) : null}
           <GrundrissZeichnung
             g={g}
             sonne={sonne}
             hervor={hervor}
             belegung={belegung}
             lageplan={lageplan}
-            titel={raumliste(g)}
+            titel={`${raumliste(g)} ${g.zimmer} Zimmer, ${etage(g)}. Die Straße liegt im ${HIMMEL[g.strasse]}, der Hof im ${HIMMEL[(g.strasse + 4) % 8]}.`}
             className="mx-auto max-h-[70vh] max-w-xl"
           />
         </div>

@@ -12,17 +12,18 @@ const HOECHSTENS = 420;
 /** Höhe des Fußbodens über der Straße; y wächst nach unten. */
 const boden = (etage: number) => -(SOCKEL + etage * GESCHOSS);
 
-export function etageName(etage: number): string {
-  return etage === 0 ? 'Erdgeschoss' : `${etage}. Obergeschoss`;
+/** „EG“, „5. OG“ */
+export function etageKurz(etage: number): string {
+  return etage === 0 ? 'EG' : `${etage}.\u00a0OG`;
 }
 
-/** „1. Obergeschoss links“; liegt nur eine Wohnung im Geschoss, entfällt die Seite. */
+/** „1. OG links“; liegt nur eine Wohnung im Geschoss, entfällt die Seite. */
 export function lageText(
   h: Pick<HausBild, 'wohnungen'>,
   w: Pick<HausBildWohnung, 'etage' | 'stapel'>,
 ): string {
   const zweiSeiten = h.wohnungen.some((x) => x.stapel === 1);
-  return `${etageName(w.etage)}${zweiSeiten ? (w.stapel === 0 ? ' links' : ' rechts') : ''}`;
+  return `${etageKurz(w.etage)}${zweiSeiten ? (w.stapel === 0 ? ' links' : ' rechts') : ''}`;
 }
 
 export interface HausansichtProps {
@@ -130,7 +131,7 @@ export function Hausansicht({ h, bewohnt, gewaehlt, waehle }: HausansichtProps) 
             key={w.nr}
             type="button"
             aria-pressed={gewaehlt === w.nr}
-            aria-label={`Einheit ${w.nr}, ${lageText(h, w)}, ${bewohnt(w.nr) ? 'vermietet' : 'leer'}`}
+            aria-label={`Wohnung ${w.nr}, ${lageText(h, w)}, ${bewohnt(w.nr) ? 'vermietet' : 'leer'}`}
             onClick={() => waehle(w.nr)}
             className="wohnungsknopf"
             style={{

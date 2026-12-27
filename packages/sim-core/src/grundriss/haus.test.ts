@@ -130,8 +130,12 @@ describe('Einrichtung', () => {
   const arten = (bewohnt: boolean, einbaukueche: boolean) =>
     new Set(einrichtung(g.moebel, { bewohnt, einbaukueche }).map((m) => m.art));
 
-  it('bewohnt steht alles da, leer nur das Bad und eine vorhandene Einbauküche', () => {
-    expect(arten(true, false).has('SOFA')).toBe(true);
+  it('bewohnt mit Bad und Küche, leer nur das Bad und eine vorhandene Einbauküche, Möbel nur auf Wunsch', () => {
+    const wohnt = arten(true, false);
+    expect(wohnt.has('KUECHENZEILE') && wohnt.has('WC')).toBe(true);
+    expect(wohnt.has('SOFA')).toBe(false);
+    const alles = einrichtung(g.moebel, { bewohnt: true, einbaukueche: true, moebliert: true });
+    expect(alles.some((m) => m.art === 'SOFA')).toBe(true);
     const mit = arten(false, true);
     const ohne = arten(false, false);
     expect(mit.has('KUECHENZEILE') && mit.has('WC')).toBe(true);

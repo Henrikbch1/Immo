@@ -110,9 +110,11 @@ export interface Grundriss {
   geschosse: number;
 }
 
-/** Was in einer Wohnung steht: Eine bewohnte ist eingerichtet, eine leere hat nur, was fest eingebaut ist. */
+/** Was in einer Wohnung steht. Bewegliche Möbel erscheinen nur mit `moebliert`. */
 export interface Belegung {
   bewohnt: boolean;
   /** Einbauküche, die zur Wohnung gehört und bei einem Auszug bleibt. */
   einbaukueche: boolean;
+  /** Übungen der Akademie zeigen, was hineinpasst. */
+  moebliert?: boolean;
 }

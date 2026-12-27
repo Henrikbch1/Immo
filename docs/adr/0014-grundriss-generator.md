@@ -20,9 +20,9 @@ Schnitt soll zählen. Echte Grundrisse oder Portalbilder scheiden aus (Urheberre
 5. **Zeichnung als SVG.** Drinnen Tusche und Sonnenlicht, draußen die Farben einer kolorierten Flurkarte: grüne Gärten und Bäume,
    Dächer in Ziegel, Rot, Braun, Schiefer, Ocker, Kupfer, Kies oder Grün (`--plan-*` in `tokens.css`, je Thema). Der Grundriss liegt in
    derselben Umgebung wie der Lageplan. Der Sonnenstand ist gerechnet (Tagundnachtgleiche, 52° Nord, Sonnenzeit).
-6. **Einrichtung nach Belegung.** Bewohnt: mit Möbeln als Beispiel. Leer: nur das Bad und, wenn sie zur Wohnung gehört, die
-   Einbauküche (`grundriss.einbaukueche.anteil`, DESIGN). Die Bewertung des Schnitts rechnet weiter mit allen Möbeln, denn sie fragt,
-   ob diese Platz hätten.
+6. **Nur Festes wird gezeichnet** (Rückmeldung 27.12.2026): Bad immer, Küchenzeile in vermieteten Wohnungen oder wenn die Einbauküche zur
+   Wohnung gehört (`grundriss.einbaukueche.anteil`, DESIGN). Bewegliche Möbel stehen nur in der Akademie, wo es darum geht, was hineinpasst.
+   Die Bewertung des Schnitts rechnet weiter mit allen Stellflächen.
 7. **Mehrfamilienhaus: erst das Haus, dann die Wohnungen** (`haus.ts`, `aufteilung.ts`). Bis drei Einheiten eine Wohnung je Geschoss,
    sonst zwei am gemeinsamen Treppenhaus; bei ungerader Zahl liegen im Erdgeschoss rechts Nebenräume. Wohnungen übereinander haben
    denselben Grundriss. Deshalb würfelt der Angebotsgenerator die Fläche je Stapel statt je Einheit. Die Fassade zeigt Fenster und

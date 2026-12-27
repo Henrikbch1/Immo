@@ -47,7 +47,7 @@ export function EinheitenListe({ einheiten }: { einheiten: NonNullable<AngebotSi
             {einheiten.map((e) => (
               <tr key={e.nr} className="border-b border-border-decor align-top">
                 <th scope="row" className="py-2 pr-4 font-medium">
-                  Einheit {e.nr}
+                  Wohnung {e.nr}
                 </th>
                 <td className="tabular py-2 pr-4 text-right">{flaeche(e.flaecheM2x100)}</td>
                 <td className="tabular py-2 pr-4 text-right">

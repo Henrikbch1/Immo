@@ -21,7 +21,7 @@ import { TextMitBegriffen } from '../../komponenten/TextMitBegriffen.tsx';
 import { Auswahl } from './Schritte.tsx';
 
 /** In der Akademie sind alle Wohnungen eingerichtet, damit man sieht, was hineinpasst. */
-const EINGERICHTET = { bewohnt: true, einbaukueche: true } as const;
+const EINGERICHTET = { bewohnt: true, einbaukueche: true, moebliert: true } as const;
 
 export function PlanSchritt({ s }: { s: Extract<LektionSchritt, { art: 'PLAN' }> }) {
   const bild = useMemo(() => beispielBild(s.plan), [s.plan]);

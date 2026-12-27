@@ -109,15 +109,16 @@ describe('Bereich Grundriss', () => {
 });
 
 describe('Leere Wohnung', () => {
-  it('sagt, was fest eingebaut ist, und zeichnet weniger Möbel', () => {
+  it('zeigt nur Festes, keinen Satz zu Möbeln, und nennt eine fehlende Küche', () => {
     const { container, rerender } = render(<GrundrissBereich bild={bild(1)} bewohnt erklaeren={false} />);
     const zahl = () => container.querySelector('.moebelgruppe')?.childElementCount ?? 0;
     const moebliert = zahl();
-    expect(screen.getByText(/Die Möbel sind ein Beispiel/)).toBeTruthy();
+    expect(screen.queryByText(/Möbel sind|\d Zimmer/)).toBeNull();
+    expect(screen.queryByText(/ohne Küche/)).toBeNull();
     rerender(
       <GrundrissBereich bild={{ ...bild(1), einbaukueche: false }} bewohnt={false} erklaeren={false} />,
     );
-    expect(screen.getByText(/steht leer\. Fest eingebaut ist nur das Bad, eine Küche fehlt/)).toBeTruthy();
+    expect(screen.getByText(/OG.*ohne Küche|EG, ohne Küche/)).toBeTruthy();
     expect(zahl()).toBeGreaterThan(0);
     expect(zahl()).toBeLessThan(moebliert);
   });
@@ -133,14 +134,12 @@ describe('Bereich Haus', () => {
       flaechenM2x100: hausAufteilung(5).map((l) => (l.stapel === 0 ? 6_100 : 7_900)),
     });
     render(<HausBereich bild={haus} bewohnt={(nr) => nr !== 3} erklaeren={false} />);
-    expect(screen.getAllByRole('button', { name: /^Einheit \d/ }).length).toBe(5);
-    const leer = screen.getByRole('button', { name: 'Einheit 3, 1. Obergeschoss rechts, leer' });
+    expect(screen.getAllByRole('button', { name: /^Wohnung \d/ }).length).toBe(5);
+    const leer = screen.getByRole('button', { name: /^Wohnung 3, 1.\sOG rechts, leer$/ });
     expect(leer.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Einheit 3, 1. Obergeschoss rechts')).toBeTruthy();
-    expect(screen.getByText(/steht leer\. Fest/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Einheit 1, Erdgeschoss links, vermietet' }));
-    expect(screen.getByText('Einheit 1, Erdgeschoss links')).toBeTruthy();
-    expect(screen.getByText(/Die Möbel sind ein Beispiel/)).toBeTruthy();
+    expect(screen.getByText(/^Wohnung 3, 1.\sOG rechts$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Wohnung 1, EG links, vermietet' }));
+    expect(screen.getByText('Wohnung 1, EG links')).toBeTruthy();
     expect(screen.getByText(/Keller- und Fahrradräume/)).toBeTruthy();
   });
 });

@@ -302,12 +302,14 @@ export function moebliere(bau: Rohbau): Moebel[] {
 const SANITAER: ReadonlySet<MoebelArt> = new Set<MoebelArt>(['WANNE', 'DUSCHE', 'WC', 'WASCHTISCH']);
 
 /**
- * Was davon wirklich in der Wohnung steht. `Grundriss.moebel` bleibt vollständig, denn der Schnitt fragt, ob die Möbel Platz
- * hätten. Leer bleiben nur das Bad und, wenn sie zur Wohnung gehört, die Einbauküche.
+ * Was die Zeichnung zeigt. `Grundriss.moebel` bleibt vollständig, denn der Schnitt fragt, ob die Möbel Platz hätten. Gezeichnet wird
+ * nur, was fest ist: das Bad und die Küchenzeile, wenn jemand dort wohnt oder sie zur Wohnung gehört. Alle Möbel nur auf Wunsch
+ * (Akademie: Was passt hinein?).
  */
 export function einrichtung(moebel: readonly Moebel[], b: Belegung): Moebel[] {
-  if (b.bewohnt) return [...moebel];
-  return moebel.filter((m) => SANITAER.has(m.art) || (b.einbaukueche && m.art === 'KUECHENZEILE'));
+  if (b.moebliert) return [...moebel];
+  const kueche = b.bewohnt || b.einbaukueche;
+  return moebel.filter((m) => SANITAER.has(m.art) || (kueche && m.art === 'KUECHENZEILE'));
 }
 
 export function istZimmer(r: Raum): boolean {

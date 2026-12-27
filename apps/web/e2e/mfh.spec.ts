@@ -43,7 +43,7 @@ test('Markt: Mehrfamilienhaus finden, Exposé mit Einheiten, Unterlagen prüfen 
   const n = await tabelle.getByRole('rowheader').count();
   expect(n).toBeGreaterThanOrEqual(3);
   // Das Haus von der Straße: jede Einheit ist ein Knopf, der ihren Grundriss zeigt.
-  const knoepfe = page.getByRole('button', { name: /^Einheit \d, / });
+  const knoepfe = page.getByRole('button', { name: /^Wohnung \d, / });
   await expect(knoepfe).toHaveCount(n);
   await knoepfe.last().click();
   await expect(knoepfe.last()).toHaveAttribute('aria-pressed', 'true');
