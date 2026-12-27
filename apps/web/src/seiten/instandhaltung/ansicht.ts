@@ -87,7 +87,10 @@ export interface AngebotAnsicht {
   umlageMonatCent: number | null;
   umlageHinweis: string | null;
   wertzuwachsCent: number;
-  risikoHinweis: string;
+  /** Wie oft im Bau Mehrkosten auftauchen, als Wort. Der Risikowert selbst bleibt verdeckt. */
+  mehrkostenText: string;
+  /** Preis mit den höchsten Mehrkosten, die im Bau dazukommen können. */
+  hoechstensCent: number;
 }
 
 export interface ProjektAnsicht {
@@ -291,12 +294,9 @@ function angebote(s: Spielstand, p: Bauprojekt): AngebotAnsicht[] {
                 ? (UMLAGE_GRUND[u.ergebnis.grund] ?? null)
                 : 'Die Wohnung ist nicht vermietet. Eine Umlage fällt nicht an.',
       wertzuwachsCent: wertzuwachsCent(hypo),
-      risikoHinweis:
-        a.qualitaet === 1
-          ? 'Günstige Angebote bergen am häufigsten Mehrkosten, die erst im Bau auftauchen.'
-          : a.qualitaet === 2
-            ? 'Mehrkosten im Bau sind möglich, aber seltener.'
-            : 'Mehrkosten im Bau sind selten.',
+      mehrkostenText: a.qualitaet === 1 ? 'häufiger' : a.qualitaet === 2 ? 'manchmal' : 'selten',
+      hoechstensCent:
+        a.kostenCent + Math.round((a.kostenCent * pw('building.angebote.mehrkostenMax')) / EINS),
     };
   });
 }

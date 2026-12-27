@@ -85,9 +85,19 @@ describe('Instandhaltung und Modernisierung (S-24)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Drei Angebote einholen' }));
     rerender(<Huelle />);
     const artikel = screen.getByRole('article');
-    expect(within(artikel).getAllByText('Mehrmiete').length).toBe(3);
-    expect(within(artikel).getAllByText(/Förderung/).length).toBeGreaterThan(0);
-    expect(within(artikel).getAllByText(/mehr Wert der Wohnung/).length).toBe(3);
+    const vergleich = within(artikel).getByRole('table', { name: /Drei Angebote/ });
+    for (const zeile of [
+      /^Preis \d/,
+      /^Förderung/,
+      /^Du zahlst/,
+      /^Mehrmiete/,
+      /^Mehr Wert/,
+      /^Mehrkosten im Bau/,
+    ])
+      expect(within(within(vergleich).getByRole('row', { name: zeile })).getAllByRole('cell').length).toBe(3);
+    // Fett ist je Zeile nur der beste Wert, beim Preis das billigste Angebot.
+    const preise = within(within(vergleich).getByRole('row', { name: /^Preis \d/ })).getAllByRole('cell');
+    expect(preise.filter((z) => z.className.includes('font-semibold')).length).toBe(1);
     expect(within(artikel).getAllByRole('button', { name: /beauftragen/ }).length).toBe(3);
     // Der verdeckte Risikowert erscheint nie als Zahl.
     expect(artikel.textContent).not.toMatch(/Risiko[^.]*\d+\s*%/);

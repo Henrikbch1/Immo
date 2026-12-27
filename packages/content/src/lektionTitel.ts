@@ -40,4 +40,6 @@ export const LEKTION_TITEL: Readonly<Record<string, string>> = {
   l36: 'Wann der Energieausweis dabei sein muss',
   l37: 'Was der energetische Zustand dich kostet',
   l38: 'Vom Hausgeld zur Nebenkostenabrechnung',
+  l39: 'Handwerkerangebote vergleichen',
+  l40: 'Vom Auftrag bis zur Abnahme',
 };

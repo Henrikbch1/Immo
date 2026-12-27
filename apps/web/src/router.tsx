@@ -661,6 +661,12 @@ const ausweisUebungRoute = createRoute({
   component: lazyRouteComponent(() => import('./seiten/uebung/AusweisUebung.tsx'), 'AusweisUebung'),
 });
 
+const angebotsUebungRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/uebung/angebote',
+  component: lazyRouteComponent(() => import('./seiten/uebung/AngebotsUebung.tsx'), 'AngebotsUebung'),
+});
+
 const nebenkostenUebungRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/uebung/nebenkosten',
@@ -689,6 +695,7 @@ const routeTree = wurzel.addChildren([
   schnittUebungRoute,
   ausweisUebungRoute,
   nebenkostenUebungRoute,
+  angebotsUebungRoute,
   nebenkostenRechnerRoute,
   archivRoute,
   kapitelStartRoute,

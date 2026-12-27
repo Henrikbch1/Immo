@@ -56,5 +56,20 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await textUndBreite(page);
       await axePruefen(page, `rechner-nebenkosten-${thema}`);
     });
+
+    test('Handwerkerangebote vergleichen: Antwort, Rechnung auf gleichem Stand, nächste Runde', async ({
+      page,
+    }) => {
+      await page.goto('./#/akademie');
+      await page.getByRole('link', { name: /^Handwerkerangebote vergleichen Drei/ }).click();
+      await expect(page.getByRole('article')).toHaveCount(3);
+      await page.getByRole('radio').first().check();
+      await page.getByRole('button', { name: 'Antwort prüfen' }).click();
+      await expect(page.getByRole('table', { name: 'Auf gleichem Stand' })).toBeVisible();
+      await textUndBreite(page);
+      await axePruefen(page, `uebung-angebote-${thema}`);
+      await page.getByRole('button', { name: 'Nächste Runde' }).click();
+      await expect(page.getByRole('heading', { level: 2, name: /^Runde 2/ })).toBeFocused();
+    });
   });
 }

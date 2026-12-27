@@ -37,6 +37,7 @@ const OHNE_SPIEL = [
   '#/uebung/energieausweis',
   '#/uebung/nebenkosten',
   '#/rechner/nebenkosten',
+  '#/uebung/angebote',
 ];
 const MIT_SPIEL = [
   'cockpit',

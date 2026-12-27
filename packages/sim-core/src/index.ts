@@ -84,6 +84,7 @@ export * from './ereignisse/felder.ts';
 export * from './ereignisse/parameter.ts';
 export * from './ereignisse/select.ts';
 export * from './ereignisse/typen.ts';
+export * from './gebaeude/angebotsUebung.ts';
 export * from './gebaeude/bauteile.ts';
 export * from './gebaeude/engine.ts';
 export * from './gebaeude/erklaerung.ts';

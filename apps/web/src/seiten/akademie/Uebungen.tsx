@@ -1,6 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { ausweisUebung, nebenkostenUebung, uebungSpeicher } from '../../uebung/fortschritt.ts';
+import {
+  angebotsUebung,
+  ausweisUebung,
+  nebenkostenUebung,
+  uebungSpeicher,
+} from '../../uebung/fortschritt.ts';
 import { abrechnungsStand, uebungStand } from '../uebung/ansicht.ts';
 
 interface Eintrag {
@@ -15,6 +20,7 @@ export function Uebungen() {
   const schnitt = uebungSpeicher.use();
   const ausweis = ausweisUebung.speicher.use();
   const nebenkosten = nebenkostenUebung.speicher.use();
+  const angebote = angebotsUebung.speicher.use();
   const liste: Eintrag[] = [
     {
       zu: '/uebung/schnitt',
@@ -33,6 +39,12 @@ export function Uebungen() {
       titel: 'Nebenkosten abrechnen',
       text: 'Aus vier Unterlagen machst du die Abrechnung für deinen Mieter, danach auch mit eigenen Zahlen.',
       stand: abrechnungsStand(nebenkosten.letzte),
+    },
+    {
+      zu: '/uebung/angebote',
+      titel: 'Handwerkerangebote vergleichen',
+      text: 'Drei Angebote für dieselbe Arbeit, jedes anders aufgeschrieben. Welches ist wirklich das günstigste?',
+      stand: uebungStand(angebote.letzte, 'Vergleichen'),
     },
   ];
   return (

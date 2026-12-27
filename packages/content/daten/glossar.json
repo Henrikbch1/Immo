@@ -945,5 +945,41 @@
         "stand": "2026-12-27"
       }
     ]
+  },
+  {
+    "id": "kostenanschlag",
+    "wort": "Kostenanschlag",
+    "synonyme": ["Kostenvoranschlag", "Handwerkerangebot"],
+    "kurz": "Die Schätzung eines Handwerkers, was eine Arbeit kosten wird. Ohne Gewähr für die Richtigkeit ist sie nicht verbindlich. Eine wesentliche Überschreitung muss der Betrieb dir sofort anzeigen.",
+    "rechtsgrundlage": "§ 649 BGB",
+    "stand": "2026-12-27",
+    "verwandt": ["abnahme", "gewerke"],
+    "lektion": "l39",
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 649 BGB: Kostenanschlag",
+        "url": "https://www.gesetze-im-internet.de/bgb/__649.html",
+        "stand": "2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "abnahme",
+    "wort": "Abnahme",
+    "synonyme": ["Bauabnahme"],
+    "kurz": "Du bestätigst, dass die Arbeit im Wesentlichen wie vereinbart fertig ist. Damit wird die Vergütung fällig und die Frist für Mängelansprüche beginnt, bei Bauwerken fünf Jahre.",
+    "rechtsgrundlage": "§§ 640, 641 und 634a BGB",
+    "stand": "2026-12-27",
+    "verwandt": ["kostenanschlag"],
+    "lektion": "l40",
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 640 BGB: Abnahme",
+        "url": "https://www.gesetze-im-internet.de/bgb/__640.html",
+        "stand": "2026-12-27"
+      }
+    ]
   }
 ]
