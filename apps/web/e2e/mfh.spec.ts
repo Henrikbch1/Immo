@@ -119,7 +119,11 @@ test('Portfolio mit 200 Objekten: Linse wechseln, gruppieren, Zeile öffnen', as
         .first(),
     ).toBeVisible();
     await page.getByLabel('Gruppieren').selectOption('REGION');
-    await page.getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ }).click();
+    // Der Name steht auch am Balken oben; gemeint ist die Karte im Register.
+    await page
+      .getByRole('region', { name: 'Objekte' })
+      .getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ })
+      .click();
     await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d+ Einheiten/ })).toBeVisible();
     expect(fehler).toEqual([]);
     return;
