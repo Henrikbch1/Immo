@@ -32,24 +32,6 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
     await axePruefen(page, INSTANDHALTUNG);
   });
 
-  test('Drei Angebote: Vergleich nebeneinander passt aufs Handy, danach beauftragen', async ({ page }) => {
-    await legeStandAb(page, standMitMieter().envelope);
-    await page.goto(INSTANDHALTUNG);
-    await page.getByLabel('Bauteil', { exact: true }).selectOption('HEIZUNG');
-    await page.getByRole('radio', { name: /Modernisierung/ }).check();
-    await page.getByRole('button', { name: / planen$/ }).click();
-    await page.getByRole('button', { name: 'Drei Angebote einholen' }).click();
-    const vergleich = page.getByRole('table', { name: /Drei Angebote für dieselbe Arbeit/ });
-    await expect(vergleich.getByRole('columnheader')).toHaveCount(3);
-    await expect(vergleich.getByRole('row', { name: /^Du zahlst/ })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
-      0,
-    );
-    await axePruefen(page, `${INSTANDHALTUNG}, Angebote`);
-    await page.getByRole('button', { name: 'Angebot 2 beauftragen' }).click();
-    await expect(vergleich).toHaveCount(0);
-  });
-
   test('Ereignis: Posteingang nennt Folgen, Standardfolge und Lerntext; ohne Antwort geht es nicht weiter', async ({
     page,
   }) => {
@@ -134,7 +116,13 @@ test.describe('Gebäude, Schäden und Ereignisse (Z11)', () => {
     await page.getByRole('button', { name: /Heizung: Modernisierung planen/ }).click();
     await page.getByRole('button', { name: 'Drei Angebote einholen' }).click();
     const projekt = page.getByRole('article');
-    await expect(projekt.locator('dt', { hasText: 'Mehrmiete' })).toHaveCount(3);
+    const vergleich = projekt.getByRole('table', { name: /Drei Angebote für dieselbe Arbeit/ });
+    await expect(vergleich.getByRole('columnheader')).toHaveCount(3);
+    for (const zeile of [/^Du zahlst/, /^Mehrmiete/, /^Mehrkosten im Bau/])
+      await expect(vergleich.getByRole('row', { name: zeile })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    );
     await expect(projekt).toContainText('Mieter');
     await axePruefen(page, INSTANDHALTUNG);
     await projekt.getByRole('button', { name: /^Angebot 2 beauftragen/ }).click();
