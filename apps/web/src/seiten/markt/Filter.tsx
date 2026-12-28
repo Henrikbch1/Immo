@@ -1,5 +1,5 @@
 import type { WeltLand } from '@immo/sim-core';
-import { formatEuro, formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { formatEuro, formatProzentAusBp, formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
@@ -8,13 +8,17 @@ import { landName } from '../../regionen/laender.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import {
   hatFilter,
+  LANGE_AB,
   landAusSuche,
   landSuche,
   type MarktSuche,
+  PLATTFORM_WERTE,
   PREIS_MAX_GRENZE,
+  RENDITE_STUFEN,
   SORT_TEXT,
   SORTIERUNGEN,
 } from './ansicht.ts';
+import { PLATTFORM_ART, PLATTFORM_NAME } from './plattformen.ts';
 
 export interface RegionOption {
   id: string;
@@ -77,6 +81,17 @@ export function Filter({
       setPreisText(suche.preisMax !== undefined ? gruppiereDeEingabe(String(suche.preisMax)) : '');
     }
   }
+
+  const weitere = [
+    suche.renditeMin,
+    suche.plattform,
+    suche.bestaetigt,
+    suche.nurNeu,
+    suche.gesenkt,
+    suche.lange,
+  ].filter((x) => x !== undefined).length;
+  // Offen nur, wenn beim Öffnen der Seite schon einer wirkt (Deep-Link), sonst beginnt die Liste weiter oben.
+  const [weitereOffen] = useState(() => weitere > 0);
 
   const preisZahl = parseDeZahl(preisText);
   const preisFehler =
@@ -193,29 +208,94 @@ export function Filter({
               ))}
             </select>
           </div>
-          <div className="flex flex-col justify-end">
-            {mitBestaetigung ? (
+        </div>
+        <details open={weitereOffen} className="mt-1">
+          <summary className="min-h-11 cursor-pointer py-2 font-medium">
+            Weitere Filter{weitere > 0 ? ` (${weitere} aktiv)` : ''}
+          </summary>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 mittel:grid-cols-2">
+            <div>
+              <label htmlFor={`${id}-rendite`} className="block text-sm font-medium">
+                Bruttorendite laut Exposé
+              </label>
+              <select
+                id={`${id}-rendite`}
+                className={FELD}
+                value={suche.renditeMin ?? ''}
+                onChange={(e) =>
+                  onAendere({ ...suche, renditeMin: e.target.value ? Number(e.target.value) : undefined })
+                }
+              >
+                <option value="">Jede</option>
+                {RENDITE_STUFEN.map((r) => (
+                  <option key={r} value={r}>
+                    Ab {formatProzentAusBp(r, 0)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={`${id}-plattform`} className="block text-sm font-medium">
+                Plattform
+              </label>
+              <select
+                id={`${id}-plattform`}
+                className={FELD}
+                value={suche.plattform ?? ''}
+                onChange={(e) =>
+                  onAendere({ ...suche, plattform: PLATTFORM_WERTE.find((p) => p === e.target.value) })
+                }
+              >
+                <option value="">Alle, ohne Doppelte</option>
+                {PLATTFORM_WERTE.map((p) => (
+                  <option key={p} value={p}>
+                    {PLATTFORM_NAME[p]}, {PLATTFORM_ART[p]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-x-4 mittel:col-span-2 mittel:grid-cols-2">
+              {mitBestaetigung ? (
+                <label className="flex min-h-11 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-primary"
+                    checked={suche.bestaetigt === true}
+                    onChange={(e) => onAendere({ ...suche, bestaetigt: e.target.checked ? true : undefined })}
+                  />
+                  Passt zu meiner Bestätigung
+                </label>
+              ) : null}
               <label className="flex min-h-11 items-center gap-3">
                 <input
                   type="checkbox"
                   className="size-5 shrink-0 accent-primary"
-                  checked={suche.bestaetigt === true}
-                  onChange={(e) => onAendere({ ...suche, bestaetigt: e.target.checked ? true : undefined })}
+                  checked={suche.nurNeu === true}
+                  onChange={(e) => onAendere({ ...suche, nurNeu: e.target.checked ? true : undefined })}
                 />
-                Passt zu meiner Bestätigung
+                Nur neue in diesem Monat
               </label>
-            ) : null}
-            <label className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                className="size-5 shrink-0 accent-primary"
-                checked={suche.nurNeu === true}
-                onChange={(e) => onAendere({ ...suche, nurNeu: e.target.checked ? true : undefined })}
-              />
-              Nur neue Angebote dieses Monats
-            </label>
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0 accent-primary"
+                  checked={suche.gesenkt === true}
+                  onChange={(e) => onAendere({ ...suche, gesenkt: e.target.checked ? true : undefined })}
+                />
+                Preis gesenkt
+              </label>
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0 accent-primary"
+                  checked={suche.lange === true}
+                  onChange={(e) => onAendere({ ...suche, lange: e.target.checked ? true : undefined })}
+                />
+                Seit {LANGE_AB} Monaten oder länger
+              </label>
+            </div>
           </div>
-        </div>
+        </details>
         {mitBestaetigung ? null : (
           <p className="mt-2 mb-0 text-sm text-muted">
             Mit einer Finanzierungsbestätigung kannst du nach Angeboten filtern, die deine Bank mitträgt.{' '}
@@ -253,7 +333,13 @@ export function Filter({
                   ? `bis ${formatEuro(suche.preisMax * 100, { ganz: true })}`
                   : null,
                 suche.art ? (suche.art === 'MFH' ? 'Mehrfamilienhäuser' : 'Eigentumswohnungen') : null,
+                suche.renditeMin !== undefined
+                  ? `ab ${formatProzentAusBp(suche.renditeMin, 0)} Bruttorendite`
+                  : null,
+                suche.plattform ? PLATTFORM_NAME[suche.plattform] : null,
                 suche.nurNeu ? 'nur neue' : null,
+                suche.gesenkt ? 'Preis gesenkt' : null,
+                suche.lange ? `seit mindestens ${LANGE_AB} Monaten` : null,
                 suche.bestaetigt ? 'passt zu deiner Bestätigung' : null,
               ]
                 .filter(Boolean)

@@ -26,6 +26,8 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
     eingestellt: monthIndex(2026, 11),
     preisCent: cents(20_000_000),
     preisschritt: 0,
+    preisverlauf: { staende: [], vollstaendig: true },
+    inserate: [],
     expose: { flaecheM2x100: 6_500, istMieteCent: cents(75_000), baujahr: 1974, textBausteine: [] },
     wissen: {} as AngebotSicht['wissen'],
     alterMonate: 0,

@@ -1,3 +1,4 @@
+import { formatZahl } from '@immo/ui';
 import { useRef, useState } from 'react';
 import { knopfUmriss } from './knopf.ts';
 
@@ -44,7 +45,9 @@ export function PortionsEnde({
         </button>
       ) : null}
       <p ref={satz} tabIndex={-1} role="status" className="tabular m-0 text-sm text-muted outline-none">
-        {rest > 0 ? `${sichtbar} von ${gesamt} ${was} zu sehen.` : `Alle ${gesamt} sind zu sehen.`}
+        {rest > 0
+          ? `${formatZahl(sichtbar)} von ${formatZahl(gesamt)} ${was} zu sehen.`
+          : `Alle ${formatZahl(gesamt)} sind zu sehen.`}
       </p>
     </div>
   );

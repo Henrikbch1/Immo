@@ -124,7 +124,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { sort: 'preis' } });
     fireEvent.change(screen.getByLabelText('Höchstpreis in Euro'), { target: { value: '250000' } });
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { preisMax: 250000 } });
-    fireEvent.click(screen.getByLabelText('Nur neue Angebote dieses Monats'));
+    fireEvent.click(screen.getByLabelText('Nur neue in diesem Monat'));
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { nurNeu: true } });
   });
 

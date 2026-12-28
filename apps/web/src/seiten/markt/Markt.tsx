@@ -19,6 +19,7 @@ import {
   type MarktSuche,
   marktListe,
   marktSucheAus,
+  mitAbstand,
   mitRegion,
   zeigeErklaerung,
   zeileAus,
@@ -47,12 +48,14 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
 
   const alle = useMemo(
     () =>
-      welt.regionen.flatMap((r) =>
-        angebotSichten(stand, r.id).map((a) => {
-          const angebot = stand.angebote[a.id];
-          const passt = pruefer && angebot ? pruefer(angebot, a.preisCent)?.passt === true : null;
-          return zeileAus(a, r, passt);
-        }),
+      mitAbstand(
+        welt.regionen.flatMap((r) =>
+          angebotSichten(stand, r.id).map((a) => {
+            const angebot = stand.angebote[a.id];
+            const passt = pruefer && angebot ? pruefer(angebot, a.preisCent)?.passt === true : null;
+            return zeileAus(a, r, passt);
+          }),
+        ),
       ),
     [stand, welt, pruefer],
   );
@@ -72,7 +75,8 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const suche = mitRegion(roh, eigene, optionen.find((o) => o.id === eigene)?.anzahl ?? 0);
   const liste = useMemo(
     () => marktListe(alle, suche),
-    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art, suche.bestaetigt],
+    // `suche` entsteht bei jedem Aufbau neu, sein Inhalt entscheidet.
+    [alle, JSON.stringify(suche)],
   );
   const leer = leerZustand(alle, suche);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);

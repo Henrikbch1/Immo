@@ -8,7 +8,8 @@ import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { PORTION, PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
+import { abstandText, alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
+import { orteText } from './plattformen.ts';
 import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
 
 const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as const;
@@ -116,6 +117,7 @@ function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe
   const KanalIcon = KANAL_ICON[z.kanal];
   const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
   const hinweis = bierdeckelHinweis(hilfestufe);
+  const abstand = abstandText(z.abstandBp);
   return (
     <AngebotLink
       angebotId={z.id}
@@ -132,7 +134,9 @@ function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe
         <span className="min-w-0">
           {z.regionName}, Baujahr {z.baujahr}
         </span>
-        <span className="tabular shrink-0">{formatEuro(z.preisJeM2Cent, { ganz: true })}/m²</span>
+        <span className="tabular shrink-0 text-right">
+          {formatEuro(z.preisJeM2Cent, { ganz: true })}/m²{abstand ? `, ${abstand}` : ''}
+        </span>
       </span>
       <span className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-0.5">
         <span className="tabular">Miete {formatEuro(z.istMieteCent, { ganz: true })} im Monat</span>
@@ -152,12 +156,12 @@ function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe
         </span>
         <span className="inline-flex items-center gap-1.5">
           <KanalIcon aria-hidden size={16} strokeWidth={1.75} />
-          {wegText(z.kanal, z.kontakt)}
+          {z.kontakt === null && z.inserate.length > 0 ? orteText(z) : wegText(z.kanal, z.kontakt)}
         </span>
         {z.preisgesenkt ? (
           <span className="inline-flex items-center gap-1.5">
             <TrendingDown aria-hidden size={16} strokeWidth={1.75} />
-            Preis gesenkt
+            Preis gesenkt{z.senkungBp > 0 ? ` um ${formatProzentAusBp(z.senkungBp, 1)}` : ''}
           </span>
         ) : null}
       </span>

@@ -5,6 +5,7 @@
 import {
   type AngebotSicht,
   type Hilfestufe,
+  type Inserat,
   type KontaktRolle,
   type Objektart,
   pw,
@@ -15,16 +16,21 @@ import {
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
-import { ALLE_REGIONEN, landAusSuche, type MarktSortierung, type MarktSuche } from './suche.ts';
+import { PLATTFORM_NAME, senkungBp } from './plattformen.ts';
+import { ALLE_REGIONEN, LANGE_AB, landAusSuche, type MarktSortierung, type MarktSuche } from './suche.ts';
+import { abstaende } from './vergleichspreis.ts';
 
 export {
   ALLE_REGIONEN,
+  LANGE_AB,
   landAusSuche,
   landSuche,
   type MarktSortierung,
   type MarktSuche,
   marktSucheAus,
+  PLATTFORM_WERTE,
   PREIS_MAX_GRENZE,
+  RENDITE_STUFEN,
   SORTIERUNGEN,
 } from './suche.ts';
 
@@ -33,6 +39,8 @@ export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   preis: 'Preis aufsteigend',
   preisM2: 'Preis je m² aufsteigend',
   rendite: 'Bruttorendite absteigend',
+  abstand: 'Günstig im Vergleich',
+  dauer: 'Am längsten am Markt',
 };
 
 /**
@@ -46,7 +54,7 @@ export function mitRegion(suche: MarktSuche, eigene: string, anzahlEigene: numbe
 }
 
 export const KANAL_TEXT = {
-  PORTAL: 'Online-Portal',
+  PORTAL: 'Von privat',
   MAKLER: 'Makler',
   OFFMARKET: 'Ohne öffentliches Inserat',
 } as const;
@@ -88,7 +96,7 @@ export function anbieterText(
     const tipp = rolle === 'BANKBERATER' ? 'Den Hinweis hast du von deinem Bankberater. ' : '';
     return `${tipp}${art === 'MFH' ? 'Das Haus ist' : 'Die Wohnung ist'} nicht öffentlich inseriert, du kaufst direkt vom Eigentümer. Für dich fällt keine Maklerprovision an.`;
   }
-  return `Der Eigentümer bietet ${objekt} selbst über ein Online-Portal an. Für dich fällt keine Maklerprovision an.`;
+  return `Der Eigentümer bietet ${objekt} selbst an. Für dich fällt keine Maklerprovision an.`;
 }
 
 export interface MarktZeile {
@@ -116,6 +124,14 @@ export interface MarktZeile {
   faktorX100: number;
   alterMonate: number;
   preisgesenkt: boolean;
+  /** Senkung seit dem ersten Preis in Basispunkten, 0 ohne Senkung oder ohne gespeicherten Verlauf. */
+  senkungBp: number;
+  /** Wo das Objekt steht (ZP), das älteste Inserat zuerst. */
+  inserate: readonly Inserat[];
+  /** Die Zeile zeigt, was eine einzelne Plattform nennt; dort kann Datum oder Preis abweichen. */
+  plattform: Inserat['plattform'] | null;
+  /** Preis je m² gegen die Mitte ähnlicher Angebote der Region in Basispunkten; `null` bei zu wenigen (`mitAbstand`). */
+  abstandBp: number | null;
   /** Passt der Angebotspreis zu einer gültigen Finanzierungsbestätigung? `null`, wenn du keine hast. */
   bestaetigt: boolean | null;
 }
@@ -147,7 +163,37 @@ export function zeileAus(
     faktorX100: jahresMiete > 0 ? Math.round((a.preisCent * 100) / jahresMiete) : 0,
     alterMonate: a.alterMonate,
     preisgesenkt: a.preisschritt > 0,
+    senkungBp: senkungBp(a),
+    inserate: a.inserate,
+    plattform: null,
+    abstandBp: null,
     bestaetigt,
+  };
+}
+
+/** Ergänzt den Abstand zu ähnlichen Angeboten. Braucht den ganzen Markt, darum nicht in `zeileAus`. */
+export function mitAbstand(zeilen: readonly MarktZeile[]): MarktZeile[] {
+  const a = abstaende(zeilen);
+  return zeilen.map((z) => ({ ...z, abstandBp: a.get(z.id) ?? null }));
+}
+
+/**
+ * Die Zeile, wie eine Plattform sie zeigt: ihr Datum, ihr Preis. `null`, wenn das Objekt dort nicht steht. Der Vergleich mit
+ * ähnlichen Angeboten bleibt beim heutigen Preis.
+ */
+export function aufPlattform(z: MarktZeile, plattform: Inserat['plattform']): MarktZeile | null {
+  const i = z.inserate.find((x) => x.plattform === plattform);
+  if (!i) return null;
+  const beginn = z.inserate[0]?.seit ?? i.seit;
+  const teil = i.preisCent / z.preisCent;
+  return {
+    ...z,
+    plattform,
+    alterMonate: z.alterMonate - (i.seit - beginn),
+    preisCent: i.preisCent,
+    preisJeM2Cent: Math.round(z.preisJeM2Cent * teil),
+    bruttorenditeBp: Math.round(z.bruttorenditeBp / teil),
+    faktorX100: Math.round(z.faktorX100 * teil),
   };
 }
 
@@ -167,12 +213,17 @@ function formatFlaeche(x100: number): string {
 
 export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): MarktZeile[] {
   const land = landAusSuche(suche.region);
-  return zeilen.filter(
+  const { plattform, renditeMin } = suche;
+  const dort = plattform ? zeilen.flatMap((z) => aufPlattform(z, plattform) ?? []) : zeilen;
+  return dort.filter(
     (z) =>
       (suche.region === undefined || z.regionId === suche.region || z.land === land) &&
       (suche.art === undefined || z.art === suche.art) &&
       (suche.preisMax === undefined || z.preisCent <= suche.preisMax * 100) &&
       (!suche.nurNeu || z.alterMonate === 0) &&
+      (!suche.gesenkt || z.preisgesenkt) &&
+      (!suche.lange || z.alterMonate >= LANGE_AB) &&
+      (renditeMin === undefined || z.bruttorenditeBp >= renditeMin) &&
       (!suche.bestaetigt || z.bestaetigt === true),
   );
 }
@@ -184,6 +235,9 @@ export function sortiere(zeilen: readonly MarktZeile[], sort: MarktSortierung = 
     preis: (a, b) => a.preisCent - b.preisCent,
     preisM2: (a, b) => a.preisJeM2Cent - b.preisJeM2Cent,
     rendite: (a, b) => b.bruttorenditeBp - a.bruttorenditeBp,
+    // Ohne Vergleich ans Ende: Darüber lässt sich nichts sagen.
+    abstand: (a, b) => (a.abstandBp ?? 1e9) - (b.abstandBp ?? 1e9),
+    dauer: (a, b) => b.alterMonate - a.alterMonate,
   };
   const vergleich = schluessel[sort];
   return [...zeilen].sort((a, b) => vergleich(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -200,7 +254,11 @@ export function hatFilter(suche: MarktSuche): boolean {
     suche.preisMax !== undefined ||
     suche.nurNeu === true ||
     suche.bestaetigt === true ||
-    suche.art !== undefined
+    suche.art !== undefined ||
+    suche.plattform !== undefined ||
+    suche.gesenkt === true ||
+    suche.lange === true ||
+    suche.renditeMin !== undefined
   );
 }
 
@@ -217,6 +275,17 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
     ohne.push({ text: 'der Höchstpreis', suche: { ...suche, preisMax: undefined } });
   if (suche.art !== undefined) ohne.push({ text: 'die Objektart', suche: { ...suche, art: undefined } });
   if (suche.nurNeu) ohne.push({ text: 'die Auswahl „nur neue“', suche: { ...suche, nurNeu: undefined } });
+  if (suche.plattform)
+    ohne.push({
+      text: `die Plattform „${PLATTFORM_NAME[suche.plattform]}“`,
+      suche: { ...suche, plattform: undefined },
+    });
+  if (suche.renditeMin !== undefined)
+    ohne.push({ text: 'die Mindestrendite', suche: { ...suche, renditeMin: undefined } });
+  if (suche.gesenkt)
+    ohne.push({ text: 'die Auswahl „Preis gesenkt“', suche: { ...suche, gesenkt: undefined } });
+  if (suche.lange)
+    ohne.push({ text: 'die Auswahl „seit drei Monaten am Markt“', suche: { ...suche, lange: undefined } });
   if (suche.bestaetigt) ohne.push({ text: 'deine Bestätigung', suche: { ...suche, bestaetigt: undefined } });
   const beste = ohne.map((o) => ({ ...o, n: filtere(alle, o.suche).length })).sort((a, b) => b.n - a.n)[0];
   const hinweis =
@@ -224,6 +293,12 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
       ? `Am meisten schließt ${beste.text} aus. Ohne diesen Filter wären es ${beste.n} ${beste.n === 1 ? 'Angebot' : 'Angebote'}.`
       : 'Lockere die Filter oder spule einen Monat vor, dann kommen neue Angebote.';
   return { art: 'gefiltert', hinweis };
+}
+
+/** „12 % unter ähnlichen“; `null` bei weniger als 5 % Abstand oder ohne Vergleich, damit die Liste ruhig bleibt. */
+export function abstandText(abstandBp: number | null): string | null {
+  if (abstandBp === null || Math.abs(abstandBp) < 500) return null;
+  return `${formatProzentAusBp(Math.abs(abstandBp), 0)} ${abstandBp < 0 ? 'unter' : 'über'} ähnlichen`;
 }
 
 /** Text zum Alter, ohne Countdown: „neu in diesem Monat“, „seit 3 Monaten“. */

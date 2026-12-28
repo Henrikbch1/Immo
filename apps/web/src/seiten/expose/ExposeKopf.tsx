@@ -9,7 +9,7 @@ import { alterText, anbieterText, kontaktRolle } from '../markt/ansicht.ts';
 
 /** Kopf des Exposés (S-13): Titel, Lage, Preis und wer anbietet. */
 const KANAL_ZEILE = {
-  PORTAL: 'angeboten über ein Online-Portal',
+  PORTAL: 'angeboten vom Eigentümer',
   MAKLER: 'angeboten über einen Makler',
   OFFMARKET: 'angeboten ohne öffentliches Inserat',
 } as const;

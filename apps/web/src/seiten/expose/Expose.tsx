@@ -29,6 +29,7 @@ import { ausweisSichtbar, geprueftAnzahl, wissensZeilen } from './ansicht.ts';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
 import { ExposeText } from './ExposeText.tsx';
+import { MarktEinordnung } from './MarktEinordnung.tsx';
 import { PruefSchritte } from './PruefSchritte.tsx';
 import { Wissensangabe } from './Wissensangabe.tsx';
 
@@ -143,6 +144,8 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
 
       <BesichtigungsBereich stand={stand} sicht={sicht} />
       {papiere ? <UnterlagenBereich stand={stand} sicht={sicht} d={papiere} /> : null}
+
+      <MarktEinordnung stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
 
       {plan ? (
         <PlanAnsicht
