@@ -3,7 +3,7 @@ import { formatProzentAusBp } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { Streifen, type StreifenPunkt } from '../../komponenten/diagramme/Streifen.tsx';
-import { textLinkZiel } from '../../komponenten/knopf.ts';
+import { textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
@@ -160,7 +160,7 @@ function Preisvergleich({
               to="/spiel/$spielId/markt/vergleich"
               params={{ spielId: SPIEL_ID }}
               search={mitIds([z.id, ...guenstigste(v)]) as never}
-              className={textLinkZiel}
+              className={`${textLink} inline-flex min-h-11 items-center`}
             >
               Neben die drei günstigsten legen
             </Link>

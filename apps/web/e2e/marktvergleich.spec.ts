@@ -100,10 +100,10 @@ test('Suchauftrag: im Markt speichern, Treffer in der Post, löschen und rückg�
   await naechsterMonat(page);
   await page.goto('./#/spiel/aktuell/post');
   await page
-    .getByRole('link', { name: /Treffer für deinen Suchauftrag/ })
+    .getByRole('link', { name: /Treffer: Eigentumswohnungen in Hannover/ })
     .first()
     .click();
-  await expect(page.getByText('Du suchst Eigentumswohnungen in Hannover.')).toBeVisible();
+
   await expect(page.getByRole('list', { name: 'Treffer' }).getByRole('link').first()).toBeVisible();
   await page.getByRole('link', { name: 'Suchaufträge verwalten' }).click();
   await page.getByRole('button', { name: /^Löschen/ }).click();

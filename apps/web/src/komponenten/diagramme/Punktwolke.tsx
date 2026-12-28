@@ -79,6 +79,8 @@ export function Punktwolke({
     }));
     const namen: { id: string; name: string; px: number; py: number; anker: 'start' | 'end' | 'middle' }[] =
       [];
+    // Ein einzelner Name steht immer da, notfalls über einem Punkt: Sein heller Rand hält ihn lesbar.
+    const immer = lage.filter((l) => l.p.betont).length === 1;
     for (const l of lage.filter((l) => l.p.betont)) {
       const b = l.p.name.length * 7.2;
       const d = R_BETONT + 4;
@@ -88,13 +90,13 @@ export function Punktwolke({
         { anker: 'middle', x0: l.px - b / 2, py: l.py - d - 6 },
         { anker: 'middle', x0: l.px - b / 2, py: l.py + d + 6 },
       ] as const;
-      for (const { anker, x0, py } of plaetze) {
+      for (const [i, { anker, x0, py }] of plaetze.entries()) {
         const k = { x0, x1: x0 + b, y0: py - 7, y1: py + 7 };
         const frei =
           k.x0 >= RAND.links &&
           k.x1 <= breite - 2 &&
           belegt.every((o) => k.x1 < o.x0 || k.x0 > o.x1 || k.y1 < o.y0 || k.y0 > o.y1);
-        if (!frei) continue;
+        if (!frei && !(immer && i === plaetze.length - 1)) continue;
         belegt.push(k);
         namen.push({
           id: l.p.id,
@@ -205,6 +207,9 @@ export function Punktwolke({
             textAnchor={n.anker}
             fontSize="12"
             fill="var(--text-default)"
+            stroke="var(--bg-raised)"
+            strokeWidth="3"
+            paintOrder="stroke"
           >
             {n.name}
           </text>

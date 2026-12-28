@@ -59,9 +59,9 @@ describe('Suchaufträge (S-12)', () => {
     if (!n) throw new Error('kein Treffer in drei Monaten');
     const t = NACHRICHT_TEXTE.SUCHAUFTRAG_TREFFER;
     const alles = [t.titel(n), ...t.text(n, s)].join(' ');
-    expect(alles).toContain(`Du suchst Wohnungen und Häuser in ${R.name}.`);
+    expect(alles).toContain(`Treffer: Wohnungen und Häuser in ${R.name}`);
     expect(alles).not.toMatch(/[–—]| · |undefined/);
-    const einzeln = t.text({ ...n, params: { ...n.params, neu: 0, gesenkt: 1 } }, s)[1];
+    const einzeln = t.text({ ...n, params: { ...n.params, neu: 0, gesenkt: 1 } }, s)[0];
     expect(einzeln).toMatch(/^Ein Angebot passt erst seit einer Preissenkung\./);
   });
 

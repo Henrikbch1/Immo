@@ -69,7 +69,7 @@ function Zeile({ z, onGeloescht }: { z: AuftragZeile; onGeloescht: () => void })
       <h2 className="m-0 text-lg">{z.titel}</h2>
       <p className="mt-0.5 mb-1 text-muted">
         {z.pausiert ? 'Pausiert. ' : ''}
-        Angelegt im {z.seit}.{' '}
+        Angelegt im {z.seit}. {z.zuletzt ? `${z.zuletzt} ` : ''}
         {z.treffer === 0 ? (
           'Gerade passt kein Angebot.'
         ) : (

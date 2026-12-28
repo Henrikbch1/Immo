@@ -29,6 +29,9 @@ import { alleZeilen } from './zeilen.ts';
 // Karte und Geodaten (d3-geo) erst laden, wenn der Markt geöffnet wird.
 const MarktKarte = lazy(() => import('./MarktKarte.tsx'));
 
+/** Wege neben dem Markt, 44 px hoch für den Finger. */
+const WEG = 'inline-flex min-h-11 items-center text-primary underline hover:no-underline';
+
 /** S-11 Markt (03 §2): Angebote als Liste mit Filter, daneben die Kreis-Karte mit der Zahl aktiver Angebote. */
 export function Markt() {
   const { stand, ladezustand } = useSpiel();
@@ -90,40 +93,20 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             ? `Im ${monat} sind keine Angebote online.`
             : `${formatZahl(alle.length)} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
         </p>
-        <p className="mt-2 mb-0 flex flex-wrap gap-x-5">
-          <Link
-            to="/spiel/$spielId/markt/analyse"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+        <p className="mt-1 mb-0 flex flex-wrap gap-x-5">
+          <Link to="/spiel/$spielId/markt/analyse" params={{ spielId: SPIEL_ID }} className={WEG}>
             Marktanalyse
           </Link>
-          <Link
-            to="/spiel/$spielId/markt/suchauftraege"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/markt/suchauftraege" params={{ spielId: SPIEL_ID }} className={WEG}>
             Suchaufträge
           </Link>
-          <Link
-            to="/spiel/$spielId/markt/merkliste"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/markt/merkliste" params={{ spielId: SPIEL_ID }} className={WEG}>
             Merkliste
           </Link>
-          <Link
-            to="/spiel/$spielId/markt/kaeufe"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/markt/kaeufe" params={{ spielId: SPIEL_ID }} className={WEG}>
             Deine Käufe{laufend.length > 0 ? ` (${laufend.length} laufend)` : ''}
           </Link>
-          <Link
-            to="/spiel/$spielId/kontakte"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={WEG}>
             Kontakte
           </Link>
         </p>

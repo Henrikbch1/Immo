@@ -2,12 +2,13 @@ import type { Spielstand } from '@immo/sim-core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { knopfUmriss, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
+import { RESERVE_MONATE } from '../kauf/ansicht.ts';
 import { type Annahmen, type Spalte, standardAnnahmen, vergleichAnsicht, type Zelle } from './ansicht.ts';
 import { idsAus, mitIds, VERGLEICH_MAX, type VergleichSuche } from './suche.ts';
 
@@ -74,6 +75,7 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
             <div className="grid grid-cols-1 gap-4 mittel:grid-cols-3">
               <Zahlenfeld
                 label="Eigenkapital"
+                hinweis={`Vorbelegt mit deinem Konto ohne Reserve für ${RESERVE_MONATE} Monate und ohne Geld für laufende Käufe.`}
                 einheit="€"
                 wert={annahmen.eigenkapital}
                 onChange={(eigenkapital) => setAnnahmen((v) => ({ ...v, eigenkapital }))}
@@ -113,7 +115,8 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
           <p className="mt-4 mb-0 max-w-prose text-muted">
             Der beste Wert gilt je Zeile
             {a.spalten.length > 2 ? ` unter allen ${a.spalten.length} Angeboten` : ''}. Welches Angebot besser
-            ist, entscheidest du, denn ein niedriger Preis kann einen teuren Mangel verdecken.
+            ist, entscheidest du, denn ein niedriger Preis kann einen teuren Mangel verdecken. Den Rechenweg
+            zu jedem Angebot zeigt der Kalkulator.
           </p>
         </>
       )}
@@ -132,6 +135,7 @@ function Tabelle({
   const [paar, setPaar] = useState<[number, number]>([0, 1]);
   const n = ansicht.spalten.length;
   const waehlbar = schmal && n > 2;
+  const gleicherOrt = new Set(ansicht.spalten.map((s) => s.region)).size === 1;
   // Nach dem Entfernen kann ein Platz auf eine Spalte zeigen, die es nicht mehr gibt.
   const p0 = Math.min(paar[0], n - 1);
   const p1 = Math.min(paar[1], n - 1);
@@ -157,7 +161,8 @@ function Tabelle({
               >
                 {ansicht.spalten.map((s, i) => (
                   <option key={s.id} value={i}>
-                    {s.titel}, {s.region}
+                    {s.titel}
+                    {gleicherOrt ? '' : `, ${s.region}`}
                   </option>
                 ))}
               </select>
@@ -173,14 +178,25 @@ function Tabelle({
             <col key={i} />
           ))}
         </colgroup>
-        <thead className="align-top">
-          <tr className="border-b border-border-control">
+        {/* Bleibt beim Scrollen unter der App-Leiste stehen, sonst ist unten nicht zu sehen, welche Spalte welches Objekt ist. */}
+        <thead className="sticky top-14 z-10 bg-raised align-top shadow-[0_1px_0_var(--border-control)] mittel:top-[76px]">
+          <tr>
             <td />
             {plaetze.map((i) => (
-              <Kopf key={i} s={ansicht.spalten[i] as Spalte} onEntferne={onEntferne} />
+              <Kopf key={i} s={ansicht.spalten[i] as Spalte} />
             ))}
           </tr>
         </thead>
+        <tbody>
+          <tr className="align-top">
+            <th scope="row" className="py-2 pr-2 text-left font-normal text-muted">
+              Weiter mit
+            </th>
+            {plaetze.map((i) => (
+              <Wege key={i} s={ansicht.spalten[i] as Spalte} onEntferne={onEntferne} />
+            ))}
+          </tr>
+        </tbody>
         {ansicht.gruppen.map((g) => (
           <tbody key={g.titel}>
             <tr>
@@ -199,12 +215,13 @@ function Tabelle({
                   className="border-b border-border-decor py-2 pr-2 text-left font-normal break-words hyphens-auto"
                 >
                   {z.name}
+                  {z.geschaetzt ? <span className="block text-sm text-muted">geschätzt</span> : null}
                   {z.hinweis ? (
                     <span className="block text-sm text-muted max-erweitert:sr-only">{z.hinweis}</span>
                   ) : null}
                 </th>
                 {plaetze.map((i) => (
-                  <Wert key={i} z={z.zellen[i] as Zelle} />
+                  <Wert key={i} z={z.zellen[i] as Zelle} bestText={z.bestText ?? 'bester Wert'} />
                 ))}
               </tr>
             ))}
@@ -218,19 +235,26 @@ function Tabelle({
   );
 }
 
-function Kopf({ s, onEntferne }: { s: Spalte; onEntferne: ((id: string) => void) | null }) {
+function Kopf({ s }: { s: Spalte }) {
   const params = { spielId: SPIEL_ID, angebotId: s.id } as { spielId: string };
   return (
-    <th scope="col" className="px-2 pb-3 text-left font-normal">
+    <th scope="col" className="px-2 py-2 text-left font-normal">
       <Link to="/spiel/$spielId/markt/$angebotId" params={params} className={`${textLink} font-semibold`}>
         {s.titel}
       </Link>
       <span className="block text-muted">{s.region}</span>
       {s.aktiv ? null : <span className="block font-medium">nicht mehr zu haben</span>}
+    </th>
+  );
+}
+
+function Wege({ s, onEntferne }: { s: Spalte; onEntferne: ((id: string) => void) | null }) {
+  return (
+    <td className="px-2 pb-2">
       <Link
         to="/rechner/kalkulator"
         search={{ spiel: SPIEL_ID, angebot: s.id } as never}
-        className={`${textLinkZiel} text-sm`}
+        className={`${textLink} flex min-h-11 w-fit items-center`}
         aria-label={`Im Kalkulator rechnen: ${s.titel}, ${s.region}`}
       >
         Kalkulator
@@ -238,25 +262,27 @@ function Kopf({ s, onEntferne }: { s: Spalte; onEntferne: ((id: string) => void)
       {onEntferne ? (
         <button
           type="button"
-          className={`${knopfUmriss} mt-1 text-sm`}
+          className={`${knopfUmriss} text-sm`}
           aria-label={`Aus dem Vergleich nehmen: ${s.titel}, ${s.region}`}
           onClick={() => onEntferne(s.id)}
         >
           Entfernen
         </button>
       ) : null}
-    </th>
+    </td>
   );
 }
 
-function Wert({ z }: { z: Zelle }) {
+function Wert({ z, bestText }: { z: Zelle; bestText: string }) {
   return (
     <td className={`border-b border-border-decor px-2 py-2 ${z.best ? 'font-semibold' : ''}`}>
-      {z.text}
+      <span className={z.minus ? 'text-critical' : ''}>{z.text}</span>
       {z.best ? (
-        <span className="flex items-center gap-1 text-sm font-normal text-positive">
-          <Check aria-hidden size={14} strokeWidth={2.25} />
-          bester Wert
+        <span
+          className={`flex items-center gap-1 text-sm font-normal ${z.minus ? 'text-muted' : 'text-positive'}`}
+        >
+          {z.minus ? null : <Check aria-hidden size={14} strokeWidth={2.25} />}
+          {bestText}
         </span>
       ) : null}
     </td>

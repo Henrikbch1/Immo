@@ -130,11 +130,11 @@ function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe
           {formatEuro(z.preisCent, { ganz: true })}
         </span>
       </span>
-      <span className="mt-0.5 flex items-baseline justify-between gap-4 text-muted">
-        <span className="min-w-0">
+      <span className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4 text-muted">
+        <span>
           {z.regionName}, Baujahr {z.baujahr}
         </span>
-        <span className="tabular shrink-0 text-right">
+        <span className="tabular">
           {formatEuro(z.preisJeM2Cent, { ganz: true })}/m²{abstand ? `, ${abstand}` : ''}
         </span>
       </span>

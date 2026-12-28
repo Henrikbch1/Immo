@@ -1,6 +1,6 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
@@ -12,6 +12,14 @@ import { auftragZu, kriterienAusSuche } from './ansicht.ts';
 export function AuftragSpeichern({ stand, suche }: { stand: Spielstand; suche: MarktSuche }) {
   const fuehreAus = useBefehl();
   const [fehler, setFehler] = useState<string | null>(null);
+  // Nach dem Speichern verschwindet der Knopf: Der Fokus geht auf den Link, der an seine Stelle tritt.
+  const link = useRef<HTMLAnchorElement>(null);
+  const [gespeichert, setGespeichert] = useState(false);
+  useEffect(() => {
+    if (!gespeichert) return;
+    link.current?.focus();
+    setGespeichert(false);
+  }, [gespeichert]);
   const { kriterien, ohne } = kriterienAusSuche(suche);
   if (Object.keys(kriterien).length === 0) return null;
   if (auftragZu(stand, kriterien))
@@ -19,6 +27,7 @@ export function AuftragSpeichern({ stand, suche }: { stand: Spielstand; suche: M
       <p className="m-0 basis-full text-sm text-muted">
         Für diese Suche hast du einen Suchauftrag.{' '}
         <Link
+          ref={link}
           to="/spiel/$spielId/markt/suchauftraege"
           params={{ spielId: SPIEL_ID }}
           className={textLinkZiel}
@@ -35,6 +44,7 @@ export function AuftragSpeichern({ stand, suche }: { stand: Spielstand; suche: M
         onClick={() => {
           const r = fuehreAus({ typ: 'suchauftragAnlegen', kriterien });
           setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
+          if (r.ok) setGespeichert(true);
         }}
       >
         Als Suchauftrag speichern

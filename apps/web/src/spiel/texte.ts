@@ -601,7 +601,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   SUCHAUFTRAG_TREFFER: {
     titel: (n) => {
       const alle = zahl(n.params, 'neu') + zahl(n.params, 'gesenkt');
-      return alle === 1 ? 'Ein Treffer für deinen Suchauftrag' : `${alle} Treffer für deinen Suchauftrag`;
+      return `${alle} Treffer: ${suchText(n.params)}`;
     },
     text: (n) => {
       const [neu, gesenkt] = [zahl(n.params, 'neu'), zahl(n.params, 'gesenkt')];
@@ -613,7 +613,6 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       ].filter((x) => x !== null);
       const satz = teile.join(', ');
       return [
-        `Du suchst ${suchText(n.params)}.`,
         `${satz.charAt(0).toUpperCase()}${satz.slice(1)}. Gute Angebote sind schnell weg, sieh sie dir bald an.`,
       ];
     },

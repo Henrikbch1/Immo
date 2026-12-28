@@ -3,6 +3,7 @@ import {
   type Cents,
   gleicheKriterien,
   landVonRegion,
+  plusMonate,
   type Spielstand,
   type Suchauftrag,
   type Suchkriterien,
@@ -51,9 +52,21 @@ export interface AuftragZeile {
   seit: string;
   /** Aktive Angebote, die heute passen, ob neu oder nicht. */
   treffer: number;
+  /** „Zuletzt 3 Treffer im Januar 2027.“, `null` vor der ersten Nachricht. */
+  zuletzt: string | null;
   pausiert: boolean;
   haeltAn: boolean;
   suche: MarktSuche;
+}
+
+/** Die jüngste Nachricht dieses Auftrags. */
+function zuletztText(s: Spielstand, q: Suchauftrag): string | null {
+  for (let m = s.uhr.monat; m > q.seit; m = plusMonate(m, -1)) {
+    const n = s.posteingang[`SUCHAUFTRAG_TREFFER-${m}-${q.id}`];
+    if (n)
+      return `Zuletzt ${Number(n.params.neu ?? 0) + Number(n.params.gesenkt ?? 0)} Treffer im ${monatLang(m)}.`;
+  }
+  return null;
 }
 
 export function auftragZeilen(s: Spielstand, welt: Welt): AuftragZeile[] {
@@ -64,6 +77,7 @@ export function auftragZeilen(s: Spielstand, welt: Welt): AuftragZeile[] {
     titel: kriterienText(q.kriterien, welt.regionen.find((r) => r.id === q.kriterien.regionId)?.name),
     seit: monatLang(q.seit),
     treffer: aktiv.filter((a) => trifft(a, q.kriterien, landVon.get(a.regionId))).length,
+    zuletzt: zuletztText(s, q),
     pausiert: q.pausiert === true,
     haeltAn: q.haeltAn === true,
     suche: sucheAusKriterien(q.kriterien),

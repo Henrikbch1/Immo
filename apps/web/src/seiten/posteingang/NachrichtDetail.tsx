@@ -1,5 +1,5 @@
 import { type Nachricht, type Spielstand, type Suchkriterien, spielerSicht } from '@immo/sim-core';
-import { formatEuro } from '@immo/ui';
+import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -278,17 +278,22 @@ function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
             return (
               <li
                 key={id}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border-decor py-2"
+                className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border-decor"
               >
                 <Link
                   to="/spiel/$spielId/markt/$angebotId"
                   params={{ spielId: SPIEL_ID, angebotId: id } as never}
-                  className={textLink}
+                  className={`${textLink} inline-flex min-h-11 items-center`}
                 >
                   {angebotTitel(a)}
                   {n.params.regionId === undefined && orte.get(a.regionId) ? `, ${orte.get(a.regionId)}` : ''}
                 </Link>
-                <span className="tabular">{euro(a.preisCent, true)}</span>
+                <span className="tabular">
+                  {euro(a.preisCent, true)}
+                  {a.expose.istMieteCent > 0
+                    ? `, ${formatProzentAusBp(Math.round((a.expose.istMieteCent * 120_000) / a.preisCent), 1)} Rendite`
+                    : ''}
+                </span>
               </li>
             );
           })}
@@ -298,16 +303,20 @@ function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
           {alle === 1 ? 'Das Angebot ist' : 'Diese Angebote sind'} nicht mehr zu haben.
         </p>
       )}
-      <p className="mt-0 mb-4 flex flex-wrap gap-x-5 gap-y-1">
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-5">
         <Link
           to="/spiel/$spielId/markt"
           params={{ spielId: SPIEL_ID }}
           search={sucheAusKriterien(n.params as unknown as Suchkriterien) as never}
-          className={textLink}
+          className={`${textLink} inline-flex min-h-11 items-center`}
         >
           Alles Passende im Markt ansehen
         </Link>
-        <Link to="/spiel/$spielId/markt/suchauftraege" params={{ spielId: SPIEL_ID }} className={textLink}>
+        <Link
+          to="/spiel/$spielId/markt/suchauftraege"
+          params={{ spielId: SPIEL_ID }}
+          className={`${textLink} inline-flex min-h-11 items-center`}
+        >
           Suchaufträge verwalten
         </Link>
       </p>

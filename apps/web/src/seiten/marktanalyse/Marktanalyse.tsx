@@ -18,7 +18,7 @@ import { plattformZeilen, type RegionZeile, regionZeilen, richtung, sortiereRegi
 import type { AnalyseSpalte, AnalyseSuche } from './suche.ts';
 
 const SPALTEN: readonly { id: AnalyseSpalte; titel: string; zelle: (z: RegionZeile) => string }[] = [
-  { id: 'rendite', titel: 'Bruttorendite', zelle: (z) => wert(z.renditeBp, (n) => formatProzentAusBp(n, 1)) },
+  { id: 'rendite', titel: 'Rendite', zelle: (z) => wert(z.renditeBp, (n) => formatProzentAusBp(n, 1)) },
   { id: 'preis', titel: 'Preis je m²', zelle: (z) => wert(z.preisJeM2Cent, (n) => euro(n, true)) },
   { id: 'miete', titel: 'Miete je m²', zelle: (z) => wert(z.mieteJeM2Cent, (n) => euro(n)) },
   { id: 'dauer', titel: 'Am Markt', zelle: (z) => wert(z.dauer, monate) },
@@ -30,6 +30,9 @@ const monate = (n: number) => (n === 1 ? '1 Monat' : `${formatZahl(n, Number.isI
 
 const TH = 'border-b border-border-control px-2 text-sm font-medium';
 const TD = 'border-b border-border-decor px-2 py-2.5';
+const TD_LINK = 'border-b border-border-decor px-2';
+/** Die ganze Zellenhöhe ist Ziel für den Finger (44 px). */
+const ZELLEN_LINK = `${textLink} flex min-h-11 items-center`;
 
 /** Marktanalyse (ZP): alle Regionen und Plattformen im Vergleich, aus den Angaben der Exposés. */
 export function Marktanalyse({ suche }: { suche: AnalyseSuche }) {
@@ -69,8 +72,8 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
       <h1 className="mt-0 mb-1 text-3xl">Marktanalyse</h1>
       <p className="mt-0 mb-4 max-w-prose text-muted">
         Was {formatZahl(markt.length)} Angebote im {monatLang(stand.uhr.monat)} verlangen. Gezeigt ist jeweils
-        die Mitte: Die Hälfte der Angebote liegt darunter, die Hälfte darüber. Preise, Mieten und Renditen
-        gelten für Wohnungen und stammen aus den Exposés.
+        die Mitte: Die Hälfte der Angebote liegt darunter, die Hälfte darüber. Preise, Mieten und
+        Bruttorenditen gelten für Wohnungen und stammen aus den Exposés.
       </p>
       <label className="mb-6 block w-full max-w-72 text-sm font-medium">
         Bundesland
@@ -119,7 +122,7 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
           Regionen in {wo}
         </h2>
         <Scrollbereich name="Regionen im Vergleich">
-          <table className="tabular w-full min-w-[50rem] border-collapse">
+          <table className="tabular w-full border-collapse">
             <caption className="sr-only">Regionen im Vergleich, sortierbar</caption>
             <thead>
               <tr>
@@ -132,16 +135,18 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
             <tbody>
               {zeilen.map((z) => (
                 <tr key={z.id} className={z.id === eigene ? 'bg-primary-tint' : ''}>
-                  <th scope="row" className={`${TD} text-left font-normal`}>
+                  <th scope="row" className={`${TD_LINK} text-left font-normal`}>
                     <Link
                       to="/spiel/$spielId/markt"
                       params={{ spielId: SPIEL_ID }}
                       search={{ region: z.id } as never}
-                      className={textLink}
+                      className={ZELLEN_LINK}
                     >
                       {z.name}
                     </Link>
-                    {z.id === eigene ? <span className="block text-sm text-muted">deine Region</span> : null}
+                    {z.id === eigene ? (
+                      <span className="-mt-2 block pb-2 text-sm text-muted">deine Region</span>
+                    ) : null}
                   </th>
                   {SPALTEN.map((s) => (
                     <td key={s.id} className={`${TD} text-right whitespace-nowrap`}>
@@ -160,23 +165,26 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
           Wo in {wo} inseriert wird
         </h2>
         <p className="mt-0 mb-3 max-w-prose">
-          Wer nur auf einer Plattform sucht, verpasst Angebote. Manche Inserate sehen außerdem frischer oder
-          teurer aus, als das Objekt ist.
+          Wer nur auf einer Plattform sucht, verpasst Angebote. Manche Verkäufer löschen ein Inserat und
+          stellen es neu ein, dann sieht es neuer aus. Und nach einer Preissenkung zeigt eine zweite Plattform
+          oft noch den alten Preis.
         </p>
         <Scrollbereich name="Plattformen im Vergleich">
           <table className="tabular w-full min-w-[34rem] border-collapse">
             <caption className="sr-only">Plattformen im Vergleich</caption>
             <thead>
               <tr>
-                {['Plattform', 'Inserate', 'nur hier', 'neu eingestellt', 'alter Preis'].map((t, i) => (
-                  <th
-                    key={t}
-                    scope="col"
-                    className={`${TH} py-2 text-muted ${i === 0 ? 'text-left' : 'text-right'}`}
-                  >
-                    {t}
-                  </th>
-                ))}
+                {['Plattform', 'Inserate', 'nur hier zu finden', 'sieht neuer aus', 'zeigt alten Preis'].map(
+                  (t, i) => (
+                    <th
+                      key={t}
+                      scope="col"
+                      className={`${TH} py-2 text-muted ${i === 0 ? 'text-left' : 'text-right'}`}
+                    >
+                      {t}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
@@ -247,7 +255,7 @@ function SortKopf({
         }
       >
         {titel}
-        <Icon aria-hidden size={14} />
+        <Icon aria-hidden size={14} className={aktiv ? '' : 'max-mittel:hidden'} />
       </button>
     </th>
   );

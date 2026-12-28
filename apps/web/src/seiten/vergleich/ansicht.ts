@@ -25,12 +25,18 @@ export interface Zelle {
   /** Zahl für „bester Wert“; `null`, wenn sie fehlt. */
   wert: number | null;
   best: boolean;
+  /** Du zahlst jeden Monat drauf: steht mit Minus und in der Warnfarbe (ADR 0012). */
+  minus?: true;
 }
 
 export interface Zeile {
   name: string;
   /** Wie der Wert entsteht, falls das nicht am Namen zu sehen ist. */
   hinweis?: string;
+  /** Der Wert beruht auf geschätzten Kosten. */
+  geschaetzt?: true;
+  /** Statt „bester Wert“, wenn das falsch klänge. */
+  bestText?: string;
   zellen: Zelle[];
   gleich: boolean;
 }
@@ -109,6 +115,17 @@ function zeile(
   };
 }
 
+/** Ein Minus ist nie ein „bester Wert“: Zahlst du überall drauf, heißt der kleinste Betrag „kleinster Zuschuss“. */
+function ueberschuss(z: Zeile): Zeile {
+  const nurMinus = z.zellen.every((c) => c.wert === null || c.wert < 0);
+  return {
+    ...z,
+    geschaetzt: true,
+    ...(nurMinus ? { bestText: 'kleinster Zuschuss' } : {}),
+    zellen: z.zellen.map((c) => (c.wert !== null && c.wert < 0 ? { ...c, minus: true as const } : c)),
+  };
+}
+
 function gruppenAus(d: readonly Daten[]): Gruppe[] {
   const preis = (x: MarktZeile): Roh => ({ text: euro(x.preisCent, true), wert: x.preisCent });
   return [
@@ -164,13 +181,16 @@ function gruppenAus(d: readonly Daten[]): Gruppe[] {
               : { text: 'keine Miete' },
           'hoch',
         ),
-        zeile(
-          'Nettorendite',
-          d,
-          (x) => (x.r ? prozent(x.r.nettorendite.wert) : OHNE),
-          'hoch',
-          'nach Kaufnebenkosten und Kosten, die du selbst trägst',
-        ),
+        {
+          ...zeile(
+            'Nettorendite',
+            d,
+            (x) => (x.r ? prozent(x.r.nettorendite.wert) : OHNE),
+            'hoch',
+            'nach Kaufnebenkosten und Kosten, die du selbst trägst',
+          ),
+          geschaetzt: true,
+        },
       ],
     },
     {
@@ -188,12 +208,14 @@ function gruppenAus(d: readonly Daten[]): Gruppe[] {
           (x) => (x.r ? monatlich(x.r.zinsJahr1.wert + x.r.tilgungJahr1.wert) : OHNE),
           'niedrig',
         ),
-        zeile(
-          'Überschuss im Monat',
-          d,
-          (x) => (x.r ? monatlich(x.r.kaskade.liquiditaetNachRuecklagen.wert) : OHNE),
-          'hoch',
-          'nach Rate, Rücklagen und Mietausfall, vor Steuern',
+        ueberschuss(
+          zeile(
+            'Überschuss im Monat',
+            d,
+            (x) => (x.r ? monatlich(x.r.kaskade.liquiditaetNachRuecklagen.wert) : OHNE),
+            'hoch',
+            'nach Rate, Rücklagen und Mietausfall, vor Steuern',
+          ),
         ),
       ],
     },
