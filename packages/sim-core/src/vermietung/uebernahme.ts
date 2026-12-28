@@ -132,7 +132,7 @@ export function uebernahmeAnlegen(args: {
 
 /**
  * Einheiten eines gekauften Mehrfamilienhauses (Z14): je Einheit der Wahrheit eine Einheit `E<n>-<i>`; vermietete
- * Einheiten gehen mit Mietvertrag, Kaution (Treuhand) und Rückstand auf dich über. Mieter und Vorgeschichte kommen wie
+ * Einheiten gehen mit Mietvertrag und Kaution (Treuhand) auf dich über, alte Mietschulden bleiben beim Verkäufer. Mieter und Vorgeschichte kommen wie
  * bei der Wohnung aus dem Strom `TENANT`, Schlüssel Objekt und Einheit. `mvNr`: Nummer des ersten neuen Mietvertrags.
  */
 export function uebernahmenMfhAnlegen(args: {
@@ -198,8 +198,9 @@ export function uebernahmenMfhAnlegen(args: {
       bkVorauszahlungCent: bk,
       kautionCent: kaution,
       ...vorher,
-      unter: w.rueckstandCent > 0 ? 'VERZUG' : 'REGULAER',
-      rueckstandCent: w.rueckstandCent,
+      // Fällige Mieten bleiben beim Verkäufer (§ 566 BGB); mit übernommen wird nur das Risiko (`latent`).
+      unter: 'REGULAER',
+      rueckstandCent: cents(0),
     };
     ergebnis.push({
       einheit: { ...basis, status: 'AKTIV', mvId: vertragId },

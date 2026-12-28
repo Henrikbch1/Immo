@@ -2,7 +2,7 @@
  * Folgen übersehener Mängel (Sprint ZF): Was du beim Kauf nicht gesehen hast, kommt als Geld, Nachricht und Wert zurück.
  */
 import { describe, expect, it } from 'vitest';
-import type { Mangel } from '../angebote/typen.ts';
+import type { Angebot, Mangel } from '../angebote/typen.ts';
 import { befehl, validieren } from '../befehle/befehle.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { sichtSpieler, sichtWahr } from '../bewertung/sichten.ts';
@@ -15,7 +15,9 @@ import { jahrVon, type MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { objektDetail } from '../projektion/objektDetail.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
+import { vieleAngebote } from '../testhelfer/angebote.ts';
 import { MPB_GILT, monate, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
+import { uebernahmenMfhAnlegen } from '../vermietung/uebernahme.ts';
 import { pruefeDeckung } from '../versicherung/deckung.ts';
 import { regionStatisch } from '../welt/typen.ts';
 import { schnappschuss } from '../zeit/jahresabschluss.ts';
@@ -198,6 +200,22 @@ describe('Folgen kosten Geld', () => {
     const mieter = Object.values(s.mieter)[0];
     if (mieter) expect(mieter.latent.zahlungsneigungBp).toBeLessThanOrEqual(pw('mangel.rueckstand.neigung'));
     expect(mangel(s)?.status).toBe('ERLEDIGT');
+  });
+
+  it('Mietrückstand: Die alte Schuld bleibt beim Verkäufer, bei der Wohnung wie im Mehrfamilienhaus', () => {
+    const etw = Object.values(kauf(M.MIETRUECKSTAND).mietvertraege);
+    expect(etw.every((v) => v.rueckstandCent === 0 && v.unter === 'REGULAER')).toBe(true);
+    const angebot = vieleAngebote(3_000).find((a) =>
+      a.wahr.einheiten?.some((e) => e.rueckstandCent > 0 && e.istMieteCent > 0),
+    ) as Angebot;
+    const objektNeu = { id: 'O1', nlw: 330 as MonthIndex };
+    const haus = uebernahmenMfhAnlegen({ seed: 'rueckstand', objekt: objektNeu, angebot, mvNr: 1 });
+    haus.forEach((u, i) => {
+      if (!u.vertrag) return;
+      expect(u.vertrag).toMatchObject({ rueckstandCent: 0, unter: 'REGULAER' });
+      if ((angebot.wahr.einheiten?.[i]?.rueckstandCent ?? 0) > 0)
+        expect(u.mieter?.latent.zahlungsneigungBp).toBeLessThanOrEqual(pw('mangel.rueckstand.neigung'));
+    });
   });
 });
 
