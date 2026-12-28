@@ -27,6 +27,7 @@ import type { RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
+import type { Suchauftrag } from '../suchauftrag/typen.ts';
 import type { VerkaufZustand } from '../verkauf/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
@@ -88,6 +89,8 @@ export type NachrichtCode =
   /** Z25: Der Stapel Unterlagen liegt bereit. `UNTERLAGEN_ERGEBNIS` meldet, was deine Checkliste gefunden hat. */
   | 'UNTERLAGEN_DA'
   | 'UNTERLAGEN_ERGEBNIS'
+  /** ZP: Ein Suchauftrag hat etwas gefunden (Kriterien, `neu`, `gesenkt`, `angebotIds` mit Komma). */
+  | 'SUCHAUFTRAG_TREFFER'
   /** ZF: Bericht des Gutachters vor dem Kauf (Parameter wie bei den anderen Prüfschritten). */
   | 'GUTACHTER_ERGEBNIS'
   /** ZF: Ein Mangel am eigenen Objekt kam heraus (`maengel/logik.ts` `fundNachricht`), Feuchte ist saniert. */
@@ -314,6 +317,8 @@ export interface Spielstand {
   verkauf: VerkaufZustand;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
+  /** ZP: Suchaufträge nach Id; fehlt, solange es keinen gibt. */
+  suchauftraege?: Record<string, Suchauftrag>;
   einstellungen: {
     hilfestufe: Hilfestufe;
     bankProfil: BankProfilId;

@@ -73,6 +73,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   BESICHTIGUNG_ERGEBNIS: 'Ergebnis einer Besichtigung',
   UNTERLAGEN_DA: 'Unterlagen angekommen',
   UNTERLAGEN_ERGEBNIS: 'Ergebnis der Unterlagenprüfung',
+  SUCHAUFTRAG_TREFFER: 'Treffer deiner Suchaufträge',
   GUTACHTER_ERGEBNIS: 'Bericht des Gutachters',
   MANGEL_ENTDECKT: 'Mangel entdeckt',
   MANGEL_BEHOBEN: 'Mangel behoben',

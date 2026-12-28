@@ -11,6 +11,7 @@ import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import { type Buchung, offeneEntscheidungen, type Spielstand } from '../speichern/spielstand.ts';
+import { suchtrefferHaeltAn } from '../suchauftrag/logik.ts';
 import type { Welt } from '../welt/typen.ts';
 import type { SchrittKontext } from './engine.ts';
 import { ENGINES, schrittliste } from './pipeline.ts';
@@ -18,7 +19,7 @@ import { ENGINES, schrittliste } from './pipeline.ts';
 export { nachrichtenId, nettoImMonat } from '../spieler/engine.ts';
 
 export type WeiterModus = { typ: 'MONAT' } | { typ: 'BIS_DATUM'; ziel: MonthIndex } | { typ: 'BIS_EREIGNIS' };
-export type StoppGrund = 'ENTSCHEIDUNG' | 'ZIEL' | 'LIMIT';
+export type StoppGrund = 'ENTSCHEIDUNG' | 'ZIEL' | 'LIMIT' | 'SUCHTREFFER';
 
 export interface WeiterErgebnis {
   stand: Spielstand;
@@ -113,7 +114,7 @@ export function monatsSchritt(stand: Spielstand, welt: Welt | null = null): Spie
 
 /**
  * „Weiter“ (02 §1.5). Offene Entscheidungen (`stoppt`) halten in jedem Modus vor dem nächsten Schritt an.
- * `BIS_DATUM` ohne Stopp ist bitgleich zu n × `MONAT` (INV-22).
+ * `BIS_DATUM` ohne Stopp ist bitgleich zu n × `MONAT` (INV-22). Ein Suchauftrag mit `haeltAn` beendet nur mehrere Monate am Stück (ZP).
  */
 export function weiter(
   stand: Spielstand,
@@ -136,6 +137,8 @@ export function weiter(
     s = monatsSchritt(s, welt);
     nachMonat?.(s);
     n++;
+    if (modus.typ !== 'MONAT' && n < limit && suchtrefferHaeltAn(s) && offeneEntscheidungen(s).length === 0)
+      return { stand: s, simulierteMonate: n, stoppGrund: 'SUCHTREFFER' };
   }
   if (modus.typ === 'BIS_DATUM') return { stand: s, simulierteMonate: n, stoppGrund: 'ZIEL' };
   if (modus.typ === 'BIS_EREIGNIS') {

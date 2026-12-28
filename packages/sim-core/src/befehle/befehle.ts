@@ -37,6 +37,8 @@ import type { Rolle } from '../spieler/delegation.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
+import { suchauftragFehler, wendeSuchbefehlAn } from '../suchauftrag/logik.ts';
+import type { Suchkriterien } from '../suchauftrag/typen.ts';
 import { verkaufsFehler, wendeVerkaufsBefehlAn } from '../verkauf/befehle.ts';
 import type { Kanal } from '../verkauf/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
@@ -96,6 +98,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
   | (BefehlBasis & { typ: 'merkNotiz'; angebotId: string; text: string })
+  /** Suchaufträge (03 S-12, ZP): anlegen aus Kriterien, pausieren oder „Weiter“ anhalten lassen, löschen. */
+  | (BefehlBasis & { typ: 'suchauftragAnlegen'; kriterien: Suchkriterien })
+  | (BefehlBasis & { typ: 'suchauftragAendern'; auftragId: string; pausiert?: boolean; haeltAn?: boolean })
+  | (BefehlBasis & { typ: 'suchauftragLoeschen'; auftragId: string })
   /**
    * Kaufprozess (02 §2.4, Z7): Kauf zu einem aktiven Angebot beginnen, Kaufangebot abgeben, Gegenangebot des
    * Verkäufers annehmen, beim Notar beurkunden (Kaufnebenkosten werden fällig), vor der Beurkundung abbrechen.
@@ -266,6 +272,10 @@ export type FehlerCode =
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
   | 'NOTIZ_LEER'
+  | 'SUCHAUFTRAG_UNGUELTIG'
+  | 'SUCHAUFTRAG_UNBEKANNT'
+  | 'SUCHAUFTRAG_DOPPELT'
+  | 'SUCHAUFTRAEGE_VOLL'
   | 'ANNAHME_UNGUELTIG'
   | 'ZIEL_UNGUELTIG'
   | 'ZIEL_UNBEKANNT'
@@ -631,6 +641,10 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return merkFehler(stand, b.typ, b.angebotId);
     case 'merkNotiz':
       return merkFehler(stand, b.typ, b.angebotId, b.text);
+    case 'suchauftragAnlegen':
+    case 'suchauftragAendern':
+    case 'suchauftragLoeschen':
+      return suchauftragFehler(stand, b, welt);
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern':
     case 'gutachterBestellen':
@@ -769,6 +783,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     }
     case 'merkNotiz': {
       neu = setzeNotiz(stand, b.angebotId, b.text);
+      break;
+    }
+    case 'suchauftragAnlegen':
+    case 'suchauftragAendern':
+    case 'suchauftragLoeschen': {
+      neu = wendeSuchbefehlAn(stand, b);
       break;
     }
     case 'dealStarten':

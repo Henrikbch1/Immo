@@ -1,7 +1,7 @@
 import type { WeltLand } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp, formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { RegionenOptionen } from '../../komponenten/RegionenOptionen.tsx';
 import { landName } from '../../regionen/laender.ts';
@@ -53,6 +53,7 @@ export function Filter({
   mitBestaetigung,
   onAendere,
   onZuruecksetzen,
+  aktion,
 }: {
   suche: MarktSuche;
   regionen: readonly RegionOption[];
@@ -64,6 +65,8 @@ export function Filter({
   mitBestaetigung: boolean;
   onAendere: (neu: MarktSuche) => void;
   onZuruecksetzen: () => void;
+  /** Steht unter der Trefferzahl: die Suche speichern. */
+  aktion?: ReactNode;
 }) {
   const id = useId();
   // Auf dem Handy bleibt die Filterleiste zu, damit die erste Angebotskarte über der Falz beginnt.
@@ -350,6 +353,7 @@ export function Filter({
             </button>
           </>
         ) : null}
+        {aktion}
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {ansage}

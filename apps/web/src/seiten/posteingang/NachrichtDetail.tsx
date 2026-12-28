@@ -1,4 +1,4 @@
-import type { Nachricht, Spielstand } from '@immo/sim-core';
+import { type Nachricht, type Spielstand, type Suchkriterien, spielerSicht } from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft } from 'lucide-react';
@@ -11,7 +11,9 @@ import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { angebotTitel } from '../markt/ansicht.ts';
 import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
+import { sucheAusKriterien } from '../suchauftraege/ansicht.ts';
 import { UnterlagenLink } from '../unterlagen/UnterlagenLink.tsx';
 import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
@@ -218,6 +220,7 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
         <UnterlagenLink id={n.params.angebotId} text="Zu den Unterlagen" className={textLink} />
       </p>
     );
+  if (n.code === 'SUCHAUFTRAG_TREFFER') return <SuchTreffer n={n} stand={stand} />;
   if (n.code === 'GUTACHTER_ERGEBNIS' && typeof n.params.angebotId === 'string')
     return (
       <p className="mt-0 mb-4">
@@ -258,6 +261,56 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     );
   }
   return null;
+}
+
+/** Die besten Treffer eines Suchauftrags, soweit noch zu haben, und der Weg zu allen (ZP). */
+function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
+  const ids = String(n.params.angebotIds ?? '').split(',');
+  const da = ids.filter((id) => stand.angebote[id]?.status === 'AKTIV');
+  const alle = Number(n.params.neu ?? 0) + Number(n.params.gesenkt ?? 0);
+  return (
+    <>
+      {da.length > 0 ? (
+        <ul className="mt-0 mb-3 list-none border-t border-border-decor p-0" aria-label="Treffer">
+          {da.map((id) => {
+            const a = spielerSicht(stand, id);
+            return (
+              <li
+                key={id}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border-decor py-2"
+              >
+                <Link
+                  to="/spiel/$spielId/markt/$angebotId"
+                  params={{ spielId: SPIEL_ID, angebotId: id } as never}
+                  className={textLink}
+                >
+                  {angebotTitel(a)}
+                </Link>
+                <span className="tabular">{euro(a.preisCent, true)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-0 mb-3 text-muted">
+          {alle === 1 ? 'Das Angebot ist' : 'Diese Angebote sind'} nicht mehr zu haben.
+        </p>
+      )}
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-5 gap-y-1">
+        <Link
+          to="/spiel/$spielId/markt"
+          params={{ spielId: SPIEL_ID }}
+          search={sucheAusKriterien(n.params as unknown as Suchkriterien) as never}
+          className={textLink}
+        >
+          Alles Passende im Markt ansehen
+        </Link>
+        <Link to="/spiel/$spielId/markt/suchauftraege" params={{ spielId: SPIEL_ID }} className={textLink}>
+          Suchaufträge verwalten
+        </Link>
+      </p>
+    </>
+  );
 }
 
 function Abschluss({ n }: { n: Nachricht }) {

@@ -206,6 +206,8 @@ export * from './steuer/spekulation.ts';
 export * from './steuer/strukturParameter.ts';
 export * from './steuer/tarif.ts';
 export * from './steuer/typen.ts';
+export * from './suchauftrag/logik.ts';
+export * from './suchauftrag/typen.ts';
 export * from './szenarien/k2.ts';
 export * from './szenario/engine.ts';
 export * from './szenario/start.ts';

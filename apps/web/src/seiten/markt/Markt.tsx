@@ -11,6 +11,7 @@ import { bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
+import { AuftragSpeichern } from '../suchauftraege/AuftragSpeichern.tsx';
 import { AngebotLink, AngebotsListe } from './AngebotsListe.tsx';
 import {
   ALLE_REGIONEN,
@@ -98,6 +99,13 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             Marktanalyse
           </Link>
           <Link
+            to="/spiel/$spielId/markt/suchauftraege"
+            params={{ spielId: SPIEL_ID }}
+            className="text-primary underline hover:no-underline"
+          >
+            Suchaufträge
+          </Link>
+          <Link
             to="/spiel/$spielId/markt/merkliste"
             params={{ spielId: SPIEL_ID }}
             className="text-primary underline hover:no-underline"
@@ -174,6 +182,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             // Ohne Region in der URL gilt die eigene; „alle Regionen“ muss deshalb dort stehen.
             onAendere={(neu) => setze({ ...neu, region: neu.region ?? ALLE_REGIONEN })}
             onZuruecksetzen={() => setze({})}
+            aktion={<AuftragSpeichern stand={stand} suche={suche} />}
             mitBestaetigung={pruefer !== null}
             vorgabe={roh.region === undefined && suche.region !== undefined}
           />

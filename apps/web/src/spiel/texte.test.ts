@@ -102,6 +102,8 @@ describe('Texte zum Spielzustand', () => {
     }
     // Codes des Kaufprozesses (Z7) kommen in diesen Testständen nicht vor; ihre Texte prüft `kaufTexte.test.ts`.
     const kauf = new Set<NachrichtCode>([
+      // ZP: Suchaufträge, Text prüft `suchauftraege/ansicht.test.ts`.
+      'SUCHAUFTRAG_TREFFER',
       'BANK_ANTWORT',
       'BANK_RUECKFRAGE',
       'ZUSAGE_LAEUFT_AB',

@@ -29,6 +29,7 @@ import { gewerkText } from './gewerk.ts';
 import { PROFIL_TEXTE } from './profilTexte.ts';
 import { stellenAufzaehlung } from './stellen.ts';
 import type { WeiterMeldung } from './store.ts';
+import { suchText } from './suchText.ts';
 
 export {
   anzahlMonate,
@@ -597,6 +598,26 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Deine Checkliste ist die Unterlagen durchgegangen',
     text: (n) => unterlagenText(n.params),
   },
+  SUCHAUFTRAG_TREFFER: {
+    titel: (n) => {
+      const alle = zahl(n.params, 'neu') + zahl(n.params, 'gesenkt');
+      return alle === 1 ? 'Ein Treffer für deinen Suchauftrag' : `${alle} Treffer für deinen Suchauftrag`;
+    },
+    text: (n) => {
+      const [neu, gesenkt] = [zahl(n.params, 'neu'), zahl(n.params, 'gesenkt')];
+      const teile = [
+        neu > 0 ? `${neu === 1 ? 'Ein Angebot ist' : `${neu} Angebote sind`} neu` : null,
+        gesenkt > 0
+          ? `${gesenkt === 1 ? 'ein Angebot passt' : `${gesenkt} Angebote passen`} erst seit einer Preissenkung`
+          : null,
+      ].filter((x) => x !== null);
+      const satz = teile.join(', ');
+      return [
+        `Du suchst ${suchText(n.params)}.`,
+        `${satz.charAt(0).toUpperCase()}${satz.slice(1)}. Gute Angebote sind schnell weg, sieh sie dir bald an.`,
+      ];
+    },
+  },
   GUTACHTER_ERGEBNIS: {
     titel: () => 'Der Bericht des Gutachters ist da',
     text: (n) => gutachterText(n.params),
@@ -1123,6 +1144,10 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   NICHT_GEMERKT: 'Dieses Angebot steht nicht auf deiner Merkliste.',
   NOTIZ_ZU_LANG: 'Die Notiz ist zu lang. Kürze sie bitte.',
   NOTIZ_LEER: 'Die Notiz ist leer. Schreib ein paar Worte hinein.',
+  SUCHAUFTRAG_UNGUELTIG: 'Stell mindestens Region, Objektart, Preis oder Rendite ein.',
+  SUCHAUFTRAG_UNBEKANNT: 'Diesen Suchauftrag gibt es nicht mehr.',
+  SUCHAUFTRAG_DOPPELT: 'Diesen Suchauftrag hast du schon.',
+  SUCHAUFTRAEGE_VOLL: 'Du hast schon fünf Suchaufträge. Lösche einen, um einen neuen anzulegen.',
   ANNAHME_UNGUELTIG: 'Dieser Wert liegt außerhalb der möglichen Spanne.',
   ZIEL_UNGUELTIG:
     'Prüf den Zielwert und das Datum: der Wert muss größer als null sein, das Datum in der Zukunft liegen.',
@@ -1257,6 +1282,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   merken: { tat: 'Angebot gemerkt', knopf: 'Angebot merken' },
   entmerken: { tat: 'Angebot von der Merkliste genommen', knopf: 'Angebot entmerken' },
   merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },
+  suchauftragAnlegen: { tat: 'Suchauftrag angelegt', knopf: 'Suchauftrag anlegen' },
+  suchauftragAendern: { tat: 'Suchauftrag geändert', knopf: 'Suchauftrag ändern' },
+  suchauftragLoeschen: { tat: 'Suchauftrag gelöscht', knopf: 'Suchauftrag löschen' },
   besichtigungBuchen: { tat: 'Besichtigung gebucht', knopf: 'Besichtigung buchen' },
   stelleAnsehen: { tat: 'Stelle angesehen', knopf: 'Ansehen' },
   genauerHinsehen: { tat: 'Genauer hingesehen', knopf: 'Genauer hinsehen' },
@@ -1360,6 +1388,11 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
       return { text: `${n} Gestoppt, weil eine Entscheidung auf dich wartet.`, sichtbar: true };
     case 'ZIEL':
       return { text: `${n} Gestoppt, weil ${monatLang(m.monat)} erreicht ist.`, sichtbar: true };
+    case 'SUCHTREFFER':
+      return {
+        text: `${n} Gestoppt, weil dein Suchauftrag Treffer hat. Sie stehen im Posteingang.`,
+        sichtbar: true,
+      };
     case 'LIMIT':
       return {
         text: `${n} Gestoppt, weil in dieser Zeit nichts zu entscheiden war. Mehr Monate am Stück rechnet das Spiel nicht.`,

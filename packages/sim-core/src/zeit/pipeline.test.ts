@@ -82,6 +82,8 @@ describe('Pipeline-Registrierung', () => {
       'B07',
       'B08',
       'B08',
+      // ZP: Suchaufträge nach dem Angebotsmarkt.
+      'B08',
       'B15',
     ]);
     expect(
@@ -93,7 +95,7 @@ describe('Pipeline-Registrierung', () => {
       schrittliste(ENGINES)
         .filter((s) => s.id === 'B08')
         .map((s) => s.engine),
-    ).toEqual(['spieler', 'akquise']);
+    ).toEqual(['spieler', 'akquise', 'suchauftrag']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {

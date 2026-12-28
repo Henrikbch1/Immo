@@ -250,6 +250,14 @@ const analyseRoute = createRoute({
   component: AnalyseRoute,
 });
 
+// Suchaufträge (S-12, ZP).
+const suchauftraegeRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/suchauftraege',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/suchauftraege/Suchauftraege.tsx'), 'Suchauftraege'),
+});
+
 // Käufe (S-19): Liste und Tracker je Kauf. Statische Segmente gehen den Angebots-Parametern vor.
 const kaeufe = createRoute({
   getParentRoute: () => wurzel,
@@ -818,6 +826,7 @@ const routeTree = wurzel.addChildren([
   merkliste,
   angebotsVergleich,
   analyseRoute,
+  suchauftraegeRoute,
   kaeufe,
   kauf,
   anfrage,
