@@ -53,8 +53,9 @@ export function krisenStufeIndex(s: KrisenStufe): number {
   return KRISEN_STUFEN.indexOf(s);
 }
 
-/** Dispo-Rahmen aus dem Monatsnetto (GESCHÄTZT, LR-54). */
+/** Dispo-Rahmen aus dem Monatsnetto (GESCHÄTZT, LR-54); null, wenn du ihn gekündigt hast (Z24). */
 export function dispoRahmen(s: Pick<Spielstand, 'spieler'>): number {
+  if (s.spieler.finanzen.rahmenGekuendigt !== undefined) return 0;
   return Math.floor((s.spieler.nettoMonatCent * pw('crisis.dispo.nettoFaktor')) / BP);
 }
 

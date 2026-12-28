@@ -40,6 +40,8 @@ export interface Bank {
   typ: 'REGIONAL' | 'DIREKT_HYPO';
   profil: BankProfilId;
   werte: BankWerte;
+  /** Z24: Diese Bank erreichst du nur über den Vermittler (`profile.ts` `vermittlerBanken`). Fehlt bei deinen eigenen Banken. */
+  ueber?: 'VERMITTLER';
 }
 
 /** research/10 Zeilen 785 bis 799. */
@@ -101,6 +103,8 @@ export interface Kreditantrag {
   basiszinsBp: Bp;
   antwortMonat: MonthIndex;
   entscheidung?: Entscheidung;
+  /** Z24: Der Vermittler hat angefragt. Fehlt bei einer direkten Anfrage. */
+  ueber?: 'VERMITTLER';
   status: 'LAEUFT' | 'BEANTWORTET' | 'ANGENOMMEN' | 'ABGELEHNT' | 'ABGELAUFEN';
 }
 
@@ -151,7 +155,34 @@ export interface AnschlussWahl {
   gewaehlt: MonthIndex;
 }
 
+/**
+ * Finanzierungsbestätigung vor dem Kauf (Z24): Die Bank hat Haushalt, Eigenkapital und Bestand geprüft, kein Objekt. Sie ist
+ * keine Zusage. Ob sie noch gilt, rechnet `bestaetigungStand` aus dem Spielstand, gespeichert wird das nie.
+ */
+export interface Bestaetigung {
+  bankId: string;
+  monat: MonthIndex;
+  gueltigBis: MonthIndex;
+  /** Eigenkapital, mit dem die Bank gerechnet hat: höchstens dein Kontostand abzüglich ihrer Mindest-Liquidität. */
+  ekEinsatzCent: Cents;
+  ergebnis: BestaetigungErgebnis;
+  /** Darlehen und Objekte bei der Ausstellung: Kommt eines dazu, ist die Bestätigung überholt. */
+  basis: { darlehen: string[]; objekte: string[] };
+}
+
+export type BestaetigungErgebnis =
+  | {
+      typ: 'BESTAETIGT';
+      hoechstDarlehenCent: Cents;
+      kaufpreisBisCent: Cents;
+      /** Was den Betrag begrenzt: der Haushalt (Kreditrahmen) oder dein Eigenkapital. */
+      grenze: 'HAUSHALT' | 'EIGENKAPITAL';
+    }
+  | { typ: 'ABGELEHNT'; gruende: Grund[] };
+
 export interface BankZustand {
   banken: Record<string, Bank>;
   antraege: Record<string, Kreditantrag>;
+  /** Z24: die jüngste Bestätigung je Bank. Fehlt, solange du keine angefragt hast (Hash alter Spiele bleibt gleich). */
+  bestaetigungen?: Record<string, Bestaetigung>;
 }

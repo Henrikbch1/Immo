@@ -73,6 +73,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   beurkunden: { irreversibel: true },
   dealAbbrechen: { irreversibel: false },
   kreditanfrage: { irreversibel: true },
+  /** Z24: Die Antwort verrät, womit die Bank rechnet (Informationsgewinn, INV-06). */
+  bestaetigungAnfragen: { irreversibel: true },
+  rahmenKuendigen: { irreversibel: false },
   unterlagenNachreichen: { irreversibel: false },
   kreditangebotAnnehmen: { irreversibel: false },
   kreditangebotAblehnen: { irreversibel: false },

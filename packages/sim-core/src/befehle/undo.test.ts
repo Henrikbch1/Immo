@@ -50,6 +50,7 @@ describe('Katalog (02 §1.4)', () => {
         'angebotAnnehmen',
         'beurkunden',
         'besichtigungBuchen',
+        'bestaetigungAnfragen',
         'bewerberPruefen',
         'gegenangebotAnnehmen',
         'genauerHinsehen',

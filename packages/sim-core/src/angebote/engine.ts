@@ -6,6 +6,7 @@
  */
 import { istEnde } from '../akquise/deal.ts';
 import { wegkaufFaktorBp } from '../akquise/verkaeufer.ts';
+import { gueltigeBestaetigungen } from '../bank/bestaetigung.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import type { Engine } from '../zeit/engine.ts';
@@ -36,10 +37,18 @@ export const angebotEngine: Engine = {
         ]);
         const laufend = Object.values(s.deals).filter((d) => !istEnde(d.status));
         const gesperrt = new Set(laufend.filter((d) => d.status === 'BEURKUNDUNG').map((d) => d.angebotId));
+        const mitGebot = laufend.filter((d) => d.gebote.length > 0 && d.status !== 'BEURKUNDUNG');
+        // Der höchste Kaufpreis, den dir eine Bank heute bestätigt (Z24): Deckt er dein Gebot, liegt der Brief dem Gebot bei.
+        const bestaetigtBis =
+          mitGebot.length > 0 ? (gueltigeBestaetigungen(s, welt)[0]?.ergebnis.kaufpreisBisCent ?? 0) : 0;
         const verhandelt = new Map(
-          laufend
-            .filter((d) => d.gebote.length > 0 && d.status !== 'BEURKUNDUNG')
-            .map((d) => [d.angebotId, wegkaufFaktorBp(d.gebote.length)] as const),
+          mitGebot.map((d) => {
+            const preis = d.einigungCent ?? d.gebote.at(-1)?.preisCent ?? 0;
+            return [
+              d.angebotId,
+              wegkaufFaktorBp(d.gebote.length, undefined, preis <= bestaetigtBis),
+            ] as const;
+          }),
         );
         const neu = angebotsMonat(
           bestand,

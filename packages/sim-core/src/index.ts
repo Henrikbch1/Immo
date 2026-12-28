@@ -27,6 +27,7 @@ export * from './bank/abloesungVerkauf.ts';
 export * from './bank/anschluss.ts';
 export * from './bank/anschlussAnwenden.ts';
 export * from './bank/antrag.ts';
+export * from './bank/bestaetigung.ts';
 export * from './bank/bestand.ts';
 export * from './bank/beziehung.ts';
 export * from './bank/darlehenBefehle.ts';

@@ -29,6 +29,7 @@ export const AP_KOSTEN = {
   mangelBeheben: 1,
   dealStarten: 1,
   kreditanfrage: 1,
+  bestaetigungAnfragen: 1,
   inserieren: 1,
   bewerberPruefen: 1,
   mietvertragSchliessen: 1,

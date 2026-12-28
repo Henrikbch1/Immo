@@ -84,6 +84,8 @@ export type Z15ParameterId =
   | 'bank.beziehung.rabattMaxBp'
   | 'bank.vermittler.anzahl'
   | 'bank.vermittler.kostenCent'
+  | 'bank.bestaetigung.gueltigMonate'
+  | 'bank.bestaetigung.spielraumCent'
   | 'stress.zins.aufschlagBp';
 
 interface Zeile {
@@ -658,6 +660,24 @@ export const BANK_PARAMETER = Object.fromEntries([
     'cent',
     'LR-20',
     '02 §2.6: Kosten 0 € als Standard, gekennzeichnet; echte Vermittler verdienen an der Bank.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.bestaetigung.gueltigMonate',
+    'Gültigkeit einer Finanzierungsbestätigung',
+    3,
+    'monate',
+    'LR-17',
+    'Festlegung des Spiels, wie die Gültigkeit eines Kreditangebots; echte Banken nennen ihre Frist einzeln.',
+    'DESIGN',
+  ),
+  ges(
+    'bank.bestaetigung.spielraumCent',
+    'Finanzierungsbestätigung: Geld, das über der Mindest-Liquidität frei bleibt, für Besichtigung und Prüfung',
+    100_000,
+    'cent',
+    'LR-17',
+    'Festlegung des Spiels: ohne Spielraum würde schon die erste Fahrt zur Besichtigung die Bestätigung entwerten.',
     'DESIGN',
   ),
   ges(

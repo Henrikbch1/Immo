@@ -7,6 +7,7 @@ import { dealFehler, wendeDealBefehlAn } from '../akquise/kaufprozess.ts';
 import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
 import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
+import { gespraechFehler, wendeGespraechBefehlAn } from '../bank/bestaetigung.ts';
 import { darlehenFehler, wendeDarlehenBefehlAn } from '../bank/darlehenBefehle.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
@@ -105,6 +106,7 @@ export type Befehl =
   /**
    * Bank (02 §2.6, Z7): Kreditanfrage an eine oder mehrere Banken (der Antrag friert deine Zahlen und den Basiszins ein),
    * fehlende Unterlagen nachreichen, Angebot annehmen oder ablehnen. Die Antwort kommt nach der Bearbeitungsdauer.
+   * `viaVermittler` (Z24): Der Vermittler fragt zusätzlich seine Banken an, `bankIds` darf dann leer sein.
    */
   | (BefehlBasis & {
       typ: 'kreditanfrage';
@@ -112,7 +114,11 @@ export type Befehl =
       bankIds: string[];
       wunsch: Wunsch;
       unterlagen: UnterlagenId[];
+      viaVermittler?: true;
     })
+  /** Z24: Finanzierungsbestätigung vor dem Kauf (kein Objekt, keine Zusage) und Dispo samt Kartenrahmen kündigen. */
+  | (BefehlBasis & { typ: 'bestaetigungAnfragen'; bankId: string; ekEinsatzCent: number })
+  | (BefehlBasis & { typ: 'rahmenKuendigen' })
   | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
   | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
   | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string })
@@ -298,6 +304,8 @@ export type FehlerCode =
   | 'KEINE_RUECKFRAGE'
   | 'KEIN_ANGEBOT'
   | 'ZUSAGE_VORHANDEN'
+  | 'RAHMEN_GEKUENDIGT'
+  | 'DISPO_GENUTZT'
   | 'EINHEIT_UNBEKANNT'
   | 'EINHEIT_STATUS'
   | 'KANAL_UNGUELTIG'
@@ -545,6 +553,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen':
       return bankFehler(stand, b, welt);
+    case 'bestaetigungAnfragen':
+    case 'rahmenKuendigen':
+      return gespraechFehler(stand, b);
     case 'sondertilgungVormerken':
     case 'anschlussWaehlen':
       return darlehenFehler(stand, b, welt);
@@ -763,6 +774,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen': {
       neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'bestaetigungAnfragen':
+    case 'rahmenKuendigen': {
+      neu = wendeGespraechBefehlAn(stand, b, welt);
       break;
     }
     case 'sondertilgungVormerken':

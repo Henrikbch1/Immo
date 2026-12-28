@@ -41,6 +41,7 @@ export type AkquiseParameterId =
   | 'acq.frist.gegenangebot'
   | 'acq.frist.beurkundung'
   | 'acq.wegkauf.verhandlungsBonus'
+  | 'acq.wegkauf.bestaetigungsBonus'
   | 'acq.verhandlung.runden.zuegig'
   | 'acq.wegkauf.rundenAufschlag'
   | 'acq.wegkauf.rundenFaktorMax';
@@ -247,6 +248,18 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
       { ...k, hinweis: '02 §2.4: zügiges, verbindliches Auftreten senkt die Rate. Vorschlag Z7.' },
     ),
     p(
+      'acq.wegkauf.bestaetigungsBonus',
+      'Minderung der Wegkaufrate, wenn deinem Gebot eine gültige Finanzierungsbestätigung beiliegt',
+      2_500,
+      'bp',
+      'DESIGN',
+      {
+        ...k,
+        hinweis:
+          'Wirkt auf die Rate nach Verhandlungsbonus und Rundenaufschlag. Der Preis ändert sich dadurch nicht. Festlegung Z24.',
+      },
+    ),
+    p(
       'acq.verhandlung.runden.zuegig',
       'Gebotsrunden, bis zu denen eine Verhandlung als zügig gilt',
       2,
@@ -409,6 +422,7 @@ export interface AkquiseParameter {
   fristGegenangebot: number;
   fristBeurkundung: number;
   wegkaufBonusBp: number;
+  bestaetigungsBonusBp: number;
   rundenZuegig: number;
   rundenAufschlagBp: number;
   wegkaufFaktorMaxBp: number;
@@ -450,6 +464,7 @@ export function akquiseParameter(): AkquiseParameter {
     fristGegenangebot: wert('acq.frist.gegenangebot'),
     fristBeurkundung: wert('acq.frist.beurkundung'),
     wegkaufBonusBp: wert('acq.wegkauf.verhandlungsBonus'),
+    bestaetigungsBonusBp: wert('acq.wegkauf.bestaetigungsBonus'),
     rundenZuegig: wert('acq.verhandlung.runden.zuegig'),
     rundenAufschlagBp: wert('acq.wegkauf.rundenAufschlag'),
     wegkaufFaktorMaxBp: wert('acq.wegkauf.rundenFaktorMax'),

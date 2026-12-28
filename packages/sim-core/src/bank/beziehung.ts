@@ -16,7 +16,10 @@ export interface Beziehung {
   rabattBp: Bp;
 }
 
-export function beziehung(s: Pick<Spielstand, 'darlehen' | 'uhr'>, bankId: string): Beziehung {
+export function beziehung(s: Pick<Spielstand, 'darlehen' | 'uhr' | 'bank'>, bankId: string): Beziehung {
+  // Beim Vermittler kennst du die Bank nicht persönlich: kein Rabatt aus der Beziehung (Z24).
+  if (s.bank.banken[bankId]?.ueber === 'VERMITTLER')
+    return { bankId, punkte: 0, darlehen: 0, jahreHistorie: 0, rabattBp: bp(0) };
   let punkte = 0;
   let anzahl = 0;
   let jahre = 0;

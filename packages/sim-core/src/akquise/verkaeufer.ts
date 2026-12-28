@@ -96,11 +96,19 @@ export function verkaeuferAntwort(
  * Faktor auf die monatliche Wegkaufrate eines Angebots nach der Zahl deiner Gebote (02 §2.4, §3.2): zügig verhandeln (bis
  * `acq.verhandlung.runden.zuegig` Gebote) senkt die Rate um den Bonus, jede weitere Runde erhöht sie um
  * `acq.wegkauf.rundenAufschlag`, höchstens auf `acq.wegkauf.rundenFaktorMax`. Ohne Gebot 1. Dauerverhandeln hat damit eine Folge.
+ * Liegt deinem Gebot eine Finanzierungsbestätigung bei, die den Preis deckt (Z24), sinkt das Ergebnis um `acq.wegkauf.bestaetigungsBonus`.
  */
-export function wegkaufFaktorBp(gebote: number, p: AkquiseParameter = akquiseParameter()): number {
+export function wegkaufFaktorBp(
+  gebote: number,
+  p: AkquiseParameter = akquiseParameter(),
+  bestaetigt = false,
+): number {
   if (gebote <= 0) return EINS;
-  if (gebote <= p.rundenZuegig) return EINS - p.wegkaufBonusBp;
-  return Math.min(p.wegkaufFaktorMaxBp, EINS + p.rundenAufschlagBp * (gebote - p.rundenZuegig));
+  const faktor =
+    gebote <= p.rundenZuegig
+      ? EINS - p.wegkaufBonusBp
+      : Math.min(p.wegkaufFaktorMaxBp, EINS + p.rundenAufschlagBp * (gebote - p.rundenZuegig));
+  return bestaetigt ? Math.floor((faktor * (EINS - p.bestaetigungsBonusBp)) / EINS) : faktor;
 }
 
 /**

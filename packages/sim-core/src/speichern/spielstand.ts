@@ -221,6 +221,8 @@ export interface Finanzen {
   kartenRahmenCent: number;
   ratenMonatCent: number;
   schufaNegativ: boolean;
+  /** Z24: Monat, in dem du Dispo und Kartenrahmen gekündigt hast. Fehlt, solange es sie gibt. */
+  rahmenGekuendigt?: MonthIndex;
   /** Nur Selbständige. */
   jahreSelbststaendig?: number;
 }

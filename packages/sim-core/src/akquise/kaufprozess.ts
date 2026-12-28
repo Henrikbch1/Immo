@@ -40,7 +40,8 @@ import {
   wirksamerReservationspreis,
 } from './verkaeufer.ts';
 
-const BUNDESLAND: Record<WeltLand, Bundesland> = { NDS: 'NI', NRW: 'NW', HB: 'HB' };
+/** Land der Welt → Kürzel des Bundeslands in den Kaufnebenkosten. */
+export const BUNDESLAND: Readonly<Record<WeltLand, Bundesland>> = { NDS: 'NI', NRW: 'NW', HB: 'HB' };
 
 export const DEAL_BEFEHLE = [
   'dealStarten',
