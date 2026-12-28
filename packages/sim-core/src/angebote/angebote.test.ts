@@ -13,6 +13,7 @@ import { regionStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
 import type { MarktPhase, RegionZustand } from '../region/typen.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { vieleAngebote } from '../testhelfer/angebote.ts';
 import { baueWelt, type RegionStatisch } from '../welt/typen.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
@@ -511,5 +512,27 @@ describe('Parameter', () => {
     for (const k of ['ALTBAU', 'NACHKRIEG', 'MODERN', 'JUNG'] as const) {
       expect(P.zustandGutBp[k] + P.zustandSchlechtBp[k]).toBeLessThanOrEqual(EINS);
     }
+  });
+});
+
+describe('Bayern kennt keine Baulasten (ZL)', () => {
+  it('kein Angebot dort hat den Mangel, jedes trägt den Vermerk; anderswo ist es umgekehrt', () => {
+    const by = vieleAngebote(1_500, {}, 'BY');
+    expect(by.every((a) => a.ohneBaulasten === true)).toBe(true);
+    expect(by.some((a) => a.wahr.maengel.some((m) => m.code === 'BAULAST'))).toBe(false);
+    const hb = vieleAngebote(1_500);
+    expect(hb.some((a) => 'ohneBaulasten' in a)).toBe(false);
+    expect(hb.some((a) => a.wahr.maengel.some((m) => m.code === 'BAULAST'))).toBe(true);
+  });
+
+  it('sonst ist dort alles gleich: derselbe Wurf, nur ohne Baulast', () => {
+    const ohne = (a: Angebot) => ({
+      ...a.wahr,
+      maengel: a.wahr.maengel.filter((m) => m.code !== 'BAULAST'),
+    });
+    const by = vieleAngebote(200, {}, 'BY');
+    const hb = vieleAngebote(200);
+    expect(by.map(ohne)).toEqual(hb.map(ohne));
+    expect(by.map((a) => a.preisCent)).toEqual(hb.map((a) => a.preisCent));
   });
 });

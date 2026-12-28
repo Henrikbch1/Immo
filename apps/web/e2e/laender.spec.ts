@@ -65,5 +65,5 @@ test('Regionen: Karte nach Miete im Bestand, Köln mit Rechenweg des Spiels', as
   await page.getByRole('button', { name: /^Kaufpreis im Spiel: 4\.941\s€/ }).click();
   await expect(page.getByRole('dialog')).toContainText('mal 12 Monate, mal Kaufpreisfaktor 25,8');
   await page.keyboard.press('Escape');
-  await axePruefen(page);
+  await axePruefen(page, 'Regionen, Miete im Bestand');
 });

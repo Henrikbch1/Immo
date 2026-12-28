@@ -99,7 +99,7 @@ unbekannt ab. Die Liste ergibt sich jetzt aus der aktuellen Version, ein Test pr
 
 Ohne IC-Vault, gegen `docs/research/11` bis `13` und die Gesetzestexte §§ 558, 566, 1090, 1191, 1192 BGB und §§ 16, 19, 24, 28 WEG. 16 Befunde, 15 eingearbeitet, vor allem zu sichere
 Aussagen bei Grundschuld, Sonderumlage, Kleinreparaturen und Baulast. Nicht übernommen: Bayern kennt keine Baulasten, dort liegt aber keine der 23 Spielregionen. Kommt eine dazu,
-muss `LASTEN` das unterscheiden (Hinweis steht im Glossar).
+muss `LASTEN` das unterscheiden (Hinweis steht im Glossar). **Erledigt mit ZL am selben Tag.**
 
 ## Offen
 

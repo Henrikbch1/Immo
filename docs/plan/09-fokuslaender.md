@@ -101,6 +101,12 @@ Zweck: Lernpfad-Orte, Balancing-Suite, Tests. Auswahl deckt alle Lageklassen und
 
 (23 Regionen; der Vorschlag lässt Raum für „dein Wohn-/Zielort“, siehe `RUECKFRAGEN.md`.) Je Referenzregion in P2: vollständige Kennzahlen mit Status, Mietrechtsflags, Hebesatz, Besonderheit; für die übrigen ca. 12.500 Gebiete nur Kaskaden-Schätzung.
 
+### 6.1 Alle Bundesländer (Sprint ZL, 28.12.2026)
+R24 bis R60 ergänzen die 13 übrigen Länder, je Land eine bis vier Regionen mit verschiedenen Lageklassen (`packages/data/src/regional/referenzregionenLaender.ts`,
+Zuordnung `[DES]`). Preise und Mieten stammen nicht aus Einzelquellen, sondern aus einer Kette, die für alle 400 Kreise gleich ist: Bestandsmiete im Zensus 2022
+(`packages/data/zensus/bestandsmieten-2022.json`, amtlich) × Abstand zur Angebotsmiete × 12 × Kaufpreisfaktor der Lageklasse. Die beiden Faktoren sind geschätzt (LR-74).
+Ausnahmen mit eigenem Wert: Bremen, Halle, Magdeburg. Steckbriefe und Förderung wie in Abschnitt 2 und 5 gibt es weiter nur für die drei Fokusländer.
+
 ## 7. Objektarchetypen je Region ([DES], vom Fachprüfer zu bestätigen)
 
 Der Angebotsgenerator (02 §2.3) zieht Objekte aus Archetypen mit Baujahr-, Zustands- und Typverteilung. Regionale Prägung (qualitative Beschreibung, **keine** Marktprozentwerte; die Verteilungen sind in P3 als `[GES]` zu füllen):
@@ -153,7 +159,7 @@ Priorität für Fokusländer (erster Batch ≤ 20 Notizen, Freigabe durch dich):
 | LR-60 | Zweckentfremdung/Wohnraumschutz je Fokusstadt, Wohnungsaufsicht NDS/HB | P4 |
 | LR-61 | Landesförderung (NBank, NRW.BANK, Bremen) Konditionen | P7 |
 | LR-62 | Solarpflicht-Details je Land (Deckungsanteil, Auslöser, Ausnahmen); Rauchmelder-Zuständigkeit HB | P4 |
-| LR-63 | Amtliche Kaufpreise/Mieten Hannover, Essen, Bremen, Oldenburg, Osnabrück, Braunschweig | P2/P3 |
+| LR-63 | Amtliche Kaufpreise und Angebotsmieten je Region. Seit ZL gilt der Kreiswert aus dem Zensus, eigene Werte nur für Bremen, Halle, Magdeburg; Erstverkaufspreise (Köln, Düsseldorf, Münster, Bonn, Dortmund) zählen nicht mehr für den Bestand | P2/P3 |
 | LR-64 | Historische Landesregeln (GrESt-Sätze, MPB-Verordnungen) für H1–H4 | P6 |
 | LR-65 | Gewerbesteuer-Hebesätze der Referenzregionen fehlen (keine Quelle, `hebesaetze.csv` nicht vorhanden); in `packages/data/src/regional` bewusst nicht angelegt. **Teilweise erledigt (29.11.2026):** Landesdurchschnitte 2025 aus dem Destatis-Realsteuervergleich (Tabelle 71231-b01) in `realsteuerLand`; Gemeindewerte weiter offen | P2 |
 | LR-66 | Samtgemeinden der NDS-Liste (Bardowick, Gellersen, Hanstedt, Ilmenau, Ostheide, Tostedt): Anlage der Verordnung nicht gelesen, Erfassung aller Mitgliedsgemeinden unbelegt (Sicherheit C); Bienenbüttel ist im Gebietsstand 2025 eine Einheitsgemeinde (Landkreis Uelzen), Hanstedt mehrdeutig | P2 |
@@ -164,6 +170,6 @@ Priorität für Fokusländer (erster Batch ≤ 20 Notizen, Freigabe durch dich):
 | LR-71 | RLP: Landkreise Alzey-Worms und Rhein-Pfalz-Kreis als Kreis-ARS geführt, Gemeinden der Verordnung nicht einzeln belegt | P2 |
 | LR-72 | BW-Neufassung 2027 bis 2029: Fundstelle widersprüchlich (GBl. 2026 Nr. 95 / GBl. 2025 Nr. 96), Verkündung und vollständige Liste (130 plus Mannheim, Konstanz, Kehl) nicht belegt; Sperrfrist 2027 von 2026 übernommen | P2 |
 | LR-73 | Primärtexte (GVBl.) aller übrigen Länder nicht gelesen, alle Gemeindelisten und Daten aus Haufe (Sicherheit B); offen u. a. SH-Kappungsverordnung (Name, Fundstelle), MV-Küstenverordnung (Enddatum 31.12.2029 oder 18.03.2031), Zeiträume der Kappungsgrenze BB/SN/TH, Hessen-VO vom 17.11.2026 (Verkündung), Weingarten BW (Ravensburg oder Baden), § 250 BauGB und Zweckentfremdung außer NDS/HB/NRW/BE/HH | P2 |
-| LR-74 | Bundeswerte ETW-Kaufpreis und Angebotsmiete je m² sowie Faktoren je Lageklasse (unterste Stufe der Schätzkaskade, `welt.bund.*`, `welt.lagefaktor.*` in `parameter.ts`) ohne Quelle angenommen, GESCHÄTZT; Strukturfaktoren je Kreis fehlen ganz | P3 |
+| LR-74 | Bundeswerte ETW-Kaufpreis und Angebotsmiete je m² sowie Faktoren je Lageklasse (unterste Stufe der Schätzkaskade, `welt.bund.*`, `welt.lagefaktor.*` in `parameter.ts`) ohne Quelle angenommen, GESCHÄTZT. **ZL:** Strukturfaktoren je Lageklasse ergänzt (`welt.struktur.miete.*`, `welt.kaufpreisfaktor.*`), für Klasse A an drei veröffentlichten Angebotsmieten geeicht, für B bis D angenommen | P3 |
 
 **Pflege (G-09):** Jahreswechsel (Hebesätze, Verordnungs-Änderungen), 31.12.2026 (§ 201a NRW), 2029 (Auslauf Verordnungen), Mietrecht II (Beschluss), GModG-Stufen 01.01.2027.
