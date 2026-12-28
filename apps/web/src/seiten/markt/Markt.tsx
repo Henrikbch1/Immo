@@ -1,5 +1,4 @@
 import type { Spielstand } from '@immo/sim-core';
-import { angebotSichten } from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
@@ -19,13 +18,12 @@ import {
   type MarktSuche,
   marktListe,
   marktSucheAus,
-  mitAbstand,
   mitRegion,
   zeigeErklaerung,
-  zeileAus,
 } from './ansicht.ts';
 import { Filter } from './Filter.tsx';
 import type { KartenRegion } from './MarktKarte.tsx';
+import { alleZeilen } from './zeilen.ts';
 
 // Karte und Geodaten (d3-geo) erst laden, wenn der Markt geöffnet wird.
 const MarktKarte = lazy(() => import('./MarktKarte.tsx'));
@@ -46,19 +44,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const roh: MarktSuche = pruefer ? inUrl : { ...inUrl, bestaetigt: undefined };
   const hilfestufe = stand.einstellungen.hilfestufe;
 
-  const alle = useMemo(
-    () =>
-      mitAbstand(
-        welt.regionen.flatMap((r) =>
-          angebotSichten(stand, r.id).map((a) => {
-            const angebot = stand.angebote[a.id];
-            const passt = pruefer && angebot ? pruefer(angebot, a.preisCent)?.passt === true : null;
-            return zeileAus(a, r, passt);
-          }),
-        ),
-      ),
-    [stand, welt, pruefer],
-  );
+  const alle = useMemo(() => alleZeilen(stand, welt, pruefer), [stand, welt, pruefer]);
   const optionen = useMemo<KartenRegion[]>(() => {
     const n = new Map<string, number>();
     for (const z of alle) n.set(z.regionId, (n.get(z.regionId) ?? 0) + 1);
@@ -104,6 +90,13 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             : `${formatZahl(alle.length)} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
         </p>
         <p className="mt-2 mb-0 flex flex-wrap gap-x-5">
+          <Link
+            to="/spiel/$spielId/markt/analyse"
+            params={{ spielId: SPIEL_ID }}
+            className="text-primary underline hover:no-underline"
+          >
+            Marktanalyse
+          </Link>
           <Link
             to="/spiel/$spielId/markt/merkliste"
             params={{ spielId: SPIEL_ID }}

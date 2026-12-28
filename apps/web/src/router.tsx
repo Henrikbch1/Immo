@@ -19,6 +19,7 @@ import { type JahresabschlussSuche, jahresabschlussSucheAus } from './seiten/jah
 import { type KalenderSuche, kalenderSucheAus } from './seiten/kalender/suche.ts';
 import { kalkulatorSucheAus } from './seiten/kalkulator/suche.ts';
 import { marktSucheAus } from './seiten/markt/suche.ts';
+import { type AnalyseSuche, analyseSucheAus } from './seiten/marktanalyse/suche.ts';
 import { type BerichtSuche, berichtSucheAus } from './seiten/monatsbericht/suche.ts';
 import { NichtGefunden } from './seiten/NichtGefunden.tsx';
 import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche.ts';
@@ -230,6 +231,23 @@ const angebotsVergleich = createRoute({
   beforeLoad: nurAktuellesSpiel,
   validateSearch: vergleichSucheAus,
   component: AngebotsVergleichRoute,
+});
+
+// Marktanalyse (ZP): Land und Sortierung stehen in der URL.
+const AnalyseSeite = lazyRouteComponent(
+  () => import('./seiten/marktanalyse/Marktanalyse.tsx'),
+  'Marktanalyse',
+);
+function AnalyseRoute() {
+  return <AnalyseSeite suche={analyseRoute.useSearch() as AnalyseSuche} />;
+}
+AnalyseRoute.preload = () => AnalyseSeite.preload?.();
+const analyseRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/analyse',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: analyseSucheAus,
+  component: AnalyseRoute,
 });
 
 // Käufe (S-19): Liste und Tracker je Kauf. Statische Segmente gehen den Angebots-Parametern vor.
@@ -799,6 +817,7 @@ const routeTree = wurzel.addChildren([
   unterlagenRoute,
   merkliste,
   angebotsVergleich,
+  analyseRoute,
   kaeufe,
   kauf,
   anfrage,

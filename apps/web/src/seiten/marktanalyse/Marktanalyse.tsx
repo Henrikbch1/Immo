@@ -1,0 +1,254 @@
+import type { Spielstand, WeltLand } from '@immo/sim-core';
+import { formatProzentAusBp, formatZahl } from '@immo/ui';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { useMemo } from 'react';
+import { Punktwolke } from '../../komponenten/diagramme/Punktwolke.tsx';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
+import { landName, nachLaendern } from '../../regionen/laender.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
+import { useSpiel } from '../../spiel/app.ts';
+import { euro, monatLang } from '../../spiel/texte.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
+import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
+import { PLATTFORM_ART, PLATTFORM_NAME } from '../markt/plattformen.ts';
+import { alleZeilen } from '../markt/zeilen.ts';
+import { plattformZeilen, type RegionZeile, regionZeilen, richtung, sortiereRegionen } from './ansicht.ts';
+import type { AnalyseSpalte, AnalyseSuche } from './suche.ts';
+
+const SPALTEN: readonly { id: AnalyseSpalte; titel: string; zelle: (z: RegionZeile) => string }[] = [
+  { id: 'rendite', titel: 'Bruttorendite', zelle: (z) => wert(z.renditeBp, (n) => formatProzentAusBp(n, 1)) },
+  { id: 'preis', titel: 'Preis je m²', zelle: (z) => wert(z.preisJeM2Cent, (n) => euro(n, true)) },
+  { id: 'miete', titel: 'Miete je m²', zelle: (z) => wert(z.mieteJeM2Cent, (n) => euro(n)) },
+  { id: 'dauer', titel: 'Am Markt', zelle: (z) => wert(z.dauer, monate) },
+  { id: 'gesenkt', titel: 'Preis gesenkt', zelle: (z) => wert(z.gesenktBp, (n) => formatProzentAusBp(n, 0)) },
+  { id: 'anzahl', titel: 'Angebote', zelle: (z) => formatZahl(z.anzahl) },
+];
+const wert = (w: number | null, f: (w: number) => string) => (w === null ? 'zu wenige' : f(w));
+const monate = (n: number) => (n === 1 ? '1 Monat' : `${formatZahl(n, Number.isInteger(n) ? 0 : 1)} Monate`);
+
+const TH = 'border-b border-border-control px-2 text-sm font-medium';
+const TD = 'border-b border-border-decor px-2 py-2.5';
+
+/** Marktanalyse (ZP): alle Regionen und Plattformen im Vergleich, aus den Angaben der Exposés. */
+export function Marktanalyse({ suche }: { suche: AnalyseSuche }) {
+  const { stand, ladezustand } = useSpiel();
+  if (!stand) return <OhneSpiel titel="Marktanalyse" laedt={ladezustand === 'laedt'} />;
+  return <AnalyseMitSpiel stand={stand} suche={suche} />;
+}
+
+function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSuche }) {
+  const navigate = useNavigate();
+  const welt = weltDerApp();
+  const markt = useMemo(() => alleZeilen(stand, welt), [stand, welt]);
+  const alle = useMemo(() => regionZeilen(welt.regionen, markt), [welt, markt]);
+  const zeilen = sortiereRegionen(alle, suche);
+  const imLand = useMemo(
+    () => (suche.land ? markt.filter((z) => z.land === suche.land) : markt),
+    [markt, suche.land],
+  );
+  const setze = (neu: AnalyseSuche) =>
+    void navigate({ to: '.', search: neu as never, replace: true, resetScroll: false });
+  const zurRegion = (id: string) =>
+    void navigate({
+      to: '/spiel/$spielId/markt',
+      params: { spielId: SPIEL_ID },
+      search: { region: id } as never,
+    });
+  const eigene = stand.spieler.regionId;
+  const eigeneName = welt.regionen.find((r) => r.id === eigene)?.name;
+  const wo = suche.land ? landName(suche.land as WeltLand) : 'Deutschland';
+  const mitWerten = alle.filter((z) => z.preisJeM2Cent !== null && z.renditeBp !== null);
+
+  return (
+    <div className="max-w-5xl">
+      <Link to="/spiel/$spielId/markt" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+        Zurück zum Markt
+      </Link>
+      <h1 className="mt-0 mb-1 text-3xl">Marktanalyse</h1>
+      <p className="mt-0 mb-4 max-w-prose text-muted">
+        Was {formatZahl(markt.length)} Angebote im {monatLang(stand.uhr.monat)} verlangen. Gezeigt ist jeweils
+        die Mitte: Die Hälfte der Angebote liegt darunter, die Hälfte darüber. Preise, Mieten und Renditen
+        gelten für Wohnungen und stammen aus den Exposés.
+      </p>
+      <label className="mb-6 block w-full max-w-72 text-sm font-medium">
+        Bundesland
+        <select
+          className="mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-3 text-base font-normal text-fg fokus-am-rahmen"
+          value={suche.land ?? ''}
+          onChange={(e) => setze({ ...suche, land: e.target.value || undefined })}
+        >
+          <option value="">Ganz Deutschland</option>
+          {nachLaendern(welt.regionen).map((g) => (
+            <option key={g.land} value={g.land}>
+              {landName(g.land)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <section aria-labelledby="wolke-titel" className="mb-8">
+        <h2 id="wolke-titel" className="mt-0 mb-1 text-xl">
+          Teuer oder rentabel
+        </h2>
+        <p className="mt-0 mb-3 max-w-prose">
+          Jeder Punkt ist eine Region. Wo Wohnungen viel kosten, ist die Rendite meist niedrig. Farbig{' '}
+          {suche.land ? `sind die Regionen in ${wo}` : `ist deine Region, ${eigeneName}`}.
+        </p>
+        <Punktwolke
+          punkte={mitWerten.map((z) => ({
+            id: z.id,
+            name: z.name,
+            x: z.preisJeM2Cent as number,
+            y: z.renditeBp as number,
+            betont: suche.land ? z.land === suche.land : z.id === eigene,
+            text: `${euro(z.preisJeM2Cent as number, true)} je m², ${formatProzentAusBp(z.renditeBp as number, 1)} Rendite`,
+          }))}
+          xName="Preis je m²"
+          yName="Bruttorendite"
+          xFormat={(w) => euro(w, true)}
+          yFormat={(w) => formatProzentAusBp(w, 1)}
+          beschreibung={`Preis je Quadratmeter und Bruttorendite von ${mitWerten.length} Regionen. Alle Werte stehen in der Tabelle darunter.`}
+          onWaehle={zurRegion}
+        />
+      </section>
+
+      <section aria-labelledby="regionen-titel" className="mb-8">
+        <h2 id="regionen-titel" className="mt-0 mb-2 text-xl">
+          Regionen in {wo}
+        </h2>
+        <Scrollbereich name="Regionen im Vergleich">
+          <table className="tabular w-full min-w-[50rem] border-collapse">
+            <caption className="sr-only">Regionen im Vergleich, sortierbar</caption>
+            <thead>
+              <tr>
+                <SortKopf id="name" titel="Region" suche={suche} setze={setze} />
+                {SPALTEN.map((s) => (
+                  <SortKopf key={s.id} id={s.id} titel={s.titel} suche={suche} setze={setze} rechts />
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {zeilen.map((z) => (
+                <tr key={z.id} className={z.id === eigene ? 'bg-primary-tint' : ''}>
+                  <th scope="row" className={`${TD} text-left font-normal`}>
+                    <Link
+                      to="/spiel/$spielId/markt"
+                      params={{ spielId: SPIEL_ID }}
+                      search={{ region: z.id } as never}
+                      className={textLink}
+                    >
+                      {z.name}
+                    </Link>
+                    {z.id === eigene ? <span className="block text-sm text-muted">deine Region</span> : null}
+                  </th>
+                  {SPALTEN.map((s) => (
+                    <td key={s.id} className={`${TD} text-right whitespace-nowrap`}>
+                      {s.zelle(z)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scrollbereich>
+      </section>
+
+      <section aria-labelledby="plattformen-titel">
+        <h2 id="plattformen-titel" className="mt-0 mb-1 text-xl">
+          Wo in {wo} inseriert wird
+        </h2>
+        <p className="mt-0 mb-3 max-w-prose">
+          Wer nur auf einer Plattform sucht, verpasst Angebote. Manche Inserate sehen außerdem frischer oder
+          teurer aus, als das Objekt ist.
+        </p>
+        <Scrollbereich name="Plattformen im Vergleich">
+          <table className="tabular w-full min-w-[34rem] border-collapse">
+            <caption className="sr-only">Plattformen im Vergleich</caption>
+            <thead>
+              <tr>
+                {['Plattform', 'Inserate', 'nur hier', 'neu eingestellt', 'alter Preis'].map((t, i) => (
+                  <th
+                    key={t}
+                    scope="col"
+                    className={`${TH} py-2 text-muted ${i === 0 ? 'text-left' : 'text-right'}`}
+                  >
+                    {t}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {plattformZeilen(imLand).map((p) => (
+                <tr key={p.plattform}>
+                  <th scope="row" className={`${TD} text-left font-normal`}>
+                    <Link
+                      to="/spiel/$spielId/markt"
+                      params={{ spielId: SPIEL_ID }}
+                      search={
+                        {
+                          region: suche.land ? `land-${suche.land}` : 'alle',
+                          plattform: p.plattform,
+                        } as never
+                      }
+                      className={textLink}
+                    >
+                      {PLATTFORM_NAME[p.plattform]}
+                    </Link>
+                    <span className="block text-sm text-muted">{PLATTFORM_ART[p.plattform]}</span>
+                  </th>
+                  {[p.inserate, p.nurHier, p.neuEingestellt, p.alterPreis].map((n, i) => (
+                    <td key={`${p.plattform}-${i}`} className={`${TD} text-right`}>
+                      {formatZahl(n)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scrollbereich>
+      </section>
+    </div>
+  );
+}
+
+function SortKopf({
+  id,
+  titel,
+  suche,
+  setze,
+  rechts = false,
+}: {
+  id: AnalyseSpalte;
+  titel: string;
+  suche: AnalyseSuche;
+  setze: (s: AnalyseSuche) => void;
+  rechts?: boolean;
+}) {
+  const aktiv = (suche.sort ?? 'rendite') === id;
+  const r = richtung(suche);
+  const Icon = !aktiv ? ArrowUpDown : r === 'auf' ? ArrowUp : ArrowDown;
+  return (
+    <th
+      scope="col"
+      aria-sort={!aktiv ? 'none' : r === 'auf' ? 'ascending' : 'descending'}
+      className={`${TH} ${rechts ? 'text-right' : 'text-left'}`}
+    >
+      <button
+        type="button"
+        className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap ${rechts ? 'flex-row-reverse' : ''} ${aktiv ? 'font-semibold' : 'text-muted'}`}
+        onClick={() =>
+          setze({
+            land: suche.land,
+            sort: id === 'rendite' ? undefined : id,
+            um: aktiv && suche.um !== true ? true : undefined,
+          })
+        }
+      >
+        {titel}
+        <Icon aria-hidden size={14} />
+      </button>
+    </th>
+  );
+}
