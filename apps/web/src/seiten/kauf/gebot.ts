@@ -1,12 +1,13 @@
 /**
  * Gebot (03 S-18, Z7 T9): was der Dialog neben dem Gebotsfeld zeigt. Der Höchstpreis ist der höchste Kaufpreis,
  * bei dem der Überschuss nach Zins und Tilgung noch mindestens 0 € im Monat beträgt (`hoechstpreis`). Gerechnet
- * wird nur mit deinem Wissen über das Objekt (INV-09): Miete und Fläche mit bestem Wissen, Hausgeld als Annahme.
+ * wird nur mit deinem Wissen über das Objekt (INV-09): Miete, Fläche und Hausgeld mit bestem Wissen.
  */
 import {
   type BestaetigungAbstand,
   type Cents,
   cents,
+  dokumenteSicht,
   type Gebot,
   hoechstpreis,
   istEnde,
@@ -17,6 +18,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import { euro } from '../../spiel/texte.ts';
+import { belege } from '../../spiel/unterlagen.ts';
 import { bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
@@ -132,9 +134,19 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     hebel.push(
       `Du hast Mängel für ${euro(maengelCent, true)} belegt. Der Verkäufer verlangt deshalb weniger, trägt die Kosten aber nicht ganz.`,
     );
+    const stellen = Object.values(belege(dokumenteSicht(s, d.angebotId), sicht.objektart === 'MFH'));
+    if (stellen.length > 0)
+      hebel.push(`${stellen.length === 1 ? 'Dein Beleg' : 'Deine Belege'}: ${stellen.join('; ')}.`);
   } else if (sicht.wissen.FEUCHTE.stufe === 'SCHAETZUNG') {
     hebel.push(
       'Dein Verdacht auf Feuchte zählt nicht als Argument. Erst der Bericht eines Gutachters senkt den Preis.',
+    );
+  }
+  if (sicht.dokumente?.offen) {
+    hebel.push(
+      sicht.dokumente.gelesen.length > 0
+        ? 'Dein Stapel Unterlagen ist noch offen. Deine Anstriche zählen erst, wenn du ihn abschließt.'
+        : 'Die Unterlagen liegen ungelesen da. Was darin steht, kann den Preis senken.',
     );
   }
   if (hoechst !== null && mehr !== null && mehr > hoechst) {

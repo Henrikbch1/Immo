@@ -1,7 +1,7 @@
 /**
  * Vorbelegung des Kalkulators aus einem Spielobjekt (Z6 T8, INV-09): nur `AngebotSicht`, nie `wahr`.
  * Je Merkmal gilt das beste Wissen (geprüft vor Spanne vor Angabe, `besteSchaetzung`). Jedes vorbelegte Feld trägt
- * seine Herkunft als Text. Das Exposé nennt kein Hausgeld; dafür gilt eine Annahme (Beispielwert), keine versteckte Zahl.
+ * seine Herkunft als Text. Das Exposé nennt kein Hausgeld: Bis du es in den Unterlagen gelesen hast, gilt eine Annahme (Beispielwert).
  */
 import {
   type AngebotSicht,
@@ -98,14 +98,25 @@ export function vorbelegungAusSicht(
   // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
   const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
   if (nuJeM2 !== undefined) eingabe.nichtUmlagefaehig = euroText(cents(Math.round(nuJeM2 * flaecheM2)));
+  // Z25: Was du im Wirtschaftsplan angestrichen hast, schlägt jede Annahme.
+  const gelesen = sicht.hausgeld;
+  const laut = sicht.objektart === 'MFH' ? 'laut Kostenaufstellung' : 'laut Wirtschaftsplan';
+  if (gelesen) {
+    eingabe.hausgeld = euroText(gelesen.gesamtCent);
+    eingabe.nichtUmlagefaehig = euroText(gelesen.eigenCent);
+  }
   const herkunft: Herkunft = {
     kaufpreis: 'Angebotspreis',
     flaeche: herkunftText(sicht.wissen.WOHNFLAECHE, (n) => `${formatZahl(n / 100, 0)} m²`),
     miete: herkunftText(sicht.wissen.IST_MIETE, (n) => `${euroText(n)} €`),
     baujahr: 'aus Exposé',
     land: region ? `aus der Region ${region.name}` : 'Annahme',
-    hausgeld: HAUSGELD_TEXT,
-    nichtUmlagefaehig: nuJeM2 === undefined ? HAUSGELD_TEXT : 'deine Annahme aus dem Kauf-Review',
+    hausgeld: gelesen ? laut : HAUSGELD_TEXT,
+    nichtUmlagefaehig: gelesen
+      ? laut
+      : nuJeM2 === undefined
+        ? HAUSGELD_TEXT
+        : 'deine Annahme aus dem Kauf-Review',
     eigenkapital: 'Annahme',
     tilgung: 'Annahme',
   };

@@ -29,6 +29,7 @@ export type SchrittZiel =
   | { typ: 'abrechnung'; objektId: string; jahr: number }
   | { typ: 'steuern' }
   | { typ: 'besichtigung'; angebotId: string }
+  | { typ: 'unterlagen'; angebotId: string }
   | { typ: 'markt' }
   | { typ: 'bank' }
   | { typ: 'portfolio' };
@@ -191,6 +192,22 @@ export function naechsteSchritte(s: Spielstand, welt: Welt | null = null): Schri
       grund: 'Der Termin gilt bis zum Monatsende. Danach arbeitet ihn deine Checkliste ab.',
       linkText: 'Zur Besichtigung',
       ziel: { typ: 'besichtigung', angebotId: id },
+    });
+  }
+
+  // Offene Stapel (Z25): Ungeöffnet übernimmt am Monatsende die Checkliste, begonnen zählt nichts vor dem Abschluss.
+  for (const id of Object.keys(s.wissen).sort()) {
+    const d = s.wissen[id]?.dokumente;
+    if (!d?.offen || s.angebote[id]?.status !== 'AKTIV') continue;
+    const begonnen = d.gelesen.length > 0;
+    alle.push({
+      id: `unterlagen-${id}`,
+      titel: begonnen ? 'Schließ deinen Stapel Unterlagen ab' : 'Lies die Unterlagen',
+      grund: begonnen
+        ? 'Was du angestrichen hast, zählt erst, wenn du den Stapel abschließt.'
+        : 'Öffnest du bis zum Monatsende kein Dokument, geht deine Checkliste sie durch.',
+      linkText: begonnen ? 'Weiter lesen' : 'Unterlagen lesen',
+      ziel: { typ: 'unterlagen', angebotId: id },
     });
   }
 

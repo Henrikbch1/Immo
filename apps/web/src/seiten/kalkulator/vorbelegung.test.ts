@@ -125,4 +125,14 @@ describe('vorbelegungAusSicht', () => {
     expect(v.herkunft.eigenkapital).toBe('Annahme');
     expect(v.herkunft.land).toBe('Annahme');
   });
+
+  it('Gelesenes Hausgeld ersetzt die Annahme und nennt das Dokument (Z25)', () => {
+    const hausgeld = { gesamtCent: cents(277_00), eigenCent: cents(112_00) };
+    const v = vorbelegungAusSicht({ ...sicht(), hausgeld }, undefined);
+    expect(v.eingabe.hausgeld).toBe('277');
+    expect(v.eingabe.nichtUmlagefaehig).toBe('112');
+    expect(v.herkunft.hausgeld).toBe('laut Wirtschaftsplan');
+    const haus = vorbelegungAusSicht({ ...sicht(), objektart: 'MFH', hausgeld }, undefined);
+    expect(haus.herkunft.nichtUmlagefaehig).toBe('laut Kostenaufstellung');
+  });
 });

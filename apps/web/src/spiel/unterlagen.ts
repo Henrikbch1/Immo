@@ -3,7 +3,15 @@
  * Zahlen, die Sätze kommen aus `@immo/content`.
  */
 import { BAUTEIL_GENITIV, dokumentKopf, fassung, fuelle, stellenText } from '@immo/content';
-import type { DokumentArt, DokumentSicht, DokumentWerte, MonthIndex, StelleImBlatt } from '@immo/sim-core';
+import type {
+  DokumentArt,
+  DokumenteSicht,
+  DokumentSicht,
+  DokumentWerte,
+  MangelCode,
+  MonthIndex,
+  StelleImBlatt,
+} from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
 import { euro, flaeche, monatLang } from './texte.ts';
 
@@ -78,4 +86,26 @@ export const dokumentKurz = (art: DokumentArt, haus: boolean): string =>
 export function fundstelle(d: DokumentSicht, s: Stelle, haus: boolean): string {
   const ort = stellenOrt(d.art, d.blatt?.stellen ?? [s], s);
   return d.art === 'LASTEN' ? ort : `${dokumentKurz(d.art, haus)}, ${ort}`;
+}
+
+const MANGEL_JE_STELLE: Readonly<Record<string, MangelCode>> = {
+  'PROTOKOLL.MASSNAHME': 'SONDERUMLAGE',
+  'LASTEN.BAULAST': 'BAULAST',
+  'MIETVERTRAG.ZAHLUNGEN': 'MIETRUECKSTAND',
+};
+
+/** Womit du einen Mangel belegst: je Mangel die Stelle im Papier. Leer, solange du nicht selbst gelesen und abgeschlossen hast. */
+export function belege(d: DokumenteSicht | null, haus: boolean): Partial<Record<MangelCode, string>> {
+  const aus: Partial<Record<MangelCode, string>> = {};
+  for (const dokument of d?.dokumente ?? [])
+    for (const s of dokument.blatt?.stellen ?? []) {
+      if (!s.angestrichen || !s.aufloesung) continue;
+      const code =
+        s.id.startsWith('MIETVERTRAG.EINHEIT.') && Number(s.werte.offenCent) > 0
+          ? 'MIETRUECKSTAND'
+          : MANGEL_JE_STELLE[s.id];
+      if (!code || aus[code]) continue;
+      aus[code] = fundstelle(dokument, s, haus);
+    }
+  return aus;
 }

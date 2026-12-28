@@ -133,6 +133,14 @@ export function bilanzSatz(b: ReturnType<typeof bilanz>): string {
   return `Du hast ${n} Stellen angestrichen, ${davon} wichtig.`;
 }
 
+/** „2 von 6 Dokumenten geöffnet“ */
+export function geoeffnet(d: DokumenteSicht): string {
+  const n = d.dokumente.filter((x) => x.gelesen).length;
+  return n === d.dokumente.length
+    ? `alle ${n} Dokumente geöffnet`
+    : `${n} von ${d.dokumente.length} Dokumenten geöffnet`;
+}
+
 /** Lernmodus: Wie viele Stellen wichtig sind, steht fest, sobald du das Dokument öffnest. */
 export function wichtigText(d: DokumentSicht): string | null {
   if (d.wichtig === null || stellenVon(d).length === 0) return null;

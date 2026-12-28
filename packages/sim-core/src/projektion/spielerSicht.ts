@@ -36,6 +36,8 @@ export interface AngebotSicht {
   befundBauteile: NonNullable<AngebotsWissen['befundBauteile']>;
   /** Dein Rundgang (ZR); null ohne Termin und bei Besichtigungen von vor ZR. */
   rundgang: RundgangSicht | null;
+  /** Was du mit den Unterlagen gemacht hast (Z25); fehlt vor der Lieferung. Den Inhalt liefert `dokumenteSicht`. */
+  dokumente?: Pick<NonNullable<AngebotsWissen['dokumente']>, 'offen' | 'selbst' | 'gelesen'>;
   /** Laut Unterlagen, nur wenn du die Stelle angestrichen hast (Z25). */
   hausgeld?: NonNullable<AngebotsWissen['hausgeld']>;
   ruecklageAnteilCent?: Cents;
@@ -101,6 +103,9 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     befunde: w?.befunde ?? {},
     befundBauteile: w?.befundBauteile ?? {},
     rundgang: sichtAus(w?.rundgang, a),
+    ...(w?.dokumente
+      ? { dokumente: { offen: w.dokumente.offen, selbst: w.dokumente.selbst, gelesen: w.dokumente.gelesen } }
+      : {}),
     ...(w?.hausgeld ? { hausgeld: w.hausgeld } : {}),
     ...(w?.ruecklageAnteilCent !== undefined ? { ruecklageAnteilCent: w.ruecklageAnteilCent } : {}),
     ...(w?.letzteErhoehung ? { letzteErhoehung: w.letzteErhoehung } : {}),

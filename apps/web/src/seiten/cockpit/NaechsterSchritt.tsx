@@ -142,6 +142,12 @@ function SchrittLink({
           {children}
         </Link>
       );
+    case 'unterlagen':
+      return (
+        <Link to="/spiel/$spielId/markt/$angebotId/unterlagen" {...p({ angebotId: ziel.angebotId })}>
+          {children}
+        </Link>
+      );
     case 'markt':
       return (
         <Link to="/spiel/$spielId/markt" {...p()}>

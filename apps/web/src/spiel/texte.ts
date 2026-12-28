@@ -560,7 +560,8 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Die Unterlagen sind da',
     text: (n) => [
       `Für ${n.params.objektart === 'MFH' ? 'das Haus' : wohnung(n.params)} sind ${zahl(n.params, 'dokumente')} Dokumente angekommen. Wie alt die Bauteile sind, findest du schon beim Angebot.`,
-      'Deine Checkliste geht den Rest bis zum Monatsende durch. Danach bekommst du das Ergebnis: Miete, Fläche und was in Protokollen und Grundbuch steht.',
+      `Lies sie selbst und streiche an, was für deinen Kauf zählt. ${n.params.objektart === 'MFH' ? 'Die laufenden Kosten findet' : 'Hausgeld, Rücklage und die letzte Mieterhöhung findet'} nur, wer selbst liest.`,
+      'Öffnest du bis zum Monatsende kein Dokument, geht deine Checkliste sie durch und meldet Miete, Fläche und Belege für Mängel.',
     ],
   },
   UNTERLAGEN_ERGEBNIS: {

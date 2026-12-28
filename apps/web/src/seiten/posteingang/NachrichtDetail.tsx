@@ -12,6 +12,7 @@ import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
+import { UnterlagenLink } from '../unterlagen/UnterlagenLink.tsx';
 import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
 import { statusIcon } from './statusIcon.ts';
@@ -205,6 +206,16 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     return (
       <p className="mt-0 mb-4">
         <RundgangLink id={n.params.angebotId} text="Zur Besichtigung" className={textLink} />
+      </p>
+    );
+  if (
+    n.code === 'UNTERLAGEN_DA' &&
+    typeof n.params.angebotId === 'string' &&
+    stand.wissen[n.params.angebotId]?.dokumente
+  )
+    return (
+      <p className="mt-0 mb-4">
+        <UnterlagenLink id={n.params.angebotId} text="Zu den Unterlagen" className={textLink} />
       </p>
     );
   if (n.code === 'GUTACHTER_ERGEBNIS' && typeof n.params.angebotId === 'string')

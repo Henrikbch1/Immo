@@ -16,6 +16,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { mangelName } from '../../spiel/gewerk.ts';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { belege } from '../../spiel/unterlagen.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { bestaetigungSatz, bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
@@ -23,6 +24,7 @@ import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
 import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { BesichtigungsBereich } from '../rundgang/BesichtigungsBereich.tsx';
+import { UnterlagenBereich } from '../unterlagen/UnterlagenBereich.tsx';
 import { ausweisSichtbar, geprueftAnzahl, wissensZeilen } from './ansicht.ts';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
@@ -103,7 +105,10 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   ) as [MangelCode, number][];
   // Belege liefern nur Unterlagen und Gutachter; die Besichtigung gibt einen Eindruck.
   // Ein Stapel, den noch niemand gelesen hat, belegt nichts, auch nicht, dass alles in Ordnung ist (Z25).
-  const ungelesen = dokumenteSicht(stand, sicht.id)?.offen === true;
+  const papiere = dokumenteSicht(stand, sicht.id);
+  const ungelesen = papiere?.offen === true;
+  const fundstellen = belege(papiere, sicht.objektart === 'MFH');
+  const gutachten = sicht.erledigt.some((e) => e.art === 'GUTACHTER' && e.ergebnis === 'FERTIG');
   const belegDa = sicht.erledigt.some(
     (e) => e.ergebnis === 'FERTIG' && e.art !== 'BESICHTIGUNG' && !(e.art === 'UNTERLAGEN' && ungelesen),
   );
@@ -137,6 +142,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
       ) : null}
 
       <BesichtigungsBereich stand={stand} sicht={sicht} />
+      {papiere ? <UnterlagenBereich stand={stand} sicht={sicht} d={papiere} /> : null}
 
       {plan ? (
         <PlanAnsicht
@@ -167,7 +173,11 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
                 Belegte Mängel
               </h2>
               {befunde.length === 0 ? (
-                <p className="m-0 text-muted">Bisher ist kein Mangel belegt.</p>
+                <p className="m-0 max-w-prose text-muted">
+                  {papiere?.selbst && !gutachten
+                    ? 'Du hast in den Unterlagen keinen Mangel angestrichen. Ob einer darin steht, ist damit offen.'
+                    : 'Bisher ist kein Mangel belegt.'}
+                </p>
               ) : (
                 <>
                   <ul className="m-0 list-none p-0">
@@ -176,7 +186,12 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
                         key={code}
                         className="flex items-baseline justify-between gap-4 border-b border-border-decor py-2"
                       >
-                        <span>{mangelName(code, sicht.befundBauteile[code])}</span>
+                        <span>
+                          {mangelName(code, sicht.befundBauteile[code])}
+                          {fundstellen[code] ? (
+                            <span className="block text-sm text-muted">{fundstellen[code]}</span>
+                          ) : null}
+                        </span>
                         <span className="tabular shrink-0 font-medium">{euro(kosten, true)}</span>
                       </li>
                     ))}

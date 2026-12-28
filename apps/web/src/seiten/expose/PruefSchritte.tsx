@@ -36,8 +36,11 @@ function kurzAufdeckt(art: PruefArt, haus: boolean): ReactNode {
     return 'Feuchte und Sanierungsbedarf mit Ursache und Kosten. Was er belegt, zählt in der Verhandlung.';
   return (
     <>
-      {haus ? 'Wohnfläche und Ist-Miete jeder Einheit' : 'Wohnfläche, Ist-Miete, Sonderumlage'} und{' '}
-      <Begriff id="baulast">Baulast</Begriff> mit Beleg. Den Sanierungsbedarf nur grob.
+      {haus
+        ? 'Laufende Kosten, Wohnfläche und Ist-Miete jeder Einheit'
+        : 'Hausgeld, Rücklage, Wohnfläche, Ist-Miete, Sonderumlage'}{' '}
+      und <Begriff id="baulast">Baulast</Begriff> mit Beleg. Du liest die Dokumente selbst. Den
+      Sanierungsbedarf nur grob.
     </>
   );
 }
@@ -49,13 +52,17 @@ function besichtigtText(r: RundgangSicht): string {
   return `Besichtigt, ${fehlt === 1 ? 'eine Stelle' : `${fehlt} Stellen`} nicht angesehen.`;
 }
 
-/** Stand der gelieferten Unterlagen: Bis zum Monatsende liegen sie da, dann geht deine Checkliste sie durch (Z25). */
+/** Stand der gelieferten Unterlagen: Du liest selbst, oder deine Checkliste geht sie am Monatsende durch (Z25). */
 function unterlagenText(stand: Spielstand, sicht: AngebotSicht, fertig: MonthIndex): string {
   const d = dokumenteSicht(stand, sicht.id);
   // Unterlagen von vor Z25 kamen gleich mit dem Ergebnis.
   if (!d) return `Unterlagen erhalten, Ergebnis im ${monatLang(fertig)}. Es steht in der Tabelle.`;
-  return d.offen
-    ? 'Unterlagen erhalten. Deine Checkliste geht sie bis zum Monatsende durch.'
+  if (d.offen)
+    return d.dokumente.some((x) => x.gelesen)
+      ? 'Unterlagen erhalten. Oben liest du weiter.'
+      : 'Unterlagen erhalten. Oben fängst du an zu lesen.';
+  return d.selbst
+    ? 'Unterlagen selbst gelesen. Was du angestrichen hast, steht in der Tabelle.'
     : 'Unterlagen durchgegangen. Das Ergebnis steht in der Tabelle.';
 }
 
@@ -100,7 +107,7 @@ export function PruefSchritte({
           art === 'BESICHTIGUNG'
             ? `Besichtigung gebucht. Dein Termin ist im ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}.`
             : art === 'UNTERLAGEN'
-              ? `Unterlagen angefordert. Die Dokumente kommen ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}. Das Ergebnis deiner Checkliste folgt einen Monat später.`
+              ? `Unterlagen angefordert. Die Dokumente kommen ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}. Du kannst sie selbst lesen oder deiner Checkliste überlassen.`
               : `Gutachter bestellt. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
       });
     }
