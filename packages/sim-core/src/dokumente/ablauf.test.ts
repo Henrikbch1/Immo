@@ -68,6 +68,7 @@ describe('Ablauf', () => {
       geliefert: s.uhr.monat,
       offen: true,
       selbst: true,
+      stufe: 2,
       gelesen: [],
       angestrichen: [],
     });
@@ -113,13 +114,16 @@ describe('Ablauf', () => {
     );
     const streiche = { typ: 'dokumentAnstreichen', angebotId: id, an: true } as const;
     expect(code(s, { ...streiche, stelle: 'MIETVERTRAG.MIETE' })).toBe('DOKUMENT_UNGELESEN');
-    expect(code(s, { ...streiche, stelle: 'MIETVERTRAG.EINHEIT.1' })).toBe('STELLE_UNBEKANNT');
+    // Der Fehler verrät nicht, ob es die Stelle in einem ungelesenen Dokument gibt.
+    expect(code(s, { ...streiche, stelle: 'MIETVERTRAG.EINHEIT.1' })).toBe('DOKUMENT_UNGELESEN');
+    expect(code(s, { ...streiche, stelle: 'KOSTENAUFSTELLUNG.SUMME' })).toBe('STELLE_UNBEKANNT');
     expect(code(s, { typ: 'dokumenteAbschliessen', angebotId: id })).toBe('DOKUMENT_UNGELESEN');
     expect(code(s, { typ: 'dokumenteAbschliessen', angebotId: id, checkliste: true })).toBe(
       'CHECKLISTE_GESPERRT',
     );
     const t = tue(s, WELT, { typ: 'dokumentLesen', angebotId: id, art: 'LASTEN' });
     expect(code(t, { typ: 'dokumentLesen', angebotId: id, art: 'LASTEN' })).toBe('DOKUMENT_GELESEN');
+    expect(code(t, { ...streiche, stelle: 'LASTEN.ERFUNDEN' as never })).toBe('STELLE_UNBEKANNT');
   });
 
   it('nur Profis bekommen die unwichtigen Seiten dazu', () => {
@@ -195,6 +199,7 @@ describe('Checkliste, Rückgängig, Laden', () => {
         geliefert: s.uhr.monat,
         offen: false,
         selbst: true,
+        stufe: 2,
         gelesen: ['LASTEN'],
         angestrichen: [],
       },

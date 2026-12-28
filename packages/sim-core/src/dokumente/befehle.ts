@@ -35,9 +35,10 @@ export function dokumentFehler(s: Spielstand, b: DokumentBefehlDaten): Fehler | 
     return gelesen.includes(b.art) ? { code: 'DOKUMENT_GELESEN', params } : null;
   }
   const params = { angebotId, stelle: b.stelle };
-  const d = st.find((x) => x.stellen.some((y) => y.id === b.stelle));
-  if (!d) return { code: 'STELLE_UNBEKANNT', params };
-  return gelesen.includes(d.art) ? null : { code: 'DOKUMENT_UNGELESEN', params };
+  const d = st.find((x) => b.stelle.startsWith(`${x.art}.`));
+  // Zuerst die Frage nach dem Öffnen: Der Fehler verrät nicht, ob die Stelle in einem ungelesenen Dokument steht.
+  if (d && !gelesen.includes(d.art)) return { code: 'DOKUMENT_UNGELESEN', params };
+  return d?.stellen.some((x) => x.id === b.stelle) ? null : { code: 'STELLE_UNBEKANNT', params };
 }
 
 export function wendeDokumentAn(s: Spielstand, b: DokumentBefehlDaten): Spielstand {
@@ -51,6 +52,6 @@ export function wendeDokumentAn(s: Spielstand, b: DokumentBefehlDaten): Spielsta
         ? streicheStelleAn(w, a, b.stelle, b.an, seed)
         : b.checkliste
           ? stapelNachCheckliste(w, a, seed, s.uhr.monat).wissen
-          : schliesseAb(w);
+          : schliesseAb(w, a, seed, s.uhr.monat);
   return { ...s, wissen: { ...s.wissen, [a.id]: neu } };
 }

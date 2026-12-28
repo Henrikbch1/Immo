@@ -6,6 +6,7 @@ import type { MangelCode } from '../angebote/typen.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import type { Hilfestufe } from '../speichern/spielstand.ts';
 
 export const DOKUMENT_ARTEN = [
   'ANSCHREIBEN',
@@ -49,6 +50,10 @@ export interface DokumentStelle {
   werte: DokumentWerte;
   urteil: StellenUrteil;
   beitrag?: Beitrag[];
+  /** Zusätzliche Werte für die Auflösung, etwa die Angabe aus dem Exposé. */
+  loesung?: DokumentWerte;
+  /** Wichtig nur zusammen mit dieser Stelle. Hast du sie nicht angestrichen, würde das Urteil sie verraten (`select.ts`). */
+  nurMit?: StellenId;
 }
 
 export interface Dokument {
@@ -66,8 +71,8 @@ export interface DokumentWissen {
   offen: boolean;
   /** true: du liest selbst. false: nach der Checkliste abgearbeitet. */
   selbst: boolean;
-  /** Mit den unwichtigen Seiten (Profi). */
-  zusatz?: true;
+  /** Hilfestufe bei der Lieferung: Lernmodus zeigt und trägt Überlesenes nach, Profi bekommt die unwichtigen Seiten dazu. */
+  stufe: Hilfestufe;
   gelesen: DokumentArt[];
   angestrichen: StellenId[];
 }

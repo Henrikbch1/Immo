@@ -36,6 +36,10 @@ export interface AngebotSicht {
   befundBauteile: NonNullable<AngebotsWissen['befundBauteile']>;
   /** Dein Rundgang (ZR); null ohne Termin und bei Besichtigungen von vor ZR. */
   rundgang: RundgangSicht | null;
+  /** Laut Unterlagen, nur wenn du die Stelle angestrichen hast (Z25). */
+  hausgeld?: NonNullable<AngebotsWissen['hausgeld']>;
+  ruecklageAnteilCent?: Cents;
+  letzteErhoehung?: NonNullable<AngebotsWissen['letzteErhoehung']>;
   /** Einbaujahre laut Unterlagen, leer vor der Prüfung. */
   einbauJahre: NonNullable<AngebotsWissen['einbauJahre']>;
   /** Nur MFH: Einheitenliste des Exposés mit dem Prüfstand je Einheit (Mieterliste aus den Unterlagen). */
@@ -97,6 +101,9 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     befunde: w?.befunde ?? {},
     befundBauteile: w?.befundBauteile ?? {},
     rundgang: sichtAus(w?.rundgang, a),
+    ...(w?.hausgeld ? { hausgeld: w.hausgeld } : {}),
+    ...(w?.ruecklageAnteilCent !== undefined ? { ruecklageAnteilCent: w.ruecklageAnteilCent } : {}),
+    ...(w?.letzteErhoehung ? { letzteErhoehung: w.letzteErhoehung } : {}),
     einbauJahre: w?.einbauJahre ?? {},
     ...(a.expose.einheiten ? { einheiten: einheitenSicht(a.expose.einheiten, w) } : {}),
   };

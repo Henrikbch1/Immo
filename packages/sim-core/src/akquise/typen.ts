@@ -91,9 +91,15 @@ export interface AngebotsWissen {
   rundgang?: RundgangWissen;
   /** Dein Stapel Unterlagen (Z25). Fehlt vor der Lieferung und bei Unterlagen von vor Z25. */
   dokumente?: DokumentWissen;
+  /** Hausgeld je Monat laut Wirtschaftsplan oder Kostenaufstellung (Z25), `eigenCent` trägst du selbst. Nur, wenn du es angestrichen hast. */
+  hausgeld?: { gesamtCent: Cents; eigenCent: Cents };
+  /** Anteil der Wohnung an der Rücklage der Gemeinschaft (Z25). */
+  ruecklageAnteilCent?: Cents;
+  /** Letzte Mieterhöhung des Verkäufers und ab wann die nächste möglich ist (Z25). */
+  letzteErhoehung?: { monat: MonthIndex; naechsteAb: MonthIndex };
   /** Einbaujahre aus den Unterlagen (ZR). */
   einbauJahre?: Partial<Record<BauteilTyp, number>>;
-  /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
+  /** Nur MFH: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. `UNBEKANNT`: Zeile nicht angestrichen. */
   einheiten?: EinheitWissen[];
 }
 

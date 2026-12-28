@@ -49,6 +49,12 @@ function stelle(
   return { id, variante, werte, urteil, ...(beitrag ? { beitrag } : {}) };
 }
 
+/** Ergänzt die Werte für die Auflösung. */
+const mitLoesung = (x: DokumentStelle, loesung: DokumentStelle['werte']): DokumentStelle => ({
+  ...x,
+  loesung,
+});
+
 const mangel = (a: Angebot, code: MangelCode): Mangel | undefined =>
   a.wahr.maengel.find((m) => m.code === code);
 
@@ -125,15 +131,26 @@ function protokoll(k: Kontext, weg: Weg, m: Massnahme | null): Dokument {
   const eigentuemer = weg.einheiten.length;
   const mitte: DokumentStelle[] = [];
   if (m) {
+    const meaBp = weg.einheiten[0]?.meaBp ?? 0;
+    const anteilig = (cent: number) => roundHalfAwayFromZero((Math.max(0, cent) * meaBp) / EINS);
     mitte.push(
-      stelle(k, 'PROTOKOLL.MASSNAHME', 'WICHTIG', { bauteil: m.bauteil, gesamtCent: m.gesamtCent }, [
+      mitLoesung(
+        stelle(k, 'PROTOKOLL.MASSNAHME', 'WICHTIG', { bauteil: m.bauteil, gesamtCent: m.gesamtCent }, [
+          {
+            art: 'BEFUND',
+            code: 'SONDERUMLAGE',
+            kostenCent: m.mangel.kostenCent,
+            ...(m.mangel.bauteil ? { bauteil: m.mangel.bauteil } : {}),
+          },
+        ]),
+        // Dein Anteil an den Kosten und der Teil davon, den die Rücklage heute nicht deckt.
         {
-          art: 'BEFUND',
-          code: 'SONDERUMLAGE',
-          kostenCent: m.mangel.kostenCent,
-          ...(m.mangel.bauteil ? { bauteil: m.mangel.bauteil } : {}),
+          meaBp,
+          ruecklageCent: weg.ruecklageCent,
+          anteilCent: m.mangel.kostenCent,
+          umlageCent: anteilig(m.gesamtCent - weg.ruecklageCent),
         },
-      ]),
+      ),
     );
   }
   const neu = erledigt(k);
@@ -181,20 +198,29 @@ function wirtschaftsplan(k: Kontext, weg: Weg, m: Massnahme | null): Dokument {
     kopf: { jahr: jahrVon(k.geliefert), meaBp: weg.einheiten[0]?.meaBp ?? 0 },
     stellen: [
       stelle(k, 'WIRTSCHAFTSPLAN.POSITIONEN', 'HARMLOS', alsWerte(positionen)),
-      stelle(
-        k,
-        'WIRTSCHAFTSPLAN.HAUSGELD',
-        kostenUrteil(b.gesamtCent, richtwertCent(k.a)),
-        { gesamtCent: b.gesamtCent, eigenCent: b.eigenCent },
-        [b],
+      mitLoesung(
+        stelle(
+          k,
+          'WIRTSCHAFTSPLAN.HAUSGELD',
+          kostenUrteil(b.gesamtCent, richtwertCent(k.a)),
+          { gesamtCent: b.gesamtCent, eigenCent: b.eigenCent },
+          [b],
+        ),
+        { richtwertCent: richtwertCent(k.a) },
       ),
-      stelle(
-        k,
-        'WIRTSCHAFTSPLAN.RUECKLAGE',
-        knapp ? 'WICHTIG' : 'GUT_ZU_WISSEN',
-        { standCent: weg.ruecklageCent, meaBp: weg.einheiten[0]?.meaBp ?? 0 },
-        [{ art: 'RUECKLAGE', anteilCent }],
-      ),
+      {
+        ...mitLoesung(
+          stelle(
+            k,
+            'WIRTSCHAFTSPLAN.RUECKLAGE',
+            knapp ? 'WICHTIG' : 'GUT_ZU_WISSEN',
+            { standCent: weg.ruecklageCent, meaBp: weg.einheiten[0]?.meaBp ?? 0 },
+            [{ art: 'RUECKLAGE', anteilCent }],
+          ),
+          { anteilCent },
+        ),
+        nurMit: 'PROTOKOLL.MASSNAHME',
+      },
     ],
   };
 }
@@ -208,12 +234,15 @@ function kostenaufstellung(k: Kontext): Dokument {
     kopf: { jahr: jahrVon(k.geliefert) - 1, einheiten: k.a.wahr.einheiten?.length ?? 1 },
     stellen: [
       stelle(k, 'KOSTENAUFSTELLUNG.POSITIONEN', 'HARMLOS', alsWerte(positionen, 12)),
-      stelle(
-        k,
-        'KOSTENAUFSTELLUNG.SUMME',
-        kostenUrteil(b.gesamtCent, richt.gesamtCent),
-        { gesamtJahrCent: b.gesamtCent * 12, eigenJahrCent: b.eigenCent * 12 },
-        [b],
+      mitLoesung(
+        stelle(
+          k,
+          'KOSTENAUFSTELLUNG.SUMME',
+          kostenUrteil(b.gesamtCent, richt.gesamtCent),
+          { gesamtJahrCent: b.gesamtCent * 12, eigenJahrCent: b.eigenCent * 12 },
+          [b],
+        ),
+        { richtwertJahrCent: richt.gesamtCent * 12 },
       ),
     ],
   };
@@ -236,27 +265,33 @@ function mietvertrag(k: Kontext): Dokument {
           (weicht(e.istMieteCent, laut.istMieteCent, schwelle) ||
             weicht(e.flaecheM2x100, laut.flaecheM2x100, schwelle)));
       stellen.push(
-        stelle(
-          k,
-          `MIETVERTRAG.EINHEIT.${nr}`,
-          auffaellig ? 'WICHTIG' : 'STIMMT',
-          {
-            nr,
-            flaecheM2x100: e.flaecheM2x100,
-            mieteCent: e.istMieteCent,
-            offenCent: e.rueckstandCent,
-            ...(vor ? { beginnMonat: vor.beginn } : {}),
-            ...(vor?.letzteErhoehung !== undefined ? { erhoehungMonat: vor.letzteErhoehung } : {}),
-          },
-          [
+        mitLoesung(
+          stelle(
+            k,
+            `MIETVERTRAG.EINHEIT.${nr}`,
+            auffaellig ? 'WICHTIG' : 'STIMMT',
             {
-              art: 'EINHEIT',
               nr,
               flaecheM2x100: e.flaecheM2x100,
-              istMieteCent: e.istMieteCent,
-              rueckstandCent: e.rueckstandCent,
+              mieteCent: e.istMieteCent,
+              offenCent: e.rueckstandCent,
+              ...(vor ? { beginnMonat: vor.beginn } : {}),
+              ...(vor?.letzteErhoehung !== undefined ? { erhoehungMonat: vor.letzteErhoehung } : {}),
             },
-          ],
+            [
+              {
+                art: 'EINHEIT',
+                nr,
+                flaecheM2x100: e.flaecheM2x100,
+                istMieteCent: e.istMieteCent,
+                rueckstandCent: e.rueckstandCent,
+              },
+            ],
+          ),
+          {
+            exposeMieteCent: laut?.istMieteCent ?? e.istMieteCent,
+            exposeFlaecheM2x100: laut?.flaecheM2x100 ?? e.flaecheM2x100,
+          },
         ),
       );
     });
@@ -266,35 +301,44 @@ function mietvertrag(k: Kontext): Dokument {
   const rueckstand = mangel(k.a, 'MIETRUECKSTAND');
   if (vor) stellen.push(stelle(k, 'MIETVERTRAG.BEGINN', 'HARMLOS', { beginnMonat: vor.beginn }));
   stellen.push(
-    stelle(
-      k,
-      'MIETVERTRAG.FLAECHE',
-      angabe(wahr.flaecheM2x100, expose.flaecheM2x100),
-      { flaecheM2x100: wahr.flaecheM2x100 },
-      [{ art: 'MERKMAL', merkmal: 'WOHNFLAECHE', wert: wahr.flaecheM2x100 }],
+    mitLoesung(
+      stelle(
+        k,
+        'MIETVERTRAG.FLAECHE',
+        angabe(wahr.flaecheM2x100, expose.flaecheM2x100),
+        { flaecheM2x100: wahr.flaecheM2x100 },
+        [{ art: 'MERKMAL', merkmal: 'WOHNFLAECHE', wert: wahr.flaecheM2x100 }],
+      ),
+      { exposeFlaecheM2x100: expose.flaecheM2x100 },
     ),
-    stelle(
-      k,
-      'MIETVERTRAG.MIETE',
-      angabe(wahr.istMieteCent, expose.istMieteCent),
-      { mieteCent: wahr.istMieteCent },
-      [{ art: 'MERKMAL', merkmal: 'IST_MIETE', wert: wahr.istMieteCent }],
+    mitLoesung(
+      stelle(
+        k,
+        'MIETVERTRAG.MIETE',
+        angabe(wahr.istMieteCent, expose.istMieteCent),
+        { mieteCent: wahr.istMieteCent },
+        [{ art: 'MERKMAL', merkmal: 'IST_MIETE', wert: wahr.istMieteCent }],
+      ),
+      { exposeMieteCent: expose.istMieteCent },
     ),
   );
   if (vor?.letzteErhoehung !== undefined) {
     const frist = sperrfristen(vor);
     const naechsteAb = Math.max(frist.unveraendert15ErfuelltAb, frist.seitLetzter12ErfuelltAb) as MonthIndex;
     stellen.push(
-      stelle(
-        k,
-        'MIETVERTRAG.ERHOEHUNG',
-        'WICHTIG',
-        {
-          erhoehungMonat: vor.letzteErhoehung,
-          vorherCent: vor.historie?.[0]?.kaltmieteCent ?? wahr.istMieteCent,
-          mieteCent: wahr.istMieteCent,
-        },
-        [{ art: 'ERHOEHUNG', monat: vor.letzteErhoehung, naechsteAb }],
+      mitLoesung(
+        stelle(
+          k,
+          'MIETVERTRAG.ERHOEHUNG',
+          'WICHTIG',
+          {
+            erhoehungMonat: vor.letzteErhoehung,
+            vorherCent: vor.historie?.[0]?.kaltmieteCent ?? wahr.istMieteCent,
+            mieteCent: wahr.istMieteCent,
+          },
+          [{ art: 'ERHOEHUNG', monat: vor.letzteErhoehung, naechsteAb }],
+        ),
+        { naechsteAbMonat: naechsteAb },
       ),
     );
   }
@@ -331,9 +375,12 @@ function lasten(k: Kontext): Dokument {
   }
   stellen.push(
     baulast
-      ? stelle(k, 'LASTEN.BAULAST', 'WICHTIG', {}, [
-          { art: 'BEFUND', code: 'BAULAST', kostenCent: baulast.kostenCent },
-        ])
+      ? mitLoesung(
+          stelle(k, 'LASTEN.BAULAST', 'WICHTIG', {}, [
+            { art: 'BEFUND', code: 'BAULAST', kostenCent: baulast.kostenCent },
+          ]),
+          { minderwertCent: baulast.kostenCent },
+        )
       : stelle(k, 'LASTEN.KEINE_BAULAST', 'STIMMT'),
   );
   return { art: 'LASTEN', kopf: { standMonat: k.geliefert }, stellen };

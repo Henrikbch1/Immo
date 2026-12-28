@@ -4,7 +4,7 @@
  */
 import type { AngebotWahrheit, Mangel, MangelCode } from '../angebote/typen.ts';
 import type { Objekt } from '../bestand/typen.ts';
-import type { Cents } from '../kern/geld.ts';
+import { type Cents, cents } from '../kern/geld.ts';
 import type { ObjektMangel } from './typen.ts';
 
 /** Zustand, den der Verkäufer zeigt: Er nennt die Mängel nicht, also stehen sie auch nicht im Preis. */
@@ -17,7 +17,17 @@ export function wahrheitBelegt(
   wahr: AngebotWahrheit,
   befunde: Partial<Record<MangelCode, Cents>> | undefined,
 ): AngebotWahrheit {
-  return { ...wahr, maengel: wahr.maengel.filter((m) => befunde?.[m.code] !== undefined) };
+  const rest: Partial<Record<MangelCode, number>> = { ...befunde };
+  const maengel: Mangel[] = [];
+  for (const m of wahr.maengel) {
+    const belegt = rest[m.code];
+    if (belegt === undefined) continue;
+    // Beim Haus kann ein Teil der Rückstände belegt sein (Z25): Dann zählt nur dieser.
+    const kostenCent = cents(Math.min(m.kostenCent, belegt));
+    rest[m.code] = belegt - kostenCent;
+    maengel.push(kostenCent === m.kostenCent ? m : { ...m, kostenCent });
+  }
+  return { ...wahr, maengel };
 }
 
 /** Mängel, die noch bestehen. Fehlt die Liste (Spielstände vor ZF), gelten die des Angebots ohne Folgen weiter. */

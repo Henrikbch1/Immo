@@ -349,15 +349,18 @@ function belegtOderExpose(
   rueck: number,
 ): number {
   const w = s.wissen[angebotId]?.merkmale[m];
-  return w && (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH') ? w.wert : rueck;
+  // Eine Angabe im Wissen ist die Mieterliste eines Hauses, von der du nur einen Teil angestrichen hast (Z25).
+  return w && (w.stufe === 'GEPRUEFT' || w.stufe === 'AMTLICH' || w.stufe === 'ANGABE') ? w.wert : rueck;
 }
 
-/** Erwarteter Hausgeldanteil des Eigentümers je Monat (nicht umlagefähig plus Rücklage) aus dem Richtwert je m². */
+/** Hausgeldanteil des Eigentümers je Monat (nicht umlagefähig plus Rücklage): laut Unterlage, sonst aus dem Richtwert je m². */
 export function erwartetesHausgeldEigentuemer(
   s: Pick<Spielstand, 'wissen'>,
   angebotId: string,
   a: Pick<Angebot, 'expose'>,
 ): Cents {
+  const gelesen = s.wissen[angebotId]?.hausgeld;
+  if (gelesen) return gelesen.eigenCent;
   const flaecheM2x100 = belegtOderExpose(s, angebotId, 'WOHNFLAECHE', a.expose.flaecheM2x100);
   const teile = hausgeldAufteilung(
     cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * flaecheM2x100) / 100)),
@@ -367,7 +370,7 @@ export function erwartetesHausgeldEigentuemer(
 
 /**
  * Erwartung zum Zeitpunkt der Beurkundung (Kauf-Review, Z8): Miete und Fläche mit bestem Wissen, Kapitaldienst der
- * Zusage. Das Exposé nennt kein Hausgeld; erwartet wird der Richtwert je m² (`offers.hausgeld.jeM2`, GESCHÄTZT), davon
+ * Zusage. Das Exposé nennt kein Hausgeld; ohne gelesenen Wirtschaftsplan (Z25) wird der Richtwert je m² (`offers.hausgeld.jeM2`, GESCHÄTZT) erwartet, davon
  * der Teil, den der Eigentümer trägt (nicht umlagefähig plus Rücklage). Cashflow vor Steuern wie im Review:
  * Kaltmiete − nicht umlagefähiges Hausgeld − Zins − Tilgung.
  */

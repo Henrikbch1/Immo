@@ -6,8 +6,13 @@
  * die gebuchten Kosten bleiben.
  */
 import type { Draft } from 'immer';
-import { beiLieferung, neuerStapel, schliesseAb, stapelNachCheckliste } from '../dokumente/logik.ts';
-import { stapel } from '../dokumente/stapel.ts';
+import {
+  beiLieferung,
+  neuerStapel,
+  schliesseAb,
+  stapelNachCheckliste,
+  stapelZu,
+} from '../dokumente/logik.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { beende, nachCheckliste, neuerRundgang } from '../rundgang/logik.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
@@ -93,7 +98,8 @@ function unterlagenA01({ s, monat, melde, aendere }: SchrittKontext): void {
     const a = s.angebote[id];
     if (!a || !w.dokumente?.offen) continue;
     if (w.dokumente.gelesen.length > 0) {
-      if (a.status !== 'AKTIV' || wirdUebergeben(s, id, monat)) neu.push([id, schliesseAb(w)]);
+      if (a.status !== 'AKTIV' || wirdUebergeben(s, id, monat))
+        neu.push([id, schliesseAb(w, a, s.meta.seed, monat)]);
       continue;
     }
     const { wissen, ergebnis } = stapelNachCheckliste(w, a, s.meta.seed, monat);
@@ -174,17 +180,17 @@ export const akquiseEngine: Engine = {
             }
             if (l.art === 'UNTERLAGEN') {
               // Der Stapel liegt da: Du liest selbst (Befehle `dokumente/befehle.ts`), sonst arbeitet ihn A01 im nächsten Übergang ab.
-              const zusatz = s.einstellungen.hilfestufe === 3;
+              const dokumente = neuerStapel(monat, s.einstellungen.hilfestufe);
               neu = {
                 ...einarbeiten(neu, beiLieferung(a, s.meta.seed, monat), l),
-                dokumente: neuerStapel(monat, zusatz),
+                dokumente,
               };
               melde(
                 info('UNTERLAGEN_DA', monat, id, {
                   angebotId: id,
                   objektart: a.objektart,
                   EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100,
-                  dokumente: stapel(a, s.meta.seed, monat, zusatz).length,
+                  dokumente: stapelZu(neu, a, s.meta.seed).length,
                 }),
               );
               continue;
