@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aktiveAngebotIds } from '../angebote/select.ts';
+import type { Befehl } from '../befehle/befehle.ts';
 import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
 import { bp, cents } from '../kern/geld.ts';
 import { jahrVon, monatVon, monthIndex } from '../kern/kalender.ts';
@@ -161,6 +162,26 @@ describe('Chronik des Jahres', () => {
     expect(c.some((e) => e.befehl === 'beurkunden' && e.wichtig)).toBe(true);
     expect(c.some((e) => e.befehl === 'dealStarten' || e.befehl === 'nachrichtLesen')).toBe(false);
     for (let i = 1; i < c.length; i++) expect((c[i]?.monat ?? 0) >= (c[i - 1]?.monat ?? 0)).toBe(true);
+  });
+
+  it('ein Suchauftrag ist keine Entscheidung', () => {
+    const such = folgejahr.befehlslog.flatMap((b, i): Befehl[] =>
+      b.typ === 'beurkunden'
+        ? [
+            b,
+            {
+              id: `such-${i}`,
+              monat: b.monat,
+              typ: 'suchauftragAnlegen' as const,
+              kriterien: { art: 'ETW' as const },
+            },
+          ]
+        : [b],
+    );
+    expect(such.length).toBeGreaterThan(folgejahr.befehlslog.length);
+    expect(chronikDesJahres({ ...folgejahr, befehlslog: such }, nlwJahr)).toEqual(
+      chronikDesJahres(folgejahr, nlwJahr),
+    );
   });
 });
 

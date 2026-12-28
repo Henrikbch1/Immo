@@ -9,7 +9,7 @@ import {
   type Wissensstand,
 } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
-import { BEISPIEL_EINGABE } from './ansicht.ts';
+import { BEISPIEL_EINGABE, kalkulatorAnsicht } from './ansicht.ts';
 import { vorbelegungAusSicht } from './vorbelegung.ts';
 
 const WERT = { wert: 1, status: 'GESCHÄTZT', stufe: 'GEMEINDE', quelle: 'Q' } as const;
@@ -135,6 +135,14 @@ describe('vorbelegungAusSicht', () => {
     expect(h(5_000).hausgeld).toBe('200');
     expect(h(10_000).hausgeld).toBe('400');
     expect(Number(h(10_000).nichtUmlagefaehig)).toBe(2 * Number(h(5_000).nichtUmlagefaehig));
+  });
+
+  it('eigene Annahme über dem Richtwert: Das Hausgeld steigt mit, die Rechnung bleibt gültig', () => {
+    const e = vorbelegungAusSicht(sicht(), undefined, { nichtUmlagefJeM2Cent: cents(450) }).eingabe;
+    expect(e.hausgeld).toBe(e.nichtUmlagefaehig);
+    expect(kalkulatorAnsicht(e).ergebnis).not.toBeNull();
+    const klein = vorbelegungAusSicht(sicht(), undefined, { nichtUmlagefJeM2Cent: cents(200) }).eingabe;
+    expect(klein.hausgeld).toBe(vorbelegungAusSicht(sicht(), undefined).eingabe.hausgeld);
   });
 
   it('Hausgeld, Eigenkapital, Zins und Tilgung sind Annahmen (das Exposé nennt kein Hausgeld)', () => {

@@ -51,8 +51,9 @@ function hinweiseZu(i: Inserat, a: AngebotSicht): string[] {
   return h;
 }
 
-/** Gesamte Senkung seit dem ersten Preis in Basispunkten, 0 ohne Senkung. */
+/** Gesamte Senkung seit dem ersten Preis in Basispunkten, 0 ohne Senkung oder wenn der erste Preis nicht gespeichert ist. */
 export function senkungBp(a: Pick<AngebotSicht, 'preisverlauf' | 'preisCent'>): number {
+  if (!a.preisverlauf.vollstaendig) return 0;
   const erster = a.preisverlauf.staende[0]?.preisCent ?? a.preisCent;
   return erster > a.preisCent ? Math.round(((erster - a.preisCent) * 10_000) / erster) : 0;
 }
@@ -83,7 +84,7 @@ export function inserateAnsicht(a: AngebotSicht): InserateAnsicht {
       hinweise: hinweiseZu(i, a),
     })),
     preise:
-      staende.length > 1
+      vollstaendig && staende.length > 1
         ? staende.map((p, i) => {
             const davor = staende[i - 1]?.preisCent;
             return {

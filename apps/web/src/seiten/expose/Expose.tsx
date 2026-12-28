@@ -145,7 +145,9 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
       <BesichtigungsBereich stand={stand} sicht={sicht} />
       {papiere ? <UnterlagenBereich stand={stand} sicht={sicht} d={papiere} /> : null}
 
-      <MarktEinordnung stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
+      {sicht.status === 'AKTIV' ? (
+        <MarktEinordnung stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
+      ) : null}
 
       {plan ? (
         <PlanAnsicht

@@ -110,7 +110,12 @@ export function vorbelegungAusSicht(
   eingabe.nichtUmlagefaehig = euroText(richtwert.eigenCent);
   // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
   const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
-  if (nuJeM2 !== undefined) eingabe.nichtUmlagefaehig = euroText(cents(Math.round(nuJeM2 * flaecheM2)));
+  if (nuJeM2 !== undefined) {
+    const eigen = cents(Math.round(nuJeM2 * flaecheM2));
+    eingabe.nichtUmlagefaehig = euroText(eigen);
+    // Dein Anteil kann nicht größer sein als das ganze Hausgeld, sonst ließe sich nichts rechnen.
+    if (eigen > richtwert.gesamtCent) eingabe.hausgeld = eingabe.nichtUmlagefaehig;
+  }
   // Z25: Was du im Wirtschaftsplan angestrichen hast, schlägt jede Annahme.
   const gelesen = sicht.hausgeld;
   const laut = sicht.objektart === 'MFH' ? 'laut Kostenaufstellung' : 'laut Wirtschaftsplan';

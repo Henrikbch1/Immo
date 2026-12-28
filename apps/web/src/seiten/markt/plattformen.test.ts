@@ -86,6 +86,12 @@ describe('Inserate im Exposé', () => {
     );
     expect(alt.satz).toContain('Der Preis fiel zweimal.');
     expect(alt.luecke).not.toBeNull();
+    // Eine weitere Senkung nach dem Update: Der erste gespeicherte Preis ist nicht der erste, also keine Summe und keine Tabelle.
+    const spaeter = inserateAnsicht(
+      sicht({ preisschritt: 2, preisverlauf: { ...sicht().preisverlauf, vollstaendig: false } }),
+    );
+    expect(spaeter.satz).toMatch(/Der Preis fiel zweimal\.$/);
+    expect(spaeter.preise).toEqual([]);
   });
 
   it('deutet nur, wenn es etwas zu deuten gibt', () => {

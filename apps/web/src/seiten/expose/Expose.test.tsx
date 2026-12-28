@@ -92,6 +92,26 @@ async function neuerStore(): Promise<SpielStore> {
 }
 
 describe('Exposé (S-13)', () => {
+  it('ordnet nur ein, was noch zu haben ist: Weggekauftes ist nicht mehr am Markt', async () => {
+    const store = await neuerStore();
+    const s = store.get().stand as Spielstand;
+    const a = praepariert(s);
+    holder.id = a.id;
+    holder.store = store;
+    render(<Expose />);
+    expect(screen.getByRole('heading', { name: 'Inserate und Preis' })).toBeTruthy();
+    cleanup();
+    const weg = {
+      ...store.get(),
+      stand: { ...s, angebote: { ...s.angebote, [a.id]: { ...a, status: 'WEGGEKAUFT' as const } } },
+    };
+    holder.store = { ...store, get: () => weg };
+    const { container } = render(<Expose />);
+    expect(text(container)).toContain('Ein anderer Käufer hat den Zuschlag bekommen.');
+    expect(screen.queryByRole('heading', { name: 'Inserate und Preis' })).toBeNull();
+    expect(text(container)).not.toContain('am Markt, auf');
+  });
+
   it('zeigt die wahre Fläche erst nach der Prüfung', async () => {
     holder.store = await neuerStore();
     const a = praepariert(stand());
