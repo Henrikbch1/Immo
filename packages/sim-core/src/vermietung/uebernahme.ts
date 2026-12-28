@@ -31,19 +31,19 @@ export interface Uebernahme {
   treuhandCent: Cents;
 }
 
-/** Vorgeschichte des Vertrags beim Verkäufer: Mietbeginn, letzte Erhöhung und Miete davor (Strom `TENANT`, Schlüssel Objekt). */
+/** Vorgeschichte des Vertrags beim Verkäufer: Mietbeginn, letzte Erhöhung und Miete davor, gerechnet vom Monat `bezug` (Strom `TENANT`). */
 export function vorgeschichte(
   seed: string,
-  objektId: string,
-  uebergabe: MonthIndex,
+  schluessel: string,
+  bezug: MonthIndex,
   mieteCent: Cents,
 ): Pick<Mietvertrag, 'beginn' | 'letzteErhoehung' | 'historie'> {
-  const z = strom(seed, 'TENANT', objektId, 'vorgeschichte');
+  const z = strom(seed, 'TENANT', schluessel, 'vorgeschichte');
   const dauer = z.ganz(pw('lease.uebernahme.mietdauerMin'), pw('lease.uebernahme.mietdauerMax'), 0);
-  const beginn = plusMonate(uebergabe, -dauer);
+  const beginn = plusMonate(bezug, -dauer);
   const fenster = Math.min(dauer - 1, pw('lease.mieterhoehung.kappungJahre') * 12);
   if (fenster < 1 || z.zahl(1) * EINS >= pw('lease.uebernahme.erhoehungBp')) return { beginn };
-  const letzte = plusMonate(uebergabe, -z.ganz(1, fenster, 2));
+  const letzte = plusMonate(bezug, -z.ganz(1, fenster, 2));
   const satz = z.ganz(pw('lease.uebernahme.erhoehungMinBp'), pw('lease.uebernahme.erhoehungMaxBp'), 3);
   const vorher = cents(roundHalfAwayFromZero((mieteCent * EINS) / (EINS + satz)));
   return {
@@ -54,6 +54,20 @@ export function vorgeschichte(
       { ab: letzte, kaltmieteCent: mieteCent },
     ],
   };
+}
+
+/**
+ * Vorgeschichte, wie sie im Mietvertrag vor dem Kauf steht und danach im Bestand gilt (Z25): Schlüssel ist das Angebot, gerechnet
+ * wird vom Einstellen. `einheit` ab 1 beim Mehrfamilienhaus. null: nicht vermietet.
+ */
+export function vorgeschichteVorKauf(
+  a: Pick<Angebot, 'id' | 'eingestellt' | 'wahr'>,
+  seed: string,
+  einheit?: number,
+): ReturnType<typeof vorgeschichte> | null {
+  const miete = einheit === undefined ? a.wahr.istMieteCent : a.wahr.einheiten?.[einheit - 1]?.istMieteCent;
+  if (miete === undefined || miete <= 0) return null;
+  return vorgeschichte(seed, einheit === undefined ? a.id : `${a.id}-${einheit}`, a.eingestellt, miete);
 }
 
 /** Wer schon beim Verkäufer im Rückstand war, zahlt auch bei dir schlechter (ZF, `mangel.rueckstand.neigung`). */
@@ -69,6 +83,8 @@ export function uebernahmeAnlegen(args: {
   objekt: Pick<Objekt, 'id' | 'nlw'>;
   angebot: Angebot;
   mvNr: number;
+  /** Erbe und Spielstände von vor Z8: Die Vorgeschichte hängt am Objekt und zählt ab der Übergabe. */
+  ohneAngebot?: true;
 }): Uebernahme {
   const { objekt, angebot } = args;
   const einheitId = einheitIdFuer(objekt.id);
@@ -81,14 +97,19 @@ export function uebernahmeAnlegen(args: {
     bewerberIds: [] as string[],
   };
   const miete = angebot.wahr.istMieteCent;
-  if (miete <= 0) return { einheit: { ...basis, status: 'LEER_HERRICHTUNG' }, treuhandCent: cents(0) };
+  const vorher =
+    miete <= 0
+      ? null
+      : args.ohneAngebot
+        ? vorgeschichte(args.seed, objekt.id, objekt.nlw, miete)
+        : vorgeschichteVorKauf(angebot, args.seed);
+  if (!vorher) return { einheit: { ...basis, status: 'LEER_HERRICHTUNG' }, treuhandCent: cents(0) };
   const z = strom(args.seed, 'TENANT', objekt.id);
   const latent = mitRueckstand(
     latentZiehen(z, 0),
     angebot.wahr.maengel.some((m) => m.code === 'MIETRUECKSTAND'),
   );
   const mieterId = `M-${objekt.id}`;
-  const vorher = vorgeschichte(args.seed, objekt.id, objekt.nlw, miete);
   const vertragId = `MV${args.mvNr}`;
   // Das Einkommen des Bestandsmieters folgt der Miete wie bei einem Bewerber (Mitte der Spanne).
   const ratio = Math.floor((pw('lease.bewerber.einkommen.min') + pw('lease.bewerber.einkommen.max')) / 2);
@@ -133,7 +154,7 @@ export function uebernahmeAnlegen(args: {
 /**
  * Einheiten eines gekauften Mehrfamilienhauses (Z14): je Einheit der Wahrheit eine Einheit `E<n>-<i>`; vermietete
  * Einheiten gehen mit Mietvertrag und Kaution (Treuhand) auf dich über, alte Mietschulden bleiben beim Verkäufer. Mieter und Vorgeschichte kommen wie
- * bei der Wohnung aus dem Strom `TENANT`, Schlüssel Objekt und Einheit. `mvNr`: Nummer des ersten neuen Mietvertrags.
+ * bei der Wohnung aus dem Strom `TENANT`: der Mieter mit Objekt und Einheit als Schlüssel, die Vorgeschichte mit Angebot und Einheit. `mvNr`: Nummer des ersten neuen Mietvertrags.
  */
 export function uebernahmenMfhAnlegen(args: {
   seed: string;
@@ -157,7 +178,8 @@ export function uebernahmenMfhAnlegen(args: {
       seit: objekt.nlw,
       bewerberIds: [] as string[],
     };
-    if (w.istMieteCent <= 0) {
+    const vorher = vorgeschichteVorKauf(angebot, args.seed, i + 1);
+    if (!vorher) {
       ergebnis.push({ einheit: { ...basis, status: 'LEER_HERRICHTUNG' }, treuhandCent: cents(0) });
       return;
     }
@@ -165,7 +187,6 @@ export function uebernahmenMfhAnlegen(args: {
     const z = strom(args.seed, 'TENANT', objekt.id, einheitId);
     const latent = mitRueckstand(latentZiehen(z, 0), w.rueckstandCent > 0);
     const mieterId = `M-${schluessel}`;
-    const vorher = vorgeschichte(args.seed, schluessel, objekt.nlw, w.istMieteCent);
     const vertragId = `MV${nr++}`;
     const mieter: Mieter = {
       id: mieterId,

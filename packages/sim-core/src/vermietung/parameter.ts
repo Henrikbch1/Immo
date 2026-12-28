@@ -475,7 +475,7 @@ const ZEILEN = [
   // Vorgeschichte übernommener Verträge (LR-75)
   [
     'lease.uebernahme.mietdauerMin',
-    'Kürzeste Mietdauer des übernommenen Vertrags bei der Übergabe',
+    'Kürzeste Mietdauer des übernommenen Vertrags, wenn das Angebot eingestellt wird',
     6,
     'monate',
     'GESCHÄTZT',
@@ -483,7 +483,7 @@ const ZEILEN = [
   ],
   [
     'lease.uebernahme.mietdauerMax',
-    'Längste Mietdauer des übernommenen Vertrags bei der Übergabe',
+    'Längste Mietdauer des übernommenen Vertrags, wenn das Angebot eingestellt wird',
     120,
     'monate',
     'GESCHÄTZT',

@@ -255,7 +255,13 @@ function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
     const angebot = alt.angebote[objekt.angebotId];
     // Das Angebot eines Kaufs wird nie entfernt (angebote/engine `behalten`); fehlt es, ist der Stand beschädigt.
     if (!angebot) throw new Error(`Objekt ${id}: Angebot ${objekt.angebotId} fehlt, Einheit nicht ableitbar`);
-    const u = uebernahmeAnlegen({ seed: alt.meta.seed, objekt, angebot, mvNr: mvNr + 1 });
+    const u = uebernahmeAnlegen({
+      seed: alt.meta.seed,
+      objekt,
+      angebot,
+      mvNr: mvNr + 1,
+      ohneAngebot: true,
+    });
     einheiten[u.einheit.id] = u.einheit;
     if (u.mieter && u.vertrag) {
       mvNr += 1;

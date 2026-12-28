@@ -1,8 +1,8 @@
 /**
  * WEG-Engine (02 §1.5 A03, A15, §2.10, Z8, Z10): Hausgeld je Objekt und Monat ab Nutzen-Lasten-Wechsel, aufgeteilt nach den
  * Positionen des Wirtschaftsplans (umlagefähige Positionen mit `betrkvNr`, nicht umlagefähige und Rücklage je als eine
- * Buchung). Der Eigentümer trägt es voll, unabhängig vom Vermietungsstatus (INV-36). Die WEG eines Objekts entsteht beim
- * ersten Hausgeld deterministisch aus dem Seed. Im Dezember bucht A15 die Abrechnungsspitze der WEG-Jahresabrechnung.
+ * Buchung). Der Eigentümer trägt es voll, unabhängig vom Vermietungsstatus (INV-36). Die WEG eines Objekts kommt beim
+ * ersten Hausgeld in den Spielstand; fest steht sie schon mit dem Angebot (`wegVorKauf`, Z25). Im Dezember bucht A15 die Abrechnungsspitze der WEG-Jahresabrechnung.
  */
 import type { Draft } from 'immer';
 import type { Angebot } from '../angebote/typen.ts';
@@ -17,7 +17,7 @@ import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
-import { hausgeld, ruecklageZufuehrungMonat, wegErzeugen, wegIdFuer } from './hausgeld.ts';
+import { hausgeld, ruecklageZufuehrungMonat, wegIdFuer, wegVorKauf } from './hausgeld.ts';
 import type { Weg, WegAbrechnungsPosten } from './typen.ts';
 import { versammlungA09 } from './versammlung.ts';
 
@@ -39,7 +39,7 @@ function hausgeldA03(ctx: SchrittKontext): void {
     const a = s.angebote[o.angebotId] as Angebot | undefined;
     if (!a || monat < o.nlw || objektArt(o) === 'MFH') continue;
     const vorhanden = Object.hasOwn(s.weg, wegIdFuer(o.id)) ? s.weg[wegIdFuer(o.id)] : undefined;
-    const weg = vorhanden ?? wegErzeugen(o.id, a.wahr.hausgeldCent, ctx.rng);
+    const weg = vorhanden ?? wegVorKauf(a, s.meta.seed, monat, o.id);
     const b = bezug(o.id, 'A03');
     let nicht = 0;
     let ruecklage = 0;
