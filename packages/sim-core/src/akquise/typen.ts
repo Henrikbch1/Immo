@@ -11,6 +11,7 @@
  * - GEWERKE, FEUCHTE, WEG, GRUNDBUCH: Kosten des zugehörigen Mangels in Cent (0 = keiner), siehe `MANGEL_JE_MERKMAL`.
  */
 import type { MangelCode } from '../angebote/typen.ts';
+import type { DokumentWissen } from '../dokumente/typen.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
@@ -88,6 +89,8 @@ export interface AngebotsWissen {
   befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
   /** Dein Rundgang (ZR). Fehlt vor dem Termin und bei Besichtigungen von vor ZR. */
   rundgang?: RundgangWissen;
+  /** Dein Stapel Unterlagen (Z25). Fehlt vor der Lieferung und bei Unterlagen von vor Z25. */
+  dokumente?: DokumentWissen;
   /** Einbaujahre aus den Unterlagen (ZR). */
   einbauJahre?: Partial<Record<BauteilTyp, number>>;
   /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */

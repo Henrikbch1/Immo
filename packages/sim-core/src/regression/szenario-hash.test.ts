@@ -45,6 +45,7 @@ describe('Hash je Szenario (Golden)', () => {
     // ZR T2: neuer Hash. Im Vergleich beider Stände ändert sich nur `angebote.*.wahr.maengel[].bauteil`: Das Gewerk trifft nicht mehr
     // immer die Heizung. Preise, Kosten und Zufallsströme sind gleich.
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
-    expect(spielstandHash(s)).toBe('54ca1b394ac02098622575875ae4bee73f3e387a5390d90461a53306a15ebe27');
+    // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('5c24b50e4a56063cc0212fbf05ce239962339b0a765dfc59f7455354a2710d11');
   });
 });

@@ -71,6 +71,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   KONTO_NEGATIV: 'Konto im Minus',
   BESICHTIGUNG_TERMIN: 'Besichtigungstermin',
   BESICHTIGUNG_ERGEBNIS: 'Ergebnis einer Besichtigung',
+  UNTERLAGEN_DA: 'Unterlagen angekommen',
   UNTERLAGEN_ERGEBNIS: 'Ergebnis der Unterlagenprüfung',
   GUTACHTER_ERGEBNIS: 'Bericht des Gutachters',
   MANGEL_ENTDECKT: 'Mangel entdeckt',

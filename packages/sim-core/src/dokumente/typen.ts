@@ -27,7 +27,7 @@ export type StellenId = `${DokumentArt}.${string}`;
  * Was eine Stelle wert ist. Verlässt den Kern erst nach dem Abschluss (INV-09). `GUT_ZU_WISSEN`: ein echter Prüfpunkt, für den das Spiel keine
  * Folge kennt. `HARMLOS`: klingt vielleicht nach etwas, ist aber üblich.
  */
-export type Urteil = 'WICHTIG' | 'STIMMT' | 'GUT_ZU_WISSEN' | 'HARMLOS';
+export type StellenUrteil = 'WICHTIG' | 'STIMMT' | 'GUT_ZU_WISSEN' | 'HARMLOS';
 
 /** Was eine angestrichene Stelle in deine Akte schreibt (beim Abschluss, `logik.ts`). */
 export type Beitrag =
@@ -47,7 +47,7 @@ export interface DokumentStelle {
   /** Fassung des Textes ab 0. */
   variante: number;
   werte: DokumentWerte;
-  urteil: Urteil;
+  urteil: StellenUrteil;
   beitrag?: Beitrag[];
 }
 
@@ -57,4 +57,17 @@ export interface Dokument {
   kopf: DokumentWerte;
   /** Leer beim Energieausweis: Den zeigt das Blatt aus `energie/`, dort gibt es nichts anzustreichen. */
   stellen: DokumentStelle[];
+}
+
+/** Was du mit einem Stapel gemacht hast (`AngebotsWissen.dokumente`). Der Inhalt steht nie hier, er folgt aus Angebot, Seed und Monat. */
+export interface DokumentWissen {
+  /** Monat der Lieferung: Danach richtet sich der Stand der Rücklage. */
+  geliefert: MonthIndex;
+  offen: boolean;
+  /** true: du liest selbst. false: nach der Checkliste abgearbeitet. */
+  selbst: boolean;
+  /** Mit den unwichtigen Seiten (Profi). */
+  zusatz?: true;
+  gelesen: DokumentArt[];
+  angestrichen: StellenId[];
 }

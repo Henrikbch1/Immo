@@ -14,6 +14,7 @@ import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/b
 import type { NkaModus } from '../betriebskosten/typen.ts';
 import { gutachtenFehler, wendeGutachtenBefehlAn } from '../bewertung/gutachten.ts';
 import { delegationsFehler, wendeDelegationsBefehlAn } from '../dienstleister/befehle.ts';
+import { type DokumentBefehlDaten, dokumentFehler, wendeDokumentAn } from '../dokumente/befehle.ts';
 import { gebaeudeFehler, wendeGebaeudeBefehlAn } from '../gebaeude/befehle.ts';
 import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
 import type { UmlageVerfahren } from '../gebaeude/umlage559.ts';
@@ -65,6 +66,7 @@ export type Befehl =
   /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, der Termin ist nach `acq.dauer.besichtigung`. */
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
   | (BefehlBasis & RundgangBefehlDaten)
+  | (BefehlBasis & DokumentBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -369,7 +371,11 @@ export type FehlerCode =
   | 'STELLE_GESEHEN'
   | 'STELLE_UNGESEHEN'
   | 'STELLE_OHNE_ZEICHEN'
-  | 'CHECKLISTE_GESPERRT';
+  | 'CHECKLISTE_GESPERRT'
+  | 'KEIN_STAPEL'
+  | 'DOKUMENT_UNBEKANNT'
+  | 'DOKUMENT_GELESEN'
+  | 'DOKUMENT_UNGELESEN';
 
 export interface Fehler {
   code: FehlerCode;
@@ -634,6 +640,10 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'stelleAnstreichen':
     case 'rundgangBeenden':
       return rundgangFehler(stand, b);
+    case 'dokumentLesen':
+    case 'dokumentAnstreichen':
+    case 'dokumenteAbschliessen':
+      return dokumentFehler(stand, b);
   }
 }
 
@@ -890,6 +900,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'stelleAnstreichen':
     case 'rundgangBeenden': {
       neu = wendeRundgangAn(stand, b);
+      break;
+    }
+    case 'dokumentLesen':
+    case 'dokumentAnstreichen':
+    case 'dokumenteAbschliessen': {
+      neu = wendeDokumentAn(stand, b);
       break;
     }
   }

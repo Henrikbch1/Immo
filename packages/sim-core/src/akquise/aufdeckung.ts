@@ -183,12 +183,8 @@ function istBesser(neu: Wissensstand, alt: Wissensstand | undefined): boolean {
   return wissensRang(neu) >= wissensRang(alt);
 }
 
-/** Arbeitet ein Ergebnis ein: Merkmale nur, wenn sie das Wissen verbessern, Auftrag von laufend nach erledigt. */
-export function einarbeiten(
-  w: AngebotsWissen,
-  erg: AufdeckungsErgebnis,
-  auftrag: Pruefauftrag,
-): AngebotsWissen {
+/** Übernimmt ein Ergebnis in die Akte: Merkmale nur, wenn sie das Wissen verbessern. */
+export function uebernehme(w: AngebotsWissen, erg: AufdeckungsErgebnis): AngebotsWissen {
   const merkmale = { ...w.merkmale };
   for (const m of MERKMALE) {
     const neu = erg.merkmale[m];
@@ -197,12 +193,23 @@ export function einarbeiten(
   return {
     ...w,
     merkmale,
-    laufend: w.laufend.filter((l) => l !== auftrag),
-    erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
     befunde: { ...w.befunde, ...erg.befunde },
     befundBauteile: { ...w.befundBauteile, ...erg.bauteile },
     ...(erg.einbauJahre || w.einbauJahre ? { einbauJahre: { ...w.einbauJahre, ...erg.einbauJahre } } : {}),
     ...(erg.einheiten ? { einheiten: erg.einheiten } : w.einheiten ? { einheiten: w.einheiten } : {}),
+  };
+}
+
+/** Arbeitet ein Ergebnis ein und verschiebt den Auftrag von laufend nach erledigt. */
+export function einarbeiten(
+  w: AngebotsWissen,
+  erg: AufdeckungsErgebnis,
+  auftrag: Pruefauftrag,
+): AngebotsWissen {
+  return {
+    ...uebernehme(w, erg),
+    laufend: w.laufend.filter((l) => l !== auftrag),
+    erledigt: [...w.erledigt, { ...auftrag, ergebnis: 'FERTIG' }],
   };
 }
 

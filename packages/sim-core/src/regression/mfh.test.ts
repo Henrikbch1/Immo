@@ -277,9 +277,9 @@ describe('Angebote und Prüfung (T2)', () => {
     expect(JSON.stringify(sicht0)).not.toContain(
       `rueckstandCent":${String(a.wahr.einheiten?.find((e) => e.rueckstandCent > 0)?.rueckstandCent ?? -1)}`,
     );
-    // Unterlagen anfordern, Monat laufen lassen: je Einheit steht die geprüfte Miete im Wissen.
+    // Unterlagen anfordern und die Checkliste lesen lassen: je Einheit steht die geprüfte Miete im Wissen.
     let x = tue(s, WELT, { typ: 'unterlagenAnfordern', angebotId: a.id });
-    x = monate(x, WELT, 3);
+    x = monate(x, WELT, 4);
     const w = x.wissen[a.id];
     expect(w?.einheiten?.length).toBe(a.wahr.einheiten?.length);
     a.wahr.einheiten?.forEach((e, i) => {

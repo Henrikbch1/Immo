@@ -54,7 +54,8 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // Angebote der Art MFH (Flächen und was daraus folgt).
     // ZR T2: neuer Hash. Es ändert sich nur `angebote.*.wahr.maengel[].bauteil` (Gewerk auch an Elektrik, Dach und Fenstern).
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
-    expect(spielstandHash(s)).toBe('63124136835da9b5d8b305ffe7957a626e84d3c6d70ce6044581be6e186f8e08');
+    // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('b4fcf9f3cc28aebaf4316fc92f3974847ab95033b1805e8308a4b0c0a1a35e64');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

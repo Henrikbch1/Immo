@@ -14,7 +14,7 @@ import { pw } from '../parameter/parameter.ts';
 import { spielerSicht } from '../projektion/spielerSicht.ts';
 import { anlassVorBefehl } from '../speichern/keyframes.ts';
 import { migriere } from '../speichern/migration.ts';
-import type { Spielstand } from '../speichern/spielstand.ts';
+import { SCHEMA_VERSION, type Spielstand } from '../speichern/spielstand.ts';
 import { vieleAngebote } from '../testhelfer/angebote.ts';
 import { SEED, tue, weltMit } from '../testhelfer/bestand.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
@@ -147,7 +147,7 @@ describe('Termin', () => {
     };
     const alt = { ...s, meta: { ...s.meta, schemaVersion: 10 } };
     const t = monatsSchritt(migriere(alt), WELT);
-    expect(t.meta.schemaVersion).toBe(11);
+    expect(t.meta.schemaVersion).toBe(SCHEMA_VERSION);
     if (t.angebote[eins]?.status === 'AKTIV') expect(rundgangSicht(t, eins)?.offen).toBe(true);
     expect(rundgangSicht(t, zwei)).toBeNull();
     expect(t.wissen[zwei]?.erledigt).toHaveLength(1);

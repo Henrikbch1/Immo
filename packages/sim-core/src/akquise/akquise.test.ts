@@ -239,7 +239,7 @@ describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
     );
   });
 
-  it('Unterlagen: 1 bis 2 Monate, Ergebnis nennt Exposé und Unterlage', () => {
+  it('Unterlagen: 1 bis 2 Monate bis zum Stapel, einen Monat später nennt die Checkliste Exposé und Unterlage', () => {
     let s = start();
     const a = erstesAngebot(s);
     s = anwenden(s, befehl(s, { typ: 'unterlagenAnfordern', angebotId: a.id }));
@@ -249,7 +249,11 @@ describe('Befehle besichtigungBuchen und unterlagenAnfordern', () => {
     expect(dauer).toBeLessThanOrEqual(P.dauerUnterlagenMax);
     for (let i = 0; i < dauer; i++) s = monatsSchritt(s, WELT);
     expect(s.angebote[a.id]?.status).toBe('AKTIV'); // bei diesem Seed nicht weggekauft
-    const n = s.posteingang[`UNTERLAGEN_ERGEBNIS-${s.uhr.monat}-${a.id}`];
+    const geliefert = s.uhr.monat;
+    expect(s.posteingang[`UNTERLAGEN_DA-${geliefert}-${a.id}`]?.params).toMatchObject({ angebotId: a.id });
+    expect(spielerSicht(s, a.id).wissen.WOHNFLAECHE.stufe).toBe('ANGABE');
+    s = monatsSchritt(s, WELT);
+    const n = s.posteingang[`UNTERLAGEN_ERGEBNIS-${geliefert}-${a.id}`];
     expect(n?.params).toMatchObject({
       WOHNFLAECHE: a.wahr.flaecheM2x100,
       EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100,

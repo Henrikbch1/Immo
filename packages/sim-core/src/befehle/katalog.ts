@@ -65,6 +65,18 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   genauerHinsehen: { irreversibel: true, ohneCheckpoint: () => true },
   stelleAnstreichen: { irreversibel: false },
   rundgangBeenden: { irreversibel: (_s, b) => b.typ === 'rundgangBeenden' && b.checkliste === true },
+  /** Z25: Ein geöffnetes Dokument ist gelesen. Nur vor dem ersten eines Stapels entsteht ein Entscheidungspunkt. */
+  dokumentLesen: {
+    irreversibel: true,
+    ohneCheckpoint: (s, b) =>
+      b.typ === 'dokumentLesen' && (s.wissen[b.angebotId]?.dokumente?.gelesen.length ?? 0) > 0,
+  },
+  dokumentAnstreichen: { irreversibel: false },
+  /** Z25: Mit dem Abschluss kommt die Auflösung. */
+  dokumenteAbschliessen: {
+    irreversibel: true,
+    ohneCheckpoint: (_s, b) => b.typ === 'dokumenteAbschliessen' && b.checkliste !== true,
+  },
   /** ZF: Kosten und Dauer stehen in der Vorschau, es fällt kein Wurf. */
   mangelBeheben: { irreversibel: false },
   dealStarten: { irreversibel: false },

@@ -205,7 +205,8 @@ function einbauText(p: Param): string[] {
 }
 
 function unterlagenText(p: Param): string[] {
-  const absaetze = [`Die Unterlagen für ${wohnung(p)} sind da.`];
+  const haus = p.objektart === 'MFH';
+  const absaetze = [`Es geht um ${haus ? 'das Haus' : wohnung(p)}.`];
   const wf = zahl(p, 'WOHNFLAECHE');
   const wfExpose = zahl(p, 'EXPOSE_WOHNFLAECHE');
   absaetze.push(
@@ -237,11 +238,13 @@ function unterlagenText(p: Param): string[] {
     );
   }
   const weg = zahl(p, 'WEG');
-  absaetze.push(
-    weg > 0
-      ? `Laut Protokollen der Eigentümerversammlung ist eine Sonderumlage von rund ${euro(weg, true)} beschlossen oder angekündigt.`
-      : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
-  );
+  // Ein Haus im Alleineigentum hat keine Eigentümerversammlung.
+  if (!haus)
+    absaetze.push(
+      weg > 0
+        ? `Laut Protokollen der Eigentümerversammlung ist eine Sonderumlage von rund ${euro(weg, true)} beschlossen oder angekündigt.`
+        : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
+    );
   const grundbuch = zahl(p, 'GRUNDBUCH');
   absaetze.push(
     grundbuch > 0
@@ -554,8 +557,15 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Ergebnis deiner Besichtigung',
     text: (n) => besichtigungText(n.params),
   },
-  UNTERLAGEN_ERGEBNIS: {
+  UNTERLAGEN_DA: {
     titel: () => 'Die Unterlagen sind da',
+    text: (n) => [
+      `Für ${n.params.objektart === 'MFH' ? 'das Haus' : wohnung(n.params)} sind ${zahl(n.params, 'dokumente')} Dokumente angekommen. Wie alt die Bauteile sind, findest du schon beim Angebot.`,
+      'Deine Checkliste geht den Rest bis zum Monatsende durch. Danach bekommst du das Ergebnis: Miete, Fläche und was in Protokollen und Grundbuch steht.',
+    ],
+  },
+  UNTERLAGEN_ERGEBNIS: {
+    titel: () => 'Deine Checkliste ist die Unterlagen durchgegangen',
     text: (n) => unterlagenText(n.params),
   },
   GUTACHTER_ERGEBNIS: {
@@ -1067,12 +1077,16 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
   KEIN_TERMIN: 'Für dieses Angebot hast du gerade keinen Termin.',
-  STELLE_UNBEKANNT: 'Diese Stelle gibt es im Rundgang nicht.',
+  STELLE_UNBEKANNT: 'Diese Stelle gibt es hier nicht.',
   STELLE_GESEHEN: 'Das hast du dir schon angesehen.',
   STELLE_UNGESEHEN: 'Sieh dir die Stelle erst an.',
   STELLE_OHNE_ZEICHEN: 'An dieser Stelle ist dir nichts aufgefallen.',
   CHECKLISTE_GESPERRT:
-    'Nach der Checkliste kannst du besichtigen, wenn du oft genug selbst durchgegangen bist und diesen Rundgang noch nicht begonnen hast.',
+    'Nach der Checkliste geht es erst, wenn du das oft genug selbst gemacht und dieses Mal noch nicht angefangen hast.',
+  KEIN_STAPEL: 'Zu diesem Angebot liegen keine offenen Unterlagen bereit.',
+  DOKUMENT_UNBEKANNT: 'Dieses Dokument ist nicht dabei.',
+  DOKUMENT_GELESEN: 'Dieses Dokument hast du schon geöffnet.',
+  DOKUMENT_UNGELESEN: 'Öffne das Dokument erst.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
   MODUS_UNGUELTIG: 'Wähle, wann der Monatsbericht erscheinen soll.',
@@ -1219,6 +1233,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   genauerHinsehen: { tat: 'Genauer hingesehen', knopf: 'Genauer hinsehen' },
   stelleAnstreichen: { tat: 'Anstrich geändert', knopf: 'Anstreichen' },
   rundgangBeenden: { tat: 'Rundgang beendet', knopf: 'Rundgang beenden' },
+  dokumentLesen: { tat: 'Dokument geöffnet', knopf: 'Öffnen' },
+  dokumentAnstreichen: { tat: 'Anstrich geändert', knopf: 'Anstreichen' },
+  dokumenteAbschliessen: { tat: 'Stapel abgeschlossen', knopf: 'Stapel abschließen' },
   unterlagenAnfordern: { tat: 'Unterlagen angefordert', knopf: 'Unterlagen anfordern' },
   gutachterBestellen: { tat: 'Gutachter bestellt', knopf: 'Gutachter bestellen' },
   mangelBeheben: { tat: 'Sanierung beauftragt', knopf: 'Feuchte sanieren lassen' },

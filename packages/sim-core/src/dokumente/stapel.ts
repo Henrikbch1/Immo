@@ -20,7 +20,7 @@ import { vorgeschichteVorKauf } from '../vermietung/uebernahme.ts';
 import { hausgeld, ruecklageAnteilCent, wegVorKauf } from '../weg/hausgeld.ts';
 import type { Weg } from '../weg/typen.ts';
 import { versammlungsMonat } from '../weg/versammlung.ts';
-import type { Beitrag, Dokument, DokumentArt, DokumentStelle, StellenId, Urteil } from './typen.ts';
+import type { Beitrag, Dokument, DokumentArt, DokumentStelle, StellenId, StellenUrteil } from './typen.ts';
 
 const EINS = 10_000;
 
@@ -41,7 +41,7 @@ const trifft = (k: Kontext, id: StellenId, anteilBp: number): boolean =>
 function stelle(
   k: Kontext,
   id: StellenId,
-  urteil: Urteil,
+  urteil: StellenUrteil,
   werte: DokumentStelle['werte'] = {},
   beitrag?: Beitrag[],
 ): DokumentStelle {
@@ -70,7 +70,7 @@ function hausgeldBeitrag(positionen: readonly Position[]): Extract<Beitrag, { ar
 const richtwertCent = (a: Angebot): Cents =>
   cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * a.expose.flaecheM2x100) / 100));
 
-function kostenUrteil(istCent: number, richtCent: number): Urteil {
+function kostenUrteil(istCent: number, richtCent: number): StellenUrteil {
   const abstand = Math.abs(istCent - richtCent) * EINS;
   return abstand >= richtCent * pw('dokument.wichtig.hausgeld') ? 'WICHTIG' : 'STIMMT';
 }
@@ -222,7 +222,7 @@ function kostenaufstellung(k: Kontext): Dokument {
 function mietvertrag(k: Kontext): Dokument {
   const { wahr, expose } = k.a;
   const schwelle = pw('dokument.wichtig.angabe');
-  const angabe = (echt: number, laut: number): Urteil =>
+  const angabe = (echt: number, laut: number): StellenUrteil =>
     weicht(echt, laut, schwelle) ? 'WICHTIG' : 'STIMMT';
   const stellen: DokumentStelle[] = [];
   if (wahr.einheiten) {

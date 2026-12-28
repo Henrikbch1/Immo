@@ -10,6 +10,7 @@ const NAME: Partial<Record<BefehlTyp, string>> = {
   besichtigungBuchen: 'Besichtigung',
   stelleAnsehen: 'Rundgang',
   genauerHinsehen: 'Rundgang',
+  dokumentLesen: 'Unterlagen',
   unterlagenAnfordern: 'Unterlagenanforderung',
   gutachterBestellen: 'Bestellung des Gutachters',
   kaufangebot: 'Kaufangebot',

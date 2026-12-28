@@ -34,7 +34,7 @@ import type { Weg } from '../weg/typen.ts';
 import type { WertungZustand } from '../wertung/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -85,6 +85,8 @@ export type NachrichtCode =
   | 'BESICHTIGUNG_ERGEBNIS'
   /** ZR: Der Besichtigungstermin ist diesen Monat, der Rundgang ist offen. */
   | 'BESICHTIGUNG_TERMIN'
+  /** Z25: Der Stapel Unterlagen liegt bereit. `UNTERLAGEN_ERGEBNIS` meldet, was deine Checkliste gefunden hat. */
+  | 'UNTERLAGEN_DA'
   | 'UNTERLAGEN_ERGEBNIS'
   /** ZF: Bericht des Gutachters vor dem Kauf (Parameter wie bei den anderen Prüfschritten). */
   | 'GUTACHTER_ERGEBNIS'

@@ -77,7 +77,7 @@ function pruefStaende(): Spielstand[] {
   s = anwenden(s, befehl(s, { typ: 'besichtigungBuchen', angebotId: weg }));
   const a = s.angebote[weg];
   if (a) s = { ...s, angebote: { ...s.angebote, [weg]: { ...a, status: 'WEGGEKAUFT' } } };
-  s = monatsSchritt(monatsSchritt(s, welt), welt);
+  for (let i = 0; i < 3; i++) s = monatsSchritt(s, welt);
   return [s];
 }
 
