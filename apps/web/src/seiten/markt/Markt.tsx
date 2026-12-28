@@ -228,6 +228,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
           <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">Karte und Regionen</summary>
           <Suspense fallback={<p role="status">Karte wird geladen.</p>}>
             <MarktKarte
+              markt={alle}
               regionen={optionen}
               ausgewaehlt={suche.region}
               onWaehle={(region) => setze({ ...suche, region: region ?? ALLE_REGIONEN })}
