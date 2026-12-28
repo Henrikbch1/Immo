@@ -72,6 +72,7 @@ export function Lektion({ id }: { id: string }) {
   };
   const objekt = mitObjekt(l);
   const beispiel = startFall(l);
+  const start = startFall(l, mitEigenen ? eigen?.fall : null);
   const naechste = naechsteLektion(l.id);
   const { nr, von } = platz(l);
   const eigenesBeispiel = Boolean(l.fall?.kaufpreis || l.fall?.flaeche);
@@ -140,7 +141,12 @@ export function Lektion({ id }: { id: string }) {
                 <TextMitBegriffen text={s.text} />
               </p>
             ) : s.art === 'REGLER' ? (
-              <ReglerSchritt s={s} fall={fall} setze={(w) => setFall(setzeFeld(fall, s.feld, w))} />
+              <ReglerSchritt
+                s={s}
+                fall={fall}
+                start={start}
+                setze={(w) => setFall(setzeFeld(fall, s.feld, w))}
+              />
             ) : s.art === 'RECHNUNG' ? (
               <RechnungSchritt
                 s={s}
