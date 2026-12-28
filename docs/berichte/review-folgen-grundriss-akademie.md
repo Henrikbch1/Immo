@@ -49,3 +49,13 @@ davon Z24 fein ausgearbeitet. Ein eigener Plan für den Rundgang ist entfallen, 
 ## Prüfungen (zusammengeführter Stand)
 - Lint, Typprüfung, 2.368 Unit-Tests in 295 Dateien und Build grün.
 - E2E: 361 bestanden, 15 übersprungen (wie im Lauf zu ZR), 0 rot, 6,5 Minuten.
+
+## Nachtrag 28.12.2026: zweite Prüfung, vier Punkte behoben
+| Befund | Korrektur |
+|---|---|
+| Im Mehrfamilienhaus ging ein alter Mietrückstand auf dich über und zählte bei der Kündigung mit, die Nachricht sagte das Gegenteil | Fällige Mieten bleiben beim Verkäufer (§ 566 BGB), wie bei der Wohnung; der Mieter zahlt weiter schlechter |
+| Zwei Gemeinschaften mit Versammlung im selben Monat: Einladung, Ergebnis und Fälligkeit der einen überschrieben die der anderen | Nachrichtenschlüssel mit Kennung der Gemeinschaft |
+| „Mit meinen Zahlen rechnen“: Der Regler zeigte den Rand seiner Spanne, die Rechnung nahm den eigenen Wert | Die Spanne schließt den eigenen Wert ein, angezeigt wird der Wert der Rechnung |
+| „In die Küche kommst du nur durch …“ stand unter „Spricht dafür“, „Das Bad hat ein Fenster“ unter „Spricht dagegen“ | Die Seite folgt aus dem Satz; eine Küche am Wohnzimmer wird nicht genannt; bei mehreren gefangenen Räumen steht der, der am meisten stört |
+
+Kein Golden und kein Determinismus-Hash hat sich geändert.
