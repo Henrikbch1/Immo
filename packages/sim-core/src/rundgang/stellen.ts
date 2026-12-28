@@ -62,8 +62,10 @@ export const STELLE_BAUTEIL: Readonly<Partial<Record<Stelle, BauteilTyp>>> = {
   FENSTER: 'FENSTER',
 };
 
-/** Stellen, an denen sich Feuchte zeigen kann. */
-export const FEUCHTE_STELLEN = ['KELLER', 'BAD', 'AUSSENECKE'] as const satisfies readonly Stelle[];
+/** Wo sich Feuchte zeigt. Der Keller gehört bei der Wohnung der Gemeinschaft: Ein Schaden dort ist eine Umlage, kein Mangel deiner Wohnung. */
+export function feuchteOrte(objektart: Objektart): readonly Stelle[] {
+  return objektart === 'ETW' ? ['BAD', 'AUSSENECKE'] : ['KELLER', 'BAD', 'AUSSENECKE'];
+}
 
 /** Diese Stellen messen etwas (Lage, Fläche) und zeigen kein Zeichen. */
 export function istMessung(stelle: Stelle): stelle is 'UMGEBUNG' | 'FLAECHE' {
@@ -71,7 +73,7 @@ export function istMessung(stelle: Stelle): stelle is 'UMGEBUNG' | 'FLAECHE' {
 }
 
 /**
- * Zu welcher Zeile deiner Akte ein Zeichen an dieser Stelle gehört. In der Wohnung zahlt Dach, Fassade, Fenster und Rohre die
+ * Zu welcher Zeile deiner Akte ein Zeichen an dieser Stelle gehört. In der Wohnung zahlt Dach, Fassade, Fenster und Keller die
  * Gemeinschaft: Das ist ein Verdacht auf eine Sonderumlage. null: nur ein Eindruck, kein großer Posten.
  */
 export function merkmalZu(
@@ -80,7 +82,7 @@ export function merkmalZu(
   wo?: Blick['wo'],
 ): Extract<Merkmal, 'GEWERKE' | 'FEUCHTE' | 'WEG'> | null {
   if (stelle === 'BAD' || stelle === 'AUSSENECKE') return 'FEUCHTE';
-  if (stelle === 'KELLER') return wo === 'ROHRE' ? (objektart === 'ETW' ? 'WEG' : 'GEWERKE') : 'FEUCHTE';
+  if (stelle === 'KELLER') return objektart === 'ETW' ? 'WEG' : wo === 'ROHRE' ? 'GEWERKE' : 'FEUCHTE';
   if (stelle === 'HEIZUNG' || stelle === 'SICHERUNGSKASTEN') return 'GEWERKE';
   // Im eigenen Haus gibt es (noch) keinen Mangel an der Fassade: Ein Zeichen dort ist nur ein Eindruck.
   if (stelle === 'FASSADE') return objektart === 'ETW' ? 'WEG' : null;

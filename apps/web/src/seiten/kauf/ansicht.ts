@@ -561,6 +561,8 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
 
   const risiken: string[] = [];
   if (!beendet && !beurkundet) {
+    const papier = papierRisiko(s, d);
+    if (papier) risiken.push(papier);
     if (!hatZusage && einigung)
       risiken.push('Ohne Finanzierungszusage kann es sein, dass du den Kaufpreis nicht zahlen kannst.');
     risiken.push(
@@ -656,6 +658,20 @@ export interface Pruefung {
   zusammenfassung: string[];
   offenePunkte: string[];
   aktionText: string;
+}
+
+/** Was vor dem Termin bei den Unterlagen noch fehlt (Z25). Warnt nur, gesperrt wird nichts. */
+function papierRisiko(s: Spielstand, d: Deal): string | null {
+  const w = s.wissen[d.angebotId];
+  const da = w?.erledigt.some((e) => e.art === 'UNTERLAGEN' && e.ergebnis === 'FERTIG') ?? false;
+  if (!da)
+    return w?.laufend.some((x) => x.art === 'UNTERLAGEN')
+      ? 'Die Unterlagen zum Objekt sind noch unterwegs. Beurkundest du jetzt, erfährst du zu spät, was darin steht.'
+      : 'Du hast keine Unterlagen zum Objekt angefordert. Hausgeld, Rückstände und Baulasten kennst du also nicht.';
+  if (!w?.dokumente?.offen) return null;
+  return w.dokumente.gelesen.length > 0
+    ? 'Dein Stapel Unterlagen ist noch offen. Deine Anstriche zählen erst, wenn du ihn abschließt.'
+    : 'Die Unterlagen liegen ungelesen da.';
 }
 
 /** Inhalte des Prüfschritts vor der Beurkundung (O-05): Zusammenfassung, offene Punkte, konkreter Knopftext. */

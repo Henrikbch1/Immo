@@ -349,6 +349,33 @@ function alterRueckblick(p: Param): string {
   return hat(p, 'einbauJahr') ? ` Das Einbaujahr ${String(p.einbauJahr)} stand in deiner Akte.` : '';
 }
 
+/** Fundstelle im Papier als Satzteil, dazu das Dokument für den zweiten Satz. */
+function papierOrt(p: Param): { ort: string; dokument: string } {
+  const nr = zahl(p, 'papierNr');
+  const stelle = String(p.papierStelle);
+  if (stelle.startsWith('PROTOKOLL.'))
+    return { ort: `im Protokoll unter Tagesordnungspunkt ${nr}`, dokument: 'das Protokoll' };
+  if (stelle.startsWith('LASTEN.'))
+    return { ort: 'im Baulastenverzeichnis', dokument: 'Grundbuch und Baulasten' };
+  if (stelle.startsWith('MIETVERTRAG.EINHEIT.'))
+    return { ort: `in der Mieterliste bei Einheit ${nr}`, dokument: 'die Mieterliste' };
+  return { ort: 'beim Mietvertrag unter Zahlungen', dokument: 'den Mietvertrag' };
+}
+
+/** Rückblick auf die Unterlagen (Z25): wo es stand und was du mit der Stelle gemacht hattest. Leer, wenn es nicht darin stand. */
+function papierRueckblick(p: Param): string | null {
+  if (p.papierStand === undefined) return null;
+  const { ort, dokument } = papierOrt(p);
+  const danach: Readonly<Record<string, string>> = {
+    NICHT_GEOEFFNET: `Du hattest ${dokument} nicht geöffnet.`,
+    UEBERLESEN: `Du hattest ${dokument} gelesen und die Stelle nicht angestrichen.`,
+    NICHT_ABGESCHLOSSEN:
+      'Du hattest die Stelle angestrichen, den Stapel aber nicht abgeschlossen. Deshalb zählte sie nicht.',
+    ANGESTRICHEN: 'Du hattest die Stelle angestrichen.',
+  };
+  return `Es stand ${ort}. ${danach[String(p.papierStand)] ?? ''}`.trim();
+}
+
 function rueckblickText(p: Param): string {
   const ja = (k: string) => zahl(p, k) === 1;
   if (p.mangel === 'GEWERK' || p.mangel === 'FEUCHTE') {
@@ -361,6 +388,8 @@ function rueckblickText(p: Param): string {
       return 'Bei deiner Besichtigung ist es dir nicht aufgefallen. Einen Gutachter hattest du nicht bestellt.';
     return 'Du hast ohne Besichtigung gekauft. Dort hättest du mindestens einen Hinweis bekommen können.';
   }
+  const papier = papierRueckblick(p);
+  if (papier) return papier;
   if (ja('unterlagen')) return 'In den Unterlagen vor dem Kauf stand davon nichts.';
   return `Du hast ohne Unterlagen gekauft. ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
 }

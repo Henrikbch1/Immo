@@ -4,12 +4,14 @@
  */
 import { type AngebotsWissen, MANGEL_JE_MERKMAL, type PruefArt } from '../akquise/typen.ts';
 import type { AngebotWahrheit, MangelCode } from '../angebote/typen.ts';
+import { objektArt } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
+import type { PapierFund } from '../dokumente/rueckblick.ts';
 import { type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { standDer } from '../rundgang/select.ts';
-import { FEUCHTE_STELLEN, STELLE_BAUTEIL } from '../rundgang/stellen.ts';
-import { STELLEN, type Stelle } from '../rundgang/typen.ts';
+import { feuchteOrte, STELLE_BAUTEIL } from '../rundgang/stellen.ts';
+import { STELLEN } from '../rundgang/typen.ts';
 import type { Nachricht } from '../speichern/spielstand.ts';
 import { info } from '../vermietung/meldung.ts';
 import { bauteilZu } from './bauteil.ts';
@@ -53,24 +55,28 @@ function gemacht(w: AngebotsWissen | undefined, art: PruefArt): boolean {
  * Hinweis gab: ob du die Stelle im Rundgang gar nicht angesehen, gesehen oder angestrichen hattest (ZR). Den Satz formuliert die Oberfläche; er sagt nur, was in der Akte steht.
  */
 export function fundNachricht(
-  o: Pick<Objekt, 'id' | 'angebotId'>,
+  o: Pick<Objekt, 'id' | 'angebotId' | 'art'>,
   m: ObjektMangel,
   durch: MangelFund,
   w: AngebotsWissen | undefined,
   monat: MonthIndex,
   vermietet: boolean,
+  /** Wo der Mangel in deinen Unterlagen stand (`dokumente/rueckblick.ts`). */
+  papier: PapierFund | null,
 ): Nachricht {
   const stand = w?.merkmale[MANGEL_JE_MERKMAL[m.code]];
   // Prüfungen von vor ZR kennen keinen Rundgang: Dort war eine Spanne über null der Hinweis.
   const hinweis =
     !w?.rundgang && stand?.stufe === 'SCHAETZUNG' && stand.basis === 'BESICHTIGUNG' && stand.spanne[1] > 0;
-  const stellen = STELLEN.filter((x) =>
-    m.code === 'FEUCHTE'
-      ? (FEUCHTE_STELLEN as readonly Stelle[]).includes(x) &&
-        // Rostige Rohre im Keller sind kein Hinweis auf Feuchte in der Wand.
-        w?.rundgang?.gesehen[x]?.wo !== 'ROHRE'
-      : m.bauteil !== undefined && STELLE_BAUTEIL[x] === m.bauteil && w?.rundgang?.gesehen[x]?.wo !== 'WAND',
-  );
+  const objektart = objektArt(o);
+  const imHaus = w?.rundgang?.gesehen.KELLER?.wo;
+  const stellen = STELLEN.filter((x) => {
+    // Im Haus entscheidet der Ort im Keller: Nasse Wände sind kein Hinweis auf Leitungen, rostige Rohre keiner auf Feuchte.
+    const wo = x === 'KELLER' && objektart === 'MFH' ? imHaus : undefined;
+    return m.code === 'FEUCHTE'
+      ? feuchteOrte(objektart).includes(x) && wo !== 'ROHRE'
+      : m.bauteil !== undefined && STELLE_BAUTEIL[x] === m.bauteil && wo !== 'WAND';
+  });
   return {
     ...info('MANGEL_ENTDECKT', monat, `${o.id}-${m.code}`, {
       objektId: o.id,
@@ -88,6 +94,7 @@ export function fundNachricht(
         ? { einbauJahr: w.einbauJahre[m.bauteil] as number }
         : {}),
       vermietet: vermietet ? 1 : 0,
+      ...(papier ? { papierStand: papier.stand, papierStelle: papier.stelle, papierNr: papier.nr } : {}),
     }),
   };
 }

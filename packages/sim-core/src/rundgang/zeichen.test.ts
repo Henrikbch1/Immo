@@ -82,4 +82,18 @@ describe('Zeichen', () => {
     }
     expect([...zahlen].sort()).toEqual([1, 2]);
   });
+
+  it('Wohnung: Feuchte sitzt nie im Keller, und der Ort des Zeichens dort verrät nicht, ob etwas dahintersteckt', () => {
+    const orte = { mitMangel: new Set<string>(), harmlos: new Set<string>() };
+    for (const a of ANGEBOTE) {
+      if (a.objektart !== 'ETW') continue;
+      expect(feuchteStellen(a, SEED)).not.toContain('KELLER');
+      const b = blickAuf(a, 'KELLER', SEED);
+      if (b.wo) orte[mangelAn(a, 'KELLER', SEED) ? 'mitMangel' : 'harmlos'].add(b.wo);
+    }
+    expect([...orte.mitMangel].sort()).toEqual(['ROHRE', 'WAND']);
+    expect([...orte.harmlos].sort()).toEqual(['ROHRE', 'WAND']);
+    expect(merkmalZu('KELLER', 'ETW', 'WAND')).toBe('WEG');
+    expect(merkmalZu('KELLER', 'MFH', 'WAND')).toBe('FEUCHTE');
+  });
 });

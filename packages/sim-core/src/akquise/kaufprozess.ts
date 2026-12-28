@@ -17,6 +17,7 @@ import { naechsteNr } from '../bestand/select.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
 import { KNK_ARTEN } from '../buch/arten.ts';
+import { papierZu } from '../dokumente/rueckblick.ts';
 import { type Kaufnebenkosten, kaufnebenkosten } from '../kalkulation/kalkulation.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -599,6 +600,7 @@ export function dealsB06(ctx: SchrittKontext): void {
               s.wissen[a.id],
               monat,
               uebernahmen.some((x) => x.vertrag),
+              papierZu(s.wissen[a.id], a, s.meta.seed, m.code),
             ),
           );
     }
