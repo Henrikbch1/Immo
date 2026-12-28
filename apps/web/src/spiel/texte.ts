@@ -321,7 +321,7 @@ function mangelText(p: Param): string {
         ? `Ein Kaufinteressent hat im Baulastenverzeichnis nachgesehen und eine Baulast gefunden. Sie mindert den Wert um rund ${kosten}.`
         : `Im Baulastenverzeichnis ist eine Baulast eingetragen. Sie mindert den Wert um rund ${kosten}.`;
     default:
-      return `Der Verkäufer hat dir das Mietkonto übergeben. Dein Mieter zahlte schon bei ihm schleppend und war mit rund ${kosten} im Rückstand. Die alte Schuld bleibt beim Verkäufer, der Mieter bleibt bei dir.`;
+      return `Der Verkäufer hat dir das Mietkonto übergeben. Dein Mieter zahlte schon bei ihm schleppend und war mit rund ${kosten} im Rückstand. Die alte Schuld bleibt beim Verkäufer, der Mieter bleibt bei dir. Kündigen kannst du nur wegen Mieten, die ab jetzt fehlen.`;
   }
 }
 

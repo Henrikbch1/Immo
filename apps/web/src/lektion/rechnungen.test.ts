@@ -1,6 +1,6 @@
 import { KernFunktion, LEKTIONEN } from '@immo/content';
 import { describe, expect, it } from 'vitest';
-import { reglerWert, setzeFeld, startFall } from '../seiten/lektion/ansicht.ts';
+import { reglerSpanne, setzeFeld, startFall } from '../seiten/lektion/ansicht.ts';
 import { BEISPIEL_FALL, fallWert, rechne } from './rechnungen.ts';
 
 describe('Rechnungen der Lektionen (Z20 T3)', () => {
@@ -33,7 +33,7 @@ describe('Rechnungen der Lektionen (Z20 T3)', () => {
       const rechnungen = l.schritte.filter((s) => s.art === 'RECHNUNG');
       for (const ende of [0, 1] as const) {
         let fall = startFall(l);
-        for (const s of regler) fall = setzeFeld(fall, s.feld, reglerWert(s, s.spanne[ende]));
+        for (const s of regler) fall = setzeFeld(fall, s.feld, s.spanne[ende]);
         for (const s of rechnungen) {
           const r = rechne(s.funktion, fall);
           for (const z of r.zeilen)
@@ -41,6 +41,13 @@ describe('Rechnungen der Lektionen (Z20 T3)', () => {
         }
       }
     }
+  });
+
+  it('die Spanne eines Reglers schließt den eigenen Wert ein und bleibt sonst, wie sie ist', () => {
+    const s = { spanne: [200_000, 240_000] as [number, number], schritt: 2_000 };
+    expect(reglerSpanne(s, 220_000)).toEqual([200_000, 240_000]);
+    expect(reglerSpanne(s, 95_000)).toEqual([84_000, 240_000]);
+    expect(reglerSpanne(s, 500_000)).toEqual([200_000, 550_000]);
   });
 
   it('formatiert Fallwerte mit Einheit', () => {

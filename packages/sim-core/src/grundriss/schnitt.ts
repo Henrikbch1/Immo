@@ -80,7 +80,12 @@ function form(g: Grundriss): SchnittMerkmal {
 }
 
 /** Räume, durch die man gehen muss, um andere zu erreichen, und die Räume dahinter. */
-export function wege(g: Pick<Grundriss, 'raeume' | 'tueren'>): { durchgang: string[]; gefangen: string[] } {
+export function wege(g: Pick<Grundriss, 'raeume' | 'tueren'>): {
+  durchgang: string[];
+  gefangen: string[];
+  /** Je gefangenem Raum der Raum, durch den der Weg führt. */
+  durch: Record<string, string>;
+} {
   const art = new Map(g.raeume.map((r) => [r.id, r.art]));
   const nachbarn = (id: string) =>
     g.tueren.flatMap((t) => (t.von === id ? [t.nach] : t.nach === id ? [t.von] : []));
@@ -107,25 +112,29 @@ export function wege(g: Pick<Grundriss, 'raeume' | 'tueren'>): { durchgang: stri
     .filter(([id, d]) => d !== null && art.get(id) !== 'FLUR' && art.get(id) !== 'ABSTELL')
     .map(([id]) => id)
     .sort();
-  const durchgang = [...new Set(gefangen.map((id) => ueber.get(id) as string))].sort();
-  return { durchgang, gefangen };
+  const durch = Object.fromEntries(gefangen.map((id) => [id, ueber.get(id) as string]));
+  return { durchgang: [...new Set(Object.values(durch))].sort(), gefangen, durch };
 }
 
 function wegeMerkmal(g: Grundriss): SchnittMerkmal {
-  const { durchgang, gefangen } = wege(g);
+  const { gefangen, durch } = wege(g);
   const art = new Map(g.raeume.map((r) => [r.id, r.art]));
   // Eine Küche am Wohnzimmer stört wenig, ein Zimmer oder Bad hinter einem anderen sehr.
-  const last = gefangen.reduce(
-    (n, id) => n + (art.get(id) === 'KUECHE' ? 25 : art.get(id) === 'BAD' ? 55 : 60),
-    0,
-  );
+  const gewicht = (id: string) => (art.get(id) === 'KUECHE' ? 25 : art.get(id) === 'BAD' ? 55 : 60);
+  const last = gefangen.reduce((n, id) => n + gewicht(id), 0);
+  const amWohnzimmer = (id: string) =>
+    art.get(id) === 'KUECHE' && ['WOHNEN', 'WOHNKUECHE'].includes(art.get(durch[id] ?? '') ?? '');
+  // Genannt wird der Raum, der am meisten stört. Eine Küche am Wohnzimmer steht nur da, wenn sonst nichts stört.
+  const rang = (id: string) => (amWohnzimmer(id) ? 0 : gewicht(id));
+  const raum = [...gefangen].sort((a, b) => rang(b) - rang(a))[0] ?? '';
   const p = g.zimmer === 1 ? Math.max(60, 100 - last) : 100 - Math.min(100, last);
   return merkmal('WEGE', p, {
     gefangen: gefangen.length,
-    raum: gefangen[0] ?? '',
-    art: gefangen[0] ? (art.get(gefangen[0]) as string) : '',
-    durch: durchgang[0] ?? '',
-    durchArt: durchgang[0] ? (art.get(durchgang[0]) as string) : '',
+    raum,
+    art: art.get(raum) ?? '',
+    durch: durch[raum] ?? '',
+    durchArt: art.get(durch[raum] ?? '') ?? '',
+    stoert: raum && !amWohnzimmer(raum) ? 1 : 0,
   });
 }
 

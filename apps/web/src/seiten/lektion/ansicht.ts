@@ -16,11 +16,19 @@ export function startFall(l: Lektion, eigener?: Fall | null): Fall {
   return eigener ? { ...eigener } : { ...BEISPIEL_FALL, ...l.fall };
 }
 
-/** Wert eines Reglers: auf die Spanne und das Raster des Reglers gesetzt. */
-export function reglerWert(s: Extract<LektionSchritt, { art: 'REGLER' }>, wert: number): number {
+/**
+ * Spanne eines Reglers. Liegt der Startwert (eigene Zahlen) außerhalb, reicht sie im Raster bis ein Zehntel über ihn
+ * hinaus, damit Regler und Rechnung denselben Wert zeigen und beide Richtungen offen bleiben.
+ */
+export function reglerSpanne(
+  s: Pick<Extract<LektionSchritt, { art: 'REGLER' }>, 'spanne' | 'schritt'>,
+  start: number,
+): [number, number] {
   const [von, bis] = s.spanne;
-  const geklemmt = Math.min(bis, Math.max(von, wert));
-  return von + Math.round((geklemmt - von) / s.schritt) * s.schritt;
+  const raster = (weite: number) => Math.ceil(weite / s.schritt) * s.schritt;
+  if (start < von) return [Math.max(0, von - raster(von - start * 0.9)), bis];
+  if (start > bis) return [von, bis + raster(start * 1.1 - bis)];
+  return [von, bis];
 }
 
 export function setzeFeld(f: Fall, feld: FallFeld, wert: number): Fall {

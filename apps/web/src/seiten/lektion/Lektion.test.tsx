@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { LEKTIONEN } from '@immo/content';
+import { LEKTIONEN, lektionPerId } from '@immo/content';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +15,8 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('../../spiel/app.ts', () => ({ useSpiel: () => ({ stand: null }) }));
 
 const { Lektion } = await import('./Lektion.tsx');
-const { naechsteLektion } = await import('./ansicht.ts');
+const { naechsteLektion, startFall } = await import('./ansicht.ts');
+const { ReglerSchritt } = await import('./Schritte.tsx');
 const { SchnittUebung } = await import('../uebung/SchnittUebung.tsx');
 const { uebungSpeicher } = await import('../../uebung/fortschritt.ts');
 const { Akademie } = await import('../akademie/Akademie.tsx');
@@ -61,6 +62,18 @@ describe('S-35 Lektion (Z20 T3)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weiter' }));
     expect(screen.getAllByRole('button', { name: /^Bruttomietrendite: 6/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /^Kaufpreisfaktor: 16,7/ })).toHaveLength(2);
+  });
+
+  it('der Regler zeigt eigene Zahlen, auch wenn sie außerhalb der Spanne der Lektion liegen', () => {
+    const l = lektionPerId('l29') as (typeof LEKTIONEN)[number];
+    const s = l.schritte.find((x) => x.art === 'REGLER') as Parameters<typeof ReglerSchritt>[0]['s'];
+    const fall = { ...startFall(l), kaufpreis: 95_000 };
+    render(<ReglerSchritt s={s} fall={fall} start={fall} setze={() => {}} />);
+    expect(screen.getByRole('status').textContent).toMatch(/^95\.000\s€$/);
+    const regler = screen.getByRole('slider') as HTMLInputElement;
+    expect(regler.getAttribute('aria-valuetext')).toMatch(/^95\.000\s€$/);
+    expect(Number(regler.min)).toBeLessThan(95_000);
+    expect(Number(regler.max)).toBe(240_000);
   });
 
   it('ohne Spiel gibt es den Hinweis statt „Mit meinen Zahlen rechnen“', () => {

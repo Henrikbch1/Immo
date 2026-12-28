@@ -39,6 +39,11 @@ export function beschlussId(jahr: number): string {
   return `B-${jahr}`;
 }
 
+/** Die Beschlussnummer gilt nur innerhalb einer Gemeinschaft; Nachrichten brauchen beide, sonst überschreiben sie sich. */
+function meldungsSchluessel(weg: Weg, b: Beschluss): string {
+  return `${weg.id}-${b.id}`;
+}
+
 /** Anteil des Spielers an der Sonderumlage: Gesamtbetrag mal Miteigentumsanteil. */
 export function spielerAnteilCent(weg: Weg, betragGesamtCent: number) {
   const e = weg.einheiten.find((x) => x.eigentuemer === 'SPIELER');
@@ -142,7 +147,7 @@ export function versammlungA09(ctx: SchrittKontext): void {
           ...entscheidung(
             'WEG_EINLADUNG',
             monat,
-            b.id,
+            meldungsSchluessel(w, b),
             {
               wegId: w.id,
               beschlussId: b.id,
@@ -175,7 +180,7 @@ export function versammlungA09(ctx: SchrittKontext): void {
         x = { ...x, ergebnis: r.ergebnis, zustimmungBp: r.zustimmungBp };
         veraendert = true;
         ctx.melde(
-          info('WEG_BESCHLUSS', monat, x.id, {
+          info('WEG_BESCHLUSS', monat, meldungsSchluessel(w, x), {
             wegId: w.id,
             beschlussId: x.id,
             objektId: w.objektId,
@@ -192,7 +197,11 @@ export function versammlungA09(ctx: SchrittKontext): void {
         const anteil = spielerAnteilCent(w, x.betragGesamtCent);
         ctx.buche({ art: 'SONDERUMLAGE', betragCent: -anteil, ...bezug(w.objektId) });
         ctx.melde(
-          info('SONDERUMLAGE_FAELLIG', monat, x.id, { wegId: w.id, beschlussId: x.id, betragCent: anteil }),
+          info('SONDERUMLAGE_FAELLIG', monat, meldungsSchluessel(w, x), {
+            wegId: w.id,
+            beschlussId: x.id,
+            betragCent: anteil,
+          }),
         );
         ruecklage = cents(ruecklage + x.betragGesamtCent);
         if (x.bauteil) {

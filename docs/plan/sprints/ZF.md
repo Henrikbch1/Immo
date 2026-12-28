@@ -31,7 +31,7 @@ Der blinde Käufer zahlt also einen fairen Preis, und Prüfen ist nur Kosten.
 | Feuchte | Monatswurf, im Winter häufiger | Mangelanzeige des Mieters, Minderung | Sanierung (`mangelBeheben`) |
 | Sonderumlage | erste Versammlung nach dem Kauf | Beschluss, Einzug nach MEA | Einzug der Umlage |
 | Baulast | erstes Gebot beim Verkauf | Wert sinkt um die Baulast | bleibt |
-| Mietrückstand | Schlüsselübergabe | Vertrag startet mit Rückstand im Verzug | Mahnwesen (Z9) |
+| Mietrückstand | Schlüsselübergabe | Alte Schuld bleibt beim Verkäufer (§ 566 BGB), der Mieter zahlt auch bei dir schlechter | Mahnwesen (Z9) für neue Rückstände |
 
 5. **Rückblick mit Ursache.** Beim Entdecken kommt einmal eine Nachricht. Sie nennt den Prüfschritt, der den Mangel gezeigt
    hätte, und ob du ihn gemacht hast. Nur wahre Sätze, kein Vorwurf.

@@ -94,6 +94,27 @@ describe('Befunde zum Schnitt', () => {
   });
 });
 
+describe('Seite der Befunde', () => {
+  it('folgt aus dem Satz: Durchgang spricht nie dafür, ein Fenster im Bad nie dagegen', () => {
+    let durchgang = 0;
+    let badfenster = 0;
+    for (const baujahr of [1896, 1904, 1925, 1965])
+      for (let k = 0; k < 60; k++) {
+        const b = bild(k, 4_500 + (k % 12) * 500, baujahr);
+        const { dafuer, dagegen } = befunde(b.grundriss, b.schnitt);
+        expect(dafuer.filter((z) => /nur durch|kein Fenster|keinen Balkon/.test(z.text))).toEqual([]);
+        expect(dagegen.filter((z) => /hat ein Fenster|eigene Tür/.test(z.text))).toEqual([]);
+        expect(dagegen.filter((z) => /Küche kommst du nur durch (das Wohn|die Wohn)/.test(z.text))).toEqual(
+          [],
+        );
+        durchgang += dagegen.filter((z) => z.text.includes('nur durch')).length;
+        badfenster += dafuer.filter((z) => z.text.includes('Bad hat ein Fenster')).length;
+      }
+    expect(durchgang).toBeGreaterThan(0);
+    expect(badfenster).toBeGreaterThan(0);
+  });
+});
+
 describe('Bereich Grundriss', () => {
   it('zeigt Plan und Lageplan mit Namen und schaltet die Uhrzeit um', () => {
     render(<GrundrissBereich bild={bild(1)} bewohnt erklaeren />);

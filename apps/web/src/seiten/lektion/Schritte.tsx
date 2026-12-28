@@ -3,16 +3,28 @@ import { type ReactNode, useId, useState } from 'react';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
 import { TextMitBegriffen } from '../../komponenten/TextMitBegriffen.tsx';
 import { type Fall, fallWert, rechne } from '../../lektion/rechnungen.ts';
-import { reglerWert } from './ansicht.ts';
+import { reglerSpanne } from './ansicht.ts';
 
 type Regler = Extract<LektionSchritt, { art: 'REGLER' }>;
 type Rechnung = Extract<LektionSchritt, { art: 'RECHNUNG' }>;
 type Frage = Extract<LektionSchritt, { art: 'FRAGE' }>;
 
 /** Regler auf einem Feld des Falls: Pfeiltasten, Bild-auf und -ab wie bei jedem Schieberegler; der Wert steht daneben. */
-export function ReglerSchritt({ s, fall, setze }: { s: Regler; fall: Fall; setze: (wert: number) => void }) {
+export function ReglerSchritt({
+  s,
+  fall,
+  start,
+  setze,
+}: {
+  s: Regler;
+  fall: Fall;
+  /** Fall vor dem ersten Ziehen: Er legt die Spanne fest, sonst würde sie beim Ziehen springen. */
+  start: Fall;
+  setze: (wert: number) => void;
+}) {
   const id = useId();
-  const wert = reglerWert(s, fall[s.feld]);
+  const wert = fall[s.feld];
+  const [von, bis] = reglerSpanne(s, start[s.feld]);
   return (
     <div>
       {s.text ? (
@@ -29,8 +41,8 @@ export function ReglerSchritt({ s, fall, setze }: { s: Regler; fall: Fall; setze
       <input
         id={id}
         type="range"
-        min={s.spanne[0]}
-        max={s.spanne[1]}
+        min={von}
+        max={bis}
         step={s.schritt}
         value={wert}
         aria-valuetext={fallWert(s.feld, wert)}
@@ -38,8 +50,8 @@ export function ReglerSchritt({ s, fall, setze }: { s: Regler; fall: Fall; setze
         className="mt-2 w-full max-w-md accent-primary"
       />
       <p className="mt-1 mb-0 flex max-w-md justify-between text-sm text-muted" aria-hidden>
-        <span>{fallWert(s.feld, s.spanne[0])}</span>
-        <span>{fallWert(s.feld, s.spanne[1])}</span>
+        <span>{fallWert(s.feld, von)}</span>
+        <span>{fallWert(s.feld, bis)}</span>
       </p>
     </div>
   );
