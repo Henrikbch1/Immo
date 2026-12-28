@@ -1,16 +1,18 @@
 /** Zeilen und Sortierung der Gebietstabelle (Z4). Reine Aufbereitung, ohne React. */
-import { referenzregionFuer } from '@immo/data';
+import { bestandsmieteFuer, referenzregionFuer } from '@immo/data';
 import { dichteJeQkm, type Gebiet, type GebietsEbene } from '@immo/geo';
 import { type MpbAnteil, type MpbGemeinde, mpbTabellenText } from './mietrecht.ts';
 
 export interface GebietZeile {
   gebiet: Gebiet;
   dichte: number;
+  /** Bestandsmiete des Kreises oder Landes, Cent je m² (ZL); 0 ohne Wert. */
+  mieteCent: number;
   mpb: string;
   referenz: boolean;
 }
 
-export type SortSchluessel = 'name' | 'einwohner' | 'flaeche' | 'dichte';
+export type SortSchluessel = 'name' | 'einwohner' | 'flaeche' | 'dichte' | 'miete';
 export type SortRichtung = 'auf' | 'ab';
 export interface Sortierung {
   schluessel: SortSchluessel;
@@ -32,6 +34,7 @@ export function baueZeilen(
   return liste.map((gebiet) => ({
     gebiet,
     dichte: dichteJeQkm(gebiet),
+    mieteCent: bestandsmieteFuer(gebiet.ars)?.centJeM2 ?? 0,
     mpb: mpbTabellenText(gebiet, mpb, anteile),
     referenz: referenzregionFuer(gebiet.ars) !== undefined,
   }));
@@ -42,6 +45,7 @@ const namenVergleich = new Intl.Collator('de');
 function wert(z: GebietZeile, s: Exclude<SortSchluessel, 'name'>): number {
   if (s === 'einwohner') return z.gebiet.einwohner;
   if (s === 'flaeche') return z.gebiet.flaecheHa;
+  if (s === 'miete') return z.mieteCent;
   return z.dichte;
 }
 

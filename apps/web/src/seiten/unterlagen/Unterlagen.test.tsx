@@ -153,7 +153,7 @@ describe('Unterlagen lesen', () => {
 
     klick(/^Stapel abschließen$/);
     const dialog = screen.getByRole('dialog');
-    expect(dialog.textContent).toContain('Grundbuch und Baulasten');
+    expect(dialog.textContent).toContain('Grundbuch und Lasten');
     expect(normal(dialog.textContent)).toContain('Dein Anstrich kommt in deine Akte');
     act(() => void fireEvent.click(within(dialog).getByRole('button', { name: 'Stapel abschließen' })));
     expect(screen.getByRole('heading', { name: 'Was deine Anstriche wert sind' })).toBeTruthy();

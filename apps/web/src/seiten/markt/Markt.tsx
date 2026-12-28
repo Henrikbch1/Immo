@@ -1,5 +1,6 @@
 import type { Spielstand } from '@immo/sim-core';
 import { angebotSichten } from '@immo/sim-core';
+import { formatZahl } from '@immo/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
@@ -96,7 +97,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
         <p className="m-0 text-muted">
           {alle.length === 0
             ? `Im ${monat} sind keine Angebote online.`
-            : `${alle.length} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
+            : `${formatZahl(alle.length)} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
         </p>
         <p className="mt-2 mb-0 flex flex-wrap gap-x-5">
           <Link

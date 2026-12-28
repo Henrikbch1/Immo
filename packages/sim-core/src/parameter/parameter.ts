@@ -780,9 +780,9 @@ export const WELT_PARAMETER = {
 
 /** Woran die Faktoren von der Bestands- zur Angebotsmiete geeicht sind (ZL). */
 const STRUKTUR_HINWEIS =
-  'Geeicht an veröffentlichten Angebotsmieten (GREIX, Q3 2026, laut Presse): Hamburg 16,50 €, Frankfurt 17,90 €, Stuttgart 16,40 € je m². Mit 1,7 kommen 15,59 €, 17,99 € und 17,68 € heraus. Für B bis D gibt es keine Eichung, nur die Annahme, dass der Abstand in ruhigen Märkten kleiner ist.';
+  'Für Lageklasse A an Angebotsmieten aus dem 3. Quartal 2026 geeicht (GREIX, laut Presse): Hamburg 16,50 €, Frankfurt 17,90 €, Stuttgart 16,40 € je m². Gerechnet kommen 15,59 €, 17,99 € und 17,68 € heraus. Für B bis D ist der Abstand angenommen: In ruhigen Märkten ist er kleiner.';
 const KAUFPREISFAKTOR_HINWEIS =
-  'Kaufpreis geteilt durch Jahresnettokaltmiete, Mitte des Bands je Lageklasse aus 02 §2.2 wie bei den Lagefaktoren aus Z6. Gegenprobe Sachsen-Anhalt: Halle 2.100 € gerechnet, 2.060 € laut Land.';
+  'Kaufpreis geteilt durch Jahresnettokaltmiete, Mitte der üblichen Spanne je Lageklasse. Gegenprobe: Für Halle ergibt die Rechnung 2.100 € je m², das Land Sachsen-Anhalt nennt 2.060 €.';
 
 function zlSchaetzung(id: string, titel: string, wert: number, hinweis: string): Parameter {
   return {

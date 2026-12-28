@@ -257,7 +257,7 @@ export function RegionProfil({
       ) : null}
 
       <h3 className="mt-4 mb-2 text-lg font-semibold">Kennzahlen</h3>
-      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-x-6 gap-y-3">
         <Kennzahl
           titel="Einwohner"
           wert={einwohnerText}
@@ -408,7 +408,7 @@ export function RegionProfil({
               setHerkunft({
                 titel: 'Miete im Bestand',
                 wert: `${formatEuro(bestand.centJeM2)}${JE_QM}`,
-                aussage: `Durchschnittliche Nettokaltmiete aller vermieteten Wohnungen${gebiet ? ' im Kreis' : ''}, auch in alten Verträgen. Wer neu mietet, zahlt meist mehr.`,
+                aussage: `Durchschnittliche Nettokaltmiete aller vermieteten Wohnungen${gebiet ? (gebiet.ebene === 'land' ? ' im Land' : ' im Kreis') : ''}, auch mit alten Verträgen. Wer neu mietet, zahlt meist mehr.`,
                 rechenweg: [`Mittel über ${formatZahl(bestand.wohnungen)} Mietwohnungen im 1-km-Gitter`],
                 status: 'ABGELEITET',
                 quelle: quelleTitel(BESTANDSMIETE_QUELLE),
@@ -475,7 +475,7 @@ export function RegionProfil({
                     {z.geschaetzt ? <span className="block text-muted italic">geschätzt</span> : null}
                   </td>
                   <td
-                    className={`${z.gueltig ? 'block' : 'hidden'} mittel:table-cell mittel:py-2 mittel:pr-3`}
+                    className={`${z.gueltig ? 'block' : 'hidden'} [overflow-wrap:normal] mittel:table-cell mittel:py-2 mittel:pr-3`}
                   >
                     <span aria-hidden className="text-muted mittel:hidden">
                       gültig:{' '}

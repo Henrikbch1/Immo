@@ -268,7 +268,7 @@ describe('Texte zum Spielzustand', () => {
       'Es stand im Protokoll unter Tagesordnungspunkt 3. Du hattest das Protokoll gelesen und die Stelle nicht angestrichen.',
     );
     expect(papier('NICHT_GEOEFFNET', 'LASTEN.BAULAST', 0)).toContain(
-      'Es stand im Baulastenverzeichnis. Du hattest Grundbuch und Baulasten nicht geöffnet.',
+      'Es stand im Baulastenverzeichnis. Du hattest Grundbuch und Lasten nicht geöffnet.',
     );
     expect(papier('NICHT_ABGESCHLOSSEN', 'MIETVERTRAG.EINHEIT.4', 4)).toContain(
       'Es stand in der Mieterliste bei Einheit 4. Du hattest die Stelle angestrichen, den Stapel aber nicht abgeschlossen.',

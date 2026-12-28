@@ -1,4 +1,5 @@
 import { DESTATIS_VERMERK } from '@immo/geo';
+import { formatZahl } from '@immo/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { BkgVermerk } from '../../komponenten/BkgVermerk.tsx';
 import {
@@ -54,7 +55,7 @@ function TabellenZeile({
       <th scope={kopf ? 'rowgroup' : 'row'} className={`py-1 ${kopf ? 'font-semibold' : 'font-normal'}`}>
         {name}
       </th>
-      <td className="tabular py-1 text-right">{anzahl}</td>
+      <td className="tabular py-1 text-right">{formatZahl(anzahl)}</td>
       <td className="py-1 text-right">
         <button
           type="button"

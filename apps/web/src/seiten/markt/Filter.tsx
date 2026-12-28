@@ -1,5 +1,5 @@
 import type { WeltLand } from '@immo/sim-core';
-import { formatEuro, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { formatEuro, formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
@@ -95,7 +95,7 @@ export function Filter({
     }
   };
 
-  const ansage = useEntprellt(`${treffer} von ${gesamt} Angeboten`, 400);
+  const ansage = useEntprellt(`${formatZahl(treffer)} von ${formatZahl(gesamt)} Angeboten`, 400);
   const land = landAusSuche(suche.region);
   const inLand = land ? regionen.find((r) => r.land === land) : undefined;
   const aktiv = inLand ? { name: landName(inLand.land) } : regionen.find((r) => r.id === suche.region);
@@ -117,7 +117,7 @@ export function Filter({
               value={suche.region ?? ''}
               onChange={(e) => onAendere({ ...suche, region: e.target.value || undefined })}
             >
-              <option value="">Alle Regionen ({gesamt})</option>
+              <option value="">Alle Regionen ({formatZahl(gesamt)})</option>
               <RegionenOptionen
                 regionen={regionen}
                 text={(r) => `${r.name} (${r.anzahl})`}
@@ -228,8 +228,12 @@ export function Filter({
 
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="m-0 font-medium">
-          {treffer === 1 ? '1 Angebot' : `${treffer} Angebote`}
-          {nurVorgabe ? ` in deiner Region, ${aktiv.name}` : hatFilter(suche) ? ` von ${gesamt}` : ''}
+          {treffer === 1 ? '1 Angebot' : `${formatZahl(treffer)} Angebote`}
+          {nurVorgabe
+            ? ` in deiner Region, ${aktiv.name}`
+            : hatFilter(suche)
+              ? ` von ${formatZahl(gesamt)}`
+              : ''}
         </p>
         {nurVorgabe ? (
           <button
@@ -237,7 +241,7 @@ export function Filter({
             onClick={() => onAendere({ ...suche, region: undefined })}
             className={`${knopfUmriss} text-sm`}
           >
-            Alle {gesamt} Angebote zeigen
+            Alle {formatZahl(gesamt)} Angebote zeigen
           </button>
         ) : hatFilter(suche) ? (
           <>

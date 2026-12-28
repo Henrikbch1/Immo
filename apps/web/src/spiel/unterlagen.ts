@@ -75,7 +75,7 @@ const KURZNAME: Readonly<Record<DokumentArt, string>> = {
   WIRTSCHAFTSPLAN: 'Wirtschaftsplan',
   KOSTENAUFSTELLUNG: 'Kostenaufstellung',
   MIETVERTRAG: 'Mietvertrag',
-  LASTEN: 'Grundbuch und Baulasten',
+  LASTEN: 'Grundbuch und Lasten',
   ENERGIEAUSWEIS: 'Energieausweis',
   VERSICHERUNG: 'Versicherungsnachweis',
 };

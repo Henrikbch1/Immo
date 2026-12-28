@@ -356,7 +356,7 @@ function papierOrt(p: Param): { ort: string; dokument: string } {
   if (stelle.startsWith('PROTOKOLL.'))
     return { ort: `im Protokoll unter Tagesordnungspunkt ${nr}`, dokument: 'das Protokoll' };
   if (stelle.startsWith('LASTEN.'))
-    return { ort: 'im Baulastenverzeichnis', dokument: 'Grundbuch und Baulasten' };
+    return { ort: 'im Baulastenverzeichnis', dokument: 'Grundbuch und Lasten' };
   if (stelle.startsWith('MIETVERTRAG.EINHEIT.'))
     return { ort: `in der Mieterliste bei Einheit ${nr}`, dokument: 'die Mieterliste' };
   return { ort: 'beim Mietvertrag unter Zahlungen', dokument: 'den Mietvertrag' };

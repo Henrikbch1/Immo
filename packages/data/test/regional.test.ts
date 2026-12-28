@@ -314,9 +314,11 @@ describe('Bestandsmieten je Kreis (Zensus 2022, ZL)', () => {
     // Zellen am Rand der Karte fallen heraus, aber höchstens 1 %.
     expect(n / bestandsmieteBund.wohnungen).toBeGreaterThan(0.99);
   });
-  it('gilt auch für Gemeinden unter dem Kreis, nicht für ein ganzes Land; die Quelle steht im Verzeichnis', () => {
+  it('gilt auch für Gemeinden unter dem Kreis und für ein ganzes Land; die Quelle steht im Verzeichnis', () => {
     expect(bestandsmieteFuer('100410100100')).toEqual(bestandsmieteFuer('10041'));
-    expect(bestandsmieteFuer('10')).toBeUndefined();
+    // Berlin ist Land und Kreis zugleich, beide Werte müssen gleich sein.
+    expect(bestandsmieteFuer('11')?.centJeM2).toBe(bestandsmieteFuer('11000')?.centJeM2);
+    expect(bestandsmieteFuer('99')).toBeUndefined();
     expect(regionaleQuellen.some((q) => q.quelle_id === BESTANDSMIETE_QUELLE)).toBe(true);
     for (const r of referenzregionen) expect(bestandsmieteFuer(r.gebiete[0]?.ars ?? ''), r.id).toBeDefined();
   });

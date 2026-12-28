@@ -1,3 +1,4 @@
+import { bestandsmieteFuer } from '@immo/data';
 import { DESTATIS_VERMERK, dichteJeQkm } from '@immo/geo';
 import { formatZahl } from '@immo/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
@@ -18,6 +19,7 @@ import { RegionProfil } from '../komponenten/RegionProfil.tsx';
 import { DICHTEKLASSEN_TEXT, dichteklasse, formatDichte } from '../regionen/dichte.ts';
 import { ladeRegionen, type RegionenDaten, type RegionenLadeErgebnis } from '../regionen/lade.ts';
 import { heuteIso } from '../regionen/land.ts';
+import { formatMiete, MIETKLASSEN_TEXT, mietklasse } from '../regionen/miete.ts';
 import {
   MPB_STATUS_TEXT,
   type MpbAnteil,
@@ -28,8 +30,13 @@ import {
 } from '../regionen/mietrecht.ts';
 import { baueZeilen } from '../regionen/tabelle.ts';
 
-type KartenKennzahl = 'dichte' | 'mietpreisbremse';
+type KartenKennzahl = 'dichte' | 'miete' | 'mietpreisbremse';
 
+const LEGENDEN_TITEL: Readonly<Record<KartenKennzahl, string>> = {
+  dichte: 'Einwohnerdichte je Kreis',
+  miete: 'Miete im Bestand je Kreis',
+  mietpreisbremse: 'Mietpreisbremse je Kreis',
+};
 const DICHTE_FUELLUNG: readonly KartenFuellung[] = ['d1', 'd2', 'd3', 'd4', 'd5'];
 const MPB_FUELLUNG: Readonly<Record<MpbKreisStatus, KartenFuellung>> = {
   keine: 'keine',
@@ -107,6 +114,17 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
           fuellung: DICHTE_FUELLUNG[dichteklasse(d)] ?? 'd1',
           text: `Einwohnerdichte: ${formatDichte(d)}`,
         });
+      } else if (kennzahl === 'miete') {
+        const m = bestandsmieteFuer(ars);
+        cache.set(
+          ars,
+          m
+            ? {
+                fuellung: DICHTE_FUELLUNG[mietklasse(m.centJeM2)] ?? 'd1',
+                text: `Miete im Bestand: ${formatMiete(m.centJeM2)}`,
+              }
+            : { fuellung: 'offen', text: 'Miete im Bestand: kein Wert' },
+        );
       } else {
         const s = mpbKreisStatus(ars, anteile);
         cache.set(ars, {
@@ -142,32 +160,26 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
   const beschreibung =
     kennzahl === 'dichte'
       ? 'Karte der 400 Kreise in Deutschland, eingefärbt nach Einwohnerdichte in fünf Klassen.'
-      : 'Karte der 400 Kreise in Deutschland, eingefärbt nach Mietpreisbremse in drei Klassen: keine, in einzelnen Gemeinden, im ganzen Kreis.';
+      : kennzahl === 'miete'
+        ? 'Karte der 400 Kreise in Deutschland, eingefärbt nach der durchschnittlichen Miete im Bestand in fünf Klassen.'
+        : 'Karte der 400 Kreise in Deutschland, eingefärbt nach Mietpreisbremse in drei Klassen: keine, in einzelnen Gemeinden, im ganzen Kreis.';
 
   return (
     <>
       <p className="max-w-prose text-muted">
-        Wähle einen Kreis auf der Karte oder ein Gebiet in der Tabelle. Das Profil zeigt Einwohner,
+        Wähle einen Kreis auf der Karte oder ein Gebiet in der Tabelle. Das Profil zeigt Einwohner, Mieten,
         Steuersätze und Mietrecht mit Quelle und Stand.
       </p>
-      <div className="grid grid-cols-1 gap-8 gross:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="karte-titel" className="min-w-0">
+      <div className="grid grid-cols-1 gap-8 gross:grid-cols-2">
+        <section
+          aria-labelledby="karte-titel"
+          className="min-w-0 gross:sticky gross:top-[84px] gross:self-start"
+        >
           <h2 id="karte-titel" className="sr-only">
             Karte
           </h2>
-          <div className="mt-2 mb-3 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+          <div className="mt-2 mb-3">
             <KennzahlWahl name="karten-kennzahl" kennzahl={kennzahl} onChange={setKennzahl} />
-            <button
-              type="button"
-              onClick={() => {
-                setDialogWahl(undefined);
-                setGross(true);
-              }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface"
-            >
-              <Maximize2 aria-hidden size={18} />
-              Karte groß anzeigen
-            </button>
           </div>
           <KreisKarte
             kreise={kreise}
@@ -178,6 +190,17 @@ function Explorer({ daten }: { daten: RegionenDaten }) {
             beschreibung={beschreibung}
           />
           <Legende kennzahl={kennzahl} mpbKlassen={mpbVorhanden} />
+          <button
+            type="button"
+            onClick={() => {
+              setDialogWahl(undefined);
+              setGross(true);
+            }}
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-bedien border border-border-control px-3 hover:bg-surface"
+          >
+            <Maximize2 aria-hidden size={18} />
+            Karte groß anzeigen
+          </button>
           <Vermerk />
         </section>
         <RegionProfil
@@ -286,6 +309,7 @@ function KennzahlWahl({
       {(
         [
           ['dichte', 'Einwohnerdichte'],
+          ['miete', 'Miete im Bestand'],
           ['mietpreisbremse', 'Mietpreisbremse'],
         ] as const
       ).map(([wert, text]) => (
@@ -321,10 +345,11 @@ function KreisInfo({
   if (!ars || !g) {
     return (
       <p className="m-0 text-sm text-muted">
-        Klicke auf einen Kreis, um Einwohner und Mietpreisbremse zu sehen.
+        Klicke auf einen Kreis, um Einwohner, Miete und Mietpreisbremse zu sehen.
       </p>
     );
   }
+  const miete = bestandsmieteFuer(ars);
   return (
     <div role="status" className="rounded-blatt border border-border-control bg-surface p-3 text-sm">
       <p className="mt-0 mb-1 text-base font-semibold">{g.name}</p>
@@ -332,6 +357,7 @@ function KreisInfo({
         {formatZahl(g.einwohner)}
         {NBSP}Einwohner
       </p>
+      {miete ? <p className="m-0">Miete im Bestand: {formatMiete(miete.centJeM2)}</p> : null}
       <p className="mt-0 mb-2">Mietpreisbremse: {MPB_STATUS_TEXT[mpbKreisStatus(ars, anteile)]}</p>
       <button
         type="button"
@@ -376,21 +402,25 @@ function Legende({
           fuellung: DICHTE_FUELLUNG[i] ?? 'd1',
           schraffur: false,
         }))
-      : mpbKlassen.map((s) => ({
-          text:
-            s === 'nicht-erfasst'
-              ? 'nicht erfasst (Landesverordnung noch nicht geprüft)'
-              : s === 'keine'
-                ? 'keine Gemeinde'
-                : MPB_STATUS_TEXT[s],
-          fuellung: MPB_FUELLUNG[s],
-          schraffur: s === 'teilweise',
-        }));
+      : kennzahl === 'miete'
+        ? MIETKLASSEN_TEXT.map((text, i) => ({
+            text,
+            fuellung: DICHTE_FUELLUNG[i] ?? 'd1',
+            schraffur: false,
+          }))
+        : mpbKlassen.map((s) => ({
+            text:
+              s === 'nicht-erfasst'
+                ? 'nicht erfasst (Landesverordnung noch nicht geprüft)'
+                : s === 'keine'
+                  ? 'keine Gemeinde'
+                  : MPB_STATUS_TEXT[s],
+            fuellung: MPB_FUELLUNG[s],
+            schraffur: s === 'teilweise',
+          }));
   return (
     <div className="mt-3">
-      <p className="mt-0 mb-1 text-sm font-medium">
-        {kennzahl === 'dichte' ? 'Einwohnerdichte je Kreis' : 'Mietpreisbremse je Kreis'}
-      </p>
+      <p className="mt-0 mb-1 text-sm font-medium">{LEGENDEN_TITEL[kennzahl]}</p>
       <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm mittel:grid-cols-2">
         {eintraege.map((e) => (
           <li key={e.text} className="flex items-center gap-2">
@@ -399,6 +429,12 @@ function Legende({
           </li>
         ))}
       </ul>
+      {kennzahl === 'miete' ? (
+        <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
+          Nettokaltmiete laufender Verträge im Mai 2022, auch alter. Wer heute neu mietet, zahlt meist mehr.
+          Quelle: Zensus 2022, Statistische Ämter des Bundes und der Länder.
+        </p>
+      ) : null}
     </div>
   );
 }

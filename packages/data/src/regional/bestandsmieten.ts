@@ -6,7 +6,7 @@
 import roh from '../../zensus/bestandsmieten-2022.json' with { type: 'json' };
 
 export interface Bestandsmiete {
-  /** Kreis (5 Stellen) oder '00' für Deutschland. */
+  /** Kreis (5 Stellen), Land (2 Stellen) oder '00' für Deutschland. */
   ars: string;
   /** Cent je m² und Monat, netto kalt. */
   centJeM2: number;
@@ -29,9 +29,28 @@ const JE_KREIS: ReadonlyMap<string, Bestandsmiete> = new Map(
   (roh.zeilen as unknown as Zeile[]).map((z) => [z[0], ausZeile(z)]),
 );
 
-/** Bestandsmiete des Kreises, in dem die ARS liegt (5 oder mehr Stellen). Für ein ganzes Land gibt es keinen Wert. */
+/** Mittel der Kreise eines Landes, gewichtet mit ihren Mietwohnungen. */
+const JE_LAND: ReadonlyMap<string, Bestandsmiete> = (() => {
+  const summen = new Map<string, { cent: number; wohnungen: number }>();
+  for (const b of JE_KREIS.values()) {
+    const land = b.ars.slice(0, 2);
+    const s = summen.get(land) ?? { cent: 0, wohnungen: 0 };
+    summen.set(land, {
+      cent: s.cent + b.centJeM2 * b.wohnungen,
+      wohnungen: s.wohnungen + b.wohnungen,
+    });
+  }
+  return new Map(
+    [...summen].map(([ars, s]) => [
+      ars,
+      { ars, centJeM2: Math.round(s.cent / s.wohnungen), wohnungen: s.wohnungen },
+    ]),
+  );
+})();
+
+/** Bestandsmiete des Kreises, in dem die ARS liegt (5 oder mehr Stellen), oder des Landes (2 Stellen). */
 export function bestandsmieteFuer(ars: string): Bestandsmiete | undefined {
-  return JE_KREIS.get(ars.slice(0, 5));
+  return ars.length === 2 ? JE_LAND.get(ars) : JE_KREIS.get(ars.slice(0, 5));
 }
 
 export const bestandsmieten: readonly Bestandsmiete[] = [...JE_KREIS.values()];
