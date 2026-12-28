@@ -31,6 +31,7 @@ const SPIEL_ROUTEN = [
   '#/spiel/aktuell/markt/merkliste',
   '#/spiel/aktuell/markt/kaeufe',
   '#/spiel/aktuell/finanzen/anfrage',
+  '#/spiel/aktuell/bank',
   '#/spiel/aktuell/bestand',
   '#/spiel/aktuell/finanzen',
   '#/spiel/aktuell/akademie',

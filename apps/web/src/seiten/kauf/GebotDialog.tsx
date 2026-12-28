@@ -6,7 +6,7 @@ import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entsch
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE } from '../../spiel/texte.ts';
-import { bestaetigungSatz } from '../bank/pruefer.ts';
+import { bestaetigungKurz } from '../bank/pruefer.ts';
 import type { GebotAnsicht } from './gebot.ts';
 
 /** Obergrenze des Gebots in Euro (Plausibilität des Feldes, keine Fachzahl). */
@@ -79,8 +79,7 @@ export function GebotDialog({
       risiko: [
         risiko,
         ueberHoechst ? 'Der Betrag liegt über deinem Höchstpreis.' : '',
-        brief ? bestaetigungSatz('Das Gebot', brief) : '',
-        brief?.passt ? 'Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.' : '',
+        brief ? bestaetigungKurz(brief) : '',
       ]
         .filter(Boolean)
         .join(' '),

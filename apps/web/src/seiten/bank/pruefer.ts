@@ -29,3 +29,10 @@ export function bestaetigungSatz(was: string, x: BestaetigungAbstand): string {
     return `${was} liegt über ${brief}. Mit den Kaufnebenkosten fehlen ${euro(x.darlehenFehltCent, true)}, die du zusätzlich selbst mitbringen müsstest.`;
   return `${was} liegt ${euro(-x.abstandCent, true)} über dem Kaufpreis in ${brief}.`;
 }
+
+/** Kurzform für den Gebotsdialog, wo der Satz bei jeder Möglichkeit steht. */
+export function bestaetigungKurz(x: BestaetigungAbstand): string {
+  if (x.passt)
+    return 'Passt zu deiner Finanzierungsbestätigung. Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.';
+  return `Liegt über deiner Finanzierungsbestätigung, dir fehlen ${euro(Math.max(x.darlehenFehltCent, -x.abstandCent), true)}. Bieten kannst du trotzdem.`;
+}

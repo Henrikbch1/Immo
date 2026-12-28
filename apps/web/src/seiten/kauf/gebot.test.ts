@@ -1,7 +1,7 @@
 import type { AngebotsWissen, Spielstand } from '@immo/sim-core';
 import { anwenden, befehl, cents } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
-import { bestaetigungSatz } from '../bank/pruefer.ts';
+import { bestaetigungKurz, bestaetigungSatz } from '../bank/pruefer.ts';
 import { mitAntworten, WELT } from '../finanzierung/testHilfe.ts';
 import { gebotAnsicht } from './gebot.ts';
 
@@ -78,10 +78,13 @@ describe('gebotAnsicht: Finanzierungsbestätigung (Z24)', () => {
     expect(darunter?.passt).toBe(true);
     expect(darueber?.passt).toBe(false);
     if (!darunter || !darueber) throw new Error('kein Abstand');
-    expect(t(bestaetigungSatz('Das Gebot', darunter))).toMatch(
-      /^Das Gebot passt zu deiner Finanzierungsbestätigung/,
+    expect(bestaetigungKurz(darunter)).toMatch(/^Passt zu deiner Finanzierungsbestätigung/);
+    expect(t(bestaetigungKurz(darueber))).toMatch(
+      /^Liegt über .* fehlen [\d.]+ €\. Bieten kannst du trotzdem/,
     );
-    expect(t(bestaetigungSatz('Das Gebot', darueber))).toMatch(/liegt über .* fehlen .* €/);
+    expect(t(bestaetigungSatz('Der Angebotspreis', darueber))).toMatch(
+      /Mit den Kaufnebenkosten fehlen [\d.]+ €/,
+    );
     expect(a?.warnung).toContain('keine Zusage');
   });
 });
