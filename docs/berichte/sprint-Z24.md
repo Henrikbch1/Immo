@@ -6,7 +6,8 @@ Bank es schon empfahl, das Spiel es aber nicht konnte.
 ## Was sich im Spiel ändert
 
 - **Bestätigung:** Du fragst eine Bank vor der Suche, bis zu welchem Kaufpreis sie mitgeht. Die Antwort ist ein Brief mit Rechnung, Grenze und
-  Ablaufdatum. Mit dem Standardprofil sind es zum Start 91.000 €.
+  Ablaufdatum. Der Betrag hängt von den Banken im Spiel ab: mit dem Standardprofil zum Start in zwei geprüften Spielen 78.000 € und
+  91.000 €.
 - **Bankgespräch:** „Wie viel geht?“, „Was müsste sich ändern?“ (Wunschpreis, die Bank nennt den fehlenden Betrag) und „Dispo kündigen“.
 - **Markt bis Gebot:** Filter „Passt zu meiner Bestätigung“, eine Zeile im Exposé, Abstand je Gebot. Es warnt, sperrt aber nie. Das Cockpit
   erinnert einen Monat vor dem Ablauf.
@@ -44,7 +45,7 @@ Bank es schon empfahl, das Spiel es aber nicht konnte.
 
 ## Offen
 
-- Das Kündigen des Dispos wirkt stark: Beim Standardprofil steigt der Rahmen von 108.021 € auf 160.427 €. Ursache ist der geschätzte Satz von 3,5 %
+- Das Kündigen des Dispos wirkt stark: In einem geprüften Spiel mit Standardprofil steigt der Rahmen von 108.021 € auf 160.427 €. Ursache ist der geschätzte Satz von 3,5 %
   im Monat (`bank.rahmen.belastungsquote`, LR-17). Die Seite nennt Satz und Schätzung.
 - Der Dispo in der Krise (zwei Nettogehälter, 6.200 €) passt nicht zum Dispo im Haushalt (5.000 €). Das war schon so. Eine Korrektur ändert alte
   Spielstände, gehört also in Z30.
