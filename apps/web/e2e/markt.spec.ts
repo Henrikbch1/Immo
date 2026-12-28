@@ -82,15 +82,14 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   await bucheSchritt(page, 'Besichtigung buchen');
   await bucheSchritt(page, 'Unterlagen anfordern');
 
-  // Unterlagen brauchen ein bis zwei Monate.
   await naechsterMonat(page);
   await expect(page.getByRole('heading', { name: 'Dein Termin ist diesen Monat' })).toBeVisible();
+  // Mit diesem Seed kommen die Dokumente nach einem Monat. Zum nächsten Monatswechsel geht die Checkliste sie durch (Z25).
+  await expect(page.getByText(/^Unterlagen erhalten\./)).toBeVisible();
+  await expect(page.getByText('Bisher ist kein Mangel belegt.')).toHaveCount(0);
   // Ohne eigenen Rundgang arbeitet die Checkliste den Termin beim Monatswechsel ab (ZR).
   await naechsterMonat(page);
   await expect(page.getByText('Besichtigt, alle Stellen angesehen.')).toBeVisible();
-  // Erst liegen die Dokumente da, zum nächsten Monatswechsel geht die Checkliste sie durch (Z25).
-  await expect(page.getByText(/^Unterlagen erhalten\./)).toBeVisible();
-  await naechsterMonat(page);
   await expect(page.getByText(/^Unterlagen durchgegangen\./)).toBeVisible();
 
   await page.goto('./#/spiel/aktuell/post');
