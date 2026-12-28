@@ -149,6 +149,34 @@ describe('Versammlung im Spiel (E-22)', () => {
     expect(beschluss.id).toBe(beschlussId(Number(beschluss.id.slice(2))));
   });
 
+  it('zwei Gemeinschaften im selben Monat: Einladung und Ergebnis kommen für beide an', () => {
+    // Zweite Wohnung als Kopie der ersten, einen Monat vor der Einladung: beide Gemeinschaften laden gleichzeitig ein.
+    let vor = startMitObjekt(WELT, fall.seed);
+    const einladung = Object.values(fall.s.posteingang).find((n) => n.code === 'WEG_EINLADUNG');
+    const start = (einladung?.monat ?? 0) - vor.uhr.monat;
+    vor = monate(vor, WELT, Math.max(0, start - 1));
+    const weg2 = wegIdFuer('O2');
+    let x: Spielstand = {
+      ...vor,
+      objekte: { ...vor.objekte, O2: { ...(vor.objekte.O1 as Spielstand['objekte'][string]), id: 'O2' } },
+      gebaeude: {
+        ...vor.gebaeude,
+        O2: { ...(vor.gebaeude.O1 as Spielstand['gebaeude'][string]), objektId: 'O2' },
+      },
+      weg: { ...vor.weg, [weg2]: { ...(vor.weg[wegIdFuer('O1')] as Weg), id: weg2, objektId: 'O2' } },
+    };
+    const wegIds = (code: string) =>
+      Object.values(x.posteingang)
+        .filter((n) => n.code === code)
+        .map((n) => n.params.wegId)
+        .sort();
+    const beide = [wegIdFuer('O1'), weg2].sort();
+    for (let i = 0; i < 4 && wegIds('WEG_EINLADUNG').length === 0; i++) x = monate(x, WELT, 1);
+    expect(wegIds('WEG_EINLADUNG')).toEqual(beide);
+    x = monate(x, WELT, fall.beschluss.versammlung - x.uhr.monat + 1);
+    expect(wegIds('WEG_BESCHLUSS')).toEqual(beide);
+  });
+
   it('die Vorschau ändert nichts (INV-08)', () => {
     const { s, weg, beschluss } = fall;
     const vorher = JSON.stringify(s);
