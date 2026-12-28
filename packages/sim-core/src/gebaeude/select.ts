@@ -139,7 +139,7 @@ export function bauteilSichten(
 
 /** Fälliges Gemeinschaftseigentum im Planungszeitraum: Austauschkosten für die ganze WEG (Wohnungsanteil ÷ MEA). */
 export function faelligeGeKostenGesamtCent(
-  g: Gebaeude,
+  g: Pick<Gebaeude, 'bauteile' | 'flaecheM2x100'>,
   meaBp: number,
   horizontMonate: number,
 ): { bauteil: BauteilTyp; gesamtCent: Cents } | null {

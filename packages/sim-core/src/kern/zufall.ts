@@ -121,7 +121,9 @@ export type StromName =
   /** Netzwerk (02 §2.7): Namen der Kontakte, Hinweise je Kontakt und Monat; ohne Kontakte wird nie gezogen. */
   | 'NETZWERK'
   /** Grundriss und Lageplan (13 §4 Paket 2): nur Zeichnung aus öffentlichen Angaben, ändert keinen anderen Strom. */
-  | 'GRUNDRISS';
+  | 'GRUNDRISS'
+  /** Unterlagen (Z25): Fassungen, Reihenfolge und harmlose Stellen, Schlüssel Angebot und Stelle; ändert keinen anderen Strom. */
+  | 'DOKUMENT';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

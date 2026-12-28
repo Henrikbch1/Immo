@@ -128,7 +128,7 @@ export function mieteAm(mv: Mietvertrag, monat: MonthIndex): Cents {
 }
 
 /** Monat, seit dem die Miete unverändert ist. */
-export function unveraendertSeit(mv: Mietvertrag): MonthIndex {
+export function unveraendertSeit(mv: Pick<Mietvertrag, 'beginn' | 'letzteErhoehung'>): MonthIndex {
   return mv.letzteErhoehung ?? mv.beginn;
 }
 
@@ -146,7 +146,9 @@ export function wirksamAb(
   return plusMonate(versand, pw(id));
 }
 
-export function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
+export function sperrfristen(
+  mv: Pick<Mietvertrag, 'beginn' | 'letzteErhoehung'>,
+): ErhoehungsPruefung['sperrfristen'] {
   const wirk = pw('lease.mieterhoehung.wirksam558');
   return {
     // Unverändert seit u; Wirksamkeit = Versand + 3; 15 Monate ⇒ Versand ≥ u + 12.
