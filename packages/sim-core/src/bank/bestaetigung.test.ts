@@ -1,7 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { knkFuer } from '../akquise/kaufprozess.ts';
+import type { Deal } from '../akquise/typen.ts';
 import { wegkaufFaktorBp } from '../akquise/verkaeufer.ts';
+import { finanzierungBelegt } from '../angebote/engine.ts';
 import { aktiveAngebotIds } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
 import { anwenden, type BefehlDaten, befehl, validieren } from '../befehle/befehle.ts';
@@ -239,6 +241,14 @@ describe('Wirkung im Kaufprozess (Z24 T2)', () => {
       expect(wegkaufFaktorBp(n, undefined, true)).toBeLessThan(wegkaufFaktorBp(n));
       expect(wegkaufFaktorBp(n, undefined, false)).toBe(wegkaufFaktorBp(n));
     }
+  });
+
+  it('belegt ist die Finanzierung mit Brief über dem Preis oder mit angenommenem Darlehen', () => {
+    const deal = (o: Partial<Deal>) => ({ gebote: [{ preisCent: cents(8_000_000) }], ...o }) as Deal;
+    expect(finanzierungBelegt(deal({}), 8_000_000)).toBe(true);
+    expect(finanzierungBelegt(deal({}), 7_900_000)).toBe(false);
+    expect(finanzierungBelegt(deal({ einigungCent: cents(8_500_000) }), 8_000_000)).toBe(false);
+    expect(finanzierungBelegt(deal({ darlehenId: 'L1' }), 0)).toBe(true);
   });
 
   function anfrage(s: Spielstand, viaVermittler = false): Spielstand {

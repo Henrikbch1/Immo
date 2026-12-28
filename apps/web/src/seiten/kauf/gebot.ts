@@ -125,6 +125,9 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   const pruefer = angebot ? bestaetigungsPruefer(s, welt) : null;
   const maengelCent = Object.values(sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
   const hebel: string[] = [];
+  if (hatZusage) {
+    hebel.push('Dein Darlehen steht. Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.');
+  }
   if (maengelCent > 0) {
     hebel.push(
       `Du hast Mängel für ${euro(maengelCent, true)} belegt. Der Verkäufer verlangt deshalb weniger, trägt die Kosten aber nicht ganz.`,

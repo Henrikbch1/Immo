@@ -6,6 +6,7 @@
  */
 import { aktiveAngebotIds } from '../angebote/select.ts';
 import { anschlussUebersicht } from '../bank/anschluss.ts';
+import { eigeneBanken } from '../bank/profile.ts';
 import { anwenden, type Befehl, type BefehlDaten, befehl, validieren } from '../befehle/befehle.ts';
 import { OBJEKT_UNTERLAGEN, PERSOENLICHE_UNTERLAGEN } from '../kalkulation/bankkennzahlen.ts';
 import { bp, cents } from '../kern/geld.ts';
@@ -242,7 +243,7 @@ export function fuehreMusterAktionAus(s: Spielstand, welt: Welt | null, m: Muste
       const r = einBefehl(s, welt, a, {
         typ: 'kreditanfrage',
         dealId: d.id,
-        bankIds: Object.keys(s.bank.banken).sort(),
+        bankIds: eigeneBanken(s).map((b) => b.id),
         wunsch: {
           darlehenCent: darlehen,
           zinsbindungJahre: m.zinsbindungJahre,

@@ -18,6 +18,7 @@ import type { Welt } from '../welt/typen.ts';
 import { bestandAusHauptbuch, marktwertVon } from './bestand.ts';
 import { beziehung } from './beziehung.ts';
 import { basiszins, konditionen, type Zinsbindung } from './konditionen.ts';
+import { eigeneBanken } from './profile.ts';
 import type { AnschlussOption, AnschlussWahl, Bank, Darlehen } from './typen.ts';
 
 const EINS = 10_000;
@@ -239,11 +240,8 @@ export function anschlussUebersicht(
     ...sperre(imFenster ? undefined : 'FENSTER'),
   });
 
-  // Umschuldung: beste andere Bank
-  const andere = Object.keys(s.bank.banken)
-    .sort()
-    .filter((id) => id !== d.bankId)
-    .map((id) => s.bank.banken[id] as Bank);
+  // Umschuldung: beste andere eigene Bank. Die Banken des Vermittlers erreichst du hier nicht selbst (Z24).
+  const andere = eigeneBanken(s).filter((b) => b.id !== d.bankId);
   const kostenUmschuldung = cents(
     roundHalfAwayFromZero((k.restEnde * pw('bank.umschuldung.kostenBp')) / EINS),
   );

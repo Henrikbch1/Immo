@@ -249,7 +249,7 @@ function kaufprozessParameter(): [AkquiseParameterId, Parameter][] {
     ),
     p(
       'acq.wegkauf.bestaetigungsBonus',
-      'Minderung der Wegkaufrate, wenn deinem Gebot eine gültige Finanzierungsbestätigung beiliegt',
+      'Minderung der Wegkaufrate, wenn deine Finanzierung belegt ist: gültige Bestätigung über dem Preis oder angenommenes Darlehen für den Kauf',
       2_500,
       'bp',
       'DESIGN',

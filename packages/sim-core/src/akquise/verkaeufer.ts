@@ -96,7 +96,8 @@ export function verkaeuferAntwort(
  * Faktor auf die monatliche Wegkaufrate eines Angebots nach der Zahl deiner Gebote (02 §2.4, §3.2): zügig verhandeln (bis
  * `acq.verhandlung.runden.zuegig` Gebote) senkt die Rate um den Bonus, jede weitere Runde erhöht sie um
  * `acq.wegkauf.rundenAufschlag`, höchstens auf `acq.wegkauf.rundenFaktorMax`. Ohne Gebot 1. Dauerverhandeln hat damit eine Folge.
- * Liegt deinem Gebot eine Finanzierungsbestätigung bei, die den Preis deckt (Z24), sinkt das Ergebnis um `acq.wegkauf.bestaetigungsBonus`.
+ * Ist deine Finanzierung belegt (Z24: Bestätigung über dem Preis oder angenommenes Darlehen), sinkt das Ergebnis um
+ * `acq.wegkauf.bestaetigungsBonus`.
  */
 export function wegkaufFaktorBp(
   gebote: number,
