@@ -1,27 +1,55 @@
 import { NOTIZ_MAX } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
-import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { euro, FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
+import { mitIds, VERGLEICH_MAX } from '../vergleich/suche.ts';
 import { type MerkZeile, merklisteAnsicht } from './ansicht.ts';
 
 /** S-16 Merkliste: gemerkte Angebote mit Status, Preisänderung, Prüfstand und Notiz. */
 export function Merkliste() {
   const { stand, ladezustand } = useSpiel();
   const ueberschrift = useRef<HTMLHeadingElement>(null);
+  // Ohne eigene Wahl gelten die ersten vier, damit der Vergleich mit einem Klick beginnt.
+  const [auswahl, setAuswahl] = useState<readonly string[] | null>(null);
   if (!stand) return <OhneSpiel titel="Merkliste" laedt={ladezustand === 'laedt'} />;
   const zeilen = merklisteAnsicht(stand, weltDerApp());
+  const vergleichbar = zeilen.filter((z) => z.status === 'VERFUEGBAR').map((z) => z.angebotId);
+  const gewaehlt = (auswahl ?? vergleichbar.slice(0, VERGLEICH_MAX)).filter((id) =>
+    vergleichbar.includes(id),
+  );
+  const wechsle = (id: string) =>
+    setAuswahl(gewaehlt.includes(id) ? gewaehlt.filter((x) => x !== id) : [...gewaehlt, id]);
   return (
     <div className="max-w-4xl">
       <h1 ref={ueberschrift} tabIndex={-1} className="mt-0 mb-1 text-3xl outline-none">
         Merkliste
       </h1>
       <p className="mt-0 mb-5 text-muted">Hier stehen die Angebote, die du dir genauer ansehen wolltest.</p>
+      {vergleichbar.length > 1 ? (
+        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {gewaehlt.length > 1 ? (
+            <Link
+              to="/spiel/$spielId/markt/vergleich"
+              params={{ spielId: SPIEL_ID }}
+              search={mitIds(gewaehlt) as never}
+              className={knopfPrimaer}
+            >
+              {gewaehlt.length} Angebote vergleichen
+            </Link>
+          ) : null}
+          <p className="m-0 text-muted">
+            {gewaehlt.length > 1
+              ? `Höchstens ${VERGLEICH_MAX}. Die Auswahl änderst du unten am Angebot.`
+              : 'Wähle unten mindestens zwei Angebote zum Vergleichen aus.'}
+          </p>
+        </div>
+      ) : null}
       {zeilen.length === 0 ? (
         <div className="rounded-blatt border border-dashed border-border-control p-6">
           <p className="m-0 text-lg font-medium">Noch nichts gemerkt</p>
@@ -33,21 +61,37 @@ export function Merkliste() {
       ) : (
         <ul aria-label="Gemerkte Angebote" className="m-0 list-none space-y-3 p-0">
           {zeilen.map((z) => (
-            <Karte key={z.angebotId} z={z} onEntfernt={() => ueberschrift.current?.focus()} />
+            <Karte
+              key={z.angebotId}
+              z={z}
+              onEntfernt={() => ueberschrift.current?.focus()}
+              vergleich={
+                vergleichbar.length > 1 && vergleichbar.includes(z.angebotId)
+                  ? {
+                      an: gewaehlt.includes(z.angebotId),
+                      voll: gewaehlt.length >= VERGLEICH_MAX,
+                      onWechsel: () => wechsle(z.angebotId),
+                    }
+                  : null
+              }
+            />
           ))}
         </ul>
       )}
-      {zeilen.length > 1 ? (
-        <p className="mt-4 mb-0 text-sm text-muted">
-          Gemerkte Angebote nebeneinander vergleichen kannst du später. Bis dahin hilft der Kalkulator im
-          Exposé.
-        </p>
-      ) : null}
     </div>
   );
 }
 
-function Karte({ z, onEntfernt }: { z: MerkZeile; onEntfernt: () => void }) {
+function Karte({
+  z,
+  onEntfernt,
+  vergleich,
+}: {
+  z: MerkZeile;
+  onEntfernt: () => void;
+  /** Auswahl zum Vergleich; `null`, wenn es nichts zu vergleichen gibt. */
+  vergleich: { an: boolean; voll: boolean; onWechsel: () => void } | null;
+}) {
   const fuehreAus = useBefehl();
   const [notiz, setNotiz] = useState(z.notiz);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -76,6 +120,21 @@ function Karte({ z, onEntfernt }: { z: MerkZeile; onEntfernt: () => void }) {
       <p className="mt-1 mb-0 text-sm text-muted">
         {z.gemerktText} {z.pruefText}
       </p>
+      {vergleich ? (
+        <label className="mt-1 flex min-h-11 w-fit items-center gap-3">
+          <input
+            type="checkbox"
+            className="size-5 shrink-0 accent-primary"
+            checked={vergleich.an}
+            disabled={!vergleich.an && vergleich.voll}
+            onChange={vergleich.onWechsel}
+          />
+          <span>
+            Vergleichen
+            <span className="sr-only">: {z.titel}</span>
+          </span>
+        </label>
+      ) : null}
       <div className="mt-3">
         <label htmlFor={`notiz-${z.angebotId}`} className="block text-sm font-medium">
           Notiz

@@ -26,6 +26,7 @@ import { SeiteLaedt } from './seiten/SeiteLaedt.tsx';
 import { Start } from './seiten/Start.tsx';
 import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/suche.ts';
 import { type UnterlagenSuche, unterlagenSucheAus } from './seiten/unterlagen/suche.ts';
+import { type VergleichSuche, vergleichSucheAus } from './seiten/vergleich/suche.ts';
 import { AppShell } from './shell/AppShell.tsx';
 import { SPIEL_ID } from './shell/navigation.ts';
 import { type PostFilter, postFilterAusSuche } from './spiel/suche.ts';
@@ -73,6 +74,7 @@ const KalkulatorSeite = lazyRouteComponent(
 function KalkulatorRoute() {
   return <KalkulatorSeite suche={kalkulator.useSearch()} />;
 }
+KalkulatorRoute.preload = () => KalkulatorSeite.preload?.();
 const kalkulator = createRoute({
   getParentRoute: () => wurzel,
   path: '/rechner/kalkulator',
@@ -200,6 +202,7 @@ const UnterlagenSeite = lazyRouteComponent(() => import('./seiten/unterlagen/Unt
 function UnterlagenRoute() {
   return <UnterlagenSeite suche={unterlagenRoute.useSearch() as UnterlagenSuche} />;
 }
+UnterlagenRoute.preload = () => UnterlagenSeite.preload?.();
 const unterlagenRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/markt/$angebotId/unterlagen',
@@ -213,6 +216,20 @@ const merkliste = createRoute({
   path: '/spiel/$spielId/markt/merkliste',
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/merkliste/Merkliste.tsx'), 'Merkliste'),
+});
+
+// Vergleich (S-15): Die Angebote stehen in der URL, damit sich ein Vergleich teilen und neu laden lässt.
+const AngebotsVergleich = lazyRouteComponent(() => import('./seiten/vergleich/Vergleich.tsx'), 'Vergleich');
+function AngebotsVergleichRoute() {
+  return <AngebotsVergleich suche={angebotsVergleich.useSearch() as VergleichSuche} />;
+}
+AngebotsVergleichRoute.preload = () => AngebotsVergleich.preload?.();
+const angebotsVergleich = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/vergleich',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: vergleichSucheAus,
+  component: AngebotsVergleichRoute,
 });
 
 // Käufe (S-19): Liste und Tracker je Kauf. Statische Segmente gehen den Angebots-Parametern vor.
@@ -234,6 +251,7 @@ const AnfrageSeite = lazyRouteComponent(() => import('./seiten/finanzierung/Anfr
 function AnfrageRoute() {
   return <AnfrageSeite suche={anfrage.useSearch() as AnfrageSuche} />;
 }
+AnfrageRoute.preload = () => AnfrageSeite.preload?.();
 const anfrage = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/finanzen/anfrage',
@@ -257,6 +275,7 @@ const BerichtSeite = lazyRouteComponent(
 function BerichtRoute() {
   return <BerichtSeite suche={bericht.useSearch() as BerichtSuche} />;
 }
+BerichtRoute.preload = () => BerichtSeite.preload?.();
 const bericht = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bericht',
@@ -270,6 +289,7 @@ const bericht = createRoute({
 function FinanzenRoute() {
   return <FinanzenSeite suche={finanzen.useSearch() as FinanzenSuche} />;
 }
+FinanzenRoute.preload = () => FinanzenSeite.preload?.();
 const finanzen = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/finanzen',
@@ -301,6 +321,7 @@ const BankSeite = lazyRouteComponent(() => import('./seiten/bank/Bank.tsx'), 'Ba
 function BankRoute() {
   return <BankSeite suche={bankRoute.useSearch() as BankSuche} />;
 }
+BankRoute.preload = () => BankSeite.preload?.();
 const bankRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bank',
@@ -325,6 +346,7 @@ function PortfolioRoute() {
     />
   );
 }
+PortfolioRoute.preload = () => PortfolioSeite.preload?.();
 const portfolioRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/portfolio',
@@ -337,6 +359,7 @@ function EinheitenRoute() {
   const { filter } = einheitenRoute.useSearch() as { filter?: EinheitenFilter };
   return <EinheitenSeite {...(filter ? { filter } : {})} />;
 }
+EinheitenRoute.preload = () => EinheitenSeite.preload?.();
 const einheitenRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/einheiten',
@@ -348,6 +371,7 @@ const ObjektSeite = lazyRouteComponent(() => import('./seiten/bestand/ObjektDeta
 function ObjektRoute() {
   return <ObjektSeite suche={objektRoute.useSearch() as BestandSuche} />;
 }
+ObjektRoute.preload = () => ObjektSeite.preload?.();
 const objektRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId',
@@ -366,6 +390,7 @@ const KalenderSeite = lazyRouteComponent(() => import('./seiten/kalender/Kalende
 function KalenderRoute() {
   return <KalenderSeite suche={kalenderRoute.useSearch() as KalenderSuche} />;
 }
+KalenderRoute.preload = () => KalenderSeite.preload?.();
 const kalenderRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/kalender',
@@ -381,6 +406,7 @@ const JahresabschlussSeite = lazyRouteComponent(
 function JahresabschlussRoute() {
   return <JahresabschlussSeite suche={jahresabschlussRoute.useSearch() as JahresabschlussSuche} />;
 }
+JahresabschlussRoute.preload = () => JahresabschlussSeite.preload?.();
 const jahresabschlussRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/jahresabschluss',
@@ -393,6 +419,7 @@ const ChronikSeite = lazyRouteComponent(() => import('./seiten/chronik/Chronik.t
 function ChronikRoute() {
   return <ChronikSeite suche={chronikRoute.useSearch() as ChronikSuche} />;
 }
+ChronikRoute.preload = () => ChronikSeite.preload?.();
 const chronikRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/chronik',
@@ -405,6 +432,7 @@ const SteuernSeite = lazyRouteComponent(() => import('./seiten/steuern/Steuern.t
 function SteuernRoute() {
   return <SteuernSeite suche={steuernRoute.useSearch() as SteuernSuche} />;
 }
+SteuernRoute.preload = () => SteuernSeite.preload?.();
 const steuernRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/steuern',
@@ -420,6 +448,7 @@ const JahresberichtSeite = lazyRouteComponent(
 function JahresberichtRoute() {
   return <JahresberichtSeite suche={jahresberichtRoute.useSearch() as JahresberichtSuche} />;
 }
+JahresberichtRoute.preload = () => JahresberichtSeite.preload?.();
 const jahresberichtRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/jahresbericht',
@@ -432,6 +461,7 @@ const DebriefSeite = lazyRouteComponent(() => import('./seiten/debrief/Debrief.t
 function DebriefRoute() {
   return <DebriefSeite suche={debriefRoute.useSearch() as JahresberichtSuche} />;
 }
+DebriefRoute.preload = () => DebriefSeite.preload?.();
 const debriefRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/debrief',
@@ -473,6 +503,7 @@ function EinheitRoute() {
   const { schritt } = einheitRoute.useSearch() as { schritt?: 1 | 2 | 3 | 4 };
   return <EinheitSeite schritt={schritt} />;
 }
+EinheitRoute.preload = () => EinheitSeite.preload?.();
 const einheitRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bestand/$objektId/einheit/$einheitId',
@@ -489,6 +520,7 @@ function MusterRoute() {
   const { stufe } = musterRoute.useSearch() as { stufe: 1 | 2 | 3 };
   return <MusterSeite stufe={stufe} />;
 }
+MusterRoute.preload = () => MusterSeite.preload?.();
 const musterRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/markt/$angebotId/muster',
@@ -552,6 +584,7 @@ const KapitelStartSeite = lazyRouteComponent(
 function KapitelStartRoute() {
   return <KapitelStartSeite kapitelId={kapitelStartRoute.useParams().kapitel} />;
 }
+KapitelStartRoute.preload = () => KapitelStartSeite.preload?.();
 const kapitelStartRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/lernpfad/$kapitel',
@@ -561,6 +594,7 @@ const KapitelEndeSeite = lazyRouteComponent(() => import('./seiten/lernpfad/Kapi
 function KapitelEndeRoute() {
   return <KapitelEndeSeite kapitelId={kapitelEndeRoute.useParams().kapitel} />;
 }
+KapitelEndeRoute.preload = () => KapitelEndeSeite.preload?.();
 const kapitelEndeRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/lernpfad/$kapitel/ende',
@@ -573,6 +607,7 @@ const MusterloesungSeite = lazyRouteComponent(
 function MusterloesungRoute() {
   return <MusterloesungSeite kapitelId={musterloesungRoute.useParams().kapitel} />;
 }
+MusterloesungRoute.preload = () => MusterloesungSeite.preload?.();
 const musterloesungRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/lernpfad/$kapitel/loesung',
@@ -592,6 +627,7 @@ function ChallengeStartRoute() {
   const { id } = challengeStartRoute.useParams();
   return <ChallengeStartSeite key={id} challengeId={id} />;
 }
+ChallengeStartRoute.preload = () => ChallengeStartSeite.preload?.();
 const challengeStartRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/challenges/$id',
@@ -601,6 +637,7 @@ const VergleichSeite = lazyRouteComponent(() => import('./seiten/challenges/Verg
 function VergleichRoute() {
   return <VergleichSeite challengeId={vergleichRoute.useParams().id} />;
 }
+VergleichRoute.preload = () => VergleichSeite.preload?.();
 const vergleichRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/challenges/$id/ergebnis',
@@ -619,6 +656,7 @@ const SzenarioStartSeite = lazyRouteComponent(
 function SzenarioStartRoute() {
   return <SzenarioStartSeite szenarioId={szenarioStartRoute.useParams().id} />;
 }
+SzenarioStartRoute.preload = () => SzenarioStartSeite.preload?.();
 const szenarioStartRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/szenarien/$id',
@@ -631,6 +669,7 @@ const SzenarioEndeSeite = lazyRouteComponent(
 function SzenarioEndeRoute() {
   return <SzenarioEndeSeite szenarioId={szenarioEndeRoute.useParams().id} />;
 }
+SzenarioEndeRoute.preload = () => SzenarioEndeSeite.preload?.();
 const szenarioEndeRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/szenarien/$id/ende',
@@ -642,6 +681,7 @@ function GlossarRoute() {
   const { suche } = glossarRoute.useSearch();
   return <GlossarSeite {...(suche ? { suche } : {})} />;
 }
+GlossarRoute.preload = () => GlossarSeite.preload?.();
 const glossarRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/glossar',
@@ -653,6 +693,7 @@ const BegriffSeite = lazyRouteComponent(() => import('./seiten/glossar/BegriffDe
 function BegriffRoute() {
   return <BegriffSeite id={begriffRoute.useParams().begriff} />;
 }
+BegriffRoute.preload = () => BegriffSeite.preload?.();
 const begriffRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/glossar/$begriff',
@@ -669,6 +710,7 @@ function LektionRoute() {
   const { id } = lektionRoute.useParams();
   return <LektionSeite key={id} id={id} />;
 }
+LektionRoute.preload = () => LektionSeite.preload?.();
 const lektionRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/lektion/$id',
@@ -756,6 +798,7 @@ const routeTree = wurzel.addChildren([
   rundgangRoute,
   unterlagenRoute,
   merkliste,
+  angebotsVergleich,
   kaeufe,
   kauf,
   anfrage,

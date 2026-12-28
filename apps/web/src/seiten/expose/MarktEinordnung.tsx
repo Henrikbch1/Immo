@@ -1,11 +1,15 @@
 import { type AngebotSicht, angebotSichten, type Hilfestufe, type Spielstand } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
+import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { Streifen, type StreifenPunkt } from '../../komponenten/diagramme/Streifen.tsx';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
 import { deutung, euroGanz, inserateAnsicht } from '../markt/plattformen.ts';
 import { type Vergleich, vergleiche } from '../markt/vergleichspreis.ts';
+import { mitIds } from '../vergleich/suche.ts';
 
 const TH = 'border-b border-border-control py-2 pr-3 text-left align-bottom text-sm font-medium text-muted';
 const TD = 'border-b border-border-decor py-2 pr-3 align-top';
@@ -97,6 +101,12 @@ function InserateTabelle({ sicht, hilfestufe }: { sicht: AngebotSicht; hilfestuf
   );
 }
 
+const guenstigste = (v: Vergleich): string[] =>
+  [...v.andere]
+    .sort((a, b) => a.preisJeM2Cent - b.preisJeM2Cent)
+    .slice(0, 3)
+    .map((x) => x.id);
+
 function Preisvergleich({
   z,
   v,
@@ -145,7 +155,17 @@ function Preisvergleich({
                 : 'Ein hoher Preis kann an gutem Zustand, Baujahr, Lage oder einer hohen Miete liegen.'}
             </p>
           ) : null}
-          <details className="mt-2">
+          <p className="mt-2 mb-0">
+            <Link
+              to="/spiel/$spielId/markt/vergleich"
+              params={{ spielId: SPIEL_ID }}
+              search={mitIds([z.id, ...guenstigste(v)]) as never}
+              className={textLinkZiel}
+            >
+              Neben die drei günstigsten legen
+            </Link>
+          </p>
+          <details className="mt-1">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">
               Alle {v.andere.length + 1} Angebote als Tabelle
             </summary>

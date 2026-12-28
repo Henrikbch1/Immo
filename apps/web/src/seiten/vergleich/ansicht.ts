@@ -1,0 +1,274 @@
+/**
+ * Vergleich von zwei bis vier Angeboten (S-15, ZP). Alle Spalten rechnen mit denselben Annahmen (AK-S15-1) und mit deinem besten
+ * Wissen: Geprüftes vor Spanne vor Exposé (INV-09). „Bester Wert“ steht je Zeile, ein Gesamturteil gibt es nicht.
+ */
+import { type AngebotSicht, angebotSichten, type Spielstand, spielerSicht, type Welt } from '@immo/sim-core';
+import { formatProzentAusBp, formatZahl } from '@immo/ui';
+import { euro, flaeche } from '../../spiel/texte.ts';
+import { geprueftAnzahl } from '../expose/ansicht.ts';
+import { euroText, kalkulatorAnsicht, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
+import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
+import { gebundenInAnderenKaeufen, RESERVE_MONATE } from '../kauf/ansicht.ts';
+import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
+import { PLATTFORM_NAME } from '../markt/plattformen.ts';
+import { vergleiche } from '../markt/vergleichspreis.ts';
+
+/** Annahmen für alle Spalten, als Text wie im Formular. */
+export interface Annahmen {
+  eigenkapital: string;
+  zins: string;
+  tilgung: string;
+}
+
+export interface Zelle {
+  text: string;
+  /** Zahl für „bester Wert“; `null`, wenn sie fehlt. */
+  wert: number | null;
+  best: boolean;
+}
+
+export interface Zeile {
+  name: string;
+  /** Wie der Wert entsteht, falls das nicht am Namen zu sehen ist. */
+  hinweis?: string;
+  zellen: Zelle[];
+  gleich: boolean;
+}
+
+export interface Gruppe {
+  titel: string;
+  zeilen: Zeile[];
+}
+
+export interface Spalte {
+  id: string;
+  titel: string;
+  region: string;
+  aktiv: boolean;
+}
+
+export interface VergleichAnsicht {
+  spalten: Spalte[];
+  gruppen: Gruppe[];
+}
+
+/** Freies Eigenkapital wie beim Höchstgebot: Konto minus Reserve minus Geld, das andere Käufe binden. */
+export function freiesEigenkapital(s: Spielstand, welt: Welt | null): number {
+  const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  return Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, null, welt));
+}
+
+export function standardAnnahmen(s: Spielstand, welt: Welt | null): Annahmen {
+  return {
+    eigenkapital: euroText(Math.floor(freiesEigenkapital(s, welt) / 100_000) * 100_000),
+    zins: prozentText(P_ZINS.wert),
+    tilgung: prozentText(P_TILGUNG.wert),
+  };
+}
+
+const UNBEKANNT = 'unbekannt';
+
+function daten(s: Spielstand, welt: Welt, sicht: AngebotSicht, an: Annahmen) {
+  const region = welt.regionen.find((r) => r.id === sicht.regionId);
+  const ort = region ?? { name: sicht.regionId, land: 'HB' as const };
+  const z = zeileAus(sicht, ort);
+  const markt = region ? angebotSichten(s, region.id).map((a) => zeileAus(a, region)) : [];
+  const e = vorbelegungAusSicht(sicht, region, s.einstellungen.annahmen).eingabe;
+  const r = kalkulatorAnsicht({ ...e, ...an }, s.uhr.monat, s.einstellungen.annahmen).ergebnis?.r ?? null;
+  return { sicht, z, r, v: vergleiche(z, markt), ort };
+}
+type Daten = ReturnType<typeof daten>;
+
+type Roh = { text: string; wert?: number | null };
+const monatlich = (jahrCent: number): Roh => ({ text: euro(jahrCent / 12, true), wert: jahrCent });
+const prozent = (bp: number, nk = 1): Roh => ({ text: formatProzentAusBp(bp, nk), wert: bp });
+const OHNE: Roh = { text: UNBEKANNT };
+
+function zeile(
+  name: string,
+  spalten: readonly Daten[],
+  f: (d: Daten) => Roh,
+  besser: 'hoch' | 'niedrig' | null = null,
+  hinweis?: string,
+): Zeile {
+  const roh = spalten.map(f);
+  const werte = roh.map((r) => r.wert ?? null);
+  const da = werte.filter((w): w is number => w !== null);
+  const ziel = besser === 'hoch' ? Math.max(...da) : Math.min(...da);
+  // „Bester Wert“ nur, wenn es etwas zu vergleichen gibt und nicht alle gleich sind.
+  const markiert = besser !== null && da.length > 1 && new Set(da).size > 1;
+  return {
+    name,
+    ...(hinweis ? { hinweis } : {}),
+    zellen: roh.map((r, i) => ({
+      text: r.text,
+      wert: werte[i] ?? null,
+      best: markiert && werte[i] === ziel,
+    })),
+    gleich: new Set(roh.map((r) => r.text)).size <= 1,
+  };
+}
+
+function gruppenAus(d: readonly Daten[]): Gruppe[] {
+  const preis = (x: MarktZeile): Roh => ({ text: euro(x.preisCent, true), wert: x.preisCent });
+  return [
+    {
+      titel: 'Preis',
+      zeilen: [
+        zeile('Angebotspreis', d, (x) => preis(x.z), 'niedrig'),
+        zeile(
+          'Preis je m²',
+          d,
+          (x) => ({ text: euro(x.z.preisJeM2Cent, true), wert: x.z.preisJeM2Cent }),
+          'niedrig',
+        ),
+        zeile(
+          'Abstand zu ähnlichen',
+          d,
+          (x) =>
+            x.v === null
+              ? { text: 'zu wenige im Angebot' }
+              : {
+                  text: `${x.v.abstandBp > 0 ? '+' : ''}${formatProzentAusBp(x.v.abstandBp, 0)}`,
+                  wert: x.v.abstandBp,
+                },
+          'niedrig',
+          'Preis je m² gegen die Mitte ähnlicher Angebote der Region',
+        ),
+        zeile(
+          'Kaufnebenkosten',
+          d,
+          (x) => (x.r ? { text: euro(x.r.knk.summe.wert, true), wert: x.r.knk.summe.wert } : OHNE),
+          'niedrig',
+          'Steuer, Notar, Grundbuch und Makler',
+        ),
+      ],
+    },
+    {
+      titel: 'Ertrag',
+      zeilen: [
+        zeile('Kaltmiete im Monat', d, (x) =>
+          x.r
+            ? {
+                text: euro(x.r.bierdeckel.jahresmiete.wert / 12, true),
+                wert: x.r.bierdeckel.jahresmiete.wert,
+              }
+            : { text: 'keine Miete' },
+        ),
+        zeile(
+          'Bruttorendite',
+          d,
+          (x) =>
+            x.z.bruttorenditeBp > 0 && x.r
+              ? prozent(x.r.bierdeckel.bruttorendite.wert)
+              : { text: 'keine Miete' },
+          'hoch',
+        ),
+        zeile(
+          'Nettorendite',
+          d,
+          (x) => (x.r ? prozent(x.r.nettorendite.wert) : OHNE),
+          'hoch',
+          'nach Kaufnebenkosten und Kosten, die du selbst trägst',
+        ),
+      ],
+    },
+    {
+      titel: 'Finanzierung',
+      zeilen: [
+        zeile(
+          'Darlehen',
+          d,
+          (x) => (x.r ? { text: euro(x.r.darlehen.wert, true), wert: x.r.darlehen.wert } : OHNE),
+          'niedrig',
+        ),
+        zeile(
+          'Zins und Tilgung im Monat',
+          d,
+          (x) => (x.r ? monatlich(x.r.zinsJahr1.wert + x.r.tilgungJahr1.wert) : OHNE),
+          'niedrig',
+        ),
+        zeile(
+          'Überschuss im Monat',
+          d,
+          (x) => (x.r ? monatlich(x.r.kaskade.liquiditaetNachRuecklagen.wert) : OHNE),
+          'hoch',
+          'nach Rate, Rücklagen und Mietausfall, vor Steuern',
+        ),
+      ],
+    },
+    {
+      titel: 'Objekt',
+      zeilen: [
+        zeile('Lage', d, (x) => ({ text: x.ort.name })),
+        zeile('Wohnfläche', d, (x) => ({ text: flaeche(x.sicht.expose.flaecheM2x100) })),
+        zeile('Baujahr', d, (x) => ({ text: String(x.sicht.expose.baujahr) })),
+        zeile('Einheiten', d, (x) => ({ text: formatZahl(x.z.einheiten) })),
+      ],
+    },
+    {
+      titel: 'Am Markt',
+      zeilen: [
+        zeile('Dauer', d, (x) => ({
+          text:
+            x.z.alterMonate === 0 ? 'neu' : x.z.alterMonate === 1 ? '1 Monat' : `${x.z.alterMonate} Monate`,
+        })),
+        zeile('Preis gesenkt', d, (x) => ({
+          text: !x.z.preisgesenkt
+            ? 'nein'
+            : x.z.senkungBp > 0
+              ? `um ${formatProzentAusBp(x.z.senkungBp, 1)}`
+              : 'ja',
+        })),
+        zeile('Inseriert', d, (x) => ({
+          text:
+            x.z.inserate.length === 0
+              ? 'nicht öffentlich'
+              : x.z.inserate.map((i) => PLATTFORM_NAME[i.plattform]).join(', '),
+        })),
+      ],
+    },
+    {
+      titel: 'Was du geprüft hast',
+      zeilen: [
+        zeile('Geprüfte Merkmale', d, (x) => {
+          const g = geprueftAnzahl(x.sicht);
+          return { text: `${g.geprueft} von ${g.gesamt}`, wert: g.geprueft };
+        }),
+        zeile('Belegte Mängel', d, (x) => {
+          const summe = Object.values(x.sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
+          // Ohne Prüfung heißt „keine Mängel belegt“ nicht „keine Mängel“.
+          if (summe === 0)
+            return { text: geprueftAnzahl(x.sicht).geprueft === 0 ? UNBEKANNT : 'keine belegt' };
+          return { text: euro(summe, true), wert: summe };
+        }),
+      ],
+    },
+  ];
+}
+
+export function vergleichAnsicht(
+  s: Spielstand,
+  welt: Welt,
+  ids: readonly string[],
+  annahmen: Annahmen,
+  nurUnterschiede = false,
+): VergleichAnsicht {
+  const d = ids
+    .filter((id) => Object.hasOwn(s.angebote, id))
+    .map((id) => daten(s, welt, spielerSicht(s, id), annahmen));
+  const gruppen = gruppenAus(d);
+  return {
+    spalten: d.map((x) => ({
+      id: x.sicht.id,
+      titel: `${x.sicht.objektart === 'MFH' ? 'Haus' : 'Wohnung'}, ${flaeche(x.sicht.expose.flaecheM2x100)}`,
+      region: x.ort.name,
+      aktiv: x.sicht.status === 'AKTIV',
+    })),
+    gruppen: nurUnterschiede
+      ? gruppen
+          .map((g) => ({ ...g, zeilen: g.zeilen.filter((z) => !z.gleich) }))
+          .filter((g) => g.zeilen.length > 0)
+      : gruppen,
+  };
+}
