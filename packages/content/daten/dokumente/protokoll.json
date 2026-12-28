@@ -43,7 +43,7 @@
         "Ein Fachbetrieb hält die Erneuerung {bauteil} für nötig und veranschlagt {gesamtCent}. Weil die Rücklage nicht ausreicht, bitten mehrere Eigentümer um Bedenkzeit. Ein Beschluss wird nicht gefasst."
       ],
       "aufloesung": {
-        "WICHTIG": "Die Kosten kommen noch, und dann triffst du sie als Eigentümer. Vom Gesamtbetrag {gesamtCent} entfallen nach dem Miteigentumsanteil von {meaBp} auf diese Wohnung {anteilCent}. In der Rücklage liegen {ruecklageCent}. Reicht sie bis dahin nicht weiter, zahlst du davon {umlageCent} als Sonderumlage."
+        "WICHTIG": "Beschlossen ist noch nichts, aber das Thema kommt wieder. Bist du dann Eigentümer, trifft es dich: Nach dem Miteigentumsanteil von {meaBp} entfallen von {gesamtCent} auf diese Wohnung {anteilCent}. In der Rücklage liegen {ruecklageCent}. Beim heutigen Stand fehlen damit rechnerisch {umlageCent}, die als Sonderumlage auf dich zukommen können."
       }
     },
     {
@@ -79,7 +79,7 @@
         "Eigentümer Nr. {nr} verlangt, das Protokoll der letzten Versammlung zu berichtigen. Die Versammlung lehnt das nach langer Diskussion ab."
       ],
       "aufloesung": {
-        "GUT_ZU_WISSEN": "Zerstrittene Eigentümer brauchen lange für Beschlüsse, deshalb gehört das zu den Prüfpunkten beim Kauf. Einen Betrag kann dir hier niemand nennen. Im Spiel hat das keine Folge."
+        "GUT_ZU_WISSEN": "Streit unter den Eigentümern kann Beschlüsse erschweren, deshalb gehört das zu den Prüfpunkten beim Kauf. Einen Betrag kann dir hier niemand nennen. Im Spiel hat das keine Folge."
       }
     },
     {

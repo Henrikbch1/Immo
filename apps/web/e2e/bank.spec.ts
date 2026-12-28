@@ -44,7 +44,7 @@ test('Bestätigung, Gebot, Antrag über den Vermittler, Zusage (Z24)', async ({ 
     page.getByText(/^Der Angebotspreis .*Finanzierungsbestätigung der Stadtsparkasse/),
   ).toBeVisible();
   await bucheSchritt(page, 'Unterlagen anfordern');
-  const erhalten = page.getByText(/^Unterlagen erhalten, Ergebnis im/);
+  const erhalten = page.getByText(/^Unterlagen erhalten\./);
   for (let i = 0; i < 3 && !(await erhalten.isVisible()); i++) await naechsterMonat(page);
   await page.getByRole('button', { name: 'Kauf starten' }).click();
 

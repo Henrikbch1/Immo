@@ -20,7 +20,7 @@
         "Die Wohnung ist seit {beginnMonat} vermietet, ein Ende ist nicht vereinbart."
       ],
       "aufloesung": {
-        "HARMLOS": "Ein unbefristeter Vertrag ist der Normalfall. Mit dem Kauf trittst du an die Stelle des Vermieters, der Vertrag läuft unverändert weiter."
+        "HARMLOS": "Ein unbefristeter Vertrag ist der Normalfall. Wirst du Eigentümer, trittst du an die Stelle des Vermieters, und der Vertrag läuft unverändert weiter."
       }
     },
     {
@@ -33,7 +33,7 @@
       ],
       "aufloesung": {
         "WICHTIG": "Das Exposé nennt {exposeFlaecheM2x100}, der Vertrag nur {flaecheM2x100}. Preis und Miete je Quadratmeter sehen mit der kleineren Zahl anders aus, und ab jetzt rechnest du mit ihr.",
-        "STIMMT": "Das Exposé nennt {exposeFlaecheM2x100}, der Vertrag {flaecheM2x100}. Das passt, die Fläche ist jetzt belegt."
+        "STIMMT": "Das Exposé nennt {exposeFlaecheM2x100}, der Vertrag {flaecheM2x100}. Das passt zusammen."
       }
     },
     {
@@ -59,19 +59,19 @@
       ],
       "aufloesung": {
         "WICHTIG": "Der Verkäufer hat die Miete vor dem Verkauf schon erhöht, und die Fristen laufen nach dem Kauf weiter. Die nächste Erhöhung auf die Vergleichsmiete kannst du frühestens im {naechsteAbMonat} verlangen.",
-        "GUT_ZU_WISSEN": "Die Wartefrist nach dieser Erhöhung ist abgelaufen. Ganz vorbei ist sie damit nicht: Liegt sie keine drei Jahre zurück, zählt sie bei der Kappungsgrenze mit, und dein Spielraum ist kleiner."
+        "GUT_ZU_WISSEN": "Die Wartefrist nach dieser Erhöhung ist abgelaufen. Ganz vorbei ist sie damit nicht: Liegt sie keine drei Jahre zurück, wenn deine nächste Erhöhung wirksam wird, zählt sie bei der Kappungsgrenze mit. Dein Spielraum ist dann kleiner."
       }
     },
     {
       "id": "MIETVERTRAG.KLAUSEL",
       "titel": "Kleine Reparaturen",
       "fassungen": [
-        "Die Kosten kleiner Reparaturen trägt der Mieter bis {betragCent} je Fall.",
+        "Kleine Reparaturen an Teilen, die er häufig benutzt, bezahlt der Mieter bis {betragCent} je Fall.",
         "Für kleine Reparaturen an Teilen, die er häufig benutzt, zahlt der Mieter bis {betragCent} je Fall.",
-        "Der Mieter übernimmt die Kosten kleiner Reparaturen, je Fall höchstens {betragCent}."
+        "Der Mieter übernimmt kleine Reparaturen an häufig benutzten Teilen, je Fall höchstens {betragCent}."
       ],
       "aufloesung": {
-        "HARMLOS": "Solche Klauseln stehen in vielen Verträgen und gelten nur bis zu einer Höchstgrenze. Alles, was darüber hinausgeht, zahlst du als Vermieter."
+        "HARMLOS": "Solche Klauseln stehen in vielen Verträgen und brauchen eine Höchstgrenze. Kostet eine Reparatur mehr, bleibt sie in der Regel ganz bei dir als Vermieter."
       },
       "quelle": {
         "vault": ["[[BGH-Urteile-zu-Betriebskosten]]"],
@@ -83,7 +83,7 @@
       "id": "MIETVERTRAG.ZAHLUNGEN",
       "titel": "Mietkonto",
       "fassungen": [
-        "Zahlungseingänge der letzten zwölf Monate: {offenCent} sind offen.",
+        "Zahlungseingänge geprüft: {offenCent} sind offen.",
         "Das Mietkonto weist einen offenen Betrag von {offenCent} aus.",
         "Stand des Mietkontos: {offenCent} sind nicht bezahlt."
       ],
@@ -95,7 +95,7 @@
       "id": "MIETVERTRAG.ZAHLUNGEN_OHNE",
       "titel": "Mietkonto",
       "fassungen": [
-        "Zahlungseingänge der letzten zwölf Monate: vollständig, nichts ist offen.",
+        "Zahlungseingänge geprüft: vollständig, nichts ist offen.",
         "Das Mietkonto ist ausgeglichen.",
         "Stand des Mietkontos: keine offenen Beträge."
       ],

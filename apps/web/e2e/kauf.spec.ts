@@ -23,7 +23,7 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S1, Standardprofil)', as
   await page.goto(`./#/spiel/aktuell/markt/${id}`);
   await bucheSchritt(page, 'Unterlagen anfordern');
   // Die Objektunterlagen brauchen ein bis zwei Monate; erst mit ihnen fragt keine Bank nach.
-  const erhalten = page.getByText(/^Unterlagen erhalten, Ergebnis im/);
+  const erhalten = page.getByText(/^Unterlagen erhalten\./);
   for (let i = 0; i < 3 && !(await erhalten.isVisible()); i++) await naechsterMonat(page);
   await expect(erhalten).toBeVisible();
   await page.getByRole('button', { name: 'Kauf starten' }).click();

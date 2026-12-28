@@ -20,7 +20,7 @@ test('Absage der Bank: Hauptgrund mit Zahl ohne Scrollen und ein Hebel (S3)', as
   const id = await karte.getAttribute('data-angebot-id');
   await page.goto(`./#/spiel/aktuell/markt/${id}`);
   await bucheSchritt(page, 'Unterlagen anfordern');
-  const erhalten = page.getByText(/^Unterlagen erhalten, Ergebnis im/);
+  const erhalten = page.getByText(/^Unterlagen erhalten\./);
   for (let i = 0; i < 3 && !(await erhalten.isVisible()); i++) await naechsterMonat(page);
   await page.getByRole('button', { name: 'Kauf starten' }).click();
 

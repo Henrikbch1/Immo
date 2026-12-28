@@ -104,6 +104,9 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await naechsterMonat(page);
       await naechsterMonat(page);
       await pruefe(page, expose);
+      // Einen Monat später steht das Ergebnis der Checkliste in der Tabelle (Z25).
+      await naechsterMonat(page);
+      await pruefe(page, expose);
     });
 
     test('Bestand mit Objekt: Detail-Reiter, Vermietung, Review, Bericht und Finanzen', async ({ page }) => {

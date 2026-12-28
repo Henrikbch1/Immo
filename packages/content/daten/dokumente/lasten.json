@@ -15,7 +15,7 @@
       "titel": "Grundbuch, Abteilung II",
       "fassungen": [
         "Beschränkte persönliche Dienstbarkeit: Leitungsrecht für den Netzbetreiber.",
-        "Beschränkte persönliche Dienstbarkeit: Ein Versorger darf eine Leitung im Boden führen und warten.",
+        "Beschränkte persönliche Dienstbarkeit: Ein Versorger darf eine Leitung im Boden führen.",
         "Leitungsrecht zugunsten eines Versorgungsunternehmens, eingetragen als beschränkte persönliche Dienstbarkeit."
       ],
       "aufloesung": {
@@ -26,12 +26,12 @@
       "id": "LASTEN.WEG",
       "titel": "Grundbuch, Abteilung II",
       "fassungen": [
-        "Wegerecht zugunsten des Nachbargrundstücks über die Hofzufahrt.",
+        "Grunddienstbarkeit: Wegerecht für das Nachbargrundstück über die Zufahrt.",
         "Grunddienstbarkeit: Der Eigentümer des Nachbargrundstücks darf die Zufahrt mitbenutzen.",
-        "Geh- und Fahrrecht für das Nachbargrundstück auf dem Weg neben dem Haus."
+        "Grunddienstbarkeit: Geh- und Fahrrecht über die Zufahrt für das Nachbargrundstück."
       ],
       "aufloesung": {
-        "GUT_ZU_WISSEN": "Das Recht gehört zum Nachbargrundstück und bleibt nach dem Kauf bestehen. Wer dort bauen oder parken will, muss es beachten. Im Spiel hat das keine Folge."
+        "GUT_ZU_WISSEN": "Das Recht gehört zum Nachbargrundstück und bleibt nach dem Kauf in der Regel bestehen. Die Zufahrt zustellen oder bebauen kannst du dann nicht. Im Spiel hat das keine Folge."
       }
     },
     {
@@ -43,7 +43,7 @@
         "Eingetragen ist eine Grundschuld von {betragCent} zugunsten einer Bank."
       ],
       "aufloesung": {
-        "HARMLOS": "Das ist die Sicherheit für den Kredit des Verkäufers. Üblicherweise wird sie beim Verkauf gelöscht, bezahlt aus deinem Kaufpreis. Seine Schulden übernimmst du damit nicht."
+        "HARMLOS": "In der Regel sichert sie einen Kredit des Verkäufers. Üblicherweise wird der aus deinem Kaufpreis abgelöst und die Grundschuld gelöscht. Wie das abläuft, regelt der Kaufvertrag."
       }
     },
     {
@@ -55,7 +55,7 @@
         "Ein Streifen an der Grenze bleibt unbebaut, er dient dem Nachbargebäude als Abstandsfläche."
       ],
       "aufloesung": {
-        "WICHTIG": "Diese Verpflichtung gegenüber der Bauaufsicht steht nicht im Grundbuch, sondern nur in diesem Verzeichnis. Als Käufer bist du daran gebunden, und auf dem Grundstück ist weniger möglich. Der Minderwert liegt hier bei {minderwertCent}."
+        "WICHTIG": "Diese Verpflichtung gegenüber der Bauaufsicht steht nicht im Grundbuch, sondern nur in diesem Verzeichnis. Als Käufer bist du daran gebunden, und auf dem Grundstück ist weniger möglich. Der Minderwert wird hier auf {minderwertCent} geschätzt."
       }
     },
     {

@@ -48,8 +48,8 @@
         "In der Rücklage der Gemeinschaft liegen {standCent}. Der Miteigentumsanteil dieser Wohnung beträgt {meaBp}."
       ],
       "aufloesung": {
-        "WICHTIG": "Zusammen mit der vertagten Erneuerung im Protokoll wird diese Zahl wichtig: Die Rücklage deckt die Kosten nicht. Auf diese Wohnung entfallen rechnerisch {anteilCent}. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr.",
-        "GUT_ZU_WISSEN": "Auf diese Wohnung entfallen rechnerisch {anteilCent}. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr. Ob die Rücklage reicht, hängt davon ab, was am Haus ansteht. Das steht im Protokoll."
+        "WICHTIG": "Zusammen mit der vertagten Erneuerung im Protokoll wird diese Zahl wichtig: Die Rücklage deckt die Kosten nicht. Von der Rücklage entfallen rechnerisch {anteilCent} auf diese Wohnung. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr.",
+        "GUT_ZU_WISSEN": "Von der Rücklage entfallen rechnerisch {anteilCent} auf diese Wohnung. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr. Ob die Rücklage reicht, hängt davon ab, was am Haus ansteht. Das steht im Protokoll."
       }
     }
   ]

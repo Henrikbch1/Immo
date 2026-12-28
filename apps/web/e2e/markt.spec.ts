@@ -88,7 +88,10 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   // Ohne eigenen Rundgang arbeitet die Checkliste den Termin beim Monatswechsel ab (ZR).
   await naechsterMonat(page);
   await expect(page.getByText('Besichtigt, alle Stellen angesehen.')).toBeVisible();
-  await expect(page.getByText(/^Unterlagen erhalten, Ergebnis im/)).toBeVisible();
+  // Erst liegen die Dokumente da, zum nächsten Monatswechsel geht die Checkliste sie durch (Z25).
+  await expect(page.getByText(/^Unterlagen erhalten\./)).toBeVisible();
+  await naechsterMonat(page);
+  await expect(page.getByText(/^Unterlagen durchgegangen\./)).toBeVisible();
 
   await page.goto('./#/spiel/aktuell/post');
   await page
@@ -100,7 +103,7 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   ).toBeVisible();
   await page.goto('./#/spiel/aktuell/post');
   await page
-    .getByRole('link', { name: /Die Unterlagen sind da/ })
+    .getByRole('link', { name: /Deine Checkliste ist die Unterlagen durchgegangen/ })
     .first()
     .click();
   await expect(page.getByText(/^Wohnfläche laut Unterlagen \(Aufmaß nach WoFlV\)/)).toBeVisible();
@@ -143,7 +146,8 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
     if (i < 2) await bucheSchritt(page, 'Besichtigung buchen');
     await bucheSchritt(page, 'Unterlagen anfordern');
   }
-  // Unterlagen brauchen ein bis zwei Monate; manche Angebote kauft vorher jemand anderes.
+  // Unterlagen brauchen ein bis zwei Monate, die Checkliste einen weiteren (Z25); manche Angebote kauft vorher jemand anderes.
+  await naechsterMonat(page);
   await naechsterMonat(page);
   await naechsterMonat(page);
 
@@ -168,7 +172,7 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   // Text der vorigen Nachricht mitgelesen wird. Die Liste ist virtualisiert: hohes Fenster, damit alle Zeilen da sind.
   await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 6000 });
   await page.goto('./#/spiel/aktuell/post');
-  const links = page.getByRole('link', { name: /Die Unterlagen sind da/ });
+  const links = page.getByRole('link', { name: /Deine Checkliste ist die Unterlagen durchgegangen/ });
   await expect(links.first()).toBeVisible();
   const adressen = await links.evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).href));
   expect(adressen.length).toBeGreaterThan(2);
@@ -176,8 +180,10 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   for (const adresse of adressen) {
     await page.goto(adresse);
     await page.reload();
-    const nachricht = page.getByRole('article', { name: 'Die Unterlagen sind da' });
-    await expect(nachricht).toContainText('Die Unterlagen für die Wohnung');
+    const nachricht = page.getByRole('article', {
+      name: 'Deine Checkliste ist die Unterlagen durchgegangen',
+    });
+    await expect(nachricht).toContainText(/Es geht um (die Wohnung|das Haus)/);
     const text = normal((await nachricht.textContent()) ?? '');
     if (/(Wohnfläche laut Unterlagen|Ist-Miete laut Mietvertrag)[^.]* statt [^.]+ im Exposé\./.test(text)) {
       erklaert = true;

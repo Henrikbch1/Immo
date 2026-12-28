@@ -22,7 +22,7 @@
         "Ausgaben für den Betrieb des Hauses im Jahr, ohne die Gebäudeversicherung."
       ],
       "aufloesung": {
-        "HARMLOS": "Die einzelnen Zeilen sind üblich. Die Versicherung fehlt, weil du sie als neuer Eigentümer selbst regelst. Für deine Rechnung zählt die Summe darunter."
+        "HARMLOS": "Die einzelnen Zeilen sind üblich. Die Gebäudeversicherung ist nicht mitgerechnet, sie kommt noch dazu. Für deine Rechnung zählt die Summe darunter."
       }
     },
     {

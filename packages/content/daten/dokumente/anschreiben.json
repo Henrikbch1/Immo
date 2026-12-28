@@ -14,8 +14,8 @@
       "titel": "Kurz zusammengefasst",
       "fassungen": [
         "Anbei die Unterlagen. {flaecheM2x100} Wohnfläche, vermietet für {mieteCent} im Monat: ein Angebot, das man nicht oft sieht.",
-        "Die Unterlagen sind beigefügt. Zur Erinnerung das Wichtigste: {flaecheM2x100} Wohnfläche und {mieteCent} Miete im Monat, zuverlässig vermietet.",
-        "Im Anhang alles zum Objekt. In Kürze: {flaecheM2x100}, {mieteCent} Monatsmiete, ein rundes Paket für Kapitalanleger."
+        "Die Unterlagen sind beigefügt. Zur Erinnerung das Wichtigste: {flaecheM2x100} Wohnfläche und {mieteCent} Miete im Monat, eine Gelegenheit für Kapitalanleger.",
+        "Im Anhang alles zum Objekt. In Kürze: {flaecheM2x100}, {mieteCent} Monatsmiete, ein rundes Paket."
       ],
       "aufloesung": {
         "HARMLOS": "Der Makler wiederholt nur das Exposé. Mietvertrag und Abrechnung belegen etwas, sein Brief nicht."
