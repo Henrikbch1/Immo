@@ -106,5 +106,7 @@ export interface Angebot {
    * Motiv (02 §2.3); Grundlage für Verhandlung und Prüfung von INV-17.
    */
   verkaeufer: { motiv: VerkaeuferMotiv; aufschlagBp: Bp };
+  /** Das Land kennt keine Baulasten (Bayern, ZL): kein solcher Mangel, die Unterlagen nennen dafür nur das Grundbuch. */
+  ohneBaulasten?: true;
   status: AngebotsStatus;
 }

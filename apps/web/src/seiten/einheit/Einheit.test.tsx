@@ -21,7 +21,11 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('../../komponenten/ObjektLink.tsx', () => ({
   ObjektLink: ({ children }: { children: ReactNode }) => <a href="#objekt">{children}</a>,
 }));
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => holder.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => holder.welt,
+  weltFuerNeuesSpiel: () => holder.welt,
+  waehleWelt: () => {},
+}));
 vi.mock('../../spiel/app.ts', async () => {
   const { useSyncExternalStore } = await import('react');
   return {

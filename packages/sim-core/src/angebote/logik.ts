@@ -31,7 +31,7 @@ import { wahrheitSichtbar } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
-import type { RegionStatisch, Welt } from '../welt/typen.ts';
+import { kenntBaulasten, type RegionStatisch, type Welt } from '../welt/typen.ts';
 import { type AngebotParameter, angebotParameter, GEWERK_BAUTEILE } from './parameter.ts';
 import {
   type Angebot,
@@ -174,6 +174,7 @@ export function ziehWahrheit(
   );
   const maengel: Mangel[] = [];
   for (const code of MANGEL_CODES) {
+    if (code === 'BAULAST' && !kenntBaulasten(statisch.land)) continue;
     const w = r(`mangel.${code}`);
     const rateBp =
       (p.maengelRateBp[code] * p.maengelAlterBp[bjk] * p.maengelZustandBp[zustand]) / (EINS * EINS);
@@ -376,6 +377,7 @@ function erzeugeAngebot(
     wahr,
     expose: ziehExpose(id, kanal, wahr, ctx.rng, p),
     verkaeufer: { motiv, aufschlagBp: bp(aufschlagBp) },
+    ...(kenntBaulasten(ctx.statisch.land) ? {} : { ohneBaulasten: true as const }),
     status: 'AKTIV',
   };
 }

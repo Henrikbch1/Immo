@@ -1,13 +1,25 @@
+import type { WeltLand } from '@immo/sim-core';
 import { formatEuro, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
 import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { RegionenOptionen } from '../../komponenten/RegionenOptionen.tsx';
+import { landName } from '../../regionen/laender.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { hatFilter, type MarktSuche, PREIS_MAX_GRENZE, SORT_TEXT, SORTIERUNGEN } from './ansicht.ts';
+import {
+  hatFilter,
+  landAusSuche,
+  landSuche,
+  type MarktSuche,
+  PREIS_MAX_GRENZE,
+  SORT_TEXT,
+  SORTIERUNGEN,
+} from './ansicht.ts';
 
 export interface RegionOption {
   id: string;
   name: string;
+  land: WeltLand;
   anzahl: number;
 }
 
@@ -84,7 +96,9 @@ export function Filter({
   };
 
   const ansage = useEntprellt(`${treffer} von ${gesamt} Angeboten`, 400);
-  const aktiv = regionen.find((r) => r.id === suche.region);
+  const land = landAusSuche(suche.region);
+  const inLand = land ? regionen.find((r) => r.land === land) : undefined;
+  const aktiv = inLand ? { name: landName(inLand.land) } : regionen.find((r) => r.id === suche.region);
   // Nur die Vorgabe wirkt: dann heißt es „in deiner Region“ mit dem Weg zu allen, statt „Aktiv“ mit Zurücksetzen.
   const nurVorgabe = vorgabe && aktiv !== undefined && !hatFilter({ ...suche, region: undefined });
 
@@ -104,11 +118,17 @@ export function Filter({
               onChange={(e) => onAendere({ ...suche, region: e.target.value || undefined })}
             >
               <option value="">Alle Regionen ({gesamt})</option>
-              {regionen.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} ({r.anzahl})
-                </option>
-              ))}
+              <RegionenOptionen
+                regionen={regionen}
+                text={(r) => `${r.name} (${r.anzahl})`}
+                vorLand={(land, name, rs) =>
+                  rs.length > 1 ? (
+                    <option value={landSuche(land)}>
+                      Ganz {name} ({rs.reduce((s, r) => s + r.anzahl, 0)})
+                    </option>
+                  ) : null
+                }
+              />
             </select>
           </div>
           <div>

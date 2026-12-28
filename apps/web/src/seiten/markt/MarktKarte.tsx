@@ -8,7 +8,8 @@ import {
   KreisKarte,
 } from '../../komponenten/KreisKarte.tsx';
 import { ladeRegionen, type RegionenLadeErgebnis } from '../../regionen/lade.ts';
-import { anzahlKlasse, klassenSpanne } from './ansicht.ts';
+import { nachLaendern } from '../../regionen/laender.ts';
+import { anzahlKlasse, klassenSpanne, landSuche } from './ansicht.ts';
 import type { RegionOption } from './Filter.tsx';
 
 export interface KartenRegion extends RegionOption {
@@ -31,6 +32,41 @@ function Feld({ fuellung }: { fuellung: KartenFuellung }) {
         className={`${KARTEN_FUELLUNG[fuellung]} stroke-border-control`}
       />
     </svg>
+  );
+}
+
+/** Zeile der Regionentabelle. `kopf` ist die Summenzeile eines Landes, sie wählt das ganze Land (ZL). */
+function TabellenZeile({
+  name,
+  anzahl,
+  aktiv,
+  kopf = false,
+  onWaehle,
+}: {
+  name: string;
+  anzahl: number;
+  aktiv: boolean;
+  kopf?: boolean;
+  onWaehle: () => void;
+}) {
+  return (
+    <tr className={`border-b border-border-decor ${kopf ? 'border-t border-t-border-control' : ''}`}>
+      <th scope={kopf ? 'rowgroup' : 'row'} className={`py-1 ${kopf ? 'font-semibold' : 'font-normal'}`}>
+        {name}
+      </th>
+      <td className="tabular py-1 text-right">{anzahl}</td>
+      <td className="py-1 text-right">
+        <button
+          type="button"
+          aria-pressed={aktiv}
+          aria-label={`${kopf ? `Ganz ${name}` : name} wählen`}
+          onClick={onWaehle}
+          className="min-h-11 rounded-bedien px-3 text-primary underline hover:no-underline"
+        >
+          {aktiv ? 'gewählt' : 'wählen'}
+        </button>
+      </td>
+    </tr>
   );
 }
 
@@ -85,6 +121,7 @@ export default function MarktKarte({
     const erste = jeKreis.get(ars)?.[0];
     if (erste) onWaehle(erste.id === ausgewaehlt ? undefined : erste.id);
   };
+  const gruppen = useMemo(() => nachLaendern(regionen), [regionen]);
   const auswahlKreis = regionen.find((r) => r.id === ausgewaehlt)?.kreis;
 
   return (
@@ -154,25 +191,36 @@ export default function MarktKarte({
             </tr>
           </thead>
           <tbody>
-            {regionen.map((r) => (
-              <tr key={r.id} className="border-b border-border-decor">
-                <th scope="row" className="py-1 font-normal">
-                  {r.name}
-                </th>
-                <td className="tabular py-1 text-right">{r.anzahl}</td>
-                <td className="py-1 text-right">
-                  <button
-                    type="button"
-                    aria-pressed={r.id === ausgewaehlt}
-                    onClick={() => onWaehle(r.id === ausgewaehlt ? undefined : r.id)}
-                    className="min-h-11 rounded-bedien px-3 text-primary underline hover:no-underline"
-                  >
-                    {r.id === ausgewaehlt ? 'Auswahl aufheben' : `${r.name} wählen`}
-                  </button>
-                </td>
-              </tr>
-            ))}
+            <TabellenZeile
+              name="Ganz Deutschland"
+              anzahl={regionen.reduce((s, r) => s + r.anzahl, 0)}
+              aktiv={ausgewaehlt === undefined}
+              onWaehle={() => onWaehle(undefined)}
+            />
           </tbody>
+          {gruppen.map((g) => {
+            const land = landSuche(g.land);
+            return (
+              <tbody key={g.land}>
+                <TabellenZeile
+                  kopf
+                  name={g.name}
+                  anzahl={g.regionen.reduce((s, r) => s + r.anzahl, 0)}
+                  aktiv={land === ausgewaehlt}
+                  onWaehle={() => onWaehle(land === ausgewaehlt ? undefined : land)}
+                />
+                {g.regionen.map((r) => (
+                  <TabellenZeile
+                    key={r.id}
+                    name={r.name}
+                    anzahl={r.anzahl}
+                    aktiv={r.id === ausgewaehlt}
+                    onWaehle={() => onWaehle(r.id === ausgewaehlt ? undefined : r.id)}
+                  />
+                ))}
+              </tbody>
+            );
+          })}
         </table>
       </details>
 

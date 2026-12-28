@@ -2,15 +2,20 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BB_GEBIETE,
+  BESTANDSMIETE_QUELLE,
   BW_GEBIETE_2026,
   BW_GEBIETE_2027,
   BY_GEBIETE,
+  bestandsmieteBund,
+  bestandsmieteFuer,
+  bestandsmieten,
   bundesregeln,
   ERFASSTE_LAENDER,
   HB_GEBIETE,
   HE_GEBIETE,
   hebesatzBandbreite,
   hebesatzBandbreiten,
+  LAENDER,
   LAND_ABDECKUNG,
   MIETRECHT_THEMEN,
   marktwerte,
@@ -248,17 +253,34 @@ describe('Gebietslisten', () => {
 });
 
 describe('Referenzregionen', () => {
-  it('23 Stück, IDs R01 bis R23', () => {
-    expect(referenzregionen).toHaveLength(23);
+  it('60 Stück, IDs R01 bis R60 lückenlos; die 23 Regionen von vor ZL behalten ihre Nummern', () => {
     expect(referenzregionen.map((r) => r.id)).toEqual(
-      Array.from({ length: 23 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: 60 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`),
     );
+    expect(referenzregionen.findIndex((r) => !['NDS', 'NRW', 'HB'].includes(r.land))).toBe(23);
+  });
+  it('jedes der 16 Länder hat eine Region, und Land und ARS passen zusammen', () => {
+    const land = new Map<string, Set<string>>();
+    for (const r of referenzregionen)
+      for (const g of r.gebiete)
+        land.set(g.ars.slice(0, 2), (land.get(g.ars.slice(0, 2)) ?? new Set()).add(r.land));
+    expect([...land.keys()].sort()).toEqual([...LAENDER].sort());
+    for (const [ars, laender] of land) expect(laender.size, ars).toBe(1);
+  });
+  it('kein Gebiet gehört zu zwei Regionen', () => {
+    const ars = referenzregionen.flatMap((r) => r.gebiete.map((g) => g.ars));
+    for (const a of ars)
+      expect(
+        ars.filter((b) => a.startsWith(b)),
+        a,
+      ).toHaveLength(1);
   });
   it('findet Region auch unterhalb eines Kreises', () => {
     expect(referenzregionFuer('053150000000')?.id).toBe('R13');
     expect(referenzregionFuer('034540032032')?.id).toBe('R11');
     expect(referenzregionFuer('033610001001')?.id).toBe('R10');
     expect(referenzregionFuer('053660016016')?.id).toBe('R23');
+    expect(referenzregionFuer('010020000000')?.id).toBe('R25');
     expect(referenzregionFuer('010010000000')).toBeUndefined();
   });
   it('Marktwerte: Integer, GESCHAETZT mit Spanne und Lücke', () => {
@@ -271,6 +293,32 @@ describe('Referenzregionen', () => {
         expect(m.luecke).toBe('LR-63');
       } else expect(m.sicherheit).toBe('B');
     }
+  });
+});
+
+describe('Bestandsmieten je Kreis (Zensus 2022, ZL)', () => {
+  it('Bundeswert passt zum veröffentlichten Zensuswert von 7,28 €, alle 400 Kreise haben einen Wert', () => {
+    expect(Math.abs(bestandsmieteBund.centJeM2 - 728)).toBeLessThanOrEqual(1);
+    expect(bestandsmieten).toHaveLength(400);
+    for (const b of bestandsmieten) {
+      expect(b.ars).toMatch(/^\d{5}$/);
+      expect(b.centJeM2, b.ars).toBeGreaterThan(300);
+      expect(b.centJeM2, b.ars).toBeLessThan(1_500);
+      expect(b.wohnungen, b.ars).toBeGreaterThan(0);
+    }
+  });
+  it('das Mittel der Kreise, gewichtet mit den Wohnungen, ergibt den Bundeswert', () => {
+    const n = bestandsmieten.reduce((s, b) => s + b.wohnungen, 0);
+    const mittel = bestandsmieten.reduce((s, b) => s + b.centJeM2 * b.wohnungen, 0) / n;
+    expect(Math.abs(mittel - bestandsmieteBund.centJeM2)).toBeLessThanOrEqual(1);
+    // Zellen am Rand der Karte fallen heraus, aber höchstens 1 %.
+    expect(n / bestandsmieteBund.wohnungen).toBeGreaterThan(0.99);
+  });
+  it('gilt auch für Gemeinden unter dem Kreis, nicht für ein ganzes Land; die Quelle steht im Verzeichnis', () => {
+    expect(bestandsmieteFuer('100410100100')).toEqual(bestandsmieteFuer('10041'));
+    expect(bestandsmieteFuer('10')).toBeUndefined();
+    expect(regionaleQuellen.some((q) => q.quelle_id === BESTANDSMIETE_QUELLE)).toBe(true);
+    for (const r of referenzregionen) expect(bestandsmieteFuer(r.gebiete[0]?.ars ?? ''), r.id).toBeDefined();
   });
 });
 

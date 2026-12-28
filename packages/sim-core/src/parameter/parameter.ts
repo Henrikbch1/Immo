@@ -778,6 +778,78 @@ export const WELT_PARAMETER = {
   ),
 } satisfies Record<string, Parameter>;
 
+/** Woran die Faktoren von der Bestands- zur Angebotsmiete geeicht sind (ZL). */
+const STRUKTUR_HINWEIS =
+  'Geeicht an veröffentlichten Angebotsmieten (GREIX, Q3 2026, laut Presse): Hamburg 16,50 €, Frankfurt 17,90 €, Stuttgart 16,40 € je m². Mit 1,7 kommen 15,59 €, 17,99 € und 17,68 € heraus. Für B bis D gibt es keine Eichung, nur die Annahme, dass der Abstand in ruhigen Märkten kleiner ist.';
+const KAUFPREISFAKTOR_HINWEIS =
+  'Kaufpreis geteilt durch Jahresnettokaltmiete, Mitte des Bands je Lageklasse aus 02 §2.2 wie bei den Lagefaktoren aus Z6. Gegenprobe Sachsen-Anhalt: Halle 2.100 € gerechnet, 2.060 € laut Land.';
+
+function zlSchaetzung(id: string, titel: string, wert: number, hinweis: string): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle: 'Annahme ZL',
+    stand: '2026-12-28',
+    luecke: WELT_LUECKE,
+    hinweis,
+  };
+}
+
+/** Von der Bestandsmiete des Kreises (Zensus 2022) zu Angebotsmiete und Kaufpreis (ZL). */
+export const MIETSTRUKTUR_PARAMETER = {
+  'welt.struktur.miete.A': zlSchaetzung(
+    'welt.struktur.miete.A',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse A',
+    17_000,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.B': zlSchaetzung(
+    'welt.struktur.miete.B',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse B',
+    14_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.C': zlSchaetzung(
+    'welt.struktur.miete.C',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse C',
+    12_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.D': zlSchaetzung(
+    'welt.struktur.miete.D',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse D',
+    11_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.A': zlSchaetzung(
+    'welt.kaufpreisfaktor.A',
+    'Kaufpreisfaktor im Bestand, Lageklasse A',
+    258_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.B': zlSchaetzung(
+    'welt.kaufpreisfaktor.B',
+    'Kaufpreisfaktor im Bestand, Lageklasse B',
+    204_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.C': zlSchaetzung(
+    'welt.kaufpreisfaktor.C',
+    'Kaufpreisfaktor im Bestand, Lageklasse C',
+    174_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.D': zlSchaetzung(
+    'welt.kaufpreisfaktor.D',
+    'Kaufpreisfaktor im Bestand, Lageklasse D',
+    152_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+} satisfies Record<string, Parameter>;
+
 export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...PARAMETER,
   ...GREST_PARAMETER,
@@ -785,6 +857,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...KALKULATION_PARAMETER,
   ...SPIELER_PARAMETER,
   ...WELT_PARAMETER,
+  ...MIETSTRUKTUR_PARAMETER,
   ...MAKRO_PARAMETER,
   ...REGION_PARAMETER,
   ...BEWERTUNG_PARAMETER,
@@ -825,6 +898,7 @@ export type ParameterId =
   | keyof typeof KALKULATION_PARAMETER
   | keyof typeof SPIELER_PARAMETER
   | keyof typeof WELT_PARAMETER
+  | keyof typeof MIETSTRUKTUR_PARAMETER
   | keyof typeof MAKRO_PARAMETER
   | RegionParameterId
   | BewertungParameterId

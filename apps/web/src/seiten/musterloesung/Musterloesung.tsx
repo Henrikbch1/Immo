@@ -6,7 +6,7 @@ import { ErklaerKarte } from '../../komponenten/ErklaerKarte.tsx';
 import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { useLernpfadFortschritt } from '../../lernpfad/fortschritt.ts';
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
+import { weltFuerNeuesSpiel } from '../../spiel/welt.ts';
 import { frueherGesehen, musterloesungAnsicht } from './ansicht.ts';
 import { Schritt } from './Schritt.tsx';
 
@@ -28,7 +28,7 @@ export function Musterloesung({ kapitelId }: { kapitelId: string }) {
     if (!k) return null;
     const abgeschlossen = new Set(Object.keys(f.kapitel).filter((id) => f.kapitel[id]?.abgeschlossen));
     try {
-      return musterloesungAnsicht(k, weltDerApp(), frueherGesehen(k, KAPITEL, abgeschlossen), alle);
+      return musterloesungAnsicht(k, weltFuerNeuesSpiel(), frueherGesehen(k, KAPITEL, abgeschlossen), alle);
     } catch (e) {
       return e instanceof Error ? e : new Error(String(e));
     }

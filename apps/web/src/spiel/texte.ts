@@ -248,7 +248,7 @@ function unterlagenText(p: Param): string[] {
   absaetze.push(
     grundbuch > 0
       ? `Im Baulastenverzeichnis ist eine Baulast eingetragen. Sie mindert den Wert um rund ${euro(grundbuch, true)}.`
-      : 'Grundbuch und Baulastenverzeichnis sind ohne Befund.',
+      : 'Zu Grundbuch und Baulasten gibt es keinen Befund.',
   );
   return absaetze;
 }
@@ -517,7 +517,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n, s) => [
       `Es ist ${monatLang(n.monat)}. Du startest als ${PROFIL_TEXTE[s.meta.profilId].name} in ${s.spieler.regionName}. Auf deinem Konto liegen ${formatEuro(startkapital(s))}.`,
       'Jeden Monat geht dein Gehalt ein und die Lebenshaltung ab. Mit „Weiter“ schließt du einen Monat ab, das Kalenderblatt oben zeigt, wo du stehst.',
-      'Im Markt findest du Angebote in 23 Regionen. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
+      'Im Markt findest du Angebote aus allen Bundesländern. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
     ],
   },
   MARKTLAGE: {

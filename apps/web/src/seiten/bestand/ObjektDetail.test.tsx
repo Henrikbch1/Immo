@@ -13,7 +13,11 @@ const holder = vi.hoisted(() => ({
   welt: null as unknown,
 }));
 
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => holder.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => holder.welt,
+  weltFuerNeuesSpiel: () => holder.welt,
+  waehleWelt: () => {},
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,

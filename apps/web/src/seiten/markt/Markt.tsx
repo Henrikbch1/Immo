@@ -50,7 +50,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
         angebotSichten(stand, r.id).map((a) => {
           const angebot = stand.angebote[a.id];
           const passt = pruefer && angebot ? pruefer(angebot, a.preisCent)?.passt === true : null;
-          return zeileAus(a, r.name, passt);
+          return zeileAus(a, r, passt);
         }),
       ),
     [stand, welt, pruefer],
@@ -61,6 +61,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
     return welt.regionen.map((r) => ({
       id: r.id,
       name: r.name,
+      land: r.land,
       anzahl: n.get(r.id) ?? 0,
       kreis: r.ars.slice(0, 5),
     }));

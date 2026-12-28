@@ -9,7 +9,7 @@ import { schalteHinweise } from '../../onboarding/fortschritt.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
 import { seedFuerNeuesSpiel } from '../../spiel/maschine.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
+import { weltFuerNeuesSpiel } from '../../spiel/welt.ts';
 import { dauerText, GEPLANT_TEXT, GEPLANTE_KAPITEL, kapitelStatus } from './ansicht.ts';
 
 /** Kapitel-Start (S-33): nennt vorher die Lernziele, die Dauer und was dich erwartet, dann beginnt das Spiel. */
@@ -47,7 +47,7 @@ export function KapitelStart({ kapitelId }: { kapitelId: string }) {
   const starte = () => {
     try {
       const sz = szenarioPerId(k.szenario);
-      const neu = kapitelSpiel(k, weltDerApp(), sz?.seedFix ?? seedFuerNeuesSpiel());
+      const neu = kapitelSpiel(k, weltFuerNeuesSpiel(), sz?.seedFix ?? seedFuerNeuesSpiel());
       if (!spielStore.ersetzeSpiel(neu, neu, [], [])) return;
       meldeKapitelStart(k.id);
       if (k.id === 'K2') schalteHinweise(neu.meta.seed, false);

@@ -7,7 +7,7 @@ import {
   type AngebotSicht,
   type Annahmen,
   BEISPIELOBJEKT,
-  type Bundesland,
+  BUNDESLAND,
   besteSchaetzung,
   cents,
   jahrVon,
@@ -26,8 +26,6 @@ export interface Vorbelegung {
   eingabe: KalkulatorEingabe;
   herkunft: Herkunft;
 }
-
-const LAND: Record<RegionStatisch['land'], Bundesland> = { NDS: 'NI', NRW: 'NW', HB: 'HB' };
 
 const QUELLE_TEXT = {
   UNTERLAGE: 'Unterlagen',
@@ -90,7 +88,7 @@ export function vorbelegungAusSicht(
       flaeche: flaecheM2,
       mieteMonat: cents(miete),
       baujahr: sicht.expose.baujahr,
-      bundesland: region ? LAND[region.land] : BEISPIELOBJEKT.bundesland,
+      bundesland: region ? BUNDESLAND[region.land] : BEISPIELOBJEKT.bundesland,
     }),
     zins: BEISPIEL_EINGABE.zins,
     tilgung: BEISPIEL_EINGABE.tilgung,

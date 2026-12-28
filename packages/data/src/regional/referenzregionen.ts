@@ -1,14 +1,35 @@
 /**
- * 23 kuratierte Referenzregionen (docs/plan/09 §6, Vorschlag, Status DESIGN) mit Marktwerten, soweit
- * Plan 09 §4 Zahlen nennt. Archetyp ist ein Lernschwerpunkt, keine Marktaussage.
+ * Kuratierte Referenzregionen: 23 in den Fokusländern (docs/plan/09 §6, Vorschlag, Status DESIGN) mit Marktwerten, soweit
+ * Plan 09 §4 Zahlen nennt, und 37 in den übrigen Ländern (`referenzregionenLaender.ts`, Sprint ZL). Archetyp ist ein
+ * Lernschwerpunkt, keine Marktaussage.
  */
 import type { StatusFlag } from '../schema.ts';
+import { referenzregionenLaender } from './referenzregionenLaender.ts';
 import type { RegionalesGebiet, SicherheitsStufe } from './typen.ts';
+
+/** Land einer Referenzregion. Die drei Fokusländer behalten ihre Kürzel aus Z3 (NDS, NRW, HB). */
+export type ReferenzLand =
+  | 'NDS'
+  | 'NRW'
+  | 'HB'
+  | 'SH'
+  | 'HH'
+  | 'MV'
+  | 'BE'
+  | 'BB'
+  | 'ST'
+  | 'SN'
+  | 'TH'
+  | 'HE'
+  | 'RP'
+  | 'SL'
+  | 'BW'
+  | 'BY';
 
 export interface Referenzregion {
   id: string;
   name: string;
-  land: 'NDS' | 'NRW' | 'HB';
+  land: ReferenzLand;
   lageklasse: string;
   archetyp: string;
   gebiete: readonly RegionalesGebiet[];
@@ -18,7 +39,7 @@ export interface Referenzregion {
 
 const Q = 'plan-09-fokuslaender';
 
-export const referenzregionen: readonly Referenzregion[] = [
+const FOKUSREGIONEN: readonly Referenzregion[] = [
   {
     id: 'R01',
     name: 'Stadt Bremen',
@@ -286,11 +307,16 @@ export const referenzregionen: readonly Referenzregion[] = [
   },
 ];
 
+/** Alle Referenzregionen des Spiels: die Fokusländer (R01 bis R23) und die übrigen 13 Länder (R24 bis R60). */
+export const referenzregionen: readonly Referenzregion[] = [...FOKUSREGIONEN, ...referenzregionenLaender];
+
 /** Marktwert einer Referenzregion. Geld in Cent je Quadratmeter (Integer). */
 export interface Marktwert {
   regionId: string;
   kennzahl: 'etwKaufpreis' | 'angebotsmiete';
   segment: string;
+  /** Wofür der Wert steht. Die Welt rechnet mit Bestandswohnungen, Neubaupreise zeigt nur das Regionsprofil (ZL). */
+  gilt: 'BESTAND' | 'NEUBAU';
   /** Cent je m². Bei Spannen die Mitte. */
   wert: number;
   spanne?: { min: number; max: number };
@@ -305,12 +331,15 @@ export interface Marktwert {
 
 const STAND = '2026-11-27';
 const NRW_BERICHT = 'Grundstücksmarktbericht NRW 2026, Werte laut Plan 09 §4, nicht amtlich geprüft';
+const LSA_BERICHT =
+  'Aus einer Pressemitteilung des Landes, gelesen nur als Suchauszug. Die Quelle nennt keine Spanne, deshalb Minimum und Maximum gleich dem Wert.';
 
 export const marktwerte: readonly Marktwert[] = [
   {
     regionId: 'R14',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Erstverkauf, mittlere Lage',
+    gilt: 'NEUBAU',
     wert: 704000,
     stand: STAND,
     bezugsjahr: 2025,
@@ -323,6 +352,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R15',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Erstverkauf, mittlere Lage',
+    gilt: 'NEUBAU',
     wert: 661500,
     stand: STAND,
     bezugsjahr: 2025,
@@ -335,6 +365,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R13',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Erstverkauf, mittlere Lage',
+    gilt: 'NEUBAU',
     wert: 649000,
     stand: STAND,
     bezugsjahr: 2025,
@@ -347,6 +378,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R16',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Erstverkauf, mittlere Lage',
+    gilt: 'NEUBAU',
     wert: 629500,
     stand: STAND,
     bezugsjahr: 2025,
@@ -359,6 +391,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R17',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Neubau',
+    gilt: 'NEUBAU',
     wert: 455000,
     stand: STAND,
     bezugsjahr: 2025,
@@ -371,6 +404,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R01',
     kennzahl: 'etwKaufpreis',
     segment: 'ETW Weiterverkauf, Durchschnitt',
+    gilt: 'BESTAND',
     wert: 252000,
     spanne: { min: 252000, max: 252000 },
     stand: STAND,
@@ -385,6 +419,7 @@ export const marktwerte: readonly Marktwert[] = [
     regionId: 'R01',
     kennzahl: 'angebotsmiete',
     segment: 'Angebotsmiete, Mitte der Spanne',
+    gilt: 'BESTAND',
     wert: 1150,
     spanne: { min: 1050, max: 1250 },
     stand: STAND,
@@ -393,6 +428,34 @@ export const marktwerte: readonly Marktwert[] = [
     status: 'GESCHAETZT',
     luecke: 'LR-63',
     hinweis: 'Quelle nennt etwa 10,5 bis 12,5 Euro je m². Wert ist die Mitte der Spanne.',
+  },
+  {
+    regionId: 'R35',
+    kennzahl: 'etwKaufpreis',
+    segment: 'ETW Weiterverkauf, Durchschnitt',
+    gilt: 'BESTAND',
+    wert: 206000,
+    spanne: { min: 206000, max: 206000 },
+    stand: '2025-06-05',
+    quelleId: 'lsa-grundstuecksmarkt-2025',
+    sicherheit: 'C',
+    status: 'GESCHAETZT',
+    luecke: 'LR-63',
+    hinweis: LSA_BERICHT,
+  },
+  {
+    regionId: 'R36',
+    kennzahl: 'etwKaufpreis',
+    segment: 'ETW Weiterverkauf, Durchschnitt',
+    gilt: 'BESTAND',
+    wert: 170000,
+    spanne: { min: 170000, max: 170000 },
+    stand: '2025-06-05',
+    quelleId: 'lsa-grundstuecksmarkt-2025',
+    sicherheit: 'C',
+    status: 'GESCHAETZT',
+    luecke: 'LR-63',
+    hinweis: LSA_BERICHT,
   },
 ];
 

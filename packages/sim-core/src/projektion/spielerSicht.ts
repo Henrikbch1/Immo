@@ -22,6 +22,8 @@ export interface AngebotSicht {
   eingestellt: MonthIndex;
   preisCent: Cents;
   preisschritt: number;
+  /** Bayern (ZL): Baulasten gibt es dort nicht. */
+  ohneBaulasten?: true;
   expose: Angebot['expose'];
   /** Je Merkmal der beste Wissensstand: Prüfergebnis, sonst Exposé-Angabe, sonst UNBEKANNT. */
   wissen: Record<Merkmal, Wissensstand>;
@@ -91,6 +93,7 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     objektart: a.objektart,
     kanal: a.kanal,
     ...(a.kontaktId !== undefined ? { kontaktId: a.kontaktId } : {}),
+    ...(a.ohneBaulasten ? { ohneBaulasten: true as const } : {}),
     eingestellt: a.eingestellt,
     preisCent: a.preisCent,
     preisschritt: a.preisschritt,

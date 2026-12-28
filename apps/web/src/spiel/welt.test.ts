@@ -1,7 +1,18 @@
 import { type Marktwert, marktwerte, referenzregionen } from '@immo/data';
 import { neuesSpiel, pruefsumme, pw, regionSicht, regionStatisch } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
-import { baueWeltAusDaten, kaskade, lageklasseVon, weltDerApp } from './welt.ts';
+import { lageklasseVon } from './kreiswert.ts';
+import {
+  baueWeltAusDaten,
+  kaskade,
+  WELT_FASSUNG,
+  waehleWelt,
+  weltDerApp,
+  weltFuer,
+  weltFuerNeuesSpiel,
+} from './welt.ts';
+
+const SEED = '00112233445566778899aabbccddeeff';
 
 const welt = baueWeltAusDaten();
 
@@ -34,25 +45,65 @@ describe('Welt aus @immo/data', () => {
       quelle: 'plan-09-fokuslaender',
     });
     expect(bremen.mieteCentJeM2).toMatchObject({ wert: 1_150, stufe: 'GEMEINDE' });
-    const duesseldorf = regionStatisch(welt, 'R14');
-    expect(duesseldorf.etwPreisCentJeM2).toMatchObject({
-      wert: 704_000,
-      status: 'BELEGT',
-      stufe: 'GEMEINDE',
-    });
+    expect(regionStatisch(welt, 'R35').etwPreisCentJeM2).toMatchObject({ wert: 206_000, stufe: 'GEMEINDE' });
   });
 
-  it('fehlende Werte: Bund × Lagefaktor, Status GESCHÄTZT', () => {
-    const hannover = regionStatisch(welt, 'R03');
-    expect(hannover.lageklasse).toBe('A');
-    expect(hannover.etwPreisCentJeM2).toEqual({
+  it('Neubaupreise zählen nicht für Bestandswohnungen (ZL): Köln rechnet mit der Miete des Kreises', () => {
+    const koeln = regionStatisch(welt, 'R13');
+    // 9,39 € Bestandsmiete × 1,7 = 15,96 € Angebotsmiete; × 12 × 25,8 = 4.941 € je m².
+    expect(koeln.mieteCentJeM2).toEqual({
+      wert: 1_596,
+      status: 'GESCHÄTZT',
+      stufe: 'KREIS',
+      quelle: 'zensus-2022-miete × welt.struktur.miete.A',
+    });
+    expect(koeln.etwPreisCentJeM2.stufe).toBe('KREIS');
+    expect(koeln.etwPreisCentJeM2.wert).toBe(Math.round(1_596 * 12 * 25.8));
+  });
+
+  it('in jeder Region passt der Preis zur Miete: Kaufpreisfaktor im Band der Lageklasse (02 §2.2)', () => {
+    const band = { A: [18, 35], B: [20, 28], C: [16, 24], D: [12, 20] } as const;
+    for (const r of welt.regionen) {
+      const faktor = r.etwPreisCentJeM2.wert / (12 * r.mieteCentJeM2.wert);
+      expect(faktor, r.name).toBeGreaterThanOrEqual(band[r.lageklasse][0]);
+      expect(faktor, r.name).toBeLessThanOrEqual(band[r.lageklasse][1]);
+    }
+  });
+
+  it('München ist am teuersten, und die Miete folgt dem Zensus', () => {
+    const nachPreis = [...welt.regionen].sort((a, b) => b.etwPreisCentJeM2.wert - a.etwPreisCentJeM2.wert);
+    expect(nachPreis[0]?.name).toBe('München');
+    expect(regionStatisch(welt, 'R24').mieteCentJeM2.wert).toBe(1_559);
+  });
+
+  it('fehlt auch der Kreis: Bund × Lagefaktor, Status GESCHÄTZT', () => {
+    expect(kaskade({ kennzahl: 'etwKaufpreis', lageklasse: 'A' })).toEqual({
       wert: (pw('welt.bund.etwPreisJeM2') * pw('welt.lagefaktor.preis.A')) / 10_000,
       status: 'GESCHÄTZT',
       stufe: 'BUND',
       quelle: 'welt.bund.etwPreisJeM2 × welt.lagefaktor.preis.A',
     });
-    expect(hannover.mieteCentJeM2.stufe).toBe('BUND');
-    expect(hannover.mieteCentJeM2.status).toBe('GESCHÄTZT');
+  });
+
+  it('ein Spiel behält die Fassung, mit der es begann: alte Stände rechnen mit den alten Werten (ZL)', () => {
+    const neu = neuesSpiel({ profilId: 'S1', seed: SEED, welt });
+    expect(neu.meta.weltFassung).toBe(WELT_FASSUNG);
+    const { weltFassung: _, ...meta } = neu.meta;
+    const alt = { ...neu, meta };
+    expect(regionStatisch(weltFuer(alt), 'R14').etwPreisCentJeM2.wert).toBe(704_000);
+    expect(regionStatisch(weltFuer(alt), 'R03').etwPreisCentJeM2.stufe).toBe('BUND');
+    // Die Regionen der übrigen Länder gibt es dort auch, mit denselben Werten.
+    expect(regionStatisch(weltFuer(alt), 'R57')).toEqual(regionStatisch(weltFuer(neu), 'R57'));
+    waehleWelt(alt);
+    expect(weltDerApp()).toBe(weltFuer(alt));
+    expect(weltFuerNeuesSpiel()).toBe(weltFuer(neu));
+    waehleWelt(null);
+    expect(weltDerApp()).toBe(weltFuer(neu));
+  });
+
+  it('Bremen bleibt in beiden Fassungen gleich', () => {
+    const alt = baueWeltAusDaten(referenzregionen, marktwerte, 1);
+    expect(regionStatisch(alt, 'R01')).toEqual(regionStatisch(welt, 'R01'));
   });
 
   it('jeder Wert ist ein positiver Integer; alles ohne Messung ist GESCHÄTZT', () => {
@@ -64,7 +115,7 @@ describe('Welt aus @immo/data', () => {
     }
   });
 
-  it('geschätzte Kaufpreisfaktoren liegen im Band je Lageklasse (02 §2.2: A 25–35, B 20–28, C 16–24, D 12–20)', () => {
+  it('geschätzte Kaufpreisfaktoren aus dem Bundeswert liegen im Band je Lageklasse (02 §2.2: A 25–35, B 20–28, C 16–24, D 12–20)', () => {
     const band = { A: [25, 35], B: [20, 28], C: [16, 24], D: [12, 20] } as const;
     for (const k of ['A', 'B', 'C', 'D'] as const) {
       const preis = kaskade({ kennzahl: 'etwKaufpreis', lageklasse: k }).wert;

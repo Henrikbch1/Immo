@@ -1,4 +1,4 @@
-import { HISTORISCHE_SZENARIEN, MARKTREIHEN, szenarioPerId } from '@immo/data';
+import { HISTORISCHE_SZENARIEN, MARKTREIHEN, marktwerte, referenzregionen, szenarioPerId } from '@immo/data';
 import {
   grestParameter,
   monatsSchluessel,
@@ -8,10 +8,11 @@ import {
   type Spielstand,
   SzenarioFehler,
   spielstandHash,
+  type Welt,
 } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
 import { historischesSpiel, marktreihenFuerKern } from './marktreihen.ts';
-import { weltDerApp } from './welt.ts';
+import { baueWeltAusDaten, weltDerApp } from './welt.ts';
 
 const SEED = '0123456789abcdef0123456789abcdef';
 const zins = Object.fromEntries(MARKTREIHEN.bauzins10.punkte);
@@ -45,8 +46,11 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
   it('Hash je Szenario mit echten Reihen (Golden, 12 Monate H4)', () => {
     const sz = szenarioPerId('h4-zinswende');
     if (!sz) throw new Error('H4 fehlt');
-    let s = historischesSpiel(sz, weltDerApp(), SEED);
-    for (let i = 0; i < 12; i++) s = monatsSchritt(s, weltDerApp());
+    const lauf = (welt: Welt) => {
+      let s = historischesSpiel(sz, welt, SEED);
+      for (let i = 0; i < 12; i++) s = monatsSchritt(s, welt);
+      return spielstandHash(s);
+    };
     // Z21: neuer Hash, weil die Szenariodatei H4 jetzt `bewertung.raster` trägt (`meta.szenario.hash`); der Lauf ist unverändert.
     // ZF: neuer Hash, weil sichtbare Zustandsmerkmale statt verdeckter Mängel den Angebotspreis bestimmen und ein Gewerk-Mangel
     // jetzt sein Bauteil trägt. Marktreihen und Zufallsströme sind unverändert.
@@ -55,7 +59,16 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // ZR T2: neuer Hash. Es ändert sich nur `angebote.*.wahr.maengel[].bauteil` (Gewerk auch an Elektrik, Dach und Fenstern).
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
     // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
-    expect(spielstandHash(s)).toBe('b4fcf9f3cc28aebaf4316fc92f3974847ab95033b1805e8308a4b0c0a1a35e64');
+    // ZL: neuer Hash, weil 37 Regionen dazukommen, Bestandswerte statt Neubaupreisen gelten und das Spiel die Fassung der Welt
+    // speichert. Beleg: Mit den 23 alten Regionen in Fassung 1 kommt weiter der alte Hash heraus.
+    const fokus = referenzregionen.filter((r) => ['NDS', 'NRW', 'HB'].includes(r.land));
+    const { fassung: _, ...alt } = baueWeltAusDaten(fokus, marktwerte, 1);
+    const reihen = marktreihenFuerKern();
+    if (!reihen) throw new Error('Reihen fehlen');
+    expect(lauf({ ...alt, marktreihen: reihen })).toBe(
+      'b4fcf9f3cc28aebaf4316fc92f3974847ab95033b1805e8308a4b0c0a1a35e64',
+    );
+    expect(lauf(weltDerApp())).toBe('0fe874a039b28df3a00453f97c76a77d770293b1a9a6087420ca07d11b04efa1');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

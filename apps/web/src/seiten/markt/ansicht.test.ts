@@ -41,7 +41,7 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
 }
 
 const Z = (teil: Partial<AngebotSicht> & { id: string }, region = 'Hannover') =>
-  zeileAus(sicht(teil), region);
+  zeileAus(sicht(teil), { name: region, land: region === 'Bremen' ? 'HB' : 'NDS' });
 
 describe('zeileAus (Bierdeckel auf Exposé-Basis)', () => {
   it('rechnet Preis je m², Bruttorendite und Faktor aus den Exposé-Angaben', () => {
@@ -74,6 +74,8 @@ describe('marktSucheAus (Deep-Link)', () => {
     ],
     ['Zahl als Text', { preisMax: '180000' }, { preisMax: 180000 }],
     ['Vorgabesortierung entfällt', { sort: 'neu' }, {}],
+    ['ganzes Land', { region: 'land-NRW' }, { region: 'land-NRW' }],
+    ['Land falsch geschrieben', { region: 'land-bayern' }, {}],
     ['Unsinn fällt weg', { region: 'Hamburg', sort: 'x', preisMax: -5, nurNeu: 'nein' }, {}],
     ['Nachkomma', { preisMax: 1.5 }, {}],
   ];
@@ -99,6 +101,8 @@ describe('Filter und Sortierung', () => {
   it.each([
     ['ohne Filter', {}, ['b', 'a', 'c']],
     ['Region', { region: 'R03' }, ['b', 'c']],
+    ['ganzes Land (ZL)', { region: 'land-HB' }, ['a']],
+    ['Land ohne Angebot', { region: 'land-BY' }, []],
     ['Höchstpreis in Euro', { preisMax: 150000 }, ['a', 'c']],
     ['nur neue', { nurNeu: true }, ['a', 'c']],
     ['kombiniert', { region: 'R03', preisMax: 150000, nurNeu: true }, ['c']],
@@ -117,9 +121,9 @@ describe('Filter und Sortierung', () => {
 
   it('Bestätigung: nur Angebote, die sicher passen', () => {
     const mit = [
-      zeileAus(sicht({ id: 'a' }), 'Hannover', true),
-      zeileAus(sicht({ id: 'b' }), 'Hannover', false),
-      zeileAus(sicht({ id: 'c' }), 'Hannover'),
+      zeileAus(sicht({ id: 'a' }), { name: 'Hannover', land: 'NDS' }, true),
+      zeileAus(sicht({ id: 'b' }), { name: 'Hannover', land: 'NDS' }, false),
+      zeileAus(sicht({ id: 'c' }), { name: 'Hannover', land: 'NDS' }),
     ];
     expect(ids(filtere(mit, { bestaetigt: true }))).toEqual(['a']);
     expect(leerZustand(mit.slice(1), { bestaetigt: true })).toEqual({

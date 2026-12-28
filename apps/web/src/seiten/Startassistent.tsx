@@ -15,6 +15,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { KontoZeile } from '../komponenten/KontoZeile.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss } from '../komponenten/knopf.ts';
+import { RegionenOptionen } from '../komponenten/RegionenOptionen.tsx';
 import { Zahlenfeld } from '../komponenten/Zahlenfeld.tsx';
 import { useLernpfadFortschritt } from '../lernpfad/fortschritt.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
@@ -539,11 +540,7 @@ function EigeneAngabenFelder({
             onChange={(e) => setze({ regionId: e.target.value })}
             className="mt-1 min-h-11 w-full max-w-sm rounded-bedien border border-border-control bg-raised px-3 text-fg"
           >
-            {referenzregionen.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
+            <RegionenOptionen regionen={referenzregionen} />
           </select>
         </div>
       </div>

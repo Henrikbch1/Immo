@@ -29,7 +29,7 @@ import {
   standardDatenbank,
 } from '@immo/storage';
 import { BUILD_INFO } from '../buildinfo.ts';
-import { weltDerApp } from './welt.ts';
+import { weltFuer } from './welt.ts';
 
 const APP_VERSION = `${BUILD_INFO.sprint}+${BUILD_INFO.commit}`;
 
@@ -75,7 +75,7 @@ export async function ladeZeilen(
         stand: {
           profilId: r.stand.meta.profilId,
           monat: r.stand.uhr.monat,
-          nettovermoegenCent: nettovermoegen(r.stand, weltDerApp()).wert,
+          nettovermoegenCent: nettovermoegen(r.stand, weltFuer(r.stand)).wert,
           hash: spielstandHash(r.stand),
         },
       });

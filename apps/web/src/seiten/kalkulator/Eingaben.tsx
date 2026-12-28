@@ -9,7 +9,8 @@ import { formatProzentAusBp } from '@immo/ui';
 import { type ReactNode, useId } from 'react';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
-import { type Ansicht, type KalkulatorEingabe, LAENDER, P_MAKLER, P_ZINS } from './ansicht.ts';
+import { LAENDER } from '../../regionen/laender.ts';
+import { type Ansicht, type KalkulatorEingabe, P_MAKLER, P_ZINS } from './ansicht.ts';
 import type { Herkunft } from './vorbelegung.ts';
 
 /** Liefert den Setzer für ein Feld des Eingabestands. */

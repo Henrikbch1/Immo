@@ -34,7 +34,7 @@ import {
   weiter as weiterImKern,
 } from '@immo/sim-core';
 import type { LadeErgebnis, LadeGrund } from '@immo/storage';
-import { weltDerApp } from './welt.ts';
+import { waehleWelt, weltDerApp, weltFuerNeuesSpiel } from './welt.ts';
 import { ANFANG } from './zustand.ts';
 
 export type Ladezustand = 'laedt' | 'bereit' | 'fehler';
@@ -181,6 +181,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   let autosaveNr = 0;
 
   function setze(teil: Partial<SpielZustand>) {
+    // Vor den Zuhörern: Sie rechnen mit `weltDerApp()` schon auf dem neuen Stand.
+    if (teil.stand !== undefined) waehleWelt(teil.stand);
     zustand = { ...zustand, ...teil };
     for (const h of hoerer) h();
   }
@@ -298,7 +300,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const stand = neuesSpiel({
         profilId,
         seed: optionen?.seed ?? seed(),
-        welt: weltDerApp(),
+        welt: weltFuerNeuesSpiel(),
         ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
       });

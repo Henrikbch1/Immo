@@ -155,6 +155,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
       modus: 'FREI',
       startMonat: monat,
       weltHash: eingabe.welt?.hash ?? null,
+      ...(eingabe.welt?.fassung !== undefined ? { weltFassung: eingabe.welt.fassung } : {}),
     },
     uhr: { monat, befehlNr: 0 },
     spieler: {

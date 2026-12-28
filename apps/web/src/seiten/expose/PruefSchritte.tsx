@@ -29,7 +29,7 @@ function deckAuf(art: PruefArt): string {
   return namen.join(', ');
 }
 
-function kurzAufdeckt(art: PruefArt, haus: boolean): ReactNode {
+function kurzAufdeckt(art: PruefArt, haus: boolean, ohneBaulasten = false): ReactNode {
   if (art === 'BESICHTIGUNG')
     return 'Du gehst selbst durch und siehst dir 14 Stellen an: Umgebung, Fläche und was an Heizung, Elektrik, Dach, Fenstern und Wänden auffällt.';
   if (art === 'GUTACHTER')
@@ -39,8 +39,8 @@ function kurzAufdeckt(art: PruefArt, haus: boolean): ReactNode {
       {haus
         ? 'Laufende Kosten, Wohnfläche und Ist-Miete jeder Einheit'
         : 'Hausgeld, Rücklage, Wohnfläche, Ist-Miete, Sonderumlage'}{' '}
-      und <Begriff id="baulast">Baulast</Begriff> mit Beleg. Du liest die Dokumente selbst. Den
-      Sanierungsbedarf nur grob.
+      und {ohneBaulasten ? 'Lasten im Grundbuch' : <Begriff id="baulast">Baulast</Begriff>} mit Beleg. Du
+      liest die Dokumente selbst. Den Sanierungsbedarf nur grob.
     </>
   );
 }
@@ -168,7 +168,9 @@ export function PruefSchritte({
             >
               <div>
                 <h3 className="m-0 text-lg font-semibold">{PRUEF_NAME[v.art].name}</h3>
-                <p className="mt-1 mb-0 text-muted">{kurzAufdeckt(v.art, sicht.objektart === 'MFH')}</p>
+                <p className="mt-1 mb-0 text-muted">
+                  {kurzAufdeckt(v.art, sicht.objektart === 'MFH', sicht.ohneBaulasten)}
+                </p>
               </div>
               {laufend ? (
                 <p id={grundId} className="m-0 font-medium">

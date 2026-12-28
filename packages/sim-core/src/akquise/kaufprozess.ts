@@ -42,7 +42,24 @@ import {
 } from './verkaeufer.ts';
 
 /** Land der Welt → Kürzel des Bundeslands in den Kaufnebenkosten. */
-export const BUNDESLAND: Readonly<Record<WeltLand, Bundesland>> = { NDS: 'NI', NRW: 'NW', HB: 'HB' };
+export const BUNDESLAND: Readonly<Record<WeltLand, Bundesland>> = {
+  NDS: 'NI',
+  NRW: 'NW',
+  HB: 'HB',
+  SH: 'SH',
+  HH: 'HH',
+  MV: 'MV',
+  BE: 'BE',
+  BB: 'BB',
+  ST: 'ST',
+  SN: 'SN',
+  TH: 'TH',
+  HE: 'HE',
+  RP: 'RP',
+  SL: 'SL',
+  BW: 'BW',
+  BY: 'BY',
+};
 
 export const DEAL_BEFEHLE = [
   'dealStarten',

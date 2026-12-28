@@ -9,7 +9,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
 import { historischesSpiel } from '../../spiel/marktreihen.ts';
 import { seedFuerNeuesSpiel } from '../../spiel/maschine.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
+import { weltFuerNeuesSpiel } from '../../spiel/welt.ts';
 import { datenstandText, ersatzTexte, startbarkeit, zeitraumText } from './ansicht.ts';
 
 /** Start eines historischen Szenarios (Z19 T6): Zeitraum, Lernziele, Datenstand, Vereinfachungen; sonst Leerzustand. */
@@ -33,7 +33,7 @@ export function SzenarioStart({ szenarioId }: { szenarioId: string }) {
       </div>
     );
   }
-  const welt = weltDerApp();
+  const welt = weltFuerNeuesSpiel();
   const pruef = startbarkeit(sz, welt);
   const a = auswertungFuer(sz.id);
   const z = zeitraumText(sz);

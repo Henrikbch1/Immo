@@ -8,8 +8,9 @@ import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import type { ReactNode } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
+import { LAENDER } from '../../regionen/laender.ts';
 import { formatWert, KENNZAHL_TEXTE } from '../../texte/kennzahlen.ts';
-import { type ErgebnisAnsicht, LAENDER } from './ansicht.ts';
+import type { ErgebnisAnsicht } from './ansicht.ts';
 import { type Erklaere, KennzahlKachel } from './Ergebnis.tsx';
 
 function WertKnopf({

@@ -50,9 +50,11 @@ export const MERKMAL_REIHENFOLGE: readonly Merkmal[] = [
   'GRUNDBUCH',
 ];
 
-/** Ein Mehrfamilienhaus gehört dir allein: Es gibt keine Eigentümergemeinschaft und keine Sonderumlage. */
-export function merkmaleFuer(art?: Objektart): readonly Merkmal[] {
-  return art === 'MFH' ? MERKMAL_REIHENFOLGE.filter((m) => m !== 'WEG') : MERKMAL_REIHENFOLGE;
+/** Ein Mehrfamilienhaus gehört dir allein, ohne Eigentümergemeinschaft und Sonderumlage. Bayern kennt keine Baulasten. */
+export function merkmaleFuer(art?: Objektart, ohneBaulasten = false): readonly Merkmal[] {
+  return MERKMAL_REIHENFOLGE.filter(
+    (m) => !(art === 'MFH' && m === 'WEG') && !(ohneBaulasten && m === 'GRUNDBUCH'),
+  );
 }
 
 export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string; erledigt: string }>> = {
@@ -391,11 +393,12 @@ export function wissensZeilen(
   sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> &
     Partial<Pick<AngebotSicht, 'dokumente' | 'hausgeld' | 'ruecklageAnteilCent' | 'letzteErhoehung'>> & {
       objektart?: Objektart;
+      ohneBaulasten?: true;
       rundgang?: RundgangSicht | null;
     },
   hilfestufe: Hilfestufe,
 ): WissensZeile[] {
-  const zeilen = merkmaleFuer(sicht.objektart).map((m): WissensZeile => {
+  const zeilen = merkmaleFuer(sicht.objektart, sicht.ohneBaulasten).map((m): WissensZeile => {
     const w = sicht.wissen[m];
     const a = anzeigeFuer(m, w, sicht.expose, hilfestufe, sicht.erledigt, sicht.rundgang ?? null);
     return {
@@ -408,12 +411,14 @@ export function wissensZeilen(
 }
 
 /** Geprüft: so viele Merkmale haben mindestens eine Prüfstufe erreicht (Zähler „2 von 7 geprüft“). */
-export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'> & { objektart?: Objektart }): {
+export function geprueftAnzahl(
+  sicht: Pick<AngebotSicht, 'wissen'> & { objektart?: Objektart; ohneBaulasten?: true },
+): {
   geprueft: number;
   gesamt: number;
 } {
   // Der Beleihungswert gehört der Bank und steht nicht in der Merkmalstabelle des Exposés.
-  const merkmale = merkmaleFuer(sicht.objektart);
+  const merkmale = merkmaleFuer(sicht.objektart, sicht.ohneBaulasten);
   const geprueft = merkmale.filter((m) => {
     const s = sicht.wissen[m].stufe;
     return s === 'GEPRUEFT' || s === 'AMTLICH';

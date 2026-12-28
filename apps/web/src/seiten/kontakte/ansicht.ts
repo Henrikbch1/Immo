@@ -19,7 +19,7 @@ import {
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
-import { zeileAus } from '../markt/ansicht.ts';
+import { angebotTitel } from '../markt/ansicht.ts';
 
 export const STUFE_TEXT: Readonly<Record<KontaktStufe, string>> = {
   UNBEKANNT: 'Noch nicht getroffen',
@@ -121,8 +121,8 @@ function verfallText(s: Spielstand, k: KontaktSicht): string | null {
 }
 
 export function hinweisZeile(s: Spielstand, angebotId: string): HinweisZeile {
-  const z = zeileAus(spielerSicht(s, angebotId), '');
-  return { angebotId, text: `${z.titel}, ${euro(z.preisCent, true)}` };
+  const a = spielerSicht(s, angebotId);
+  return { angebotId, text: `${angebotTitel(a)}, ${euro(a.preisCent, true)}` };
 }
 
 export function kontaktZeile(

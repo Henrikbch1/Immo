@@ -8,15 +8,19 @@ import {
   type KontaktRolle,
   type Objektart,
   pw,
+  type RegionStatisch,
   roundHalfAwayFromZero,
   teileKontaktId,
+  type WeltLand,
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 
-import { ALLE_REGIONEN, type MarktSortierung, type MarktSuche } from './suche.ts';
+import { ALLE_REGIONEN, landAusSuche, type MarktSortierung, type MarktSuche } from './suche.ts';
 
 export {
   ALLE_REGIONEN,
+  landAusSuche,
+  landSuche,
   type MarktSortierung,
   type MarktSuche,
   marktSucheAus,
@@ -91,6 +95,7 @@ export interface MarktZeile {
   id: string;
   regionId: string;
   regionName: string;
+  land: WeltLand;
   kanal: AngebotSicht['kanal'];
   /** Kontakt, der dir das Angebot genannt hat. */
   kontakt: KontaktRolle | null;
@@ -116,16 +121,21 @@ export interface MarktZeile {
 }
 
 /** Zeile aus einer Spielersicht; Zahlen nur aus dem Exposé. Gerundet wird hier für die Anzeige. */
-export function zeileAus(a: AngebotSicht, regionName: string, bestaetigt: boolean | null = null): MarktZeile {
+export function zeileAus(
+  a: AngebotSicht,
+  region: Pick<RegionStatisch, 'name' | 'land'>,
+  bestaetigt: boolean | null = null,
+): MarktZeile {
   const flaecheX100 = a.expose.flaecheM2x100;
   const jahresMiete = a.expose.istMieteCent * 12;
   return {
     id: a.id,
     regionId: a.regionId,
-    regionName,
+    regionName: region.name,
+    land: region.land,
     kanal: a.kanal,
     kontakt: kontaktRolle(a),
-    titel: titelAus(a, flaecheX100),
+    titel: angebotTitel(a),
     art: a.objektart,
     einheiten: a.einheiten?.length ?? 1,
     baujahr: a.expose.baujahr,
@@ -141,7 +151,9 @@ export function zeileAus(a: AngebotSicht, regionName: string, bestaetigt: boolea
   };
 }
 
-function titelAus(a: AngebotSicht, flaecheX100: number): string {
+/** Titel eines Angebots aus dem Exposé: Art, Einheiten, Fläche. */
+export function angebotTitel(a: AngebotSicht): string {
+  const flaecheX100 = a.expose.flaecheM2x100;
   if (a.objektart !== 'MFH') return `Eigentumswohnung, ${formatFlaeche(flaecheX100)}`;
   const n = a.einheiten?.length ?? 0;
   return `Mehrfamilienhaus, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${formatFlaeche(flaecheX100)}`;
@@ -154,9 +166,10 @@ function formatFlaeche(x100: number): string {
 }
 
 export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): MarktZeile[] {
+  const land = landAusSuche(suche.region);
   return zeilen.filter(
     (z) =>
-      (suche.region === undefined || z.regionId === suche.region) &&
+      (suche.region === undefined || z.regionId === suche.region || z.land === land) &&
       (suche.art === undefined || z.art === suche.art) &&
       (suche.preisMax === undefined || z.preisCent <= suche.preisMax * 100) &&
       (!suche.nurNeu || z.alterMonate === 0) &&

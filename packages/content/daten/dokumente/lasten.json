@@ -69,6 +69,18 @@
       "aufloesung": {
         "STIMMT": "Keine Baulast, damit ist dieser Punkt geklärt. Im Grundbuch hättest du es nicht gesehen, dafür gibt es dieses Verzeichnis."
       }
+    },
+    {
+      "id": "LASTEN.OHNE_VERZEICHNIS",
+      "titel": "Bauaufsicht",
+      "fassungen": [
+        "Zugunsten der Bauaufsicht ist im Grundbuch nichts eingetragen.",
+        "Das Grundbuch enthält keine Dienstbarkeit zugunsten der Bauaufsicht.",
+        "Eine Beschränkung für die Bauaufsicht steht nicht in Abteilung II."
+      ],
+      "aufloesung": {
+        "STIMMT": "Damit ist dieser Punkt geklärt. Bayern führt kein Baulastenverzeichnis, solche Pflichten stehen dort als Dienstbarkeit im Grundbuch."
+      }
     }
   ]
 }

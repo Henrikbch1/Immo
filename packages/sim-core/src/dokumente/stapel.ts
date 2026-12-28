@@ -386,7 +386,7 @@ function lasten(k: Kontext): Dokument {
           ]),
           { minderwertCent: baulast.kostenCent },
         )
-      : stelle(k, 'LASTEN.KEINE_BAULAST', 'STIMMT'),
+      : stelle(k, k.a.ohneBaulasten ? 'LASTEN.OHNE_VERZEICHNIS' : 'LASTEN.KEINE_BAULAST', 'STIMMT'),
   );
   return { art: 'LASTEN', kopf: { standMonat: k.geliefert }, stellen };
 }

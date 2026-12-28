@@ -9,6 +9,7 @@ import type { Quelle } from '../schema.ts';
 const AMTLICH = 'Amtliches Werk, nicht urheberrechtlich geschützt (§ 5 UrhG)';
 const ABGERUFEN = '2026-11-27';
 const ABGERUFEN_LAENDER = '2026-11-29';
+const ABGERUFEN_ZL = '2026-12-28';
 const HAUFE_LIZENZ = 'Urheberrechtlich geschützt, nur Fakten übernommen, kein Textauszug';
 const HAUFE_MPB = 'https://www.haufe.de/immobilien/verwaltung/mietpreisbremse-in-diesen-staedten-gilt-sie/';
 const HAUFE_KAPPUNG =
@@ -269,5 +270,36 @@ export const regionaleQuellen: readonly Quelle[] = [
     lizenz: DL_DE,
     veroeffentlicht: '2026-10-15',
     abgerufen_am: ABGERUFEN_LAENDER,
+  },
+  {
+    quelle_id: 'zensus-2022-miete',
+    titel:
+      'Zensus 2022: Durchschnittliche Nettokaltmiete und Anzahl der Wohnungen in Gitterzellen (1 km), je Kreis gemittelt',
+    herausgeber: 'Statistische Ämter des Bundes und der Länder',
+    stufe: 2,
+    url: 'https://www.destatis.de/static/DE/zensus/gitterdaten/Durchschnittliche_Nettokaltmiete_und_Anzahl_der_Wohnungen.zip',
+    lizenz:
+      'Datenlizenz Deutschland, Namensnennung, Version 2.0 (dl-de/by-2-0), Quelle: Statistische Ämter des Bundes und der Länder, 2025, Daten verändert (je Kreis gemittelt)',
+    veroeffentlicht: '2025-07-08',
+    abgerufen_am: ABGERUFEN_ZL,
+  },
+  {
+    quelle_id: 'lsa-grundstuecksmarkt-2025',
+    titel:
+      'Land Sachsen-Anhalt: Grundstücksmarkt in Sachsen-Anhalt auf stabilem Niveau (Pressemitteilung zu den Grundstücksmarktinformationen 2025), Suchauszug',
+    herausgeber: 'Land Sachsen-Anhalt',
+    stufe: 4,
+    url: 'https://www.sachsen-anhalt.de/fileadmin/tsa_rssinclude/ressort_05_06_2025_pressemitteilung_grundstuecksmarkt-in-sachsen-anhalt-auf-stabilem-niveau.pdf',
+    lizenz: HAUFE_LIZENZ,
+    veroeffentlicht: '2025-06-05',
+    abgerufen_am: ABGERUFEN_ZL,
+  },
+  {
+    quelle_id: 'plan-zl-laender',
+    titel: 'Sprintplan ZL: Referenzregionen der übrigen 13 Länder',
+    herausgeber: 'Immo-Projekt (eigene Dokumentation)',
+    stufe: 5,
+    lizenz: 'Eigene Projektdokumentation',
+    abgerufen_am: ABGERUFEN_ZL,
   },
 ];

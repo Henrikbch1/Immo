@@ -12,15 +12,15 @@ const wohnung = sichten.find((a) => a.objektart === 'ETW');
 describe('Markt mit Mehrfamilienhaus', () => {
   it('Zeile nennt Art und Zahl der Einheiten', () => {
     expect(haus && wohnung).toBeTruthy();
-    const z = zeileAus(haus as never, 'Bremen');
+    const z = zeileAus(haus as never, { name: 'Bremen', land: 'HB' });
     expect(z.art).toBe('MFH');
     expect(z.einheiten).toBeGreaterThanOrEqual(3);
     expect(z.titel).toMatch(/^Mehrfamilienhaus, \d Einheiten/);
-    expect(zeileAus(wohnung as never, 'Bremen').titel).toMatch(/^Eigentumswohnung/);
+    expect(zeileAus(wohnung as never, { name: 'Bremen', land: 'HB' }).titel).toMatch(/^Eigentumswohnung/);
   });
 
   it('Filter Objektart steht in der URL und trennt Häuser und Wohnungen', () => {
-    const zeilen = sichten.map((a) => zeileAus(a, 'Bremen'));
+    const zeilen = sichten.map((a) => zeileAus(a, { name: 'Bremen', land: 'HB' }));
     expect(marktSucheAus({ art: 'MFH' })).toEqual({ art: 'MFH' });
     expect(marktSucheAus({ art: 'GEWERBE' })).toEqual({});
     expect(hatFilter({ art: 'MFH' })).toBe(true);

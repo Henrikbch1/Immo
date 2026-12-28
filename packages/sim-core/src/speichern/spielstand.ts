@@ -243,6 +243,8 @@ export interface Spielstand {
      * (aus Schema 1 migriert oder ohne Welt gestartet); die erste Markt-Engine bindet es.
      */
     weltHash: string | null;
+    /** ZL: Fassung der Marktwerte, mit denen das Spiel begann (`Welt.fassung`). Fehlt bei Spielen von vor ZL. */
+    weltFassung?: number;
     /**
      * Z18: Das Spiel startete aus einem Szenario (Kapitel des Lernpfads). `hash` ist die Prüfsumme der Szenario-Datei,
      * `endeMonat` das Szenario-Ende. Freie Spiele haben kein Feld, ihr Hash bleibt unverändert (INV-23).

@@ -20,7 +20,8 @@ import { lintInhalt } from './linter.ts';
 import { DokumentText, ExposeTexte } from './schema/dokument.ts';
 
 const DU = /\b(du|dich|dir|dein\w*)\b/i;
-const FAELLE = vieleAngebote(2_000).map((a) => ({
+// Bayern hat keine Baulasten und dafür eine eigene Stelle (ZL).
+const FAELLE = [...vieleAngebote(2_000), ...vieleAngebote(200, {}, 'BY')].map((a) => ({
   a,
   st: stapel(a, SEED, (a.eingestellt + 2) as MonthIndex, true),
 }));
