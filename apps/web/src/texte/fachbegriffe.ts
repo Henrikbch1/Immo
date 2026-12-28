@@ -8,10 +8,7 @@ import { GLOSSAR } from '@immo/content';
 /** Begriffe, die noch auf eine Seite warten, mit Zielsprint (Bericht Z20). */
 export const OFFEN: readonly string[] = [
   'bruttokaltmiete',
-  // Kommt mit der Seite zum Lesen der Unterlagen (Z25 T8).
-  'dienstbarkeit',
   'grenzsteuersatz',
-  'grundschuld',
   'ist-miete',
   'kapitaldienst',
   'kaution',

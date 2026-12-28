@@ -43,7 +43,7 @@
         "Ein Fachbetrieb hält die Erneuerung {bauteil} für nötig und veranschlagt {gesamtCent}. Weil die Rücklage nicht ausreicht, bitten mehrere Eigentümer um Bedenkzeit. Ein Beschluss wird nicht gefasst."
       ],
       "aufloesung": {
-        "WICHTIG": "Beschlossen ist noch nichts, aber das Thema kommt wieder. Bist du dann Eigentümer, trifft es dich: Nach dem Miteigentumsanteil von {meaBp} entfallen von {gesamtCent} auf diese Wohnung {anteilCent}. In der Rücklage liegen {ruecklageCent}. Beim heutigen Stand fehlen damit rechnerisch {umlageCent}, die als Sonderumlage auf dich zukommen können."
+        "WICHTIG": "Beschlossen ist noch nichts, aber das Thema kommt wieder. Bist du dann Eigentümer, kann eine Sonderumlage auf dich zukommen. Heute liegen {ruecklageCent} in der Rücklage der Gemeinschaft, das reicht nicht. So rechnest du deinen Anteil aus:"
       }
     },
     {

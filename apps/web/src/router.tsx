@@ -25,6 +25,7 @@ import { type PortfolioSuche, portfolioSucheAus } from './seiten/portfolio/suche
 import { SeiteLaedt } from './seiten/SeiteLaedt.tsx';
 import { Start } from './seiten/Start.tsx';
 import { type SteuernSuche, steuernSucheAus } from './seiten/steuern/suche.ts';
+import { type UnterlagenSuche, unterlagenSucheAus } from './seiten/unterlagen/suche.ts';
 import { AppShell } from './shell/AppShell.tsx';
 import { SPIEL_ID } from './shell/navigation.ts';
 import { type PostFilter, postFilterAusSuche } from './spiel/suche.ts';
@@ -192,6 +193,19 @@ const rundgangRoute = createRoute({
   path: '/spiel/$spielId/markt/$angebotId/besichtigung',
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/rundgang/Rundgang.tsx'), 'Rundgang'),
+});
+
+// Unterlagen lesen (S-13c, Z25): Der Stapel zu einem Angebot, das offene Dokument steht in der URL.
+const UnterlagenSeite = lazyRouteComponent(() => import('./seiten/unterlagen/Unterlagen.tsx'), 'Unterlagen');
+function UnterlagenRoute() {
+  return <UnterlagenSeite suche={unterlagenRoute.useSearch() as UnterlagenSuche} />;
+}
+const unterlagenRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/$angebotId/unterlagen',
+  beforeLoad: nurAktuellesSpiel,
+  validateSearch: unterlagenSucheAus,
+  component: UnterlagenRoute,
 });
 
 const merkliste = createRoute({
@@ -740,6 +754,7 @@ const routeTree = wurzel.addChildren([
   markt,
   exposeRoute,
   rundgangRoute,
+  unterlagenRoute,
   merkliste,
   kaeufe,
   kauf,
