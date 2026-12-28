@@ -53,7 +53,7 @@ export interface Befund {
   raum?: string | undefined;
 }
 
-/** Befund mit seiner Seite: spricht dafür oder dagegen. */
+/** Befund mit seiner Seite: spricht dafür oder dagegen. Sie folgt aus dem Satz, nicht aus der Punktzahl. */
 type Zeile = Befund & { fuer: boolean };
 
 const NAME: Readonly<Partial<Record<RaumArt, string>>> = {
@@ -63,7 +63,7 @@ const NAME: Readonly<Partial<Record<RaumArt, string>>> = {
   ZIMMER: 'Ein Zimmer',
 };
 
-function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
+function saetze(m: SchnittMerkmal, g: Grundriss): Zeile | Zeile[] | null {
   const n = (k: string) => Number(m.werte[k] ?? 0);
   const s = (k: string) => String(m.werte[k] ?? '');
   const raumVon = (id: string) => g.raeume.find((r) => r.id === id);
@@ -75,7 +75,12 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
   const gut = m.urteil === 'GUT';
   switch (m.code) {
     case 'FORM': {
-      if (gut) return { code: m.code, text: 'Alle Zimmer haben eine Form, die sich gut möblieren lässt.' };
+      if (gut)
+        return {
+          code: m.code,
+          fuer: true,
+          text: 'Alle Zimmer haben eine Form, die sich gut möblieren lässt.',
+        };
       const wer = name(s('raum'));
       const masse = `${meter(n('breiteCm'))} breit und ${meter(n('laengeCm'))} lang`;
       if (s('grund') === 'KLEIN') {
@@ -83,12 +88,14 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
         const m2 = r ? eine.format((r.b * r.t) / 10_000) : '';
         return {
           code: m.code,
+          fuer: false,
           raum: s('raum'),
           text: `${wer} hat nur ${m2}${NBSP}m². Zum Vergleich: Geförderte Wohnungen in NRW brauchen je Zimmer mindestens 10${NBSP}m².`,
         };
       }
       return {
         code: m.code,
+        fuer: false,
         raum: s('raum'),
         text:
           n('verhaeltnis') >= 200
@@ -98,7 +105,11 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
     }
     case 'WEGE': {
       if (n('gefangen') === 0)
-        return g.zimmer === 1 ? null : { code: m.code, text: 'Jedes Zimmer hat eine eigene Tür zum Flur.' };
+        return g.zimmer === 1
+          ? null
+          : { code: m.code, fuer: true, text: 'Jedes Zimmer hat eine eigene Tür zum Flur.' };
+      // Eine Küche am Wohnzimmer spricht weder dafür noch dagegen.
+      if (!n('stoert')) return null;
       const art = s('art') as RaumArt;
       const durch = raumVon(s('durch'));
       const weg =
@@ -113,6 +124,7 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
               : 'Getrennt nutzen lassen sich die beiden kaum.';
       return {
         code: m.code,
+        fuer: false,
         raum: s('raum'),
         text: `${INS[art] ?? 'In ein Zimmer'} kommst du nur durch ${weg}.${folge ? ` ${folge}` : ''}`,
       };
@@ -147,6 +159,7 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
       const anteil = `${Math.round(n('anteilBp') / 100)}${NBSP}%`;
       return {
         code: m.code,
+        fuer: gut,
         raum: g.raeume.find((r) => r.art === 'FLUR')?.id,
         text: gut
           ? `Der Flur braucht nur ${anteil} der Wohnfläche.`
@@ -156,30 +169,40 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
     case 'BAD':
       return {
         code: m.code,
+        fuer: n('fenster') > 0,
         raum: g.raeume.find((r) => r.art === 'BAD')?.id,
         text: n('fenster')
           ? `Das Bad hat ein Fenster${n('wanne') ? ' und Platz für eine Wanne' : ''}.`
           : 'Das Bad hat kein Fenster. Feuchte Luft muss über einen Lüfter hinaus.',
       };
     case 'BALKON': {
-      if (!n('da')) return { code: m.code, text: 'Es gibt keinen Balkon.' };
+      if (!n('da')) return { code: m.code, fuer: false, text: 'Es gibt keinen Balkon.' };
       const lage = `Der Balkon liegt nach ${HIMMEL[n('richtung')]} und ist ${meter(n('tiefeCm'))} tief.`;
       return {
         code: m.code,
+        fuer: gut,
         text: `${lage} ${n('passt') ? 'Ein Tisch mit Stühlen passt darauf.' : 'Für einen Tisch ist das knapp.'}`,
       };
     }
     case 'MOEBEL': {
       const fehlt = s('fehlt').split(',').filter(Boolean);
       if (fehlt.length === 0)
-        return { code: m.code, text: 'Bett, Schrank, Sofa, Küchenzeile und Esstisch finden Platz.' };
+        return {
+          code: m.code,
+          fuer: true,
+          text: 'Bett, Schrank, Sofa, Küchenzeile und Esstisch finden Platz.',
+        };
       const wort: Record<string, string> = {
         DOPPELBETT: 'ein Doppelbett',
         SOFA: 'ein Sofa',
         KUECHENZEILE: 'eine volle Küchenzeile',
         ESSTISCH: 'einen Esstisch',
       };
-      return { code: m.code, text: `Für ${fehlt.map((f) => wort[f]).join(' und ')} fehlt der Platz.` };
+      return {
+        code: m.code,
+        fuer: false,
+        text: `Für ${fehlt.map((f) => wort[f]).join(' und ')} fehlt der Platz.`,
+      };
     }
   }
 }
@@ -188,10 +211,6 @@ function saetze(m: SchnittMerkmal, g: Grundriss): Befund | Zeile[] | null {
 export function befunde(g: Grundriss, s: Schnitt): { dafuer: Befund[]; dagegen: Befund[] } {
   const rang = [...s.merkmale].sort((a, b) => a.punkte - b.punkte);
   const seite = (fuer: boolean, merkmale: readonly SchnittMerkmal[]) =>
-    merkmale.flatMap((m): Befund[] => {
-      const b = saetze(m, g);
-      if (Array.isArray(b)) return b.filter((z) => z.fuer === fuer);
-      return b && (m.urteil === 'GUT') === fuer ? [b] : [];
-    });
+    merkmale.flatMap((m): Befund[] => [saetze(m, g) ?? []].flat().filter((z) => z.fuer === fuer));
   return { dafuer: seite(true, s.merkmale), dagegen: seite(false, rang) };
 }

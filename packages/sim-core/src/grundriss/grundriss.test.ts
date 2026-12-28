@@ -118,11 +118,43 @@ describe('Schnitt', () => {
     ];
     const eingang = tuer('TREPPENHAUS', 'flur');
     const frei = [eingang, tuer('flur', 'wohnen'), tuer('flur', 'schlafen'), tuer('flur', 'bad')];
-    expect(wege({ raeume, tueren: frei })).toEqual({ durchgang: [], gefangen: [] });
+    expect(wege({ raeume, tueren: frei })).toEqual({ durchgang: [], gefangen: [], durch: {} });
     const verkettet = [eingang, tuer('flur', 'wohnen'), tuer('wohnen', 'schlafen'), tuer('flur', 'bad')];
-    expect(wege({ raeume, tueren: verkettet })).toEqual({ durchgang: ['wohnen'], gefangen: ['schlafen'] });
+    expect(wege({ raeume, tueren: verkettet })).toEqual({
+      durchgang: ['wohnen'],
+      gefangen: ['schlafen'],
+      durch: { schlafen: 'wohnen' },
+    });
     // Eine zusätzliche Tür zwischen zwei Zimmern mit eigenem Flurzugang fängt niemanden.
     expect(wege({ raeume, tueren: [...frei, tuer('wohnen', 'schlafen')] }).gefangen).toEqual([]);
+  });
+
+  it('nennt den Raum, der am meisten stört, mit dem richtigen Weg; eine Küche am Wohnzimmer stört nicht', () => {
+    let kuecheAmWohnen = 0;
+    for (const baujahr of [1896, 1904, 1925, 1965])
+      for (let k = 0; k < 60; k++) {
+        const { grundriss: g, schnitt } = objektBild({
+          seed: 'wege',
+          id: `A-R01-${k}-1`,
+          bremen: true,
+          flaecheM2x100: 4_500 + (k % 12) * 500,
+          baujahr,
+        });
+        const w = schnitt.merkmale.find((m) => m.code === 'WEGE')?.werte ?? {};
+        const { gefangen, durch } = wege(g);
+        if (gefangen.length === 0) {
+          expect(w).toMatchObject({ raum: '', stoert: 0 });
+          continue;
+        }
+        expect(w.durch).toBe(durch[w.raum as string]);
+        const art = (id: string) => g.raeume.find((r) => r.id === id)?.art;
+        const harmlos = gefangen.every(
+          (id) => art(id) === 'KUECHE' && ['WOHNEN', 'WOHNKUECHE'].includes(art(durch[id] ?? '') ?? ''),
+        );
+        expect(w.stoert).toBe(harmlos ? 0 : 1);
+        if (harmlos) kuecheAmWohnen++;
+      }
+    expect(kuecheAmWohnen).toBeGreaterThan(0);
   });
 
   it('Straße nach Norden heißt Hof nach Süden, mit Blick auf die Straße liegt rechts der Westen', () => {
