@@ -23,10 +23,10 @@ import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { type Hebel, hebel } from './hebel.ts';
+import { kleinsterBetrag } from './hebel.ts';
 import { type Pruefergebnis, pruefe } from './pruefe.ts';
 import { antragOhneObjekt, kreditrahmen } from './rahmen.ts';
-import type { Bank, Bestaetigung, BestaetigungErgebnis, Entscheidung } from './typen.ts';
+import type { Bank, Bestaetigung, BestaetigungErgebnis, Grund } from './typen.ts';
 
 export type GespraechBefehl = Extract<Befehl, { typ: 'bestaetigungAnfragen' | 'rahmenKuendigen' }>;
 
@@ -124,28 +124,33 @@ export function bestaetigungRechnen(
       explain: null,
     };
   }
-  const knk = nebenkosten(a.objekt);
-  return {
-    ekEinsatzCent: ek,
-    ergebnis: {
-      typ: 'BESTAETIGT',
-      hoechstDarlehenCent: a.darlehenWunschCent,
-      kaufpreisBisCent: cents(preis),
-      grenze: naechster.a.darlehenWunschCent > frei ? 'HAUSHALT' : 'EIGENKAPITAL',
-    },
-    explain: abgeleitet({
-      schluessel: 'bank.bestaetigung.kaufpreis',
-      einheit: 'EUR',
-      zeitbezug: 'EINMALIG',
-      rechenart: 'summe',
-      herleitung: [
-        eingabe('darlehen', a.darlehenWunschCent, 'EUR'),
-        eingabe('ekEinsatz', ek, 'EUR'),
-        eingabe('kaufnebenkosten', knk, 'EUR', '−'),
-      ],
-      vereinfachungen: ['bestaetigungOhneObjekt'],
-    }),
+  const ergebnis: BestaetigungErgebnis = {
+    typ: 'BESTAETIGT',
+    hoechstDarlehenCent: a.darlehenWunschCent,
+    kaufpreisBisCent: cents(preis),
+    grenze: naechster.a.darlehenWunschCent > frei ? 'HAUSHALT' : 'EIGENKAPITAL',
   };
+  return { ekEinsatzCent: ek, ergebnis, explain: bestaetigungErklaerung(ek, ergebnis) };
+}
+
+/** Der bestätigte Kaufpreis als Rechnung: Darlehen plus Eigenkapital minus Kaufnebenkosten. */
+export function bestaetigungErklaerung(
+  ekEinsatzCent: Cents,
+  e: Extract<BestaetigungErgebnis, { typ: 'BESTAETIGT' }>,
+): Kennzahl {
+  const knk = e.hoechstDarlehenCent + ekEinsatzCent - e.kaufpreisBisCent;
+  return abgeleitet({
+    schluessel: 'bank.bestaetigung.kaufpreis',
+    einheit: 'EUR',
+    zeitbezug: 'EINMALIG',
+    rechenart: 'summe',
+    herleitung: [
+      eingabe('darlehen', e.hoechstDarlehenCent, 'EUR'),
+      eingabe('ekEinsatz', ekEinsatzCent, 'EUR'),
+      eingabe('kaufnebenkosten', knk, 'EUR', '−'),
+    ],
+    vereinfachungen: ['bestaetigungOhneObjekt'],
+  });
 }
 
 export type BestaetigungStand =
@@ -229,9 +234,24 @@ export interface ZielPruefung {
   knkCent: Cents;
   ekEinsatzCent: Cents;
   darlehenCent: Cents;
-  entscheidung: Entscheidung;
-  /** Was sich ändern müsste; leer bei einer Zusage oder ohne wirksamen Hebel. */
-  hebel: Hebel[];
+  /** `BESTAND`: Dein Haushalt trägt es nicht, dein Bestand schon. Das entscheidet die Bank erst am Objekt. */
+  ergebnis: 'GEHT' | 'OHNE_DARLEHEN' | 'BESTAND' | 'GEHT_NICHT';
+  gruende: Grund[];
+  /** So viel mehr müsstest du ansparen und einsetzen, damit es geht; null, wenn es geht oder Sparen nicht hilft. */
+  sparenCent: Cents | null;
+  /** Dasselbe mit gekündigtem Dispo und Kartenrahmen; null, wenn das nichts ändert. */
+  sparenOhneRahmenCent: Cents | null;
+}
+
+/** Dein Haushalt ohne Dispo und Kartenrahmen. */
+export function ohneRahmen(s: Spielstand): Spielstand {
+  const finanzen = {
+    ...s.spieler.finanzen,
+    dispoRahmenCent: 0,
+    kartenRahmenCent: 0,
+    rahmenGekuendigt: s.uhr.monat,
+  };
+  return { ...s, spieler: { ...s.spieler, finanzen } };
 }
 
 /** Bankgespräch „Was müsste sich ändern?“: ein Wunschpreis mit deinem ganzen einsetzbaren Eigenkapital, ohne Objekt. */
@@ -241,15 +261,48 @@ export function zielPruefen(
   kaufpreisCent: Cents,
   welt: Welt | null,
 ): ZielPruefung {
-  const a = gedachterAntrag(s, welt, kaufpreisCent, ekHoechstens(s, bank));
   const markt = { bauzins10Bp: aktuellerBauzins(s) };
+  const mit = (x: Spielstand) => {
+    const frei = kreditrahmen(x, bank, welt).freiCent;
+    const basis = gedachterAntrag(x, welt, kaufpreisCent, ekHoechstens(x, bank));
+    const entscheidung = pruefe(basis, bank, markt, x.uhr.monat).entscheidung;
+    // Mehr Erspartes senkt das Darlehen um denselben Betrag, die Reserve auf dem Konto bleibt gleich.
+    const geht = (mehr: number): boolean => {
+      const a: AntragEingabe = {
+        ...basis,
+        liquideCent: cents(basis.liquideCent + mehr),
+        darlehenWunschCent: cents(basis.darlehenWunschCent - mehr),
+        ekEinsatzCent: cents(basis.ekEinsatzCent + mehr),
+      };
+      return (
+        a.darlehenWunschCent <= frei && pruefe(a, bank, markt, x.uhr.monat).entscheidung.typ === 'ZUSAGE'
+      );
+    };
+    return { basis, entscheidung, geht };
+  };
+  const heute = mit(s);
+  const darlehen = heute.basis.darlehenWunschCent;
+  const zusage = heute.entscheidung.typ === 'ZUSAGE';
+  const ergebnis =
+    darlehen === 0 ? 'OHNE_DARLEHEN' : heute.geht(0) ? 'GEHT' : zusage ? 'BESTAND' : 'GEHT_NICHT';
+  const offen = ergebnis === 'BESTAND' || ergebnis === 'GEHT_NICHT';
+  const sparen = offen ? kleinsterBetrag(darlehen, heute.geht) : null;
+  const f = s.spieler.finanzen;
+  let ohne: number | null = null;
+  if (offen && f.dispoRahmenCent + f.kartenRahmenCent > 0) {
+    const x = mit(ohneRahmen(s));
+    ohne = x.geht(0) ? 0 : kleinsterBetrag(darlehen, x.geht);
+    if (ohne !== null && sparen !== null && ohne >= sparen) ohne = null;
+  }
   return {
     kaufpreisCent,
-    knkCent: nebenkosten(a.objekt),
-    ekEinsatzCent: a.ekEinsatzCent,
-    darlehenCent: a.darlehenWunschCent,
-    entscheidung: pruefe(a, bank, markt, s.uhr.monat).entscheidung,
-    hebel: hebel(a, bank, markt, s.uhr.monat, true),
+    knkCent: nebenkosten(heute.basis.objekt),
+    ekEinsatzCent: heute.basis.ekEinsatzCent,
+    darlehenCent: darlehen,
+    ergebnis,
+    gruende: offen && 'gruende' in heute.entscheidung ? heute.entscheidung.gruende : [],
+    sparenCent: sparen === null ? null : cents(sparen),
+    sparenOhneRahmenCent: ohne === null ? null : cents(ohne),
   };
 }
 
@@ -271,15 +324,7 @@ export function gespraechFehler(s: Spielstand, b: GespraechBefehl): Fehler | nul
 }
 
 export function wendeGespraechBefehlAn(s: Spielstand, b: GespraechBefehl, welt: Welt | null): Spielstand {
-  if (b.typ === 'rahmenKuendigen') {
-    const finanzen = {
-      ...s.spieler.finanzen,
-      dispoRahmenCent: 0,
-      kartenRahmenCent: 0,
-      rahmenGekuendigt: s.uhr.monat,
-    };
-    return { ...s, spieler: { ...s.spieler, finanzen } };
-  }
+  if (b.typ === 'rahmenKuendigen') return ohneRahmen(s);
   const bank = s.bank.banken[b.bankId] as Bank;
   const r = bestaetigungRechnen(s, bank, cents(b.ekEinsatzCent), welt);
   const neu: Bestaetigung = {

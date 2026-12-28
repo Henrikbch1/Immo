@@ -4,6 +4,7 @@
  */
 import {
   type Bank,
+  eigeneBanken,
   type Kennzahl,
   type Kreditrahmen,
   kontaktId,
@@ -66,7 +67,12 @@ function rahmenSatz(r: Kreditrahmen): string {
 }
 
 export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
-  const ids = Object.keys(s.bank.banken).sort();
+  // Banken des Vermittlers stehen hier erst, wenn du dort ein Darlehen hast.
+  const eigene = eigeneBanken(s).map((b) => b.id);
+  const mitDarlehen = Object.values(s.darlehen)
+    .filter((d) => d.status !== 'ABGELOEST' && s.bank.banken[d.bankId]?.ueber === 'VERMITTLER')
+    .map((d) => d.bankId);
+  const ids = [...eigene, ...[...new Set(mitDarlehen)].sort()];
   const haus =
     Object.values(s.darlehen)
       .filter((d) => d.status !== 'ABGELOEST')
@@ -148,7 +154,7 @@ export function bankAnsicht(s: Spielstand, welt: Welt | null): BankAnsicht {
       ]
     : null;
 
-  const berater = ids.flatMap((bankId) => {
+  const berater = eigene.flatMap((bankId) => {
     const k = kontaktSicht(s, kontaktId('BANKBERATER', bankId));
     return k ? [{ ...kontaktZeile(s, k, (x) => x), bank: bankName(bankId) }] : [];
   });

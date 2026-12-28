@@ -1,5 +1,6 @@
+import type { Spielstand, Welt } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
@@ -15,34 +16,62 @@ import { formatWert, ZEITBEZUG } from '../../texte/kennzahlen.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { AngebotLink } from '../markt/AngebotsListe.tsx';
 import { type BankAnsicht, bankAnsicht } from './ansicht.ts';
+import { Gespraech } from './Gespraech.tsx';
+import type { BankSuche, Thema } from './suche.ts';
 
-/** S-29 Bank: Kreditrahmen je Bank, Haushaltsrechnung, Beleihung je Objekt, Portfoliobetrachtung. Nur lesen, nichts buchen. */
-export function Bank() {
+/** S-29 Bank: Bankgespräch mit Finanzierungsbestätigung, darunter Kreditrahmen, Haushaltsrechnung, Beleihung und Portfoliobetrachtung. */
+export function Bank({ suche = {} }: { suche?: BankSuche }) {
   const { stand, ladezustand } = useSpiel();
   const welt = useMemo(() => weltDerApp(), []);
   const a = useMemo(() => (stand ? bankAnsicht(stand, welt) : null), [stand, welt]);
   if (!stand || !a) return <OhneSpiel titel="Bank" laedt={ladezustand === 'laedt'} />;
-  return <BankMitAnsicht a={a} />;
+  return <BankMitAnsicht a={a} stand={stand} welt={welt} thema={suche.thema ?? 'betrag'} />;
 }
 
-function BankMitAnsicht({ a }: { a: BankAnsicht }) {
+function BankMitAnsicht({
+  a,
+  stand,
+  welt,
+  thema,
+}: {
+  a: BankAnsicht;
+  stand: Spielstand;
+  welt: Welt;
+  thema: Thema;
+}) {
   const namen = useNamen();
+  const navigate = useNavigate();
   const [offen, setOffen] = useState<string | null>(null);
   return (
     <div className="max-w-5xl">
       <h1 className="mt-0 mb-1 text-3xl">Bank</h1>
       <p className="mt-0 mb-6 max-w-prose text-muted">
-        Hier siehst du, wie viel Schulden dein Haushalt nach dem Ansatz der Banken noch trägt und wie dein
-        Bestand dabei zählt. Anfragen stellst du unter{' '}
+        Sprich mit der Bank, bevor du suchst. Darunter steht, wie sie deinen Haushalt und deinen Bestand
+        rechnet. Hast du ein Objekt gefunden, geht es unter{' '}
         <Link
           to="/spiel/$spielId/finanzen/anfrage"
           params={{ spielId: SPIEL_ID }}
           className="text-primary underline"
         >
           Finanzierung anfragen
-        </Link>
-        .
+        </Link>{' '}
+        weiter.
       </p>
+
+      <Gespraech
+        stand={stand}
+        welt={welt}
+        thema={thema}
+        onThema={(t) => {
+          void navigate({
+            to: '/spiel/$spielId/bank',
+            params: { spielId: SPIEL_ID },
+            search: t === 'betrag' ? {} : { thema: t },
+            replace: true,
+            resetScroll: false,
+          });
+        }}
+      />
 
       <section aria-labelledby="rahmen-titel">
         <h2 id="rahmen-titel" className="mt-0 mb-2 text-xl">
@@ -247,10 +276,6 @@ function BankMitAnsicht({ a }: { a: BankAnsicht }) {
           <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
             Kontakte treffen
           </Link>
-        </p>
-        <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
-          Einen Kreditvermittler gibt es im Spiel nicht. Du kannst mit einer Anfrage alle Banken zugleich
-          fragen und die Antworten vergleichen.
         </p>
       </section>
       <ErklaerKarte kennzahlen={a.erklaerung} start={offen} onClose={() => setOffen(null)} />

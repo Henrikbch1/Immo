@@ -3,6 +3,7 @@
  * kostet und ändert. Alle Werte kommen aus `kontaktSicht`, hier entstehen nur Sätze. Rein.
  */
 import {
+  eigeneBanken,
   KONTAKT_ROLLEN,
   type KontaktRolle,
   type KontaktSicht,
@@ -169,9 +170,7 @@ export function kontakteAnsicht(s: Spielstand, welt: Welt, regionId: string): Ko
   const moeglich = [
     kontaktId('MAKLER', regionId),
     kontaktId('HANDWERKER', regionId),
-    ...Object.keys(s.bank.banken)
-      .sort()
-      .map((b) => kontaktId('BANKBERATER', b)),
+    ...eigeneBanken(s).map((b) => kontaktId('BANKBERATER', b.id)),
   ];
   return {
     apFrei: s.zeit.apFrei,

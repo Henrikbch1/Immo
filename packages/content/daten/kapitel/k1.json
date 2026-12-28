@@ -57,7 +57,7 @@
       {
         "id": "angebot",
         "titel": "Ein Angebot als Maßstab wählen",
-        "text": "Eine Anfrage braucht ein Objekt. Wähle als Beispiel das günstigste Angebot einer Eigentumswohnung und starte den Kauf. Damit bindest du dich noch nicht.",
+        "text": "Bis zu welchem Kaufpreis eine Bank mitgeht, kannst du sie auf der Bankseite auch ohne Objekt fragen, das ist die Finanzierungsbestätigung. Eine Kreditanfrage braucht ein Objekt. Wähle als Beispiel das günstigste Angebot einer Eigentumswohnung und starte den Kauf. Damit bindest du dich noch nicht.",
         "kurz": "Günstigstes Angebot wählen.",
         "aktion": {
           "aktion": "ANGEBOT_WAEHLEN"

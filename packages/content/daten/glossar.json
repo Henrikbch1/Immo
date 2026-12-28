@@ -225,6 +225,17 @@
     "vault": ["[[Hausgeld-und-Nebenkosten]]", "[[Nicht-umlagefaehige-Kosten]]"]
   },
   {
+    "id": "finanzierungsbestaetigung",
+    "wort": "Finanzierungsbestätigung",
+    "synonyme": ["Finanzierungszertifikat"],
+    "kurz": "Ein Schreiben der Bank, bis zu welchem Betrag sie dir einen Kauf finanzieren würde. Geprüft wirst du, nicht das Objekt, deshalb ist es keine Zusage. Hol dir die Bestätigung vor dem Notartermin, am besten schon vor der Suche.",
+    "stand": "2026-09-30",
+    "status": "ABGELEITET",
+    "verwandt": ["kreditrahmen", "haushaltsrechnung", "eigenkapital"],
+    "lektion": "l14",
+    "vault": ["[[Prozess-Finanzierungsdossier-Bank]]"]
+  },
+  {
     "id": "gesamtkaufkosten",
     "wort": "Gesamtkaufkosten",
     "synonyme": ["Gesamtinvestition", "Gesamtkapitalbedarf"],
@@ -389,6 +400,15 @@
     "verwandt": ["portfoliobetrachtung", "haushaltsrechnung"],
     "lektion": "l14",
     "vault": ["[[Kreditrahmen]]"]
+  },
+  {
+    "id": "kreditvermittler",
+    "wort": "Kreditvermittler",
+    "synonyme": ["Finanzierungsvermittler", "Baufinanzierungsvermittler"],
+    "kurz": "Fragt mit deinen Unterlagen viele Banken auf einmal an und legt dir ihre Angebote vor. Seine Auswahl ersetzt nicht den eigenen Vergleich.",
+    "stand": "2026-09",
+    "verwandt": ["kreditrahmen", "finanzierungsbestaetigung"],
+    "vault": ["[[Finanzierungsvermittler]]"]
   },
   {
     "id": "leerstand",

@@ -16,11 +16,14 @@ import {
   bp,
   type Cents,
   cents,
+  eigeneBanken,
   eingabe,
+  gueltigeBestaetigungen,
   type Kennzahl,
   konditionen,
   type MonthIndex,
   OBJEKT_UNTERLAGEN,
+  offenerAntrag,
   PERSOENLICHE_UNTERLAGEN,
   plusMonate,
   profilMitte,
@@ -28,15 +31,19 @@ import {
   type Spielstand,
   spielerSicht,
   type UnterlagenId,
+  vermittlerBanken,
   type Welt,
   type Wunsch,
 } from '@immo/sim-core';
 import { parseDeZahl } from '@immo/ui';
 import { z } from 'zod';
+import { euro } from '../../spiel/texte.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 
+import { bankName } from './bankNamen.ts';
 import { MAX_DARLEHEN_EURO } from './suche.ts';
 
+export { BANK_NAME, bankName } from './bankNamen.ts';
 export { type AnfrageSuche, anfrageSucheAus, type SchrittNr } from './suche.ts';
 
 export const SCHRITTE = [
@@ -130,16 +137,17 @@ export interface BankKarte {
   name: string;
   profilHinweise: string[];
   antwortZwischen: [MonthIndex, MonthIndex];
+  /** Zu diesem Kauf läuft hier schon ein Antrag, eine zweite Anfrage geht erst nach der Entscheidung. */
+  offen: boolean;
+  /** Was deine gültige Finanzierungsbestätigung dieser Bank für das gewünschte Darlehen bedeutet; null ohne Bestätigung. */
+  bestaetigung: string | null;
 }
 
-export const BANK_NAME: Readonly<Record<string, string>> = {
-  B1: 'Stadtsparkasse',
-  B2: 'Regionalbank',
-  B3: 'Direktbank',
-};
-
-export function bankName(id: string): string {
-  return BANK_NAME[id] ?? `Bank ${id}`;
+/** Kreditvermittler (Z24): fragt auf einen Schlag weitere Banken, die du selbst nicht erreichst. */
+export interface VermittlerKarte {
+  anzahl: number;
+  antwortZwischen: [MonthIndex, MonthIndex];
+  offen: boolean;
 }
 
 /** Hinweise zum Profil der Bank in Worten, ohne die genauen Schwellen zu verraten. */
@@ -199,6 +207,7 @@ export interface AnfrageAnsicht {
   /** Unterlagen, die du der Bank gibst: deine gewählten und die Objektunterlagen, die dir vorliegen. */
   vorhanden: UnterlagenId[];
   banken: BankKarte[];
+  vermittler: VermittlerKarte;
   /** Früheste und späteste Antwort über die gewählten Banken (alle, wenn keine gewählt ist). */
   antwortZwischen: [MonthIndex, MonthIndex];
 }
@@ -241,7 +250,7 @@ function zinsSpanne(
   wunsch: Wunsch,
   beleihungsauslaufBp: number,
 ): AnfrageAnsicht['eckdaten']['zins'] {
-  const banken = Object.values(s.bank.banken);
+  const banken = eigeneBanken(s);
   if (banken.length === 0) return null;
   const basisBp = basiszins(aktuellerBauzins(s), wunsch.zinsbindungJahre);
   const kp = e.objekt.kaufpreisCent;
@@ -283,6 +292,13 @@ export function eingabeAusWissen(
   });
 }
 
+function briefHinweis(bisCent: number, wunschCent: number | null): string {
+  const bis = euro(bisCent, true);
+  if (wunschCent === null || wunschCent <= bisCent)
+    return `Hat dir bis ${bis} Darlehen bestätigt und kennt deine Unterlagen. Deshalb antwortet sie so schnell, wie sie kann.`;
+  return `Hat dir nur bis ${bis} Darlehen bestätigt, dein Wunsch liegt ${euro(wunschCent - bisCent, true)} darüber. Anfragen kannst du trotzdem.`;
+}
+
 function minMax(werte: readonly MonthIndex[]): [MonthIndex, MonthIndex] {
   const sortiert = [...werte].sort((a, b) => a - b);
   return [sortiert[0] as MonthIndex, sortiert[sortiert.length - 1] as MonthIndex];
@@ -295,6 +311,7 @@ export function anfrageAnsicht(
   gewaehlteUnterlagen: readonly UnterlagenId[],
   gewaehlteBanken: readonly string[],
   welt: Welt | null,
+  mitVermittler = false,
 ): AnfrageAnsicht {
   const wunsch = wunschAusFormular(formular);
   const d = s.deals[dealId];
@@ -328,22 +345,39 @@ export function anfrageAnsicht(
   ];
   const vorhanden = unterlagen.filter((u) => u.status === 'VORHANDEN').map((u) => u.id);
 
-  const alleBanken = Object.keys(s.bank.banken).map((id) => s.bank.banken[id] as Bank);
-  const banken: BankKarte[] = Object.keys(s.bank.banken)
-    .sort()
-    .map((id) => {
-      const b = s.bank.banken[id] as Bank;
-      return {
-        id,
-        name: bankName(id),
-        profilHinweise: profilHinweise(b, alleBanken),
-        antwortZwischen: [
-          plusMonate(s.uhr.monat, b.werte.bearbeitungMonate[0]),
-          plusMonate(s.uhr.monat, b.werte.bearbeitungMonate[1]),
-        ],
-      };
-    });
-  const gewaehlt = banken.filter((b) => gewaehlteBanken.includes(b.id));
+  const alleBanken = eigeneBanken(s);
+  const gueltige = gueltigeBestaetigungen(s, welt);
+  const zwischen = (von: number, bis: number): [MonthIndex, MonthIndex] => [
+    plusMonate(s.uhr.monat, von),
+    plusMonate(s.uhr.monat, bis),
+  ];
+  const banken = alleBanken.map((b): BankKarte => {
+    const brief = gueltige.find((x) => x.bankId === b.id);
+    const [von, bis] = b.werte.bearbeitungMonate;
+    return {
+      id: b.id,
+      name: bankName(b.id),
+      profilHinweise: profilHinweise(b, alleBanken),
+      antwortZwischen: zwischen(von, brief ? von : bis),
+      offen: offenerAntrag(s, dealId, b.id) !== undefined,
+      bestaetigung: brief
+        ? briefHinweis(brief.ergebnis.hoechstDarlehenCent, wunsch?.darlehenCent ?? null)
+        : null,
+    };
+  });
+  const ueberVermittler = Object.values(vermittlerBanken(s.meta.seed, s.einstellungen.bankProfil));
+  const vermittler: VermittlerKarte = {
+    anzahl: ueberVermittler.length,
+    antwortZwischen: zwischen(
+      Math.min(...ueberVermittler.map((b) => b.werte.bearbeitungMonate[0])),
+      Math.max(...ueberVermittler.map((b) => b.werte.bearbeitungMonate[1])),
+    ),
+    offen: ueberVermittler.some((b) => offenerAntrag(s, dealId, b.id) !== undefined),
+  };
+  const gewaehlt = [
+    ...banken.filter((b) => gewaehlteBanken.includes(b.id)),
+    ...(mitVermittler ? [vermittler] : []),
+  ];
   const basis = gewaehlt.length > 0 ? gewaehlt : banken;
   const [frueh] = minMax(basis.map((b) => b.antwortZwischen[0]));
   const [, spaet] = minMax(basis.map((b) => b.antwortZwischen[1]));
@@ -357,6 +391,7 @@ export function anfrageAnsicht(
     unterlagen,
     vorhanden,
     banken,
+    vermittler,
     antwortZwischen,
   };
   if (!wunsch) return leer;

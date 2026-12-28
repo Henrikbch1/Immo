@@ -7,6 +7,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { arsAusSuche } from './regionen/ars.ts';
+import { type BankSuche, bankSucheAus } from './seiten/bank/suche.ts';
 import { type JahresberichtSuche, jahresberichtSucheAus } from './seiten/berichte/suche.ts';
 import { type BestandSuche, bestandSucheAus } from './seiten/bestand/reiter.ts';
 import { type ChronikSuche, chronikSucheAus } from './seiten/chronik/suche.ts';
@@ -283,11 +284,15 @@ const anschlussRoute = createRoute({
   component: AnschlussSeite,
 });
 const BankSeite = lazyRouteComponent(() => import('./seiten/bank/Bank.tsx'), 'Bank');
+function BankRoute() {
+  return <BankSeite suche={bankRoute.useSearch() as BankSuche} />;
+}
 const bankRoute = createRoute({
   getParentRoute: () => wurzel,
   path: '/spiel/$spielId/bank',
   beforeLoad: nurAktuellesSpiel,
-  component: BankSeite,
+  validateSearch: bankSucheAus,
+  component: BankRoute,
 });
 const BestandSeite = lazyRouteComponent(() => import('./seiten/bestand/Bestand.tsx'), 'Bestand');
 const bestand = createRoute({

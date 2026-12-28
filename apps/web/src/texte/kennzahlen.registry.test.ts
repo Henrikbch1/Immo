@@ -1,6 +1,7 @@
 import {
   anschlussUebersicht,
   BUCHUNGS_ARTEN,
+  bestaetigungErklaerung,
   bp,
   bucheSofort,
   erloesWasserfall,
@@ -86,6 +87,12 @@ describe('Erklär-Karten decken alle Kennzahlen ab (AK-O01-1)', () => {
   const s = monate(mitBestandsmieter(), TEST_WELT, 8);
   const quellen = {
     monatsbericht: monatsbericht(s, s.uhr.monat),
+    bestaetigung: bestaetigungErklaerung(eur(30_000), {
+      typ: 'BESTAETIGT',
+      hoechstDarlehenCent: eur(70_000),
+      kaufpreisBisCent: eur(90_000),
+      grenze: 'HAUSHALT',
+    }),
     liquiditaet: liquiditaet(s),
     objektDetail: objektDetail(s, TEST_WELT, 'O1'),
     kaufReview: kaufReview(s, 'O1'),

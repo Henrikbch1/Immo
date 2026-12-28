@@ -167,12 +167,9 @@ describe('Finanzierungsbestätigung: Betrag (Z24 T1)', () => {
           if (r.ergebnis.typ !== 'BESTAETIGT') return;
           const preis =
             Math.max(1, Math.floor((r.ergebnis.kaufpreisBisCent * anteil) / 1_000_000_000)) * 100_000;
-          expect(zielPruefen(s, bank(s), cents(preis), WELT).entscheidung.typ).toBe('ZUSAGE');
+          expect(['GEHT', 'OHNE_DARLEHEN']).toContain(zielPruefen(s, bank(s), cents(preis), WELT).ergebnis);
           const darueber = zielPruefen(s, bank(s), cents(r.ergebnis.kaufpreisBisCent + 100_000), WELT);
-          expect(
-            darueber.entscheidung.typ !== 'ZUSAGE' ||
-              darueber.darlehenCent > kreditrahmen(s, bank(s), WELT).freiCent,
-          ).toBe(true);
+          expect(['BESTAND', 'GEHT_NICHT']).toContain(darueber.ergebnis);
         },
       ),
       { numRuns: 150 },
@@ -360,12 +357,24 @@ describe('Bankgespräch (Z24 T4)', () => {
     const s = start('S1');
     const preis = cents(betraege(mitBestaetigung(s)).kaufpreisBisCent + 2_000_000);
     const z = zielPruefen(s, bank(s), preis, WELT);
-    expect(z.entscheidung.typ).not.toBe('ZUSAGE');
-    const sparen = z.hebel.find((h) => h.art === 'SPAREN');
-    expect(sparen?.betragCent).toBeGreaterThan(0);
-    // Der Hebel hält, was er verspricht: mit so viel mehr Geld auf dem Konto ist das Ergebnis mindestens so gut.
-    const gespart = bucheSofort(s, { art: 'START', betragCent: (sparen?.betragCent ?? 0) + 100_000 });
-    expect(zielPruefen(gespart, bank(s), preis, WELT).entscheidung.typ).toBe(sparen?.wirkung.ergebnisNeu);
+    expect(z.ergebnis).toBe('GEHT_NICHT');
+    expect(z.gruende.length).toBeGreaterThan(0);
+    const fehlt = z.sparenCent ?? 0;
+    expect(fehlt).toBeGreaterThan(0);
+    // Der Betrag hält, was er verspricht: Mit so viel mehr auf dem Konto geht es, mit deutlich weniger nicht.
+    const mit = (betragCent: number) =>
+      zielPruefen(bucheSofort(s, { art: 'START', betragCent }), bank(s), preis, WELT).ergebnis;
+    expect(mit(fehlt + 100_000)).toBe('GEHT');
+    expect(mit(fehlt - 200_000)).toBe('GEHT_NICHT');
+  });
+
+  it('Bankgespräch: Wo der Haushalt die Grenze setzt, fehlt mit gekündigtem Dispo weniger', () => {
+    const s = start('S4');
+    const z = zielPruefen(s, bank(s), cents(30_000_000), WELT);
+    expect(z.sparenCent).not.toBeNull();
+    expect(z.sparenOhneRahmenCent ?? Number.POSITIVE_INFINITY).toBeLessThan(z.sparenCent ?? 0);
+    const x = tue(s, { typ: 'rahmenKuendigen' });
+    expect(zielPruefen(x, bank(x), cents(30_000_000), WELT).sparenCent).toBe(z.sparenOhneRahmenCent);
   });
 
   it('Dispo kündigen: mehr Rahmen bei jeder Bank, dafür kein Polster mehr im Minus', () => {

@@ -10,14 +10,7 @@ import { type Pruefergebnis, pruefe } from './pruefe.ts';
 import type { Bank, Entscheidung } from './typen.ts';
 
 export interface Hebel {
-  art:
-    | 'EK_ERHOEHEN'
-    | 'RAHMEN_KUENDIGEN'
-    | 'KAUFPREIS_SENKEN'
-    | 'DARLEHEN_SENKEN'
-    | 'DARLEHEN_ERHOEHEN'
-    /** Nur im Bankgespräch (Z24): mehr sparen und das Geld einsetzen, das Darlehen sinkt um denselben Betrag. */
-    | 'SPAREN';
+  art: 'EK_ERHOEHEN' | 'RAHMEN_KUENDIGEN' | 'KAUFPREIS_SENKEN' | 'DARLEHEN_SENKEN' | 'DARLEHEN_ERHOEHEN';
   betragCent: Cents;
   wirkung: { ueberschussDeltaCent: Cents; ergebnisNeu: Entscheidung['typ'] };
 }
@@ -30,7 +23,7 @@ const SUCHSCHRITTE = 200;
 type Markt = { bauzins10Bp: Bp };
 
 /** Kleinster ganzer Eurobetrag in (0, max], für den `gut` gilt; grob scannen, dann im Intervall halbieren. */
-function kleinsterBetrag(max: number, gut: (betrag: number) => boolean): number | null {
+export function kleinsterBetrag(max: number, gut: (betrag: number) => boolean): number | null {
   if (max < EURO) return null;
   const schritt = Math.max(EURO, Math.ceil(max / SUCHSCHRITTE / EURO) * EURO);
   let letztSchlecht = 0;
@@ -51,14 +44,7 @@ function kleinsterBetrag(max: number, gut: (betrag: number) => boolean): number 
   }
 }
 
-/** `gespraech`: Vor dem Kauf gibt es noch kein festes Darlehen, dann zählt auch Sparen als Hebel. */
-export function hebel(
-  a: AntragEingabe,
-  b: Bank,
-  markt: Markt,
-  monat: MonthIndex,
-  gespraech = false,
-): Hebel[] {
+export function hebel(a: AntragEingabe, b: Bank, markt: Markt, monat: MonthIndex): Hebel[] {
   const basis = pruefe(a, b, markt, monat);
   const art0 = basis.entscheidung.typ;
   if (art0 === 'ZUSAGE' || art0 === 'RUECKFRAGE') return [];
@@ -67,19 +53,6 @@ export function hebel(
   const kp = a.objekt.kaufpreisCent;
 
   const varianten: Array<{ art: Hebel['art']; max: number; mit: (betrag: number) => AntragEingabe }> = [
-    ...(gespraech
-      ? [
-          {
-            art: 'SPAREN' as const,
-            max: a.darlehenWunschCent,
-            mit: (x: number) => ({
-              ...a,
-              liquideCent: cents(a.liquideCent + x),
-              darlehenWunschCent: cents(a.darlehenWunschCent - x),
-            }),
-          },
-        ]
-      : []),
     { art: 'EK_ERHOEHEN', max: kp, mit: (x) => ({ ...a, liquideCent: cents(a.liquideCent + x) }) },
     {
       art: 'DARLEHEN_SENKEN',
