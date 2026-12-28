@@ -61,7 +61,7 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 | Reihenfolge | Sprint | Inhalt | Punkte | Detailgrad |
 |---|---|---|---|---|
 | 1 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | erledigt 28.12.2026 |
-| 2 | **Z25** | Unterlagen selbst lesen | 8 | grob |
+| 2 | **Z25** | Unterlagen selbst lesen | 8 | fein (28.12.2026) |
 | 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
 | 4 | **Z27** | Menschen und sechs Momente | 10 | grob |
 | 5 | **Z28** | Suchaufträge, Vergleich, der Schnitt zählt | 7, 16 | grob |
