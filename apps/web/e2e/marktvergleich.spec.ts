@@ -1,0 +1,116 @@
+import { expect, type Page, test } from '@playwright/test';
+import { axePruefen, naechsterMonat, neuesSpiel, neuLaden, SEED_A, setzeSeed } from './hilfen.ts';
+
+/** Sprint ZP: Plattformen und Preisverlauf, Vergleich mehrerer Angebote, Marktanalyse, Suchaufträge. */
+
+const angebote = (page: Page) => page.getByRole('list', { name: 'Angebote' }).getByRole('link');
+
+async function start(page: Page): Promise<void> {
+  await setzeSeed(page, SEED_A);
+  await neuesSpiel(page);
+}
+
+test('Exposé: Inserate, Preisverlauf und Preis im Vergleich, weiter zum Vergleich mit den günstigsten', async ({
+  page,
+}) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW&gesenkt=true&sort=abstand');
+  await expect(page.getByText(/^Aktiv: Hannover, Eigentumswohnungen, Preis gesenkt$/)).toBeVisible();
+  await expect(angebote(page).first()).toContainText('Preis gesenkt um');
+  await angebote(page).first().click();
+  await expect(page.getByRole('heading', { name: 'Inserate und Preis' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Preis im Vergleich' })).toBeVisible();
+  await axePruefen(page, 'Exposé mit Einordnung am Markt');
+  await page.getByRole('link', { name: 'Neben die drei günstigsten legen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Angebote vergleichen' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Angebote im Vergleich' })).toBeVisible();
+});
+
+test('Merkliste: drei Angebote vergleichen, Annahmen ändern, nur Unterschiede, eins entfernen', async ({
+  page,
+}) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW');
+  for (let i = 0; i < 3; i++) {
+    const stern = page.getByRole('button', { name: /^Merken/ }).nth(i);
+    await stern.click();
+    await expect(stern).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.goto('./#/spiel/aktuell/markt/merkliste');
+  await page.getByRole('link', { name: '3 Angebote vergleichen' }).click();
+  const tabelle = page.getByRole('table', { name: 'Angebote im Vergleich' });
+  await expect(tabelle).toBeVisible();
+  const schmal = (page.viewportSize()?.width ?? 0) < 840;
+  await expect(tabelle.getByRole('columnheader')).toHaveCount(schmal ? 2 : 3);
+  const rate = tabelle.getByRole('row', { name: /^Zins und Tilgung im Monat/ });
+  const vorher = await rate.textContent();
+  if (!(await page.getByLabel('Sollzins').isVisible())) await page.getByText(/^Annahmen für alle/).click();
+  await page.getByLabel('Sollzins').fill('6,0');
+  await expect(rate).not.toHaveText(vorher ?? '');
+  await expect(tabelle.getByText('bester Wert').first()).toBeVisible();
+  if (schmal) {
+    // Zwei Spalten, die dritte über die Auswahl.
+    const dritte = await page.getByLabel('Rechte Spalte').locator('option').nth(2).textContent();
+    await page.getByLabel('Rechte Spalte').selectOption('2');
+    await expect(tabelle.getByRole('columnheader').nth(1)).toContainText(
+      (dritte ?? '').split(', ')[1] as string,
+    );
+  }
+  await expect(tabelle.getByRole('row', { name: /^Lage/ })).toBeVisible();
+  await page.getByLabel('Nur Unterschiede zeigen').check();
+  await expect(tabelle.getByRole('row', { name: /^Lage/ })).toBeHidden();
+  await neuLaden(page);
+  await expect(page.getByLabel('Nur Unterschiede zeigen')).toBeChecked();
+  await axePruefen(page, 'Vergleich');
+  await page
+    .getByRole('button', { name: /^Aus dem Vergleich nehmen/ })
+    .first()
+    .click();
+  await expect(tabelle.getByRole('columnheader')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Aus dem Vergleich nehmen/ })).toHaveCount(0);
+});
+
+test('Marktanalyse: Land wählen, sortieren, zur Region springen', async ({ page }) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt');
+  await page.getByRole('link', { name: 'Marktanalyse' }).click();
+  const tabelle = page.getByRole('table', { name: /^Regionen im Vergleich/ });
+  await expect(tabelle.getByRole('row')).toHaveCount(61);
+  await page.getByLabel('Bundesland').selectOption('BY');
+  await expect(tabelle.getByRole('row')).toHaveCount(5);
+  await tabelle.getByRole('button', { name: 'Preis je m²' }).click();
+  await expect(tabelle.getByRole('columnheader', { name: 'Preis je m²' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  await expect(tabelle.getByRole('row').last()).toContainText('München');
+  await axePruefen(page, 'Marktanalyse');
+  await tabelle.getByRole('link', { name: 'München' }).click();
+  await expect(page.getByText('Aktiv: München')).toBeVisible();
+});
+
+test('Suchauftrag: im Markt speichern, Treffer in der Post, löschen und rückgängig', async ({ page }) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW');
+  await page.getByRole('button', { name: 'Als Suchauftrag speichern' }).click();
+  await page.getByRole('link', { name: 'Suchaufträge ansehen' }).click();
+  await expect(page.getByRole('heading', { name: 'Eigentumswohnungen in Hannover' })).toBeVisible();
+  await axePruefen(page, 'Suchaufträge mit Auftrag');
+  await naechsterMonat(page);
+  await naechsterMonat(page);
+  await page.goto('./#/spiel/aktuell/post');
+  await page
+    .getByRole('link', { name: /Treffer für deinen Suchauftrag/ })
+    .first()
+    .click();
+  await expect(page.getByText('Du suchst Eigentumswohnungen in Hannover.')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Treffer' }).getByRole('link').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Suchaufträge verwalten' }).click();
+  await page.getByRole('button', { name: /^Löschen/ }).click();
+  await expect(page.getByText('Noch kein Suchauftrag')).toBeVisible();
+  await page
+    .getByRole('button', { name: /^Rückgängig/ })
+    .last()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Eigentumswohnungen in Hannover' })).toBeVisible();
+});

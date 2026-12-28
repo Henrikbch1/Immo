@@ -268,6 +268,7 @@ function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
   const ids = String(n.params.angebotIds ?? '').split(',');
   const da = ids.filter((id) => stand.angebote[id]?.status === 'AKTIV');
   const alle = Number(n.params.neu ?? 0) + Number(n.params.gesenkt ?? 0);
+  const orte = new Map(weltDerApp().regionen.map((r) => [r.id, r.name]));
   return (
     <>
       {da.length > 0 ? (
@@ -285,6 +286,7 @@ function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
                   className={textLink}
                 >
                   {angebotTitel(a)}
+                  {n.params.regionId === undefined && orte.get(a.regionId) ? `, ${orte.get(a.regionId)}` : ''}
                 </Link>
                 <span className="tabular">{euro(a.preisCent, true)}</span>
               </li>

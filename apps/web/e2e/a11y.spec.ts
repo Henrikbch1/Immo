@@ -29,6 +29,9 @@ const SPIEL_ROUTEN = [
   // Angebots-Id, die es nicht gibt: Leerzustand des Exposés. Echte Exposés prüft der Test unten.
   '#/spiel/aktuell/markt/A-R03-0-1',
   '#/spiel/aktuell/markt/merkliste',
+  '#/spiel/aktuell/markt/analyse?land=BY',
+  '#/spiel/aktuell/markt/suchauftraege',
+  '#/spiel/aktuell/markt/vergleich',
   '#/spiel/aktuell/markt/kaeufe',
   '#/spiel/aktuell/finanzen/anfrage',
   '#/spiel/aktuell/bank',
