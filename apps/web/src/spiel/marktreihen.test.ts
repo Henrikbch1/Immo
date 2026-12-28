@@ -61,14 +61,16 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
     // ZL: neuer Hash, weil 37 Regionen dazukommen, Bestandswerte statt Neubaupreisen gelten und das Spiel die Fassung der Welt
     // speichert. Beleg: Mit den 23 alten Regionen in Fassung 1 kommt weiter der alte Hash heraus.
+    // ZP T1: beide Hashes neu, Ursache sind glatte Angebotspreise und das Feld `angebote.*.preise`. Beleg: Mit der alten Rundung auf
+    // Cent und ohne das Feld ergeben beide Welten wieder die alten Hashes.
     const fokus = referenzregionen.filter((r) => ['NDS', 'NRW', 'HB'].includes(r.land));
     const { fassung: _, ...alt } = baueWeltAusDaten(fokus, marktwerte, 1);
     const reihen = marktreihenFuerKern();
     if (!reihen) throw new Error('Reihen fehlen');
     expect(lauf({ ...alt, marktreihen: reihen })).toBe(
-      'b4fcf9f3cc28aebaf4316fc92f3974847ab95033b1805e8308a4b0c0a1a35e64',
+      '310512c60384f81beab5b46e8e95c77faa2f38e7d0bae195164f691d71cba44c',
     );
-    expect(lauf(weltDerApp())).toBe('0fe874a039b28df3a00453f97c76a77d770293b1a9a6087420ca07d11b04efa1');
+    expect(lauf(weltDerApp())).toBe('be70fc5f4ce494c83eee1d79f95716bccb79204b6c492cce616fc1ef11298462');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

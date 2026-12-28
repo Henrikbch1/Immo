@@ -27,6 +27,16 @@ export function hausgeldAufteilung(
   };
 }
 
+/**
+ * Womit du rechnest, solange kein Wirtschaftsplan gelesen ist: Richtwert je m² (`offers.hausgeld.jeM2`, GESCHÄTZT) mal Fläche, davon der
+ * Teil, den der Eigentümer trägt (nicht umlagefähig plus Rücklage).
+ */
+export function hausgeldRichtwert(flaecheM2x100: number): { gesamtCent: Cents; eigenCent: Cents } {
+  const gesamtCent = cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * flaecheM2x100) / 100));
+  const teile = hausgeldAufteilung(gesamtCent);
+  return { gesamtCent, eigenCent: cents(teile.NICHT_UMLAGEF + teile.RUECKLAGE) };
+}
+
 /** Teilt `summe` im Verhältnis der Gewichte so auf, dass die Summe exakt bleibt (größter Rest zuerst, Reihenfolge stabil). */
 export function teileAuf(summe: number, gewichte: readonly number[]): number[] {
   const gesamt = gewichte.reduce((a, b) => a + b, 0);

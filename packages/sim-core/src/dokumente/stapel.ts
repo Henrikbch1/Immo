@@ -17,7 +17,7 @@ import { strom, type Zufall } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
 import { sperrfristen } from '../vermietung/mieterhoehung.ts';
 import { vorgeschichteVorKauf } from '../vermietung/uebernahme.ts';
-import { hausgeld, ruecklageAnteilCent, wegVorKauf } from '../weg/hausgeld.ts';
+import { hausgeld, hausgeldRichtwert, ruecklageAnteilCent, wegVorKauf } from '../weg/hausgeld.ts';
 import type { Weg } from '../weg/typen.ts';
 import { versammlungsMonat } from '../weg/versammlung.ts';
 import type { Beitrag, Dokument, DokumentArt, DokumentStelle, StellenId, StellenUrteil } from './typen.ts';
@@ -77,8 +77,7 @@ function hausgeldBeitrag(positionen: readonly Position[]): Extract<Beitrag, { ar
 }
 
 /** Richtwert, mit dem du bis zur Unterlage rechnest: Betrag je m² mal Fläche laut Exposé. */
-const richtwertCent = (a: Angebot): Cents =>
-  cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * a.expose.flaecheM2x100) / 100));
+const richtwertCent = (a: Angebot): Cents => hausgeldRichtwert(a.expose.flaecheM2x100).gesamtCent;
 
 function kostenUrteil(istCent: number, richtCent: number): StellenUrteil {
   const abstand = Math.abs(istCent - richtCent) * EINS;

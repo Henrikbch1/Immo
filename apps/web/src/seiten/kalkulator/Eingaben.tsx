@@ -252,6 +252,7 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
             onChange={(ev) => setze('mitMakler')(ev.target.checked)}
           />
           Kauf über Makler
+          {herkunft.maklerSatz ? <span className="text-sm text-muted">{herkunft.maklerSatz}</span> : null}
         </label>
       </fieldset>
       {e.mitMakler ? (

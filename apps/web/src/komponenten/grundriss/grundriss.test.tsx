@@ -112,7 +112,8 @@ describe('Seite der Befunde', () => {
       }
     expect(durchgang).toBeGreaterThan(0);
     expect(badfenster).toBeGreaterThan(0);
-  });
+    // 240 Pläne brauchen allein rund drei Sekunden, unter Last mehr als die üblichen fünf.
+  }, 20_000);
 });
 
 describe('Bereich Grundriss', () => {

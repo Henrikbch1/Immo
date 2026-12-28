@@ -115,13 +115,34 @@ describe('vorbelegungAusSicht', () => {
     expect(v.herkunft.baujahr).toBe('aus Exposé');
   });
 
+  it('Provision nur bei Maklerangeboten: Wohnung halb, Haus ganz, privat keine', () => {
+    const satz = (teil: Partial<AngebotSicht>) => {
+      const e = vorbelegungAusSicht({ ...sicht(), ...teil } as AngebotSicht, undefined).eingabe;
+      return e.mitMakler ? e.maklerSatz : null;
+    };
+    expect(satz({})).toBeNull();
+    expect(satz({ kanal: 'OFFMARKET' })).toBeNull();
+    expect(satz({ kanal: 'MAKLER' })).toBe('3,57');
+    expect(satz({ kanal: 'MAKLER', objektart: 'MFH' })).toBe('5,95');
+  });
+
+  it('Hausgeld folgt der Fläche: doppelt so groß, doppelt so teuer', () => {
+    const h = (x100: number) =>
+      vorbelegungAusSicht(
+        sicht({ WOHNFLAECHE: { stufe: 'ANGABE', quelle: 'EXPOSE', wert: x100 } }),
+        undefined,
+      ).eingabe;
+    expect(h(5_000).hausgeld).toBe('200');
+    expect(h(10_000).hausgeld).toBe('400');
+    expect(Number(h(10_000).nichtUmlagefaehig)).toBe(2 * Number(h(5_000).nichtUmlagefaehig));
+  });
+
   it('Hausgeld, Eigenkapital, Zins und Tilgung sind Annahmen (das Exposé nennt kein Hausgeld)', () => {
     const v = vorbelegungAusSicht(sicht(), undefined);
-    expect(v.eingabe.hausgeld).toBe(BEISPIEL_EINGABE.hausgeld);
     expect(v.eingabe.zins).toBe(BEISPIEL_EINGABE.zins);
     expect(v.eingabe.tilgung).toBe(BEISPIEL_EINGABE.tilgung);
-    expect(v.herkunft.hausgeld).toContain('Annahme');
-    expect(v.herkunft.nichtUmlagefaehig).toContain('Annahme');
+    expect(v.herkunft.hausgeld).toContain('Richtwert');
+    expect(v.herkunft.nichtUmlagefaehig).toContain('Richtwert');
     expect(v.herkunft.eigenkapital).toBe('Annahme');
     expect(v.herkunft.land).toBe('Annahme');
   });

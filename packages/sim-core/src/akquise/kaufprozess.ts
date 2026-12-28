@@ -19,7 +19,7 @@ import { wertKern } from '../bewertung/wertkern.ts';
 import { KNK_ARTEN } from '../buch/arten.ts';
 import { papierZu } from '../dokumente/rueckblick.ts';
 import { type Kaufnebenkosten, kaufnebenkosten } from '../kalkulation/kalkulation.ts';
-import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
+import { type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { fundNachricht, maengelBeiUebergabe } from '../maengel/logik.ts';
@@ -27,7 +27,7 @@ import { wahrheitSichtbar } from '../maengel/select.ts';
 import { type Bundesland, pw } from '../parameter/parameter.ts';
 import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
 import { uebernahmeAnlegen, uebernahmenMfhAnlegen } from '../vermietung/uebernahme.ts';
-import { hausgeldAufteilung } from '../weg/hausgeld.ts';
+import { hausgeldRichtwert } from '../weg/hausgeld.ts';
 import type { Welt, WeltLand } from '../welt/typen.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
 import { dealSchritt, istEnde } from './deal.ts';
@@ -380,10 +380,7 @@ export function erwartetesHausgeldEigentuemer(
   const gelesen = s.wissen[angebotId]?.hausgeld;
   if (gelesen) return gelesen.eigenCent;
   const flaecheM2x100 = belegtOderExpose(s, angebotId, 'WOHNFLAECHE', a.expose.flaecheM2x100);
-  const teile = hausgeldAufteilung(
-    cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * flaecheM2x100) / 100)),
-  );
-  return cents(teile.NICHT_UMLAGEF + teile.RUECKLAGE);
+  return hausgeldRichtwert(flaecheM2x100).eigenCent;
 }
 
 /**

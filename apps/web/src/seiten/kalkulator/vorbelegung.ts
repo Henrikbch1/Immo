@@ -1,7 +1,8 @@
 /**
  * Vorbelegung des Kalkulators aus einem Spielobjekt (Z6 T8, INV-09): nur `AngebotSicht`, nie `wahr`.
  * Je Merkmal gilt das beste Wissen (geprüft vor Spanne vor Angabe, `besteSchaetzung`). Jedes vorbelegte Feld trägt
- * seine Herkunft als Text. Das Exposé nennt kein Hausgeld: Bis du es in den Unterlagen gelesen hast, gilt eine Annahme (Beispielwert).
+ * seine Herkunft als Text. Das Exposé nennt kein Hausgeld: Bis du es in den Unterlagen gelesen hast, gilt der Richtwert je m² (GESCHÄTZT).
+ * Bei Maklerangeboten zählt die Provision mit, die du als Käufer trägst.
  */
 import {
   type AngebotSicht,
@@ -10,15 +11,23 @@ import {
   BUNDESLAND,
   besteSchaetzung,
   cents,
+  hausgeldRichtwert,
   jahrVon,
   type Merkmal,
   type MonthIndex,
+  maklerSatzKaeufer,
   monatVon,
   type RegionStatisch,
   type Wissensstand,
 } from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
-import { BEISPIEL_EINGABE, eingabeAusObjekt, euroText, type KalkulatorEingabe } from './ansicht.ts';
+import {
+  BEISPIEL_EINGABE,
+  eingabeAusObjekt,
+  euroText,
+  type KalkulatorEingabe,
+  prozentText,
+} from './ansicht.ts';
 
 export type Herkunft = Partial<Record<keyof KalkulatorEingabe, string>>;
 
@@ -46,7 +55,7 @@ const ANGABE_TEXT = {
   MIETER: 'Angabe des Mieters',
 } as const;
 
-const HAUSGELD_TEXT = 'Annahme, das Exposé nennt kein Hausgeld';
+const HAUSGELD_TEXT = 'Richtwert nach Fläche, das Exposé nennt kein Hausgeld';
 
 function monatsText(m: MonthIndex): string {
   return `${String(monatVon(m)).padStart(2, '0')}/${jahrVon(m)}`;
@@ -93,6 +102,12 @@ export function vorbelegungAusSicht(
     zins: BEISPIEL_EINGABE.zins,
     tilgung: BEISPIEL_EINGABE.tilgung,
   };
+  const makler = maklerSatzKaeufer(sicht);
+  eingabe.mitMakler = makler !== null;
+  if (makler !== null) eingabe.maklerSatz = prozentText(makler);
+  const richtwert = hausgeldRichtwert(flaecheM2 * 100);
+  eingabe.hausgeld = euroText(richtwert.gesamtCent);
+  eingabe.nichtUmlagefaehig = euroText(richtwert.eigenCent);
   // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
   const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
   if (nuJeM2 !== undefined) eingabe.nichtUmlagefaehig = euroText(cents(Math.round(nuJeM2 * flaecheM2)));
@@ -115,6 +130,7 @@ export function vorbelegungAusSicht(
       : nuJeM2 === undefined
         ? HAUSGELD_TEXT
         : 'deine Annahme aus dem Kauf-Review',
+    ...(makler === null ? {} : { maklerSatz: 'wie im Angebot' }),
     eigenkapital: 'Annahme',
     tilgung: 'Annahme',
   };
