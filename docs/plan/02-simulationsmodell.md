@@ -494,7 +494,8 @@ u = hash128to32(seed, strom, monat, entitaetSchluessel, k) / 2^32   // SplitMix-
 - **Strom-Registry** (append-only, IDs nie wiederverwenden): `MACRO`, `REGION`, `POLICY`, `OFFERS` (Anzahl/Art neuer
   Angebote), `OFFER_TRUTH` (verdeckte Wahrheit eines Angebots), `EXPOSE` (Schönung), `NEGOTIATION`, `COMPETITION`, `BANK`
   (Profilziehung beim Start, Bearbeitungsdauer), `TENANT` (Bewerber), `PAYMENT`, `TURNOVER`, `BUILDING`, `INSURANCE`, `WEG`,
-  `EVENTS`, `TAX_AUDIT`, `SALE`, `PLAYER` (Lebensereignisse, Gehalt), `CRISIS`, `PROGNOSE` (NPC-Prognosefehler), `SETUP`.
+  `EVENTS`, `TAX_AUDIT`, `SALE`, `PLAYER` (Lebensereignisse, Gehalt), `CRISIS`, `PROGNOSE` (NPC-Prognosefehler), `SETUP`,
+  `DOKUMENT` (Köder und Fassungen in den Unterlagen, Z25; ändert keinen anderen Strom).
 - **Schlüsselregel:** Jeder Wurf ist an `(strom, monat, entität, k)` gebunden. Ein neues Objekt verschiebt keine Würfe anderer
   Objekte; neue Ereignistypen verschieben keine anderen Systeme; jeder Monat ist ohne Replay reproduzierbar.
 - **Wahrheit vor Blick:** Verdeckte Merkmale eines Angebots werden **bei seiner Erzeugung** aus `OFFER_TRUTH` gezogen
@@ -866,10 +867,12 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | Große Gewerke (Heizung, Fenster, Elektrik, Dach) | ◐ | – | ◐ | ◐ sichtbar | ◐ Alter laut Papier (ZF) | ✓ | – |
 | Feuchte/Risse/Übersanierung | – | – | – | Verdacht | – | ✓ Ursache | – |
 | WEG-Rücklage, Beschlüsse, Sonderumlagen | ◐ | – | – | – | ✓ Protokolle 3–5 J., Wirtschaftsplan, Vermögensbericht | – | – |
-| Grundbuch Abt. II/III, Baulasten, Altlasten, Anliegerbeiträge | – | – | – | – | ✓ Auszug, Behördenauskünfte | – | ✓ (GB) |
+| Grundbuch Abt. II/III, Baulasten, Altlasten, Anliegerbeiträge | – | – | – | – | ✓ Auszug, Baulastenverzeichnis, Behördenauskünfte | – | ✓ (GB) |
 | Beleihungswert < Kaufpreis | – | – | – | – | – | – | ✓ |
 
 - **Rundgang** (ZR, `rundgang/`): Die Besichtigung ist ein Termin mit 14 festen Stellen (Umgebung, Fassade, Dach, Treppenhaus, Keller, Heizung, Sicherungskasten, Fenster, Bad, Küche, Wände, Außenecke, Boden, Fläche). Du darfst alle ansehen, der Termin kostet 3 AP. Je Stelle ein Zeichen (`UNAUFFAELLIG`, `HINWEIS`, `DEUTLICH`), das auch täuschen kann. „Genauer hinsehen“ hilft zu 80 %. Nur was du anstreichst, geht in die Kostenspanne ein; sie folgt aus Fläche und öffentlichen Kostensätzen, nie aus der Wahrheit. Bleibt der Termin ungenutzt, arbeitet der Monatswechsel die Checkliste ab. Was du nicht angesehen hast, heißt „nicht angesehen“, nie „kein Verdacht“.
+- **Unterlagen** (Z25, `dokumente/`): Die Lieferung ist ein Stapel aus Dokumenten mit einzelnen Stellen (Protokoll, Wirtschaftsplan, Mietvertrag oder Mieterliste, Kostenaufstellung beim Haus, Rechte und Lasten, Energieausweis; vom Makler ein Anschreiben, im Profi zwei unwichtige Seiten). Lesen kostet nichts extra. Nur was du anstreichst, steht nach dem Abschließen in deiner Akte: Werte ersetzen die Angabe aus dem Exposé, ein Mangel wird Befund. Je Anstrich ein Urteil (`WICHTIG`, `STIMMT`, `GUT_ZU_WISSEN`, `HARMLOS`). Wichtige Stellen, die du überliest, zeigt der Lernmodus sofort und trägt sie nach, Standard und Profi zeigen sie erst nach dem Kauf oder wenn das Angebot weg ist (Q27). Öffnest du bis zum Monatswechsel nichts, arbeitet deine Checkliste den Stapel ab: Sie findet Miete, Fläche, Umlage, Baulast und Rückstand, aber nicht Hausgeld, Rücklage und letzte Erhöhung. Ein begonnener Stapel bleibt liegen, bis du ihn abschließt oder das Angebot endet.
+- **Ein Papier, eine Wahrheit** (Z25): Miteigentumsanteil, Wirtschaftsplan, Rücklage, Mietbeginn und letzte Erhöhung stehen schon mit dem Angebot fest (`wegVorKauf`, `vorgeschichteVorKauf`), der Kauf übernimmt sie unverändert. Eine Baulast steht nicht im Grundbuch, sondern im Baulastenverzeichnis.
 - **Gutachter vor dem Kauf** (ZF, `gutachterBestellen`): dritter Prüfschritt neben Besichtigung und Unterlagen, belegt Feuchte und Gewerke. Nicht zu verwechseln mit dem Verkehrswertgutachten im Bestand (2.16).
 - **Reihenfolge-Gates** (Warnung, kein Verbot): Finanzierungszusage **vor** `beurkunden` (sonst Risiko-Flag „ohne Zusage“, Folge 2.6/2.17); Unterlagen vor Gebot empfohlen.
 - **Verkäuferreaktion:** `reservationspreis` (verdeckt) ← Fair-Preis × (1 − verhandlungsbereitBp(motiv, phase, Verweildauer)); Gebot ≥ Reservation → Annahme (Wahrscheinlichkeit nach Abstand und Bedingungen), sonst
@@ -887,6 +890,7 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | `acq.genauigkeit.*` (Schätzspanne je Schritt/Kenntnis) | z. B. Besichtigung ±20 %, Gutachten ±5 % | `[DES]` |
 | `acq.verhandlung.*` (Nachlassspanne je Phase), `acq.wegkauf.*` | TAL 3–10 %, BOOM 0–3 % | `[GES]` LR-14 |
 | `acq.ap.*` (AP je Schritt) | Matrix 1.4 | `[DES]` |
+| `dokument.*` (wie oft eine harmlose Stelle im Papier steht, ab wann eine Stelle wichtig ist) | s. Registry | `[GES]`/`[DES]` LR-96 |
 | `rundgang.*` (Zeichen bei Mangel und Fehlalarm, Treffer beim genaueren Hinsehen) | 50 % deutlich, 35 % Hinweis; Fehlalarm 3 % Hinweis, 0,5 % deutlich; 80 % | `[GES]`/`[DES]` LR-94 |
 
 **Folgen nach dem Kauf (ZF, `maengel/`).** Beim Nutzen-Lasten-Wechsel gehen die Mängel der Angebotswahrheit an das Objekt (`Objekt.maengel`, Stand `VERDECKT`, `BEKANNT`, `AKUT`, `ERLEDIGT`). Gewerk (Heizung oder Elektrik, im eigenen Haus auch Dach und Fenster, ZR) und Mietrückstand zeigen sich bei der Übergabe; Elektrik und Fenster machen später per Monatswurf Ärger und mindern die Miete, Heizung und Dach fallen öfter aus, Feuchte über einen Monatswurf (im Winter häufiger, Minderung bis zur Sanierung), die Sonderumlage in der Versammlung, die Baulast beim ersten Gebot im Verkauf. Ein Verkehrswertgutachten und das Ende eines Szenarios decken den Rest auf. Je Fund eine Nachricht mit Rückblick auf die eigene Prüfung. Objekte aus älteren Spielständen haben das Feld nicht und bleiben ohne Folgen. Parameter `mangel.*`, LR-91.
@@ -1406,6 +1410,7 @@ Art: **P** Property/Unit (hart), **B** Band (Monte-Carlo, weich: Warnung + Revie
 | INV-37 | Information über die Zukunft (Makropfad, Ereignislose) ist aus `SpielerSicht` nicht ableitbar | projection | P |
 | INV-38 | Prüfen lohnt sich im Mittel: Mit gleichem Seed und gleicher Kaufregel spart die Prüfung mehr Mängelkosten, als sie kostet (ZF, `akquise/pruefenLohnt.test.ts`) | offers, acquisition | P |
 | INV-39 | Hinsehen lohnt sich: Nach dem eigenen Rundgang liegt die Kostenspanne im Mittel näher an der wahren Mangelsumme als nach der Checkliste, und beide näher als ohne Besichtigung; 40 bis 70 % der ersten Zeichen gehören zu einem echten Mangel (ZR, `akquise/rundgangLohnt.test.ts`) | acquisition | P |
+| INV-40 | Lesen lohnt sich: Nach sorgfältigem Lesen liegt der erwartete Überschuss im Monat (Ist-Miete minus dein Hausgeldanteil) im Mittel näher an der Wahrheit als nach der Checkliste, und beide näher als nach dem Exposé; wer alle wichtigen Stellen anstreicht, hat jeden Befund der Checkliste (Z25, `akquise/lesenLohnt.test.ts`) | acquisition | P |
 
 ### 3.1 Regressionstests der Prototyp-Exploits (→ 01 §4, Fehlerliste)
 
@@ -1570,6 +1575,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-93 | Vermietbarkeit nach Wohnung und Ort (Lektionen 28, 30, 32 bis 34): Zuordnung von Wohnungsgröße zu Ort und Mietergruppe sowie häufigerer Wechsel in kleinen Wohnungen sind GESCHÄTZT. Offen: Leerstand und Fluktuation nach Größe; Mietspiegel Berlin 2024 und AG Pankow 7 C 5144/24 nur im Suchauszug gelesen. Keine Wirkung auf die Simulation | 2.3 | P3 | Zensusdatenbank (Leerstand nach Fläche), Mietspiegel Berlin im Original | Fachnotiz | 24.12.2026, research/28 |
 | LR-94 | Rundgang (`rundgang.*`, ZR): Wie oft ein Schaden an Dach, Fenstern, Elektrik, Heizung oder Wand Spuren zeigt, wie oft ein Zeichen harmlos ist und an wie vielen Stellen Feuchte sitzt, ist GESCHÄTZT, ebenso die Beschreibungen der Zeichen. Trefferquote beim genaueren Hinsehen und Checkliste sind DESIGN. Belegt ist nur, dass Heizung, Fenster, Elektrik und Dach über das Geld entscheiden (`Detailpruefung`, research/13) | 2.4 | P3 | BBSR, VDE, Fachliteratur Bauschäden (Hosts nicht freigegeben, Q21) | Block „Baukunde“ (Q21) | 27.12.2026 |
 | LR-95 | Energieausweis (`energie.*`): Der Kennwert ist aus den CO₂-Archetypen je Baujahr (LR-45) umgerechnet, geteilt durch die Emission je kWh und das 1,2fache der Wohnfläche. Streuung je Haus, Arbeitszahl der Wärmepumpe und der Anteil der Inserate ohne Angaben sind GESCHÄTZT. Klassengrenzen, Gültigkeit und Vorlagepflicht sind belegt (GModG §§ 79 bis 87, Anlage 10) | 2.11 | P3 | dena-Gebäudereport, BBSR | Notiz „Energieausweis“ | 27.12.2026 |
+| LR-96 | Unterlagen (`dokument.*`, Z25): Wie oft in Protokollen, Mietverträgen und Grundbüchern ein Streit, ein Rückstand, eine kleine Maßnahme, ein Leitungsrecht oder eine Grundschuld steht, und welche Beträge üblich sind, ist GESCHÄTZT. Belegt ist nur, welche Unterlagen und Prüfpunkte zählen ([[Prozess-Unterlagen-beim-Objektkauf]], research/13 §4.1). Wegerecht, Streit und Rückstände anderer Eigentümer wirken im Spiel nicht | 2.4, 2.10 | P3 | Fachliteratur zum Wohnungskauf, Muster echter Protokolle | Notiz „Unterlagen lesen“ | 28.12.2026 |
 
 **Pflege:** Das Register ist maschinenlesbar zu führen (`docs/luecken.yml` = `{ id, parameterIds[], engine, phase, quelle, vaultZiel, status }`); der Parameter-Build (1.7) verknüpft `luecke` ↔ Parameter, meldet geschlossene Lücken und den GES-Anteil je Engine (Release-Ziel < 20 %).
 

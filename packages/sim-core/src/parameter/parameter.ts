@@ -5,6 +5,7 @@ import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { DIENSTLEISTER_PARAMETER, type DienstleisterParameterId } from '../dienstleister/parameter.ts';
+import { DOKUMENT_PARAMETER, type DokumentParameterId } from '../dokumente/parameter.ts';
 import { ENERGIE_PARAMETER, type EnergieParameterId } from '../energie/parameter.ts';
 import { KATALOG_PARAMETER, type KatalogParameterId } from '../ereignisse/katalogParameter.ts';
 import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/parameter.ts';
@@ -808,6 +809,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...MANGEL_PARAMETER,
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
+  ...DOKUMENT_PARAMETER,
   ...ENERGIE_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
@@ -847,6 +849,7 @@ export type ParameterId =
   | MangelParameterId
   | GrundrissParameterId
   | RundgangParameterId
+  | DokumentParameterId
   | EnergieParameterId
   | StressParameterId
   | CheckpointParameterId

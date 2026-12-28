@@ -251,6 +251,7 @@ Regeln:
 | S-12 | `/spiel/$spielId/markt/suchauftraege(/$suchId)` | – |
 | S-13 | `/spiel/$spielId/markt/angebot/$angebotId` | `reiter=ueberblick\|lage\|zahlen\|pruefung\|risiken\|verlauf` |
 | S-13b | `/spiel/$spielId/markt/$angebotId/besichtigung` (Rundgang, ZR) | – |
+| S-13c | `/spiel/$spielId/markt/$angebotId/unterlagen` (Unterlagen lesen, Z25) | `dokument=` |
 | S-14 | `/spiel/$spielId/markt/angebot/$angebotId/kalkulation` und `/spiel/$spielId/rechner` (ohne Objekt) | `szenario=A\|B\|C`, `zeitraum=monat\|jahr`, `horizont=` |
 | S-15 | `/spiel/$spielId/markt/vergleich` | `ids=a,b,c`, `nurUnterschiede=1` |
 | S-16 | `/spiel/$spielId/markt/merkliste` | – |
@@ -644,6 +645,10 @@ erste Angebotskarte beginnt oberhalb der Falz (Audit 5.2).
 **Rundgang (S-13b, ZR):** Im Monat des Termins drei Stationen (Draußen, Im Haus, In der Wohnung) mit Zeichnung und Marken links, dem Protokoll der
 Stellen rechts, auf dem Handy untereinander. Die Liste ist die vollständige Bedienung, Marken sind die Abkürzung für Maus und Finger. Zustände: offen, beendet
 (nur lesen), nach der Checkliste, kein Termin.
+
+**Unterlagen (S-13c, Z25):** Der Stapel als Liste links, das Blatt rechts, auf dem Handy nacheinander mit „Nächstes Dokument“. Jeder Absatz und jede Tabellenzeile
+lässt sich anstreichen (Strich in Karmin am Rand und das Wort „angestrichen“). Der Text ist die vollständige Bedienung, eine zweite Liste gibt es nicht. Zustände: offen,
+begonnen, abgeschlossen (Auflösung mit Urteil je Anstrich), nach der Checkliste, keine Unterlagen. Vor dem Abschluss steht kein Urteil im DOM.
 
 **Aktionen:** Primär (kontextabhängig, max. eine): **„Kalkulieren“** (vor Prüfung) → **„Finanzierung anfragen“** (nach Kalkulation) → **„Gebot abgeben“** (nach Zusage oder bewusst ohne). Sekundär: Prüfaktionen (mit Kosten und Dauer im Knopf: „Gutachter beauftragen – 650 €, ca. 1 Monat“), Merken, Vergleichen, „Absagen und begründen“.
 
