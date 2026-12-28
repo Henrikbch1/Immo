@@ -17,6 +17,7 @@ import { useSpiel } from '../../spiel/app.ts';
 import { mangelName } from '../../spiel/gewerk.ts';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { bestaetigungSatz, bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { fruehereGebote } from '../kauf/gebot.ts';
 import { KaufBereich } from '../kauf/KaufBereich.tsx';
@@ -75,6 +76,12 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   // Nur Angaben aus dem Exposé: Die Zeichnung verrät nichts, was erst eine Prüfung zeigt.
   const plan = useMemo(() => (sicht ? planAus(seed, sicht) : null), [seed, sicht?.id]);
 
+  const bestaetigung = useMemo(() => {
+    const angebot = stand.angebote[angebotId];
+    const x = angebot ? bestaetigungsPruefer(stand, welt)?.(angebot, angebot.preisCent) : null;
+    return x ? { passt: x.passt, satz: bestaetigungSatz('Der Angebotspreis', x) } : null;
+  }, [stand, welt, angebotId]);
+
   if (!sicht) {
     return (
       <div className="max-w-2xl">
@@ -107,7 +114,13 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
   return (
     <div className="max-w-4xl">
       <ZurueckLink />
-      <ExposeKopf sicht={sicht} region={region} haus={haus} objektName={objektName} />
+      <ExposeKopf
+        sicht={sicht}
+        region={region}
+        haus={haus}
+        objektName={objektName}
+        bestaetigung={bestaetigung}
+      />
 
       {sicht.status !== 'AKTIV' ? (
         <p

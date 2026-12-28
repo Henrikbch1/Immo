@@ -4,6 +4,7 @@
  * wird nur mit deinem Wissen über das Objekt (INV-09): Miete und Fläche mit bestem Wissen, Hausgeld als Annahme.
  */
 import {
+  type BestaetigungAbstand,
   type Cents,
   cents,
   type Gebot,
@@ -16,6 +17,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import { euro } from '../../spiel/texte.ts';
+import { bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 import { gebundenInAnderenKaeufen, RESERVE_MONATE } from './ansicht.ts';
@@ -35,6 +37,8 @@ export interface GebotAnsicht {
   /** Rechenvorgabe aus deinem Wissen für den Monatseffekt je Gebot (`cfMonatBeiPreis`); `null` ohne Welt. */
   eingabe: KalkulationsEingabe | null;
   hatZusage: boolean;
+  /** Ein Gebot neben deiner Finanzierungsbestätigung; `null`, wenn du keine gültige hast. */
+  bestaetigung: ((preisCent: number) => BestaetigungAbstand | null) | null;
   warnung: string | null;
   konkurrenz: string;
   hebel: string[];
@@ -117,6 +121,8 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   const mehr: Cents | null = r
     ? hoechstpreis({ ...r.e, eigenkapital: cents(r.e.eigenkapital + HEBEL_EK_EURO * 100) }, ziel)
     : null;
+  const angebot = s.angebote[d.angebotId];
+  const pruefer = angebot ? bestaetigungsPruefer(s, welt) : null;
   const maengelCent = Object.values(sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
   const hebel: string[] = [];
   if (maengelCent > 0) {
@@ -150,9 +156,12 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     hoechstpreisMitMehrEkCent: mehr,
     eingabe: r?.e ?? null,
     hatZusage,
+    bestaetigung: pruefer && angebot ? (preisCent) => pruefer(angebot, preisCent) : null,
     warnung: hatZusage
       ? null
-      : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
+      : pruefer
+        ? 'Deine Finanzierungsbestätigung ist noch keine Zusage. Vor der Beurkundung brauchst du den Kreditantrag mit diesem Objekt.'
+        : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
     konkurrenz: konkurrenzSatz(sicht.alterMonate, d.gebote.length),
     hebel,
     maengelCent,

@@ -115,6 +115,19 @@ describe('Filter und Sortierung', () => {
     expect(ids(sortiere(zeilen, sort))).toEqual(soll);
   });
 
+  it('Bestätigung: nur Angebote, die sicher passen', () => {
+    const mit = [
+      zeileAus(sicht({ id: 'a' }), 'Hannover', true),
+      zeileAus(sicht({ id: 'b' }), 'Hannover', false),
+      zeileAus(sicht({ id: 'c' }), 'Hannover'),
+    ];
+    expect(ids(filtere(mit, { bestaetigt: true }))).toEqual(['a']);
+    expect(leerZustand(mit.slice(1), { bestaetigt: true })).toEqual({
+      art: 'gefiltert',
+      hinweis: 'Am meisten schließt deine Bestätigung aus. Ohne diesen Filter wären es 2 Angebote.',
+    });
+  });
+
   it('marktListe filtert vor dem Sortieren', () => {
     expect(ids(marktListe(zeilen, { region: 'R03', sort: 'preis' }))).toEqual(['c', 'b']);
   });
@@ -132,7 +145,7 @@ describe('leerZustand', () => {
     const r = leerZustand(zeilen, { preisMax: 100000, nurNeu: true });
     expect(r).toEqual({
       art: 'gefiltert',
-      hinweis: 'Am meisten schließt der Höchstpreis aus. Ohne sie wären es 2 Angebote.',
+      hinweis: 'Am meisten schließt der Höchstpreis aus. Ohne diesen Filter wären es 2 Angebote.',
     });
   });
 });

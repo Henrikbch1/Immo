@@ -6,13 +6,17 @@
 import {
   type Deal,
   fristen,
+  type GueltigeBestaetigung,
+  gueltigeBestaetigungen,
   KRISEN_STUFE_NUMMER,
   offeneEntscheidungen,
   pw,
   type Spielstand,
+  type Welt,
 } from '@immo/sim-core';
 import { objektName } from '../../spiel/namen.ts';
 import { euro, monatLang, NACHRICHT_TEXTE } from '../../spiel/texte.ts';
+import { bankName } from '../finanzierung/bankNamen.ts';
 
 export type SchrittZiel =
   | { typ: 'nachricht'; id: string }
@@ -26,6 +30,7 @@ export type SchrittZiel =
   | { typ: 'steuern' }
   | { typ: 'besichtigung'; angebotId: string }
   | { typ: 'markt' }
+  | { typ: 'bank' }
   | { typ: 'portfolio' };
 
 export interface Schritt {
@@ -47,6 +52,8 @@ export interface SchrittAnsicht {
 /** Ab so vielen Monaten vor dem letzten Abgabemonat erscheint eine Frist als Schritt (Anzeige, keine Spielregel). */
 const FRIST_VORLAUF_MONATE = 3;
 const DANACH_MAX = 2;
+/** So viele Monate vor dem Ablauf erinnert das Cockpit an die Finanzierungsbestätigung (Anzeige, keine Spielregel). */
+const BESTAETIGUNG_VORLAUF_MONATE = 1;
 
 function kaufSchritt(s: Spielstand, d: Deal): Schritt | null {
   const kauf = { typ: 'kauf', dealId: d.id } as const;
@@ -121,7 +128,25 @@ function laeuftGerade(s: Spielstand, laufende: readonly Deal[]): string | null {
   return null;
 }
 
-export function naechsteSchritte(s: Spielstand): SchrittAnsicht {
+/** Die Bestätigung, die am längsten gilt, läuft bald ab, und du suchst noch. */
+function bestaetigungSchritt(
+  s: Spielstand,
+  laufende: readonly Deal[],
+  gueltige: readonly GueltigeBestaetigung[],
+): Schritt | null {
+  const letzte = [...gueltige].sort((a, b) => b.gueltigBis - a.gueltigBis)[0];
+  if (!letzte || letzte.gueltigBis - s.uhr.monat > BESTAETIGUNG_VORLAUF_MONATE) return null;
+  if (laufende.some((d) => d.darlehenId !== undefined)) return null;
+  return {
+    id: 'bestaetigung',
+    titel: 'Erneuere deine Finanzierungsbestätigung',
+    grund: `Die Bestätigung der ${bankName(letzte.bankId)} bis ${euro(letzte.ergebnis.kaufpreisBisCent, true)} gilt nur bis Ende ${monatLang(letzte.gueltigBis)}.`,
+    linkText: 'Zur Bank',
+    ziel: { typ: 'bank' },
+  };
+}
+
+export function naechsteSchritte(s: Spielstand, welt: Welt | null = null): SchrittAnsicht {
   const alle: Schritt[] = [];
   const monat = s.uhr.monat;
 
@@ -236,6 +261,10 @@ export function naechsteSchritte(s: Spielstand): SchrittAnsicht {
       });
   }
 
+  const gueltige = gueltigeBestaetigungen(s, welt);
+  const erneuern = bestaetigungSchritt(s, laufende, gueltige);
+  if (erneuern) alle.push(erneuern);
+
   const [erster, ...rest] = alle;
   if (erster) return { jetzt: erster, danach: rest.slice(0, DANACH_MAX) };
 
@@ -261,7 +290,19 @@ export function naechsteSchritte(s: Spielstand): SchrittAnsicht {
         linkText: 'Angebote ansehen',
         ziel: { typ: 'markt' },
       },
-      danach: [],
+      danach:
+        gueltige.length === 0
+          ? [
+              {
+                id: 'bank',
+                titel: 'Frag die Bank, bis zu welchem Kaufpreis sie mitgeht',
+                grund:
+                  'Mit einer Finanzierungsbestätigung suchst du gezielt, und Verkäufer nehmen dich ernster.',
+                linkText: 'Zur Bank',
+                ziel: { typ: 'bank' },
+              },
+            ]
+          : [],
     };
   return {
     jetzt: {

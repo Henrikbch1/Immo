@@ -12,6 +12,8 @@ export interface MarktSuche {
   /** Höchstpreis in ganzen Euro. */
   preisMax?: number | undefined;
   nurNeu?: true | undefined;
+  /** Nur Angebote, die zu einer gültigen Finanzierungsbestätigung passen (Z24). */
+  bestaetigt?: true | undefined;
   /** Objektart: Wohnungen oder Mehrfamilienhäuser; ohne Angabe beide. */
   art?: Objektart | undefined;
 }
@@ -32,6 +34,7 @@ export function marktSucheAus(roh: Record<string, unknown>): MarktSuche {
     suche.preisMax = preis;
   }
   if (roh.nurNeu === true || roh.nurNeu === 'true') suche.nurNeu = true;
+  if (roh.bestaetigt === true || roh.bestaetigt === 'true') suche.bestaetigt = true;
   if (roh.art === 'ETW' || roh.art === 'MFH') suche.art = roh.art;
   return suche;
 }

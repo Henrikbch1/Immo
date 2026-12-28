@@ -6,6 +6,7 @@ import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entsch
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { euro, euroMitVorzeichen, FEHLER_TEXTE } from '../../spiel/texte.ts';
+import { bestaetigungSatz } from '../bank/pruefer.ts';
 import type { GebotAnsicht } from './gebot.ts';
 
 /** Obergrenze des Gebots in Euro (Plausibilität des Feldes, keine Fachzahl). */
@@ -63,6 +64,7 @@ export function GebotDialog({
     if (id !== 'EIGEN' && preis === null) return null;
     const v = vorschauen[id];
     const fehlerCode = v && !v.ok ? v.fehler[0]?.code : undefined;
+    const brief = preis !== null ? (a.bestaetigung?.(preis) ?? null) : null;
     const ueberHoechst = a.hoechstpreisCent !== null && preis !== null && preis > a.hoechstpreisCent;
     return {
       id,
@@ -74,7 +76,14 @@ export function GebotDialog({
           }
         : {}),
       zeit: 'Antwort im nächsten Monat',
-      risiko: ueberHoechst ? `${risiko} Der Betrag liegt über deinem Höchstpreis.` : risiko,
+      risiko: [
+        risiko,
+        ueberHoechst ? 'Der Betrag liegt über deinem Höchstpreis.' : '',
+        brief ? bestaetigungSatz('Das Gebot', brief) : '',
+        brief?.passt ? 'Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
       vorschau: v,
       knopf:
         preis !== null

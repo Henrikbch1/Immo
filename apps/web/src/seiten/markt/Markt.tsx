@@ -7,6 +7,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
@@ -36,13 +37,23 @@ export function Markt() {
 
 function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const navigate = useNavigate();
-  const roh = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
+  const inUrl = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
   const welt = weltDerApp();
+  const pruefer = useMemo(() => bestaetigungsPruefer(stand, welt), [stand, welt]);
+  // Ohne gültige Bestätigung filtert „Passt zu meiner Bestätigung“ nichts, statt eine leere Liste zu zeigen.
+  const roh: MarktSuche = pruefer ? inUrl : { ...inUrl, bestaetigt: undefined };
   const hilfestufe = stand.einstellungen.hilfestufe;
 
   const alle = useMemo(
-    () => welt.regionen.flatMap((r) => angebotSichten(stand, r.id).map((a) => zeileAus(a, r.name))),
-    [stand, welt],
+    () =>
+      welt.regionen.flatMap((r) =>
+        angebotSichten(stand, r.id).map((a) => {
+          const angebot = stand.angebote[a.id];
+          const passt = pruefer && angebot ? pruefer(angebot, a.preisCent)?.passt === true : null;
+          return zeileAus(a, r.name, passt);
+        }),
+      ),
+    [stand, welt, pruefer],
   );
   const optionen = useMemo<KartenRegion[]>(() => {
     const n = new Map<string, number>();
@@ -59,7 +70,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const suche = mitRegion(roh, eigene, optionen.find((o) => o.id === eigene)?.anzahl ?? 0);
   const liste = useMemo(
     () => marktListe(alle, suche),
-    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art],
+    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art, suche.bestaetigt],
   );
   const leer = leerZustand(alle, suche);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);
@@ -164,6 +175,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             // Ohne Region in der URL gilt die eigene; „alle Regionen“ muss deshalb dort stehen.
             onAendere={(neu) => setze({ ...neu, region: neu.region ?? ALLE_REGIONEN })}
             onZuruecksetzen={() => setze({})}
+            mitBestaetigung={pruefer !== null}
             vorgabe={roh.region === undefined && suche.region !== undefined}
           />
           {zeigeErklaerung(hilfestufe) ? (

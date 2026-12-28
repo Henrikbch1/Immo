@@ -1,6 +1,8 @@
 import { formatEuro, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
+import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useState } from 'react';
-import { knopfUmriss } from '../../komponenten/knopf.ts';
+import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { hatFilter, type MarktSuche, PREIS_MAX_GRENZE, SORT_TEXT, SORTIERUNGEN } from './ansicht.ts';
 
 export interface RegionOption {
@@ -32,6 +34,7 @@ export function Filter({
   treffer,
   gesamt,
   vorgabe,
+  mitBestaetigung,
   onAendere,
   onZuruecksetzen,
 }: {
@@ -41,6 +44,8 @@ export function Filter({
   gesamt: number;
   /** Die Region stammt aus der Vorgabe (deine eigene), nicht aus deiner Wahl. */
   vorgabe: boolean;
+  /** Du hast eine gültige Finanzierungsbestätigung, nach der sich filtern lässt. */
+  mitBestaetigung: boolean;
   onAendere: (neu: MarktSuche) => void;
   onZuruecksetzen: () => void;
 }) {
@@ -168,11 +173,22 @@ export function Filter({
               ))}
             </select>
           </div>
-          <div className="flex items-end">
+          <div className="flex flex-col justify-end">
+            {mitBestaetigung ? (
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0 accent-primary"
+                  checked={suche.bestaetigt === true}
+                  onChange={(e) => onAendere({ ...suche, bestaetigt: e.target.checked ? true : undefined })}
+                />
+                Passt zu meiner Bestätigung
+              </label>
+            ) : null}
             <label className="flex min-h-11 items-center gap-3">
               <input
                 type="checkbox"
-                className="size-5 accent-primary"
+                className="size-5 shrink-0 accent-primary"
                 checked={suche.nurNeu === true}
                 onChange={(e) => onAendere({ ...suche, nurNeu: e.target.checked ? true : undefined })}
               />
@@ -180,6 +196,14 @@ export function Filter({
             </label>
           </div>
         </div>
+        {mitBestaetigung ? null : (
+          <p className="mt-2 mb-0 text-sm text-muted">
+            Mit einer Finanzierungsbestätigung kannst du nach Angeboten filtern, die deine Bank mitträgt.{' '}
+            <Link to="/spiel/$spielId/bank" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+              Bestätigung holen
+            </Link>
+          </p>
+        )}
       </details>
 
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -206,6 +230,7 @@ export function Filter({
                   : null,
                 suche.art ? (suche.art === 'MFH' ? 'Mehrfamilienhäuser' : 'Eigentumswohnungen') : null,
                 suche.nurNeu ? 'nur neue' : null,
+                suche.bestaetigt ? 'passt zu deiner Bestätigung' : null,
               ]
                 .filter(Boolean)
                 .join(', ')}

@@ -1,6 +1,10 @@
 import type { AngebotSicht } from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
+import { Link } from '@tanstack/react-router';
+import { Check, CircleAlert } from 'lucide-react';
+import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { MerkStern } from '../../komponenten/MerkStern.tsx';
+import { SPIEL_ID } from '../../shell/navigation.ts';
 import { alterText, anbieterText, kontaktRolle } from '../markt/ansicht.ts';
 
 /** Kopf des Exposés (S-13): Titel, Lage, Preis und wer anbietet. */
@@ -21,11 +25,14 @@ export function ExposeKopf({
   region,
   haus,
   objektName,
+  bestaetigung,
 }: {
   sicht: AngebotSicht;
   region: string;
   haus: boolean;
   objektName: string;
+  /** Angebotspreis neben deiner Finanzierungsbestätigung; `null` ohne gültige Bestätigung. */
+  bestaetigung: { passt: boolean; satz: string } | null;
 }) {
   const rolle = kontaktRolle(sicht);
   const weg = rolle === null ? KANAL_ZEILE[sicht.kanal] : KONTAKT_ZEILE[rolle];
@@ -51,6 +58,22 @@ export function ExposeKopf({
       <p className="mt-2 mb-0 max-w-prose">
         {anbieterText(sicht.kanal, sicht.preisCent, sicht.objektart, rolle)}
       </p>
+      {sicht.status !== 'AKTIV' ? null : bestaetigung ? (
+        <p className="mt-2 mb-0 flex max-w-prose items-start gap-2">
+          {bestaetigung.passt ? (
+            <Check aria-hidden size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-positive" />
+          ) : (
+            <CircleAlert aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-warning" />
+          )}
+          <span>{bestaetigung.satz}</span>
+        </p>
+      ) : (
+        <p className="mt-2 mb-0 max-w-prose">
+          <Link to="/spiel/$spielId/bank" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+            Bank fragen, bis zu welchem Kaufpreis sie mitgeht
+          </Link>
+        </p>
+      )}
     </header>
   );
 }

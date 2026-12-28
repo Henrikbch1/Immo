@@ -111,10 +111,12 @@ export interface MarktZeile {
   faktorX100: number;
   alterMonate: number;
   preisgesenkt: boolean;
+  /** Passt der Angebotspreis zu einer gültigen Finanzierungsbestätigung? `null`, wenn du keine hast. */
+  bestaetigt: boolean | null;
 }
 
 /** Zeile aus einer Spielersicht; Zahlen nur aus dem Exposé. Gerundet wird hier für die Anzeige. */
-export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
+export function zeileAus(a: AngebotSicht, regionName: string, bestaetigt: boolean | null = null): MarktZeile {
   const flaecheX100 = a.expose.flaecheM2x100;
   const jahresMiete = a.expose.istMieteCent * 12;
   return {
@@ -135,6 +137,7 @@ export function zeileAus(a: AngebotSicht, regionName: string): MarktZeile {
     faktorX100: jahresMiete > 0 ? Math.round((a.preisCent * 100) / jahresMiete) : 0,
     alterMonate: a.alterMonate,
     preisgesenkt: a.preisschritt > 0,
+    bestaetigt,
   };
 }
 
@@ -156,7 +159,8 @@ export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): Markt
       (suche.region === undefined || z.regionId === suche.region) &&
       (suche.art === undefined || z.art === suche.art) &&
       (suche.preisMax === undefined || z.preisCent <= suche.preisMax * 100) &&
-      (!suche.nurNeu || z.alterMonate === 0),
+      (!suche.nurNeu || z.alterMonate === 0) &&
+      (!suche.bestaetigt || z.bestaetigt === true),
   );
 }
 
@@ -182,6 +186,7 @@ export function hatFilter(suche: MarktSuche): boolean {
     suche.region !== undefined ||
     suche.preisMax !== undefined ||
     suche.nurNeu === true ||
+    suche.bestaetigt === true ||
     suche.art !== undefined
   );
 }
@@ -199,10 +204,11 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
     ohne.push({ text: 'der Höchstpreis', suche: { ...suche, preisMax: undefined } });
   if (suche.art !== undefined) ohne.push({ text: 'die Objektart', suche: { ...suche, art: undefined } });
   if (suche.nurNeu) ohne.push({ text: 'die Auswahl „nur neue“', suche: { ...suche, nurNeu: undefined } });
+  if (suche.bestaetigt) ohne.push({ text: 'deine Bestätigung', suche: { ...suche, bestaetigt: undefined } });
   const beste = ohne.map((o) => ({ ...o, n: filtere(alle, o.suche).length })).sort((a, b) => b.n - a.n)[0];
   const hinweis =
     beste && beste.n > 0
-      ? `Am meisten schließt ${beste.text} aus. Ohne sie wären es ${beste.n} ${beste.n === 1 ? 'Angebot' : 'Angebote'}.`
+      ? `Am meisten schließt ${beste.text} aus. Ohne diesen Filter wären es ${beste.n} ${beste.n === 1 ? 'Angebot' : 'Angebote'}.`
       : 'Lockere die Filter oder spule einen Monat vor, dann kommen neue Angebote.';
   return { art: 'gefiltert', hinweis };
 }

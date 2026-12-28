@@ -3,11 +3,12 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { knopfUmriss, textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
+import { weltDerApp } from '../../spiel/welt.ts';
 import { naechsteSchritte, type SchrittZiel } from './schritte.ts';
 
 /** Nächster Schritt: das Dringlichste aus dem Spielstand mit Grund und Weg, darunter höchstens zwei weitere Punkte. */
 export function NaechsterSchritt({ stand }: { stand: Spielstand }) {
-  const { jetzt, danach } = naechsteSchritte(stand);
+  const { jetzt, danach } = naechsteSchritte(stand, weltDerApp());
   return (
     <section aria-labelledby="schritt-titel">
       <h2 id="schritt-titel" className="m-0 mb-1 text-xl">
@@ -144,6 +145,12 @@ function SchrittLink({
     case 'markt':
       return (
         <Link to="/spiel/$spielId/markt" {...p()}>
+          {children}
+        </Link>
+      );
+    case 'bank':
+      return (
+        <Link to="/spiel/$spielId/bank" {...p()}>
           {children}
         </Link>
       );
