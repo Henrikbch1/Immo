@@ -1,0 +1,74 @@
+{
+  "art": "LASTEN",
+  "titel": "Grundbuch und Baulasten",
+  "kopf": "Auszug und Auskunft mit Stand {standMonat}",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]", "[[Grundschuld]]", "[[Regionale-Rechtsmatrix]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28",
+    "recht": "§§ 1018, 1090, 1191 BGB"
+  },
+  "stellen": [
+    {
+      "id": "LASTEN.LEITUNG",
+      "titel": "Grundbuch, Abteilung II",
+      "fassungen": [
+        "Beschränkte persönliche Dienstbarkeit: Leitungsrecht für den Netzbetreiber.",
+        "Beschränkte persönliche Dienstbarkeit: Ein Versorger darf eine Leitung im Boden führen und warten.",
+        "Leitungsrecht zugunsten eines Versorgungsunternehmens, eingetragen als beschränkte persönliche Dienstbarkeit."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Klingt nach mehr, als es ist: Ein Versorger darf seine Leitung auf dem Grundstück haben. Für Miete und Nutzung ändert das in der Regel nichts."
+      }
+    },
+    {
+      "id": "LASTEN.WEG",
+      "titel": "Grundbuch, Abteilung II",
+      "fassungen": [
+        "Wegerecht zugunsten des Nachbargrundstücks über die Hofzufahrt.",
+        "Grunddienstbarkeit: Der Eigentümer des Nachbargrundstücks darf die Zufahrt mitbenutzen.",
+        "Geh- und Fahrrecht für das Nachbargrundstück auf dem Weg neben dem Haus."
+      ],
+      "aufloesung": {
+        "GUT_ZU_WISSEN": "Das Recht gehört zum Nachbargrundstück und bleibt nach dem Kauf bestehen. Wer dort bauen oder parken will, muss es beachten. Im Spiel hat das keine Folge."
+      }
+    },
+    {
+      "id": "LASTEN.GRUNDSCHULD",
+      "titel": "Grundbuch, Abteilung III",
+      "fassungen": [
+        "Grundschuld über {betragCent} für ein Kreditinstitut.",
+        "Grundschuld ohne Brief über {betragCent}, Gläubigerin ist eine Bank.",
+        "Eingetragen ist eine Grundschuld von {betragCent} zugunsten einer Bank."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Das ist die Sicherheit für den Kredit des Verkäufers. Üblicherweise wird sie beim Verkauf gelöscht, bezahlt aus deinem Kaufpreis. Seine Schulden übernimmst du damit nicht."
+      }
+    },
+    {
+      "id": "LASTEN.BAULAST",
+      "titel": "Baulastenverzeichnis",
+      "fassungen": [
+        "Das Grundstück übernimmt eine Abstandsfläche des Nachbargebäudes.",
+        "Auf dem Grundstück sind Stellplätze für das Nachbargebäude gesichert.",
+        "Ein Streifen an der Grenze bleibt unbebaut, er dient dem Nachbargebäude als Abstandsfläche."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Diese Verpflichtung gegenüber der Bauaufsicht steht nicht im Grundbuch, sondern nur in diesem Verzeichnis. Als Käufer bist du daran gebunden, und auf dem Grundstück ist weniger möglich. Der Minderwert liegt hier bei {minderwertCent}."
+      }
+    },
+    {
+      "id": "LASTEN.KEINE_BAULAST",
+      "titel": "Baulastenverzeichnis",
+      "fassungen": [
+        "Für das Grundstück ist keine Baulast eingetragen.",
+        "Eintragungen zu diesem Grundstück sind nicht vorhanden.",
+        "Zum Grundstück liegt kein Eintrag vor."
+      ],
+      "aufloesung": {
+        "STIMMT": "Keine Baulast, damit ist dieser Punkt geklärt. Im Grundbuch hättest du es nicht gesehen, dafür gibt es dieses Verzeichnis."
+      }
+    }
+  ]
+}

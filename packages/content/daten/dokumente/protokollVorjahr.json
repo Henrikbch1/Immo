@@ -1,0 +1,50 @@
+{
+  "art": "PROTOKOLL_VORJAHR",
+  "titel": "Protokoll aus dem Vorjahr",
+  "kopf": "Versammlung im {versammlungMonat}, Gemeinschaft mit {eigentuemer} Wohnungen",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28",
+    "recht": "§§ 19, 24, 28 WEG"
+  },
+  "stellen": [
+    {
+      "id": "PROTOKOLL_VORJAHR.ABRECHNUNG",
+      "titel": "Jahresabrechnung",
+      "fassungen": [
+        "Die Jahresabrechnung wird vorgestellt. Die Nachzahlungen und Guthaben daraus werden beschlossen.",
+        "Die Abrechnung liegt allen Eigentümern vor. Rückfragen gibt es nicht, der Beschluss über die Nachzahlungen fällt einstimmig.",
+        "Der Beirat berichtet von der Belegprüfung. Die Nachzahlungen und Guthaben aus der Abrechnung werden beschlossen."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Ein Jahr alt und erledigt. Über Nachzahlungen und Guthaben aus der Abrechnung beschließt die Versammlung jedes Jahr. Das ist Routine."
+      }
+    },
+    {
+      "id": "PROTOKOLL_VORJAHR.PLAN",
+      "titel": "Wirtschaftsplan",
+      "fassungen": [
+        "Die Vorschüsse nach dem Wirtschaftsplan werden beschlossen.",
+        "Die Verwaltung erläutert den Wirtschaftsplan. Die Versammlung beschließt die Vorschüsse daraus.",
+        "Die monatlichen Vorschüsse werden nach dem vorgelegten Plan festgesetzt."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Dieser Plan ist abgelaufen. Für dich zählt der aktuelle."
+      }
+    },
+    {
+      "id": "PROTOKOLL_VORJAHR.HAUSORDNUNG",
+      "titel": "Hausordnung",
+      "fassungen": [
+        "Die Hausordnung wird ergänzt: Kinderwagen dürfen unter der Treppe stehen.",
+        "Die Versammlung ergänzt die Hausordnung: Die Haustür bleibt nachts geschlossen.",
+        "In die Hausordnung kommt ein Absatz, wie der Müllplatz sauber gehalten wird."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Regeln für das Zusammenleben im Haus. Geld kosten sie dich nicht."
+      }
+    }
+  ]
+}

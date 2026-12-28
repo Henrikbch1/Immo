@@ -1,14 +1,17 @@
 import {
   type AngebotSicht,
   AUFDECKUNGSMATRIX,
+  dokumenteSicht,
   type Hilfestufe,
+  type MonthIndex,
   PRUEF_ARTEN,
   type PruefArt,
   pruefVorschau,
   type RundgangSicht,
   type Spielstand,
 } from '@immo/sim-core';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
+import { Begriff } from '../../komponenten/Begriff.tsx';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
 import { knopfPrimaer } from '../../komponenten/knopf.ts';
 import { type BefehlErgebnis, useBefehl, useVorschau } from '../../spiel/hooks.ts';
@@ -26,14 +29,17 @@ function deckAuf(art: PruefArt): string {
   return namen.join(', ');
 }
 
-function kurzAufdeckt(art: PruefArt, haus: boolean): string {
+function kurzAufdeckt(art: PruefArt, haus: boolean): ReactNode {
   if (art === 'BESICHTIGUNG')
     return 'Du gehst selbst durch und siehst dir 14 Stellen an: Umgebung, Fläche und was an Heizung, Elektrik, Dach, Fenstern und Wänden auffällt.';
   if (art === 'GUTACHTER')
     return 'Feuchte und Sanierungsbedarf mit Ursache und Kosten. Was er belegt, zählt in der Verhandlung.';
-  return haus
-    ? 'Wohnfläche, Ist-Miete und Baulast mit Beleg, für jede Einheit. Den Sanierungsbedarf nur grob.'
-    : 'Wohnfläche, Ist-Miete, Sonderumlage und Baulast mit Beleg. Den Sanierungsbedarf nur grob.';
+  return (
+    <>
+      {haus ? 'Wohnfläche und Ist-Miete jeder Einheit' : 'Wohnfläche, Ist-Miete, Sonderumlage'} und{' '}
+      <Begriff id="baulast">Baulast</Begriff> mit Beleg. Den Sanierungsbedarf nur grob.
+    </>
+  );
 }
 
 function besichtigtText(r: RundgangSicht): string {
@@ -41,6 +47,16 @@ function besichtigtText(r: RundgangSicht): string {
   const fehlt = r.gesamt - r.gesehen;
   if (fehlt === 0) return 'Besichtigt, alle Stellen angesehen.';
   return `Besichtigt, ${fehlt === 1 ? 'eine Stelle' : `${fehlt} Stellen`} nicht angesehen.`;
+}
+
+/** Stand der gelieferten Unterlagen: Bis zum Monatsende liegen sie da, dann geht deine Checkliste sie durch (Z25). */
+function unterlagenText(stand: Spielstand, sicht: AngebotSicht, fertig: MonthIndex): string {
+  const d = dokumenteSicht(stand, sicht.id);
+  // Unterlagen von vor Z25 kamen gleich mit dem Ergebnis.
+  if (!d) return `Unterlagen erhalten, Ergebnis im ${monatLang(fertig)}. Es steht in der Tabelle.`;
+  return d.offen
+    ? 'Unterlagen erhalten. Deine Checkliste geht sie bis zum Monatsende durch.'
+    : 'Unterlagen durchgegangen. Das Ergebnis steht in der Tabelle.';
 }
 
 /**
@@ -83,7 +99,9 @@ export function PruefSchritte({
         text:
           art === 'BESICHTIGUNG'
             ? `Besichtigung gebucht. Dein Termin ist im ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}.`
-            : `${PRUEF_NAME[art].name} ${art === 'GUTACHTER' ? 'bestellt' : 'gebucht'}. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
+            : art === 'UNTERLAGEN'
+              ? `Unterlagen angefordert. Die Dokumente kommen ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)}. Das Ergebnis deiner Checkliste folgt einen Monat später.`
+              : `Gutachter bestellt. Das Ergebnis kommt ${fertigText(stand.uhr.monat, v.dauerMin, v.dauerMax)} in deinen Posteingang.`,
       });
     }
   };
@@ -149,14 +167,18 @@ export function PruefSchritte({
                 <p id={grundId} className="m-0 font-medium">
                   {v.art === 'BESICHTIGUNG'
                     ? `Termin gebucht für ${monatLang(laufend.fertig)}.`
-                    : `Angefordert, das Ergebnis kommt im ${monatLang(laufend.fertig)}.`}
+                    : v.art === 'UNTERLAGEN'
+                      ? `Angefordert, die Dokumente kommen im ${monatLang(laufend.fertig)}.`
+                      : `Angefordert, das Ergebnis kommt im ${monatLang(laufend.fertig)}.`}
                 </p>
               ) : fertig ? (
                 <p id={grundId} className="m-0 font-medium">
                   {fertig.ergebnis === 'FERTIG'
                     ? v.art === 'BESICHTIGUNG' && sicht.rundgang
                       ? besichtigtText(sicht.rundgang)
-                      : `${PRUEF_NAME[v.art].erledigt}, Ergebnis im ${monatLang(fertig.fertig)}. Es steht in der Tabelle.`
+                      : v.art === 'UNTERLAGEN'
+                        ? unterlagenText(stand, sicht, fertig.fertig)
+                        : `${PRUEF_NAME[v.art].erledigt}, Ergebnis im ${monatLang(fertig.fertig)}. Es steht in der Tabelle.`
                     : 'Abgebrochen, weil das Angebot nicht mehr verfügbar war.'}
                 </p>
               ) : (

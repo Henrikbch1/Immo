@@ -1,0 +1,11 @@
+{
+  "art": "ENERGIEAUSWEIS",
+  "titel": "Energieausweis",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28"
+  },
+  "stellen": []
+}

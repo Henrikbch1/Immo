@@ -1,0 +1,37 @@
+{
+  "art": "VERSICHERUNG",
+  "titel": "Nachweis der Gebäudeversicherung",
+  "kopf": "Versicherungsjahr {jahr}",
+  "status": "GESCHÄTZT",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28"
+  },
+  "stellen": [
+    {
+      "id": "VERSICHERUNG.UMFANG",
+      "titel": "Umfang",
+      "fassungen": [
+        "Versichert ist das Gebäude gegen Feuer, Leitungswasser, Sturm und Hagel.",
+        "Der Vertrag deckt Schäden durch Feuer, Leitungswasser, Sturm und Hagel am Gebäude.",
+        "Versicherte Gefahren: Feuer, Leitungswasser, Sturm, Hagel."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Das ist der übliche Grundschutz für ein Wohngebäude. An deiner Rechnung ändert er nichts."
+      }
+    },
+    {
+      "id": "VERSICHERUNG.BEITRAG",
+      "titel": "Beitrag",
+      "fassungen": [
+        "Der Beitrag für das laufende Jahr ist bezahlt.",
+        "Es bestehen keine offenen Beiträge.",
+        "Der Versicherer bestätigt den Eingang des Jahresbeitrags."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Nichts offen, nichts zu tun."
+      }
+    }
+  ]
+}

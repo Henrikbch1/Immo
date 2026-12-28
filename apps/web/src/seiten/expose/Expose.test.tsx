@@ -128,7 +128,7 @@ describe('Exposé (S-13)', () => {
     );
     if (ueberMakler) expect(stand().konten.giroCent).toBe(vorher);
     else expect(stand().konten.giroCent).toBeLessThan(vorher);
-    expect(screen.getByRole('status').textContent).toContain('Unterlagen gebucht');
+    expect(screen.getByRole('status').textContent).toContain('Unterlagen angefordert');
     expect(text(container)).not.toContain(wahr);
 
     // Ergebnis kommt mit den nächsten Monaten.

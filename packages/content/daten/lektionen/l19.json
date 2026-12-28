@@ -8,7 +8,7 @@
   "schritte": [
     {
       "art": "TEXT",
-      "text": "In einer Eigentümergemeinschaft zahlst du über das [[hausgeld|Hausgeld]] in die [[erhaltungsruecklage|Erhaltungsrücklage]]. Reicht sie nicht, kommt eine [[sonderumlage|Sonderumlage]], auch bei einer frisch sanierten Wohnung."
+      "text": "In einer Eigentümergemeinschaft zahlst du über das [[hausgeld|Hausgeld]] in die [[erhaltungsruecklage|Erhaltungsrücklage]]. Reicht sie nicht, kommt eine [[sonderumlage|Sonderumlage]], auch bei einer frisch sanierten Wohnung. Was davon auf dich entfällt, hängt an deinem [[miteigentumsanteil|Miteigentumsanteil]]."
     },
     {
       "art": "REGLER",
@@ -16,7 +16,7 @@
       "beschriftung": "Nicht umlagefähige Kosten im Monat",
       "spanne": [50, 300],
       "schritt": 10,
-      "text": "Eine höhere Rücklage oder eine Umlage auf Raten drückt die Kosten nach oben."
+      "text": "Den Betrag für deine Wohnung nennt der [[wirtschaftsplan|Wirtschaftsplan]] der Gemeinschaft. Eine höhere Rücklage oder eine Umlage auf Raten drückt ihn nach oben."
     },
     {
       "art": "RECHNUNG",
@@ -39,7 +39,14 @@
       "erklaerung": "Protokolle zeigen geplante Maßnahmen, die Rücklage zeigt, ob dafür Geld da ist."
     }
   ],
-  "begriffe": ["sonderumlage", "erhaltungsruecklage", "hausgeld", "uebersanierung"],
+  "begriffe": [
+    "sonderumlage",
+    "erhaltungsruecklage",
+    "hausgeld",
+    "miteigentumsanteil",
+    "wirtschaftsplan",
+    "uebersanierung"
+  ],
   "quelle": {
     "vault": ["[[Sonderumlage]]", "[[Uebersanierung]]"],
     "recherche": "Recherche 14 §6 Nr. 19",

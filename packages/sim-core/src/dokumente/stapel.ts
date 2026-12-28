@@ -5,7 +5,7 @@
  * Liest `wahr` und kennt die Urteile. Aufrufen dürfen das nur Befehl, Engine und Sicht; sie geben nur weiter, was offen liegt (INV-09).
  */
 import { kommtVomMakler } from '../angebote/select.ts';
-import type { Angebot, Mangel, MangelCode } from '../angebote/typen.ts';
+import type { Angebot, ExposeBaustein, Mangel, MangelCode } from '../angebote/typen.ts';
 import { hausKostenPositionen } from '../betriebskosten/haus.ts';
 import { BETRKV_KATALOG } from '../betriebskosten/katalog.ts';
 import type { KostenArt } from '../betriebskosten/typen.ts';
@@ -54,6 +54,10 @@ const mitLoesung = (x: DokumentStelle, loesung: DokumentStelle['werte']): Dokume
   ...x,
   loesung,
 });
+
+/** Fassung eines Satzes im Exposé. Hängt nur an Angebot und Baustein, also an nichts Verdecktem. */
+export const exposeVariante = (seed: string, angebotId: string, baustein: ExposeBaustein): number =>
+  strom(seed, 'DOKUMENT', angebotId, `EXPOSE.${baustein}`).ganz(0, pw('dokument.varianten') - 1, 0);
 
 const mangel = (a: Angebot, code: MangelCode): Mangel | undefined =>
   a.wahr.maengel.find((m) => m.code === code);
@@ -330,7 +334,8 @@ function mietvertrag(k: Kontext): Dokument {
         stelle(
           k,
           'MIETVERTRAG.ERHOEHUNG',
-          'WICHTIG',
+          // Wichtig, solange sie dich noch sperrt. Danach zählt sie nur noch bei der Kappungsgrenze.
+          naechsteAb > k.geliefert ? 'WICHTIG' : 'GUT_ZU_WISSEN',
           {
             erhoehungMonat: vor.letzteErhoehung,
             vorherCent: vor.historie?.[0]?.kaltmieteCent ?? wahr.istMieteCent,

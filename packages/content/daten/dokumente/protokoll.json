@@ -1,0 +1,110 @@
+{
+  "art": "PROTOKOLL",
+  "titel": "Protokoll der Eigentümerversammlung",
+  "kopf": "Versammlung im {versammlungMonat}, Gemeinschaft mit {eigentuemer} Wohnungen",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]", "[[Sonderumlage]]", "[[Hausgeld-und-Nebenkosten]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28",
+    "recht": "§§ 19, 24, 28 WEG"
+  },
+  "stellen": [
+    {
+      "id": "PROTOKOLL.ABRECHNUNG",
+      "titel": "Jahresabrechnung",
+      "fassungen": [
+        "Die Verwaltung stellt die Jahresabrechnung {jahr} vor. Die Nachzahlungen und Guthaben daraus werden einstimmig beschlossen.",
+        "Zur Jahresabrechnung {jahr} gibt es zwei Fragen, die Verwaltung beantwortet sie. Die Nachzahlungen und Guthaben werden mit großer Mehrheit beschlossen.",
+        "Der Beirat hat die Belege für {jahr} geprüft und nichts beanstandet. Die Versammlung beschließt die Nachzahlungen und Guthaben aus der Abrechnung."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Über Nachzahlungen und Guthaben aus der Abrechnung beschließt die Versammlung jedes Jahr. Das ist Routine."
+      }
+    },
+    {
+      "id": "PROTOKOLL.PLAN",
+      "titel": "Wirtschaftsplan",
+      "fassungen": [
+        "Der Wirtschaftsplan liegt vor. Die Vorschüsse daraus werden beschlossen und gelten, bis die Versammlung neue festlegt.",
+        "Die Versammlung beschließt die monatlichen Vorschüsse nach dem vorgelegten Wirtschaftsplan. Gegenstimmen gibt es keine.",
+        "Der Wirtschaftsplan wird erläutert. Die Vorschüsse der Eigentümer werden mit zwei Enthaltungen beschlossen."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Der Beschluss über die Vorschüsse kommt jedes Jahr wieder. Wie hoch das Hausgeld ist, steht im Wirtschaftsplan selbst."
+      }
+    },
+    {
+      "id": "PROTOKOLL.MASSNAHME",
+      "titel": "Erhaltung des Gebäudes",
+      "fassungen": [
+        "Die Verwaltung legt ein Angebot für die Erneuerung {bauteil} über {gesamtCent} vor. Die Rücklage reicht dafür nicht. Der Beschluss wird auf die nächste Versammlung vertagt.",
+        "Für die Erneuerung {bauteil} rechnet die Verwaltung mit {gesamtCent}. Die Rücklage genügt nicht, über die Finanzierung besteht keine Einigkeit. Der Punkt kommt in der nächsten Versammlung wieder auf die Tagesordnung.",
+        "Ein Fachbetrieb hält die Erneuerung {bauteil} für nötig und veranschlagt {gesamtCent}. Weil die Rücklage nicht ausreicht, bitten mehrere Eigentümer um Bedenkzeit. Ein Beschluss wird nicht gefasst."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Die Kosten kommen noch, und dann triffst du sie als Eigentümer. Vom Gesamtbetrag {gesamtCent} entfallen nach dem Miteigentumsanteil von {meaBp} auf diese Wohnung {anteilCent}. In der Rücklage liegen {ruecklageCent}. Reicht sie bis dahin nicht weiter, zahlst du davon {umlageCent} als Sonderumlage."
+      }
+    },
+    {
+      "id": "PROTOKOLL.ERLEDIGT",
+      "titel": "Erhaltung des Gebäudes",
+      "fassungen": [
+        "Die Erneuerung {bauteil} aus dem Jahr {jahr} ist abgerechnet. Forderungen der Handwerker bestehen nicht mehr.",
+        "Die Verwaltung berichtet zur Erneuerung {bauteil} im Jahr {jahr}: Die Arbeiten sind abgenommen, die Schlussrechnung ist bezahlt.",
+        "Zur Erneuerung {bauteil} im Jahr {jahr} liegt die Schlussrechnung vor. Weitere Zahlungen der Eigentümer fallen dafür nicht an."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Die Arbeit ist gemacht und bezahlt. Auf dich kommt daraus nichts mehr zu."
+      }
+    },
+    {
+      "id": "PROTOKOLL.KLEIN",
+      "titel": "Erhaltung des Gebäudes",
+      "fassungen": [
+        "Das Treppenhaus wird für {betragCent} gestrichen, bezahlt aus der Rücklage.",
+        "Die Briefkastenanlage wird für {betragCent} ersetzt. Das Geld kommt aus der Rücklage.",
+        "Die Beleuchtung im Eingang wird für {betragCent} erneuert. Die Kosten trägt die Rücklage."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Eine kleine Ausgabe für das ganze Haus, und die Rücklage zahlt sie. Eine Sonderumlage folgt daraus nicht."
+      }
+    },
+    {
+      "id": "PROTOKOLL.STREIT",
+      "titel": "Verschiedenes",
+      "fassungen": [
+        "Eigentümer Nr. {nr} widerspricht der Hausordnung zu Fahrrädern im Flur. Die Aussprache bleibt ohne Ergebnis.",
+        "Eigentümer Nr. {nr} beschwert sich über Lärm aus der Nachbarwohnung. Eine Einigung gibt es nicht.",
+        "Eigentümer Nr. {nr} verlangt, das Protokoll der letzten Versammlung zu berichtigen. Die Versammlung lehnt das nach langer Diskussion ab."
+      ],
+      "aufloesung": {
+        "GUT_ZU_WISSEN": "Zerstrittene Eigentümer brauchen lange für Beschlüsse, deshalb gehört das zu den Prüfpunkten beim Kauf. Einen Betrag kann dir hier niemand nennen. Im Spiel hat das keine Folge."
+      }
+    },
+    {
+      "id": "PROTOKOLL.RUECKSTAND",
+      "titel": "Verschiedenes",
+      "fassungen": [
+        "Eigentümer Nr. {nr} ist mit drei Monaten Hausgeld im Rückstand. Die Verwaltung mahnt.",
+        "Die Verwaltung berichtet: Eigentümer Nr. {nr} hat seit drei Monaten kein Hausgeld gezahlt. Eine Mahnung ist verschickt.",
+        "Offene Forderungen: Eigentümer Nr. {nr} schuldet drei Monatsbeträge Hausgeld. Die Verwaltung fordert sie ein."
+      ],
+      "aufloesung": {
+        "GUT_ZU_WISSEN": "Zahlt ein Eigentümer nicht, fehlt der Gemeinschaft Geld, das im Zweifel die anderen aufbringen. Deshalb gehört das zu den Prüfpunkten beim Kauf. Im Spiel hat das keine Folge."
+      }
+    },
+    {
+      "id": "PROTOKOLL.TERMIN",
+      "titel": "Nächste Versammlung",
+      "fassungen": [
+        "Die nächste Versammlung findet im {terminMonat} statt.",
+        "Als nächster Termin ist der {terminMonat} vorgesehen. Die Einladung folgt in Textform.",
+        "Die Verwaltung plant die nächste Versammlung für den {terminMonat}."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Nur ein Termin. Bist du bis dahin Eigentümer, bekommst du die Einladung und stimmst mit ab."
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {
   type AngebotSicht,
   ausweisVomAngebot,
-  EXPOSE_BAUSTEINE,
+  dokumenteSicht,
   type MangelCode,
   offenerDealZu,
   type Spielstand,
@@ -102,9 +102,12 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
     ([, kosten]) => kosten !== undefined && kosten > 0,
   ) as [MangelCode, number][];
   // Belege liefern nur Unterlagen und Gutachter; die Besichtigung gibt einen Eindruck.
-  const belegDa = sicht.erledigt.some((e) => e.art !== 'BESICHTIGUNG' && e.ergebnis === 'FERTIG');
+  // Ein Stapel, den noch niemand gelesen hat, belegt nichts, auch nicht, dass alles in Ordnung ist (Z25).
+  const ungelesen = dokumenteSicht(stand, sicht.id)?.offen === true;
+  const belegDa = sicht.erledigt.some(
+    (e) => e.ergebnis === 'FERTIG' && e.art !== 'BESICHTIGUNG' && !(e.art === 'UNTERLAGEN' && ungelesen),
+  );
   const summe = befunde.reduce((n, [, k]) => n + k, 0);
-  const _bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
   const kalkulatorSuche = { spiel: SPIEL_ID, angebot: sicht.id };
   const haus = sicht.objektart === 'MFH';
   const objektName = haus
@@ -208,7 +211,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
         </div>
 
         <aside className="min-w-0 space-y-6" aria-label="Exposé und Rechnen">
-          <ExposeText sicht={sicht} haus={haus} hilfestufe={hilfestufe} />
+          <ExposeText sicht={sicht} haus={haus} hilfestufe={hilfestufe} seed={seed} />
           <AusweisBereich
             a={ausweisSichtbar(stand, sicht) ? ausweisVomAngebot(stand, sicht.id) : null}
             flaecheM2x100={sicht.expose.flaecheM2x100}

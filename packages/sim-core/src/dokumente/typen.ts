@@ -25,8 +25,8 @@ export type DokumentArt = (typeof DOKUMENT_ARTEN)[number];
 export type StellenId = `${DokumentArt}.${string}`;
 
 /**
- * Was eine Stelle wert ist. Verlässt den Kern erst nach dem Abschluss (INV-09). `GUT_ZU_WISSEN`: ein echter Prüfpunkt, für den das Spiel keine
- * Folge kennt. `HARMLOS`: klingt vielleicht nach etwas, ist aber üblich.
+ * Was eine Stelle wert ist. Verlässt den Kern erst nach dem Abschluss (INV-09). `GUT_ZU_WISSEN`: ein echter Prüfpunkt ohne Betrag und ohne Frist, die
+ * dich heute bindet. `HARMLOS`: klingt vielleicht nach etwas, ist aber üblich.
  */
 export type StellenUrteil = 'WICHTIG' | 'STIMMT' | 'GUT_ZU_WISSEN' | 'HARMLOS';
 

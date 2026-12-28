@@ -78,6 +78,7 @@ export * from './dienstleister/qualitaet.ts';
 export type { DokumentBefehlDaten } from './dokumente/befehle.ts';
 export type { DokumentParameterId } from './dokumente/parameter.ts';
 export * from './dokumente/select.ts';
+export { exposeVariante } from './dokumente/stapel.ts';
 export * from './dokumente/typen.ts';
 export * from './energie/ausweis.ts';
 export type { EnergieParameterId } from './energie/parameter.ts';

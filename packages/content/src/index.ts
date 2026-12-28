@@ -1,6 +1,8 @@
 export * from './abspielen.ts';
 export * from './auswertung.ts';
 export * from './challenges.ts';
+export * from './dokumente.ts';
+export * from './exposeTexte.ts';
 export * from './glossar.ts';
 export * from './glossarPruefung.ts';
 export * from './kapitel.ts';
@@ -12,6 +14,7 @@ export * from './mentor.ts';
 export * from './mentorPruefung.ts';
 export * from './schema/auswertung.ts';
 export * from './schema/challenge.ts';
+export * from './schema/dokument.ts';
 export * from './schema/glossar.ts';
 export * from './schema/kapitel.ts';
 export * from './schema/lektion.ts';

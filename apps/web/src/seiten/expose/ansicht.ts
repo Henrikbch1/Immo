@@ -27,7 +27,7 @@ export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
   GEWERKE: 'Sanierungsbedarf an Heizung, Fenstern, Elektrik und Dach',
   FEUCHTE: 'Feuchte',
   WEG: 'Sonderumlage der Eigentümergemeinschaft',
-  GRUNDBUCH: 'Baulast im Grundbuch und Baulastenverzeichnis',
+  GRUNDBUCH: 'Baulast auf dem Grundstück',
   BELEIHUNGSWERT: 'Beleihungswert deiner Bank',
 };
 
@@ -158,7 +158,7 @@ function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG' | '
     case 'GEWERKE':
       return 'laut Nachweisen';
     case 'GRUNDBUCH':
-      return 'laut Grundbuch';
+      return 'laut Baulastenverzeichnis';
     default:
       return 'laut Unterlagen';
   }

@@ -1004,5 +1004,72 @@
         "stand": "2026-12-27"
       }
     ]
+  },
+  {
+    "id": "miteigentumsanteil",
+    "wort": "Miteigentumsanteil",
+    "synonyme": ["MEA"],
+    "kurz": "Dein Anteil am gemeinsamen Eigentum des Hauses, eingetragen im Grundbuch und meist in Zehntausendsteln angegeben. Nach ihm verteilt die Gemeinschaft ihre Kosten, solange nichts anderes vereinbart oder beschlossen ist.",
+    "formel": {
+      "text": "Dein Anteil = Kosten × Miteigentumsanteil",
+      "beispiel": "40.000 € × 250 von 10.000 = 1.000 €"
+    },
+    "rechtsgrundlage": "§ 16 WEG",
+    "stand": "2026-12",
+    "verwandt": ["hausgeld", "sonderumlage", "umlageschluessel"],
+    "vault": [],
+    "web": [
+      {
+        "titel": "§ 16 WEG: Nutzungen und Kosten",
+        "url": "https://www.gesetze-im-internet.de/woeigg/__16.html",
+        "stand": "2026-12-28"
+      }
+    ]
+  },
+  {
+    "id": "wirtschaftsplan",
+    "wort": "Wirtschaftsplan",
+    "synonyme": ["Wirtschaftsplan der WEG"],
+    "kurz": "Die Planung der Eigentümergemeinschaft für ein Kalenderjahr mit den erwarteten Einnahmen und Ausgaben. Die Eigentümer beschließen danach die Vorschüsse, also dein Hausgeld.",
+    "rechtsgrundlage": "§ 28 Abs. 1 WEG",
+    "stand": "2026-12",
+    "verwandt": ["erhaltungsruecklage", "hausgeld", "miteigentumsanteil"],
+    "vault": ["[[Hausgeld-und-Nebenkosten]]"],
+    "web": [
+      {
+        "titel": "§ 28 WEG: Wirtschaftsplan, Jahresabrechnung, Vermögensbericht",
+        "url": "https://www.gesetze-im-internet.de/woeigg/__28.html",
+        "stand": "2026-12-28"
+      }
+    ]
+  },
+  {
+    "id": "baulast",
+    "wort": "Baulast",
+    "synonyme": ["Baulastenverzeichnis"],
+    "kurz": "Eine Verpflichtung des Grundstücks gegenüber der Bauaufsicht, etwa eine Fläche freizuhalten. Du findest das im Baulastenverzeichnis und nicht im Grundbuch, und es bleibt beim Verkauf bestehen. Bayern kennt keine Baulasten.",
+    "status": "ABGELEITET",
+    "stand": "2026-09",
+    "quelleUndatiert": true,
+    "verwandt": ["dienstbarkeit"],
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]", "[[Regionale-Rechtsmatrix]]"]
+  },
+  {
+    "id": "dienstbarkeit",
+    "wort": "Dienstbarkeit",
+    "synonyme": ["Grunddienstbarkeit", "Wegerecht", "Leitungsrecht"],
+    "kurz": "Das Recht eines anderen, dein Grundstück in einer bestimmten Weise zu benutzen, zum Beispiel für einen Weg oder eine Leitung. Es steht in Abteilung II des Grundbuchs und bleibt beim Verkauf in der Regel bestehen.",
+    "rechtsgrundlage": "§§ 1018, 1090 BGB",
+    "status": "ABGELEITET",
+    "stand": "2026-12",
+    "verwandt": ["baulast", "grundschuld"],
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "web": [
+      {
+        "titel": "§ 1090 BGB: Beschränkte persönliche Dienstbarkeit",
+        "url": "https://www.gesetze-im-internet.de/bgb/__1090.html",
+        "stand": "2026-12-28"
+      }
+    ]
   }
 ]

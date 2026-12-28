@@ -1,0 +1,42 @@
+{
+  "art": "KOSTENAUFSTELLUNG",
+  "titel": "Kostenaufstellung des Hauses",
+  "kopf": "Kalenderjahr {jahr}, {einheiten} Einheiten",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": [
+      "[[Prozess-Unterlagen-beim-Objektkauf]]",
+      "[[Betriebskosten]]",
+      "[[Nicht-umlagefaehige-Kosten]]"
+    ],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28"
+  },
+  "stellen": [
+    {
+      "id": "KOSTENAUFSTELLUNG.POSITIONEN",
+      "titel": "Laufende Kosten",
+      "fassungen": [
+        "Laufende Kosten des Hauses im Jahr nach Positionen, ohne Versicherung.",
+        "Kosten des Gebäudes im Abrechnungsjahr. Die Gebäudeversicherung ist nicht enthalten.",
+        "Ausgaben für den Betrieb des Hauses im Jahr, ohne die Gebäudeversicherung."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Die einzelnen Zeilen sind üblich. Die Versicherung fehlt, weil du sie als neuer Eigentümer selbst regelst. Für deine Rechnung zählt die Summe darunter."
+      }
+    },
+    {
+      "id": "KOSTENAUFSTELLUNG.SUMME",
+      "titel": "Summe",
+      "fassungen": [
+        "Laufende Kosten des Hauses: {gesamtJahrCent} im Jahr, davon nicht umlagefähig {eigenJahrCent}.",
+        "Summe im Jahr: {gesamtJahrCent}. Nicht umlagefähig sind davon {eigenJahrCent}.",
+        "Das Haus kostet im laufenden Betrieb {gesamtJahrCent} im Jahr. Darin stecken {eigenJahrCent}, die ein Vermieter nicht umlegen kann."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Bisher hast du mit einem Richtwert von {richtwertJahrCent} im Jahr gerechnet, der Verkäufer hat {gesamtJahrCent} gezahlt. Davon bleiben {eigenJahrCent} bei dir. Das geht jedes Jahr von deiner Miete ab.",
+        "STIMMT": "Die Kosten liegen nah am Richtwert von {richtwertJahrCent}, mit dem du bisher gerechnet hast. Davon bleiben {eigenJahrCent} im Jahr bei dir. Ab jetzt rechnest du mit den echten Zahlen."
+      }
+    }
+  ]
+}
