@@ -66,7 +66,7 @@ Alle offenen Punkte haben einen Sprint: `plan/11-umsetzung-sprints.md` §3.1. De
 | **Q24** | Reihenfolge ab Z24 so recht? Alternative: der kurze Weg zur Veröffentlichung (Z24, Z25, ZD, ZQ2, Z37), alles andere später als Update | wie geplant | vor Z28 |
 | **Q25** | Drei Entwicklungs-Werkzeuge für ZQ2 (`size-limit`, `knip`, `dependency-cruiser`)? Sie landen nicht in der App | ja, wie ADR 0013 | vor ZQ2 |
 | **Q26** | Lebensereignisse mit Geldwirkung (Krankheit, Trennung, Kind, Kurzarbeit) im Spiel? | ja, abschaltbar, sachlicher Ton | vor Z29 |
-| **Q27** | Unterlagen selbst lesen (Z25): Was passiert mit einer wichtigen Stelle, die du überliest? Alternative: in jeder Stufe sofort zeigen und in die Akte legen, dann kostet Überlesen nie etwas | Lernmodus zeigt sie sofort, Standard und Profi erst nach dem Kauf oder wenn das Angebot weg ist | vor Z25 T4 |
+| **Q27** | Unterlagen selbst lesen (Z25): Was passiert mit einer wichtigen Stelle, die du überliest? Alternative: in jeder Stufe sofort zeigen und in die Akte legen, dann kostet Überlesen nie etwas | **Beantwortet 28.12.2026: „Erst nach dem Kauf“**: Standard und Profi zeigen sie erst nach dem Kauf oder wenn das Angebot weg ist, der Lernmodus sofort (`plan/sprints/Z25.md`) | erledigt |
 
 **Nur du kannst das erledigen:**
 1. GitHub, Settings, Pages: Quelle auf „GitHub Actions“ stellen.
