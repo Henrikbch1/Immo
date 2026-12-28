@@ -23,6 +23,7 @@ import {
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { hausAufteilung } from '../grundriss/aufteilung.ts';
+import { mitNeuemPreis } from '../inserate/logik.ts';
 import { expDet } from '../kern/detmath.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -290,6 +291,15 @@ export function ziehWahrheitMfh(
   };
 }
 
+/** Verkäufer nennen glatte Beträge (ZP): ab `preisRundungAbCent` gröber, darunter feiner. */
+function rundungsSchritt(cent: number, p: AngebotParameter): number {
+  return cent >= p.preisRundungAbCent ? p.preisRundungGrossCent : p.preisRundungKleinCent;
+}
+export function rundePreis(cent: number, p: AngebotParameter): Cents {
+  const schritt = rundungsSchritt(cent, p);
+  return cents(Math.max(schritt, roundHalfAwayFromZero(cent / schritt) * schritt));
+}
+
 /** Exposé (Strom EXPOSE): bei Schönung Fläche und Miete um 0 … Höchstwert nach oben, Texte behaupten mehr. */
 export function ziehExpose(
   id: string,
@@ -372,7 +382,7 @@ function erzeugeAngebot(
     kanal,
     ...(kontaktId !== undefined ? { kontaktId } : {}),
     eingestellt: ctx.monat,
-    preisCent: cents(roundHalfAwayFromZero((wert * (EINS + aufschlagBp)) / EINS)),
+    preisCent: rundePreis((wert * (EINS + aufschlagBp)) / EINS, p),
     preisschritt: 0,
     wahr,
     expose: ziehExpose(id, kanal, wahr, ctx.rng, p),
@@ -456,11 +466,15 @@ export function marktSchritt(
   if (alter < p.verfallTau[region.phase] * (a.preisschritt + 1)) return a;
   if (a.preisschritt >= p.verfallStufen) return { ...a, status: 'ZURUECKGEZOGEN' };
   const senkungBp = rng('OFFERS', a.id, 'senkung', a.preisschritt).ganz(p.senkungMinBp, p.senkungMaxBp);
-  return {
-    ...a,
-    preisCent: cents(a.preisCent - roundHalfAwayFromZero((a.preisCent * senkungBp) / EINS)),
-    preisschritt: a.preisschritt + 1,
-  };
+  const schritt = rundungsSchritt(a.preisCent, p);
+  // Auch bei kleinen Preisen mindestens ein Rundungsschritt, sonst wäre es keine Senkung.
+  const preisCent = cents(
+    Math.min(
+      rundePreis(a.preisCent - (a.preisCent * senkungBp) / EINS, p),
+      a.preisCent > schritt ? a.preisCent - schritt : a.preisCent,
+    ),
+  );
+  return { ...a, preisCent, preisschritt: a.preisschritt + 1, preise: mitNeuemPreis(a, monat, preisCent) };
 }
 
 /**

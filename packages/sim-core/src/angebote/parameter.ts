@@ -66,6 +66,9 @@ export type AngebotParameterId =
   | 'offers.verfall.senkung.min'
   | 'offers.verfall.senkung.max'
   | 'offers.verfall.stufen'
+  | 'offers.preis.rundung.ab'
+  | 'offers.preis.rundung.gross'
+  | 'offers.preis.rundung.klein'
   | 'offers.max_aktiv'
   | 'offers.start.vorlauf'
   | 'offers.flaeche.mittel'
@@ -301,6 +304,17 @@ export const ANGEBOT_PARAMETER = Object.fromEntries([
     ...LR14,
     einheit: 'anteil',
   }),
+  // Runde Preise (ZP): Verkäufer nennen glatte Beträge
+  p('offers.preis.rundung.ab', 'Ab diesem Preis runden Verkäufer gröber', 10_000_000, 'DESIGN', {
+    einheit: 'cent',
+    hinweis: 'Spielregel: In Anzeigen stehen glatte Beträge, keine Centbeträge.',
+  }),
+  p('offers.preis.rundung.gross', 'Glatte Beträge bei höheren Preisen, Schritt', 100_000, 'DESIGN', {
+    einheit: 'cent',
+  }),
+  p('offers.preis.rundung.klein', 'Glatte Beträge bei kleineren Preisen, Schritt', 50_000, 'DESIGN', {
+    einheit: 'cent',
+  }),
   // Mehrfamilienhäuser (Z14, LR-83): Anteil im Strom, Einheitenzahl, Leerstand und Rückstand je Einheit
   p('offers.mfh.anteil', 'Anteil Mehrfamilienhäuser an den neuen Angeboten', 800, 'GESCHÄTZT', {
     luecke: 'LR-83',
@@ -444,6 +458,9 @@ export interface AngebotParameter {
   senkungMinBp: number;
   senkungMaxBp: number;
   verfallStufen: number;
+  preisRundungAbCent: number;
+  preisRundungGrossCent: number;
+  preisRundungKleinCent: number;
   maxAktiv: number;
   vorlaufMonate: number;
   flaecheMittel: number;
@@ -516,6 +533,9 @@ export function angebotParameter(): AngebotParameter {
     senkungMinBp: wert('offers.verfall.senkung.min'),
     senkungMaxBp: wert('offers.verfall.senkung.max'),
     verfallStufen: wert('offers.verfall.stufen'),
+    preisRundungAbCent: wert('offers.preis.rundung.ab'),
+    preisRundungGrossCent: wert('offers.preis.rundung.gross'),
+    preisRundungKleinCent: wert('offers.preis.rundung.klein'),
     maxAktiv: wert('offers.max_aktiv'),
     vorlaufMonate: wert('offers.start.vorlauf'),
     flaecheMittel: wert('offers.flaeche.mittel'),

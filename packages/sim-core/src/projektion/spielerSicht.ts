@@ -7,6 +7,8 @@ import type { AngebotsWissen, Merkmal, Pruefauftrag, WissensStufe, Wissensstand 
 import { MERKMALE } from '../akquise/typen.ts';
 import { aktiveAngebotIds } from '../angebote/select.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
+import { inserateVon, type Preisverlauf, preisverlauf } from '../inserate/logik.ts';
+import type { Inserat } from '../inserate/typen.ts';
 import { anteil, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { type RundgangSicht, sichtAus } from '../rundgang/select.ts';
@@ -22,6 +24,10 @@ export interface AngebotSicht {
   eingestellt: MonthIndex;
   preisCent: Cents;
   preisschritt: number;
+  /** Alle Preise seit dem Einstellen (ZP). */
+  preisverlauf: Preisverlauf;
+  /** Wo das Objekt inseriert ist, das älteste zuerst; leer ohne öffentliches Inserat (ZP). */
+  inserate: readonly Inserat[];
   /** Bayern (ZL): Baulasten gibt es dort nicht. */
   ohneBaulasten?: true;
   expose: Angebot['expose'];
@@ -97,6 +103,8 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     eingestellt: a.eingestellt,
     preisCent: a.preisCent,
     preisschritt: a.preisschritt,
+    preisverlauf: preisverlauf(a),
+    inserate: inserateVon(a, s.meta.seed, s.uhr.monat),
     expose: a.expose,
     wissen,
     alterMonate: s.uhr.monat - a.eingestellt,

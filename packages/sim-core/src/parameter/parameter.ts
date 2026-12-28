@@ -12,6 +12,7 @@ import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/para
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
 import { GRUNDRISS_PARAMETER, type GrundrissParameterId } from '../grundriss/parameter.ts';
+import { INSERAT_PARAMETER, type InseratParameterId } from '../inserate/parameter.ts';
 import { KRISE_PARAMETER, type KriseParameterId } from '../krise/parameter.ts';
 import { MANGEL_PARAMETER, type MangelParameterId } from '../maengel/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
@@ -883,6 +884,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
   ...DOKUMENT_PARAMETER,
+  ...INSERAT_PARAMETER,
   ...ENERGIE_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
@@ -924,6 +926,7 @@ export type ParameterId =
   | GrundrissParameterId
   | RundgangParameterId
   | DokumentParameterId
+  | InseratParameterId
   | EnergieParameterId
   | StressParameterId
   | CheckpointParameterId

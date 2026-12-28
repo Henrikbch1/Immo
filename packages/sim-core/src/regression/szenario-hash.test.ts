@@ -46,6 +46,8 @@ describe('Hash je Szenario (Golden)', () => {
     // immer die Heizung. Preise, Kosten und Zufallsströme sind gleich.
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
     // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
-    expect(spielstandHash(s)).toBe('5c24b50e4a56063cc0212fbf05ce239962339b0a765dfc59f7455354a2710d11');
+    // ZP T1: neuer Hash. Ursache sind glatte Angebotspreise (`offers.preis.rundung.*`) und das neue Feld `angebote.*.preise`: Mit
+    // Rundung auf 1 Cent und ohne das Feld ergibt derselbe Stand den alten Hash.
+    expect(spielstandHash(s)).toBe('6f017f6da2970ac8285afff7efec9cc60822df0fd04d8d6fd48d9ffac534a6c4');
   });
 });
