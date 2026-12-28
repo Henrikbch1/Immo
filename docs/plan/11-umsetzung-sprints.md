@@ -50,7 +50,8 @@
 | **ZF** und Grundriss | Folgen übersehener Mängel · Grundriss, Karte, Akademie in sechs Bereichen (`13` Pakete 1, 2 und 6 zum Teil) | – | Mängel zeigen sich nach dem Kauf, jede Wohnung hat einen Plan | – |
 | **ZR** | Rundgang durch die Wohnung, Mängel an Elektrik, Fenstern, Dach (`sprints/ZR.md`) | – | Besichtigung zum Selbstgehen | – |
 | Features 27.12. | Energieausweis, Nebenkosten üben, Handwerkerangebote, Mieter und Miete, Portfolio und Käuferbroschüre (`docs/berichte/features-2026-12-27.md`) | – | fünf Pull Requests | – |
-| **ab Z24** | siehe §3.1 | – | – | M13 in Z34 |
+| **Z24** | Finanzierungsbestätigung, Bankgespräch, Kreditvermittler, Dispo kündigen (`docs/berichte/sprint-Z24.md`) | – | mit Bestätigung auf die Suche | – |
+| **ab Z25** | siehe §3.1 | – | – | M13 in Z34 |
 
 ### 3.1 Offene Punkte und ihre Sprints (Stand 27.12.2026)
 
@@ -59,7 +60,7 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 
 | Reihenfolge | Sprint | Inhalt | Punkte | Detailgrad |
 |---|---|---|---|---|
-| 1 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | fein |
+| 1 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | erledigt 28.12.2026 |
 | 2 | **Z25** | Unterlagen selbst lesen | 8 | grob |
 | 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
 | 4 | **Z27** | Menschen und sechs Momente | 10 | grob |

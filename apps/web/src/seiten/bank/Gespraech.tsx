@@ -293,8 +293,9 @@ function WasDerBriefBringt({ p }: { p: NonNullable<ReturnType<typeof passendeAng
         ) : null}
       </p>
       <p className="mt-2 mb-0 max-w-prose text-sm text-muted">
-        Solange der Brief gilt, antwortet die Bank auf deinen Antrag so schnell, wie sie kann, und dein
-        Verkäufer gibt das Objekt seltener an jemand anderen. Am Preis ändert er nichts.
+        Im Spiel antwortet diese Bank schneller auf deinen Antrag, solange der Brief gilt. Bietest du für ein
+        Objekt, dessen Preis er deckt, gibt der Verkäufer es seltener an jemand anderen. Der Preis ändert sich
+        dadurch nicht.
       </p>
     </div>
   );
@@ -438,9 +439,10 @@ function ThemaDispo({ stand, welt }: { stand: Spielstand; welt: Welt | null }) {
       frage={
         <>
           <p className="mt-0 mb-3">
-            Dein Dispo und der Rahmen deiner Kreditkarte betragen zusammen {euro(a.rahmenCent, true)}. Dafür
-            setzen die Banken {euro(a.belastungCent, true)} Belastung im Monat an, auch wenn du ihn nie nutzt.
-            Der Satz von {formatProzentAusBp(a.belastungBp, 1)} ist geschätzt.
+            Dein Dispo und der Rahmen deiner Kreditkarte betragen zusammen {euro(a.rahmenCent, true)}. Viele
+            Banken rechnen das als Belastung, auch wenn du den Rahmen nie nutzt. Im Spiel setzen alle{' '}
+            {euro(a.belastungCent, true)} im Monat an, der Satz von {formatProzentAusBp(a.belastungBp, 1)} ist
+            geschätzt.
           </p>
           <p className="mt-0 mb-4">
             Kündigst du, fehlt dir das Polster: Heute kannst du dein Konto um bis zu{' '}

@@ -295,7 +295,7 @@ export function eingabeAusWissen(
 function briefHinweis(bisCent: number, wunschCent: number | null): string {
   const bis = euro(bisCent, true);
   if (wunschCent === null || wunschCent <= bisCent)
-    return `Hat dir bis ${bis} Darlehen bestätigt und kennt deine Unterlagen. Deshalb antwortet sie so schnell, wie sie kann.`;
+    return `Hat dir bis ${bis} Darlehen bestätigt. Deshalb antwortet sie so schnell, wie sie kann.`;
   return `Hat dir nur bis ${bis} Darlehen bestätigt, dein Wunsch liegt ${euro(wunschCent - bisCent, true)} darüber. Anfragen kannst du trotzdem.`;
 }
 

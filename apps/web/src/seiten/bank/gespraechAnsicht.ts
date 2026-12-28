@@ -79,7 +79,7 @@ export function eigenkapitalVorgabe(s: Spielstand, bankId: string): Eigenkapital
     hoechstensCent,
     hinweis:
       hoechstensCent > 0
-        ? `Auf deinem Konto liegen ${konto}. Die Bank rechnet höchstens ${euro(hoechstensCent, true)} ein, weil nach dem Kauf ${reserve} als Reserve bleiben müssen und du Geld für die Suche brauchst.`
+        ? `Auf deinem Konto liegen ${konto}. Davon zählen im Spiel höchstens ${euro(hoechstensCent, true)} als Eigenkapital: ${reserve} verlangt die Bank nach dem Kauf als Reserve, und etwas Geld bleibt für deine Suche.`
         : `Auf deinem Konto liegen ${konto}. Die Bank verlangt nach dem Kauf ${reserve} als Reserve, deshalb zählt davon noch nichts als Eigenkapital.`,
   };
 }
@@ -209,7 +209,7 @@ export function zielAnsicht(
     GEHT: `Einen Kauf bis ${preis} kann dir die ${name} heute bestätigen.`,
     OHNE_DARLEHEN: 'Dafür reicht dein Erspartes, ein Darlehen brauchst du nicht.',
     BESTAND:
-      'Dein Haushalt allein trägt das nicht, dein Bestand schon. So etwas entscheidet die Bank erst am Objekt, vorab bestätigt sie es nicht.',
+      'Dein Haushalt allein trägt das nicht, mit deinem Bestand könnte es gehen. Das prüft die Bank im Spiel erst am Objekt, vorab bestätigt sie es nicht.',
     GEHT_NICHT: `Einen Kauf bis ${preis} bestätigt dir die ${name} heute nicht.`,
   }[z.ergebnis];
   const auswege: string[] = [];

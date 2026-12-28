@@ -59,9 +59,9 @@ export function SchrittBanken({
         </label>
         <p className="mt-2 mb-2 max-w-prose text-sm text-muted">
           Ein <Begriff id="kreditvermittler">Kreditvermittler</Begriff> fragt mit deinen Unterlagen{' '}
-          {vermittler.anzahl} weitere Banken, bei denen du selbst nicht anfragen kannst. Im Spiel kostet er
-          dich nichts, ihn bezahlt die Bank. Seine Angebote sind nicht automatisch besser: Vergleich sie mit
-          denen deiner Banken.
+          {vermittler.anzahl} weitere Banken, die du im Spiel selbst nicht erreichst. Dich kostet er dabei
+          nichts, im Spiel bezahlt ihn die Bank. Seine Angebote sind nicht automatisch besser: Vergleich sie
+          mit denen deiner Banken.
         </p>
         <Antwort karte={vermittler} />
       </div>

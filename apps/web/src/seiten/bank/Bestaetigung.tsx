@@ -42,8 +42,8 @@ export function Bestaetigung({
       {inhalt.typ === 'BESTAETIGT' ? (
         <>
           <p className="mt-0 mb-4 max-w-prose">
-            Wir haben dein Einkommen, dein Eigenkapital und deinen Bestand geprüft. So viel finanzieren wir
-            dir:
+            Wir haben dein Einkommen, dein Eigenkapital und deinen Bestand geprüft. So viel würden wir dir
+            heute finanzieren:
           </p>
           <dl className="m-0">
             <Posten titel="Darlehen, höchstens">{euro(inhalt.darlehenCent, true)}</Posten>

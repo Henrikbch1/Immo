@@ -659,7 +659,7 @@ export const BANK_PARAMETER = Object.fromEntries([
     0,
     'cent',
     'LR-20',
-    '02 §2.6: Kosten 0 € als Standard, gekennzeichnet; echte Vermittler verdienen an der Bank.',
+    '02 §2.6: Kosten 0 € als Standard, gekennzeichnet. Die Vergütung echter Vermittler ist nicht belegt.',
     'DESIGN',
   ),
   ges(

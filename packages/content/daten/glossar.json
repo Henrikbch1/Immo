@@ -227,8 +227,8 @@
   {
     "id": "finanzierungsbestaetigung",
     "wort": "Finanzierungsbestätigung",
-    "synonyme": ["Finanzierungszertifikat"],
-    "kurz": "Ein Schreiben der Bank, bis zu welchem Betrag sie dir einen Kauf finanzieren würde. Geprüft wirst du, nicht das Objekt, deshalb ist es keine Zusage. Hol dir die Bestätigung vor dem Notartermin, am besten schon vor der Suche.",
+    "synonyme": [],
+    "kurz": "Ein Schreiben der Bank, bis zu welchem Betrag sie dir heute einen Kauf finanzieren würde. Im Spiel prüft sie dabei dich und nicht das Objekt, es ist keine Zusage. Ein typischer Fehler ist, sie erst nach dem Notartermin zu holen.",
     "stand": "2026-09-30",
     "status": "ABGELEITET",
     "verwandt": ["kreditrahmen", "haushaltsrechnung", "eigenkapital"],
