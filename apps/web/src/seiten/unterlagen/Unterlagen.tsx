@@ -16,7 +16,8 @@ import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
-import { FEHLER_TEXTE, flaeche } from '../../spiel/texte.ts';
+import { angebotName } from '../../spiel/namen.ts';
+import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { dokumentName } from '../../spiel/unterlagen.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { anstriche, eintragText, naechstes, stapelZaehler, stellenName } from './ansicht.ts';
@@ -167,8 +168,7 @@ function MitStapel({
     <div className="max-w-6xl">
       <ExposeLink id={id} text="Zurück zum Exposé" />
       <h1 ref={kopf} tabIndex={-1} className="mt-3 mb-1 text-3xl">
-        {d.offen ? 'Unterlagen' : 'Deine Unterlagen'}, {haus ? 'Mehrfamilienhaus' : 'Eigentumswohnung'} mit{' '}
-        {flaeche(sicht.expose.flaecheM2x100)}
+        {d.offen ? 'Unterlagen' : 'Deine Unterlagen'}: {angebotName(stand, id)}
       </h1>
       <p className={`mt-0 mb-5 max-w-prose text-muted ${aktiv ? 'hidden erweitert:block' : ''}`}>
         {einleitung(d, haus)}

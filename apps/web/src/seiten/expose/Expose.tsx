@@ -14,6 +14,7 @@ import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.ts
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { mangelName } from '../../spiel/gewerk.ts';
+import { angebotName } from '../../spiel/namen.ts';
 import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
 import { belege } from '../../spiel/unterlagen.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
@@ -125,8 +126,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
       <ZurueckLink />
       <ExposeKopf
         sicht={sicht}
-        region={region}
-        haus={haus}
+        name={angebotName(stand, sicht.id) ?? region}
         objektName={objektName}
         bestaetigung={bestaetigung}
       />

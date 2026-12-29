@@ -4,6 +4,7 @@
  * Darlehen, Konto und Spielersicht, nie `wahr` (INV-09). Bandbreiten kommen aus `zahlungsplan` und den
  * Dauer-Parametern, ohne Zufall.
  */
+
 import {
   akquiseParameter,
   type Deal,
@@ -15,12 +16,12 @@ import {
   plusMonate,
   pw,
   type Spielstand,
-  spielerSicht,
   type Welt,
   type Zahlung,
   zahlungsplan,
 } from '@immo/sim-core';
-import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { angebotName } from '../../spiel/namen.ts';
+import { euro, monatLang } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
 
 /**
@@ -136,17 +137,6 @@ export function zwischenText(von: MonthIndex, bis: MonthIndex): string {
 
 function summe(z: readonly Zahlung[], arten: readonly Zahlung['art'][]): number {
   return z.filter((x) => arten.includes(x.art)).reduce((n, x) => n + Math.abs(x.betragCent), 0);
-}
-
-function sichtTitel(s: Spielstand, d: Deal, welt: Welt | null): string {
-  try {
-    const sicht = spielerSicht(s, d.angebotId);
-    const region = welt?.regionen.find((r) => r.id === sicht.regionId)?.name ?? sicht.regionId;
-    const art = sicht.objektart === 'MFH' ? 'Mehrfamilienhaus' : 'Eigentumswohnung';
-    return `${art} mit ${flaeche(sicht.expose.flaecheM2x100)}, ${region}`;
-  } catch {
-    return 'Objekt';
-  }
 }
 
 function phaseVon(d: Deal): Phase {
@@ -589,7 +579,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
 
   return {
     dealId,
-    titel: sichtTitel(s, d, welt),
+    titel: angebotName(s, d.angebotId) ?? 'Objekt',
     phase,
     statusZeile: dealZeile(s, d, phase, preis, b),
     naechsteAktion: naechsteAktionVon(d),

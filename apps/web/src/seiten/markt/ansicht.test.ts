@@ -27,6 +27,7 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
     preisCent: cents(20_000_000),
     preisschritt: 0,
     preisverlauf: { staende: [], vollstaendig: true },
+    strasse: 'Lindenstraße',
     inserate: [],
     expose: { flaecheM2x100: 6_500, istMieteCent: cents(75_000), baujahr: 1974, textBausteine: [] },
     wissen: {} as AngebotSicht['wissen'],
@@ -51,7 +52,7 @@ describe('zeileAus (Bierdeckel auf Exposé-Basis)', () => {
     expect(z.preisJeM2Cent).toBe(307_692); // 200.000 € / 65 m²
     expect(z.bruttorenditeBp).toBe(450); // 9.000 € Jahresmiete / 200.000 €
     expect(z.faktorX100).toBe(2_222);
-    expect(z.titel).toBe('Eigentumswohnung, 65 m²');
+    expect(z.titel).toBe('Wohnung Lindenstraße, 65 m²');
   });
   it('markiert Preissenkungen und zeigt halbe Quadratmeter mit Komma', () => {
     const z = Z({

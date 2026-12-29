@@ -208,12 +208,12 @@ export function aufPlattform(z: MarktZeile, plattform: Inserat['plattform']): Ma
   };
 }
 
-/** Titel eines Angebots aus dem Exposé: Art, Einheiten, Fläche. */
+/** Titel eines Angebots aus dem Exposé: Art, Straße, Einheiten, Fläche. Der Ort steht daneben. */
 export function angebotTitel(a: AngebotSicht): string {
   const flaecheX100 = a.expose.flaecheM2x100;
-  if (a.objektart !== 'MFH') return `Eigentumswohnung, ${flaeche(flaecheX100)}`;
+  if (a.objektart !== 'MFH') return `Wohnung ${a.strasse}, ${flaeche(flaecheX100)}`;
   const n = a.einheiten?.length ?? 0;
-  return `Mehrfamilienhaus, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${flaeche(flaecheX100)}`;
+  return `Haus ${a.strasse}, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${flaeche(flaecheX100)}`;
 }
 
 export function filtere(

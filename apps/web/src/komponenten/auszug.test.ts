@@ -57,7 +57,7 @@ describe('gruppiereAuszug (U-05)', () => {
       q.titel.startsWith('Miete'),
     );
     expect(miete?.objektId).toBeNull();
-    expect(objektNameMitStand(x, 'O11')).toMatch(/^Haus Bremen, \d+ Einheiten, Nr\. 11$/);
+    expect(objektNameMitStand(x, 'O11')).toMatch(/^Haus \S+, Bremen, Nr\. 11$/);
     expect(miete?.details.map((d) => d.text)).toEqual(
       Array.from({ length: 11 }, (_, i) => objektNameMitStand(x, `O${i + 1}`)),
     );

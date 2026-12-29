@@ -302,7 +302,7 @@ export function vergleichAnsicht(
   return {
     spalten: d.map((x) => ({
       id: x.sicht.id,
-      titel: `${x.sicht.objektart === 'MFH' ? 'Haus' : 'Wohnung'}, ${flaeche(x.sicht.expose.flaecheM2x100)}`,
+      titel: `${x.sicht.objektart === 'MFH' ? 'Haus' : 'Wohnung'} ${x.sicht.strasse}`,
       region: x.ort.name,
       aktiv: x.sicht.status === 'AKTIV',
     })),

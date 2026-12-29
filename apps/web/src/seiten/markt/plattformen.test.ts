@@ -32,6 +32,7 @@ function sicht(teil: Partial<AngebotSicht> = {}): AngebotSicht {
       ],
       vollstaendig: true,
     },
+    strasse: 'Lindenstraße',
     inserate: [
       { plattform: 'KLINGELSCHILD', seit: NOV, preisCent: cents(18_000_000) },
       { plattform: 'SCHWARZES_BRETT', seit: MAI, preisCent: cents(20_000_000) },

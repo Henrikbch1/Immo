@@ -22,14 +22,14 @@ const KONTAKT_ZEILE = {
 
 export function ExposeKopf({
   sicht,
-  region,
-  haus,
+  name,
   objektName,
   bestaetigung,
 }: {
   sicht: AngebotSicht;
-  region: string;
-  haus: boolean;
+  /** „Wohnung Lindenstraße, Bremen“ */
+  name: string;
+  /** „Eigentumswohnung mit 73 m²“ */
   objektName: string;
   /** Angebotspreis neben deiner Finanzierungsbestätigung; `null` ohne gültige Bestätigung. */
   bestaetigung: { passt: boolean; satz: string } | null;
@@ -38,15 +38,12 @@ export function ExposeKopf({
   const weg = rolle === null ? KANAL_ZEILE[sicht.kanal] : KONTAKT_ZEILE[rolle];
   return (
     <header className="mb-5">
-      <h1 className="mt-0 mb-1 text-3xl">Exposé, {objektName}</h1>
+      <h1 className="mt-0 mb-1 text-3xl">Exposé: {name}</h1>
       <p className="m-0 text-muted">
-        {region}, Baujahr {sicht.expose.baujahr}. {alterText(sicht.alterMonate)}, {weg}.
+        {objektName}, Baujahr {sicht.expose.baujahr}. {alterText(sicht.alterMonate)}, {weg}.
       </p>
       <div className="mt-2 -ml-2">
-        <MerkStern
-          angebotId={sicht.id}
-          titel={`${haus ? 'Mehrfamilienhaus' : 'Eigentumswohnung'} in ${region}`}
-        />
+        <MerkStern angebotId={sicht.id} titel={name} />
       </div>
       <p className="tabular mt-1 mb-0 font-display text-3xl font-semibold">
         {formatEuro(sicht.preisCent, { ganz: true })}

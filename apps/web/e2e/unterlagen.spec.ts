@@ -43,7 +43,7 @@ test('Post meldet die Unterlagen; lesen, anstreichen, neu laden, abschließen, B
   await page.goto('./#/spiel/aktuell/post');
   await page.getByRole('link', { name: /Die Unterlagen sind da/ }).click();
   await page.getByRole('link', { name: 'Zu den Unterlagen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Unterlagen, Eigentumswohnung/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Unterlagen: Wohnung/ })).toBeVisible();
 
   await oeffne(page, /^Protokoll der Eigentümerversammlung/);
   await massnahme(page).getByRole('button').click();

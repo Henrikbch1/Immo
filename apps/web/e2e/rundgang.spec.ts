@@ -41,9 +41,7 @@ test('Post meldet den Termin; alle 14 Stellen ansehen, anstreichen, neu laden, b
   await page.goto('./#/spiel/aktuell/post');
   await page.getByRole('link', { name: /Dein Termin ist diesen Monat/ }).click();
   await page.getByRole('link', { name: 'Zur Besichtigung' }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: /^Besichtigung, Eigentumswohnung/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Besichtigung: Wohnung/ })).toBeVisible();
   await expect(page.getByText('0 von 14 Stellen angesehen', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: /^In der Wohnung/ }).click();

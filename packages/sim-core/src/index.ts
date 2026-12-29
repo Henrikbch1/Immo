@@ -18,6 +18,7 @@ export * from './angebote/engine.ts';
 export * from './angebote/logik.ts';
 export * from './angebote/parameter.ts';
 export * from './angebote/select.ts';
+export { strasseVon } from './angebote/strasse.ts';
 export * from './angebote/typen.ts';
 export * from './api/simApi.ts';
 export * from './aufloesung/akte.ts';

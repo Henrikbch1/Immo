@@ -21,7 +21,7 @@ describe('Wo du warst', () => {
     const z = rueckkehrZeilen(s);
     expect(z).toHaveLength(3);
     expect(z[0]?.text).not.toContain(':');
-    expect(z[2]?.text).toMatch(/: (Wohnung|Haus) Bremen, \d+\u00a0m²$/);
+    expect(z[2]?.text).toMatch(/: (Wohnung|Haus) \S+, Bremen$/);
     expect(z[2]?.monatText).toMatch(/20\d\d$/);
   });
 

@@ -66,7 +66,7 @@ describe('Notartermin', () => {
 
   it('spricht bei einem Mehrfamilienhaus vom ganzen Haus', () => {
     const { stand: haus } = standVorNotar('MFH');
-    expect(notartermin(haus, 'D1', welt)?.t.titel).toMatch(/^Mehrfamilienhaus mit/);
+    expect(notartermin(haus, 'D1', welt)?.t.titel).toMatch(/^Haus \S+, Bremen$/);
     expect(abschnitt(haus, 'OBJEKT').absaetze[0]).toContain('Mehrfamilienhaus');
     expect(abschnitt(haus, 'MIETE').titel).toBe('Mietverträge');
   });

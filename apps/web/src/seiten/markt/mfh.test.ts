@@ -15,8 +15,8 @@ describe('Markt mit Mehrfamilienhaus', () => {
     const z = zeileAus(haus as never, { name: 'Bremen', land: 'HB' });
     expect(z.art).toBe('MFH');
     expect(z.einheiten).toBeGreaterThanOrEqual(3);
-    expect(z.titel).toMatch(/^Mehrfamilienhaus, \d Einheiten/);
-    expect(zeileAus(wohnung as never, { name: 'Bremen', land: 'HB' }).titel).toMatch(/^Eigentumswohnung/);
+    expect(z.titel).toMatch(/^Haus \S+, \d Einheiten/);
+    expect(zeileAus(wohnung as never, { name: 'Bremen', land: 'HB' }).titel).toMatch(/^Wohnung \S+, /);
   });
 
   it('Filter Objektart steht in der URL und trennt Häuser und Wohnungen', () => {

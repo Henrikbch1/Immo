@@ -9,14 +9,14 @@ test('S5: die geerbte Wohnung steht ab dem Start im Bestand, bringt Miete und l�
   await setzeSeed(page, SEED_A);
   await neuesSpielMitProfil(page, 'Mit Bestand');
   await page.goto('./#/spiel/aktuell/bestand');
-  const eintrag = page.getByRole('link', { name: /^Wohnung Bremen, \d+ m²$/ }).first();
+  const eintrag = page.getByRole('link', { name: /^Wohnung \S+, Bremen$/ }).first();
   await expect(eintrag).toBeVisible();
   // Noch kein Monat abgeschlossen: kein „0 €“ mit einem Monat, in dem es das Spiel nicht gab.
   const summe = page.getByRole('region', { name: 'Summe deines Bestands' });
   await expect(summe).toContainText('noch offen');
   await expect(summe).not.toContainText('Oktober 2026');
   await eintrag.click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung Bremen, \d+ m²$/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung \S+, Bremen$/ })).toBeVisible();
   await expect(page.getByText(/^Geerbt mit einem Wert von rund/)).toBeVisible();
 
   // Jeder Reiter und jede Unterseite öffnet schon vor dem ersten Monatsabschluss.

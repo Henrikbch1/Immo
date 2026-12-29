@@ -3,9 +3,11 @@
  * nicht vor; der Typ `AngebotSicht` hat keine solchen Felder (Typtest). Die Exposé-Spalte der Aufdeckungsmatrix
  * (◐ Ist-Miete, Wohnfläche, Gewerke, WEG) leitet sich allein aus `expose` ab, alles Weitere aus `wissen`.
  */
+
 import type { AngebotsWissen, Merkmal, Pruefauftrag, WissensStufe, Wissensstand } from '../akquise/typen.ts';
 import { MERKMALE } from '../akquise/typen.ts';
 import { aktiveAngebotIds } from '../angebote/select.ts';
+import { strasseVon } from '../angebote/strasse.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
 import { inserateVon, type Preisverlauf, preisverlauf } from '../inserate/logik.ts';
 import type { Inserat } from '../inserate/typen.ts';
@@ -28,6 +30,8 @@ export interface AngebotSicht {
   preisverlauf: Preisverlauf;
   /** Wo das Objekt inseriert ist, das älteste zuerst; leer ohne öffentliches Inserat (ZP). */
   inserate: readonly Inserat[];
+  /** Erfundene Straße ohne Hausnummer, bleibt nach dem Kauf gleich (`strasseVon`). */
+  strasse: string;
   /** Bayern (ZL): Baulasten gibt es dort nicht. */
   ohneBaulasten?: true;
   expose: Angebot['expose'];
@@ -105,6 +109,7 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     preisschritt: a.preisschritt,
     preisverlauf: preisverlauf(a),
     inserate: inserateVon(a, s.meta.seed, s.uhr.monat),
+    strasse: strasseVon(s.meta.seed, a.id),
     expose: a.expose,
     wissen,
     alterMonate: s.uhr.monat - a.eingestellt,

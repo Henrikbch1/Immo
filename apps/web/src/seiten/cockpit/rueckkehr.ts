@@ -10,8 +10,7 @@ import {
   type Spielstand,
   type Welt,
 } from '@immo/sim-core';
-import { formatZahl } from '@immo/ui';
-import { einheitName, objektName, ortsname } from '../../spiel/namen.ts';
+import { angebotName, einheitName, objektName } from '../../spiel/namen.ts';
 import { chronikZeile } from '../berichte/ansicht.ts';
 import { naechsteSchritte } from './schritte.ts';
 
@@ -23,13 +22,6 @@ export interface RueckkehrZeile {
   id: string;
   monatText: string;
   text: string;
-}
-
-function angebotName(s: Spielstand, angebotId: string): string | null {
-  const a = Object.hasOwn(s.angebote, angebotId) ? s.angebote[angebotId] : undefined;
-  if (!a) return null;
-  const art = a.objektart === 'MFH' ? 'Haus' : 'Wohnung';
-  return `${art} ${ortsname(a.regionId)}, ${formatZahl(Math.round(a.expose.flaecheM2x100 / 100))}\u00a0m²`;
 }
 
 /** Worum es bei einem Befehl ging: Objekt, Wohnung oder Angebot; `null`, wenn er keines nennt. */
