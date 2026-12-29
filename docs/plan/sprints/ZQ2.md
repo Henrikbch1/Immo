@@ -28,7 +28,7 @@ im Ausfallmonat als Schaden. Offen: Die übernommene Vorauszahlung im Mehrfamili
 Häusern 6 und 20 %), die erste Abrechnung gleicht es aus und passt sie an. Eine zweite Liquiditätsprüfung beim Vollzug ist nicht nötig: Reicht das Konto nicht, greift die
 Krise wie bei jedem anderen Minus. Rechenreste aus den Reviews zu Z21 sind nicht angesehen.
 
-**Offen: T8.** `meta.weltHash` wird beim Laden weiter nicht verglichen. **T5, gemessen am 29.12.2026** (fertiger Build, Prozessor vierfach gedrosselt): „Weiter“ 0,5 bis 0,7 s, Seitenwechsel höchstens etwa 0,35 s. Kein Umbau
+**T8 erledigt:** Weicht `meta.weltHash` von der heutigen Welt ab, sagt das Cockpit es bis zum nächsten Monat (`seiten/cockpit/NeuereDaten.tsx`). Die Marktwerte hält schon `meta.weltFassung` fest, `reihenHash` wird weiter nicht verglichen. **T5, gemessen am 29.12.2026** (fertiger Build, Prozessor vierfach gedrosselt): „Weiter“ 0,5 bis 0,7 s, Seitenwechsel höchstens etwa 0,35 s. Kein Umbau
 nötig. **T4 erledigt:** `tools/groesse.mjs` prüft in `pnpm verify` Einstieg (115 KB, Grenze 180) und Weg bis zum Cockpit (438 KB, Grenze 480), ohne neue Abhängigkeit.
 
 ## Reihenfolge
