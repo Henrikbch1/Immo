@@ -8,6 +8,7 @@ import {
   anwenden,
   type BefehlDaten,
   befehl,
+  bp,
   bucheSofort,
   cents,
   jahrVon,
@@ -334,4 +335,37 @@ export function standMitMfh(): { stand: Spielstand; envelope: Record<string, unk
 /** Spielstand mit `n` Mehrfamilienhäusern (Kopien eines echten Kaufs, rund fünf Einheiten je Haus) für die Portfolio-Übersicht. */
 export function standPortfolio(n: number): { stand: Spielstand; envelope: Record<string, unknown> } {
   return verpacke(entsperrePost(portfolioFixture(n, undefined, weltDerApp()).s));
+}
+
+/** Ein Mehrfamilienhaus mit Darlehen über drei Viertel des Preises, `jahre` Jahre nach der Übergabe (Wertentwicklung, Dokumente). */
+export function standNachJahren(jahre: number): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const { s: roh } = portfolioFixture(1, undefined, welt);
+  const o = roh.objekte.O1 as Objekt;
+  const betrag = cents(Math.round((o.kaufpreisCent * 3) / 4 / 100_000) * 100_000);
+  let s: Spielstand = bucheSofort(
+    {
+      ...roh,
+      objekte: { ...roh.objekte, O1: { ...o, darlehenIds: ['K1'] } },
+      darlehen: {
+        K1: {
+          id: 'K1',
+          bankId: 'B1',
+          dealId: o.dealId,
+          objektId: 'O1',
+          ursprungCent: betrag,
+          restschuldCent: betrag,
+          sollzinsBp: bp(390),
+          anfTilgungBp: bp(200),
+          rateCent: cents(Math.round((betrag * 590) / 10_000 / 12)),
+          bindungEnde: plusMonate(o.nlw, 120),
+          auszahlung: o.nlw,
+          status: 'AUSGEZAHLT',
+        },
+      },
+    },
+    { art: 'DARLEHEN_AUSZAHLUNG', betragCent: betrag, objektId: 'O1' },
+  );
+  for (let i = 0; i < jahre * 12; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
 }

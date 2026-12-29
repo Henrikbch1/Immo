@@ -5,8 +5,8 @@ export const REITER = [
   { id: 'finanzierung', titel: 'Finanzierung' },
   { id: 'kosten', titel: 'Kosten und Instandhaltung' },
   { id: 'steuern', titel: 'Steuern' },
-  { id: 'wert', titel: 'Wertentwicklung', leer: true },
-  { id: 'dokumente', titel: 'Dokumente', leer: true },
+  { id: 'wert', titel: 'Wertentwicklung' },
+  { id: 'dokumente', titel: 'Dokumente' },
   { id: 'chronik', titel: 'Chronik' },
 ] as const;
 

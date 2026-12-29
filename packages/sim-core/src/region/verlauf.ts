@@ -72,6 +72,32 @@ export function veraenderungBp(
   return { preis: bp((p) => p.preisIdx), miete: bp((p) => p.mietIdx) };
 }
 
+/**
+ * Beide Indizes der Region im Monat `monat`, zwischen den Quartalsständen geradlinig; `null`, wenn die Aufzeichnung ihn nicht
+ * abdeckt. Der laufende Monat ist immer bekannt.
+ */
+export function indexStand(
+  s: Pick<Spielstand, 'marktverlauf' | 'regionen' | 'uhr'>,
+  regionId: string,
+  monat: MonthIndex,
+): { preisIdx: number; mietIdx: number } | null {
+  const heute = s.regionen[regionId];
+  if (!heute || monat > s.uhr.monat) return null;
+  if (monat === s.uhr.monat) return { preisIdx: heute.preisIdx, mietIdx: heute.mietIdx };
+  const v = s.marktverlauf?.[regionId];
+  if (!v || monat < v.ab) return null;
+  const i = Math.floor((monat - v.ab) / SCHRITT);
+  const abMonat = v.ab + SCHRITT * i;
+  // Nach dem letzten Quartalsstand geht es bis zum heutigen Wert weiter.
+  const bisMonat = v.preis[i + 1] === undefined ? s.uhr.monat : abMonat + SCHRITT;
+  const zwischen = (reihe: readonly number[], jetzt: number): number => {
+    const a = reihe[i] ?? jetzt;
+    const b = reihe[i + 1] ?? jetzt;
+    return bisMonat <= abMonat ? a : a + ((b - a) * (monat - abMonat)) / (bisMonat - abMonat);
+  };
+  return { preisIdx: zwischen(v.preis, heute.preisIdx), mietIdx: zwischen(v.miete, heute.mietIdx) };
+}
+
 /** Preisveränderung der Region zwischen zwei Monaten in Basispunkten; `null`, wenn die Aufzeichnung den Zeitraum nicht abdeckt. */
 export function preisveraenderungBp(
   s: Pick<Spielstand, 'marktverlauf' | 'regionen' | 'uhr'>,
@@ -79,17 +105,7 @@ export function preisveraenderungBp(
   von: MonthIndex,
   bis: MonthIndex,
 ): number | null {
-  const v = s.marktverlauf?.[regionId];
-  const heute = s.regionen[regionId]?.preisIdx;
-  if (!v || heute === undefined || von < v.ab || bis > s.uhr.monat) return null;
-  const stand = (monat: MonthIndex): number => {
-    const i = Math.floor((monat - v.ab) / SCHRITT);
-    const abMonat = v.ab + SCHRITT * i;
-    const a = v.preis[i] ?? heute;
-    // Nach dem letzten Quartalsstand geht es bis zum heutigen Wert weiter.
-    const bisMonat = v.preis[i + 1] === undefined ? s.uhr.monat : abMonat + SCHRITT;
-    const b = v.preis[i + 1] ?? heute;
-    return bisMonat <= abMonat ? a : a + ((b - a) * (monat - abMonat)) / (bisMonat - abMonat);
-  };
-  return Math.round((stand(bis) * INDEX_BASIS) / stand(von)) - INDEX_BASIS;
+  const a = indexStand(s, regionId, von);
+  const b = indexStand(s, regionId, bis);
+  return a && b ? Math.round((b.preisIdx * INDEX_BASIS) / a.preisIdx) - INDEX_BASIS : null;
 }

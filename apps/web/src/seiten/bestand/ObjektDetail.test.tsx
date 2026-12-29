@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import { cents, fenster15Stand, type Objekt, type ObjektMangel, type Spielstand } from '@immo/sim-core';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { monate } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
 import { mitLeererEinheit, TEST_WELT } from '../vermietung/testHilfe.ts';
 
@@ -51,8 +52,9 @@ const { ObjektDetail } = await import('./ObjektDetail.tsx');
 const { grenzeText } = await import('./Maengel.tsx');
 afterEach(cleanup);
 
-async function storeMitLeerstand(): Promise<SpielStore> {
-  const stand = mitLeererEinheit();
+const storeMitLeerstand = () => storeMit(mitLeererEinheit());
+
+async function storeMit(stand: Spielstand): Promise<SpielStore> {
   const store = erzeugeSpielStore(
     { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
     () => stand.meta.seed,
@@ -105,11 +107,25 @@ describe('Objekt-Detail (S-21)', () => {
     expect(JSON.stringify(holder.ziel[0])).toContain('einheiten');
   });
 
-  it('Reiter ohne Inhalt: Leerzustand sagt, wo die Angabe heute steht', async () => {
+  it('Reiter Wertentwicklung: im ersten Monat ein Hinweis, danach Zerlegung mit Tabelle als Alternative', async () => {
     holder.store = await storeMitLeerstand();
+    const { unmount } = render(<ObjektDetail suche={{ reiter: 'wert' }} />);
+    expect(screen.getByRole('tabpanel').textContent).toMatch(/Der erste Monat mit diesem Objekt läuft noch/);
+    unmount();
+    holder.store = await storeMit(monate(mitLeererEinheit(), TEST_WELT, 4));
     render(<ObjektDetail suche={{ reiter: 'wert' }} />);
-    expect(screen.getByRole('tabpanel').textContent).toMatch(/noch leer.*Marktwert siehst du oben/);
-    expect(screen.getByRole('link', { name: 'Portfolio' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Seit der Übergabe im / })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle anzeigen' }));
+    const tabelle = screen.getByRole('table', { name: 'Teile des Ertrags seit der Übergabe' });
+    expect(within(tabelle).getByRole('row', { name: /^Ertrag vor Steuern/ })).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Marktwert und Restschuld je Quartal' })).toBeTruthy();
+  });
+
+  it('Reiter Dokumente: Kaufvertrag mit Link in die Kaufabwicklung', async () => {
+    holder.store = await storeMitLeerstand();
+    render(<ObjektDetail suche={{ reiter: 'dokumente' }} />);
+    expect(screen.getByRole('link', { name: 'Kaufvertrag' }).getAttribute('href')).toMatch(/kaeufe/);
+    expect(screen.getByRole('link', { name: 'Exposé' })).toBeTruthy();
   });
 
   it('Reiter Steuern (Z13): Satz zum Objekt und Link in die Steuern', async () => {

@@ -23,6 +23,7 @@ export * from './api/simApi.ts';
 export * from './aufloesung/auge.ts';
 export * from './aufloesung/runde.ts';
 export * from './aufloesung/schicksal.ts';
+export * from './aufloesung/zerlegung.ts';
 export * from './balance/baender.ts';
 export * from './balance/harness.ts';
 export * from './balance/strategien.ts';
