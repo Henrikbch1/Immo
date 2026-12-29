@@ -9,6 +9,7 @@
 - **Preis im Vergleich.** Preis je m² gegen ähnliche Angebote der Region, als Streifen mit Tabelle. Unter fünf Vergleichen gibt es kein Urteil.
 - **Markt:** Filter nach Plattform, Preissenkung, Dauer und Rendite, Sortierung „Günstig im Vergleich“ und „Am längsten am Markt“.
 - **Angebote vergleichen (S-15).** Bis zu vier nebeneinander, mit demselben Eigenkapital, Zins und derselben Tilgung. Der beste Wert je Zeile steht als Wort da.
+- **Karte im Markt** färbt nach Zahl der Angebote, Preis je m² oder Rendite.
 - **Marktanalyse.** Alle 60 Regionen mit Preis, Miete, Rendite, Dauer und Anteil gesenkter Preise, sortierbar und nach Land, dazu Preis gegen Rendite als Punktwolke und die
   Plattformen im Vergleich.
 - **Suchaufträge (S-12).** Aus dem Filter gespeichert, höchstens fünf. Je Monat und Auftrag eine Nachricht, auch wenn ein Angebot erst durch eine Senkung passt. Auf Wunsch hält das
@@ -30,7 +31,17 @@
 - Suchaufträge ändern den Markt nicht, ein Test vergleicht beide Läufe.
 
 ## Prüfungen
-@@PRUEFUNG@@
+- `pnpm verify`: grün, 2.560 Tests in 316 Dateien. `pnpm e2e`: 389 grün, 17 je nach Gerät übersprungen (Stand `4a323df`).
+- **UX-Prüfung:** 14 Befunde, 13 umgesetzt. Offen blieb die Meldung unten am Rand, die sich beim Seitenwechsel oder nach acht Sekunden ohnehin schließt.
+- **Code-Review:** fünf Fehler, alle behoben. Weggekaufte Angebote standen weiter als „am Markt“ da, Suchaufträge zählten in Challenges und in der Jahreschronik als Entscheidung,
+  alte Spielstände nannten einen falschen ersten Preis, und eine eigene Annahme über 4 € je m² machte Kalkulator und Vergleich unbrauchbar.
+- **Tempo:** Ein Monat rechnet mit 60 Regionen und rund 1.700 Angeboten in 9 ms, die Marktliste baut sich in 30 ms auf.
+
+## Abnahme für Henrik
+1. Im Markt nach „Günstig im Vergleich“ sortieren, zwei Angebote zum Vergleich auswählen und vergleichen.
+2. Ein Exposé mit gesenktem Preis öffnen: Verlauf, Plattformen und der Vergleich mit ähnlichen Angeboten stehen unter „Inserate und Preis“.
+3. Filter setzen, „Als Suchauftrag speichern“, zwei Monate weiter: Die Treffer stehen im Posteingang.
+4. Marktanalyse öffnen, ein Land wählen, eine Region in der Tabelle anklicken: Der Markt zeigt ihre Angebote.
 
 ## Offen
 - LR-97: Wie oft Objekte mehrfach oder neu inseriert werden, ist geschätzt.

@@ -62,11 +62,11 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 |---|---|---|---|---|
 | 1 | **Z24** | Finanzierungsbestätigung vor dem Kauf, Bankgespräch, Kreditvermittler | 15, 17 | erledigt 28.12.2026 |
 | 2 | **Z25** | Unterlagen selbst lesen | 8 | erledigt 28.12.2026, Kaufvertragsentwurf (T9) jetzt in Z27 |
-| vorgezogen | **ZL** | Alle 16 Bundesländer als Märkte | Auftrag 28.12.2026 | fein, in Arbeit |
-| vorgezogen | **ZP** | Plattformen und Marktvergleich | 7 (Teil), Auftrag 28.12.2026 | folgt nach ZL |
+| vorgezogen | **ZL** | Alle 16 Bundesländer als Märkte | Auftrag 28.12.2026 | erledigt 29.12.2026 |
+| vorgezogen | **ZP** | Plattformen und Marktvergleich | 7 (Teil), Auftrag 28.12.2026 | erledigt 29.12.2026 |
 | 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
 | 4 | **Z27** | Menschen und sechs Momente, Kaufvertragsentwurf lesen (Z25 T9) | 10 | grob |
-| 5 | **Z28** | Suchaufträge, Vergleich, der Schnitt zählt | 7, 16 | grob |
+| 5 | **Z28** | Der Schnitt zählt (T5 bis T9, Suchaufträge und Vergleich kamen mit ZP) | 16 | grob |
 | 6 | **Z29** | Staffel und Index, selbst einziehen, Weiterbildung, Lebensereignisse | 18, 19 | grob |
 | 7 | **Z30** | Zins senkt Wert, Nachkalibrierung, Krise vollständig, Nachbeleihung | 20 | grob |
 | 8 | **ZD** | Design-Durchgang | 11 | grob |

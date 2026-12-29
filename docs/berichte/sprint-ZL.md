@@ -17,7 +17,14 @@
 Mit 60 Regionen dauert ein Monatsschritt 11,7 ms, der Spielstand ist nach einem Jahr 1,07 MB groß. Mit 23 Regionen waren es 9,1 ms und 0,47 MB.
 
 ## Prüfungen
-@@PRUEFUNG@@
+- `pnpm verify`: grün, 2.560 Tests in 316 Dateien (Stand `4a323df`, zusammen mit ZP).
+- `pnpm e2e`: 389 grün, 17 je nach Gerät übersprungen. Im ersten vollen Lauf waren zwei Tests in `lange-listen.spec.ts` rot, weil sie Zahlen ohne Tausenderpunkt erwarteten. Mit
+  mehr Regionen gibt es mehr als 1.000 Angebote. Die Erwartung ist angepasst, die Seite war richtig.
+
+## Abnahme für Henrik
+1. Neues Spiel starten: Die Startregion lässt sich nach Bundesland wählen, alle 16 Länder stehen zur Wahl.
+2. Im Markt „Bayern“ wählen und ein Exposé öffnen: Die Grunderwerbsteuer im Kalkulator beträgt 3,5 %.
+3. Ein altes Spiel laden: Es läuft mit seinen bisherigen Regionen und Preisen weiter, ohne Fehlermeldung.
 
 ## Offen
 - LR-63, LR-74: Die Faktoren für Lageklasse B bis D sind angenommen. Eine Eichung bräuchte Angebotsmieten je Kreis mit freier Lizenz.
