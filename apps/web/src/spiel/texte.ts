@@ -377,22 +377,30 @@ function papierRueckblick(p: Param): string | null {
   return `Es stand ${ort}. ${danach[String(p.papierStand)] ?? ''}`.trim();
 }
 
-function rueckblickText(p: Param): string {
+/** `gekauft`: false für Angebote, die du nicht genommen hast (Z26). Was in der Akte steht, ist dasselbe. */
+export function rueckblickText(p: Param, gekauft = true): string {
   const ja = (k: string) => zahl(p, k) === 1;
   if (p.mangel === 'GEWERK' || p.mangel === 'FEUCHTE') {
-    if (ja('gutachter')) return 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.';
+    if (ja('gutachter'))
+      return gekauft
+        ? 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.'
+        : 'Der Gutachter hatte es dir gesagt.';
     if (ja('hinweis'))
       return 'In deiner Akte stand vor dem Kauf ein Hinweis darauf. Ein Gutachter hätte die Kosten belegt, und mit dem Beleg hättest du den Preis drücken können.';
     const stand = RUNDGANG_RUECKBLICK[String(p.stellenStand)];
     if (stand) return `${stand}${alterRueckblick(p)}`;
     if (ja('besichtigt'))
       return 'Bei deiner Besichtigung ist es dir nicht aufgefallen. Einen Gutachter hattest du nicht bestellt.';
-    return 'Du hast ohne Besichtigung gekauft. Dort hättest du mindestens einen Hinweis bekommen können.';
+    return `${gekauft ? 'Du hast ohne Besichtigung gekauft.' : 'Besichtigt hattest du es nicht.'} Dort hättest du mindestens einen Hinweis bekommen können.`;
   }
   const papier = papierRueckblick(p);
   if (papier) return papier;
-  if (ja('unterlagen')) return 'In den Unterlagen vor dem Kauf stand davon nichts.';
-  return `Du hast ohne Unterlagen gekauft. ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
+  if (ja('unterlagen'))
+    return gekauft
+      ? 'In den Unterlagen vor dem Kauf stand davon nichts.'
+      : 'In den Unterlagen stand davon nichts.';
+  const ohne = gekauft ? 'Du hast ohne Unterlagen gekauft.' : 'Die Unterlagen hattest du nicht angefordert.';
+  return `${ohne} ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
 }
 
 const MANGEL_WEITER: Readonly<Record<string, string>> = {

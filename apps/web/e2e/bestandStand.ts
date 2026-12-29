@@ -20,6 +20,8 @@ import {
   pruefsumme,
   type Schadenfall,
   type Spielstand,
+  STELLEN,
+  validieren,
   type Weg,
 } from '@immo/sim-core';
 import { portfolioFixture } from '../../../packages/sim-core/src/testhelfer/portfolio.ts';
@@ -214,6 +216,42 @@ export function standMitKuendigung(): { stand: Spielstand; envelope: Record<stri
  * Nebenkostenabrechnung des Vorjahres. Die WEG hat einen Antrag zur Sonderumlage, über den die Versammlung im
  * Februar abstimmt; fällig wird sie drei Monate später.
  */
+/**
+ * Januar im zweiten Jahr: Im ersten hast du mehrere Angebote besichtigt, eines abgesagt und keines gekauft. Der Jahresbericht des
+ * zweiten Jahres löst auf, was daraus wurde (Z26).
+ */
+export function standMitAufloesungen(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+  let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+    art: 'START',
+    betragCent: 2_000_000_00,
+  });
+  const start = jahrVon(s.uhr.monat);
+  const versuche = (d: BefehlDaten) => {
+    if (validieren(s, befehl(s, d), welt) === null) s = tue(s, d);
+  };
+  while (jahrVon(s.uhr.monat) === start) {
+    for (const angebotId of Object.keys(s.wissen)) {
+      if (s.wissen[angebotId]?.rundgang?.offenSeit === undefined) continue;
+      // Alles angesehen, nichts angestrichen: So bleibt Übersehenes für den Rückblick.
+      for (const stelle of STELLEN) versuche({ typ: 'stelleAnsehen', angebotId, stelle });
+      versuche({ typ: 'rundgangBeenden', angebotId });
+      if (Object.keys(s.deals).length === 0) {
+        versuche({ typ: 'dealStarten', angebotId });
+        versuche({ typ: 'dealAbbrechen', dealId: 'D1' });
+      }
+    }
+    // Besichtigt wird, so viel die Zeit im Monat hergibt.
+    for (const region of Object.keys(s.regionen).slice(0, 4))
+      for (const angebotId of aktiveAngebotIds(s, region)) versuche({ typ: 'besichtigungBuchen', angebotId });
+    s = monatsSchritt(s, welt);
+  }
+  const jahr = start + 2;
+  for (let i = 0; i < 30 && jahrVon(s.uhr.monat) < jahr; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
+}
+
 export function standVorJahreswechsel(): { stand: Spielstand; envelope: Record<string, unknown> } {
   const welt = weltDerApp();
   let s = standMitMieter().stand;
