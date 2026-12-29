@@ -1,0 +1,87 @@
+{
+  "id": "l44",
+  "nummer": 44,
+  "bereich": "VERMIETEN",
+  "titel": "Standard, Staffel oder Index",
+  "kernaussage": "Mit der Art der Miete legst du fest, wie sie später steigen darf. Jede Art schließt die anderen Wege aus, ändern kannst du das erst mit dem nächsten Mieter.",
+  "minuten": 4,
+  "schritte": [
+    {
+      "art": "TEXT",
+      "text": "Schon im Inserat entscheidest du, wie die Miete in den nächsten Jahren steigt. Beim Standardvertrag brauchst du für jede [[mieterhoehung|Mieterhöhung]] die Zustimmung des Mieters. [[staffelmiete|Staffelmiete]] und [[indexmiete|Indexmiete]] regeln das vorher."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Was du bekommst und was du aufgibst",
+      "punkte": [
+        {
+          "titel": "Standard",
+          "text": "Du kannst bis zur Vergleichsmiete erhöhen und Modernisierungen umlegen. Dafür brauchst du Fristen, eine Begründung und die Zustimmung."
+        },
+        {
+          "titel": "Staffel",
+          "text": "Die Beträge stehen fest, beide Seiten können planen. Steigen die Marktmieten schneller, hast du nichts davon. Auch eine Modernisierung darfst du nicht umlegen."
+        },
+        {
+          "titel": "Index",
+          "text": "Die Miete hält mit den Verbraucherpreisen Schritt. Steigen in deiner Stadt nur die Mieten, bleibt deine zurück."
+        }
+      ]
+    },
+    {
+      "art": "TABELLE",
+      "titel": "600 € Miete, fünf Jahre später",
+      "kopf": ["Preise steigen im Jahr um", "Staffel mit 12 € im Jahr", "Index"],
+      "zeilen": [["1 %", "660 €", "631 €"], ["2 %", "660 €", "662 €"], ["5 %", "660 €", "766 €"]],
+      "text": "Die Staffel lohnt sich, wenn die Preise langsamer steigen als deine Stufen. Bei starker Teuerung liegt der Index vorn. Ohne Deckel gerechnet."
+    },
+    {
+      "art": "LISTE",
+      "titel": "Grenzen, die trotzdem gelten",
+      "punkte": [
+        {
+          "titel": "Mietpreisbremse",
+          "text": "Bei der Staffel muss jede Stufe sie einhalten, beim Index nur die erste Miete."
+        },
+        {
+          "titel": "Ein Jahr Ruhe",
+          "text": "Zwischen zwei Stufen und zwischen zwei Indexanpassungen bleibt die Miete mindestens ein Jahr gleich."
+        },
+        {
+          "titel": "Deckel beim Index",
+          "text": "Der Bundestag hat im Dezember 2026 beschlossen: Wo die Kappungsgrenze gesenkt ist, zählt vom Anstieg über 3 % im Jahr nur die Hälfte. Der Bundesrat muss noch zustimmen."
+        }
+      ]
+    },
+    {
+      "art": "FRAGE",
+      "frage": "Du willst in drei Jahren die Heizung erneuern und die Kosten umlegen. Welcher Vertrag passt?",
+      "antworten": ["Standardvertrag", "Staffelmiete über fünf Jahre", "Indexmiete"],
+      "richtig": 0,
+      "erklaerung": "Solange eine Staffel läuft, ist die Umlage ausgeschlossen. Bei der Indexmiete darfst du nur Maßnahmen umlegen, die du nicht zu vertreten hast, etwa weil ein Gesetz sie verlangt."
+    }
+  ],
+  "begriffe": ["staffelmiete", "indexmiete", "mieterhoehung"],
+  "quelle": {
+    "vault": ["[[Mieterhoehung]]"],
+    "web": [
+      {
+        "titel": "§ 557a BGB: Staffelmiete",
+        "url": "https://www.gesetze-im-internet.de/bgb/__557a.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "§ 557b BGB: Indexmiete",
+        "url": "https://www.gesetze-im-internet.de/bgb/__557b.html",
+        "stand": "2026-12-27"
+      },
+      {
+        "titel": "Haufe: Mietrecht 2026, Beschluss des Bundestags vom 17.12.2026",
+        "url": "https://www.haufe.de/immobilien/wirtschaft-politik/mietrechtsreform-2026_84342_684280.html",
+        "stand": "2026-12-29"
+      }
+    ],
+    "recherche": "Recherche 12 §1.4",
+    "stand": "2026-12-29"
+  }
+}

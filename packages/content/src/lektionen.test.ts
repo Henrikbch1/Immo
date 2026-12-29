@@ -13,10 +13,10 @@ import type { Lektion } from './schema/lektion.ts';
 import { klartext, textTeile } from './textteile.ts';
 
 describe('Lektionen der Daten (Z20 T4, T5)', () => {
-  it('sind 43, gültig, linterfrei und nach Nummer sortiert (06 6.4)', () => {
-    expect(LEKTIONEN).toHaveLength(43);
+  it('sind 44, gültig, linterfrei und nach Nummer sortiert (06 6.4)', () => {
+    expect(LEKTIONEN).toHaveLength(44);
     expect(lintLektionen(LEKTIONEN)).toEqual([]);
-    expect(LEKTIONEN.map((l) => l.nummer)).toEqual(Array.from({ length: 43 }, (_, i) => i + 1));
+    expect(LEKTIONEN.map((l) => l.nummer)).toEqual(Array.from({ length: 44 }, (_, i) => i + 1));
   });
 
   it('die Titelliste für Verweise stimmt mit den Dateien überein', () => {
