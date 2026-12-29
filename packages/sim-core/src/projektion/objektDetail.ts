@@ -3,6 +3,7 @@
  * Hauptbuch), Bruttomietrendite auf den Kaufpreis, Einheiten und Statuszeilen. Liest nur Spielstand und Welt; der
  * wahre Wert des Angebots bleibt verdeckt (INV-09): ausgegeben wird nur ein Band um den Modellwert (`bewertung.modellband`).
  */
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
 import { objektArt } from '../bestand/select.ts';
 import { einstandCent, type Objektart } from '../bestand/typen.ts';
@@ -149,7 +150,9 @@ export function marktwertBand(s: Spielstand, welt: Welt, objektId: string): Mark
     };
   }
   // Nur Mängel, die du kennst (02 §1.9): Der Marktwert im Bestand darf keinen verdeckten verraten (ZF).
-  const mitte = wertKern(regionStatisch(welt, o.regionId), region, wahrheitNachWissen(o, a.wahr));
+  const statisch = regionStatisch(welt, o.regionId);
+  const wahr = mitHeutigerMarktmiete(statisch, region, wahrheitNachWissen(o, a.wahr));
+  const mitte = wertKern(statisch, region, wahr);
   return {
     vonCent: cents(roundHalfAwayFromZero((mitte * (EINS - band)) / EINS)),
     bisCent: cents(roundHalfAwayFromZero((mitte * (EINS + band)) / EINS)),

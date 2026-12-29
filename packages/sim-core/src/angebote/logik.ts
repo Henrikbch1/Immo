@@ -33,6 +33,7 @@ import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
 import { kenntBaulasten, type RegionStatisch, type Welt } from '../welt/typen.ts';
+import { marktmieteFuer } from './marktmiete.ts';
 import { type AngebotParameter, angebotParameter, GEWERK_BAUTEILE } from './parameter.ts';
 import {
   type Angebot,
@@ -160,12 +161,7 @@ export function ziehWahrheit(
       : uZustand < p.zustandGutBp[bjk] + p.zustandSchlechtBp[bjk]
         ? 'SCHLECHT'
         : 'MITTEL';
-  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
-  // Mikrolage wirkt auf die Miete nur anteilig (gute Lage: niedrigere Rendite).
-  const mikroMieteBp = EINS + ((mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
-  const marktmieteCent = cents(
-    roundHalfAwayFromZero((mieteJeM2 * flaecheM2 * mikroMieteBp * p.zustandMieteBp[zustand]) / (EINS * EINS)),
-  );
+  const marktmieteCent = marktmieteFuer(statisch, region, { flaecheM2x100, mikrolageBp, zustand }, p);
   const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
   const istMieteCent = cents(roundHalfAwayFromZero((marktmieteCent * unterschreitungBp) / EINS));
   const hausgeldCent = cents(
@@ -217,8 +213,6 @@ export function ziehWahrheitMfh(
 ): AngebotWahrheit {
   const basis = ziehWahrheit(id, statisch, region, rng, p, pb);
   const n = rng('OFFER_TRUTH', id, 'mfh.einheiten').ganz(p.mfhEinheitenMin, p.mfhEinheitenMax);
-  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
-  const mikroMieteBp = EINS + ((basis.mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
   const einheiten: EinheitWahrheit[] = [];
   for (const { nr, stapel } of hausAufteilung(n)) {
     const r = (merkmal: string) => rng('OFFER_TRUTH', id, `mfh.${nr}.${merkmal}`);
@@ -231,12 +225,8 @@ export function ziehWahrheitMfh(
       p.flaecheMin,
       p.flaecheMax,
     );
-    const marktmieteCent = cents(
-      roundHalfAwayFromZero(
-        (mieteJeM2 * (flaecheM2x100 / M2X100) * mikroMieteBp * p.zustandMieteBp[basis.zustand]) /
-          (EINS * EINS),
-      ),
-    );
+    const { mikrolageBp, zustand } = basis;
+    const marktmieteCent = marktmieteFuer(statisch, region, { flaecheM2x100, mikrolageBp, zustand }, p);
     const leer = r('leer').zahl(0) * EINS < p.mfhLeerstandBp;
     const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
     const istMieteCent = leer

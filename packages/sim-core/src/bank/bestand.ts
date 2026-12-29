@@ -4,6 +4,7 @@
  * Mieter und taucht hier nie auf (INV-24).
  */
 
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import { einheitenVon } from '../bestand/select.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
@@ -74,7 +75,8 @@ export function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null)
   const region = s.regionen[o.regionId];
   const statisch = welt?.regionen.find((r) => r.id === o.regionId);
   if (!a || !region || !statisch) return o.kaufpreisCent;
-  return wertKern(statisch, region, wahrheitNachWissen(o, a.wahr), bewertungParameter());
+  const wahr = mitHeutigerMarktmiete(statisch, region, wahrheitNachWissen(o, a.wahr));
+  return wertKern(statisch, region, wahr, bewertungParameter());
 }
 
 /** Restschuld der ausgezahlten Darlehen eines Objekts. */

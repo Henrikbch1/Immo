@@ -5,6 +5,7 @@
  *
  * Reine Sicht. Verdeckte Mängel kommen nicht vor (INV-09): gerechnet wird mit dem, was du über das Objekt weißt.
  */
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import type { AngebotWahrheit } from '../angebote/typen.ts';
 import { einstandCent, type Objekt } from '../bestand/typen.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
@@ -29,7 +30,7 @@ export const ERTRAG_TEILE = [
 export type ErtragTeil = (typeof ERTRAG_TEILE)[number];
 
 /** Teil je Buchungsart; `null`: kein Ertrag (Kaufpreis und Darlehen stecken im Wert, Privates und Steuern gehören nicht zum Objekt). */
-const TEIL_DER_BUCHUNG: Readonly<Record<BuchungsArt, ErtragTeil | null>> = {
+export const TEIL_DER_BUCHUNG: Readonly<Record<BuchungsArt, ErtragTeil | null>> = {
   START: null,
   GEHALT: null,
   LEBENSHALTUNG: null,
@@ -92,7 +93,8 @@ export interface ErtragZerlegung {
   schnittJeJahrBp: number | null;
 }
 
-function gehoertZu(o: Objekt): (b: Buchung) => boolean {
+/** Trifft jede Buchung, die zu diesem Objekt gehört: direkt, über den Kauf oder über eines seiner Darlehen. */
+export function gehoertZu(o: Objekt): (b: Buchung) => boolean {
   const darlehen = new Set(o.darlehenIds);
   return (b) =>
     b.objektId === o.id ||
@@ -110,7 +112,7 @@ function wissen(o: Objekt, wahr: AngebotWahrheit): { heute: AngebotWahrheit; dam
 }
 
 /** Modellwert des Objekts im Monat `monat`, so wie du es kennst; `null`, wenn der Marktverlauf nicht so weit zurückreicht. */
-function wertIm(
+export function wertIm(
   s: Spielstand,
   welt: Welt,
   o: Objekt,
@@ -120,7 +122,9 @@ function wertIm(
   const region = s.regionen[o.regionId];
   const idx = indexStand(s, o.regionId, monat);
   if (!region || !idx) return null;
-  return wertKern(regionStatisch(welt, o.regionId), { ...region, ...idx }, wahr);
+  const statisch = regionStatisch(welt, o.regionId);
+  const damals = { ...region, ...idx };
+  return wertKern(statisch, damals, mitHeutigerMarktmiete(statisch, damals, wahr));
 }
 
 export function ertragZerlegen(s: Spielstand, welt: Welt, objektId: string): ErtragZerlegung | null {
