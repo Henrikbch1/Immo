@@ -29,7 +29,7 @@ Häusern 6 und 20 %), die erste Abrechnung gleicht es aus und passt sie an. Eine
 Krise wie bei jedem anderen Minus. Rechenreste aus den Reviews zu Z21 sind nicht angesehen.
 
 **Offen: T8.** `meta.weltHash` wird beim Laden weiter nicht verglichen. **T5, gemessen am 29.12.2026** (fertiger Build, Prozessor vierfach gedrosselt): „Weiter“ 0,5 bis 0,7 s, Seitenwechsel höchstens etwa 0,35 s. Kein Umbau
-nötig. **T4 erledigt:** `tools/groesse.mjs` prüft in `pnpm verify` Einstieg (115 KB, Grenze 180) und Weg bis zum Cockpit (429 KB, Grenze 480), ohne neue Abhängigkeit.
+nötig. **T4 erledigt:** `tools/groesse.mjs` prüft in `pnpm verify` Einstieg (115 KB, Grenze 180) und Weg bis zum Cockpit (438 KB, Grenze 480), ohne neue Abhängigkeit.
 
 ## Reihenfolge
 T2, T4 und T10 vor Z25, weil danach viel neuer Code dazukommt. T6 und T7 vor ZD. T5 spätestens vor Z37.

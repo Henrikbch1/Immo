@@ -412,3 +412,26 @@ export function standMitKurzarbeit(): Record<string, unknown> {
     },
   });
 }
+
+/** Kauf D1 kurz vor dem Notartermin: Einigung und Entwurf liegen vor (Z27 T4). */
+export function standVorNotar(art: 'ETW' | 'MFH' = 'ETW'): {
+  stand: Spielstand;
+  envelope: Record<string, unknown>;
+} {
+  const welt = weltDerApp();
+  const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+  let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+    art: 'START',
+    betragCent: 5_000_000_00,
+  });
+  const angebotId = aktiveAngebotIds(s, Object.keys(s.regionen)[0] as string).find(
+    (id) => s.angebote[id]?.objektart === art,
+  );
+  const preisCent = angebotId ? s.angebote[angebotId]?.preisCent : undefined;
+  if (!angebotId || preisCent === undefined) throw new Error(`E2E-Stand: kein Angebot der Art ${art}`);
+  s = tue(s, { typ: 'dealStarten', angebotId });
+  s = tue(s, { typ: 'kaufangebot', dealId: 'D1', preisCent });
+  for (let i = 0; i < 10 && s.deals.D1?.unter !== 'TERMIN'; i++) s = monatsSchritt(s, welt);
+  if (s.deals.D1?.unter !== 'TERMIN') throw new Error('E2E-Stand: kein Notartermin');
+  return verpacke(entsperrePost(s));
+}

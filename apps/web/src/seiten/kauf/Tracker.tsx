@@ -2,22 +2,21 @@ import { Link, useParams } from '@tanstack/react-router';
 import { Check, Circle, CircleDot, History, OctagonAlert, Slash } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Dialog } from '../../komponenten/Dialog.tsx';
-import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
-import { Pruefschritt } from '../../komponenten/Pruefschritt.tsx';
+import { knopfKritisch, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
-import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
+import { useBefehl } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import {
-  beurkundungsPruefung,
   type SchrittStatus,
   STATUS_TEXT,
   type TrackerAnsicht,
   type TrackerSchritt,
   trackerAnsicht,
 } from './ansicht.ts';
+import { Beurkundung, KaufLink } from './Beurkundung.tsx';
 import { Verhandlung } from './Verhandlung.tsx';
 import { Zahlungsplan } from './Zahlungsplan.tsx';
 
@@ -52,35 +51,10 @@ export function Tracker() {
 function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boolean }) {
   const { stand } = useSpiel();
   const fuehreAus = useBefehl();
-  const [pruefOffen, setPruefOffen] = useState(false);
   const [abbruchOffen, setAbbruchOffen] = useState(false);
-  const [erwartung, setErwartung] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
-  const pruefung = stand ? beurkundungsPruefung(stand, t.dealId, weltDerApp()) : null;
-  const vorschau = useVorschau(
-    pruefOffen
-      ? {
-          typ: 'beurkunden',
-          dealId: t.dealId,
-          ...(erwartung.trim() ? { erwartungText: erwartung.trim() } : {}),
-        }
-      : null,
-  );
   const beendet = t.phase === 'ABGEBROCHEN' || t.phase === 'VERLOREN';
 
-  const beurkunden = () => {
-    const r = fuehreAus({
-      typ: 'beurkunden',
-      dealId: t.dealId,
-      ...(erwartung.trim() ? { erwartungText: erwartung.trim() } : {}),
-    });
-    if (!r.ok) setFehler(FEHLER_TEXTE[r.fehler.code]);
-    else {
-      setFehler(null);
-      setPruefOffen(false);
-      setErwartung('');
-    }
-  };
   const abbrechen = () => {
     const r = fuehreAus({ typ: 'dealAbbrechen', dealId: t.dealId });
     if (!r.ok) setFehler(FEHLER_TEXTE[r.fehler.code]);
@@ -92,16 +66,12 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
   const jetzt = t.schritte.find((x) => x.id === t.aktiv);
   const jetztAktion =
     t.aktiv === 'BEURKUNDUNG' && t.beurkundenMoeglich ? (
-      <button
-        type="button"
-        className={knopfPrimaer}
-        onClick={() => {
-          setFehler(null);
-          setPruefOffen(true);
-        }}
-      >
-        {pruefung?.aktionText ?? 'Kaufvertrag beurkunden'}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Beurkundung dealId={t.dealId} />
+        <KaufLink dealId={t.dealId} notar className={knopfUmriss}>
+          Vertrag vorher durchgehen
+        </KaufLink>
+      </div>
     ) : null;
   const zusageStatus = t.schritte.find((x) => x.id === 'ZUSAGE')?.status;
   const zusageAktion =
@@ -115,7 +85,6 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
         Finanzierung anfragen
       </Link>
     ) : null;
-  const beurkundenFehler = vorschau && !vorschau.ok ? vorschau.fehler[0] : undefined;
 
   return (
     <div className="max-w-6xl">
@@ -169,7 +138,7 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
               />
             ))}
           </ol>
-          {fehler && !pruefOffen && !abbruchOffen ? (
+          {fehler && !abbruchOffen ? (
             <p role="alert" className="mt-3 mb-0 font-medium text-critical">
               {fehler}
             </p>
@@ -212,22 +181,6 @@ function TrackerMitSpiel({ t, lernmodus }: { t: TrackerAnsicht; lernmodus: boole
           ) : null}
         </aside>
       </div>
-
-      <Pruefschritt
-        offen={pruefOffen}
-        onSchliessen={() => setPruefOffen(false)}
-        frage={pruefung?.frage ?? 'Kaufvertrag beurkunden?'}
-        zusammenfassung={pruefung?.zusammenfassung ?? []}
-        vorschau={vorschau}
-        offenePunkte={[
-          ...(pruefung?.offenePunkte.map((text) => ({ text })) ?? []),
-          ...(beurkundenFehler ? [{ text: FEHLER_TEXTE[beurkundenFehler.code] }] : []),
-        ]}
-        aktionText={pruefung?.aktionText ?? 'Kaufvertrag beurkunden'}
-        onBestaetigen={beurkunden}
-        fehler={fehler}
-        erwartung={{ wert: erwartung, onChange: setErwartung }}
-      />
 
       <Dialog
         offen={abbruchOffen}

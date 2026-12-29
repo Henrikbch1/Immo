@@ -142,9 +142,10 @@ function sichtTitel(s: Spielstand, d: Deal, welt: Welt | null): string {
   try {
     const sicht = spielerSicht(s, d.angebotId);
     const region = welt?.regionen.find((r) => r.id === sicht.regionId)?.name ?? sicht.regionId;
-    return `Eigentumswohnung mit ${flaeche(sicht.expose.flaecheM2x100)}, ${region}`;
+    const art = sicht.objektart === 'MFH' ? 'Mehrfamilienhaus' : 'Eigentumswohnung';
+    return `${art} mit ${flaeche(sicht.expose.flaecheM2x100)}, ${region}`;
   } catch {
-    return 'Eigentumswohnung';
+    return 'Objekt';
   }
 }
 
@@ -194,7 +195,7 @@ function dealZeile(s: Spielstand, d: Deal, phase: Phase, preis: number | null, b
     case 'BEZAHLT':
       return `Bezahlt. Die Übergabe folgt ${monatLang(d.termine.nlw ?? s.uhr.monat)}.`;
     case 'BESTAND':
-      return 'Abgeschlossen: Die Wohnung ist in deinem Bestand. Besitz, Nutzen und Lasten sind übergegangen, im Grundbuch stehst du erst später.';
+      return 'Abgeschlossen: Das Objekt ist in deinem Bestand. Besitz, Nutzen und Lasten sind übergegangen, im Grundbuch stehst du erst später.';
     case 'ABGEBROCHEN':
     case 'VERLOREN':
       return d.ende ? ENDE_GRUND_TEXT[d.ende.grund] : 'Der Kauf ist beendet.';

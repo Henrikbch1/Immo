@@ -271,6 +271,12 @@ const kauf = createRoute({
   beforeLoad: nurAktuellesSpiel,
   component: lazyRouteComponent(() => import('./seiten/kauf/Tracker.tsx'), 'Tracker'),
 });
+const notarRoute = createRoute({
+  getParentRoute: () => wurzel,
+  path: '/spiel/$spielId/markt/kaeufe/$dealId/notar',
+  beforeLoad: nurAktuellesSpiel,
+  component: lazyRouteComponent(() => import('./seiten/kauf/Notar.tsx'), 'Notar'),
+});
 
 // Finanzierung (S-17): Anfrage in vier Schritten (Kauf und Schritt in der URL) und Bankentscheidung je Kauf.
 const AnfrageSeite = lazyRouteComponent(() => import('./seiten/finanzierung/Anfrage.tsx'), 'Anfrage');
@@ -836,6 +842,7 @@ const routeTree = wurzel.addChildren([
   suchauftraegeRoute,
   kaeufe,
   kauf,
+  notarRoute,
   anfrage,
   entscheidung,
   bericht,

@@ -282,7 +282,12 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     n.code === 'DEAL_VERLOREN'
   ) {
     return (
-      <p className="mt-0 mb-4">
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-5">
+        {n.code === 'NOTARENTWURF' ? (
+          <Link to="/spiel/$spielId/markt/kaeufe/$dealId/notar" params={params} className={textLink}>
+            Zum Notartermin
+          </Link>
+        ) : null}
         <Link to="/spiel/$spielId/markt/kaeufe/$dealId" params={params} className={textLink}>
           Zum Kauf
         </Link>
