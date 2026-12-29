@@ -4,6 +4,8 @@
  * (`wertKern`, INV-17): `Kaufgebot = Wert × (1 − Abschlag + σ · z)`, nie über dem Listenpreis. Die Nachfrage sinkt mit dem Überpreis.
  */
 
+import { rundePreis } from '../angebote/logik.ts';
+import { angebotParameter } from '../angebote/parameter.ts';
 import { normalzahl } from '../bewertung/sichten.ts';
 import { expDet } from '../kern/detmath.ts';
 import { type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
@@ -66,7 +68,8 @@ export function poissonAnzahl(z: Zufall, lambda: number): number {
 export function gebotsPreis(wertCent: number, listenCent: number, z: Zufall): Cents | null {
   const faktor = EINS - pw('sale.abschlag') + pw('sale.gebot.sigma') * normalzahl(z);
   const roh = roundHalfAwayFromZero((wertCent * faktor) / EINS);
-  const preis = Math.min(roh, listenCent);
+  // Käufer bieten glatte Beträge, wie Verkäufer sie verlangen; der Listenpreis selbst gilt, wie er ist.
+  const preis = roh >= listenCent ? listenCent : Math.min(rundePreis(roh, angebotParameter()), listenCent);
   if (preis < roundHalfAwayFromZero((listenCent * pw('sale.gebot.minAnteil')) / EINS)) return null;
   return cents(preis);
 }

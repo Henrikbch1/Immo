@@ -1,13 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { befehl, validieren } from '../befehle/befehle.ts';
 import { sichtSpieler } from '../bewertung/sichten.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
+import { strom } from '../kern/zufall.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { regionStatisch } from '../welt/typen.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
-import { VERKAUF_UEBERGAENGE, verkaufUebergangErlaubt } from './logik.ts';
+import { interessentenImMonat, VERKAUF_UEBERGAENGE, verkaufUebergangErlaubt } from './logik.ts';
 import { aktiverVorgang, verkaufsVorschau } from './select.ts';
 import type { VerkaufStatus, Verkaufsvorgang } from './typen.ts';
 
@@ -51,6 +53,26 @@ describe('Zustandsautomat des Verkaufs', () => {
         expect(verkaufUebergangErlaubt(von, nach)).toBe(VERKAUF_UEBERGAENGE[von].includes(nach));
     expect(VERKAUF_UEBERGAENGE.VOLLZOGEN).toEqual([]);
     expect(VERKAUF_UEBERGAENGE.ABGEBROCHEN).toEqual([]);
+  });
+});
+
+describe('Kaufgebote', () => {
+  it('sind glatte Beträge oder genau der Listenpreis', () => {
+    const listen = 28_734_567;
+    const gebote = Array.from({ length: 60 }, (_, i) =>
+      interessentenImMonat(
+        (...k) => strom('5eed0000000000000000000000000001', 'SALE', ...k),
+        'V1',
+        (300 + i) as MonthIndex,
+        28_700_000,
+        listen,
+        'MAKLER',
+        1,
+      ),
+    ).flat();
+    expect(gebote.length).toBeGreaterThan(20);
+    for (const g of gebote) expect(g.preisCent === listen || g.preisCent % 50_000 === 0).toBe(true);
+    expect(gebote.some((g) => g.preisCent < listen)).toBe(true);
   });
 });
 
