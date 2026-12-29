@@ -369,3 +369,46 @@ export function standNachJahren(jahre: number): { stand: Spielstand; envelope: R
   for (let i = 0; i < jahre * 12; i++) s = monatsSchritt(s, welt);
   return verpacke(entsperrePost(s));
 }
+
+/** Neues Spiel ein Jahr nach dem Start, in dem gerade Kurzarbeit angekündigt wurde (Z29 T7). */
+export function standMitKurzarbeit(): Record<string, unknown> {
+  const welt = weltDerApp();
+  let s = neuesSpiel({ profilId: 'S1', seed: SEED, welt, leben: true });
+  for (let i = 0; i < 13; i++) s = monatsSchritt(s, welt);
+  const katalogId = 'E-P3-kurzarbeit';
+  const id = `EV-${s.uhr.monat}-${katalogId}-spielerId=S1`;
+  const frist = plusMonate(s.uhr.monat, 1);
+  const refs = { spielerId: 'S1' };
+  return huelle({
+    ...entsperrePost(s),
+    ereignisse: {
+      ...s.ereignisse,
+      instanzen: {
+        [id]: {
+          id,
+          katalogId,
+          kontextRefs: refs,
+          erzeugtMonat: s.uhr.monat,
+          fristMonat: frist,
+          status: 'OFFEN',
+          nachrichtId: 'N-LEBEN',
+          params: {},
+        },
+      },
+    },
+    posteingang: {
+      ...entsperrePost(s).posteingang,
+      'N-LEBEN': {
+        id: 'N-LEBEN',
+        code: 'EREIGNIS',
+        monat: s.uhr.monat,
+        params: { katalogId, instanzId: id, ...refs },
+        gelesen: false,
+        stoppt: true,
+        optionen: ['sparen', 'weiter'],
+        status: 'OFFEN',
+        frist,
+      },
+    },
+  });
+}
