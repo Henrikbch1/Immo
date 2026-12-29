@@ -117,7 +117,7 @@ test('Merkliste: drei Angebote vergleichen, Annahmen ändern, nur Unterschiede, 
     const dritte = await page.getByLabel('Rechte Spalte').locator('option').nth(2).textContent();
     await page.getByLabel('Rechte Spalte').selectOption('2');
     await expect(tabelle.getByRole('columnheader').nth(1)).toContainText(
-      (dritte ?? '').split(', ')[1] as string,
+      (dritte ?? '').split(', ')[0] as string,
     );
   }
   await expect(tabelle.getByRole('row', { name: /^Lage/ })).toBeVisible();

@@ -110,7 +110,7 @@ test('Kauf von der Suche bis zum Nutzen-Lasten-Wechsel (S1, Standardprofil)', as
   await expect(page.getByRole('button', { name: 'Vom Kauf zurücktreten' })).toHaveCount(0);
 
   // Weiter bis zum Nutzen-Lasten-Wechsel: das Objekt steht im Bestand.
-  const fertig = page.getByText(/^Abgeschlossen: Die Wohnung ist in deinem Bestand/);
+  const fertig = page.getByText(/^Abgeschlossen: Das Objekt ist in deinem Bestand/);
   for (let i = 0; i < 8 && !(await fertig.isVisible()); i++) await naechsterMonat(page);
   await expect(fertig).toBeVisible();
 

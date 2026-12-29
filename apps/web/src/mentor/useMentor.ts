@@ -46,13 +46,16 @@ export function useMentor(): MentorZustand {
   const aktiv = useMemo(() => (lage ? aktiveThemen(lage) : []), [lage]);
   const [besuch, setBesuch] = useState<{ pfad: string; thema: ThemaId | null }>({ pfad, thema: null });
   const imBesuch = besuch.pfad === pfad ? besuch.thema : null;
-  const hinweis = lage
-    ? waehleHinweis(
-        aktiv.map((a) => a.thema),
-        { stufe: lage.hilfestufe, monat: lage.monat, besuch: imBesuch },
-        verlauf,
-      )
-    : null;
+  // Nur im Spiel: Auf der Startseite wäre der ausführliche Hinweis verbraucht, bevor es losgeht.
+  const bereich = bereichAusPfad(pfad);
+  const hinweis =
+    lage && bereich
+      ? waehleHinweis(
+          aktiv.map((a) => a.thema),
+          { stufe: lage.hilfestufe, monat: lage.monat, besuch: imBesuch },
+          verlauf,
+        )
+      : null;
   const monat = lage?.monat ?? null;
 
   useEffect(() => {
@@ -72,5 +75,5 @@ export function useMentor(): MentorZustand {
     if (neu !== v) mentorSpeicher.schreibe(neu);
   }, [lage, aktiv]);
 
-  return { pfad, bereich: bereichAusPfad(pfad), monat, aktiv, hinweis };
+  return { pfad, bereich, monat, aktiv, hinweis };
 }
