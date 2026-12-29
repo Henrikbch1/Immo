@@ -24,7 +24,7 @@ Mit 60 Regionen dauert ein Monatsschritt 11,7 ms, der Spielstand ist nach einem 
 ## Abnahme für Henrik
 1. Neues Spiel starten: Die Startregion lässt sich nach Bundesland wählen, alle 16 Länder stehen zur Wahl.
 2. Im Markt „Bayern“ wählen und ein Exposé öffnen: Die Grunderwerbsteuer im Kalkulator beträgt 3,5 %.
-3. Ein altes Spiel laden: Es läuft mit seinen bisherigen Regionen und Preisen weiter, ohne Fehlermeldung.
+3. Ein altes Spiel laden und einen Monat weiterspielen: Die Preise in deinen bisherigen Regionen springen nicht, die neuen Regionen kommen dazu.
 
 ## Offen
 - LR-63, LR-74: Die Faktoren für Lageklasse B bis D sind angenommen. Eine Eichung bräuchte Angebotsmieten je Kreis mit freier Lizenz.
