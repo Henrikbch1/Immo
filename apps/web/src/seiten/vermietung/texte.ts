@@ -1,4 +1,4 @@
-import type { BewerberPruefung, EinheitStatus, Mietgrenze } from '@immo/sim-core';
+import type { BewerberPruefung, EinheitStatus, MietartWahl, Mietgrenze } from '@immo/sim-core';
 import { formatMonatLang } from '@immo/ui';
 import { euro } from '../../spiel/texte.ts';
 
@@ -58,4 +58,32 @@ export function grenzeText(g: Mietgrenze, regionName: string): string {
 export function herkunftText(g: Mietgrenze): string | null {
   if (!g.quelle) return null;
   return `Quelle: ${g.quelle}, Stand ${standText(g.stand)}. Die Vergleichsmiete ist geschätzt aus der Marktmiete der Region.`;
+}
+
+export type Mietart = 'STANDARD' | 'STAFFEL' | 'INDEX';
+
+export const MIETART_TITEL: Readonly<Record<Mietart, string>> = {
+  STANDARD: 'Standardvertrag',
+  STAFFEL: 'Staffelmiete',
+  INDEX: 'Indexmiete',
+};
+
+/** Was die Art später erlaubt und was sie ausschließt. */
+export const MIETART_FOLGE: Readonly<Record<Mietart, string>> = {
+  STANDARD:
+    'Du kannst die Miete bis zur Vergleichsmiete anheben, frühestens alle 15\u00a0Monate. Der Mieter muss zustimmen.',
+  STAFFEL:
+    'Die Miete steigt jedes Jahr von selbst um einen festen Betrag. Solange die Staffel läuft, ist jede andere Erhöhung ausgeschlossen, auch nach einer Modernisierung.',
+  INDEX:
+    'Die Miete folgt den Verbraucherpreisen. Du erklärst die Anpassung höchstens einmal im Jahr, der Mieter muss nicht zustimmen. Eine Erhöhung auf die Vergleichsmiete ist ausgeschlossen.',
+};
+
+export const INDEX_DECKEL_STAND =
+  'Der Bundestag hat das am 17. Dezember 2026 beschlossen, der Bundesrat muss noch zustimmen. Das Spiel rechnet schon damit.';
+
+/** Die vereinbarte Art der Miete als Satz. */
+export function mietartText(w: MietartWahl | undefined): string {
+  if (w === undefined) return 'Standardvertrag ohne vereinbarte Erhöhungen.';
+  if (w.art === 'INDEX') return 'Indexmiete: Die Miete folgt den Verbraucherpreisen.';
+  return `Staffelmiete: jedes Jahr ${euro(w.schrittCent, true)} mehr, ${w.jahre === 1 ? 'ein Jahr' : `${w.jahre}\u00a0Jahre`} lang.`;
 }

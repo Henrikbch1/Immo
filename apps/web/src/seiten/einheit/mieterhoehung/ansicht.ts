@@ -14,6 +14,7 @@ import {
 } from '@immo/sim-core';
 import { formatProzentAusBp, formatZahl, parseDeZahl } from '@immo/ui';
 import { euro, monatLang } from '../../../spiel/texte.ts';
+import { INDEX_DECKEL_STAND } from '../../vermietung/texte.ts';
 
 export const WEG_TITEL: Readonly<Record<Rechtsgrundlage, string>> = {
   VERGLEICHSMIETE_558: 'Anpassung an die ortsübliche Vergleichsmiete (§ 558 BGB)',
@@ -71,6 +72,8 @@ export interface IndexAnsicht {
   wirksamAb: MonthIndex;
   /** Rechenweg als Satz: Miete mal neuer Index durch Basisindex. */
   rechnung: string;
+  /** Satz zum Deckel, wenn er die Anpassung verkleinert. */
+  deckel: string | null;
 }
 
 export interface ErhoehungsAnsicht {
@@ -132,7 +135,11 @@ export function erhoehungsAnsicht(s: Spielstand, welt: Welt, mvId: string): Erho
     ? {
         mieteCent: idx.mieteCent,
         wirksamAb: idx.wirksamAb,
-        rechnung: `${euro(p.aktuelleMieteCent, true)} mal ${indexText(idx.aktuell)} durch ${indexText(idx.basis)} ergibt ${euro(idx.mieteCent, true)}.`,
+        rechnung: `${euro(p.aktuelleMieteCent, true)} mal ${indexText(idx.aktuell)} durch ${indexText(idx.basis)} ergibt ${euro(idx.ohneDeckelCent ?? idx.mieteCent, true)}.`,
+        deckel:
+          idx.ohneDeckelCent !== undefined
+            ? `Vom Anstieg über ${formatProzentAusBp(ALLE_PARAMETER['lease.index.deckel.schwelle'].wert, 0)} im Jahr zählt hier nur die Hälfte: Erlaubt sind ${euro(idx.mieteCent, true)}. ${INDEX_DECKEL_STAND}`
+            : null,
       }
     : null;
   const versand = idx ? idx.fruehesterVersand : p.fruehesterVersand;

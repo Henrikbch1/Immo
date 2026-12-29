@@ -2,7 +2,7 @@ import { ausweisVomObjekt } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { pflichtangaben } from '../../komponenten/energie/texte.ts';
-import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -13,13 +13,14 @@ import { LektionLink } from '../uebung/UebungsRahmen.tsx';
 import { vermietungAnsicht } from './ansicht.ts';
 import { BewerberListe } from './BewerberListe.tsx';
 import { Inserat } from './Inserat.tsx';
-import { EINHEIT_STATUS_TEXT } from './texte.ts';
+import { EINHEIT_STATUS_TEXT, mietartText } from './texte.ts';
 
 /** S-23 Vermietung: Inserat festlegen, Bewerber vergleichen und prüfen, Mietvertrag schließen. */
 export function Vermietung() {
   const { einheitId } = useParams({ strict: false }) as { einheitId: string };
   const { stand, ladezustand } = useSpiel();
   const [meldung, setMeldung] = useState('');
+  const [aendern, setAendern] = useState(false);
   const a = stand ? vermietungAnsicht(stand, weltDerApp(), einheitId) : null;
 
   if (!stand || !a) {
@@ -55,7 +56,7 @@ export function Vermietung() {
       <p className="mt-0 mb-2 text-lg">
         Status: {EINHEIT_STATUS_TEXT[e.status]}.
         {e.inserat
-          ? ` Inseriert für ${euro(e.inserat.kaltmieteCent, true)} kalt seit ${monatKurz(e.inserat.ab)}.`
+          ? ` Inseriert für ${euro(e.inserat.kaltmieteCent, true)} kalt seit ${monatKurz(e.inserat.ab)}.${e.inserat.mietart ? ` ${mietartText(e.inserat.mietart)}` : ''}`
           : ''}
       </p>
       <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
@@ -93,6 +94,21 @@ export function Vermietung() {
             Worauf es ankommt: <LektionLink id="l41" titel="Mieter finden" />
           </p>
         </section>
+      ) : null}
+      {inseriert && !aendern ? (
+        <button type="button" className={`${knopfUmriss} mt-6`} onClick={() => setAendern(true)}>
+          Inserat ändern
+        </button>
+      ) : null}
+      {inseriert && aendern ? (
+        <Inserat
+          stand={stand}
+          a={a}
+          onFertig={(text) => {
+            setAendern(false);
+            setMeldung(text);
+          }}
+        />
       ) : null}
 
       {e.status === 'VERTRAG' ? (

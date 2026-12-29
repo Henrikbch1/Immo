@@ -132,7 +132,7 @@ describe('S-35 Lektion (Z20 T3)', () => {
     expect(screen.getByText(/dem Beispiel: 32\sm² für 95\.000\s€/)).toBeTruthy();
     expect(naechsteLektion('l20')?.id).toBe('l21');
     expect(naechsteLektion('l21')?.id).toBe('l24');
-    expect(naechsteLektion('l42')?.id).toBe('l19');
+    expect(naechsteLektion('l44')?.id).toBe('l19');
   });
 
   it('unbekannte Lektion: Hinweis mit Weg zur Akademie', () => {

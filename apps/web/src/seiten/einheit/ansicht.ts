@@ -1,5 +1,15 @@
 /** Einheit-Seite (S-22): Vertrag, Mieter und Zustand einer vermieteten Einheit, rein aus dem Spielstand. */
-import { cents, type MonthIndex, mieteAm, plusMonate, type Spielstand, sollCent } from '@immo/sim-core';
+import {
+  cents,
+  type Mietvertrag,
+  type MonthIndex,
+  mieteAm,
+  plusMonate,
+  type Spielstand,
+  sollCent,
+  staffelEnde,
+} from '@immo/sim-core';
+import { euro, monatLang } from '../../spiel/texte.ts';
 
 /** Zahlungseingang eines Monats gegen das Soll (Kaltmiete und Vorauszahlung), aus dem Journal. */
 export type ZahlungsStand = 'VOLL' | 'TEIL' | 'AUSFALL';
@@ -41,6 +51,18 @@ const ART_TEXT: Readonly<Record<string, string>> = {
   STAFFEL: 'Staffelmiete',
 };
 
+/** Art des Vertrags, bei einer Staffel mit der nächsten Stufe. */
+function vertragsartText(mv: Mietvertrag, monat: MonthIndex): string {
+  const art = ART_TEXT[mv.art] ?? mv.art;
+  const naechste = mv.staffel?.find((x) => x.ab > monat);
+  if (naechste) return `${art}, ab ${monatLang(naechste.ab)} ${euro(naechste.kaltmieteCent, true)}`;
+  const ende = staffelEnde(mv);
+  if (ende === null) return art;
+  return monat < ende
+    ? `${art}, letzte Stufe erreicht, bis ${monatLang((ende - 1) as MonthIndex)} fest`
+    : `${art}, ausgelaufen`;
+}
+
 export function einheitSicht(s: Spielstand, einheitId: string): EinheitSicht | null {
   const e = s.einheiten[einheitId];
   if (!e) return null;
@@ -50,7 +72,7 @@ export function einheitSicht(s: Spielstand, einheitId: string): EinheitSicht | n
     objektId: e.objektId,
     mvId: mv?.id ?? null,
     kaltmieteCent: mv?.kaltmieteCent ?? null,
-    vertragsart: mv ? (ART_TEXT[mv.art] ?? mv.art) : null,
+    vertragsart: mv ? vertragsartText(mv, s.uhr.monat) : null,
     beginn: mv?.beginn ?? null,
     letzteErhoehung: mv?.letzteErhoehung ?? null,
     rueckstandCent: mv?.rueckstandCent ?? 0,
