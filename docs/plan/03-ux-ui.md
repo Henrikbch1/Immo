@@ -1905,7 +1905,7 @@ Je Komponente: **Zweck · Varianten · Zustände · A11y**. Jede Komponente hat 
 | **K-19** | **Bottom Sheet** | Erklärung, Filter, Details auf < 840 px | halbe Höhe · volle Höhe · Vollseite | gezogen, geschlossen; **nie gestapelt** | `role="dialog"`, Griff mit Knopf-Alternative (Ziehen immer ersetzbar, 2.5.7), Fokus hinein/zurück, Fokusfalle, Esc / System-Zurück schließt, Hintergrund inert, `scroll-padding` verhindert Verdeckung |
 | **K-20** | **Seitenpanel** | nicht-modale Erklär-Spalte / Mentor (840–1199 px) und angeheftet (≥ 1200 px) | angeheftet · überlagernd | angeheftet aktualisiert live | `complementary`/Region mit Überschrift, Fokus auf Überschrift beim Öffnen, Esc schließt (nicht bei angeheftet), verdeckt nie fokussierte Felder (2.4.11) |
 | **K-23/K-24** | **Toast / Banner** | Rückmeldung (3.5) | Toast mit Rückgängig · Banner Info/Warnung/Kritisch | Banner einklappbar | `role="status"` (höflich) / `role="alert"` nur Stufe 3 (3.6); Toast pausiert bei Fokus/Hover, ≥ 8 s |
-| **K-26** | **Mentor-Hinweis** | proaktiver Hinweis (3.10) | Karte im Inhalt | gesehen / „Später“ / „nicht mehr“ | Region, kein Fokusraub, drei Knöpfe, höchstens einer je Screen |
+| **K-26** | **Mentor-Hinweis** | proaktiver Hinweis (3.10) | Karte im Inhalt | gesehen / „Später“ / „nicht mehr“ | Region, kein Fokusraub, drei Knöpfe, höchstens einer je Screen; ausführlich nur beim ersten Mal im Spielmonat, danach eine Zeile (29.12.2026) |
 
 **Querschnitts-Tests je Komponente:** (1) Tastatur komplett, (2) axe ohne Verstöße in Hell/Dunkel/Kontrast, (3) 320 px und 200 % Zoom, (4) Screenreader-Text prüfbar (`getByRole`-Name im Test), (5) reduzierte Bewegung, (6) beide Dichten, (7) Zustandsmatrix im Storybook (visuelle Regression, 7.2).
 

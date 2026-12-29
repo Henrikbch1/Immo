@@ -1,18 +1,19 @@
 import { LEKTION_TITEL, MENTOR, type ThemaId } from '@immo/content';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ausblenden, einblenden, type Hinweis, spaeter } from '../mentor/daempfung.ts';
 import { mentorSpeicher } from '../mentor/verlauf.ts';
 import { knopfUmriss, textLink } from './knopf.ts';
 import { TextMitBegriffen } from './TextMitBegriffen.tsx';
 
-/** Schon angesagte Hinweise (Thema und Monat): jede Ansage nur einmal (03 O-03 A11y). */
+/** Schon gezeigte Hinweise (Thema und Monat): jede Ansage nur einmal (03 O-03 A11y), ausführlich nur beim ersten Mal. */
 const angesagt = new Set<string>();
 
 /**
  * Proaktiver Hinweis des Mentors (03 O-03, K-26): kleine Karte oben im Inhalt, nie modal, ohne Fokusraub. Drei Knöpfe
  * (AK-O03-2): „Warum zeigst du mir das?“, „Später“ (bis zum nächsten Spielmonat), „Nicht mehr zu diesem Thema“
- * (mit Rückgängig, wieder einschaltbar in den Einstellungen).
+ * (mit Rückgängig, wieder einschaltbar in den Einstellungen). Auf den nächsten Seiten desselben Monats steht nur noch eine
+ * Zeile mit „Lesen“, damit die Karte nicht auf jeder Seite den Inhalt verdrängt.
  */
 export function MentorKarte({
   hinweis,
@@ -26,7 +27,16 @@ export function MentorKarte({
   const [warum, setWarum] = useState(false);
   const [aus, setAus] = useState<ThemaId | null>(null);
   const [ansage, setAnsage] = useState('');
+  // Stand beim Betreten der Seite: Was hier zum ersten Mal erscheint, bleibt bis zum Seitenwechsel ausführlich.
+  const [vorher] = useState(() => new Set(angesagt));
+  const [lesen, setLesen] = useState(false);
   const thema = hinweis ? MENTOR.themen[hinweis.thema] : null;
+  const titelRef = useRef<HTMLHeadingElement>(null);
+
+  // Der Knopf „Lesen“ verschwindet beim Aufklappen, also geht der Fokus auf die Überschrift.
+  useEffect(() => {
+    if (lesen) titelRef.current?.focus();
+  }, [lesen]);
 
   useEffect(() => {
     if (!thema || monat === null) return;
@@ -67,6 +77,35 @@ export function MentorKarte({
     );
   }
   if (!hinweis || !thema || monat === null) return live;
+  if (!lesen && vorher.has(`${thema.id}:${monat}`)) {
+    return (
+      <section
+        aria-labelledby="mentor-hinweis-titel"
+        className="mb-6 flex max-w-3xl flex-wrap items-center gap-x-5 border-l-4 border-l-primary pl-4"
+      >
+        <h2 id="mentor-hinweis-titel" className="m-0 text-base">
+          <span className="font-normal text-muted">Mentor: </span>
+          {thema.titel}
+        </h2>
+        <button
+          type="button"
+          className={`${textLink} min-h-11 cursor-pointer border-0 bg-transparent p-0`}
+          aria-expanded={false}
+          aria-describedby="mentor-hinweis-titel"
+          onClick={() => setLesen(true)}
+        >
+          Lesen
+        </button>
+        <button
+          type="button"
+          className={`${textLink} min-h-11 cursor-pointer border-0 bg-transparent p-0`}
+          onClick={() => mentorSpeicher.aendere((v) => spaeter(v, thema.id, monat))}
+        >
+          Später
+        </button>
+      </section>
+    );
+  }
   const lektionTitel = thema.lektion ? LEKTION_TITEL[thema.lektion] : undefined;
   return (
     <section
@@ -75,7 +114,7 @@ export function MentorKarte({
     >
       {live}
       <p className="m-0 text-sm text-muted">Hinweis vom Mentor</p>
-      <h2 id="mentor-hinweis-titel" className="mt-0.5 mb-0 text-xl">
+      <h2 id="mentor-hinweis-titel" ref={titelRef} tabIndex={-1} className="mt-0.5 mb-0 text-xl outline-none">
         {thema.titel}
       </h2>
       {fakt ? <p className="mt-2 mb-0 font-medium">{fakt}</p> : null}
