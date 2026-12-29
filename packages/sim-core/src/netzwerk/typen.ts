@@ -17,7 +17,10 @@ export interface Kontakt {
   letztesTreffen: MonthIndex;
   /** Gemeinsame Geschäfte bisher (wächst nur). */
   geschaefte: number;
-  /** Im Spielstand gezählte Geschäfte beim letzten Abgleich (`zaehleGeschaefte`), damit keines doppelt zählt. */
+  /**
+   * Im Spielstand gezählte Geschäfte beim letzten Abgleich (`zaehleGeschaefte`), damit keines doppelt zählt. Verschwinden
+   * Aufträge mit einem verkauften Objekt, sinkt die Zahl mit; bis zum Monatsende kann sie dadurch unter 0 liegen.
+   */
   gezaehlt: number;
 }
 

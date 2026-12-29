@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cents, type Objekt, type ObjektMangel } from '@immo/sim-core';
+import { cents, fenster15Stand, type Objekt, type ObjektMangel, type Spielstand } from '@immo/sim-core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,6 +48,7 @@ vi.mock('../../spiel/hooks.ts', async (orig) => ({
 
 holder.welt = TEST_WELT;
 const { ObjektDetail } = await import('./ObjektDetail.tsx');
+const { grenzeText } = await import('./Maengel.tsx');
 afterEach(cleanup);
 
 async function storeMitLeerstand(): Promise<SpielStore> {
@@ -138,6 +139,19 @@ describe('Objekt-Detail (S-21)', () => {
     };
     const bereich = () => screen.getByRole('region', { name: 'Mängel' });
 
+    it('Steuergrenze: Betrag nach der Sanierung, darüber die Folge, außerhalb der drei Jahre nichts', async () => {
+      await mitMaengeln([]);
+      const s = holder.store?.get().stand as Spielstand;
+      const f = fenster15Stand(s, 'O1', s.uhr.monat);
+      const schwelle = f?.schwelleCent as number;
+      expect(grenzeText(s, 'O1', schwelle - (f?.verbrauchtCent as number))).toContain(
+        'zählen zur Steuergrenze',
+      );
+      expect(grenzeText(s, 'O1', schwelle + 1)).toContain('über die Abschreibung statt sofort');
+      const spaeter = { ...s, uhr: { ...s.uhr, monat: ((f?.ende as number) + 1) as typeof s.uhr.monat } };
+      expect(grenzeText(spaeter, 'O1', schwelle)).toBeNull();
+    });
+
     it('ein verdeckter Mangel sieht genauso aus wie keiner (INV-09)', async () => {
       const a = await mitMaengeln([]);
       const ohne = bereich().textContent;
@@ -152,6 +166,7 @@ describe('Objekt-Detail (S-21)', () => {
       const text = () => (bereich().textContent ?? '').replace(/[\u00a0\u202f]/g, ' ');
       expect(text()).toContain('7.123 €');
       expect(text()).toContain('(geschätzt)');
+      expect(text()).toMatch(/Steuergrenze .*\(15 % der Gebäudekosten\)/);
       const knopf = screen.getByRole('button', { name: /sanieren lassen, fertig im/ });
       act(() => fireEvent.click(knopf));
       expect(text()).toContain('Die Sanierung läuft');

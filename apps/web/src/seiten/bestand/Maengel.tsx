@@ -1,5 +1,6 @@
 import {
   bekannteMaengel,
+  fenster15Stand,
   type Objekt,
   type ObjektMangel,
   pw,
@@ -46,7 +47,12 @@ export function Maengel({ stand, objekt }: { stand: Spielstand; objekt: Objekt }
                 <span className="font-medium">{mangelName(m.code, m.bauteil)}</span>
                 <span className="tabular shrink-0 font-semibold">{euro(m.kostenCent, true)}</span>
               </p>
-              <p className="mt-1 mb-2 text-muted">{folge(m, vermietet(stand, objekt.id))}</p>
+              <p className="mt-1 mb-2 text-muted">
+                {folge(m, vermietet(stand, objekt.id))}
+                {m.code === 'FEUCHTE' && m.fertig === undefined
+                  ? ` ${grenzeText(stand, objekt.id, m.kostenCent) ?? ''}`
+                  : null}
+              </p>
               {m.code === 'FEUCHTE' && m.fertig === undefined ? (
                 <button
                   type="button"
@@ -91,6 +97,18 @@ export function Maengel({ stand, objekt }: { stand: Spielstand; objekt: Objekt }
       ) : null}
     </section>
   );
+}
+
+/** Was die Sanierung von der 15-%-Grenze verbraucht (S-30); `null` außerhalb der ersten drei Jahre und bei geerbten Objekten. */
+export function grenzeText(stand: Spielstand, objektId: string, kostenCent: number): string | null {
+  const f = fenster15Stand(stand, objektId, stand.uhr.monat);
+  if (!f || f.geschlossen) return null;
+  const danach = f.verbrauchtCent + kostenCent;
+  const grenze = `${euro(danach, true)} von ${euro(f.schwelleCent, true)}`;
+  const quote = formatProzentAusBp(pw('tax.fenster15.schwelle'), 0);
+  return danach > f.schwelleCent
+    ? `Damit gehst du über die Steuergrenze für Arbeiten in den ersten drei Jahren (${quote} der Gebäudekosten): ${grenze}. Alle diese Kosten wirken dann über die Abschreibung statt sofort.`
+    : `Die Kosten zählen zur Steuergrenze für Arbeiten in den ersten drei Jahren (${quote} der Gebäudekosten). Danach sind ${grenze} verbraucht.`;
 }
 
 function vermietet(stand: Spielstand, objektId: string): boolean {

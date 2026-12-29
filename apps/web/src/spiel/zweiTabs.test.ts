@@ -70,6 +70,21 @@ describe('Zwei Tabs, ein Autosave-Slot (B-04)', () => {
     expect(hash(a)).toBe(hash(b));
   });
 
+  it('im anderen Tab gelöscht: Der Tab zeigt kein Spiel mehr und legt es nicht wieder an', async () => {
+    const { a, b, db } = await zweiTabs(1);
+    await b.gleicheTabsAb();
+    expect(b.get().anderswoGeloescht).toBe(false);
+    await a.loesche();
+    await b.gleicheTabsAb();
+    expect(b.get()).toMatchObject({ stand: null, anderswoGeloescht: true, speicherstatus: 'ruhe' });
+    await b.gespeichert();
+    expect((await ladeSpiel('auto', db)).ok).toBe(false);
+    // Ein neues Spiel in diesem Tab geht ohne Konflikt.
+    b.starte('S1');
+    await b.gespeichert();
+    expect(b.get()).toMatchObject({ speicherstatus: 'gespeichert', anderswoGeloescht: false });
+  });
+
   it('zieht der Tab während des Abgleichs, gewinnt keiner still: Konflikt', async () => {
     const { a, b, db } = await zweiTabs(2);
     const abgleich = b.gleicheTabsAb();
@@ -145,15 +160,21 @@ describe('Zwei Tabs, ein Autosave-Slot (B-04)', () => {
     expect(await imSlot(db)).toBe(hash(a));
   });
 
-  it('ein neues Spiel im anderen Tab wird übernommen, ein gelöschtes nicht', async () => {
+  it('ein neues Spiel im anderen Tab wird übernommen, auch nachdem dieser Tab ein altes gelöscht fand', async () => {
     const { a, b } = await zweiTabs(1);
     a.starte('S2');
     await a.gespeichert();
     await b.gleicheTabsAb();
     expect(b.get().stand?.meta.profilId).toBe('S2');
+    // Bis 29.12.2026 blieb das gelöschte Spiel hier stehen, und der nächste Zug legte es wieder an (ZQ2 T10).
     await a.loesche();
     await b.gleicheTabsAb();
-    expect(b.get().stand?.meta.profilId).toBe('S2');
+    expect(b.get().stand).toBeNull();
+    a.starte('S3');
+    await a.gespeichert();
+    await b.gleicheTabsAb();
+    expect(b.get()).toMatchObject({ anderswoGeloescht: false });
+    expect(b.get().stand?.meta.profilId).toBe('S3');
   });
 
   it('zwei Tabs legen gleichzeitig einen Spielstand an: zwei Slots, keiner überschrieben', async () => {

@@ -1,3 +1,4 @@
+import { produce } from 'immer';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { aktiveAngebotIds, maklerSatzKaeufer } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
@@ -12,9 +13,17 @@ import { pw } from '../parameter/parameter.ts';
 import { type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
 import { MPB_GILT, monate, reichesSpiel, startMitObjekt, tue, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
+import { entferneObjekt } from '../verkauf/vollzug.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
-import { monatsendeKontakt, nachlassBp, nachTreffen, startBeziehung, tippChanceBp } from './logik.ts';
+import {
+  monatsendeKontakt,
+  nachlassBp,
+  nachTreffen,
+  startBeziehung,
+  tippChanceBp,
+  zaehleGeschaefte,
+} from './logik.ts';
 import { NETZWERK_PARAMETER } from './parameter.ts';
 import { handwerkerNachlassBp, kontaktSicht } from './select.ts';
 import { type Kontakt, teileKontaktId } from './typen.ts';
@@ -152,6 +161,47 @@ describe('Geschäfte und Verfall', () => {
       geschaefte: 1,
       beziehung: pw('player.netzwerk.start') + pw('player.netzwerk.geschaeft.HANDWERKER'),
     });
+  });
+
+  it('ein Verkauf nimmt dem Handwerker keinen Auftrag, der im selben Monat dazukommt', () => {
+    let s = tue(mitObjekt, WELT, {
+      typ: 'massnahmePlanen',
+      objektId: 'O1',
+      bauteil: 'BAD',
+      umfang: 'INSTANDSETZUNG',
+    });
+    const p = Object.keys(s.projekte)[0] as string;
+    s = tue(s, WELT, { typ: 'angeboteEinholen', projektId: p });
+    s = tue(s, WELT, { typ: 'beauftragen', projektId: p, angebotNr: 2 });
+    const offen = (x: Spielstand) =>
+      zaehleGeschaefte(x, HANDWERKER) - (x.netzwerk?.kontakte[HANDWERKER]?.gezaehlt ?? 0);
+    // Einmal schon gezählt, einmal noch offen: Der Verkauf ändert in beiden Fällen nichts daran.
+    for (const gezaehlt of [1, 0]) {
+      const mit = mitKontakt(s, HANDWERKER, 30);
+      const k = mit.netzwerk?.kontakte[HANDWERKER] as Kontakt;
+      const vorher = { ...mit, netzwerk: { kontakte: { [HANDWERKER]: { ...k, gezaehlt } } } };
+      const nachher = produce(vorher, (d) => entferneObjekt(d, 'O1'));
+      expect(nachher.objekte.O1).toBeUndefined();
+      expect(offen(nachher)).toBe(offen(vorher));
+    }
+  });
+
+  it('ein Verkauf über den Makler zählt bei ihm als Geschäft, ein privater nicht', () => {
+    const verkauft = (kanal: 'MAKLER' | 'PRIVAT') => {
+      const wert = mitObjekt.angebote[mitObjekt.objekte.O1?.angebotId as string]?.preisCent as number;
+      let s = tue(mitObjekt, WELT, { typ: 'verkaufStarten', objektId: 'O1', kanal, listenpreisCent: wert });
+      for (let i = 0; i < 48 && !s.verkauf.vollzogen.O1; i++) {
+        const v = s.verkauf.vorgaenge.V1;
+        const g = v?.status === 'VERMARKTUNG' ? v.gebote.find((x) => x.status === 'OFFEN') : undefined;
+        if (g) s = tue(s, WELT, { typ: 'angebotAnnehmen', vorgangId: 'V1', geboteId: g.id });
+        s = monatsSchritt(s, WELT);
+      }
+      expect(s.verkauf.vollzogen.O1).toBeDefined();
+      return zaehleGeschaefte(s, MAKLER);
+    };
+    const gekauft = zaehleGeschaefte(mitObjekt, MAKLER);
+    expect(verkauft('MAKLER')).toBe(gekauft + 1);
+    expect(verkauft('PRIVAT')).toBe(gekauft);
   });
 });
 

@@ -14,4 +14,5 @@ export const ANFANG: SpielZustand = {
   meldung: null,
   konflikt: null,
   uebernommen: null,
+  anderswoGeloescht: false,
 };
