@@ -213,8 +213,8 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
         max={15}
         hinweis={hinweis(
           hilfe,
-          undefined,
-          ansicht.zinsIstBeispiel ? (
+          herkunft.zins,
+          herkunft.zins ? undefined : ansicht.zinsIstBeispiel ? (
             <span className="flex flex-wrap items-center gap-2">
               Beispielzins Ende 2026{' '}
               <StatusBadge status={P_ZINS.status} quelle={P_ZINS.quelle} stand={P_ZINS.stand} />

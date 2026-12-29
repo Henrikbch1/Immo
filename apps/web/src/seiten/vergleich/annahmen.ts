@@ -1,12 +1,12 @@
 /**
  * Deine Annahmen für Marktliste und Vergleich: Eigenkapital, Zins, Tilgung. Was du änderst, bleibt auf diesem Gerät und gilt nur
- * für dieses Spiel. Alles andere folgt der Vorgabe, also deinem Konto und den Beispielwerten.
+ * für dieses Spiel. Alles andere folgt der Vorgabe: deinem Konto, dem Bauzins im Spiel und der Standardtilgung.
  */
-import { type Bp, type Cents, eur, prozent, type Spielstand, type Welt } from '@immo/sim-core';
+import { type Bp, beispielzins, type Cents, eur, prozent, type Spielstand, type Welt } from '@immo/sim-core';
 import { useMemo, useState } from 'react';
 import { gueltig } from '../../komponenten/Zahlenfeld.tsx';
 import { lokalerSpeicher } from '../../spiel/lokal.ts';
-import { euroText, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
+import { euroText, P_TILGUNG, prozentText } from '../kalkulator/ansicht.ts';
 import { gebundenInAnderenKaeufen, RESERVE_MONATE } from '../kauf/ansicht.ts';
 
 /** Als Text wie im Formular. */
@@ -34,7 +34,7 @@ export function freiesEigenkapital(s: Spielstand, welt: Welt | null): number {
 export function standardAnnahmen(s: Spielstand, welt: Welt | null): Annahmen {
   return {
     eigenkapital: euroText(Math.floor(freiesEigenkapital(s, welt) / 100_000) * 100_000),
-    zins: prozentText(P_ZINS.wert),
+    zins: prozentText(beispielzins(s)),
     tilgung: prozentText(P_TILGUNG.wert),
   };
 }
@@ -57,6 +57,12 @@ function eigene(s: Spielstand, gespeichert: { spiel: string; werte: Partial<Anna
   return Object.fromEntries(
     FELDER.flatMap((f) => (ok(f, gespeichert.werte[f]) ? [[f, gespeichert.werte[f]]] : [])),
   );
+}
+
+/** Was gerade gilt, ohne Formular: zum Vorbelegen des Kalkulators. `eigen` nennt die Felder, die du gesetzt hast. */
+export function meineAnnahmen(s: Spielstand, welt: Welt | null): { werte: Annahmen; eigen: readonly Feld[] } {
+  const meine = eigene(s, annahmenSpeicher.lese());
+  return { werte: { ...standardAnnahmen(s, welt), ...meine }, eigen: Object.keys(meine) as Feld[] };
 }
 
 export interface AnnahmenZahlen {

@@ -60,6 +60,14 @@ test('Markt: Überschuss mit eigenen Annahmen, danach sortieren und filtern, Ann
   await page.goto('./#/spiel/aktuell/markt/merkliste');
   await page.getByRole('link', { name: '2 Angebote vergleichen' }).click();
   await expect(page.getByText(/^Annahmen für alle: 150\.000/)).toBeVisible();
+  // Exposé und Kalkulator rechnen mit denselben Annahmen und kommen auf denselben Betrag.
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW&sort=ueberschuss');
+  const liste = /Überschuss ([\d.]+)\s€/.exec((await angebote(page).first().textContent()) ?? '')?.[1];
+  await angebote(page).first().click();
+  await expect(page.getByText(`Beim Angebotspreis bleiben dir etwa ${liste}`)).toBeVisible();
+  await page.getByRole('link', { name: 'Im Kalkulator rechnen' }).click();
+  await expect(page.getByLabel('Eigenkapital')).toHaveValue('150.000');
+  await expect(page.getByText('Herkunft: deine Annahme aus dem Markt')).toBeVisible();
 });
 
 test('Merkliste: drei Angebote vergleichen, Annahmen ändern, nur Unterschiede, eins entfernen', async ({

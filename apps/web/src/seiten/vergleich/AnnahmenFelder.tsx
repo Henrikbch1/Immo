@@ -11,11 +11,14 @@ export function AnnahmenFelder({
   titel,
   annahmen,
   offen: anfangsOffen = false,
+  einspaltig = false,
   children,
 }: {
   titel: string;
   annahmen: MeineAnnahmen;
   offen?: boolean;
+  /** Für schmale Spalten: die Felder untereinander. */
+  einspaltig?: boolean;
   /** Wofür die Annahmen hier gelten, über den Feldern. */
   children?: ReactNode;
 }) {
@@ -30,7 +33,7 @@ export function AnnahmenFelder({
         {NBSP}% Tilgung
       </summary>
       {children}
-      <div className="grid grid-cols-1 gap-4 mittel:grid-cols-3">
+      <div className={`grid grid-cols-1 gap-4 ${einspaltig ? '' : 'mittel:grid-cols-3'}`}>
         <Zahlenfeld
           label="Eigenkapital"
           hinweis={`Vorbelegt mit deinem Konto ohne Reserve für ${RESERVE_MONATE} Monate und ohne Geld für laufende Käufe.`}
@@ -42,6 +45,7 @@ export function AnnahmenFelder({
         />
         <Zahlenfeld
           label="Sollzins"
+          hinweis="Geschätzt. Folgt dem Bauzins im Spiel, bis du ihn änderst."
           einheit="%"
           wert={text.zins}
           onChange={(v) => setze('zins', v)}

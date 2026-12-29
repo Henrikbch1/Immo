@@ -11,7 +11,6 @@ import { Link, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { AusweisBereich } from '../../komponenten/energie/AusweisBereich.tsx';
 import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.tsx';
-import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { mangelName } from '../../spiel/gewerk.ts';
@@ -26,6 +25,7 @@ import { holeMarktPosition } from '../markt/rueckkehr.ts';
 import { BesichtigungsBereich } from '../rundgang/BesichtigungsBereich.tsx';
 import { UnterlagenBereich } from '../unterlagen/UnterlagenBereich.tsx';
 import { ausweisSichtbar, geprueftAnzahl, wissensZeilen } from './ansicht.ts';
+import { Durchrechnen } from './Durchrechnen.tsx';
 import { EinheitenListe } from './EinheitenListe.tsx';
 import { ExposeKopf } from './ExposeKopf.tsx';
 import { ExposeText } from './ExposeText.tsx';
@@ -114,7 +114,6 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
     (e) => e.ergebnis === 'FERTIG' && e.art !== 'BESICHTIGUNG' && !(e.art === 'UNTERLAGEN' && ungelesen),
   );
   const summe = befunde.reduce((n, [, k]) => n + k, 0);
-  const kalkulatorSuche = { spiel: SPIEL_ID, angebot: sicht.id };
   const haus = sicht.objektart === 'MFH';
   const objektName = haus
     ? `Mehrfamilienhaus mit ${sicht.einheiten?.length ?? 0} Einheiten und ${flaeche(sicht.expose.flaecheM2x100)}`
@@ -237,27 +236,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             flaecheM2x100={sicht.expose.flaecheM2x100}
           />
 
-          <section aria-labelledby="rechnen-titel">
-            <h2 id="rechnen-titel" className="mt-0 mb-2 text-xl">
-              Durchrechnen
-            </h2>
-            <p className="mt-0 mb-3 text-muted">
-              Der Kalkulator rechnet mit deinem besten Wissen: Geprüftes vor Spanne vor Exposé.
-            </p>
-            <Link to="/rechner/kalkulator" search={kalkulatorSuche as never} className={knopfPrimaer}>
-              Im Kalkulator rechnen
-            </Link>
-            <p className="mt-3 mb-0">
-              <Link
-                to="/spiel/$spielId/markt/$angebotId/muster"
-                params={{ spielId: SPIEL_ID, angebotId: sicht.id } as { spielId: string; angebotId: string }}
-                search={{ stufe: 1 } as never}
-                className={textLink}
-              >
-                Geführte Prüfung in fünf Schritten
-              </Link>
-            </p>
-          </section>
+          <Durchrechnen stand={stand} sicht={sicht} />
           <p className="m-0 text-sm text-muted">Stand: {monatLang(stand.uhr.monat)}.</p>
         </aside>
       </div>

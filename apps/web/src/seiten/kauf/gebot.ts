@@ -5,6 +5,7 @@
  */
 import {
   type BestaetigungAbstand,
+  beispielzins,
   type Cents,
   cents,
   dokumenteSicht,
@@ -20,7 +21,7 @@ import {
 import { euro } from '../../spiel/texte.ts';
 import { belege } from '../../spiel/unterlagen.ts';
 import { bestaetigungsPruefer } from '../bank/pruefer.ts';
-import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
+import { euroText, kalkulationsEingabeAus, P_TILGUNG, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 import { gebundenInAnderenKaeufen, RESERVE_MONATE } from './ansicht.ts';
 
@@ -106,7 +107,7 @@ export function gebotEingabe(
     ...vor,
     kaufpreis: euroText(sicht.preisCent),
     eigenkapital: euroText(ekCent),
-    zins: prozentText(P_ZINS.wert),
+    zins: prozentText(beispielzins(s)),
     tilgung: prozentText(P_TILGUNG.wert),
   });
   return e ? { e, ekCent } : null;

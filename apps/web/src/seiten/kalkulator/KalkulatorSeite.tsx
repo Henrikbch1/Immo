@@ -5,6 +5,7 @@ import { textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpielAuswahl } from '../../spiel/hooks.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { meineAnnahmen } from '../vergleich/annahmen.ts';
 import { Kalkulator } from './Kalkulator.tsx';
 import type { KalkulatorSuche } from './suche.ts';
 import { vorbelegungAusSicht } from './vorbelegung.ts';
@@ -35,7 +36,20 @@ export function KalkulatorSeite({ suche }: { suche: KalkulatorSuche }) {
     if (!angebotId || !stand || !Object.hasOwn(stand.angebote, angebotId)) return null;
     const sicht = spielerSicht(stand, angebotId);
     const region = weltDerApp().regionen.find((r) => r.id === sicht.regionId);
-    return vorbelegungAusSicht(sicht, region, stand.einstellungen.annahmen);
+    const v = vorbelegungAusSicht(sicht, region, stand.einstellungen.annahmen);
+    // Dieselbe Finanzierung wie in Marktliste und Vergleich, sonst zeigt jede Seite einen anderen Überschuss.
+    const { werte, eigen } = meineAnnahmen(stand, weltDerApp());
+    const von = (feld: keyof typeof werte, vorgabe: string) =>
+      eigen.includes(feld) ? 'deine Annahme aus dem Markt' : vorgabe;
+    return {
+      eingabe: { ...v.eingabe, ...werte },
+      herkunft: {
+        ...v.herkunft,
+        eigenkapital: von('eigenkapital', 'dein Konto ohne Reserve und laufende Käufe'),
+        zins: von('zins', 'Bauzins im Spiel, geschätzt'),
+        tilgung: von('tilgung', 'Annahme'),
+      },
+    };
   }, [stand, angebotId]);
 
   if (suche.spiel && suche.spiel !== SPIEL_ID) {

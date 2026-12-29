@@ -55,10 +55,12 @@ export function useMassstab(b: number, t: number) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const beob = new ResizeObserver(([e]) => {
-      const { width, height } = e?.contentRect ?? { width: 0, height: 0 };
+    const miss = ({ width, height }: { width: number; height: number }) => {
       if (width > 0 && height > 0) setJePx(Math.max(b / width, t / height));
-    });
+    };
+    // Einmal sofort: Der Beobachter meldet sich erst nach dem ersten Bild, bis dahin wären Marken und Schrift zu klein oder zu groß.
+    miss(el.getBoundingClientRect());
+    const beob = new ResizeObserver(([e]) => miss(e?.contentRect ?? { width: 0, height: 0 }));
     beob.observe(el);
     return () => beob.disconnect();
   }, [b, t]);

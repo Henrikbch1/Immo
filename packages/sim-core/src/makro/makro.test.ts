@@ -1,12 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
+import { bp } from '../kern/geld.ts';
 import { monthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
 import { makroBis, makroSchritt, makroStart } from './logik.ts';
 import { makroParameter } from './parameter.ts';
-import { aktuellerBauzins, mietIndex, preisIndex } from './select.ts';
+import { aktuellerBauzins, beispielzins, mietIndex, preisIndex } from './select.ts';
 import type { MakroZustand } from './typen.ts';
 
 const P = makroParameter();
@@ -33,6 +34,13 @@ describe('Makro (02 §2.1)', () => {
       regime: 'NORMAL',
       regimeDauer: 0,
     });
+  });
+
+  it('Der Beispielzins startet bei 4 % und bewegt sich mit dem Bauzins', () => {
+    const z = makroStart(P);
+    expect(beispielzins({ makro: z })).toBe(400);
+    expect(beispielzins({ makro: { ...z, bauzins10Bp: bp(610) } })).toBe(580);
+    expect(beispielzins({ makro: { ...z, bauzins10Bp: bp(20) } })).toBe(0);
   });
 
   it('Pfad ist deterministisch und ganzzahlig, anderer Seed gibt anderen Pfad', () => {

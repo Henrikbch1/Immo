@@ -1,12 +1,13 @@
-import { aktiveAngebotIds, neuesSpiel, spielerSicht } from '@immo/sim-core';
+import { aktiveAngebotIds, cents, neuesSpiel, spielerSicht } from '@immo/sim-core';
 import { describe, expect, it } from 'vitest';
+import { tragSaetze } from '../expose/Durchrechnen.tsx';
 import { WELT } from '../finanzierung/testHilfe.ts';
 import { kalkulatorAnsicht } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 import { annahmenZahlen, standardAnnahmen } from '../vergleich/annahmen.ts';
 import { filtere, marktListe } from './ansicht.ts';
 import { marktSucheAus } from './suche.ts';
-import { ueberschussRechner, ueberschussText } from './ueberschuss.ts';
+import { tragfaehigkeit, ueberschussRechner, ueberschussText } from './ueberschuss.ts';
 import { alleZeilen } from './zeilen.ts';
 
 const S = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt: WELT });
@@ -34,6 +35,38 @@ describe('Überschuss je Angebot', () => {
     expect(mehr(id) as number).toBeGreaterThan(RECHNER(id) as number);
     expect(annahmenZahlen({ ...AN, zins: '' })).toBeNull();
     expect(ueberschussRechner(S, WELT, null)(id)).toBeNull();
+  });
+
+  it('nennt den Preis ohne Zuschuss: dort trägt es sich, 1.000 € darüber nicht mehr', () => {
+    let geprueft = 0;
+    for (const z of ZEILEN.filter((x) => x.istMieteCent > 0).slice(0, 12)) {
+      const sicht = spielerSicht(S, z.id);
+      const region = WELT.regionen.find((r) => r.id === z.regionId);
+      const zahlen = annahmenZahlen(AN);
+      const t = tragfaehigkeit(S, sicht, region, zahlen);
+      expect(t?.ueberschussCent).toBe(RECHNER(z.id));
+      const preis = t?.preisOhneZuschussCent as number;
+      if (preis === 0) continue;
+      const bei = (p: number) =>
+        tragfaehigkeit(S, { ...sicht, preisCent: cents(p) }, region, zahlen)?.ueberschussCent as number;
+      expect(bei(preis)).toBeGreaterThanOrEqual(0);
+      expect(bei(preis + 200_000)).toBeLessThan(0);
+      geprueft++;
+    }
+    expect(geprueft).toBeGreaterThan(5);
+  });
+
+  it('sagt Zuschuss, Überschuss und den aussichtslosen Fall in ganzen Sätzen', () => {
+    expect(tragSaetze({ ueberschussCent: -18_040, preisOhneZuschussCent: 7_100_000 }, 10_000_000)).toEqual([
+      'Beim Angebotspreis zahlst du etwa 180\u00a0€ im Monat zu.',
+      'Ohne Zuschuss ginge es bis etwa 71.000\u00a0€, das sind 29\u00a0% weniger.',
+    ]);
+    expect(tragSaetze({ ueberschussCent: 4_510, preisOhneZuschussCent: 11_200_000 }, 10_000_000)[1]).toBe(
+      'Bis etwa 112.000\u00a0€ müsstest du nichts zuzahlen.',
+    );
+    expect(tragSaetze({ ueberschussCent: -5_000, preisOhneZuschussCent: 0 }, 10_000_000)[1]).toContain(
+      'Kosten liegen über der Miete',
+    );
   });
 
   it('sortiert absteigend und lässt mit „Trägt sich selbst“ nur Angebote ohne Zuschuss übrig', () => {
