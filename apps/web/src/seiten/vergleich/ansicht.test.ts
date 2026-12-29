@@ -2,7 +2,8 @@ import { type Angebot, aktiveAngebotIds, neuesSpiel, type Spielstand } from '@im
 import { parseDeZahl } from '@immo/ui';
 import { describe, expect, it } from 'vitest';
 import { WELT } from '../finanzierung/testHilfe.ts';
-import { type Gruppe, standardAnnahmen, vergleichAnsicht } from './ansicht.ts';
+import { standardAnnahmen } from './annahmen.ts';
+import { type Gruppe, vergleichAnsicht } from './ansicht.ts';
 import { idsAus, mitIds, vergleichSucheAus } from './suche.ts';
 
 const S = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt: WELT });

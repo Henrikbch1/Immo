@@ -15,9 +15,11 @@ import {
   type WeltLand,
 } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
+import { flaeche } from '../../spiel/texte.ts';
 
 import { PLATTFORM_NAME, senkungBp } from './plattformen.ts';
 import { ALLE_REGIONEN, LANGE_AB, landAusSuche, type MarktSortierung, type MarktSuche } from './suche.ts';
+import { OHNE_UEBERSCHUSS, type Ueberschuss } from './ueberschuss.ts';
 import { abstaende } from './vergleichspreis.ts';
 
 export {
@@ -39,6 +41,7 @@ export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   preis: 'Preis aufsteigend',
   preisM2: 'Preis je m² aufsteigend',
   rendite: 'Bruttorendite absteigend',
+  ueberschuss: 'Überschuss absteigend',
   abstand: 'Günstig im Vergleich',
   dauer: 'Am längsten am Markt',
 };
@@ -200,18 +203,16 @@ export function aufPlattform(z: MarktZeile, plattform: Inserat['plattform']): Ma
 /** Titel eines Angebots aus dem Exposé: Art, Einheiten, Fläche. */
 export function angebotTitel(a: AngebotSicht): string {
   const flaecheX100 = a.expose.flaecheM2x100;
-  if (a.objektart !== 'MFH') return `Eigentumswohnung, ${formatFlaeche(flaecheX100)}`;
+  if (a.objektart !== 'MFH') return `Eigentumswohnung, ${flaeche(flaecheX100)}`;
   const n = a.einheiten?.length ?? 0;
-  return `Mehrfamilienhaus, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${formatFlaeche(flaecheX100)}`;
+  return `Mehrfamilienhaus, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${flaeche(flaecheX100)}`;
 }
 
-function formatFlaeche(x100: number): string {
-  const m2 = x100 / 100;
-  const text = Number.isInteger(m2) ? String(m2) : m2.toFixed(1).replace('.', ',');
-  return `${text} m²`;
-}
-
-export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): MarktZeile[] {
+export function filtere(
+  zeilen: readonly MarktZeile[],
+  suche: MarktSuche,
+  ueberschuss: Ueberschuss = OHNE_UEBERSCHUSS,
+): MarktZeile[] {
   const land = landAusSuche(suche.region);
   const { plattform, renditeMin } = suche;
   const dort = plattform ? zeilen.flatMap((z) => aufPlattform(z, plattform) ?? []) : zeilen;
@@ -224,17 +225,25 @@ export function filtere(zeilen: readonly MarktZeile[], suche: MarktSuche): Markt
       (!suche.gesenkt || z.preisgesenkt) &&
       (!suche.lange || z.alterMonate >= LANGE_AB) &&
       (renditeMin === undefined || z.bruttorenditeBp >= renditeMin) &&
-      (!suche.bestaetigt || z.bestaetigt === true),
+      (!suche.bestaetigt || z.bestaetigt === true) &&
+      // Zuletzt, weil er als Einziger eine Rechnung kostet.
+      (!suche.traegt || (ueberschuss(z.id) ?? -1) >= 0),
   );
 }
 
 /** Stabil: bei Gleichstand entscheidet die Id (Reihenfolge in der Liste ändert sich nicht zufällig). */
-export function sortiere(zeilen: readonly MarktZeile[], sort: MarktSortierung = 'neu'): MarktZeile[] {
+export function sortiere(
+  zeilen: readonly MarktZeile[],
+  sort: MarktSortierung = 'neu',
+  ueberschuss: Ueberschuss = OHNE_UEBERSCHUSS,
+): MarktZeile[] {
   const schluessel: Record<MarktSortierung, (a: MarktZeile, b: MarktZeile) => number> = {
     neu: (a, b) => a.alterMonate - b.alterMonate,
     preis: (a, b) => a.preisCent - b.preisCent,
     preisM2: (a, b) => a.preisJeM2Cent - b.preisJeM2Cent,
     rendite: (a, b) => b.bruttorenditeBp - a.bruttorenditeBp,
+    // Ohne Miete ans Ende: Dort gibt es nichts zu rechnen.
+    ueberschuss: (a, b) => (ueberschuss(b.id) ?? -1e12) - (ueberschuss(a.id) ?? -1e12),
     // Ohne Vergleich ans Ende: Darüber lässt sich nichts sagen.
     abstand: (a, b) => (a.abstandBp ?? 1e9) - (b.abstandBp ?? 1e9),
     dauer: (a, b) => b.alterMonate - a.alterMonate,
@@ -244,8 +253,12 @@ export function sortiere(zeilen: readonly MarktZeile[], sort: MarktSortierung = 
 }
 
 /** Liste für die Anzeige: erst filtern, dann sortieren. */
-export function marktListe(alle: readonly MarktZeile[], suche: MarktSuche): MarktZeile[] {
-  return sortiere(filtere(alle, suche), suche.sort ?? 'neu');
+export function marktListe(
+  alle: readonly MarktZeile[],
+  suche: MarktSuche,
+  ueberschuss?: Ueberschuss,
+): MarktZeile[] {
+  return sortiere(filtere(alle, suche, ueberschuss), suche.sort ?? 'neu', ueberschuss);
 }
 
 export function hatFilter(suche: MarktSuche): boolean {
@@ -258,16 +271,21 @@ export function hatFilter(suche: MarktSuche): boolean {
     suche.plattform !== undefined ||
     suche.gesenkt === true ||
     suche.lange === true ||
-    suche.renditeMin !== undefined
+    suche.renditeMin !== undefined ||
+    suche.traegt === true
   );
 }
 
 export type MarktLeer = { art: 'keinMarkt' } | { art: 'gefiltert'; hinweis: string } | { art: 'liste' };
 
 /** Leerzustand: noch keine Angebote im Spiel oder Filter, die alles ausschließen (mit Hinweis, was am meisten ausschließt). */
-export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): MarktLeer {
+export function leerZustand(
+  alle: readonly MarktZeile[],
+  suche: MarktSuche,
+  ueberschuss?: Ueberschuss,
+): MarktLeer {
   if (alle.length === 0) return { art: 'keinMarkt' };
-  if (filtere(alle, suche).length > 0) return { art: 'liste' };
+  if (filtere(alle, suche, ueberschuss).length > 0) return { art: 'liste' };
   const ohne: { text: string; suche: MarktSuche }[] = [];
   if (suche.region !== undefined)
     ohne.push({ text: 'die gewählte Region', suche: { ...suche, region: undefined } });
@@ -287,7 +305,11 @@ export function leerZustand(alle: readonly MarktZeile[], suche: MarktSuche): Mar
   if (suche.lange)
     ohne.push({ text: 'die Auswahl „seit drei Monaten am Markt“', suche: { ...suche, lange: undefined } });
   if (suche.bestaetigt) ohne.push({ text: 'deine Bestätigung', suche: { ...suche, bestaetigt: undefined } });
-  const beste = ohne.map((o) => ({ ...o, n: filtere(alle, o.suche).length })).sort((a, b) => b.n - a.n)[0];
+  if (suche.traegt)
+    ohne.push({ text: 'die Auswahl „Trägt sich selbst“', suche: { ...suche, traegt: undefined } });
+  const beste = ohne
+    .map((o) => ({ ...o, n: filtere(alle, o.suche, ueberschuss).length }))
+    .sort((a, b) => b.n - a.n)[0];
   const hinweis =
     beste && beste.n > 0
       ? `Am meisten schließt ${beste.text} aus. Ohne diesen Filter wären es ${beste.n} ${beste.n === 1 ? 'Angebot' : 'Angebote'}.`

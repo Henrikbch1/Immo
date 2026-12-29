@@ -3,16 +3,15 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
-import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
-import { RESERVE_MONATE } from '../kauf/ansicht.ts';
-import { type Annahmen, type Spalte, standardAnnahmen, vergleichAnsicht, type Zelle } from './ansicht.ts';
+import { AnnahmenFelder } from './AnnahmenFelder.tsx';
+import { useAnnahmen } from './annahmen.ts';
+import { type Spalte, vergleichAnsicht, type Zelle } from './ansicht.ts';
 import { idsAus, mitIds, VERGLEICH_MAX, type VergleichSuche } from './suche.ts';
 
-const NBSP = '\u00a0';
 const FELD =
   'mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-2 text-fg fokus-am-rahmen';
 
@@ -42,12 +41,13 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
   const navigate = useNavigate();
   const welt = weltDerApp();
   const ids = idsAus(suche);
-  const [annahmen, setAnnahmen] = useState<Annahmen>(() => standardAnnahmen(stand, welt));
+  const annahmen = useAnnahmen(stand, welt);
+  const { eigenkapital, zins, tilgung } = annahmen.text;
   const nur = suche.nurUnterschiede === true;
   const [schmal] = useState(istSchmal);
   const a = useMemo(
-    () => vergleichAnsicht(stand, welt, ids, annahmen, nur),
-    [stand, welt, suche.ids, annahmen, nur],
+    () => vergleichAnsicht(stand, welt, ids, { eigenkapital, zins, tilgung }, nur),
+    [stand, welt, suche.ids, eigenkapital, zins, tilgung, nur],
   );
   const setze = (neu: VergleichSuche) =>
     void navigate({ to: '.', search: neu as never, replace: true, resetScroll: false });
@@ -65,41 +65,9 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
             Alle Spalten rechnen mit demselben Eigenkapital, Zins und derselben Tilgung. Was du geprüft hast,
             zählt vor den Angaben im Exposé.
           </p>
-          <details open={!schmal} className="mb-3 max-w-3xl">
-            <summary className="min-h-11 cursor-pointer py-2 font-medium">
-              Annahmen für alle: {annahmen.eigenkapital}
-              {NBSP}€ Eigenkapital, {annahmen.zins}
-              {NBSP}% Zins, {annahmen.tilgung}
-              {NBSP}% Tilgung
-            </summary>
-            <div className="grid grid-cols-1 gap-4 mittel:grid-cols-3">
-              <Zahlenfeld
-                label="Eigenkapital"
-                hinweis={`Vorbelegt mit deinem Konto ohne Reserve für ${RESERVE_MONATE} Monate und ohne Geld für laufende Käufe.`}
-                einheit="€"
-                wert={annahmen.eigenkapital}
-                onChange={(eigenkapital) => setAnnahmen((v) => ({ ...v, eigenkapital }))}
-                min={0}
-                max={20_000_000}
-              />
-              <Zahlenfeld
-                label="Sollzins"
-                einheit="%"
-                wert={annahmen.zins}
-                onChange={(zins) => setAnnahmen((v) => ({ ...v, zins }))}
-                min={0}
-                max={15}
-              />
-              <Zahlenfeld
-                label="Tilgung im ersten Jahr"
-                einheit="%"
-                wert={annahmen.tilgung}
-                onChange={(tilgung) => setAnnahmen((v) => ({ ...v, tilgung }))}
-                min={0.5}
-                max={20}
-              />
-            </div>
-          </details>
+          <div className="mb-3 max-w-3xl">
+            <AnnahmenFelder titel="Annahmen für alle" annahmen={annahmen} offen={!schmal} />
+          </div>
           <label className="mb-3 flex min-h-11 w-fit items-center gap-3">
             <input
               type="checkbox"

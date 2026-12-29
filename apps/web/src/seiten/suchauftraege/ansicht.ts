@@ -30,6 +30,7 @@ export function kriterienAusSuche(s: MarktSuche): { kriterien: Suchkriterien; oh
     s.bestaetigt ? 'Bestätigung' : null,
     s.gesenkt ? 'Preis gesenkt' : null,
     s.lange ? 'Dauer am Markt' : null,
+    s.traegt ? 'Trägt sich selbst' : null,
   ].filter((x) => x !== null);
   return { kriterien, ohne };
 }

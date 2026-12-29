@@ -11,6 +11,7 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { abstandText, alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
 import { orteText } from './plattformen.ts';
 import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
+import { OHNE_UEBERSCHUSS, type Ueberschuss, ueberschussText } from './ueberschuss.ts';
 
 const KANAL_ICON = { PORTAL: Globe, MAKLER: Briefcase, OFFMARKET: KeyRound } as const;
 
@@ -49,9 +50,11 @@ export function AngebotLink({
 export function AngebotsListe({
   zeilen,
   hilfestufe,
+  ueberschuss = OHNE_UEBERSCHUSS,
 }: {
   zeilen: readonly MarktZeile[];
   hilfestufe: Hilfestufe;
+  ueberschuss?: Ueberschuss;
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const rand = useSeitenversatz(ref);
@@ -76,7 +79,7 @@ export function AngebotsListe({
 
   const v = useWindowVirtualizer({
     count: sichtbar,
-    estimateSize: () => 148,
+    estimateSize: () => 172,
     overscan: 8,
     scrollMargin: rand,
   });
@@ -100,7 +103,7 @@ export function AngebotsListe({
               className="absolute inset-x-0 top-0"
               style={{ transform: `translateY(${item.start - v.options.scrollMargin}px)` }}
             >
-              <Zeile z={z} hilfestufe={hilfestufe} offen={sichtbar} />
+              <Zeile z={z} hilfestufe={hilfestufe} offen={sichtbar} ueberschussCent={ueberschuss(z.id)} />
               <div className="absolute right-2 bottom-1">
                 <MerkStern angebotId={z.id} titel={z.titel} />
               </div>
@@ -113,7 +116,17 @@ export function AngebotsListe({
   );
 }
 
-function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe; offen: number }) {
+function Zeile({
+  z,
+  hilfestufe,
+  offen,
+  ueberschussCent,
+}: {
+  z: MarktZeile;
+  hilfestufe: Hilfestufe;
+  offen: number;
+  ueberschussCent: number | null;
+}) {
   const KanalIcon = KANAL_ICON[z.kanal];
   const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
   const hinweis = bierdeckelHinweis(hilfestufe);
@@ -146,7 +159,11 @@ function Zeile({ z, hilfestufe, offen }: { z: MarktZeile; hilfestufe: Hilfestufe
         <span className="tabular">
           Faktor {z.faktorX100 > 0 ? formatZahl(z.faktorX100 / 100, 1) : 'offen'}
         </span>
-        <span className="text-sm text-muted">{hinweis}</span>
+        {/* Auf dem Handy steht der Satz schon über der Liste; hier kostete er je Karte eine Zeile. */}
+        <span className="text-sm text-muted max-mittel:hidden">{hinweis}</span>
+        {ueberschussCent === null ? null : (
+          <span className="tabular basis-full">{ueberschussText(ueberschussCent)}</span>
+        )}
       </span>
       {/* Rechts bleibt Platz für den Stern, der als eigener Knopf neben dem Link liegt (44 px hoch, 96 px breit). */}
       <span className="mt-1 flex min-h-11 flex-wrap content-center items-center gap-x-5 gap-y-1 pr-24 text-sm text-muted">

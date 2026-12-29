@@ -12,6 +12,8 @@ import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
 import { AuftragSpeichern } from '../suchauftraege/AuftragSpeichern.tsx';
+import { AnnahmenFelder } from '../vergleich/AnnahmenFelder.tsx';
+import { annahmenZahlen, useAnnahmen } from '../vergleich/annahmen.ts';
 import { AngebotLink, AngebotsListe } from './AngebotsListe.tsx';
 import {
   ALLE_REGIONEN,
@@ -24,6 +26,7 @@ import {
 } from './ansicht.ts';
 import { Filter } from './Filter.tsx';
 import type { KartenRegion } from './MarktKarte.tsx';
+import { ueberschussRechner } from './ueberschuss.ts';
 import { alleZeilen } from './zeilen.ts';
 
 // Karte und Geodaten (d3-geo) erst laden, wenn der Markt geöffnet wird.
@@ -49,6 +52,12 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const hilfestufe = stand.einstellungen.hilfestufe;
 
   const alle = useMemo(() => alleZeilen(stand, welt, pruefer), [stand, welt, pruefer]);
+  const annahmen = useAnnahmen(stand, welt);
+  const { eigenkapital, zins, tilgung } = annahmen.text;
+  const ueberschuss = useMemo(
+    () => ueberschussRechner(stand, welt, annahmenZahlen({ eigenkapital, zins, tilgung })),
+    [stand, welt, eigenkapital, zins, tilgung],
+  );
   const optionen = useMemo<KartenRegion[]>(() => {
     const n = new Map<string, number>();
     for (const z of alle) n.set(z.regionId, (n.get(z.regionId) ?? 0) + 1);
@@ -64,11 +73,11 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const eigene = stand.spieler.regionId;
   const suche = mitRegion(roh, eigene, optionen.find((o) => o.id === eigene)?.anzahl ?? 0);
   const liste = useMemo(
-    () => marktListe(alle, suche),
+    () => marktListe(alle, suche, ueberschuss),
     // `suche` entsteht bei jedem Aufbau neu, sein Inhalt entscheidet.
-    [alle, JSON.stringify(suche)],
+    [alle, ueberschuss, JSON.stringify(suche)],
   );
-  const leer = leerZustand(alle, suche);
+  const leer = leerZustand(alle, suche, ueberschuss);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);
 
   const hinweise = useMemo(() => offeneHinweiseAller(stand, welt), [stand, welt]);
@@ -169,6 +178,15 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             mitBestaetigung={pruefer !== null}
             vorgabe={roh.region === undefined && suche.region !== undefined}
           />
+          <div className="mt-1 border-t border-border-decor">
+            <AnnahmenFelder titel="Deine Annahmen" annahmen={annahmen}>
+              <p className="mt-0 mb-3 max-w-prose text-sm text-muted">
+                Damit rechnet der Überschuss bei jedem Angebot: Miete minus Kosten, Zins, Tilgung,
+                Instandhaltung und Mietausfall, vor Steuern. Reicht die Miete nicht, steht dort der Zuschuss,
+                den du jeden Monat zahlst.
+              </p>
+            </AnnahmenFelder>
+          </div>
           {zeigeErklaerung(hilfestufe) ? (
             <p className="mt-3 mb-0 max-w-prose text-sm text-muted">
               {hilfestufe === 1
@@ -179,7 +197,12 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
 
           <div className="mt-3 border-t border-border-decor">
             {leer.art === 'liste' ? (
-              <AngebotsListe key={JSON.stringify(suche)} zeilen={liste} hilfestufe={hilfestufe} />
+              <AngebotsListe
+                key={JSON.stringify(suche)}
+                zeilen={liste}
+                hilfestufe={hilfestufe}
+                ueberschuss={ueberschuss}
+              />
             ) : (
               <div className="mt-4 rounded-blatt border border-dashed border-border-control p-6">
                 {leer.art === 'keinMarkt' ? (

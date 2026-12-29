@@ -37,6 +37,31 @@ test('Exposé: Inserate, Preisverlauf und Preis im Vergleich, weiter zum Verglei
   await expect(page.getByRole('table', { name: 'Angebote im Vergleich' })).toBeVisible();
 });
 
+test('Markt: Überschuss mit eigenen Annahmen, danach sortieren und filtern, Annahmen gelten auch im Vergleich', async ({
+  page,
+}) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW&sort=ueberschuss');
+  await expect(angebote(page).first()).toContainText(/(Zuschuss|Überschuss) [\d.]+\s€ im Monat, geschätzt/);
+  await page.getByText(/^Deine Annahmen/).click();
+  await page.getByLabel('Eigenkapital').fill('150.000');
+  await expect(angebote(page).first()).toContainText('Überschuss');
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW&sort=ueberschuss&traegt=true');
+  await expect(page.getByText(/^Aktiv: .*trägt sich selbst$/)).toBeVisible();
+  await expect(page.getByText(/^Deine Annahmen: 150\.000/)).toBeVisible();
+  await expect(angebote(page).first()).toContainText('Überschuss');
+  await axePruefen(page, 'Markt mit Überschuss');
+  for (let i = 0; i < 2; i++)
+    await page
+      .getByRole('button', { name: /^Merken/ })
+      .nth(i)
+      .click();
+  await neuLaden(page);
+  await page.goto('./#/spiel/aktuell/markt/merkliste');
+  await page.getByRole('link', { name: '2 Angebote vergleichen' }).click();
+  await expect(page.getByText(/^Annahmen für alle: 150\.000/)).toBeVisible();
+});
+
 test('Merkliste: drei Angebote vergleichen, Annahmen ändern, nur Unterschiede, eins entfernen', async ({
   page,
 }) => {

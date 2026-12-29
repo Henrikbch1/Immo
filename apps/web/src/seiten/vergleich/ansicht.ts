@@ -15,19 +15,12 @@ import { formatProzentAusBp, formatZahl } from '@immo/ui';
 import { SCHNITT_URTEIL } from '../../spiel/schnitt.ts';
 import { euro, flaeche } from '../../spiel/texte.ts';
 import { geprueftAnzahl } from '../expose/ansicht.ts';
-import { euroText, kalkulatorAnsicht, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
+import { kalkulatorAnsicht } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
-import { gebundenInAnderenKaeufen, RESERVE_MONATE } from '../kauf/ansicht.ts';
 import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
 import { PLATTFORM_NAME } from '../markt/plattformen.ts';
 import { vergleiche } from '../markt/vergleichspreis.ts';
-
-/** Annahmen für alle Spalten, als Text wie im Formular. */
-export interface Annahmen {
-  eigenkapital: string;
-  zins: string;
-  tilgung: string;
-}
+import type { Annahmen } from './annahmen.ts';
 
 export interface Zelle {
   text: string;
@@ -65,20 +58,6 @@ export interface Spalte {
 export interface VergleichAnsicht {
   spalten: Spalte[];
   gruppen: Gruppe[];
-}
-
-/** Freies Eigenkapital wie beim Höchstgebot: Konto minus Reserve minus Geld, das andere Käufe binden. */
-export function freiesEigenkapital(s: Spielstand, welt: Welt | null): number {
-  const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
-  return Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, null, welt));
-}
-
-export function standardAnnahmen(s: Spielstand, welt: Welt | null): Annahmen {
-  return {
-    eigenkapital: euroText(Math.floor(freiesEigenkapital(s, welt) / 100_000) * 100_000),
-    zins: prozentText(P_ZINS.wert),
-    tilgung: prozentText(P_TILGUNG.wert),
-  };
 }
 
 const UNBEKANNT = 'unbekannt';

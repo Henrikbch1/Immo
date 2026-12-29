@@ -3,8 +3,9 @@
  * Prüfstand und Notiz. Liest nur die Spielersicht und den Merkeintrag, nie `wahr` (INV-09).
  */
 import { gemerkteIds, type Spielstand, spielerSicht, type Welt } from '@immo/sim-core';
-import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { euro, monatLang } from '../../spiel/texte.ts';
 import { geprueftAnzahl } from '../expose/ansicht.ts';
+import { angebotTitel } from '../markt/ansicht.ts';
 
 export type VerfuegbarStatus = 'VERFUEGBAR' | 'WEGGEKAUFT' | 'ZURUECKGEZOGEN';
 
@@ -50,7 +51,7 @@ export function merklisteAnsicht(s: Spielstand, welt: Welt | null): MerkZeile[] 
     const status = sicht.status === 'AKTIV' ? 'VERFUEGBAR' : sicht.status;
     return {
       angebotId: id,
-      titel: `Eigentumswohnung mit ${flaeche(sicht.expose.flaecheM2x100)}, ${region}`,
+      titel: `${angebotTitel(sicht)}, ${region}`,
       preisCent: sicht.preisCent,
       preisBeimMerkenCent: eintrag?.preisBeimMerkenCent ?? sicht.preisCent,
       deltaCent: delta,

@@ -13,6 +13,7 @@ import {
   cents,
   hausgeldRichtwert,
   jahrVon,
+  type KalkulationsEingabe,
   type Merkmal,
   type MonthIndex,
   maklerSatzKaeufer,
@@ -21,13 +22,7 @@ import {
   type Wissensstand,
 } from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
-import {
-  BEISPIEL_EINGABE,
-  eingabeAusObjekt,
-  euroText,
-  type KalkulatorEingabe,
-  prozentText,
-} from './ansicht.ts';
+import { BEISPIEL_EINGABE, eingabeAusObjekt, euroText, type KalkulatorEingabe } from './ansicht.ts';
 
 export type Herkunft = Partial<Record<keyof KalkulatorEingabe, string>>;
 
@@ -81,48 +76,59 @@ function wert(sicht: AngebotSicht, m: Merkmal, rueck: number): number {
   return besteSchaetzung(sicht, m)?.wert ?? rueck;
 }
 
+/** Hausgeld und dein Anteil daran: gelesen vor eigener Annahme vor Richtwert. */
+function hausgeldAusSicht(sicht: AngebotSicht, flaecheM2: number, annahmen?: Annahmen) {
+  // Z25: Was du im Wirtschaftsplan angestrichen hast, schlägt jede Annahme.
+  if (sicht.hausgeld) return sicht.hausgeld;
+  const richtwert = hausgeldRichtwert(flaecheM2 * 100);
+  // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
+  const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
+  if (nuJeM2 === undefined) return richtwert;
+  const eigenCent = cents(Math.round(nuJeM2 * flaecheM2));
+  // Dein Anteil kann nicht größer sein als das ganze Hausgeld, sonst ließe sich nichts rechnen.
+  return { eigenCent, gesamtCent: cents(Math.max(eigenCent, richtwert.gesamtCent)) };
+}
+
+/**
+ * Was du über das Objekt weißt, als Rechenvorgabe ohne deine Finanzierung (Eigenkapital, Zins und Tilgung sind die des
+ * Beispiels). Grundlage für das Formular und für die Marktliste, damit beide gleich rechnen.
+ */
+export function objektAusSicht(
+  sicht: AngebotSicht,
+  region: RegionStatisch | undefined,
+  annahmen?: Annahmen,
+): KalkulationsEingabe {
+  const flaeche = wert(sicht, 'WOHNFLAECHE', sicht.expose.flaecheM2x100) / 100;
+  const hausgeld = hausgeldAusSicht(sicht, flaeche, annahmen);
+  return {
+    ...BEISPIELOBJEKT,
+    kaufpreis: sicht.preisCent,
+    flaeche,
+    mieteMonat: cents(wert(sicht, 'IST_MIETE', sicht.expose.istMieteCent)),
+    hausgeldMonat: hausgeld.gesamtCent,
+    hausgeldNichtUmlagefaehigMonat: hausgeld.eigenCent,
+    baujahr: sicht.expose.baujahr,
+    bundesland: region ? BUNDESLAND[region.land] : BEISPIELOBJEKT.bundesland,
+    maklerSatz: maklerSatzKaeufer(sicht),
+  };
+}
+
 /** Formularstand und Herkunft je Feld für ein Angebot aus der Spielersicht. */
 export function vorbelegungAusSicht(
   sicht: AngebotSicht,
   region: RegionStatisch | undefined,
   annahmen?: Annahmen,
 ): Vorbelegung {
-  const flaecheM2 = wert(sicht, 'WOHNFLAECHE', sicht.expose.flaecheM2x100) / 100;
-  const miete = wert(sicht, 'IST_MIETE', sicht.expose.istMieteCent);
+  const objekt = objektAusSicht(sicht, region, annahmen);
   const eingabe: KalkulatorEingabe = {
-    ...BEISPIEL_EINGABE,
-    ...eingabeAusObjekt({
-      ...BEISPIELOBJEKT,
-      kaufpreis: sicht.preisCent,
-      flaeche: flaecheM2,
-      mieteMonat: cents(miete),
-      baujahr: sicht.expose.baujahr,
-      bundesland: region ? BUNDESLAND[region.land] : BEISPIELOBJEKT.bundesland,
-    }),
+    ...eingabeAusObjekt(objekt),
     zins: BEISPIEL_EINGABE.zins,
     tilgung: BEISPIEL_EINGABE.tilgung,
   };
-  const makler = maklerSatzKaeufer(sicht);
-  eingabe.mitMakler = makler !== null;
-  if (makler !== null) eingabe.maklerSatz = prozentText(makler);
-  const richtwert = hausgeldRichtwert(flaecheM2 * 100);
-  eingabe.hausgeld = euroText(richtwert.gesamtCent);
-  eingabe.nichtUmlagefaehig = euroText(richtwert.eigenCent);
-  // Z20: eigene Annahme aus dem Kauf-Review, je m² auf die Fläche dieses Angebots gerechnet.
+  const makler = objekt.maklerSatz ?? null;
   const nuJeM2 = annahmen?.nichtUmlagefJeM2Cent;
-  if (nuJeM2 !== undefined) {
-    const eigen = cents(Math.round(nuJeM2 * flaecheM2));
-    eingabe.nichtUmlagefaehig = euroText(eigen);
-    // Dein Anteil kann nicht größer sein als das ganze Hausgeld, sonst ließe sich nichts rechnen.
-    if (eigen > richtwert.gesamtCent) eingabe.hausgeld = eingabe.nichtUmlagefaehig;
-  }
-  // Z25: Was du im Wirtschaftsplan angestrichen hast, schlägt jede Annahme.
   const gelesen = sicht.hausgeld;
   const laut = sicht.objektart === 'MFH' ? 'laut Kostenaufstellung' : 'laut Wirtschaftsplan';
-  if (gelesen) {
-    eingabe.hausgeld = euroText(gelesen.gesamtCent);
-    eingabe.nichtUmlagefaehig = euroText(gelesen.eigenCent);
-  }
   const herkunft: Herkunft = {
     kaufpreis: 'Angebotspreis',
     flaeche: herkunftText(sicht.wissen.WOHNFLAECHE, (n) => `${formatZahl(n / 100, 0)} m²`),

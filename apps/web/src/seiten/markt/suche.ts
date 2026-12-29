@@ -1,7 +1,15 @@
 /** Suchparameter der Marktseite. Eigene Datei, damit der Router sie lädt, ohne Rechenkern und Texte mitzunehmen (P-03). */
 import type { Objektart, Plattform, WeltLand } from '@immo/sim-core';
 
-export const SORTIERUNGEN = ['neu', 'preis', 'preisM2', 'rendite', 'abstand', 'dauer'] as const;
+export const SORTIERUNGEN = [
+  'neu',
+  'preis',
+  'preisM2',
+  'rendite',
+  'ueberschuss',
+  'abstand',
+  'dauer',
+] as const;
 export type MarktSortierung = (typeof SORTIERUNGEN)[number];
 
 /** Suchparameter der Marktseite; fehlt ein Wert, gilt die Vorgabe (Sortierung `neu`, eigene Region, sonst keine Filter). */
@@ -24,6 +32,8 @@ export interface MarktSuche {
   lange?: true | undefined;
   /** Mindest-Bruttorendite in Basispunkten, eine der Stufen `RENDITE_STUFEN`. */
   renditeMin?: number | undefined;
+  /** Nur Angebote, die mit deinen Annahmen jeden Monat nichts kosten. */
+  traegt?: true | undefined;
 }
 
 /** Ab so vielen Monaten gilt ein Angebot als lange am Markt: Dann fällt im Spiel meist auch der Preis das erste Mal. */
@@ -74,5 +84,6 @@ export function marktSucheAus(roh: Record<string, unknown>): MarktSuche {
   if (roh.lange === true || roh.lange === 'true') suche.lange = true;
   const rendite = RENDITE_STUFEN.find((r) => r === Number(roh.renditeMin));
   if (rendite) suche.renditeMin = rendite;
+  if (roh.traegt === true || roh.traegt === 'true') suche.traegt = true;
   return suche;
 }

@@ -92,6 +92,7 @@ export function Filter({
     suche.nurNeu,
     suche.gesenkt,
     suche.lange,
+    suche.traegt,
   ].filter((x) => x !== undefined).length;
   // Offen nur, wenn beim Öffnen der Seite schon einer wirkt (Deep-Link), sonst beginnt die Liste weiter oben.
   const [weitereOffen] = useState(() => weitere > 0);
@@ -273,6 +274,15 @@ export function Filter({
                 <input
                   type="checkbox"
                   className="size-5 shrink-0 accent-primary"
+                  checked={suche.traegt === true}
+                  onChange={(e) => onAendere({ ...suche, traegt: e.target.checked ? true : undefined })}
+                />
+                Trägt sich selbst
+              </label>
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0 accent-primary"
                   checked={suche.nurNeu === true}
                   onChange={(e) => onAendere({ ...suche, nurNeu: e.target.checked ? true : undefined })}
                 />
@@ -344,6 +354,7 @@ export function Filter({
                 suche.gesenkt ? 'Preis gesenkt' : null,
                 suche.lange ? `seit mindestens ${LANGE_AB} Monaten` : null,
                 suche.bestaetigt ? 'passt zu deiner Bestätigung' : null,
+                suche.traegt ? 'trägt sich selbst' : null,
               ]
                 .filter(Boolean)
                 .join(', ')}

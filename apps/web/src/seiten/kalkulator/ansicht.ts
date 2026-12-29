@@ -45,7 +45,8 @@ export interface KalkulatorEingabe {
 export function eingabeAusObjekt(o: KalkulationsEingabe): KalkulatorEingabe {
   return {
     kaufpreis: euroText(o.kaufpreis),
-    flaeche: formatZahl(o.flaeche),
+    // So genau wie im Exposé, sonst rechnet das Formular mit einer anderen Fläche als die Marktliste.
+    flaeche: formatZahl(o.flaeche, Number.isInteger(o.flaeche) ? 0 : 2),
     miete: euroText(o.mieteMonat),
     hausgeld: euroText(o.hausgeldMonat),
     nichtUmlagefaehig: euroText(o.hausgeldNichtUmlagefaehigMonat),
