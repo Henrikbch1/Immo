@@ -49,6 +49,7 @@ function bewerberA06(ctx: SchrittKontext): void {
           vergleichsmieteCent: grenze.vergleichsmieteCent,
           leerstandBp: region.leerstandBp,
           kanal: inserat.kanal,
+          schnittPunkte: inserat.schnittPunkte,
         });
         const n = Math.max(0, Math.min(bewerberAnzahl(erwartet, z.zahl(9_999)), max - bleiben.length));
         neu = Array.from({ length: n }, (_, i) =>

@@ -1,10 +1,10 @@
 import {
-  type AngebotExpose,
   type HausBild,
   hausBild,
   type ObjektBild,
   objektBild,
-  START_REGION,
+  type PlanAngebot,
+  planAuftrag,
 } from '@immo/sim-core';
 import { GrundrissBereich, HausBereich } from './GrundrissBereich.tsx';
 
@@ -14,22 +14,11 @@ export type Plan = { art: 'ETW'; bild: ObjektBild } | { art: 'MFH'; bild: HausBi
  * Zeichnung zu einem Angebot, auch nach dem Kauf. Nimmt nur Angaben aus dem Exposé: So sieht das Objekt vorher und nachher gleich
  * aus, und die Zeichnung verrät nichts, was erst eine Prüfung zeigt (INV-09).
  */
-export function planAus(
-  seed: string,
-  angebot: {
-    id: string;
-    regionId: string;
-    expose: Pick<AngebotExpose, 'flaecheM2x100' | 'baujahr' | 'einheiten'>;
-  },
-): Plan {
-  const { flaecheM2x100, baujahr, einheiten } = angebot.expose;
-  const kopf = { seed, id: angebot.id, bremen: angebot.regionId === START_REGION.id, baujahr };
-  return einheiten
-    ? {
-        art: 'MFH',
-        bild: hausBild({ ...kopf, flaechenM2x100: einheiten.map((e) => e.flaecheM2x100) }),
-      }
-    : { art: 'ETW', bild: objektBild({ ...kopf, flaecheM2x100 }) };
+export function planAus(seed: string, angebot: PlanAngebot): Plan {
+  const p = planAuftrag(seed, angebot);
+  return p.art === 'MFH'
+    ? { art: 'MFH', bild: hausBild(p.auftrag) }
+    : { art: 'ETW', bild: objektBild(p.auftrag) };
 }
 
 /** Grundriss einer Eigentumswohnung oder das ganze Mehrfamilienhaus. */

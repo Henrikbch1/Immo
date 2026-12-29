@@ -3,9 +3,11 @@ import { formatZahl, gruppiereDeEingabe } from '@immo/ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { type DialogOption, Entscheidungsdialog } from '../../komponenten/Entscheidungsdialog.tsx';
-import { knopfPrimaer } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, textLink } from '../../komponenten/knopf.ts';
+import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { gueltig, Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
+import { SCHNITT_URTEIL, schnittMiete, schnittWirkung } from '../../spiel/schnitt.ts';
 import { euro, FEHLER_TEXTE, monatKurz } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { erwartung, type VermietungAnsicht } from './ansicht.ts';
@@ -122,6 +124,15 @@ export function Inserat({
       {pruefung ? <MietWarnung p={pruefung} /> : null}
 
       <h3 className="mt-6 mb-2 text-lg">Erwartete Bewerber je Preis</h3>
+      {a.schnitt ? (
+        <p className="mt-0 mb-3 max-w-prose">
+          Der Grundriss ist {SCHNITT_URTEIL[a.schnitt.urteil]}. {schnittWirkung(a.schnitt.punkte)}{' '}
+          {schnittMiete(a.schnitt.punkte)}{' '}
+          <ObjektLink objektId={a.einheit.objektId} reiter="einheiten" className={textLink}>
+            Grundriss ansehen
+          </ObjektLink>
+        </p>
+      ) : null}
       <table className="w-full max-w-xl border-collapse text-left">
         <caption className="sr-only">Erwartete Bewerber im Monat bei drei Mieten, selbst inseriert</caption>
         <thead>

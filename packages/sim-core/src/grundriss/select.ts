@@ -1,6 +1,8 @@
 /** Grundriss, Lageplan und Schnitt zu einem Angebot. Liest nur öffentliche Angaben aus dem Exposé (INV-09). */
+import type { AngebotExpose } from '../angebote/typen.ts';
 import { strom } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
+import { START_REGION } from '../spieler/startprofile.ts';
 import { erzeugeGrundriss, type GrundrissZufall } from './erzeuge.ts';
 import { erzeugeHaus, type Hausplan, type HausWohnung, hausUmriss } from './haus.ts';
 import { erzeugeLageplan, type Lageplan } from './lageplan.ts';
@@ -40,6 +42,40 @@ export function objektBild(a: ObjektBildAuftrag): ObjektBild {
 
 function hatEinbaukueche(a: { seed: string; id: string }, ...schluessel: (string | number)[]): boolean {
   return strom(a.seed, 'GRUNDRISS', a.id, ...schluessel).ganz(0, 9_999) < pw('grundriss.einbaukueche.anteil');
+}
+
+/** Was die Zeichnung vom Angebot braucht: nur öffentliche Angaben aus dem Exposé (INV-09). */
+export interface PlanAngebot {
+  id: string;
+  regionId: string;
+  expose: Pick<AngebotExpose, 'flaecheM2x100' | 'baujahr' | 'einheiten'>;
+}
+
+/** Auftrag für `objektBild` (Wohnung) oder `hausBild` (Mehrfamilienhaus), vor und nach dem Kauf derselbe. */
+export function planAuftrag(
+  seed: string,
+  a: PlanAngebot,
+): { art: 'ETW'; auftrag: ObjektBildAuftrag } | { art: 'MFH'; auftrag: HausBildAuftrag } {
+  const { flaecheM2x100, baujahr, einheiten } = a.expose;
+  const kopf = { seed, id: a.id, bremen: a.regionId === START_REGION.id, baujahr };
+  return einheiten
+    ? { art: 'MFH', auftrag: { ...kopf, flaechenM2x100: einheiten.map((e) => e.flaecheM2x100) } }
+    : { art: 'ETW', auftrag: { ...kopf, flaecheM2x100 } };
+}
+
+// Ein Plan kostet 10 bis 20 ms, die Vermietung fragt je Seite mehrmals. Das Exposé eines Angebots ändert sich nie.
+const schnittSpeicher = new WeakMap<object, { schluessel: string; schnitte: readonly Schnitt[] }>();
+
+/** Bewertung des Schnitts je Einheit, in der Reihenfolge der Einheiten (eine Eigentumswohnung hat eine). */
+export function schnitteZu(seed: string, a: PlanAngebot): readonly Schnitt[] {
+  const schluessel = `${seed}|${a.id}|${a.regionId}`;
+  const da = schnittSpeicher.get(a.expose);
+  if (da?.schluessel === schluessel) return da.schnitte;
+  const p = planAuftrag(seed, a);
+  const schnitte =
+    p.art === 'MFH' ? hausBild(p.auftrag).wohnungen.map((w) => w.schnitt) : [objektBild(p.auftrag).schnitt];
+  schnittSpeicher.set(a.expose, { schluessel, schnitte });
+  return schnitte;
 }
 
 export interface HausBildWohnung extends HausWohnung {

@@ -2,8 +2,17 @@
  * Vergleich von zwei bis vier Angeboten (S-15, ZP). Alle Spalten rechnen mit denselben Annahmen (AK-S15-1) und mit deinem besten
  * Wissen: Geprüftes vor Spanne vor Exposé (INV-09). „Bester Wert“ steht je Zeile, ein Gesamturteil gibt es nicht.
  */
-import { type AngebotSicht, angebotSichten, type Spielstand, spielerSicht, type Welt } from '@immo/sim-core';
+import {
+  type AngebotSicht,
+  angebotSichten,
+  type PlanAngebot,
+  type Spielstand,
+  schnitteZu,
+  spielerSicht,
+  type Welt,
+} from '@immo/sim-core';
 import { formatProzentAusBp, formatZahl } from '@immo/ui';
+import { SCHNITT_URTEIL } from '../../spiel/schnitt.ts';
 import { euro, flaeche } from '../../spiel/texte.ts';
 import { geprueftAnzahl } from '../expose/ansicht.ts';
 import { euroText, kalkulatorAnsicht, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
@@ -126,7 +135,15 @@ function ueberschuss(z: Zeile): Zeile {
   };
 }
 
-function gruppenAus(d: readonly Daten[]): Gruppe[] {
+/** Urteil über den Schnitt. Bei einem Haus steht das häufigste da, bei Gleichstand das schlechtere. */
+export function grundrissText(seed: string, a: PlanAngebot): string {
+  const urteile = schnitteZu(seed, a).map((x) => x.urteil);
+  const zahl = (u: (typeof urteile)[number]) => urteile.filter((x) => x === u).length;
+  const reihe = (['SCHWACH', 'MITTEL', 'GUT'] as const).toSorted((x, y) => zahl(y) - zahl(x));
+  return SCHNITT_URTEIL[reihe[0] as (typeof urteile)[number]];
+}
+
+function gruppenAus(s: Spielstand, d: readonly Daten[]): Gruppe[] {
   const preis = (x: MarktZeile): Roh => ({ text: euro(x.preisCent, true), wert: x.preisCent });
   return [
     {
@@ -224,6 +241,13 @@ function gruppenAus(d: readonly Daten[]): Gruppe[] {
       zeilen: [
         zeile('Lage', d, (x) => ({ text: x.ort.name })),
         zeile('Wohnfläche', d, (x) => ({ text: flaeche(x.sicht.expose.flaecheM2x100) })),
+        zeile(
+          'Grundriss',
+          d,
+          (x) => ({ text: grundrissText(s.meta.seed, x.sicht) }),
+          null,
+          'gezeichnet nach dem Exposé, bei einem Haus die häufigste Bewertung der Wohnungen',
+        ),
         zeile('Baujahr', d, (x) => ({ text: String(x.sicht.expose.baujahr) })),
         zeile('Einheiten', d, (x) => ({ text: formatZahl(x.z.einheiten) })),
       ],
@@ -279,7 +303,7 @@ export function vergleichAnsicht(
   const d = ids
     .filter((id) => Object.hasOwn(s.angebote, id))
     .map((id) => daten(s, welt, spielerSicht(s, id), annahmen));
-  const gruppen = gruppenAus(d);
+  const gruppen = gruppenAus(s, d);
   return {
     spalten: d.map((x) => ({
       id: x.sicht.id,

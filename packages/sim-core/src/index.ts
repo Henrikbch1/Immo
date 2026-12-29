@@ -231,6 +231,7 @@ export * from './vermietung/mieteingang.ts';
 export * from './vermietung/mieterhoehung.ts';
 export * from './vermietung/mietpreisbremse.ts';
 export * from './vermietung/parameter.ts';
+export * from './vermietung/schnitt.ts';
 export * from './vermietung/select.ts';
 export * from './vermietung/typen.ts';
 export * from './vermietung/uebernahme.ts';

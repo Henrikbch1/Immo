@@ -14,6 +14,7 @@ import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
 import { bewerberPruefDauer, bewerberPruefKosten } from './bewerber.ts';
+import { schnittDerEinheit } from './schnitt.ts';
 import { einheitOrNull, pruefeMiete } from './select.ts';
 import { BEWERBER_PRUEFUNGEN, type Bewerber, type Mieter, type Mietvertrag } from './typen.ts';
 
@@ -131,6 +132,7 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
     case 'inserieren': {
       const e = s.einheiten[b.einheitId] as Spielstand['einheiten'][string];
       const status = e.status === 'LEER_HERRICHTUNG' ? 'INSERIERT' : e.status;
+      const schnitt = schnittDerEinheit(s, e.id);
       return {
         ...s,
         einheiten: {
@@ -139,7 +141,12 @@ export function wendeVermietungBefehlAn(s: Spielstand, b: VermietungsBefehl): Sp
             ...e,
             status,
             seit: status === e.status ? e.seit : monat,
-            inserat: { kaltmieteCent: cents(b.kaltmieteCent), kanal: b.kanal, ab: e.inserat?.ab ?? monat },
+            inserat: {
+              kaltmieteCent: cents(b.kaltmieteCent),
+              kanal: b.kanal,
+              ab: e.inserat?.ab ?? monat,
+              ...(schnitt ? { schnittPunkte: schnitt.punkte } : {}),
+            },
           },
         },
       };

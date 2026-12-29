@@ -40,7 +40,13 @@ export interface Einheit {
   status: EinheitStatus;
   /** Monat des letzten Statuswechsels. */
   seit: MonthIndex;
-  inserat?: { kaltmieteCent: Cents; kanal: Vermarktungskanal; ab: MonthIndex };
+  inserat?: {
+    kaltmieteCent: Cents;
+    kanal: Vermarktungskanal;
+    ab: MonthIndex;
+    /** Bewertung des Grundrisses beim Schalten (Z28 T5). Inserate aus älteren Spielständen haben sie nicht. */
+    schnittPunkte?: number;
+  };
   /** Erste Vermietung nach umfassender Modernisierung (Ausnahme der Mietpreisbremse, gesetzt von Z11). */
   ersteVermietungNachModernisierung?: boolean;
   /** Miete des Vormieters, falls höher als die Grenze (Ausnahme der Mietpreisbremse). Z9: beim Auszug gesetzt. */

@@ -39,6 +39,7 @@ test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einhe
 
   // Inserat schalten über den Prüfschritt.
   await expect(page.getByRole('heading', { level: 1, name: /^Wohnung mit .* vermieten$/ })).toBeVisible();
+  await expect(page.getByText(/^Der Grundriss ist (gut|brauchbar|schwierig)\. Er bringt/)).toBeVisible();
   await page.getByRole('button', { name: /^Inserat für .* kalt schalten \(ab / }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Selbst inserieren/ }).check();
