@@ -1,4 +1,4 @@
-import { objektDetail } from '@immo/sim-core';
+import { geschlosseneAkte, objektDetail } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { TriangleAlert } from 'lucide-react';
@@ -15,6 +15,7 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
+import { Akte } from './Akte.tsx';
 import { CASHFLOW_OFFEN, ERSTER_MONAT, kopfZeile } from './ansicht.ts';
 import { DokumenteReiter } from './DokumenteReiter.tsx';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
@@ -39,6 +40,9 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
   useEffect(() => {
     if (suche.reiter) merkeReiter(objektId, suche.reiter);
   }, [objektId, suche.reiter]);
+
+  const akte = stand && !d ? geschlosseneAkte(stand, objektId) : null;
+  if (stand && akte) return <Akte stand={stand} akte={akte} />;
 
   if (!stand || !d) {
     return (

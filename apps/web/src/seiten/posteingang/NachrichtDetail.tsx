@@ -212,6 +212,26 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
         <RundgangLink id={n.params.angebotId} text="Zur Besichtigung" className={textLink} />
       </p>
     );
+  if (n.code === 'VERKAUF_VOLLZOGEN' && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <ObjektLink objektId={n.params.objektId} className={textLink}>
+          Zur geschlossenen Akte
+        </ObjektLink>
+      </p>
+    );
+  if (n.code.startsWith('VERKAUF_') && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/bestand/$objektId/verkauf"
+          params={{ spielId: SPIEL_ID, objektId: n.params.objektId } as never}
+          className={textLink}
+        >
+          Zum Verkauf
+        </Link>
+      </p>
+    );
   if (
     n.code === 'UNTERLAGEN_DA' &&
     typeof n.params.angebotId === 'string' &&

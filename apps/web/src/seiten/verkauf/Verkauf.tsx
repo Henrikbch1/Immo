@@ -1,5 +1,5 @@
 import type { BefehlDaten, Kaufgebot, Spielstand } from '@immo/sim-core';
-import { verkaufsVorschau } from '@immo/sim-core';
+import { geschlosseneAkte, verkaufsVorschau } from '@immo/sim-core';
 import { parseDeZahl } from '@immo/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
@@ -15,6 +15,7 @@ import { useBefehl } from '../../spiel/hooks.ts';
 import { objektName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { Akte } from '../bestand/Akte.tsx';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { KANAL_NAME, type KanalVorschau, verkaufAnsicht } from './ansicht.ts';
 import { BroschuereLink } from './BroschuereLink.tsx';
@@ -71,62 +72,8 @@ function VerkaufMitSpiel({ stand, objektId }: { stand: Spielstand; objektId: str
       Zurück zum Objekt
     </Link>
   );
-  const abschluss = stand.verkauf.vollzogen[objektId];
-  if (!a && abschluss) {
-    const wf = abschluss.wasserfall;
-    const zeilen: Array<[string, number]> = [
-      ['Verkaufspreis', wf.preisCent],
-      ['Makler', -wf.maklerCent],
-      ...(wf.inseratCent ? ([['Inserat', -wf.inseratCent]] as Array<[string, number]>) : []),
-      ['Notar und Löschung', -wf.notarLoeschungCent],
-      ['Restschuld der Bank', -wf.restschuldCent],
-      ['Vorfälligkeitsentschädigung', -wf.vfeCent],
-      ['Steuer auf den Gewinn', -wf.steuerCent],
-    ];
-    return (
-      <div className="max-w-2xl">
-        <Link
-          to="/spiel/$spielId/bestand"
-          params={{ spielId: SPIEL_ID } as never}
-          className="mb-3 inline-flex min-h-11 items-center text-primary underline hover:no-underline"
-        >
-          Zurück zum Bestand
-        </Link>
-        <h1 className="mt-0 mb-1 text-3xl">Verkauft</h1>
-        <p className="mt-0 mb-4 text-muted">
-          Der Verkauf wurde im {monatLang(abschluss.monat)} vollzogen. Das Objekt gehört dir nicht mehr.
-        </p>
-        <table className="tabular w-full max-w-md border-collapse">
-          <caption className="sr-only">Erlös des Verkaufs</caption>
-          <tbody>
-            {zeilen.map(([name, cent]) => (
-              <tr key={name} className="border-b border-border">
-                <th scope="row" className="py-2 pr-4 text-left font-normal">
-                  {name}
-                </th>
-                <td className="py-2 text-right">{euro(cent, true)}</td>
-              </tr>
-            ))}
-            <tr>
-              <th scope="row" className="py-2 pr-4 text-left">
-                Netto auf deinem Konto
-              </th>
-              <td className="py-2 text-right font-medium">{euro(wf.nettoCent, true)}</td>
-            </tr>
-          </tbody>
-        </table>
-        {abschluss.restschuldBleibtCent ? (
-          <p className="mt-3 max-w-prose text-critical">
-            Der Erlös reichte nicht für die Restschuld. {euro(abschluss.restschuldBleibtCent, true)} bleiben
-            bei der Bank offen.
-          </p>
-        ) : null}
-        <p className="mt-4 max-w-prose">
-          Die Steuer wird beim Vollzug als Schätzung gebucht und fließt in deine Steuererklärung ein.
-        </p>
-      </div>
-    );
-  }
+  const akte = a ? null : geschlosseneAkte(stand, objektId);
+  if (akte) return <Akte stand={stand} akte={akte} />;
   if (!a) {
     return (
       <div className="max-w-2xl">
