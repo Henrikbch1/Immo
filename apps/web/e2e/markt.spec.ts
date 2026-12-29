@@ -227,7 +227,8 @@ test('Seed: zwei Spiele mit gleichem Seed zeigen dieselben ersten fünf Angebote
   async function ersteFuenf(): Promise<string[]> {
     await page.goto('./#/spiel/aktuell/markt');
     const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
-    await expect(karten.nth(4)).toBeVisible();
+    // Die kleinen Pläne entstehen nacheinander. Erst mit Zimmerzahl oder Geschossen ist eine Zeile vollständig.
+    for (let i = 0; i < 5; i++) await expect(karten.nth(i)).toContainText(/\d+\s(Zimmer|Geschosse?)/);
     return (await karten.allInnerTexts()).slice(0, 5);
   }
   async function neuStarten(seed: string): Promise<void> {

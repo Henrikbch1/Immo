@@ -200,6 +200,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
               <AngebotsListe
                 key={JSON.stringify(suche)}
                 zeilen={liste}
+                stand={stand}
                 hilfestufe={hilfestufe}
                 ueberschuss={ueberschuss}
               />

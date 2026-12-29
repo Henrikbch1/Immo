@@ -2,6 +2,7 @@ import type { Spielstand } from '@immo/sim-core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { KleinerPlan } from '../../komponenten/grundriss/KleinerPlan.tsx';
 import { knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -79,7 +80,7 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
             />
             Nur Unterschiede zeigen
           </label>
-          <Tabelle ansicht={a} onEntferne={a.spalten.length > 2 ? entferne : null} />
+          <Tabelle stand={stand} ansicht={a} onEntferne={a.spalten.length > 2 ? entferne : null} />
           <p className="mt-4 mb-0 max-w-prose text-muted">
             Der beste Wert gilt je Zeile
             {a.spalten.length > 2 ? ` unter allen ${a.spalten.length} Angeboten` : ''}. Welches Angebot besser
@@ -93,9 +94,11 @@ function VergleichMitSpiel({ stand, suche }: { stand: Spielstand; suche: Verglei
 }
 
 function Tabelle({
+  stand,
   ansicht,
   onEntferne,
 }: {
+  stand: Spielstand;
   ansicht: ReturnType<typeof vergleichAnsicht>;
   onEntferne: ((id: string) => void) | null;
 }) {
@@ -156,6 +159,19 @@ function Tabelle({
           </tr>
         </thead>
         <tbody>
+          <tr className="align-top">
+            <th scope="row" className="py-2 pr-2 text-left font-normal text-muted">
+              Plan
+            </th>
+            {plaetze.map((i) => {
+              const angebot = stand.angebote[(ansicht.spalten[i] as Spalte).id];
+              return (
+                <td key={i} className="px-2 pt-3">
+                  {angebot ? <KleinerPlan seed={stand.meta.seed} angebot={angebot} /> : null}
+                </td>
+              );
+            })}
+          </tr>
           <tr className="align-top">
             <th scope="row" className="py-2 pr-2 text-left font-normal text-muted">
               Weiter mit

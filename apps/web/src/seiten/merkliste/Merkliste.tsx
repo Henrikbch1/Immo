@@ -1,6 +1,7 @@
-import { NOTIZ_MAX } from '@immo/sim-core';
+import { NOTIZ_MAX, type Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
+import { KleinerPlan } from '../../komponenten/grundriss/KleinerPlan.tsx';
 import { knopfPrimaer, knopfUmriss, textLink } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -64,6 +65,7 @@ export function Merkliste() {
             <Karte
               key={z.angebotId}
               z={z}
+              stand={stand}
               onEntfernt={() => ueberschrift.current?.focus()}
               vergleich={
                 vergleichbar.length > 1 && vergleichbar.includes(z.angebotId)
@@ -84,10 +86,12 @@ export function Merkliste() {
 
 function Karte({
   z,
+  stand,
   onEntfernt,
   vergleich,
 }: {
   z: MerkZeile;
+  stand: Spielstand;
   onEntfernt: () => void;
   /** Auswahl zum Vergleich; `null`, wenn es nichts zu vergleichen gibt. */
   vergleich: { an: boolean; voll: boolean; onWechsel: () => void } | null;
@@ -102,24 +106,30 @@ function Karte({
     setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
     setGespeichert(r.ok);
   };
+  const angebot = stand.angebote[z.angebotId];
   return (
     <li className="rounded-blatt border border-border-decor bg-surface p-4">
-      <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4">
-        <Link
-          to="/spiel/$spielId/markt/$angebotId"
-          params={params}
-          className={`${textLink} text-lg font-semibold`}
-        >
-          {z.titel}
-        </Link>
-        <span className="tabular font-display text-xl font-semibold">{euro(z.preisCent, true)}</span>
-      </p>
-      <p className="mt-1 mb-0 font-medium">Status: {z.statusText}</p>
-      {z.hinweis ? <p className="mt-1 mb-0">{z.hinweis}</p> : null}
-      <p className="tabular mt-1 mb-0">{z.preisText}</p>
-      <p className="mt-1 mb-0 text-sm text-muted">
-        {z.gemerktText} {z.pruefText}
-      </p>
+      <div className="flex gap-4">
+        {angebot ? <KleinerPlan seed={stand.meta.seed} angebot={angebot} /> : null}
+        <div className="min-w-0 grow">
+          <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-4">
+            <Link
+              to="/spiel/$spielId/markt/$angebotId"
+              params={params}
+              className={`${textLink} text-lg font-semibold`}
+            >
+              {z.titel}
+            </Link>
+            <span className="tabular font-display text-xl font-semibold">{euro(z.preisCent, true)}</span>
+          </p>
+          <p className="mt-1 mb-0 font-medium">Status: {z.statusText}</p>
+          {z.hinweis ? <p className="mt-1 mb-0">{z.hinweis}</p> : null}
+          <p className="tabular mt-1 mb-0">{z.preisText}</p>
+          <p className="mt-1 mb-0 text-sm text-muted">
+            {z.gemerktText} {z.pruefText}
+          </p>
+        </div>
+      </div>
       {vergleich ? (
         <label className="mt-1 flex min-h-11 w-fit items-center gap-3">
           <input
