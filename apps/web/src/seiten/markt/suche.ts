@@ -8,6 +8,7 @@ export const SORTIERUNGEN = [
   'rendite',
   'ueberschuss',
   'abstand',
+  'mieteAbstand',
   'dauer',
 ] as const;
 export type MarktSortierung = (typeof SORTIERUNGEN)[number];

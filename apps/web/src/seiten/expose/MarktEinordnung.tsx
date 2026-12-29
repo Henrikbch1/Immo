@@ -1,5 +1,5 @@
 import { type AngebotSicht, angebotSichten, type Hilfestufe, type Spielstand } from '@immo/sim-core';
-import { formatProzentAusBp } from '@immo/ui';
+import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { Streifen, type StreifenPunkt } from '../../komponenten/diagramme/Streifen.tsx';
@@ -10,6 +10,7 @@ import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
 import { deutung, euroGanz, inserateAnsicht } from '../markt/plattformen.ts';
 import { type Vergleich, vergleiche } from '../markt/vergleichspreis.ts';
 import { mitIds } from '../vergleich/suche.ts';
+import { Mietvergleich } from './Mietvergleich.tsx';
 
 const TH = 'border-b border-border-control py-2 pr-3 text-left align-bottom text-sm font-medium text-muted';
 const TD = 'border-b border-border-decor py-2 pr-3 align-top';
@@ -122,7 +123,7 @@ function Preisvergleich({
     text: `${x.titel}: ${euroGanz(x.preisJeM2Cent)} je m²`,
   });
   return (
-    <section aria-labelledby="vergleich-titel" className="min-w-0">
+    <section aria-labelledby="vergleich-titel" className="min-w-0 erweitert:col-start-2 erweitert:row-span-2">
       <h2 id="vergleich-titel" className="mt-0 mb-1 text-xl">
         Preis im Vergleich
       </h2>
@@ -179,6 +180,9 @@ function Preisvergleich({
                   <th scope="col" className={`${TH} text-right`}>
                     Preis je m²
                   </th>
+                  <th scope="col" className={`${TH} text-right`}>
+                    Miete je m²
+                  </th>
                   <th scope="col" className={`${TH} pr-0 text-right`}>
                     Rendite
                   </th>
@@ -193,6 +197,9 @@ function Preisvergleich({
                         {x.id === z.id ? 'Dieses Angebot' : x.titel}
                       </th>
                       <td className={`${TD} text-right`}>{euroGanz(x.preisJeM2Cent)}</td>
+                      <td className={`${TD} text-right`}>
+                        {x.mieteJeM2Cent > 0 ? formatEuro(x.mieteJeM2Cent) : 'offen'}
+                      </td>
                       <td className={`${TD} pr-0 text-right`}>
                         {x.bruttorenditeBp > 0 ? formatProzentAusBp(x.bruttorenditeBp, 1) : 'offen'}
                       </td>
@@ -231,9 +238,16 @@ export function MarktEinordnung({
   }, [stand, sicht]);
   if (!daten) return null;
   return (
-    <div className="mb-8 grid grid-cols-1 gap-x-10 gap-y-8 erweitert:grid-cols-2">
+    <div className="mb-8 grid grid-cols-1 gap-x-10 gap-y-8 erweitert:grid-cols-2 erweitert:grid-rows-[auto_1fr]">
       <InserateTabelle sicht={sicht} hilfestufe={hilfestufe} />
       <Preisvergleich z={daten.z} v={daten.v} hilfestufe={hilfestufe} />
+      <Mietvergleich
+        stand={stand}
+        sicht={sicht}
+        z={daten.z}
+        andere={daten.v?.andere ?? []}
+        hilfestufe={hilfestufe}
+      />
     </div>
   );
 }

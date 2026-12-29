@@ -203,6 +203,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
                 stand={stand}
                 hilfestufe={hilfestufe}
                 ueberschuss={ueberschuss}
+                mietvergleich={suche.sort === 'mieteAbstand'}
               />
             ) : (
               <div className="mt-4 rounded-blatt border border-dashed border-border-control p-6">

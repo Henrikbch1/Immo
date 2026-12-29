@@ -9,7 +9,14 @@ import { MerkStern } from '../../komponenten/MerkStern.tsx';
 import { PORTION, PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { useSeitenversatz } from '../../komponenten/seitenversatz.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
-import { abstandText, alterText, bierdeckelHinweis, type MarktZeile, wegText } from './ansicht.ts';
+import {
+  abstandText,
+  alterText,
+  bierdeckelHinweis,
+  type MarktZeile,
+  mieteAbstandText,
+  wegText,
+} from './ansicht.ts';
 import { orteText } from './plattformen.ts';
 import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
 import { OHNE_UEBERSCHUSS, type Ueberschuss, ueberschussText } from './ueberschuss.ts';
@@ -53,11 +60,14 @@ export function AngebotsListe({
   stand,
   hilfestufe,
   ueberschuss = OHNE_UEBERSCHUSS,
+  mietvergleich = false,
 }: {
   zeilen: readonly MarktZeile[];
   stand: Spielstand;
   hilfestufe: Hilfestufe;
   ueberschuss?: Ueberschuss;
+  /** Zur Miete steht, wie weit sie vom Üblichen abweicht. */
+  mietvergleich?: boolean;
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const rand = useSeitenversatz(ref);
@@ -112,6 +122,7 @@ export function AngebotsListe({
                 hilfestufe={hilfestufe}
                 offen={sichtbar}
                 ueberschussCent={ueberschuss(z.id)}
+                mietvergleich={mietvergleich}
                 bild={
                   angebot ? (
                     <KleinerPlan seed={stand.meta.seed} angebot={angebot} className="mittel:row-span-2" />
@@ -135,18 +146,21 @@ function Zeile({
   hilfestufe,
   offen,
   ueberschussCent,
+  mietvergleich,
   bild,
 }: {
   z: MarktZeile;
   hilfestufe: Hilfestufe;
   offen: number;
   ueberschussCent: number | null;
+  mietvergleich: boolean;
   bild: ReactNode;
 }) {
   const KanalIcon = KANAL_ICON[z.kanal];
   const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
   const hinweis = bierdeckelHinweis(hilfestufe);
   const abstand = abstandText(z.abstandBp);
+  const mieteAbstand = mietvergleich ? mieteAbstandText(z.mieteAbstandBp) : null;
   return (
     <AngebotLink
       angebotId={z.id}
@@ -173,7 +187,10 @@ function Zeile({
       </span>
       <span className="col-span-2 min-w-0 mittel:col-span-1 mittel:col-start-2">
         <span className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-0.5">
-          <span className="tabular">Miete {formatEuro(z.istMieteCent, { ganz: true })} im Monat</span>
+          <span className="tabular">
+            Miete {formatEuro(z.istMieteCent, { ganz: true })} im Monat
+            {mieteAbstand ? `, ${mieteAbstand}` : ''}
+          </span>
           <span className="tabular">
             Bruttorendite {z.bruttorenditeBp > 0 ? formatProzentAusBp(z.bruttorenditeBp, 1) : 'offen'}
           </span>

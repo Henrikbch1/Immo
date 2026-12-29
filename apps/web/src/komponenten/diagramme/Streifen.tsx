@@ -25,12 +25,15 @@ export function Streifen({
   andere,
   eigen,
   mitte,
+  mitteName = 'Mitte',
   format,
   beschreibung,
 }: {
   andere: readonly StreifenPunkt[];
   eigen: StreifenPunkt;
   mitte: number;
+  /** Name der gestrichelten Linie. */
+  mitteName?: string;
   format: (wert: number) => string;
   beschreibung: string;
 }) {
@@ -104,7 +107,7 @@ export function Streifen({
         <line x1={RAND} x2={breite - RAND} y1={cy} y2={cy} stroke="var(--border-decor)" />
         <line x1={xm} x2={xm} y1={OBEN - 6} y2={cy + halb} stroke="var(--text-muted)" strokeDasharray="4 3" />
         <text x={xm} y={14} textAnchor={anker(xm)} fontSize="12" fill="var(--text-muted)">
-          Mitte {format(mitte)}
+          {mitteName} {format(mitte)}
         </text>
         {lage
           .filter((l) => l.p.id !== eigen.id)

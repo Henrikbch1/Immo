@@ -17,6 +17,7 @@ import {
 import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { flaeche } from '../../spiel/texte.ts';
 
+import { mieteJeM2 } from './mietvergleich.ts';
 import { PLATTFORM_NAME, senkungBp } from './plattformen.ts';
 import { ALLE_REGIONEN, LANGE_AB, landAusSuche, type MarktSortierung, type MarktSuche } from './suche.ts';
 import { OHNE_UEBERSCHUSS, type Ueberschuss } from './ueberschuss.ts';
@@ -43,6 +44,7 @@ export const SORT_TEXT: Readonly<Record<MarktSortierung, string>> = {
   rendite: 'Bruttorendite absteigend',
   ueberschuss: 'Überschuss absteigend',
   abstand: 'Günstig im Vergleich',
+  mieteAbstand: 'Miete niedrig im Vergleich',
   dauer: 'Am längsten am Markt',
 };
 
@@ -135,6 +137,10 @@ export interface MarktZeile {
   plattform: Inserat['plattform'] | null;
   /** Preis je m² gegen die Mitte ähnlicher Angebote der Region in Basispunkten; `null` bei zu wenigen (`mitAbstand`). */
   abstandBp: number | null;
+  /** Miete je m² der vermieteten Fläche laut Exposé, Cent; 0 ohne Miete. */
+  mieteJeM2Cent: number;
+  /** Miete je m² gegen das Übliche der Region in Basispunkten; `null` ohne Miete oder ohne Marktwert (`alleZeilen`). */
+  mieteAbstandBp: number | null;
   /** Passt der Angebotspreis zu einer gültigen Finanzierungsbestätigung? `null`, wenn du keine hast. */
   bestaetigt: boolean | null;
 }
@@ -170,6 +176,8 @@ export function zeileAus(
     inserate: a.inserate,
     plattform: null,
     abstandBp: null,
+    mieteJeM2Cent: mieteJeM2(a.expose),
+    mieteAbstandBp: null,
     bestaetigt,
   };
 }
@@ -246,6 +254,7 @@ export function sortiere(
     ueberschuss: (a, b) => (ueberschuss(b.id) ?? -1e12) - (ueberschuss(a.id) ?? -1e12),
     // Ohne Vergleich ans Ende: Darüber lässt sich nichts sagen.
     abstand: (a, b) => (a.abstandBp ?? 1e9) - (b.abstandBp ?? 1e9),
+    mieteAbstand: (a, b) => (a.mieteAbstandBp ?? 1e9) - (b.mieteAbstandBp ?? 1e9),
     dauer: (a, b) => b.alterMonate - a.alterMonate,
   };
   const vergleich = schluessel[sort];
@@ -321,6 +330,12 @@ export function leerZustand(
 export function abstandText(abstandBp: number | null): string | null {
   if (abstandBp === null || Math.abs(abstandBp) < 500) return null;
   return `${formatProzentAusBp(Math.abs(abstandBp), 0)} ${abstandBp < 0 ? 'unter' : 'über'} ähnlichen`;
+}
+
+/** „17 % unter dem Üblichen“ zur Miete; `null` ohne Miete oder nahe am Üblichen. */
+export function mieteAbstandText(abstandBp: number | null): string | null {
+  if (abstandBp === null || Math.abs(abstandBp) < 500) return null;
+  return `${formatProzentAusBp(Math.abs(abstandBp), 0)} ${abstandBp < 0 ? 'unter' : 'über'} dem Üblichen`;
 }
 
 /** Text zum Alter, ohne Countdown: „neu in diesem Monat“, „seit 3 Monaten“. */

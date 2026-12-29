@@ -70,6 +70,26 @@ test('Markt: Überschuss mit eigenen Annahmen, danach sortieren und filtern, Ann
   await expect(page.getByText('Herkunft: deine Annahme aus dem Markt')).toBeVisible();
 });
 
+test('Miete im Vergleich: Liste nach Abstand zum Üblichen, Exposé nennt denselben Abstand und die Folge', async ({
+  page,
+}) => {
+  await start(page);
+  await page.goto('./#/spiel/aktuell/markt?region=R03&art=ETW');
+  await expect(angebote(page).first()).toBeVisible();
+  // Auf dem Handy sind Filter und Sortierung eingeklappt.
+  const sortierung = page.getByLabel('Sortierung');
+  if (!(await sortierung.isVisible())) await page.getByText('Filter und Sortierung').click();
+  await sortierung.selectOption({ label: 'Miete niedrig im Vergleich' });
+  await expect(angebote(page).first()).toContainText(/\d+\s% unter dem Üblichen/);
+  const abstand = /(\d+)\s% unter dem Üblichen/.exec((await angebote(page).first().textContent()) ?? '')?.[1];
+  await angebote(page).first().click();
+  const teil = page.getByRole('region', { name: 'Miete im Vergleich' });
+  await expect(teil).toContainText(new RegExp(`${abstand}\\s% weniger als in Hannover üblich`));
+  await expect(teil).toContainText(/etwa [\d.]+\s€ mehr im Monat.*höchstens (15|20)\s% in drei Jahren/);
+  await expect(teil.getByRole('img', { name: /^Mieten je Quadratmeter/ })).toBeVisible();
+  await axePruefen(page, 'Exposé mit Mietvergleich');
+});
+
 test('Merkliste: drei Angebote vergleichen, Annahmen ändern, nur Unterschiede, eins entfernen', async ({
   page,
 }) => {

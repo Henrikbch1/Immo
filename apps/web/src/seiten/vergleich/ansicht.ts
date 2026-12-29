@@ -6,6 +6,7 @@ import {
   type AngebotSicht,
   angebotSichten,
   type PlanAngebot,
+  regionSicht,
   type Spielstand,
   schnitteZu,
   spielerSicht,
@@ -18,6 +19,7 @@ import { geprueftAnzahl } from '../expose/ansicht.ts';
 import { kalkulatorAnsicht } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 import { type MarktZeile, zeileAus } from '../markt/ansicht.ts';
+import { mietvergleich } from '../markt/mietvergleich.ts';
 import { PLATTFORM_NAME } from '../markt/plattformen.ts';
 import { vergleiche } from '../markt/vergleichspreis.ts';
 import type { Annahmen } from './annahmen.ts';
@@ -69,7 +71,8 @@ function daten(s: Spielstand, welt: Welt, sicht: AngebotSicht, an: Annahmen) {
   const markt = region ? angebotSichten(s, region.id).map((a) => zeileAus(a, region)) : [];
   const e = vorbelegungAusSicht(sicht, region, s.einstellungen.annahmen).eingabe;
   const r = kalkulatorAnsicht({ ...e, ...an }, s.uhr.monat, s.einstellungen.annahmen).ergebnis?.r ?? null;
-  return { sicht, z, r, v: vergleiche(z, markt), ort };
+  const m = mietvergleich(sicht, regionSicht(s, welt, sicht.regionId), welt, s.uhr.monat);
+  return { sicht, z, r, m, v: vergleiche(z, markt), ort };
 }
 type Daten = ReturnType<typeof daten>;
 
@@ -167,6 +170,19 @@ function gruppenAus(s: Spielstand, d: readonly Daten[]): Gruppe[] {
                 wert: x.r.bierdeckel.jahresmiete.wert,
               }
             : { text: 'keine Miete' },
+        ),
+        zeile(
+          'Miete gegen üblich',
+          d,
+          (x) =>
+            x.m === null
+              ? { text: 'keine Miete' }
+              : {
+                  text: `${x.m.abstandBp > 0 ? '+' : ''}${formatProzentAusBp(x.m.abstandBp, 0)}`,
+                  wert: x.m.abstandBp,
+                },
+          null,
+          'Miete je m² gegen das Übliche dort. Weniger heißt Luft nach oben, mehr heißt Risiko beim Mieterwechsel',
         ),
         zeile(
           'Bruttorendite',
