@@ -76,6 +76,8 @@ export interface SpielZustand {
   konflikt: { monat: MonthIndex } | null;
   /** Dieser Tab hat den neueren Stand aus einem anderen Tab übernommen (Spielmonat), bis zur nächsten Aktion. */
   uebernommen: MonthIndex | null;
+  /** Wann du zuletzt gespielt hast (ISO), nur nach dem Laden und bis zu deiner ersten Handlung. */
+  zuletztGespielt: string | null;
   /** Das Spiel dieses Tabs wurde in einem anderen Tab gelöscht; gilt bis zum nächsten Spiel. */
   anderswoGeloescht: boolean;
 }
@@ -248,6 +250,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       loeschfehler: null,
       konflikt: null,
       uebernommen: null,
+      zuletztGespielt: null,
       anderswoGeloescht: false,
       ...teil,
     });
@@ -264,6 +267,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       rueckblicke: geladen.rueckblicke ?? [],
       ladezustand: 'bereit',
       ladefehler: null,
+      zuletztGespielt: null,
       anderswoGeloescht: false,
       ...teil,
     });
@@ -273,6 +277,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     const keyframes = mitKeyframe(teil.keyframes ?? zustand.keyframes, stand);
     setze({
       uebernommen: null,
+      zuletztGespielt: null,
       anderswoGeloescht: false,
       ...teil,
       stand,
@@ -305,7 +310,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       // Liegt schon ein Spiel vor oder wurde inzwischen gelöscht, bleibt es dabei.
       if (zustand.stand || gen !== generation) return;
       revision = ergebnis.revision;
-      if (ergebnis.ok) zeigeGeladenen(ergebnis);
+      if (ergebnis.ok) zeigeGeladenen(ergebnis, { zuletztGespielt: ergebnis.gespeichertAm ?? null });
       else if (ergebnis.grund === 'KEIN_SPIEL')
         setze({
           stand: null,

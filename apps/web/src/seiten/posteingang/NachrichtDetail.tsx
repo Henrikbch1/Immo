@@ -11,6 +11,7 @@ import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { Schlusspunkt } from '../cockpit/Schlusspunkt.tsx';
 import { angebotTitel } from '../markt/ansicht.ts';
 import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
 import { sucheAusKriterien } from '../suchauftraege/ansicht.ts';
@@ -102,6 +103,7 @@ export function NachrichtDetail({
       ) : null}
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
       <NachrichtZiel n={n} stand={stand} />
+      {n.code === 'UEBERGABE' && n.monat === stand.uhr.monat ? <Schlusspunkt stand={stand} /> : null}
       {zusatz?.standard ? (
         <p className="mt-4 mb-0 max-w-prose text-sm text-muted">{zusatz.standard}</p>
       ) : null}

@@ -274,6 +274,21 @@ function entscheidungsEintrag(s: Spielstand, b: Befehl): JahresChronikEintrag {
   };
 }
 
+export interface LetzteEntscheidung {
+  eintrag: JahresChronikEintrag;
+  befehl: Befehl;
+}
+
+/** Deine letzten Entscheidungen über alle Jahre, die neueste zuerst (Z26 T6: „Wo du warst“). Leise Befehle zählen nicht. */
+export function letzteEntscheidungen(s: Spielstand, anzahl: number): LetzteEntscheidung[] {
+  const aus: LetzteEntscheidung[] = [];
+  for (let i = s.befehlslog.length - 1; i >= 0 && aus.length < anzahl; i--) {
+    const befehl = s.befehlslog[i] as Befehl;
+    if (!LEISE.has(befehl.typ)) aus.push({ eintrag: entscheidungsEintrag(s, befehl), befehl });
+  }
+  return aus;
+}
+
 /** Chronik des Jahres nach Monat geordnet: deine Entscheidungen und die Ereignisse, die dir zugestoßen sind. */
 export function chronikDesJahres(s: Spielstand, jahr: number): JahresChronikEintrag[] {
   const aus: JahresChronikEintrag[] = [];

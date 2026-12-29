@@ -53,6 +53,8 @@ test('Ein Jahr mit allen Pflichten: Abschluss, Steuererklärung, Steuern, Jahres
   await page.getByLabel(`Dein Vorsatz fürs Jahr ${jahr + 1}`).fill('Reserve aufbauen');
   await page.getByRole('button', { name: new RegExp(`^Vorsatz speichern und ${jahr + 1} beginnen`) }).click();
   await expect(page.getByRole('heading', { name: 'Vorsatz gespeichert' })).toBeVisible();
+  // Kein Haltepunkt: Im Posteingang wartet noch eine Entscheidung.
+  await expect(page.getByText('Hier kannst du gut aufhören')).toHaveCount(0);
 
   // Der Abschluss zeigt den abgeschlossenen Rückblick; „Weiter“ läuft ohne Halt.
   await page.goto(`./#/spiel/aktuell/jahresabschluss?jahr=${jahr}`);

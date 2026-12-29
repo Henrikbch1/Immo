@@ -113,6 +113,19 @@ describe('Debrief-Seite', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Was ist passiert?' })).toBeTruthy();
   });
 
+  it('nach dem Rückblick ist ein guter Moment zum Aufhören, solange nichts auf dich wartet', async () => {
+    const ruhig = Object.fromEntries(
+      Object.entries(januar.posteingang).map(([id, n]) => [id, { ...n, status: 'ENTSCHIEDEN' as const }]),
+    ) as Spielstand['posteingang'];
+    holder.store = await storeMit({ ...januar, posteingang: ruhig });
+    render(<Debrief suche={{}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rückblick überspringen' }));
+    const satz = await screen.findByText('Hier kannst du gut aufhören.');
+    expect(satz.parentElement?.textContent).toMatch(
+      /Dein Spiel ist gespeichert\. Beim nächsten Mal steht an: \S.+\.$/,
+    );
+  });
+
   it('überspringen bestraft nicht und bleibt fortsetzbar', async () => {
     holder.store = await storeMit(januar);
     render(<Debrief suche={{}} />);

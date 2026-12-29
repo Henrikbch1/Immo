@@ -96,6 +96,8 @@ export type LadeErgebnis =
       monatsanfang?: Spielstand;
       keyframes?: Keyframe[];
       rueckblicke?: Rueckblick[];
+      /** Wann der Stand zuletzt gespeichert wurde (ISO), für „Wo du warst“. */
+      gespeichertAm?: string;
     }
   | { ok: false; grund: LadeGrund };
 
@@ -385,6 +387,7 @@ export function pruefeEnvelope(e: SpeicherEnvelope | undefined): LadeErgebnis {
       ...(anfang ? { monatsanfang: anfang } : {}),
       ...(keyframes.length > 0 ? { keyframes } : {}),
       ...(e.rueckblicke && e.rueckblicke.length > 0 ? { rueckblicke: e.rueckblicke } : {}),
+      gespeichertAm: e.gespeichertAm,
     };
   } catch {
     return { ok: false, grund: 'SCHEMA' };

@@ -158,7 +158,7 @@ describe('Spielstand speichern und laden', () => {
     const s = spiel(0);
     expect(s.meta.rulesVersion).toBe(RULES_VERSION);
     const e = envelope('auto', s, '2026-11-30T00:00:00.000Z');
-    expect(pruefeEnvelope(e)).toEqual({ ok: true, stand: s });
+    expect(pruefeEnvelope(e)).toEqual({ ok: true, stand: s, gespeichertAm: '2026-11-30T00:00:00.000Z' });
     expect(pruefeEnvelope({ ...e, rulesVersion: 'de-2025.9' })).toEqual({ ok: false, grund: 'REGELSTAND' });
     const alt = { ...s, meta: { ...s.meta, rulesVersion: 'de-2025.9' } };
     const db = neueDb();
