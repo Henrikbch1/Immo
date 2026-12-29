@@ -73,6 +73,30 @@ describe('Katalog (02 §1.4)', () => {
 });
 
 describe('Undo im Monat (INV-06, INV-07)', () => {
+  it('eine Nachricht zu lesen ist kein eigener Schritt: Rückgängig trifft die Handlung davor, gelesen bleibt gelesen', () => {
+    const s0 = start();
+    const [n1, n2] = Object.keys(monatsSchritt(s0, WELT).posteingang);
+    const s = monatsSchritt(s0, WELT);
+    if (!n1) throw new Error('Nachricht fehlt');
+    const nurGelesen = tue(s, { typ: 'nachrichtLesen', nachrichtId: n1 });
+    expect(letzterRueckgaengigBefehl(s, nurGelesen)).toBeNull();
+    expect(rueckgaengig(s, nurGelesen, WELT)).toEqual({ fehler: 'BARRIERE' });
+    const gemerkt = tue(s, { typ: 'merken', angebotId: angebotId(s) });
+    let danach = tue(gemerkt, { typ: 'nachrichtLesen', nachrichtId: n1 });
+    if (n2) danach = tue(danach, { typ: 'nachrichtLesen', nachrichtId: n2 });
+    expect(letzterRueckgaengigBefehl(s, danach)?.typ).toBe('merken');
+    const zurueck = rueckgaengig(s, danach, WELT);
+    if ('fehler' in zurueck) throw new Error(zurueck.fehler);
+    expect(zurueck.posteingang[n1]?.gelesen).toBe(true);
+    expect(zurueck.befehlslog.map((b) => b.typ)).not.toContain('merken');
+    const ids = zurueck.befehlslog.map((b) => b.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // Wer nur gelesen hat, steht genauso da wie nach dem Zurücknehmen.
+    let vergleich = tue(s, { typ: 'nachrichtLesen', nachrichtId: n1 });
+    if (n2) vergleich = tue(vergleich, { typ: 'nachrichtLesen', nachrichtId: n2 });
+    expect(spielstandHash(zurueck)).toBe(spielstandHash(vergleich));
+  });
+
   it('ohne Befehl im Monat: LEER; über „Weiter“ hinweg ebenfalls', () => {
     const s = start();
     expect(rueckgaengig(s, s, WELT)).toEqual({ fehler: 'LEER' });

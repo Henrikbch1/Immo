@@ -8,12 +8,14 @@ import { type Befehl, type BefehlTyp, folgebefehl } from './befehle.ts';
 
 export interface KatalogEintrag {
   irreversibel: boolean | ((s: Spielstand, b: Befehl) => boolean);
+  /** Kein eigener Schritt für „Rückgängig“: Eine Nachricht zu öffnen ist keine Entscheidung. */
+  still?: true;
   /** Im Lernmodus kein Entscheidungspunkt vor diesem Befehl (Stand VOR dem Befehl). Sonst verdrängen 14 Blicke alle anderen (ZR). */
   ohneCheckpoint?: (s: Spielstand, b: Befehl) => boolean;
 }
 
 export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
-  nachrichtLesen: { irreversibel: false },
+  nachrichtLesen: { irreversibel: false, still: true },
   /** Der Entscheidungsdialog löst bei Verkäuferantwort und Bankangebot die jeweiligen Befehle aus. */
   ereignisEntscheiden: {
     irreversibel: (s, b) => {

@@ -59,7 +59,7 @@ export interface RueckgaengigZustand {
   moeglich: boolean;
   /** Typ des Befehls, der zurückgenommen würde. */
   letzter?: BefehlTyp;
-  /** Länge des Befehlslogs: wächst mit jedem Befehl, nützlich als Schlüssel für Hinweise. */
+  /** Stelle dieses Befehls im Log: wächst mit jeder neuen Handlung, nicht beim Lesen einer Nachricht. Schlüssel für Hinweise. */
   befehlNr: number;
   ausfuehren: () => void;
 }
@@ -67,10 +67,11 @@ export interface RueckgaengigZustand {
 /** Undo im laufenden Monat (02 §1.10): nur möglich, solange der letzte Befehl keine Barriere ist. */
 export function useRueckgaengig(store: SpielStore = spielStore): RueckgaengigZustand {
   const info = useSpielAuswahl(
-    (z) => ({
-      letzter: z.stand ? letzterRueckgaengigBefehl(z.monatsanfang, z.stand)?.typ : undefined,
-      befehlNr: z.stand?.befehlslog.length ?? 0,
-    }),
+    (z) => {
+      const b = z.stand ? letzterRueckgaengigBefehl(z.monatsanfang, z.stand) : null;
+      const log = z.stand?.befehlslog ?? [];
+      return { letzter: b?.typ, befehlNr: b ? log.lastIndexOf(b) + 1 : log.length };
+    },
     (a, b) => a.letzter === b.letzter && a.befehlNr === b.befehlNr,
     store,
   );
