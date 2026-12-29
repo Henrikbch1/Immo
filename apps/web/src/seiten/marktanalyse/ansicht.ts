@@ -22,6 +22,8 @@ export interface RegionZeile {
   dauer: number | null;
   /** Anteil der Angebote mit gesenktem Preis in Basispunkten. */
   gesenktBp: number | null;
+  /** Veränderung des Preisniveaus in zwölf Monaten; `null`, solange kein Jahr aufgezeichnet ist. */
+  trendBp: number | null;
 }
 
 const mitte = (werte: readonly number[]): number | null =>
@@ -30,6 +32,7 @@ const mitte = (werte: readonly number[]): number | null =>
 export function regionZeilen(
   regionen: readonly { id: string; name: string; land: WeltLand }[],
   markt: readonly MarktZeile[],
+  trend: (regionId: string) => number | null = () => null,
 ): RegionZeile[] {
   const je = new Map<string, MarktZeile[]>();
   for (const z of markt) {
@@ -54,6 +57,7 @@ export function regionZeilen(
         alle.length >= VERGLEICH_MINDESTENS
           ? Math.round((alle.filter((z) => z.preisgesenkt).length * 10_000) / alle.length)
           : null,
+      trendBp: trend(id),
     };
   });
 }
@@ -65,6 +69,7 @@ const WERT: Readonly<Record<Exclude<AnalyseSpalte, 'name'>, (z: RegionZeile) => 
   rendite: (z) => z.renditeBp,
   dauer: (z) => z.dauer,
   gesenkt: (z) => z.gesenktBp,
+  trend: (z) => z.trendBp,
 };
 /** Übliche Richtung: Beim Preis ist wenig gesucht, sonst viel. */
 export const AUFSTEIGEND: ReadonlySet<AnalyseSpalte> = new Set(['name', 'preis']);

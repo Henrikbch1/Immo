@@ -1,5 +1,16 @@
+import { monatsSchritt, neuesSpiel as neuerStand } from '@immo/sim-core';
 import { expect, type Page, test } from '@playwright/test';
-import { axePruefen, naechsterMonat, neuesSpiel, neuLaden, SEED_A, setzeSeed } from './hilfen.ts';
+import { weltDerApp } from '../src/spiel/welt.ts';
+import { verpacke } from './bestandStand.ts';
+import {
+  axePruefen,
+  legeStandAb,
+  naechsterMonat,
+  neuesSpiel,
+  neuLaden,
+  SEED_A,
+  setzeSeed,
+} from './hilfen.ts';
 
 /** Sprint ZP: Plattformen und Preisverlauf, Vergleich mehrerer Angebote, Marktanalyse, Suchaufträge. */
 
@@ -75,6 +86,9 @@ test('Marktanalyse: Land wählen, sortieren, zur Region springen', async ({ page
   await page.goto('./#/spiel/aktuell/markt');
   await page.getByRole('link', { name: 'Marktanalyse' }).click();
   const tabelle = page.getByRole('table', { name: /^Regionen im Vergleich/ });
+  await expect(tabelle.getByRole('row')).toHaveCount(26);
+  await page.getByRole('button', { name: 'Weitere 25 anzeigen' }).click();
+  await page.getByRole('button', { name: 'Restliche 10 anzeigen' }).click();
   await expect(tabelle.getByRole('row')).toHaveCount(61);
   await page.getByLabel('Bundesland').selectOption('BY');
   await expect(tabelle.getByRole('row')).toHaveCount(5);
@@ -87,6 +101,28 @@ test('Marktanalyse: Land wählen, sortieren, zur Region springen', async ({ page
   await axePruefen(page, 'Marktanalyse');
   await tabelle.getByRole('link', { name: 'München' }).click();
   await expect(page.getByText('Aktiv: München')).toBeVisible();
+});
+
+test('Marktanalyse nach drei Jahren: Verlauf einer Region als Diagramm und Tabelle, Trend je Region', async ({
+  page,
+}) => {
+  const welt = weltDerApp();
+  let s = neuerStand({ profilId: 'S1', seed: SEED_A, welt });
+  for (let i = 0; i < 37; i++) s = monatsSchritt(s, welt);
+  await legeStandAb(page, verpacke(s).envelope);
+  await page.goto('./#/spiel/aktuell/markt/analyse?sort=trend');
+  const verlauf = page.getByRole('region', { name: 'Wie sich Preise und Mieten entwickeln' });
+  await expect(verlauf.getByText(/^Kaufpreise in .* sind in den letzten 12\sMonaten/)).toBeVisible();
+  await expect(verlauf.getByRole('img', { name: /^Veränderung von Kaufpreis und Miete/ })).toBeVisible();
+  const spalte = page.getByRole('columnheader', { name: 'Preistrend' });
+  await expect(spalte).toHaveAttribute('aria-sort', 'descending');
+  await verlauf.getByLabel('Region').selectOption({ label: 'München' });
+  await expect(verlauf.getByText(/^Kaufpreise in München/)).toBeVisible();
+  await verlauf.getByRole('slider').press('End');
+  await axePruefen(page, 'Marktanalyse mit Verlauf');
+  await verlauf.getByRole('button', { name: 'Als Tabelle anzeigen' }).click();
+  await expect(verlauf.getByRole('table', { name: /in München$/ }).getByRole('row')).not.toHaveCount(0);
+  await axePruefen(page, 'Marktanalyse mit Verlauf als Tabelle');
 });
 
 test('Suchauftrag: im Markt speichern, Treffer in der Post, löschen und rückgängig', async ({ page }) => {

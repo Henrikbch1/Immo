@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { Punktwolke } from '../../komponenten/diagramme/Punktwolke.tsx';
 import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
+import { PortionsEnde, usePortion } from '../../komponenten/Portion.tsx';
 import { Scrollbereich } from '../../komponenten/Scrollbereich.tsx';
 import { landName, nachLaendern } from '../../regionen/laender.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -15,7 +16,9 @@ import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { PLATTFORM_ART, PLATTFORM_NAME } from '../markt/plattformen.ts';
 import { alleZeilen } from '../markt/zeilen.ts';
 import { plattformZeilen, type RegionZeile, regionZeilen, richtung, sortiereRegionen } from './ansicht.ts';
+import { EntwicklungBereich } from './EntwicklungBereich.tsx';
 import type { AnalyseSpalte, AnalyseSuche } from './suche.ts';
+import { trendBp, trendText } from './verlauf.ts';
 
 const SPALTEN: readonly { id: AnalyseSpalte; titel: string; zelle: (z: RegionZeile) => string }[] = [
   { id: 'rendite', titel: 'Rendite', zelle: (z) => wert(z.renditeBp, (n) => formatProzentAusBp(n, 1)) },
@@ -25,6 +28,12 @@ const SPALTEN: readonly { id: AnalyseSpalte; titel: string; zelle: (z: RegionZei
   { id: 'gesenkt', titel: 'Preis gesenkt', zelle: (z) => wert(z.gesenktBp, (n) => formatProzentAusBp(n, 0)) },
   { id: 'anzahl', titel: 'Angebote', zelle: (z) => formatZahl(z.anzahl) },
 ];
+/** Erst, wenn ein Jahr aufgezeichnet ist. */
+const TREND: (typeof SPALTEN)[number] = {
+  id: 'trend',
+  titel: 'Preistrend',
+  zelle: (z) => (z.trendBp === null ? 'noch offen' : trendText(z.trendBp)),
+};
 const wert = (w: number | null, f: (w: number) => string) => (w === null ? 'zu wenige' : f(w));
 const monate = (n: number) => (n === 1 ? '1 Monat' : `${formatZahl(n, Number.isInteger(n) ? 0 : 1)} Monate`);
 
@@ -45,8 +54,13 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
   const navigate = useNavigate();
   const welt = weltDerApp();
   const markt = useMemo(() => alleZeilen(stand, welt), [stand, welt]);
-  const alle = useMemo(() => regionZeilen(welt.regionen, markt), [welt, markt]);
+  const alle = useMemo(
+    () => regionZeilen(welt.regionen, markt, (id) => trendBp(stand, welt, id)),
+    [stand, welt, markt],
+  );
+  const spalten = alle.some((z) => z.trendBp !== null) ? [...SPALTEN, TREND] : SPALTEN;
   const zeilen = sortiereRegionen(alle, suche);
+  const { sichtbar, mehr } = usePortion(zeilen.length);
   const imLand = useMemo(
     () => (suche.land ? markt.filter((z) => z.land === suche.land) : markt),
     [markt, suche.land],
@@ -61,6 +75,7 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
     });
   const eigene = stand.spieler.regionId;
   const eigeneName = welt.regionen.find((r) => r.id === eigene)?.name;
+  const gezeigt = welt.regionen.find((r) => r.id === suche.region)?.id ?? eigene;
   const wo = suche.land ? landName(suche.land as WeltLand) : 'Deutschland';
   const mitWerten = alle.filter((z) => z.preisJeM2Cent !== null && z.renditeBp !== null);
 
@@ -117,6 +132,13 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
         />
       </section>
 
+      <EntwicklungBereich
+        stand={stand}
+        welt={welt}
+        regionId={gezeigt}
+        onRegion={(id) => setze({ ...suche, region: id === eigene ? undefined : id })}
+      />
+
       <section aria-labelledby="regionen-titel" className="mb-8">
         <h2 id="regionen-titel" className="mt-0 mb-2 text-xl">
           Regionen in {wo}
@@ -127,13 +149,13 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
             <thead>
               <tr>
                 <SortKopf id="name" titel="Region" suche={suche} setze={setze} />
-                {SPALTEN.map((s) => (
+                {spalten.map((s) => (
                   <SortKopf key={s.id} id={s.id} titel={s.titel} suche={suche} setze={setze} rechts />
                 ))}
               </tr>
             </thead>
             <tbody>
-              {zeilen.map((z) => (
+              {zeilen.slice(0, sichtbar).map((z) => (
                 <tr key={z.id} className={z.id === eigene ? 'bg-primary-tint' : ''}>
                   <th scope="row" className={`${TD_LINK} text-left font-normal`}>
                     <Link
@@ -148,7 +170,7 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
                       <span className="-mt-2 block pb-2 text-sm text-muted">deine Region</span>
                     ) : null}
                   </th>
-                  {SPALTEN.map((s) => (
+                  {spalten.map((s) => (
                     <td key={s.id} className={`${TD} text-right whitespace-nowrap`}>
                       {s.zelle(z)}
                     </td>
@@ -158,6 +180,12 @@ function AnalyseMitSpiel({ stand, suche }: { stand: Spielstand; suche: AnalyseSu
             </tbody>
           </table>
         </Scrollbereich>
+        <PortionsEnde sichtbar={sichtbar} gesamt={zeilen.length} was="Regionen" onMehr={mehr} />
+        {spalten.includes(TREND) ? (
+          <p className="mt-3 mb-0 max-w-prose text-sm text-muted">
+            Der Preistrend ist die Veränderung des Preisniveaus in den letzten 12{'\u00a0'}Monaten.
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="plattformen-titel">
@@ -248,7 +276,7 @@ function SortKopf({
         className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap ${rechts ? 'flex-row-reverse' : ''} ${aktiv ? 'font-semibold' : 'text-muted'}`}
         onClick={() =>
           setze({
-            land: suche.land,
+            ...suche,
             sort: id === 'rendite' ? undefined : id,
             um: aktiv && suche.um !== true ? true : undefined,
           })

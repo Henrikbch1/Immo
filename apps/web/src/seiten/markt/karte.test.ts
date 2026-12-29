@@ -12,6 +12,7 @@ const zeile = (x: Partial<RegionZeile>): RegionZeile => ({
   renditeBp: 449,
   dauer: 2,
   gesenktBp: 3_000,
+  trendBp: null,
   ...x,
 });
 
