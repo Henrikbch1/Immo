@@ -49,7 +49,9 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     const lauf = (welt: Welt) => {
       let s = historischesSpiel(sz, welt, SEED);
       for (let i = 0; i < 12; i++) s = monatsSchritt(s, welt);
-      return spielstandHash(s);
+      // Der Preisverlauf der Regionen kam nach ZP dazu und ändert sonst nichts: Ohne das Feld gelten die Hashes weiter.
+      const { marktverlauf: _verlauf, ...ohneVerlauf } = s;
+      return spielstandHash(ohneVerlauf);
     };
     // Z21: neuer Hash, weil die Szenariodatei H4 jetzt `bewertung.raster` trägt (`meta.szenario.hash`); der Lauf ist unverändert.
     // ZF: neuer Hash, weil sichtbare Zustandsmerkmale statt verdeckter Mängel den Angebotspreis bestimmen und ein Gewerk-Mangel

@@ -23,7 +23,7 @@ import { hashString } from '../kern/zufall.ts';
 import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { NetzwerkZustand } from '../netzwerk/typen.ts';
-import type { RegionZustand } from '../region/typen.ts';
+import type { RegionVerlauf, RegionZustand } from '../region/typen.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
@@ -317,6 +317,8 @@ export interface Spielstand {
   verkauf: VerkaufZustand;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
+  /** Preis- und Mietverlauf je Region (`region/verlauf.ts`); fehlt in Ständen, in denen seither kein Monat lief. */
+  marktverlauf?: Record<string, RegionVerlauf>;
   /** ZP: Suchaufträge nach Id; fehlt, solange es keinen gibt. */
   suchauftraege?: Record<string, Suchauftrag>;
   einstellungen: {

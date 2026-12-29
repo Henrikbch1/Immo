@@ -4,8 +4,16 @@
  * Indizes sind Integer mit Basis 10 000 (= Startwert), wie in `makro/logik.ts`; gerundet beim Speichern (ADR 0003).
  */
 import type { Bp } from '../kern/geld.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 
 export type MarktPhase = 'ERHOLUNG' | 'BOOM' | 'UEBERHITZUNG' | 'KORREKTUR' | 'TAL';
+
+/** Quartalsstände der Indizes: der i-te gilt am Ende des Monats `ab + 3 · i`. */
+export interface RegionVerlauf {
+  ab: MonthIndex;
+  preis: number[];
+  miete: number[];
+}
 
 export interface RegionZustand {
   /** Preisindex, Basis 10 000 = Startwert der Welt. */

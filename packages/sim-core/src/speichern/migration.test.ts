@@ -344,7 +344,9 @@ describe('Migration auf Schema 12', () => {
   });
 
   it('v3 migriert ist bis auf den Kaufpreis bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
-    const neu = startMitObjekt(weltMit(MPB_GILT));
+    // Den Preisverlauf der Regionen schreibt erst ein gespielter Monat mit, alte Stände haben keinen.
+    const { marktverlauf, ...neu } = startMitObjekt(weltMit(MPB_GILT));
+    expect(marktverlauf).toBeDefined();
     const m = migriere(V3);
     // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH, seit ZF steht ein
     // verdeckter Mangel nicht mehr im Preis (Ursache der Abweichungen beim Neuspielen). Seit Z17 T1 trägt V3 den gespeicherten

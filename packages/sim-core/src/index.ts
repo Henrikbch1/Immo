@@ -176,6 +176,7 @@ export * from './region/logik.ts';
 export * from './region/parameter.ts';
 export * from './region/select.ts';
 export * from './region/typen.ts';
+export * from './region/verlauf.ts';
 export type { RundgangBefehlDaten } from './rundgang/befehle.ts';
 export { RUNDGANG_MERKMALE, type RundgangMerkmal } from './rundgang/logik.ts';
 export type { RundgangParameterId } from './rundgang/parameter.ts';

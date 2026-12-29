@@ -11,6 +11,8 @@ import { plusMonate } from '../kern/kalender.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { regionSchritt, regionStart } from './logik.ts';
 import { regionParameter } from './parameter.ts';
+import type { RegionVerlauf, RegionZustand } from './typen.ts';
+import { verlaufWeiter } from './verlauf.ts';
 
 export const regionEngine: Engine = {
   id: 'region',
@@ -21,12 +23,16 @@ export const regionEngine: Engine = {
         const makro = s.makro;
         if (!welt || !makro) return;
         const p = regionParameter();
-        const neu = Object.fromEntries(
-          welt.regionen.map((r) => {
-            const z = s.regionen[r.id] ?? regionStart(r, p, makro.preisIdxNat);
-            return [r.id, regionSchritt(z, r, makro, p, rng('REGION', monat, r.ars), monat)];
-          }),
-        );
+        const neu: Record<string, RegionZustand> = {};
+        const verlauf: Record<string, RegionVerlauf> = {};
+        for (const r of welt.regionen) {
+          const z = s.regionen[r.id] ?? regionStart(r, p, makro.preisIdxNat);
+          const danach = regionSchritt(z, r, makro, p, rng('REGION', monat, r.ars), monat);
+          neu[r.id] = danach;
+          const alt = s.marktverlauf?.[r.id];
+          const weiter = verlaufWeiter(alt, z, danach, monat);
+          if (weiter !== alt) verlauf[r.id] = weiter;
+        }
         // „Region kippt“ (02 §2.2): der Phasenwechsel der Heimatregion erscheint mit Verzug als Zeitungsmeldung.
         const heim = neu[s.spieler.regionId];
         if (
@@ -50,6 +56,7 @@ export const regionEngine: Engine = {
         }
         aendere((e) => {
           Object.assign(e.regionen, neu);
+          if (Object.keys(verlauf).length > 0) e.marktverlauf = { ...e.marktverlauf, ...verlauf };
           e.meta.weltHash ??= welt.hash;
         });
       },
