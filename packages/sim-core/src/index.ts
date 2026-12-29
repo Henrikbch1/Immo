@@ -162,6 +162,7 @@ export * from './netzwerk/select.ts';
 export * from './netzwerk/typen.ts';
 export * from './parameter/parameter.ts';
 export * from './parameter/spielstart.ts';
+export * from './projektion/ersteMiete.ts';
 export * from './projektion/fristen.ts';
 export * from './projektion/jahresbericht.ts';
 export * from './projektion/kaufReview.ts';
