@@ -1,6 +1,7 @@
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
 import { AKQUISE_PARAMETER, type AkquiseParameterId } from '../akquise/parameter.ts';
 import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/parameter.ts';
+import { AUFLOESUNG_PARAMETER, type AufloesungParameterId } from '../aufloesung/parameter.ts';
 import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
@@ -884,6 +885,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
   ...DOKUMENT_PARAMETER,
+  ...AUFLOESUNG_PARAMETER,
   ...INSERAT_PARAMETER,
   ...ENERGIE_PARAMETER,
   ...STRESS_PARAMETER,
@@ -926,6 +928,7 @@ export type ParameterId =
   | GrundrissParameterId
   | RundgangParameterId
   | DokumentParameterId
+  | AufloesungParameterId
   | InseratParameterId
   | EnergieParameterId
   | StressParameterId

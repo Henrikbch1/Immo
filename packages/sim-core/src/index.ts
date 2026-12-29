@@ -20,6 +20,7 @@ export * from './angebote/parameter.ts';
 export * from './angebote/select.ts';
 export * from './angebote/typen.ts';
 export * from './api/simApi.ts';
+export * from './aufloesung/schicksal.ts';
 export * from './balance/baender.ts';
 export * from './balance/harness.ts';
 export * from './balance/strategien.ts';

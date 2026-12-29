@@ -71,3 +71,25 @@ export function veraenderungBp(
   const bp = (f: (p: VerlaufPunkt) => number) => Math.round((f(heute) * 10_000) / damals(f)) - 10_000;
   return { preis: bp((p) => p.preisIdx), miete: bp((p) => p.mietIdx) };
 }
+
+/** Preisveränderung der Region zwischen zwei Monaten in Basispunkten; `null`, wenn die Aufzeichnung den Zeitraum nicht abdeckt. */
+export function preisveraenderungBp(
+  s: Pick<Spielstand, 'marktverlauf' | 'regionen' | 'uhr'>,
+  regionId: string,
+  von: MonthIndex,
+  bis: MonthIndex,
+): number | null {
+  const v = s.marktverlauf?.[regionId];
+  const heute = s.regionen[regionId]?.preisIdx;
+  if (!v || heute === undefined || von < v.ab || bis > s.uhr.monat) return null;
+  const stand = (monat: MonthIndex): number => {
+    const i = Math.floor((monat - v.ab) / SCHRITT);
+    const abMonat = v.ab + SCHRITT * i;
+    const a = v.preis[i] ?? heute;
+    // Nach dem letzten Quartalsstand geht es bis zum heutigen Wert weiter.
+    const bisMonat = v.preis[i + 1] === undefined ? s.uhr.monat : abMonat + SCHRITT;
+    const b = v.preis[i + 1] ?? heute;
+    return bisMonat <= abMonat ? a : a + ((b - a) * (monat - abMonat)) / (bisMonat - abMonat);
+  };
+  return Math.round((stand(bis) * INDEX_BASIS) / stand(von)) - INDEX_BASIS;
+}
