@@ -34,6 +34,7 @@ import type {
   Spielstand,
 } from '../speichern/spielstand.ts';
 import type { Rolle } from '../spieler/delegation.ts';
+import { type LebensBefehlDaten, lebensFehler, wendeLebensBefehlAn } from '../spieler/leben.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
@@ -78,6 +79,7 @@ export type Befehl =
   | (BefehlBasis & DokumentBefehlDaten)
   | (BefehlBasis & TelefonBefehlDaten)
   | (BefehlBasis & WohnBefehlDaten)
+  | (BefehlBasis & LebensBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -409,6 +411,7 @@ export type FehlerCode =
   | 'FRAGE_GESTELLT'
   | 'FRAGEN_VERBRAUCHT'
   | 'EINZUG_NUR_WOHNUNG'
+  | 'LEBENSEREIGNIS_NICHT_OFFEN'
   | 'EINZUG_NICHT_LEER'
   | 'EINZUG_SCHON_EIGENTUM'
   | 'EINZUG_ANDERE_REGION';
@@ -690,6 +693,8 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'selbstEinziehen':
     case 'ausziehen':
       return wohnFehler(stand, b);
+    case 'lebensereignis':
+      return lebensFehler(stand, b);
   }
 }
 
@@ -968,6 +973,10 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'selbstEinziehen':
     case 'ausziehen': {
       neu = wendeWohnBefehlAn(stand, b);
+      break;
+    }
+    case 'lebensereignis': {
+      neu = wendeLebensBefehlAn(stand, b);
       break;
     }
   }

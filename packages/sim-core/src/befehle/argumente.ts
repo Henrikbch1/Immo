@@ -34,6 +34,7 @@ export const BEFEHL_ARGUMENTE = {
   beauftragen: ['projektId', 'angebotNr'],
   umlageErklaeren: ['projektId', 'verfahren'],
   bauteilNotreparatur: ['objektId', 'bauteil'],
+  lebensereignis: ['wahl'],
   wegAbstimmen: ['wegId', 'beschlussId', 'stimme'],
 } as const satisfies Tabelle;
 

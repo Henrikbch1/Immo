@@ -1042,10 +1042,10 @@ interface Spieler { personen: Person[];                        // 1–2 Erwachse
 | ID | Wert | Status |
 |---|---|---|
 | `player.start.S1..S6` (Einkommen, EK, Haushalt) | → 01-spieldesign | `[DES]` (Vorbilder 14 §4.2, `[GES]` Zahlenwerte) LR-51 |
-| `player.gehalt.anpassung` (γ·π, σ) | γ 0,6–1,0 | `[GES]` LR-51 |
+| `leben.gehalt.*` (Preisanstieg plus Reallohn 0,68 %/J. ± 1,5 Punkte, nie Kürzung; Z29 T7) | s. Registry | `[ABG]` Destatis Reallohnindex, Streuung `[GES]` LR-56 |
 | `player.lebenshaltung.basis(haushalt)` | 1.100–2.600 €/Mon. | `[GES]` LR-17/51 |
 | `player.ap.*`, `player.netzwerk.*`, `player.kenntnis.*` | s. o. | `[DES]` |
-| `player.lebensereignis.raten` | z. B. Jobverlust 1–3 %/J. | `[GES]` LR-56 |
+| `events.rate.EP2` bis `EP7`, `leben.*` (neue Stelle, Kurzarbeit, Krankheit, Auto, Prämie, Zusatzauftrag; Z29 T7) | s. Registry | `[GES]` LR-56 |
 
 **Entscheidungen.** Sparen/Umbuchen, Lebenshaltung anpassen, Depot verkaufen, Weiterbildung, Netzwerk pflegen, Nebenjob, Delegation, Rechtsträger gründen (P7).
 **Ereignisse.** Gehalts-/Lebensereignisse, Beziehung wächst/verfällt, AP-Engpass-Hinweis. **LÜCKEN.** LR-17, LR-51, LR-56. **Tests.** Σ Liquidität = Ledger; AP nie negativ (INV-31); Lebensereignisse deterministisch je `(PLAYER, monat, k)`; S9-Tempo-Plausibilität (14 §5.3).
@@ -1559,7 +1559,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-53 | Beleihungswertmethodik (BelWertV-Novelle 2022, Ertragswert, Kapitalisierungszins) | 2.6, 2.16 | P5 | BelWertV | Fachnotiz | 10 L25 |
 | LR-54 | Zahlungsverzug Darlehen: Kündigung, Verwertung, ZVG (Wertgrenzen, Zuschlag), Nachbesicherung bei Preisverfall, Insolvenz-Vereinfachung | 2.6, 2.16, 2.17 | P5 | BGB, ZVG, AGB-Banken | Fachnotiz | 10 L15 | **Z16-Stand:** `sale.notverkauf.abschlag` 15 % (Spanne 10 bis 30 %, der Plan 03 O-08 nennt 5 bis 15 %: Konflikt offen), `sale.zwang.zuschlag.min/max` 55 bis 85 % des Verkehrswerts, `sale.zwang.dauer` 9 Monate, alles GESCHÄTZT; Verfahren in `verkauf/notverkauf.ts`, Auslösung durch die Bank folgt in Z17.
 | LR-55 | Renditeschwellen nach Zinswende, Fallstudien 2023–2026 | 2.5, 2.1 | P6 | immocation 2025/26, eigene Recherche | Q-Notizen | 13 §8.12, 14 §7, 05 C2 |
-| LR-56 | Lebensereignis-Raten (Jobverlust, Trennung, Krankheit), Gehaltsschocks | 2.7 | P5 | Destatis/IAB, SOEP | Parameter | – (Design, `[GES]`) |
+| LR-56 | Lebensereignis-Raten (Jobverlust, Trennung, Krankheit), Gehaltsschocks. Z29 T7: Raten `events.rate.EP2` bis `EP7`, Mehrverdienst beim Stellenwechsel, Dauer von Kurzarbeit und Krankengeld, Kosten für Auto und Hilfe sowie Streuung der jährlichen Anpassung GESCHÄTZT; Höhe von Kurzarbeiter- und Krankengeld und Reallohnzuwachs ABGELEITET. Offen: Jobverlust, Trennung, Kind, Erbschaft; Steuer auf Kurzarbeitergeld (Progressionsvorbehalt) | 2.7 | P5 | Destatis/IAB, SOEP | Parameter | – (Design, `[GES]`) |
 | LR-75 | Vorgeschichte übernommener Mietverträge (§ 566 BGB, Vault [[Mieterhoehung]]): seit Z9-Review umgesetzt (`vorgeschichte` in `vermietung/uebernahme.ts`, Mietbeginn und letzte Erhöhung des Verkäufers zählen für Sperrfristen und Kappung). Offen sind nur die Verteilungen `lease.uebernahme.*` (Mietdauer, Anteil und Höhe der Erhöhungen), GESCHÄTZT; Stand 06.12.2026 | 2.8 | P4 | Exposé- und Verwalterdaten, Mieterhöhungshistorie aus Kaufunterlagen | Parameter | Z9-Review |
 | LR-76 | Steuerverfahren: gesetzliche Abgabefrist (auch beratene Erklärungen), Schätzung nach § 162 AO (Zuschlag, Verlustanerkennung), Verspätungszuschlag, Zinsen auf Nachzahlung und Erstattung. Im Spiel Annahmen: Frist Juli (`tax.erklaerung.fristMonat`), Schätzzuschlag 20 % (`tax.schaetzung.zuschlag`, DESIGN), Bescheiddauer 2 bis 6 Monate (LR-23) | 2.13 | P4 | AO, EStG | Fachnotiz | Z12 T6 |
 | LR-77 | Einkommensteuer-Vorauszahlungen (Termine, Anpassung, Wirkung auf den Cashflow): in Z12 nicht modelliert, die Steuer kommt nur mit dem Bescheid; der Spieler erfährt das in `lern.bescheid` | 2.13 | P5 | EStG § 37 | Fachnotiz | Z12 T6 |

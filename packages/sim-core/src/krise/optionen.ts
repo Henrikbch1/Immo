@@ -7,6 +7,7 @@ import { plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { liquiditaet } from '../projektion/liquiditaet.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { nettoNachLageCent } from '../spieler/leben.ts';
 import { krisenVorschau } from '../verkauf/notverkauf.ts';
 import { aktiverVorgang } from '../verkauf/select.ts';
 import type { Welt } from '../welt/typen.ts';
@@ -33,7 +34,7 @@ export function krisenOptionen(s: Spielstand, welt: Welt | null): KrisenOption[]
   const k = krisenZustand(s);
   const monat = s.uhr.monat;
   const l = liquiditaet(s);
-  const netto = l.abflussCent - s.spieler.nettoMonatCent;
+  const netto = l.abflussCent - nettoNachLageCent(s, monat);
   const giro = s.konten.giroCent;
   const aus: KrisenOption[] = [];
   const status = (id: OptionId) => k.optionen[id] ?? 'VERFUEGBAR';

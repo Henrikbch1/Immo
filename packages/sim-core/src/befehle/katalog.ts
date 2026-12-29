@@ -38,6 +38,7 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   delegationKuendigen: { irreversibel: false },
   /** Z29: Ein- und Ausziehen verraten nichts. */
   selbstEinziehen: { irreversibel: false },
+  lebensereignis: { irreversibel: false },
   ausziehen: { irreversibel: false },
   /** Z16: Ein Gutachten deckt Information auf und kostet Honorar: nicht per Undo zurückzunehmen (INV-06). */
   gutachtenBeauftragen: { irreversibel: true },

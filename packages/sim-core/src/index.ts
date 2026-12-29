@@ -193,6 +193,8 @@ export * from './speichern/referenz.ts';
 export * from './speichern/replay.ts';
 export * from './speichern/spielstand.ts';
 export * from './spieler/delegation.ts';
+export * from './spieler/leben.ts';
+export type { LebenParameterId } from './spieler/lebenParameter.ts';
 export * from './spieler/startprofile.ts';
 export * from './spieler/zeitbudget.ts';
 export * from './spieler/zeitParameter.ts';

@@ -13,6 +13,7 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { makroStart } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
+import { vpiNiveau } from '../makro/select.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import { pw, RULES_VERSION } from '../parameter/parameter.ts';
 import { startMonat } from '../parameter/spielstart.ts';
@@ -28,6 +29,7 @@ import {
   SCHEMA_VERSION,
   type Spielstand,
 } from '../speichern/spielstand.ts';
+import { neuesLeben } from '../spieler/leben.ts';
 import {
   erwachseneVon,
   type Haushalt,
@@ -66,6 +68,8 @@ export interface NeuesSpielEingabe {
   welt?: Welt;
   hilfestufe?: Hilfestufe;
   bankProfil?: BankProfilId;
+  /** Z29: Gehalt und Lebenshaltung entwickeln sich, Lebensereignisse kommen vor. Ohne Angabe bleibt beides gleich. */
+  leben?: boolean;
   /** Z19: Startmonat eines historischen Szenarios; ohne Angabe der Spielstart (Nov. 2026). */
   startMonat?: MonthIndex;
   /** Z19: Makrozustand im Startmonat (aus dem Replay); ohne Angabe der Startzustand des Modells. */
@@ -180,6 +184,7 @@ export function neuesSpiel(eingabe: NeuesSpielEingabe): Spielstand {
         schufaNegativ: false,
         ...(w.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: w.jahreSelbststaendig } : {}),
       },
+      ...(eingabe.leben ? { leben: neuesLeben(monat, vpiNiveau({ makro })) } : {}),
     },
     konten: {
       giroCent: eigenkapitalCent,

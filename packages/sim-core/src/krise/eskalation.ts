@@ -8,6 +8,7 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import { liquiditaet } from '../projektion/liquiditaet.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
+import { nettoNachLageCent } from '../spieler/leben.ts';
 import {
   type BankStatus,
   type Glaeubiger,
@@ -62,7 +63,7 @@ export function dispoRahmen(s: Pick<Spielstand, 'spieler'>): number {
 /** Reichweite in Hundertsteln Monaten: liquide Mittel durch den Nettoabfluss (Abfluss minus sicheres Gehalt); null ohne Nettoabfluss. */
 export function reichweiteHundert(s: Spielstand): number | null {
   const l = liquiditaet(s);
-  const netto = l.abflussCent - s.spieler.nettoMonatCent;
+  const netto = l.abflussCent - nettoNachLageCent(s, s.uhr.monat);
   if (netto <= 0) return null;
   if (s.konten.giroCent <= 0) return 0;
   return Math.floor((s.konten.giroCent * 100) / netto);

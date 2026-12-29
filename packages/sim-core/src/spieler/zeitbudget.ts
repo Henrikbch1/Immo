@@ -5,9 +5,11 @@
  */
 import type { Befehl, BefehlTyp, Fehler } from '../befehle/befehle.ts';
 import { roundHalfAwayFromZero } from '../kern/geld.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { AUFGABEN, type Delegation, delegationOrNull, uebernommeneAufgaben } from './delegation.ts';
+import { apNachLage } from './leben.ts';
 import { AP_KOSTEN } from './zeitParameter.ts';
 
 const EINS = 10_000;
@@ -78,8 +80,11 @@ export function verwaltungsBedarf(s: Spielstand): number {
  * fällt nie unter `player.ap.mindest`: sonst könnte ein großer Bestand das Budget dauerhaft auf 0 drücken, und du
  * könntest weder delegieren noch Pflichten wie die Steuererklärung erledigen (Review Z13).
  */
-export function naechstesBudget(s: Spielstand): number {
-  const netto = Math.max(pw('player.ap.mindest'), apBudgetGrundlage(s) - verwaltungsBedarf(s));
+export function naechstesBudget(s: Spielstand, monat: MonthIndex = s.uhr.monat): number {
+  const netto = Math.max(
+    pw('player.ap.mindest'),
+    apBudgetGrundlage(s) + apNachLage(s, monat) - verwaltungsBedarf(s),
+  );
   return netto + Math.min(Math.max(s.zeit.apFrei, 0), pw('player.ap.uebertrag.max'));
 }
 

@@ -13,6 +13,7 @@ const NAME: Partial<Record<BefehlTyp, string>> = {
   dokumentLesen: 'Unterlagen',
   frageStellen: 'Telefonat',
   selbstEinziehen: 'Einzug',
+  lebensereignis: 'Entscheidung im Alltag',
   ausziehen: 'Auszug',
   unterlagenAnfordern: 'Unterlagenanforderung',
   gutachterBestellen: 'Bestellung des Gutachters',

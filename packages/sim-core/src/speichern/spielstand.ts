@@ -24,6 +24,7 @@ import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { NetzwerkZustand } from '../netzwerk/typen.ts';
 import type { RegionVerlauf, RegionZustand } from '../region/typen.ts';
+import type { Leben } from '../spieler/leben.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
@@ -218,6 +219,8 @@ export interface Spieler {
   finanzen: Finanzen;
   /** Steuerliche Annahmen (Z12): Variante, Grenzsteuersatz und übriges Einkommen. */
   steuer: SpielerSteuer;
+  /** Z29: Gehaltsentwicklung und Lebensereignisse. Fehlt in älteren Spielen, Szenarien und Challenges und wenn du es abschaltest. */
+  leben?: Leben;
 }
 
 export interface Finanzen {

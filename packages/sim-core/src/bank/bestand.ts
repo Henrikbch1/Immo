@@ -11,6 +11,7 @@ import type { AntragEingabe } from '../kalkulation/bankkennzahlen.ts';
 import { type Cents, cents } from '../kern/geld.ts';
 import { wahrheitNachWissen } from '../maengel/select.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
+import { inProbezeit, nettoNachLageCent, preisniveauBp } from '../spieler/leben.ts';
 import type { Welt } from '../welt/typen.ts';
 import { dasZuhause } from '../wohnen/select.ts';
 
@@ -124,8 +125,15 @@ export function personVon(s: Spielstand): AntragEingabe['person'] {
   const f = sp.finanzen;
   const zuhause = dasZuhause(s);
   return {
-    nettoMonatCent: cents(sp.nettoMonatCent),
-    beschaeftigung: sp.beschaeftigung === 'SELBSTAENDIG' ? 'SELBSTSTAENDIG' : 'UNBEFRISTET',
+    // Die Bank sieht deine letzten Abrechnungen: Kurzarbeit und Krankengeld zählen, in der Probezeit gilt die Stelle nicht als sicher (Z29).
+    nettoMonatCent: nettoNachLageCent(s, s.uhr.monat),
+    beschaeftigung:
+      sp.beschaeftigung === 'SELBSTAENDIG'
+        ? 'SELBSTSTAENDIG'
+        : inProbezeit(s, s.uhr.monat)
+          ? 'PROBEZEIT'
+          : 'UNBEFRISTET',
+    ...(sp.leben ? { preisniveauBp: preisniveauBp(s) } : {}),
     ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
     personen: sp.erwachsene,
     // Im Eigentum zahlst du keine Miete, aber die Kosten, die sonst der Mieter trägt (Z29).

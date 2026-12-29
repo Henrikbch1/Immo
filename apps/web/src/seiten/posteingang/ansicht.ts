@@ -12,6 +12,7 @@ import {
   type Welt,
 } from '@immo/sim-core';
 import type { PostFilter } from '../../spiel/auswertung.ts';
+import { lebensFolgeSaetze } from '../../spiel/leben.ts';
 import { FEHLER_TEXTE, optionText } from '../../spiel/texte.ts';
 import { EREIGNIS_TEXTE, ereignisOptionText } from '../../texte/ereignisse.ts';
 import { DECKUNG_TEXT } from '../instandhaltung/texte.ts';
@@ -114,6 +115,8 @@ export function folgeAnsicht(
       ...ergebnis,
       gehtNicht: v.fehler[0] ? FEHLER_TEXTE[v.fehler[0].code] : 'Das geht im Moment nicht.',
     };
+  if (folge.typ === 'lebensereignis')
+    ergebnis.erwartung = [...ergebnis.erwartung, ...lebensFolgeSaetze(stand, folge.wahl)];
   const kosten = v.vorher.liquiditaetCent - v.nachher.liquiditaetCent;
   const schaden = folge.typ === 'schadenMelden' ? schadenOrNull(stand, folge.schadenId) : undefined;
   const d = schaden ? deckungsVorschau(stand, schaden, stand.uhr.monat) : undefined;

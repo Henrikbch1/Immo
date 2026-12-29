@@ -4,6 +4,7 @@ import { type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { lebenshaltungNachLageCent } from '../spieler/leben.ts';
 
 type Bestand = Pick<Spielstand, 'objekte'>;
 
@@ -39,5 +40,7 @@ export function lebenshaltungCent(
   s: Bestand & Pick<Spielstand, 'spieler' | 'uhr'>,
   monat: MonthIndex = s.uhr.monat,
 ): Cents {
-  return cents(s.spieler.lebenshaltungMonatCent - ersparteMieteCent(s, monat));
+  return cents(
+    s.spieler.lebenshaltungMonatCent - ersparteMieteCent(s, monat) + lebenshaltungNachLageCent(s, monat),
+  );
 }

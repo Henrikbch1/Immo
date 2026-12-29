@@ -24,6 +24,7 @@ import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 import { RUNDGANG_PARAMETER, type RundgangParameterId } from '../rundgang/parameter.ts';
 import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/checkpointParameter.ts';
+import { LEBEN_PARAMETER, type LebenParameterId } from '../spieler/lebenParameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
 import { STRUKTUR_PARAMETER, type StrukturParameterId } from '../steuer/strukturParameter.ts';
@@ -888,6 +889,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...RUNDGANG_PARAMETER,
   ...TELEFON_PARAMETER,
   ...WOHNEN_PARAMETER,
+  ...LEBEN_PARAMETER,
   ...DOKUMENT_PARAMETER,
   ...AUFLOESUNG_PARAMETER,
   ...INSERAT_PARAMETER,
@@ -933,6 +935,7 @@ export type ParameterId =
   | RundgangParameterId
   | TelefonParameterId
   | WohnenParameterId
+  | LebenParameterId
   | DokumentParameterId
   | AufloesungParameterId
   | InseratParameterId

@@ -5,12 +5,13 @@
 
 import { ARTEN } from '../buch/arten.ts';
 import { buchungenImMonat } from '../buch/journal.ts';
-import { anteil, bp, cents } from '../kern/geld.ts';
+import { anteil, bp } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
 import { type Buchung, type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
 import { lebenshaltungCent } from '../wohnen/select.ts';
 import type { Engine } from '../zeit/engine.ts';
+import { jahresanpassung, nettoNachLageCent } from './leben.ts';
 import { naechstesBudget } from './zeitbudget.ts';
 
 const BP_EINS = 10_000;
@@ -21,7 +22,8 @@ export function nachrichtenId(code: Nachricht['code'], monat: MonthIndex): strin
 
 /** Netto im Monat t: fest oder (S4) Durchschnitt × Faktor, Faktor gleichverteilt in [1 − s, 1 + s]. */
 export function nettoImMonat(stand: Spielstand, t: MonthIndex): number {
-  const { nettoMonatCent, nettoSchwankungBp } = stand.spieler;
+  const { nettoSchwankungBp } = stand.spieler;
+  const nettoMonatCent = nettoNachLageCent(stand, t);
   if (nettoSchwankungBp === 0) return nettoMonatCent;
   const faktorBp = randInt(
     seedZahl(stand.meta.seed),
@@ -31,7 +33,7 @@ export function nettoImMonat(stand: Spielstand, t: MonthIndex): number {
     BP_EINS - nettoSchwankungBp,
     BP_EINS + nettoSchwankungBp,
   );
-  return anteil(cents(nettoMonatCent), bp(faktorBp));
+  return anteil(nettoMonatCent, bp(faktorBp));
 }
 
 export const spielerEngine: Engine = {
@@ -95,13 +97,28 @@ export const spielerEngine: Engine = {
     },
     {
       id: 'B05',
-      lauf: ({ monat, melde }) => {
+      lauf: ({ s, monat, melde, aendere, rng }) => {
         if (monatVon(monat) !== 1) return;
+        const neu = jahresanpassung(s, monat, rng('SPIELER', monat, 'gehalt'));
+        if (neu)
+          aendere((d) => {
+            d.spieler = neu.spieler;
+          });
         melde({
           id: nachrichtenId('NEUES_JAHR', monat),
           code: 'NEUES_JAHR',
           monat,
-          params: { jahr: jahrVon(monat) },
+          params: {
+            jahr: jahrVon(monat),
+            ...(neu
+              ? {
+                  gehaltAltCent: neu.gehaltAltCent,
+                  gehaltNeuCent: neu.gehaltNeuCent,
+                  lebenAltCent: neu.lebenAltCent,
+                  lebenNeuCent: neu.lebenNeuCent,
+                }
+              : {}),
+          },
           gelesen: false,
           stoppt: false,
           status: 'INFO',
@@ -113,7 +130,7 @@ export const spielerEngine: Engine = {
       id: 'B08',
       lauf: ({ s, monat, melde, aendere }) => {
         // Zeitbudget (Z13): AP des neuen Monats aus Grundlage, Verwaltungsbedarf und Übertrag (02 §2.7).
-        const budget = naechstesBudget(s);
+        const budget = naechstesBudget(s, monat);
         aendere((d) => {
           d.zeit.apFrei = budget;
         });

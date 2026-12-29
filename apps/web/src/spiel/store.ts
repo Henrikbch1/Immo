@@ -112,7 +112,12 @@ export interface SpielStore {
   starte: (
     profilId: StartprofilId,
     eigeneAngaben?: EigeneAngaben,
-    optionen?: { seed?: string; hilfestufe?: Hilfestufe },
+    optionen?: {
+      seed?: string;
+      hilfestufe?: Hilfestufe;
+      /** Gehalt und Lebenshaltung entwickeln sich, im Alltag passiert etwas (Z29). Standard: ja. */
+      leben?: boolean;
+    },
   ) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /**
@@ -328,6 +333,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
         welt: weltFuerNeuesSpiel(),
         ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
+        leben: optionen?.leben ?? true,
       });
       neuerStand(stand, stand, { meldung: null, keyframes: [], rueckblicke: [] });
       return stand;

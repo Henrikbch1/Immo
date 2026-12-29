@@ -573,7 +573,18 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   NEUES_JAHR: {
     titel: (n) => `Das Jahr ${zahl(n.params, 'jahr')} beginnt`,
     text: (n) => [
-      `Mit dem Januar beginnt ${zahl(n.params, 'jahr')}. Für dein Konto ändert sich dadurch noch nichts.`,
+      ...(n.params.gehaltNeuCent === undefined
+        ? [
+            `Mit dem Januar beginnt ${zahl(n.params, 'jahr')}. Für dein Konto ändert sich dadurch noch nichts.`,
+          ]
+        : [
+            zahl(n.params, 'gehaltNeuCent') > zahl(n.params, 'gehaltAltCent')
+              ? `Dein Netto steigt von ${euro(zahl(n.params, 'gehaltAltCent'), true)} auf ${euro(zahl(n.params, 'gehaltNeuCent'), true)} im Monat.`
+              : `Dein Netto bleibt bei ${euro(zahl(n.params, 'gehaltNeuCent'), true)} im Monat, eine Erhöhung gibt es dieses Jahr nicht.`,
+            zahl(n.params, 'lebenNeuCent') > zahl(n.params, 'lebenAltCent')
+              ? `Auch das Leben wird teurer: ${euro(zahl(n.params, 'lebenNeuCent'), true)} statt ${euro(zahl(n.params, 'lebenAltCent'), true)} im Monat.`
+              : `Deine Lebenshaltung kostet weiter ${euro(zahl(n.params, 'lebenNeuCent'), true)} im Monat.`,
+          ]),
       'Sobald du vermietest, kommen zum Jahreswechsel Nebenkostenabrechnung und Steuererklärung dazu.',
     ],
   },
@@ -1158,6 +1169,7 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   EINZUG_NUR_WOHNUNG: 'Selbst einziehen kannst du nur in eine Eigentumswohnung.',
   EINZUG_NICHT_LEER: 'Selbst einziehen kannst du nur, wenn die Wohnung leer und nicht inseriert ist.',
   EINZUG_SCHON_EIGENTUM: 'Du wohnst schon in einer deiner Wohnungen. Zieh dort zuerst aus.',
+  LEBENSEREIGNIS_NICHT_OFFEN: 'Darüber gibt es gerade nichts zu entscheiden.',
   EINZUG_ANDERE_REGION: 'Die Wohnung liegt nicht in deiner Region. Dein Arbeitsplatz wäre zu weit weg.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
@@ -1367,6 +1379,7 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   netzwerkPflegen: { tat: 'Kontakt getroffen', knopf: 'Treffen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
   selbstEinziehen: { tat: 'Selbst eingezogen', knopf: 'Selbst einziehen' },
+  lebensereignis: { tat: 'Im Alltag entschieden', knopf: 'So entscheiden' },
   ausziehen: { tat: 'Aus deiner Wohnung ausgezogen', knopf: 'Ausziehen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
