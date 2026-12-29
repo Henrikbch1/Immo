@@ -9,7 +9,9 @@ import { BESCHAEFTIGUNG_TEXT, HAUSHALT_TEXT, monatLang, PROFIL_TEXTE } from '../
 import { Demnaechst } from './Demnaechst.tsx';
 import { Konto } from './Konto.tsx';
 import { NaechsterSchritt } from './NaechsterSchritt.tsx';
+import { NeuereDaten } from './NeuereDaten.tsx';
 import { OhneSpiel } from './OhneSpiel.tsx';
+import { WoDuWarst } from './WoDuWarst.tsx';
 import { Ziel } from './Ziel.tsx';
 import { ZuEntscheiden } from './ZuEntscheiden.tsx';
 
@@ -44,6 +46,9 @@ function CockpitMitSpiel({ stand }: { stand: Spielstand }) {
           </Link>
         </p>
       </header>
+
+      <NeuereDaten stand={stand} />
+      <WoDuWarst stand={stand} />
 
       <div className="grid gap-x-12 gap-y-10 erweitert:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="flex flex-col gap-10">

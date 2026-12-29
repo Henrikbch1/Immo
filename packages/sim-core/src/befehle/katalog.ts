@@ -8,12 +8,14 @@ import { type Befehl, type BefehlTyp, folgebefehl } from './befehle.ts';
 
 export interface KatalogEintrag {
   irreversibel: boolean | ((s: Spielstand, b: Befehl) => boolean);
+  /** Kein eigener Schritt für „Rückgängig“: Eine Nachricht zu öffnen ist keine Entscheidung. */
+  still?: true;
   /** Im Lernmodus kein Entscheidungspunkt vor diesem Befehl (Stand VOR dem Befehl). Sonst verdrängen 14 Blicke alle anderen (ZR). */
   ohneCheckpoint?: (s: Spielstand, b: Befehl) => boolean;
 }
 
 export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
-  nachrichtLesen: { irreversibel: false },
+  nachrichtLesen: { irreversibel: false, still: true },
   /** Der Entscheidungsdialog löst bei Verkäuferantwort und Bankangebot die jeweiligen Befehle aus. */
   ereignisEntscheiden: {
     irreversibel: (s, b) => {
@@ -36,6 +38,10 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   /** Z13: Verträge mit Verwaltern verraten nichts, Rückgängig stellt den alten Vertrag und die AP wieder her. */
   delegieren: { irreversibel: false },
   delegationKuendigen: { irreversibel: false },
+  /** Z29: Ein- und Ausziehen verraten nichts. */
+  selbstEinziehen: { irreversibel: false },
+  lebensereignis: { irreversibel: false },
+  ausziehen: { irreversibel: false },
   /** Z16: Ein Gutachten deckt Information auf und kostet Honorar: nicht per Undo zurückzunehmen (INV-06). */
   gutachtenBeauftragen: { irreversibel: true },
   /** Z16: Verkaufen und Preis ändern verraten nichts bis „Weiter“ (die Käufer würfeln erst im Monatswechsel); die Annahme löst die Gegenreaktion des Käufers aus. */
@@ -53,6 +59,16 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   merken: { irreversibel: false },
   entmerken: { irreversibel: false },
   merkNotiz: { irreversibel: false },
+  suchauftragAnlegen: { irreversibel: false },
+  suchauftragAendern: { irreversibel: false },
+  suchauftragLoeschen: { irreversibel: false },
+  /** Z27: Der Anruf allein verrät nichts, erst die Antwort. Nur vor der ersten entsteht ein Entscheidungspunkt. */
+  verkaeuferAnrufen: { irreversibel: false },
+  frageStellen: {
+    irreversibel: true,
+    ohneCheckpoint: (s, b) =>
+      b.typ === 'frageStellen' && (s.wissen[b.angebotId]?.telefonat?.gefragt.length ?? 0) > 0,
+  },
   besichtigungBuchen: { irreversibel: true },
   unterlagenAnfordern: { irreversibel: true },
   gutachterBestellen: { irreversibel: true },
@@ -65,6 +81,18 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   genauerHinsehen: { irreversibel: true, ohneCheckpoint: () => true },
   stelleAnstreichen: { irreversibel: false },
   rundgangBeenden: { irreversibel: (_s, b) => b.typ === 'rundgangBeenden' && b.checkliste === true },
+  /** Z25: Ein geöffnetes Dokument ist gelesen. Nur vor dem ersten eines Stapels entsteht ein Entscheidungspunkt. */
+  dokumentLesen: {
+    irreversibel: true,
+    ohneCheckpoint: (s, b) =>
+      b.typ === 'dokumentLesen' && (s.wissen[b.angebotId]?.dokumente?.gelesen.length ?? 0) > 0,
+  },
+  dokumentAnstreichen: { irreversibel: false },
+  /** Z25: Mit dem Abschluss kommt die Auflösung. */
+  dokumenteAbschliessen: {
+    irreversibel: true,
+    ohneCheckpoint: (_s, b) => b.typ === 'dokumenteAbschliessen' && b.checkliste !== true,
+  },
   /** ZF: Kosten und Dauer stehen in der Vorschau, es fällt kein Wurf. */
   mangelBeheben: { irreversibel: false },
   dealStarten: { irreversibel: false },
@@ -73,6 +101,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   beurkunden: { irreversibel: true },
   dealAbbrechen: { irreversibel: false },
   kreditanfrage: { irreversibel: true },
+  /** Z24: Die Antwort verrät, womit die Bank rechnet (Informationsgewinn, INV-06). */
+  bestaetigungAnfragen: { irreversibel: true },
+  rahmenKuendigen: { irreversibel: false },
   unterlagenNachreichen: { irreversibel: false },
   kreditangebotAnnehmen: { irreversibel: false },
   kreditangebotAblehnen: { irreversibel: false },

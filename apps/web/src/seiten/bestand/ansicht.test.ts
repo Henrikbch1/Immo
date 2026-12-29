@@ -11,6 +11,7 @@ describe('statusZeilen (AK-S21-3)', () => {
     AUSWAHL: 0,
     INSERIERT: 0,
     LEER_HERRICHTUNG: 0,
+    SELBST: 0,
     KUENDIGUNG: 0,
     RAEUMUNG: 0,
     AUSZUG: 0,
@@ -19,9 +20,14 @@ describe('statusZeilen (AK-S21-3)', () => {
     const z = statusZeilen({ status: { ...leer, LEER_HERRICHTUNG: 1, INSERIERT: 2, AUSWAHL: 1, AKTIV: 3 } });
     expect(z).toEqual([
       '3 Einheiten vermietet',
-      '1 Einheit Bewerber ausgewählt',
+      '1 Einheit mit ausgewähltem Bewerber',
       '2 Einheiten inseriert, Bewerber kommen',
       '1 Einheit leer, wird hergerichtet',
+    ]);
+  });
+  it('mehrere leere Einheiten: „werden hergerichtet“', () => {
+    expect(statusZeilen({ status: { ...leer, LEER_HERRICHTUNG: 5 } })).toEqual([
+      '5\u00a0Einheiten leer, werden hergerichtet',
     ]);
   });
   it('ohne Einheiten keine Zeile', () => {

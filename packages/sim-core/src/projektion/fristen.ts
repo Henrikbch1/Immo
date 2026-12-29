@@ -11,7 +11,8 @@ import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import { bescheideSortiert } from '../steuer/jahr.ts';
 import type { Steuerjahr } from '../steuer/typen.ts';
-import { sperrfristen } from '../vermietung/mieterhoehung.ts';
+import { staffelEnde } from '../vermietung/mietart.ts';
+import { indexFruehestens, sperrfristen } from '../vermietung/mieterhoehung.ts';
 import type { Mietvertrag } from '../vermietung/typen.ts';
 import type { Weg } from '../weg/typen.ts';
 import { naechsterVersammlungsMonat } from '../weg/versammlung.ts';
@@ -149,8 +150,12 @@ function vermietungsFristen(s: Spielstand): Frist[] {
     const e = s.einheiten[mv.einheitId];
     const ort = { ...(e ? { objektId: e.objektId } : {}), einheitId: mv.einheitId };
     const sp = sperrfristen(mv);
-    const moeglich = Math.max(sp.unveraendert15ErfuelltAb, sp.seitLetzter12ErfuelltAb) as MonthIndex;
-    if (moeglich > s.uhr.monat && mv.vormerkung === undefined && mv.art !== 'STAFFEL') {
+    const moeglich = (
+      mv.art === 'INDEX'
+        ? indexFruehestens(mv)
+        : Math.max(sp.unveraendert15ErfuelltAb, sp.seitLetzter12ErfuelltAb, staffelEnde(mv) ?? 0)
+    ) as MonthIndex;
+    if (moeglich > s.uhr.monat && mv.vormerkung === undefined) {
       aus.push(frist('MIETE_ERHOEHUNG_MOEGLICH', mv.id, moeglich, true, { ...ort, params: { mvId: mv.id } }));
     }
     const naechsteStaffel = (mv.staffel ?? []).find((x) => x.ab > s.uhr.monat);

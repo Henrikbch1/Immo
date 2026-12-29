@@ -3,11 +3,14 @@
  * Spielstands angewendet (Zustände sind unveränderlich). Der Zufall ist eine reine Funktion von Seed, Strom und
  * Schlüssel und wird nirgends verbraucht, daher bleibt der Spielstand unberührt (INV-08, Hash vorher = nachher).
  */
+
 import { type Zahlung, zahlungsplan } from '../akquise/select.ts';
 import { type Cents, cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { nettoNachLageCent } from '../spieler/leben.ts';
 import type { Welt } from '../welt/typen.ts';
+import { lebenshaltungCent } from '../wohnen/select.ts';
 import { anwenden, type BefehlDaten, befehl, type Fehler, validieren } from './befehle.ts';
 import { istIrreversibel } from './katalog.ts';
 
@@ -53,13 +56,13 @@ function offeneZahlungen(s: Spielstand, welt: Welt | null): Cents {
 
 export function kernwerte(s: Spielstand, welt: Welt | null = null): Kernwerte {
   const raten = Object.values(s.darlehen).reduce((a, d) => a + d.rateCent, 0);
-  const laufend = s.spieler.lebenshaltungMonatCent + raten;
+  const laufend = lebenshaltungCent(s) + raten;
   const giro = s.konten.giroCent;
   const nachZahlungen = giro + offeneZahlungen(s, welt);
   return {
     liquiditaetCent: cents(giro),
     liquiditaetNachZahlungenCent: cents(nachZahlungen),
-    cfMonatCent: cents(s.spieler.nettoMonatCent - laufend),
+    cfMonatCent: cents(nettoNachLageCent(s, s.uhr.monat) - laufend),
     reichweiteMonate: laufend > 0 ? Math.max(0, nachZahlungen) / laufend : null,
   };
 }

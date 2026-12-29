@@ -8,7 +8,11 @@ import { imJanuar, TEST_WELT } from '../abrechnung/testHilfe.ts';
 
 const holder = vi.hoisted(() => ({ store: null as SpielStore | null }));
 
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => TEST_WELT_REF.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => TEST_WELT_REF.welt,
+  weltFuerNeuesSpiel: () => TEST_WELT_REF.welt,
+  waehleWelt: () => {},
+}));
 const TEST_WELT_REF = vi.hoisted(() => ({ welt: null as unknown }));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
@@ -107,6 +111,19 @@ describe('Debrief-Seite', () => {
     erste.unmount();
     render(<Debrief suche={{}} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Was ist passiert?' })).toBeTruthy();
+  });
+
+  it('nach dem Rückblick ist ein guter Moment zum Aufhören, solange nichts auf dich wartet', async () => {
+    const ruhig = Object.fromEntries(
+      Object.entries(januar.posteingang).map(([id, n]) => [id, { ...n, status: 'ENTSCHIEDEN' as const }]),
+    ) as Spielstand['posteingang'];
+    holder.store = await storeMit({ ...januar, posteingang: ruhig });
+    render(<Debrief suche={{}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rückblick überspringen' }));
+    const satz = await screen.findByText('Hier kannst du gut aufhören.');
+    expect(satz.parentElement?.textContent).toMatch(
+      /Dein Spiel ist gespeichert\. Beim nächsten Mal steht an: \S.+\.$/,
+    );
   });
 
   it('überspringen bestraft nicht und bleibt fortsetzbar', async () => {

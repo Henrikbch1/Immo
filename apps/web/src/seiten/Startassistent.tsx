@@ -15,6 +15,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { KontoZeile } from '../komponenten/KontoZeile.tsx';
 import { knopfKritisch, knopfPrimaer, knopfUmriss } from '../komponenten/knopf.ts';
+import { RegionenOptionen } from '../komponenten/RegionenOptionen.tsx';
 import { Zahlenfeld } from '../komponenten/Zahlenfeld.tsx';
 import { useLernpfadFortschritt } from '../lernpfad/fortschritt.ts';
 import { SPIEL_ID } from '../shell/navigation.ts';
@@ -49,7 +50,7 @@ const SCHRITTE: Record<Modus, { nr: Schritt; titel: string }[]> = {
 const ganz = (c: number) => formatEuro(c, { ganz: true });
 
 /** Wartet auf die Bestätigung, ein laufendes Spiel zu ersetzen. */
-type Vorhaben = { profilId: StartprofilId; eigene?: EigeneAngaben };
+type Vorhaben = { profilId: StartprofilId; eigene?: EigeneAngaben; leben?: boolean };
 
 /** S-02 Startassistent (03 §2, ADR 0012): drei Schritte, Standardstart ab Schritt 1. */
 export function Startassistent() {
@@ -64,6 +65,7 @@ export function Startassistent() {
   const [profilId, setProfilId] = useState<StartprofilId>('S1');
   const [felder, setFelder] = useState<EigeneFelder>(vorbelegung);
   const [versucht, setVersucht] = useState(false);
+  const [leben, setLeben] = useState(true);
   const [vorhaben, setVorhaben] = useState<Vorhaben | null>(null);
   const titelRef = useRef<HTMLHeadingElement>(null);
   const ersterSchritt = useRef(true);
@@ -83,7 +85,7 @@ export function Startassistent() {
 
   const starte = (v: Vorhaben) => {
     // Lädt der gespeicherte Stand noch, lehnt der Store ab; der Knopf erklärt das daneben.
-    if (!spielStore.starte(v.profilId, v.eigene)) return;
+    if (!spielStore.starte(v.profilId, v.eigene, { leben: v.leben ?? true })) return;
     void navigate({ to: '/spiel/$spielId/cockpit', params: { spielId: SPIEL_ID } });
   };
   const versuche = (v: Vorhaben) => {
@@ -149,7 +151,13 @@ export function Startassistent() {
             zeigeFehler={versucht && !eigene}
           />
         ) : (
-          <SchrittStart titelRef={titelRef} werte={werte} profilId={profilId} />
+          <SchrittStart
+            titelRef={titelRef}
+            werte={werte}
+            profilId={profilId}
+            leben={leben}
+            onLeben={setLeben}
+          />
         )}
       </div>
 
@@ -177,7 +185,7 @@ export function Startassistent() {
               <button
                 type="button"
                 className={knopfPrimaer}
-                onClick={() => versuche({ profilId, ...(eigene ? { eigene } : {}) })}
+                onClick={() => versuche({ profilId, leben, ...(eigene ? { eigene } : {}) })}
                 {...startSperre}
               >
                 {startText}
@@ -539,11 +547,7 @@ function EigeneAngabenFelder({
             onChange={(e) => setze({ regionId: e.target.value })}
             className="mt-1 min-h-11 w-full max-w-sm rounded-bedien border border-border-control bg-raised px-3 text-fg"
           >
-            {referenzregionen.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
+            <RegionenOptionen regionen={referenzregionen} />
           </select>
         </div>
       </div>
@@ -566,11 +570,16 @@ function SchrittStart({
   titelRef,
   werte,
   profilId,
+  leben,
+  onLeben,
 }: {
   titelRef: Ref<HTMLHeadingElement>;
   werte: Startwerte;
   profilId: StartprofilId;
+  leben: boolean;
+  onLeben: (v: boolean) => void;
 }) {
+  const lebenHinweisId = useId();
   const ueberschuss = werte.nettoMonatCent - werte.lebenshaltungMonatCent;
   const geschaetzt = profilId !== 'S6';
   return (
@@ -624,6 +633,23 @@ function SchrittStart({
             Jeder Klick auf „Weiter“ schließt einen Monat ab. Im Markt findest du Angebote, die du prüfen und
             durchrechnen kannst.
           </p>
+          <div className="mt-6 border-t border-border-decor pt-3">
+            <label className="flex min-h-11 items-center gap-3 text-lg">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-primary"
+                checked={leben}
+                onChange={(e) => onLeben(e.target.checked)}
+                aria-describedby={lebenHinweisId}
+              />
+              Dein Leben läuft weiter
+            </label>
+            <p id={lebenHinweisId} className="m-0 max-w-prose text-sm text-muted">
+              Gehalt und Lebenshaltung steigen jeden Januar. Ab dem zweiten Jahr kann etwas dazwischenkommen,
+              zum Beispiel Kurzarbeit, eine neue Stelle oder ein kaputtes Auto. Ohne Haken bleibt beides
+              gleich. Nach dem Start lässt sich das nicht mehr ändern.
+            </p>
+          </div>
         </div>
       </div>
     </section>

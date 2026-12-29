@@ -1,5 +1,6 @@
 import { formatEuro } from '@immo/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useBreite } from './diagramme/breite.ts';
 
 export interface Reihe {
   name: string;
@@ -42,17 +43,8 @@ export function RestschuldDiagramm({
   /** Name des Index 0, bei laufenden Darlehen „Jetzt“. */
   startName?: string;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(640);
+  const { huelle, element, breite } = useBreite(280);
   const [aktiv, setAktiv] = useState<number | null>(null);
-
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(280, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const jahre = Math.max(...reihen.map((r) => r.werte.length - 1), 1);
   const maxWert = Math.max(...reihen.flatMap((r) => r.werte), 1);
@@ -66,7 +58,7 @@ export function RestschuldDiagramm({
   const xTicks = Array.from({ length: Math.floor(jahre / xSchritt) + 1 }, (_, i) => i * xSchritt);
 
   const setzeAusZeiger = (clientX: number) => {
-    const box = huelle.current?.getBoundingClientRect();
+    const box = element.current?.getBoundingClientRect();
     if (!box) return;
     const j = Math.round(((clientX - box.left - RAND.links) / innenB) * jahre);
     setAktiv(Math.min(Math.max(j, 0), jahre));

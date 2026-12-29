@@ -5,7 +5,9 @@
  * zuerst der Anfangsbestand bis zum Vormonat erzeugt, wie in `neuesSpiel`.
  */
 import { istEnde } from '../akquise/deal.ts';
+import type { Deal } from '../akquise/typen.ts';
 import { wegkaufFaktorBp } from '../akquise/verkaeufer.ts';
+import { gueltigeBestaetigungen } from '../bank/bestaetigung.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { plusMonate } from '../kern/kalender.ts';
 import type { Engine } from '../zeit/engine.ts';
@@ -13,6 +15,15 @@ import { angeboteVorlauf, angebotsMonat } from './logik.ts';
 import { angebotParameter } from './parameter.ts';
 
 const EINS = 10_000;
+
+/**
+ * Weiß der Verkäufer, dass du zahlen kannst (Z24)? Ja mit einer Bestätigung, die deinen Preis deckt, oder mit einem angenommenen Darlehen
+ * für diesen Kauf. Das zweite braucht es, weil ein neues Darlehen die Bestätigung überholt.
+ */
+export function finanzierungBelegt(d: Deal, bestaetigtBisCent: number): boolean {
+  const preis = d.einigungCent ?? d.gebote.at(-1)?.preisCent ?? 0;
+  return d.darlehenId !== undefined || preis <= bestaetigtBisCent;
+}
 
 export const angebotEngine: Engine = {
   id: 'angebote',
@@ -36,10 +47,18 @@ export const angebotEngine: Engine = {
         ]);
         const laufend = Object.values(s.deals).filter((d) => !istEnde(d.status));
         const gesperrt = new Set(laufend.filter((d) => d.status === 'BEURKUNDUNG').map((d) => d.angebotId));
+        const mitGebot = laufend.filter((d) => d.gebote.length > 0 && d.status !== 'BEURKUNDUNG');
+        // Der höchste Kaufpreis, den dir eine Bank heute bestätigt (Z24): Deckt er dein Gebot, weiß der Verkäufer davon.
+        const bestaetigtBis =
+          mitGebot.length > 0 ? (gueltigeBestaetigungen(s, welt)[0]?.ergebnis.kaufpreisBisCent ?? 0) : 0;
         const verhandelt = new Map(
-          laufend
-            .filter((d) => d.gebote.length > 0 && d.status !== 'BEURKUNDUNG')
-            .map((d) => [d.angebotId, wegkaufFaktorBp(d.gebote.length)] as const),
+          mitGebot.map(
+            (d) =>
+              [
+                d.angebotId,
+                wegkaufFaktorBp(d.gebote.length, undefined, finanzierungBelegt(d, bestaetigtBis)),
+              ] as const,
+          ),
         );
         const neu = angebotsMonat(
           bestand,

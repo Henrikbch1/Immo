@@ -1,5 +1,5 @@
 import type { Spielstand } from '@immo/sim-core';
-import { angebotSichten } from '@immo/sim-core';
+import { formatZahl } from '@immo/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { knopfUmriss } from '../../komponenten/knopf.ts';
@@ -7,9 +7,13 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { bestaetigungsPruefer } from '../bank/pruefer.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { kaeufeAnsicht } from '../kauf/ansicht.ts';
 import { offeneHinweiseAller } from '../kontakte/ansicht.ts';
+import { AuftragSpeichern } from '../suchauftraege/AuftragSpeichern.tsx';
+import { AnnahmenFelder } from '../vergleich/AnnahmenFelder.tsx';
+import { annahmenZahlen, useAnnahmen } from '../vergleich/annahmen.ts';
 import { AngebotLink, AngebotsListe } from './AngebotsListe.tsx';
 import {
   ALLE_REGIONEN,
@@ -19,13 +23,17 @@ import {
   marktSucheAus,
   mitRegion,
   zeigeErklaerung,
-  zeileAus,
 } from './ansicht.ts';
 import { Filter } from './Filter.tsx';
 import type { KartenRegion } from './MarktKarte.tsx';
+import { ueberschussRechner } from './ueberschuss.ts';
+import { alleZeilen } from './zeilen.ts';
 
 // Karte und Geodaten (d3-geo) erst laden, wenn der Markt geöffnet wird.
 const MarktKarte = lazy(() => import('./MarktKarte.tsx'));
+
+/** Wege neben dem Markt, 44 px hoch für den Finger. */
+const WEG = 'inline-flex min-h-11 items-center text-primary underline hover:no-underline';
 
 /** S-11 Markt (03 §2): Angebote als Liste mit Filter, daneben die Kreis-Karte mit der Zahl aktiver Angebote. */
 export function Markt() {
@@ -36,13 +44,19 @@ export function Markt() {
 
 function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const navigate = useNavigate();
-  const roh = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
+  const inUrl = marktSucheAus(useSearch({ strict: false }) as Record<string, unknown>);
   const welt = weltDerApp();
+  const pruefer = useMemo(() => bestaetigungsPruefer(stand, welt), [stand, welt]);
+  // Ohne gültige Bestätigung filtert „Passt zu meiner Bestätigung“ nichts, statt eine leere Liste zu zeigen.
+  const roh: MarktSuche = pruefer ? inUrl : { ...inUrl, bestaetigt: undefined };
   const hilfestufe = stand.einstellungen.hilfestufe;
 
-  const alle = useMemo(
-    () => welt.regionen.flatMap((r) => angebotSichten(stand, r.id).map((a) => zeileAus(a, r.name))),
-    [stand, welt],
+  const alle = useMemo(() => alleZeilen(stand, welt, pruefer), [stand, welt, pruefer]);
+  const annahmen = useAnnahmen(stand, welt);
+  const { eigenkapital, zins, tilgung } = annahmen.text;
+  const ueberschuss = useMemo(
+    () => ueberschussRechner(stand, welt, annahmenZahlen({ eigenkapital, zins, tilgung })),
+    [stand, welt, eigenkapital, zins, tilgung],
   );
   const optionen = useMemo<KartenRegion[]>(() => {
     const n = new Map<string, number>();
@@ -50,6 +64,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
     return welt.regionen.map((r) => ({
       id: r.id,
       name: r.name,
+      land: r.land,
       anzahl: n.get(r.id) ?? 0,
       kreis: r.ars.slice(0, 5),
     }));
@@ -58,10 +73,11 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
   const eigene = stand.spieler.regionId;
   const suche = mitRegion(roh, eigene, optionen.find((o) => o.id === eigene)?.anzahl ?? 0);
   const liste = useMemo(
-    () => marktListe(alle, suche),
-    [alle, suche.region, suche.sort, suche.preisMax, suche.nurNeu, suche.art],
+    () => marktListe(alle, suche, ueberschuss),
+    // `suche` entsteht bei jedem Aufbau neu, sein Inhalt entscheidet.
+    [alle, ueberschuss, JSON.stringify(suche)],
   );
-  const leer = leerZustand(alle, suche);
+  const leer = leerZustand(alle, suche, ueberschuss);
   const laufend = kaeufeAnsicht(stand, welt).filter((z) => !z.beendet);
 
   const hinweise = useMemo(() => offeneHinweiseAller(stand, welt), [stand, welt]);
@@ -84,28 +100,22 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
         <p className="m-0 text-muted">
           {alle.length === 0
             ? `Im ${monat} sind keine Angebote online.`
-            : `${alle.length} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
+            : `${formatZahl(alle.length)} aktive Angebote in ${regionenMitAngeboten} Regionen, Spielmonat ${monat}.`}
         </p>
-        <p className="mt-2 mb-0 flex flex-wrap gap-x-5">
-          <Link
-            to="/spiel/$spielId/markt/merkliste"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+        <p className="mt-1 mb-0 flex flex-wrap gap-x-5">
+          <Link to="/spiel/$spielId/markt/analyse" params={{ spielId: SPIEL_ID }} className={WEG}>
+            Marktanalyse
+          </Link>
+          <Link to="/spiel/$spielId/markt/suchauftraege" params={{ spielId: SPIEL_ID }} className={WEG}>
+            Suchaufträge
+          </Link>
+          <Link to="/spiel/$spielId/markt/merkliste" params={{ spielId: SPIEL_ID }} className={WEG}>
             Merkliste
           </Link>
-          <Link
-            to="/spiel/$spielId/markt/kaeufe"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/markt/kaeufe" params={{ spielId: SPIEL_ID }} className={WEG}>
             Deine Käufe{laufend.length > 0 ? ` (${laufend.length} laufend)` : ''}
           </Link>
-          <Link
-            to="/spiel/$spielId/kontakte"
-            params={{ spielId: SPIEL_ID }}
-            className="text-primary underline hover:no-underline"
-          >
+          <Link to="/spiel/$spielId/kontakte" params={{ spielId: SPIEL_ID }} className={WEG}>
             Kontakte
           </Link>
         </p>
@@ -164,8 +174,19 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
             // Ohne Region in der URL gilt die eigene; „alle Regionen“ muss deshalb dort stehen.
             onAendere={(neu) => setze({ ...neu, region: neu.region ?? ALLE_REGIONEN })}
             onZuruecksetzen={() => setze({})}
+            aktion={<AuftragSpeichern stand={stand} suche={suche} />}
+            mitBestaetigung={pruefer !== null}
             vorgabe={roh.region === undefined && suche.region !== undefined}
           />
+          <div className="mt-1 border-t border-border-decor">
+            <AnnahmenFelder titel="Deine Annahmen" annahmen={annahmen}>
+              <p className="mt-0 mb-3 max-w-prose text-sm text-muted">
+                Damit rechnet der Überschuss bei jedem Angebot: Miete minus Kosten, Zins, Tilgung,
+                Instandhaltung und Mietausfall, vor Steuern. Reicht die Miete nicht, steht dort der Zuschuss,
+                den du jeden Monat zahlst.
+              </p>
+            </AnnahmenFelder>
+          </div>
           {zeigeErklaerung(hilfestufe) ? (
             <p className="mt-3 mb-0 max-w-prose text-sm text-muted">
               {hilfestufe === 1
@@ -176,7 +197,14 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
 
           <div className="mt-3 border-t border-border-decor">
             {leer.art === 'liste' ? (
-              <AngebotsListe key={JSON.stringify(suche)} zeilen={liste} hilfestufe={hilfestufe} />
+              <AngebotsListe
+                key={JSON.stringify(suche)}
+                zeilen={liste}
+                stand={stand}
+                hilfestufe={hilfestufe}
+                ueberschuss={ueberschuss}
+                mietvergleich={suche.sort === 'mieteAbstand'}
+              />
             ) : (
               <div className="mt-4 rounded-blatt border border-dashed border-border-control p-6">
                 {leer.art === 'keinMarkt' ? (
@@ -208,6 +236,7 @@ function MarktMitSpiel({ stand }: { stand: Spielstand }) {
           <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">Karte und Regionen</summary>
           <Suspense fallback={<p role="status">Karte wird geladen.</p>}>
             <MarktKarte
+              markt={alle}
               regionen={optionen}
               ausgewaehlt={suche.region}
               onWaehle={(region) => setze({ ...suche, region: region ?? ALLE_REGIONEN })}

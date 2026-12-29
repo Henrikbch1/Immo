@@ -4,22 +4,24 @@
  * Darlehen, Konto und Spielersicht, nie `wahr` (INV-09). Bandbreiten kommen aus `zahlungsplan` und den
  * Dauer-Parametern, ohne Zufall.
  */
+
 import {
   akquiseParameter,
   type Deal,
   dealIds,
   dealSicht,
+  lebenshaltungCent,
   type MonthIndex,
   offenerDealZu,
   plusMonate,
   pw,
   type Spielstand,
-  spielerSicht,
   type Welt,
   type Zahlung,
   zahlungsplan,
 } from '@immo/sim-core';
-import { euro, flaeche, monatLang } from '../../spiel/texte.ts';
+import { angebotName } from '../../spiel/namen.ts';
+import { euro, monatLang } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
 
 /**
@@ -137,16 +139,6 @@ function summe(z: readonly Zahlung[], arten: readonly Zahlung['art'][]): number 
   return z.filter((x) => arten.includes(x.art)).reduce((n, x) => n + Math.abs(x.betragCent), 0);
 }
 
-function sichtTitel(s: Spielstand, d: Deal, welt: Welt | null): string {
-  try {
-    const sicht = spielerSicht(s, d.angebotId);
-    const region = welt?.regionen.find((r) => r.id === sicht.regionId)?.name ?? sicht.regionId;
-    return `Eigentumswohnung mit ${flaeche(sicht.expose.flaecheM2x100)}, ${region}`;
-  } catch {
-    return 'Eigentumswohnung';
-  }
-}
-
 function phaseVon(d: Deal): Phase {
   if (d.status === 'BESTAND') return 'BESTAND';
   if (d.status === 'ABGELEHNT') return 'ABGEBROCHEN';
@@ -193,7 +185,7 @@ function dealZeile(s: Spielstand, d: Deal, phase: Phase, preis: number | null, b
     case 'BEZAHLT':
       return `Bezahlt. Die Übergabe folgt ${monatLang(d.termine.nlw ?? s.uhr.monat)}.`;
     case 'BESTAND':
-      return 'Abgeschlossen: Die Wohnung ist in deinem Bestand. Besitz, Nutzen und Lasten sind übergegangen, im Grundbuch stehst du erst später.';
+      return 'Abgeschlossen: Das Objekt ist in deinem Bestand. Besitz, Nutzen und Lasten sind übergegangen, im Grundbuch stehst du erst später.';
     case 'ABGEBROCHEN':
     case 'VERLOREN':
       return d.ende ? ENDE_GRUND_TEXT[d.ende.grund] : 'Der Kauf ist beendet.';
@@ -556,11 +548,13 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     beendet || phase === 'BESTAND' || knkSumme === 0
       ? null
       : s.konten.giroCent + offenSumme + darlehenOffen - gebundenInAnderenKaeufen(s, dealId, welt);
-  const reserveCent = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  const reserveCent = RESERVE_MONATE * lebenshaltungCent(s);
   const unterReserve = liquiditaetDanachCent !== null && liquiditaetDanachCent < reserveCent;
 
   const risiken: string[] = [];
   if (!beendet && !beurkundet) {
+    const papier = papierRisiko(s, d);
+    if (papier) risiken.push(papier);
     if (!hatZusage && einigung)
       risiken.push('Ohne Finanzierungszusage kann es sein, dass du den Kaufpreis nicht zahlen kannst.');
     risiken.push(
@@ -585,7 +579,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
 
   return {
     dealId,
-    titel: sichtTitel(s, d, welt),
+    titel: angebotName(s, d.angebotId) ?? 'Objekt',
     phase,
     statusZeile: dealZeile(s, d, phase, preis, b),
     naechsteAktion: naechsteAktionVon(d),
@@ -656,6 +650,20 @@ export interface Pruefung {
   zusammenfassung: string[];
   offenePunkte: string[];
   aktionText: string;
+}
+
+/** Was vor dem Termin bei den Unterlagen noch fehlt (Z25). Warnt nur, gesperrt wird nichts. */
+function papierRisiko(s: Spielstand, d: Deal): string | null {
+  const w = s.wissen[d.angebotId];
+  const da = w?.erledigt.some((e) => e.art === 'UNTERLAGEN' && e.ergebnis === 'FERTIG') ?? false;
+  if (!da)
+    return w?.laufend.some((x) => x.art === 'UNTERLAGEN')
+      ? 'Die Unterlagen zum Objekt sind noch unterwegs. Beurkundest du jetzt, erfährst du zu spät, was darin steht.'
+      : 'Du hast keine Unterlagen zum Objekt angefordert. Hausgeld, Rückstände und Baulasten kennst du also nicht.';
+  if (!w?.dokumente?.offen) return null;
+  return w.dokumente.gelesen.length > 0
+    ? 'Dein Stapel Unterlagen ist noch offen. Deine Anstriche zählen erst, wenn du ihn abschließt.'
+    : 'Die Unterlagen liegen ungelesen da.';
 }
 
 /** Inhalte des Prüfschritts vor der Beurkundung (O-05): Zusammenfassung, offene Punkte, konkreter Knopftext. */

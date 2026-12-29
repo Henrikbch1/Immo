@@ -41,10 +41,23 @@ export const KATALOG_PARAMETER = Object.fromEntries([
   rate('events.rate.E19', 'Rate eines Anstiegs von Grundsteuer und Gebühren je Monat', 40, 'LR-25'),
   rate('events.rate.E24', 'Rate einer Beschlussvorlage zum Elementarschutz je Monat', 25, 'LR-37'),
   rate('events.rate.EP1', 'Rate eines Lebensereignisses des Spielers je Monat', 20, 'LR-37', 'DESIGN'),
+  // Z29 T7: rund 8, 3, 3, 11, 10 und 10 % im Jahr. Mit Pausen dazwischen trifft es dich in zehn Jahren zwei- bis dreimal.
+  rate('events.rate.EP2', 'Rate eines Angebots für eine neue Stelle je Monat', 70, 'LR-56'),
+  rate('events.rate.EP3', 'Rate von Kurzarbeit je Monat', 25, 'LR-56'),
+  rate('events.rate.EP4', 'Rate einer langen Krankheit je Monat', 25, 'LR-56'),
+  rate('events.rate.EP5', 'Rate eines Autoschadens je Monat', 100, 'LR-56'),
+  rate('events.rate.EP6', 'Rate einer Prämie vom Arbeitgeber je Monat', 85, 'LR-56'),
+  rate('events.rate.EP7', 'Rate eines großen Zusatzauftrags für Selbständige je Monat', 85, 'LR-56'),
 ]) as Record<KatalogParameterId, Parameter>;
 
 export type KatalogParameterId =
   | 'events.rate.E04'
   | 'events.rate.E19'
   | 'events.rate.E24'
-  | 'events.rate.EP1';
+  | 'events.rate.EP1'
+  | 'events.rate.EP2'
+  | 'events.rate.EP3'
+  | 'events.rate.EP4'
+  | 'events.rate.EP5'
+  | 'events.rate.EP6'
+  | 'events.rate.EP7';

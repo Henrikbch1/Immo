@@ -13,6 +13,7 @@ import { regionStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
 import type { MarktPhase, RegionZustand } from '../region/typen.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { vieleAngebote } from '../testhelfer/angebote.ts';
 import { baueWelt, type RegionStatisch } from '../welt/typen.ts';
 import { monatsSchritt } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
@@ -511,5 +512,61 @@ describe('Parameter', () => {
     for (const k of ['ALTBAU', 'NACHKRIEG', 'MODERN', 'JUNG'] as const) {
       expect(P.zustandGutBp[k] + P.zustandSchlechtBp[k]).toBeLessThanOrEqual(EINS);
     }
+  });
+});
+
+describe('Bayern kennt keine Baulasten (ZL)', () => {
+  it('kein Angebot dort hat den Mangel, jedes trägt den Vermerk; anderswo ist es umgekehrt', () => {
+    const by = vieleAngebote(1_500, {}, 'BY');
+    expect(by.every((a) => a.ohneBaulasten === true)).toBe(true);
+    expect(by.some((a) => a.wahr.maengel.some((m) => m.code === 'BAULAST'))).toBe(false);
+    const hb = vieleAngebote(1_500);
+    expect(hb.some((a) => 'ohneBaulasten' in a)).toBe(false);
+    expect(hb.some((a) => a.wahr.maengel.some((m) => m.code === 'BAULAST'))).toBe(true);
+  });
+
+  it('sonst ist dort alles gleich: derselbe Wurf, nur ohne Baulast', () => {
+    const ohne = (a: Angebot) => ({
+      ...a.wahr,
+      maengel: a.wahr.maengel.filter((m) => m.code !== 'BAULAST'),
+    });
+    const by = vieleAngebote(200, {}, 'BY');
+    const hb = vieleAngebote(200);
+    expect(by.map(ohne)).toEqual(hb.map(ohne));
+    expect(by.map((a) => a.preisCent)).toEqual(hb.map((a) => a.preisCent));
+  });
+});
+
+describe('Runde Preise und Preisverlauf (ZP)', () => {
+  it('Angebote starten mit glatten Beträgen: 1.000 € ab 100.000 €, darunter 500 €', () => {
+    const alle = vieleAngebote(1_000);
+    for (const a of alle) expect(a.preisCent % (a.preisCent >= 10_000_000 ? 100_000 : 50_000), a.id).toBe(0);
+    expect(alle.some((a) => a.preisCent < 10_000_000)).toBe(true);
+  });
+
+  it('jede Senkung ist echt, glatt und steht im Verlauf, der beim heutigen Preis endet', () => {
+    let gesenkt = 0;
+    const regionen = { R01: zustand(BREMEN), R23: zustand(LAND) };
+    let bestand = angeboteVorlauf(WELT, regionen, ziehung(), START_MONAT);
+    for (let m = 1; m <= 12; m++) {
+      bestand = angebotsMonat(bestand, WELT, regionen, {}, plusMonate(START_MONAT, m), ziehung());
+      for (const a of Object.values(bestand)) {
+        if (a.preisschritt === 0) {
+          expect(a.preise).toBeUndefined();
+          continue;
+        }
+        gesenkt++;
+        const preise = a.preise ?? [];
+        expect(preise).toHaveLength(a.preisschritt + 1);
+        expect(preise[0]?.ab).toBe(a.eingestellt);
+        expect(preise.at(-1)?.preisCent).toBe(a.preisCent);
+        for (let i = 1; i < preise.length; i++) {
+          expect(preise[i]?.preisCent as number).toBeLessThan(preise[i - 1]?.preisCent as number);
+          expect(preise[i]?.ab as number).toBeGreaterThan(preise[i - 1]?.ab as number);
+        }
+        expect(a.preisCent % 50_000).toBe(0);
+      }
+    }
+    expect(gesenkt).toBeGreaterThan(20);
   });
 });

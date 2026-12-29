@@ -23,6 +23,7 @@ import {
 import { wertKern } from '../bewertung/wertkern.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import { hausAufteilung } from '../grundriss/aufteilung.ts';
+import { mitNeuemPreis } from '../inserate/logik.ts';
 import { expDet } from '../kern/detmath.ts';
 import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -31,7 +32,8 @@ import { wahrheitSichtbar } from '../maengel/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import { normalZahl } from '../region/logik.ts';
 import type { RegionZustand } from '../region/typen.ts';
-import type { RegionStatisch, Welt } from '../welt/typen.ts';
+import { kenntBaulasten, type RegionStatisch, type Welt } from '../welt/typen.ts';
+import { marktmieteFuer } from './marktmiete.ts';
 import { type AngebotParameter, angebotParameter, GEWERK_BAUTEILE } from './parameter.ts';
 import {
   type Angebot,
@@ -159,12 +161,7 @@ export function ziehWahrheit(
       : uZustand < p.zustandGutBp[bjk] + p.zustandSchlechtBp[bjk]
         ? 'SCHLECHT'
         : 'MITTEL';
-  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
-  // Mikrolage wirkt auf die Miete nur anteilig (gute Lage: niedrigere Rendite).
-  const mikroMieteBp = EINS + ((mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
-  const marktmieteCent = cents(
-    roundHalfAwayFromZero((mieteJeM2 * flaecheM2 * mikroMieteBp * p.zustandMieteBp[zustand]) / (EINS * EINS)),
-  );
+  const marktmieteCent = marktmieteFuer(statisch, region, { flaecheM2x100, mikrolageBp, zustand }, p);
   const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
   const istMieteCent = cents(roundHalfAwayFromZero((marktmieteCent * unterschreitungBp) / EINS));
   const hausgeldCent = cents(
@@ -174,6 +171,7 @@ export function ziehWahrheit(
   );
   const maengel: Mangel[] = [];
   for (const code of MANGEL_CODES) {
+    if (code === 'BAULAST' && !kenntBaulasten(statisch.land)) continue;
     const w = r(`mangel.${code}`);
     const rateBp =
       (p.maengelRateBp[code] * p.maengelAlterBp[bjk] * p.maengelZustandBp[zustand]) / (EINS * EINS);
@@ -215,8 +213,6 @@ export function ziehWahrheitMfh(
 ): AngebotWahrheit {
   const basis = ziehWahrheit(id, statisch, region, rng, p, pb);
   const n = rng('OFFER_TRUTH', id, 'mfh.einheiten').ganz(p.mfhEinheitenMin, p.mfhEinheitenMax);
-  const mieteJeM2 = (statisch.mieteCentJeM2.wert * region.mietIdx) / EINS;
-  const mikroMieteBp = EINS + ((basis.mikrolageBp - EINS) * p.mikroMieteBp) / EINS;
   const einheiten: EinheitWahrheit[] = [];
   for (const { nr, stapel } of hausAufteilung(n)) {
     const r = (merkmal: string) => rng('OFFER_TRUTH', id, `mfh.${nr}.${merkmal}`);
@@ -229,12 +225,8 @@ export function ziehWahrheitMfh(
       p.flaecheMin,
       p.flaecheMax,
     );
-    const marktmieteCent = cents(
-      roundHalfAwayFromZero(
-        (mieteJeM2 * (flaecheM2x100 / M2X100) * mikroMieteBp * p.zustandMieteBp[basis.zustand]) /
-          (EINS * EINS),
-      ),
-    );
+    const { mikrolageBp, zustand } = basis;
+    const marktmieteCent = marktmieteFuer(statisch, region, { flaecheM2x100, mikrolageBp, zustand }, p);
     const leer = r('leer').zahl(0) * EINS < p.mfhLeerstandBp;
     const unterschreitungBp = r('miete').ganz(p.unterschreitungMinBp, EINS);
     const istMieteCent = leer
@@ -287,6 +279,15 @@ export function ziehWahrheitMfh(
     hausgeldCent,
     einheiten,
   };
+}
+
+/** Verkäufer nennen glatte Beträge (ZP): ab `preisRundungAbCent` gröber, darunter feiner. */
+function rundungsSchritt(cent: number, p: AngebotParameter): number {
+  return cent >= p.preisRundungAbCent ? p.preisRundungGrossCent : p.preisRundungKleinCent;
+}
+export function rundePreis(cent: number, p: AngebotParameter): Cents {
+  const schritt = rundungsSchritt(cent, p);
+  return cents(Math.max(schritt, roundHalfAwayFromZero(cent / schritt) * schritt));
 }
 
 /** Exposé (Strom EXPOSE): bei Schönung Fläche und Miete um 0 … Höchstwert nach oben, Texte behaupten mehr. */
@@ -371,11 +372,12 @@ function erzeugeAngebot(
     kanal,
     ...(kontaktId !== undefined ? { kontaktId } : {}),
     eingestellt: ctx.monat,
-    preisCent: cents(roundHalfAwayFromZero((wert * (EINS + aufschlagBp)) / EINS)),
+    preisCent: rundePreis((wert * (EINS + aufschlagBp)) / EINS, p),
     preisschritt: 0,
     wahr,
     expose: ziehExpose(id, kanal, wahr, ctx.rng, p),
     verkaeufer: { motiv, aufschlagBp: bp(aufschlagBp) },
+    ...(kenntBaulasten(ctx.statisch.land) ? {} : { ohneBaulasten: true as const }),
     status: 'AKTIV',
   };
 }
@@ -454,11 +456,15 @@ export function marktSchritt(
   if (alter < p.verfallTau[region.phase] * (a.preisschritt + 1)) return a;
   if (a.preisschritt >= p.verfallStufen) return { ...a, status: 'ZURUECKGEZOGEN' };
   const senkungBp = rng('OFFERS', a.id, 'senkung', a.preisschritt).ganz(p.senkungMinBp, p.senkungMaxBp);
-  return {
-    ...a,
-    preisCent: cents(a.preisCent - roundHalfAwayFromZero((a.preisCent * senkungBp) / EINS)),
-    preisschritt: a.preisschritt + 1,
-  };
+  const schritt = rundungsSchritt(a.preisCent, p);
+  // Auch bei kleinen Preisen mindestens ein Rundungsschritt, sonst wäre es keine Senkung.
+  const preisCent = cents(
+    Math.min(
+      rundePreis(a.preisCent - (a.preisCent * senkungBp) / EINS, p),
+      a.preisCent > schritt ? a.preisCent - schritt : a.preisCent,
+    ),
+  );
+  return { ...a, preisCent, preisschritt: a.preisschritt + 1, preise: mitNeuemPreis(a, monat, preisCent) };
 }
 
 /**

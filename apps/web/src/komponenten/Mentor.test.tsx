@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { monthIndex } from '@immo/sim-core';
+import { monthIndex, plusMonate } from '@immo/sim-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,8 +14,12 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 const { MentorKarte } = await import('./MentorKarte.tsx');
 const { MentorPanel } = await import('./MentorPanel.tsx');
 
-const MONAT = monthIndex(2026, 3);
-beforeEach(() => mentorSpeicher.vergiss());
+// Je Test ein eigener Monat: Ausführlich steht ein Hinweis nur beim ersten Mal im Monat.
+let MONAT = monthIndex(2026, 3);
+beforeEach(() => {
+  mentorSpeicher.vergiss();
+  MONAT = plusMonate(MONAT, 1);
+});
 afterEach(cleanup);
 
 describe('MentorKarte (O-03, Z20 T7)', () => {
@@ -61,6 +65,21 @@ describe('MentorKarte (O-03, Z20 T7)', () => {
     expect(screen.getByRole('status').textContent).toMatch(/sind aus/);
     fireEvent.click(screen.getByRole('button', { name: 'Rückgängig' }));
     expect(mentorSpeicher.lese().aus).toEqual([]);
+  });
+
+  it('auf der nächsten Seite steht nur eine Zeile, „Lesen“ zeigt wieder alles', () => {
+    const karte = (
+      <MentorKarte hinweis={{ thema: 'FRUEHWARNUNG', reaktion: 'HINWEIS' }} fakt={null} monat={MONAT} />
+    );
+    const erste = render(karte);
+    expect(screen.getByRole('button', { name: 'Warum zeigst du mir das?' })).toBeTruthy();
+    erste.unmount();
+    render(karte);
+    expect(screen.getByRole('region', { name: /Frühwarnung bei der Liquidität/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Warum zeigst du mir das?' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lesen' }));
+    expect(screen.getByRole('button', { name: 'Warum zeigst du mir das?' })).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('Frühwarnung bei der Liquidität');
   });
 
   it('ohne Hinweis zeigt sie nichts', () => {

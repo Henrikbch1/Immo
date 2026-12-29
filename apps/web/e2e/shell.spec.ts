@@ -28,6 +28,17 @@ test('Rückgängig-Hinweis verschwindet beim Seitenwechsel, zurücknehmen geht w
   await expect(page.getByRole('button', { name: /^Rückgängig: / })).toBeVisible();
 });
 
+test('Eine Nachricht zu öffnen ist kein Schritt zum Zurücknehmen und zeigt keinen Hinweis', async ({
+  page,
+}) => {
+  await neuesSpiel(page);
+  await naechsterMonat(page);
+  await page.goto('./#/spiel/aktuell/post?filter=info');
+  await page.getByRole('main').getByRole('link').filter({ hasText: 'neu' }).first().click();
+  await expect(page.getByText(/^Eingang /)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Rückgängig/ })).toHaveCount(0);
+});
+
 test('Handy: Meldung nach „Weiter“ ist eine Zeile und weicht beim Seitenwechsel (U-03)', async ({
   page,
 }, info) => {

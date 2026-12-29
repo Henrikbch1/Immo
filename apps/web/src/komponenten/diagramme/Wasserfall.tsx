@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { euro, euroMitVorzeichen } from '../../spiel/texte.ts';
+import { useBreite } from './breite.ts';
 import {
   kurzEuro,
   type WasserfallEingabe,
@@ -26,16 +26,7 @@ export function Wasserfall({
   /** Eine Zeile Klartext für Screenreader und als sichtbare Zusammenfassung. */
   beschreibung: string;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(640);
-
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(300, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const { huelle, breite } = useBreite(300);
 
   const balken = wasserfallBalken(zeilen);
   // Der linke Rand richtet sich nach den Beschriftungen; lange Beschriftungen brechen um statt abgeschnitten zu werden.

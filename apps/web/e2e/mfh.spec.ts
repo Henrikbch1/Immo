@@ -33,11 +33,9 @@ test('Markt: Mehrfamilienhaus finden, Exposé mit Einheiten, Unterlagen prüfen 
   await neuesSpiel(page);
   await page.goto('./#/spiel/aktuell/markt?art=MFH');
   const haus = page.getByRole('list', { name: 'Angebote' }).getByRole('link').first();
-  await expect(haus).toContainText('Mehrfamilienhaus');
+  await expect(haus).toContainText(/Haus \S+, \d Einheiten/);
   await haus.click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: /^Exposé, Mehrfamilienhaus mit \d Einheiten/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Exposé: Haus / })).toBeVisible();
   const tabelle = page.getByRole('table', { name: /Einheiten mit Fläche, Miete laut Exposé/ });
   await expect(tabelle).toBeVisible();
   const n = await tabelle.getByRole('rowheader').count();
@@ -69,8 +67,8 @@ test('Objekt-Detail Mehrfamilienhaus: vermietet als Text, Einheiten, Kosten des 
   const fehler = konsolenFehler(page);
   await legeStandAb(page, standMitMfh().envelope);
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Haus Bremen, \d Einheiten/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d Einheiten/ })).toBeVisible();
+  await page.getByRole('link', { name: /^Haus \S+, Bremen/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Haus \S+, Bremen/ })).toBeVisible();
   await expect(page.getByText(/\d\u00a0von\u00a0\d Einheiten vermietet/)).toBeVisible();
 
   await page.getByRole('tab', { name: 'Einheiten und Mieter' }).click();
@@ -122,9 +120,9 @@ test('Portfolio mit 200 Objekten: Linse wechseln, gruppieren, Zeile öffnen', as
     // Der Name steht auch am Balken oben; gemeint ist die Karte im Register.
     await page
       .getByRole('region', { name: 'Objekte' })
-      .getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ })
+      .getByRole('link', { name: /^Haus \S+, Bremen, Nr\. 1$/ })
       .click();
-    await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d+ Einheiten/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Haus \S+, Bremen/ })).toBeVisible();
     expect(fehler).toEqual([]);
     return;
   }
@@ -142,8 +140,8 @@ test('Portfolio mit 200 Objekten: Linse wechseln, gruppieren, Zeile öffnen', as
   await expect(page.getByText(/wechselt zur Hausverwaltung|haben diese Verwaltung schon/)).toBeVisible();
 
   // Zeile öffnen.
-  await tabelle.getByRole('link', { name: /^Haus Bremen, \d+ Einheiten, Nr\. 1$/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Haus Bremen, \d+ Einheiten/ })).toBeVisible();
+  await tabelle.getByRole('link', { name: /^Haus \S+, Bremen, Nr\. 1$/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Haus \S+, Bremen/ })).toBeVisible();
   expect(fehler).toEqual([]);
 });
 

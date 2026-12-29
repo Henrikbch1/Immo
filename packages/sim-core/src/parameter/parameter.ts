@@ -1,16 +1,19 @@
 /** Parameter-Registry (ADR 0009, 04 §3.4): jede Fachzahl mit Status, Quelle und Stand. */
 import { AKQUISE_PARAMETER, type AkquiseParameterId } from '../akquise/parameter.ts';
 import { ANGEBOT_PARAMETER, type AngebotParameterId } from '../angebote/parameter.ts';
+import { AUFLOESUNG_PARAMETER, type AufloesungParameterId } from '../aufloesung/parameter.ts';
 import { BANK_PARAMETER, type BankParameterId } from '../bank/parameter.ts';
 import { BETRIEBSKOSTEN_PARAMETER, type BetriebskostenParameterId } from '../betriebskosten/parameter.ts';
 import { BEWERTUNG_PARAMETER, type BewertungParameterId } from '../bewertung/parameter.ts';
 import { DIENSTLEISTER_PARAMETER, type DienstleisterParameterId } from '../dienstleister/parameter.ts';
+import { DOKUMENT_PARAMETER, type DokumentParameterId } from '../dokumente/parameter.ts';
 import { ENERGIE_PARAMETER, type EnergieParameterId } from '../energie/parameter.ts';
 import { KATALOG_PARAMETER, type KatalogParameterId } from '../ereignisse/katalogParameter.ts';
 import { EREIGNIS_PARAMETER, type EreignisParameterId } from '../ereignisse/parameter.ts';
 import { GEBAEUDE_PARAMETER, type GebaeudeParameterId } from '../gebaeude/parameter.ts';
 import { PROJEKT_PARAMETER, type ProjektParameterId } from '../gebaeude/parameterProjekt.ts';
 import { GRUNDRISS_PARAMETER, type GrundrissParameterId } from '../grundriss/parameter.ts';
+import { INSERAT_PARAMETER, type InseratParameterId } from '../inserate/parameter.ts';
 import { KRISE_PARAMETER, type KriseParameterId } from '../krise/parameter.ts';
 import { MANGEL_PARAMETER, type MangelParameterId } from '../maengel/parameter.ts';
 import { MAKRO_PARAMETER } from '../makro/parameter.ts';
@@ -21,14 +24,17 @@ import { REGEL_PARAMETER, type RegelParameterId } from '../regeln/parameter.ts';
 import { REGION_PARAMETER, type RegionParameterId } from '../region/parameter.ts';
 import { RUNDGANG_PARAMETER, type RundgangParameterId } from '../rundgang/parameter.ts';
 import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/checkpointParameter.ts';
+import { LEBEN_PARAMETER, type LebenParameterId } from '../spieler/lebenParameter.ts';
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
 import { STRUKTUR_PARAMETER, type StrukturParameterId } from '../steuer/strukturParameter.ts';
+import { TELEFON_PARAMETER, type TelefonParameterId } from '../telefon/parameter.ts';
 import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter.ts';
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 import { WERTUNG_PARAMETER, type WertungParameterId } from '../wertung/parameter.ts';
+import { WOHNEN_PARAMETER, type WohnenParameterId } from '../wohnen/parameter.ts';
 import { SPIELSTART_PARAMETER } from './spielstart.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
@@ -777,6 +783,78 @@ export const WELT_PARAMETER = {
   ),
 } satisfies Record<string, Parameter>;
 
+/** Woran die Faktoren von der Bestands- zur Angebotsmiete geeicht sind (ZL). */
+const STRUKTUR_HINWEIS =
+  'Für Lageklasse A an Angebotsmieten aus dem 3. Quartal 2026 geeicht (GREIX, laut Presse): Hamburg 16,50 €, Frankfurt 17,90 €, Stuttgart 16,40 € je m². Gerechnet kommen 15,59 €, 17,99 € und 17,68 € heraus. Für B bis D ist der Abstand angenommen: In ruhigen Märkten ist er kleiner.';
+const KAUFPREISFAKTOR_HINWEIS =
+  'Kaufpreis geteilt durch Jahresnettokaltmiete, Mitte der üblichen Spanne je Lageklasse. Gegenprobe: Für Halle ergibt die Rechnung 2.100 € je m², das Land Sachsen-Anhalt nennt 2.060 €.';
+
+function zlSchaetzung(id: string, titel: string, wert: number, hinweis: string): Parameter {
+  return {
+    id,
+    titel,
+    wert,
+    einheit: 'bp',
+    status: 'GESCHÄTZT',
+    quelle: 'Annahme ZL',
+    stand: '2026-12-28',
+    luecke: WELT_LUECKE,
+    hinweis,
+  };
+}
+
+/** Von der Bestandsmiete des Kreises (Zensus 2022) zu Angebotsmiete und Kaufpreis (ZL). */
+export const MIETSTRUKTUR_PARAMETER = {
+  'welt.struktur.miete.A': zlSchaetzung(
+    'welt.struktur.miete.A',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse A',
+    17_000,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.B': zlSchaetzung(
+    'welt.struktur.miete.B',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse B',
+    14_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.C': zlSchaetzung(
+    'welt.struktur.miete.C',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse C',
+    12_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.struktur.miete.D': zlSchaetzung(
+    'welt.struktur.miete.D',
+    'Angebotsmiete im Verhältnis zur Bestandsmiete, Lageklasse D',
+    11_500,
+    STRUKTUR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.A': zlSchaetzung(
+    'welt.kaufpreisfaktor.A',
+    'Kaufpreisfaktor im Bestand, Lageklasse A',
+    258_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.B': zlSchaetzung(
+    'welt.kaufpreisfaktor.B',
+    'Kaufpreisfaktor im Bestand, Lageklasse B',
+    204_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.C': zlSchaetzung(
+    'welt.kaufpreisfaktor.C',
+    'Kaufpreisfaktor im Bestand, Lageklasse C',
+    174_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+  'welt.kaufpreisfaktor.D': zlSchaetzung(
+    'welt.kaufpreisfaktor.D',
+    'Kaufpreisfaktor im Bestand, Lageklasse D',
+    152_000,
+    KAUFPREISFAKTOR_HINWEIS,
+  ),
+} satisfies Record<string, Parameter>;
+
 export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...PARAMETER,
   ...GREST_PARAMETER,
@@ -784,6 +862,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...KALKULATION_PARAMETER,
   ...SPIELER_PARAMETER,
   ...WELT_PARAMETER,
+  ...MIETSTRUKTUR_PARAMETER,
   ...MAKRO_PARAMETER,
   ...REGION_PARAMETER,
   ...BEWERTUNG_PARAMETER,
@@ -808,6 +887,12 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...MANGEL_PARAMETER,
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
+  ...TELEFON_PARAMETER,
+  ...WOHNEN_PARAMETER,
+  ...LEBEN_PARAMETER,
+  ...DOKUMENT_PARAMETER,
+  ...AUFLOESUNG_PARAMETER,
+  ...INSERAT_PARAMETER,
   ...ENERGIE_PARAMETER,
   ...STRESS_PARAMETER,
   ...CHECKPOINT_PARAMETER,
@@ -823,6 +908,7 @@ export type ParameterId =
   | keyof typeof KALKULATION_PARAMETER
   | keyof typeof SPIELER_PARAMETER
   | keyof typeof WELT_PARAMETER
+  | keyof typeof MIETSTRUKTUR_PARAMETER
   | keyof typeof MAKRO_PARAMETER
   | RegionParameterId
   | BewertungParameterId
@@ -847,6 +933,12 @@ export type ParameterId =
   | MangelParameterId
   | GrundrissParameterId
   | RundgangParameterId
+  | TelefonParameterId
+  | WohnenParameterId
+  | LebenParameterId
+  | DokumentParameterId
+  | AufloesungParameterId
+  | InseratParameterId
   | EnergieParameterId
   | StressParameterId
   | CheckpointParameterId

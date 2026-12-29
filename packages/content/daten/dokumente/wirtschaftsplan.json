@@ -1,0 +1,56 @@
+{
+  "art": "WIRTSCHAFTSPLAN",
+  "titel": "Wirtschaftsplan und Vermögensbericht",
+  "kopf": "Kalenderjahr {jahr}, Miteigentumsanteil {meaBp}",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": [
+      "[[Prozess-Unterlagen-beim-Objektkauf]]",
+      "[[Hausgeld-und-Nebenkosten]]",
+      "[[Nicht-umlagefaehige-Kosten]]"
+    ],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28",
+    "recht": "§ 28 WEG"
+  },
+  "stellen": [
+    {
+      "id": "WIRTSCHAFTSPLAN.POSITIONEN",
+      "titel": "Geplante Kosten",
+      "fassungen": [
+        "Voraussichtliche Kosten für die Wohnung im Monat, nach Positionen.",
+        "Anteil der Wohnung an den geplanten Kosten im Monat.",
+        "Geplante Kosten im Monat, nach dem Schlüssel der Gemeinschaft auf diese Wohnung verteilt."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Die einzelnen Zeilen sind üblich. Für deine Rechnung zählt die Summe darunter und welcher Teil davon bei dir bleibt."
+      }
+    },
+    {
+      "id": "WIRTSCHAFTSPLAN.HAUSGELD",
+      "titel": "Hausgeld",
+      "fassungen": [
+        "Hausgeld für die Wohnung: {gesamtCent} im Monat, davon nicht umlagefähig {eigenCent}.",
+        "Monatlicher Vorschuss dieser Wohnung: {gesamtCent}. Nicht umlagefähig sind davon {eigenCent}.",
+        "Summe für die Wohnung: {gesamtCent} im Monat. Darin stecken {eigenCent}, die ein Vermieter nicht umlegen kann."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Bisher hast du mit einem Richtwert von {richtwertCent} im Monat gerechnet, der Plan nennt {gesamtCent}. Davon bleiben {eigenCent} bei dir, darunter Verwaltung und Rücklage. Das geht jeden Monat von deiner Miete ab.",
+        "STIMMT": "Das Hausgeld liegt nah am Richtwert von {richtwertCent}, mit dem du bisher gerechnet hast. Davon bleiben {eigenCent} im Monat bei dir, darunter Verwaltung und Rücklage. Ab jetzt rechnest du mit den echten Zahlen."
+      }
+    },
+    {
+      "id": "WIRTSCHAFTSPLAN.RUECKLAGE",
+      "titel": "Erhaltungsrücklage",
+      "fassungen": [
+        "Erhaltungsrücklage der Gemeinschaft: {standCent}. Miteigentumsanteil der Wohnung: {meaBp}.",
+        "Stand der Erhaltungsrücklage: {standCent}. Auf die Wohnung entfällt ein Miteigentumsanteil von {meaBp}.",
+        "In der Rücklage der Gemeinschaft liegen {standCent}. Der Miteigentumsanteil dieser Wohnung beträgt {meaBp}."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Zusammen mit der vertagten Erneuerung im Protokoll wird diese Zahl wichtig: Die Rücklage deckt die Kosten nicht. Von der Rücklage entfallen rechnerisch {anteilCent} auf diese Wohnung. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr.",
+        "GUT_ZU_WISSEN": "Von der Rücklage entfallen rechnerisch {anteilCent} auf diese Wohnung. Das Geld gehört der Gemeinschaft und bleibt beim Verkauf in ihr. Ob die Rücklage reicht, hängt davon ab, was am Haus ansteht. Das steht im Protokoll."
+      }
+    }
+  ]
+}

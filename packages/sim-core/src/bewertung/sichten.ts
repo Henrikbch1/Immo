@@ -7,6 +7,7 @@
  */
 
 import { MANGEL_JE_MERKMAL, type Merkmal, type Wissensstand } from '../akquise/typen.ts';
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import type { AngebotWahrheit, Mangel, MangelCode } from '../angebote/typen.ts';
 import { wertzuwachsCent } from '../gebaeude/massnahmen.ts';
 import { abgeleitet, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
@@ -57,7 +58,7 @@ export function sichtWahr(
   const a = Object.hasOwn(s.angebote, o.angebotId) ? s.angebote[o.angebotId] : undefined;
   const region = s.regionen[o.regionId];
   if (!a || !region) return o.kaufpreisCent;
-  const wahr = wahrheitAktuell(o, a.wahr);
+  const wahr = mitHeutigerMarktmiete(statisch, region, wahrheitAktuell(o, a.wahr));
   return cents(wertKern(statisch, region, wahr, bewertungParameter()) + wertzuwachsObjekt(s, objektId));
 }
 

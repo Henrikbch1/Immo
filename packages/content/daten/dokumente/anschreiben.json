@@ -1,0 +1,25 @@
+{
+  "art": "ANSCHREIBEN",
+  "titel": "Anschreiben des Maklers",
+  "kopf": "Zusammenfassung, {standMonat}",
+  "status": "DESIGN",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28"
+  },
+  "stellen": [
+    {
+      "id": "ANSCHREIBEN.ZUSAMMENFASSUNG",
+      "titel": "Kurz zusammengefasst",
+      "fassungen": [
+        "Anbei die Unterlagen. {flaecheM2x100} Wohnfläche, vermietet für {mieteCent} im Monat: ein Angebot, das man nicht oft sieht.",
+        "Die Unterlagen sind beigefügt. Zur Erinnerung das Wichtigste: {flaecheM2x100} Wohnfläche und {mieteCent} Miete im Monat, eine Gelegenheit für Kapitalanleger.",
+        "Im Anhang alles zum Objekt. In Kürze: {flaecheM2x100}, {mieteCent} Monatsmiete, ein rundes Paket."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Der Makler wiederholt nur das Exposé. Mietvertrag und Abrechnung belegen etwas, sein Brief nicht."
+      }
+    }
+  ]
+}

@@ -43,6 +43,9 @@ export function ErgebnisKarte({
         <Icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0" />
         {karte.titel}
       </h3>
+      {karte.ueberVermittler ? (
+        <p className="-mt-1 mb-2 text-sm text-muted">Über deinen Kreditvermittler</p>
+      ) : null}
       {karte.hauptgrund ? (
         <p className="mt-0 mb-2 font-medium">
           {karte.grundKopf}: {karte.hauptgrund}

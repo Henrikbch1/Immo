@@ -3,9 +3,11 @@
  * Ausgang festhält und `ziele.ts` für die Prognose selbst Monatsschritte rechnet (kein Importzyklus).
  * Gelesen werden nur Hauptbuch, Befehlslog und Zustand (INV-04).
  */
+
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
+import { lebenshaltungCent } from '../wohnen/select.ts';
 import { cashflowFenster, jeMonat, nettovermoegenBand } from './nettovermoegen.ts';
 import type { Ziel, ZielArt } from './typen.ts';
 
@@ -42,7 +44,7 @@ export function zielIst(s: Spielstand, welt: Welt | null, art: ZielArt, stressBe
 
 /** Zielwert in der Einheit der Messgröße (DAVON_LEBEN: deine Lebenshaltung je Monat; Stresstest: 1). */
 export function zielWert(s: Spielstand, z: Ziel): number {
-  if (z.art === 'DAVON_LEBEN') return s.spieler.lebenshaltungMonatCent;
+  if (z.art === 'DAVON_LEBEN') return lebenshaltungCent(s);
   if (z.art === 'STRESSTEST') return 1;
   return z.wert;
 }

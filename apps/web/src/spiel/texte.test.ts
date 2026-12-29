@@ -77,7 +77,7 @@ function pruefStaende(): Spielstand[] {
   s = anwenden(s, befehl(s, { typ: 'besichtigungBuchen', angebotId: weg }));
   const a = s.angebote[weg];
   if (a) s = { ...s, angebote: { ...s.angebote, [weg]: { ...a, status: 'WEGGEKAUFT' } } };
-  s = monatsSchritt(monatsSchritt(s, welt), welt);
+  for (let i = 0; i < 3; i++) s = monatsSchritt(s, welt);
   return [s];
 }
 
@@ -102,6 +102,8 @@ describe('Texte zum Spielzustand', () => {
     }
     // Codes des Kaufprozesses (Z7) kommen in diesen Testständen nicht vor; ihre Texte prüft `kaufTexte.test.ts`.
     const kauf = new Set<NachrichtCode>([
+      // ZP: Suchaufträge, Text prüft `suchauftraege/ansicht.test.ts`.
+      'SUCHAUFTRAG_TREFFER',
       'BANK_ANTWORT',
       'BANK_RUECKFRAGE',
       'ZUSAGE_LAEUFT_AB',
@@ -260,6 +262,23 @@ describe('Texte zum Spielzustand', () => {
     expect(text({ ...feuchte, besichtigt: 1 })).toContain('ist es dir nicht aufgefallen');
     expect(text({ ...feuchte, gutachter: 1 })).toContain('hatte es dir vor dem Kauf schon gesagt');
     expect(text(feuchte)).toContain('ohne Besichtigung gekauft');
+    // Unterlagen (Z25): Der Satz nennt die Stelle und was du damit gemacht hattest; „nichts davon“ nur, wenn es nicht darin stand.
+    const umlage = { objektId: 'O1', mangel: 'SONDERUMLAGE', durch: 'WEG', kostenCent: 700_000, ...akte };
+    const papier = (papierStand: string, papierStelle: string, papierNr: number) =>
+      text({ ...umlage, unterlagen: 1, papierStand, papierStelle, papierNr });
+    expect(papier('UEBERLESEN', 'PROTOKOLL.MASSNAHME', 3)).toContain(
+      'Es stand im Protokoll unter Tagesordnungspunkt 3. Du hattest das Protokoll gelesen und die Stelle nicht angestrichen.',
+    );
+    expect(papier('NICHT_GEOEFFNET', 'LASTEN.BAULAST', 0)).toContain(
+      'Es stand im Baulastenverzeichnis. Du hattest Grundbuch und Lasten nicht geöffnet.',
+    );
+    expect(papier('NICHT_ABGESCHLOSSEN', 'MIETVERTRAG.EINHEIT.4', 4)).toContain(
+      'Es stand in der Mieterliste bei Einheit 4. Du hattest die Stelle angestrichen, den Stapel aber nicht abgeschlossen.',
+    );
+    expect(papier('UEBERLESEN', 'MIETVERTRAG.ZAHLUNGEN', 0)).not.toContain('nichts');
+    expect(text({ ...umlage, unterlagen: 1 })).toContain(
+      'In den Unterlagen vor dem Kauf stand davon nichts.',
+    );
     const behoben = { ...basis, code: 'MANGEL_BEHOBEN' as const, params: { objektId: 'O1' } } as Nachricht;
     for (const a of NACHRICHT_TEXTE.MANGEL_BEHOBEN.text(behoben, s)) sauber(a);
   });

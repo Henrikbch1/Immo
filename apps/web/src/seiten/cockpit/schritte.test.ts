@@ -30,9 +30,23 @@ const gelesen = (s: Spielstand): Spielstand => ({
 const jetzt = (s: Spielstand) => naechsteSchritte(s).jetzt;
 
 describe('Nächster Schritt (U-01)', () => {
-  it('neues Spiel: Markt, ohne weitere Punkte', () => {
+  it('neues Spiel: Markt, danach die Frage an die Bank', () => {
     const s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt });
-    expect(naechsteSchritte(s)).toMatchObject({ jetzt: { id: 'markt' }, danach: [] });
+    expect(naechsteSchritte(s)).toMatchObject({ jetzt: { id: 'markt' }, danach: [{ id: 'bank' }] });
+  });
+
+  it('erinnert einen Monat vor dem Ablauf an die Finanzierungsbestätigung (Z24)', () => {
+    let s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff', welt });
+    s = tue(s, { typ: 'bestaetigungAnfragen', bankId: 'B1', ekEinsatzCent: s.konten.giroCent });
+    const bis = s.bank.bestaetigungen?.B1?.gueltigBis as number;
+    expect(naechsteSchritte(s, welt)).toMatchObject({ jetzt: { id: 'markt' }, danach: [] });
+    const spaeter = { ...s, uhr: { ...s.uhr, monat: plusMonate(s.uhr.monat, bis - 1 - s.uhr.monat) } };
+    expect(naechsteSchritte(spaeter, welt).jetzt).toMatchObject({
+      id: 'bestaetigung',
+      ziel: { typ: 'bank' },
+    });
+    const danach = { ...s, uhr: { ...s.uhr, monat: plusMonate(s.uhr.monat, bis + 1 - s.uhr.monat) } };
+    expect(naechsteSchritte(danach, welt).danach).toMatchObject([{ id: 'bank' }]);
   });
 
   it('folgt dem Kauf vom Gebot über den Notar bis zur Übergabe', () => {

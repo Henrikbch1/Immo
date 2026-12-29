@@ -36,7 +36,8 @@ describe('Pipeline-Registrierung', () => {
 
   it('registrierte Engines: Makro B02 vor Region B03 vor Angeboten B07 vor Akquise B08 (02 §1.5)', () => {
     expect(schrittliste(ENGINES).map((s) => s.id)).toEqual([
-      // ZR: Akquise schließt Besichtigungstermine im selben Schritt.
+      // ZR: Akquise schließt Besichtigungstermine im selben Schritt, seit Z25 auch liegen gebliebene Unterlagen.
+      'A01',
       'A01',
       'A01',
       'A02',
@@ -81,6 +82,8 @@ describe('Pipeline-Registrierung', () => {
       'B07',
       'B08',
       'B08',
+      // ZP: Suchaufträge nach dem Angebotsmarkt.
+      'B08',
       'B15',
     ]);
     expect(
@@ -92,7 +95,7 @@ describe('Pipeline-Registrierung', () => {
       schrittliste(ENGINES)
         .filter((s) => s.id === 'B08')
         .map((s) => s.engine),
-    ).toEqual(['spieler', 'akquise']);
+    ).toEqual(['spieler', 'akquise', 'suchauftrag']);
   });
 
   it('neue Engine mit einer Zeile: Schritt bucht und meldet über den Kontext', () => {

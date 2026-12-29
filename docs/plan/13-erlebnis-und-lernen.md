@@ -35,7 +35,7 @@ Vier Dinge ändern das, in dieser Reihenfolge:
 | F3 | **Der Jahresabschluss verrät verdeckte Mängel.** Er zeigt den wahren Marktwert, also sinkt dein Vermögen um einen Mangel, den du nie gefunden hast. Das widerspricht INV-09. | `zeit/jahresabschluss.ts`; im Versuch 250.557 € gegen 90.557 € Marktwert bei gleichem Wissen |
 | F4 | **Besichtigen lohnt sich kaum.** Die Unterlagen (beim Makler kostenlos) belegen Fläche, Miete, Gewerke, WEG und Baulast. Nur für Mikrolage und Feuchteverdacht brauchst du den Termin. | `AUFDECKUNGSMATRIX`; der E2E-Test `kauf.spec.ts` kauft ohne Besichtigung |
 | F5 | **Sackgasse Gutachten.** Bei Feuchte steht „Sicher klärt das erst ein Gutachten“, vor dem Kauf kannst du aber keins beauftragen. | `expose/ansicht.ts:188`, `PRUEF_ARTEN` |
-| F6 | **Alle Exposés klingen gleich.** Es gibt sechs feste Sätze für 451 Angebote. | `EXPOSE_BAUSTEIN_TEXTE` |
+| F6 | **Alle Exposés klingen gleich.** Es gibt sechs feste Sätze für 451 Angebote. Behoben in Z25: drei Fassungen je Satz. | `packages/content/daten/dokumente/expose.json` |
 | F7 | **Menschen sind Nummern.** Bewerber heißen nach ihrer ID. Der Verkäufer hat im Kern ein Motiv (eilig, normal, testet den Preis, Erbe), davon erfährst du nichts. Gefundene Mängel sind kein Argument in der Verhandlung, obwohl `02` §2.4 das vorsieht. | `BewerberListe.tsx`, `angebote/typen.ts`, `akquise/verkaeufer.ts` |
 | F8 | **Die Akademie lehrt Rechnen.** Von 23 Lektionen handeln höchstens fünf (17 bis 21) von Objekt, Standort oder Preis am Ort, keine zeigt eine Wohnung. Die Übung ist immer Regler plus eine Frage mit drei Antworten. | `packages/content/daten/lektionen`, `schema/lektion.ts` |
 

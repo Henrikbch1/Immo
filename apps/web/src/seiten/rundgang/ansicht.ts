@@ -47,9 +47,9 @@ export function anstrichFolge(s: StelleSicht, art: AngebotSicht['objektart']): s
   const m = merkmalZu(s.stelle, art, s.blick?.wo);
   if (m === null) return 'Das ist nur ein Eindruck und ändert deine Kostenspanne nicht.';
   if (m === 'WEG')
-    return 'Das gehört meist der Gemeinschaft, dann zahlst du anteilig. Was gilt, steht in der Teilungserklärung.';
-  if (s.stelle === 'KELLER' && art === 'ETW')
-    return 'Das zählt in deine Kostenspanne. Der Keller gehört meist der Gemeinschaft, lies auch die Protokolle.';
+    return s.stelle === 'KELLER'
+      ? 'Der Keller gehört meist der Gemeinschaft, dann zahlst du anteilig. Lies auch die Protokolle.'
+      : 'Das gehört meist der Gemeinschaft, dann zahlst du anteilig. Was gilt, steht in der Teilungserklärung.';
   return 'Das zählt in deine Kostenspanne.';
 }
 

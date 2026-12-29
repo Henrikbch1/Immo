@@ -1,4 +1,4 @@
-import { objektDetail } from '@immo/sim-core';
+import { geschlosseneAkte, objektDetail } from '@immo/sim-core';
 import { formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { TriangleAlert } from 'lucide-react';
@@ -15,13 +15,16 @@ import { Delegation } from '../delegation/Delegation.tsx';
 import { zeilen } from '../einheiten/ansicht.ts';
 import { EinheitenTabelle } from '../einheiten/EinheitenTabelle.tsx';
 import { WegBereich } from '../weg/Weg.tsx';
+import { Akte } from './Akte.tsx';
 import { CASHFLOW_OFFEN, ERSTER_MONAT, kopfZeile } from './ansicht.ts';
+import { DokumenteReiter } from './DokumenteReiter.tsx';
 import { FinanzierungReiter } from './FinanzierungReiter.tsx';
 import { HausKosten } from './HausKosten.tsx';
 import { ObjektPlan } from './ObjektPlan.tsx';
 import { type BestandSuche, letzterReiter, merkeReiter, REITER, type ReiterId } from './reiter.ts';
 import { SteuernReiter } from './SteuernReiter.tsx';
 import { Ueberblick } from './Ueberblick.tsx';
+import { WertReiter } from './WertReiter.tsx';
 
 /** S-21 Objekt-Detail (Grundgerüst Z8): Kopf mit Kennzahlen, Statuszeilen und acht Reiter nach APG. */
 export function ObjektDetail({ suche }: { suche: BestandSuche }) {
@@ -37,6 +40,9 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
   useEffect(() => {
     if (suche.reiter) merkeReiter(objektId, suche.reiter);
   }, [objektId, suche.reiter]);
+
+  const akte = stand && !d ? geschlosseneAkte(stand, objektId) : null;
+  if (stand && akte) return <Akte stand={stand} akte={akte} />;
 
   if (!stand || !d) {
     return (
@@ -83,7 +89,6 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
     tabs.current[ziel]?.focus();
     waehle((REITER[ziel] as (typeof REITER)[number]).id);
   };
-  const aktiv = REITER.find((r) => r.id === reiter) ?? REITER[0];
   const leerEinheit = d.einheiten.find((e) => e.status === 'LEER_HERRICHTUNG');
 
   return (
@@ -195,27 +200,9 @@ export function ObjektDetail({ suche }: { suche: BestandSuche }) {
           </>
         ) : null}
         {reiter === 'steuern' ? <SteuernReiter stand={stand} objektId={objektId} /> : null}
+        {reiter === 'wert' ? <WertReiter stand={stand} welt={welt} d={d} /> : null}
+        {reiter === 'dokumente' ? <DokumenteReiter stand={stand} objektId={objektId} /> : null}
         {reiter === 'chronik' ? <Chronik suche={{}} objektFest={objektId} /> : null}
-        {aktiv && 'leer' in aktiv ? (
-          <div className="rounded-blatt border border-dashed border-border-control p-6">
-            <p className="m-0 text-lg font-medium">{aktiv.titel}: noch leer</p>
-            {reiter === 'wert' ? (
-              <p className="mt-1 mb-0 max-w-prose text-muted">
-                Einen Verlauf je Objekt gibt es noch nicht. Den heutigen Marktwert siehst du oben im Kopf, den
-                Vergleich mit deinen anderen Objekten im{' '}
-                <Link to="/spiel/$spielId/portfolio" params={{ spielId: SPIEL_ID }} className={textLink}>
-                  Portfolio
-                </Link>
-                .
-              </p>
-            ) : (
-              <p className="mt-1 mb-0 max-w-prose text-muted">
-                Unterlagen zu diesem Objekt sammelt das Spiel hier noch nicht. Was seit dem Kauf passiert ist,
-                steht im Reiter Chronik.
-              </p>
-            )}
-          </div>
-        ) : null}
       </div>
     </div>
   );

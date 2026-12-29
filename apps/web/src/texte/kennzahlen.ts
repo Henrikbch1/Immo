@@ -305,6 +305,11 @@ export const KENNZAHL_TEXTE: Record<string, { titel: string; satz: Satz }> = {
     titel: 'Frei vor Kapitaldienst',
     satz: (k) => `Nach allen Ausgaben bleiben ${w(k)} im Monat, bevor das neue Darlehen bedient wird.`,
   },
+  'bank.bestaetigung.kaufpreis': {
+    titel: 'Kaufpreis bis',
+    satz: (k) =>
+      `Mit dem höchsten Darlehen und deinem Eigenkapital kannst du einen Kaufpreis bis ${w(k)} bezahlen. Die Kaufnebenkosten sind schon abgezogen.`,
+  },
   'bank.kreditrahmen': {
     titel: 'Kreditrahmen',
     satz: (k, alle) => {
@@ -801,6 +806,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   verkaufSumme: 'Verkaufspreise nach Makler und Notar',
   gutachtenSumme: 'Gutachten',
   netzwerkSumme: 'Treffen mit Kontakten',
+  umzugSumme: 'Umzüge',
   versicherungSumme: 'Versicherungen (Prämien und Leistungen)',
   instandhaltungSumme: 'Instandhaltung und Modernisierung, abzüglich Förderung',
   steuerVerkaufSumme: 'Steuer auf Veräußerungsgewinne',
@@ -808,7 +814,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   familiendarlehenSumme: 'Familiendarlehen (Auszahlung und Raten)',
   afaBasisGebaeude: 'Gebäudeanteil der Anschaffungskosten',
   afaSatz: 'AfA-Satz',
-  afaMonate: 'Monate im Besitz',
+  afaMonate: 'Monate mit Abschreibung',
   monateImJahr: 'Monate im Jahr',
   giroKonto: 'Guthaben auf deinem Girokonto',
   marktwertObjekte: 'Marktwert deiner Objekte (Mitte der Spanne)',
@@ -833,6 +839,7 @@ export const EINGABE_TEXTE: Record<string, string> = {
   bwFaktor: 'Beleihungswertfaktor der Bank',
   genutzt: 'Schon genutzte Schulden',
   rateNeu: 'Rate nach dem Anschluss',
+  kaufnebenkosten: 'Kaufnebenkosten',
   ekEinsatz: 'Eigenkapital für Kaufpreis und Nebenkosten',
   freiJahr: 'Frei im Jahr vor Kapitaldienst',
   lebenshaltungBank: 'Lebenshaltung im Bankansatz',
@@ -891,6 +898,8 @@ export const VEREINFACHUNG_TEXTE: Record<string, string> = {
     'Vereinfachung im Spiel: Der Instandhaltungsstau folgt aus dem Zustand des Gebäudes in drei Stufen.',
   vfeNaeherung:
     'Vereinfachung im Spiel: Die Entschädigung ist die Zinsmarge zwischen deinem Zins und dem Wiederanlagezins der Bank, über die Restlaufzeit abgezinst. Die Berechnung einer echten Bank kann davon abweichen. Der Wiederanlagezins ist geschätzt.',
+  bestaetigungOhneObjekt:
+    'Vereinfachung im Spiel: Die Bank nimmt ein Objekt an, das seinen Preis wert ist, in deiner Heimatregion liegt und über einen Makler verkauft wird. Miete rechnet sie noch nicht mit. Für ein vermietetes Objekt kann das Ergebnis im echten Antrag besser ausfallen.',
   kreditrahmenOhneNeueMiete:
     'Vereinfachung im Spiel: Der Rahmen rechnet deinen Haushalt mit dem heutigen Bestand und ohne ein neues Objekt. Die Miete eines neuen Objekts erhöht ihn erst nach dem Kauf. Wie hoch der Rahmen einer echten Bank liegt, lässt sich nicht belegen, deshalb ist er geschätzt.',
   anschlussZinsGeschaetzt:

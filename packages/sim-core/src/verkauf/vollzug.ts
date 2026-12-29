@@ -11,6 +11,7 @@ import { abloesungenFuerObjekt, abloesungVerkauf, darlehenDesObjekts } from '../
 import type { Darlehen } from '../bank/typen.ts';
 import { cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { kontaktId } from '../netzwerk/typen.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { BuchungsEingabe, NachrichtEingabe } from '../zeit/engine.ts';
 import type { VerkaufsAbschluss, Verkaufsvorgang } from './typen.ts';
@@ -52,6 +53,10 @@ export function entferneObjekt(d: Draft<Spielstand>, objektId: string): void {
     if (d.abrechnungen[id]?.objektId === objektId) delete d.abrechnungen[id];
   }
   delete d.gebaeude[objektId];
+  // Die Aufträge fallen weg, bei Handwerkern aber nicht als neues Minus: Sonst zählte der nächste Auftrag nicht (02 §2.7).
+  const handwerker = d.netzwerk?.kontakte[kontaktId('HANDWERKER', d.objekte[objektId]?.regionId ?? '')];
+  if (handwerker)
+    handwerker.gezaehlt -= projektIds.filter((id) => d.projekte[id]?.beauftragtMonat !== undefined).length;
   for (const id of projektIds) delete d.projekte[id];
   for (const id of policeIds) delete d.versicherung.policen[id];
   for (const id of schadenIds) delete d.versicherung.schaeden[id];

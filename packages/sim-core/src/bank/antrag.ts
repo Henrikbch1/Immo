@@ -5,7 +5,7 @@
  */
 
 import { dealSchritt, istEnde, naechsterStatus } from '../akquise/deal.ts';
-import { knkFuer } from '../akquise/kaufprozess.ts';
+import { BUNDESLAND, knkFuer } from '../akquise/kaufprozess.ts';
 import type { Deal } from '../akquise/typen.ts';
 import { maklerSatzKaeufer } from '../angebote/select.ts';
 import type { Angebot } from '../angebote/typen.ts';
@@ -22,9 +22,11 @@ import { wahrheitBelegt } from '../maengel/select.ts';
 import { aktuellerBauzins } from '../makro/select.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Nachricht, Spielstand } from '../speichern/spielstand.ts';
-import type { Welt, WeltLand } from '../welt/typen.ts';
+import type { Welt } from '../welt/typen.ts';
+import { gueltigeBestaetigungen } from './bestaetigung.ts';
 import { bestandAusHauptbuch, personVon, zugesagtOffen } from './bestand.ts';
 import { basiszins } from './konditionen.ts';
+import { vermittlerBanken } from './profile.ts';
 import type { AntragEingabe, Darlehen, Entscheidung, Kreditantrag, UnterlagenId, Wunsch } from './typen.ts';
 
 export const BANK_BEFEHLE = [
@@ -52,8 +54,6 @@ function antragZu(s: Pick<Spielstand, 'bank'>, id: string): Kreditantrag | undef
 export function kaufpreisFuerBank(d: Deal, a: Angebot): Cents {
   return d.einigungCent ?? d.gebote.at(-1)?.preisCent ?? a.preisCent;
 }
-
-const BUNDESLAND = { NDS: 'NI', NRW: 'NW', HB: 'HB' } as const satisfies Record<WeltLand, string>;
 
 /**
  * Antrag aus dem Spielstand (02 §2.6): Objektwerte stammen aus dem wahren Wertkern (INV-17) und der wahren Ist-Miete
@@ -112,6 +112,18 @@ export function antragEingabe(
   };
 }
 
+/** Offener Antrag zu diesem Kauf bei dieser Bank: Eine zweite Anfrage geht erst, wenn er entschieden ist. */
+export function offenerAntrag(
+  s: Pick<Spielstand, 'bank'>,
+  dealId: string,
+  bankId: string,
+): Kreditantrag | undefined {
+  return Object.values(s.bank.antraege).find(
+    (x) =>
+      x.dealId === dealId && x.bankId === bankId && (x.status === 'LAEUFT' || x.status === 'BEANTWORTET'),
+  );
+}
+
 function unbekannteUnterlagen(u: readonly string[]): string[] {
   return u.filter((x) => !ALLE_UNTERLAGEN.includes(x));
 }
@@ -122,14 +134,18 @@ export function bankFehler(s: Spielstand, b: BankBefehl, welt: Welt | null): Feh
     if (!d) return { code: 'DEAL_UNBEKANNT', params: { dealId: b.dealId } };
     if (istEnde(d.status)) return { code: 'DEAL_BEENDET', params: { dealId: d.id, status: d.status } };
     if (d.unter === 'BEZAHLT') return { code: 'BEREITS_BEURKUNDET', params: { dealId: d.id } };
-    if (b.bankIds.length === 0 || new Set(b.bankIds).size !== b.bankIds.length)
+    if ((b.bankIds.length === 0 && !b.viaVermittler) || new Set(b.bankIds).size !== b.bankIds.length)
       return { code: 'BANK_UNBEKANNT', params: { bankIds: b.bankIds.join(',') } };
     for (const id of b.bankIds) {
-      if (!Object.hasOwn(s.bank.banken, id)) return { code: 'BANK_UNBEKANNT', params: { bankId: id } };
-      const offen = Object.values(s.bank.antraege).find(
-        (x) => x.dealId === d.id && x.bankId === id && (x.status === 'LAEUFT' || x.status === 'BEANTWORTET'),
-      );
+      if (!Object.hasOwn(s.bank.banken, id) || s.bank.banken[id]?.ueber === 'VERMITTLER')
+        return { code: 'BANK_UNBEKANNT', params: { bankId: id } };
+      const offen = offenerAntrag(s, d.id, id);
       if (offen) return { code: 'ANTRAG_EXISTIERT', params: { antragId: offen.id, bankId: id } };
+    }
+    if (b.viaVermittler) {
+      const ids = Object.keys(vermittlerBanken(s.meta.seed, s.einstellungen.bankProfil));
+      const offen = ids.map((id) => offenerAntrag(s, d.id, id)).find((x) => x !== undefined);
+      if (offen) return { code: 'ANTRAG_EXISTIERT', params: { antragId: offen.id, bankId: offen.bankId } };
     }
     const w = b.wunsch;
     if (
@@ -233,12 +249,17 @@ export function wendeBankBefehlAn(s: Spielstand, b: BankBefehl, welt: Welt | nul
       const basis = basiszins(aktuellerBauzins(s), b.wunsch.zinsbindungJahre);
       const antraege = { ...s.bank.antraege };
       const ids: string[] = [];
-      for (const bankId of b.bankIds) {
-        const bank = s.bank.banken[bankId];
+      // Der Vermittler bringt seine Banken mit (Z24). Sie bleiben danach im Spiel: Dein Darlehen kann bei einer davon liegen.
+      const vermittelt = b.viaVermittler ? vermittlerBanken(s.meta.seed, s.einstellungen.bankProfil) : {};
+      const banken = b.viaVermittler ? { ...s.bank.banken, ...vermittelt } : s.bank.banken;
+      const bestaetigt = new Set(gueltigeBestaetigungen(s, welt).map((x) => x.bankId));
+      for (const bankId of [...b.bankIds, ...Object.keys(vermittelt).sort()]) {
+        const bank = banken[bankId];
         if (!bank) throw new RangeError(`Bank unbekannt: ${bankId}`);
         const id = `K${Object.keys(antraege).length + 1}`;
         const [min, max] = bank.werte.bearbeitungMonate;
-        const dauer = strom(s.meta.seed, 'BANK', id, 'dauer').ganz(min, max);
+        // Mit gültiger Bestätigung kennt die Bank deine Unterlagen schon und antwortet in der kürzesten Zeit (Z24).
+        const dauer = bestaetigt.has(bankId) ? min : strom(s.meta.seed, 'BANK', id, 'dauer').ganz(min, max);
         antraege[id] = {
           id,
           dealId: d.id,
@@ -247,13 +268,14 @@ export function wendeBankBefehlAn(s: Spielstand, b: BankBefehl, welt: Welt | nul
           eingabe,
           basiszinsBp: basis,
           antwortMonat: plusMonate(monat, dauer),
+          ...(bank.ueber ? { ueber: bank.ueber } : {}),
           status: 'LAEUFT',
         };
         ids.push(id);
       }
       d = { ...d, antragIds: [...d.antragIds, ...ids] };
       if (naechsterStatus(d.status, 'ANTRAG') !== null) d = dealSchritt(d, 'ANTRAG');
-      return { ...s, bank: { ...s.bank, antraege }, deals: { ...s.deals, [d.id]: d } };
+      return { ...s, bank: { ...s.bank, banken, antraege }, deals: { ...s.deals, [d.id]: d } };
     }
     case 'unterlagenNachreichen': {
       const k = antragZu(s, b.antragId) as Kreditantrag;

@@ -40,6 +40,24 @@ describe('trackerAnsicht', () => {
     }
   });
 
+  it('Unterlagen vor dem Termin (Z25): fehlend, unterwegs, ungelesen und offen stehen als Risiko da, sonst nichts', () => {
+    const s = mitZusage();
+    const id = s.deals.D1?.angebotId as string;
+    const mit = (teil: Record<string, unknown>): string =>
+      trackerAnsicht(
+        { ...s, wissen: { ...s.wissen, [id]: { ...s.wissen[id], ...teil } as never } },
+        'D1',
+        WELT,
+      )?.risiken.join(' ') ?? '';
+    const da = [{ art: 'UNTERLAGEN', ergebnis: 'FERTIG' }];
+    const stapel = (offen: boolean, gelesen: string[]) => ({ erledigt: da, dokumente: { offen, gelesen } });
+    expect(mit({ erledigt: [], laufend: [] })).toContain('keine Unterlagen zum Objekt angefordert');
+    expect(mit({ erledigt: [], laufend: [{ art: 'UNTERLAGEN' }] })).toContain('noch unterwegs');
+    expect(mit(stapel(true, []))).toContain('ungelesen');
+    expect(mit(stapel(true, ['PROTOKOLL']))).toContain('zählen erst, wenn du ihn abschließt');
+    expect(mit(stapel(false, ['PROTOKOLL']))).not.toMatch(/Unterlagen/);
+  });
+
   it('vor dem Gebot: kein Schritt aktiv, Status nennt das fehlende Gebot', () => {
     const t = trackerAnsicht(mitZusage(), 'D1', WELT);
     expect(t?.phase).toBe('VERHANDLUNG');

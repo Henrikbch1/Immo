@@ -11,10 +11,12 @@
  * - GEWERKE, FEUCHTE, WEG, GRUNDBUCH: Kosten des zugehörigen Mangels in Cent (0 = keiner), siehe `MANGEL_JE_MERKMAL`.
  */
 import type { MangelCode } from '../angebote/typen.ts';
+import type { DokumentWissen } from '../dokumente/typen.ts';
 import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { RundgangWissen } from '../rundgang/typen.ts';
+import type { TelefonWissen } from '../telefon/typen.ts';
 
 export const MERKMALE = [
   'MIKROLAGE',
@@ -86,11 +88,21 @@ export interface AngebotsWissen {
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Bauteil zum belegten Mangel (ZR): Gewerk vom Gutachter, Sonderumlage aus den Protokollen. */
   befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
+  /** Dein Anruf vor dem Termin (Z27). Fehlt, solange du nicht angerufen hast. */
+  telefonat?: TelefonWissen;
   /** Dein Rundgang (ZR). Fehlt vor dem Termin und bei Besichtigungen von vor ZR. */
   rundgang?: RundgangWissen;
+  /** Dein Stapel Unterlagen (Z25). Fehlt vor der Lieferung und bei Unterlagen von vor Z25. */
+  dokumente?: DokumentWissen;
+  /** Hausgeld je Monat laut Wirtschaftsplan oder Kostenaufstellung (Z25), `eigenCent` trägst du selbst. Nur, wenn du es angestrichen hast. */
+  hausgeld?: { gesamtCent: Cents; eigenCent: Cents };
+  /** Anteil der Wohnung an der Rücklage der Gemeinschaft (Z25). */
+  ruecklageAnteilCent?: Cents;
+  /** Letzte Mieterhöhung des Verkäufers und ab wann die nächste möglich ist (Z25). */
+  letzteErhoehung?: { monat: MonthIndex; naechsteAb: MonthIndex };
   /** Einbaujahre aus den Unterlagen (ZR). */
   einbauJahre?: Partial<Record<BauteilTyp, number>>;
-  /** Nur MFH nach der Prüfung der Unterlagen: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. */
+  /** Nur MFH: je Einheit (Reihenfolge wie im Exposé) die geprüfte Mieterliste. `UNBEKANNT`: Zeile nicht angestrichen. */
   einheiten?: EinheitWissen[];
 }
 

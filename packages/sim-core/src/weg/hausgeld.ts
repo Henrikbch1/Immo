@@ -3,10 +3,12 @@
  * Reparaturen, Kontoführung) und Zuführung zur Rücklage. Die Positionen ergeben genau das Hausgeld, jede Position steht
  * genau einmal; die Rücklage ist nie umlagefähig. `hausgeld = Σ Positionen × MEA-Anteil` (Wirtschaftsplan der ganzen WEG).
  */
+import type { Angebot } from '../angebote/typen.ts';
 import { BETRKV_KATALOG } from '../betriebskosten/katalog.ts';
 import type { KostenArt } from '../betriebskosten/typen.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
-import type { StromName, Zufall } from '../kern/zufall.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
+import { type StromName, strom, type Zufall } from '../kern/zufall.ts';
 import type { ParameterId } from '../parameter/parameter.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { EigentuemerId, NpcProfil, PlanPosition, Weg } from './typen.ts';
@@ -23,6 +25,16 @@ export function hausgeldAufteilung(
     RUECKLAGE: cents(ruecklage),
     NICHT_UMLAGEF: cents(hausgeldCent - umlagef - ruecklage),
   };
+}
+
+/**
+ * Womit du rechnest, solange kein Wirtschaftsplan gelesen ist: Richtwert je m² (`offers.hausgeld.jeM2`, GESCHÄTZT) mal Fläche, davon der
+ * Teil, den der Eigentümer trägt (nicht umlagefähig plus Rücklage).
+ */
+export function hausgeldRichtwert(flaecheM2x100: number): { gesamtCent: Cents; eigenCent: Cents } {
+  const gesamtCent = cents(roundHalfAwayFromZero((pw('offers.hausgeld.jeM2') * flaecheM2x100) / 100));
+  const teile = hausgeldAufteilung(gesamtCent);
+  return { gesamtCent, eigenCent: cents(teile.NICHT_UMLAGEF + teile.RUECKLAGE) };
 }
 
 /** Teilt `summe` im Verhältnis der Gewichte so auf, dass die Summe exakt bleibt (größter Rest zuerst, Reihenfolge stabil). */
@@ -93,9 +105,10 @@ type Rng = (strom: StromName, ...schluessel: (string | number)[]) => Zufall;
 /**
  * Erzeugt die WEG zu einem Objekt deterministisch aus dem Seed: Miteigentümer mit Anteilen und Profil, Versammlungsquartal,
  * Wirtschaftsplan aus dem Hausgeld der Wohnung (Summe × MEA ergibt genau das Hausgeld) und Rücklage mit Soll.
+ * `schluessel`: Angebot, aus dem das Objekt kommt (`wegVorKauf`). Ohne Angabe (Erbe) ist es das Objekt.
  */
-export function wegErzeugen(objektId: string, hausgeldCent: Cents, rng: Rng): Weg {
-  const z = rng('WEG', 'erzeugen', objektId);
+export function wegErzeugen(objektId: string, hausgeldCent: Cents, rng: Rng, schluessel = objektId): Weg {
+  const z = rng('WEG', 'erzeugen', schluessel);
   const nNpc = z.ganz(pw('weg.miteigentuemer.min'), pw('weg.miteigentuemer.max'), 0);
   const gewichte = Array.from(
     { length: nNpc + 1 },
@@ -132,6 +145,22 @@ export function wegErzeugen(objektId: string, hausgeldCent: Cents, rng: Rng): We
     versammlungQuartal: z.ganz(1, 4, 300) as 1 | 2 | 3 | 4,
     abrechnungen: {},
   };
+}
+
+/**
+ * Gemeinschaft eines Angebots im Monat `monat`, wie sie auch nach dem Kauf dasteht (Z25): Protokoll und Wirtschaftsplan vor dem Kauf
+ * nennen dieselben Zahlen wie später der Bestand. Schlüssel ist das Angebot, die Rücklage wächst seit dem Einstellen um die
+ * Zuführung. Liest `wahr`; nach außen darf nur, was in den Unterlagen steht (INV-09).
+ */
+export function wegVorKauf(
+  a: Pick<Angebot, 'id' | 'eingestellt' | 'wahr'>,
+  seed: string,
+  monat: MonthIndex,
+  objektId: string = a.id,
+): Weg {
+  const weg = wegErzeugen(objektId, a.wahr.hausgeldCent, (name, ...k) => strom(seed, name, ...k), a.id);
+  const monate = Math.max(0, monat - a.eingestellt);
+  return { ...weg, ruecklageCent: cents(weg.ruecklageCent + monate * ruecklageZufuehrungMonat(weg)) };
 }
 
 export interface HausgeldPosition {

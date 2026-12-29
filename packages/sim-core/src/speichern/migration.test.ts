@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import type { Angebot } from '../angebote/typen.ts';
 import { bankenErzeugen } from '../bank/profile.ts';
 import { anwenden, befehl } from '../befehle/befehle.ts';
 import { neuesSpiel } from '../befehle/neuesSpiel.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { leereEreignisse } from '../ereignisse/zustand.ts';
+import type { MonthIndex } from '../kern/kalender.ts';
 import { makroBis } from '../makro/logik.ts';
 import { makroParameter } from '../makro/parameter.ts';
 import { pw } from '../parameter/parameter.ts';
 import { MPB_GILT, monate, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import type { Mietvertrag } from '../vermietung/typen.ts';
+import { vorgeschichte, vorgeschichteVorKauf } from '../vermietung/uebernahme.ts';
 import { leereVersicherung } from '../versicherung/zustand.ts';
 import { weiter } from '../zeit/monat.ts';
 import { pruefeInvarianten } from '../zeit/pipeline.ts';
@@ -15,6 +19,7 @@ import V1_FIXTURE from './fixtures/spielstand-v1.json' with { type: 'json' };
 import V2_FIXTURE from './fixtures/spielstand-v2.json' with { type: 'json' };
 import V3_FIXTURE from './fixtures/spielstand-v3.json' with { type: 'json' };
 import {
+  istBekannteSchemaVersion,
   migriere,
   SchemaFehler,
   type SpielstandV1,
@@ -54,7 +59,7 @@ function gleichesSpielV2(): Spielstand {
   return s;
 }
 
-describe('Migration auf Schema 11', () => {
+describe('Migration auf Schema 12', () => {
   it('Fixture ist Schema 1', () => {
     expect(schemaVersionVon(V1)).toBe(1);
     expect(V1).not.toHaveProperty('makro');
@@ -299,9 +304,20 @@ describe('Migration auf Schema 11', () => {
     expect(m.meta.schemaVersion).toBe(SCHEMA_VERSION);
   });
 
+  it('jede Version von 1 bis heute ist bekannt, sonst weist der Speicher den Stand ab', () => {
+    for (let v = 1; v <= SCHEMA_VERSION; v++) expect(istBekannteSchemaVersion(v), `Schema ${v}`).toBe(true);
+    for (const v of [0, SCHEMA_VERSION + 1, 1.5, '3', undefined])
+      expect(istBekannteSchemaVersion(v)).toBe(false);
+    // Schema 10 und 11 heben nur die Version.
+    const s = neuesSpiel({ profilId: 'S1', seed: '00112233445566778899aabbccddeeff' });
+    for (const v of [10, 11]) expect(migriere({ ...s, meta: { ...s.meta, schemaVersion: v } })).toEqual(s);
+  });
+
   it('unbekannte oder fehlende Version: SchemaFehler', () => {
     expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 99 } })).toThrow(SchemaFehler);
-    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: 12 } })).toThrow(SchemaFehler);
+    expect(() => migriere({ ...V1, meta: { ...V1.meta, schemaVersion: SCHEMA_VERSION + 1 } })).toThrow(
+      SchemaFehler,
+    );
     expect(() => migriere({ meta: {} })).toThrow(SchemaFehler);
     expect(() => migriere(null)).toThrow(SchemaFehler);
     expect(() => migriere('kaputt')).toThrow(SchemaFehler);
@@ -328,20 +344,39 @@ describe('Migration auf Schema 11', () => {
   });
 
   it('v3 migriert ist bis auf den Kaufpreis bitgleich zum selben Spiel, neu gespielt; zweimal migriert gibt denselben Hash', () => {
-    const neu = startMitObjekt(weltMit(MPB_GILT));
+    // Den Preisverlauf der Regionen schreibt erst ein gespielter Monat mit, alte Stände haben keinen.
+    const { marktverlauf, ...neu } = startMitObjekt(weltMit(MPB_GILT));
+    expect(marktverlauf).toBeDefined();
     const m = migriere(V3);
     // Die Angebote des gespeicherten Spiels stammen aus dem Generator von Z7; seit Z14 würfelt er auch MFH, seit ZF steht ein
     // verdeckter Mangel nicht mehr im Preis (Ursache der Abweichungen beim Neuspielen). Seit Z17 T1 trägt V3 den gespeicherten
     // Pfad des P3-Modells (Makro und Regionen). Was vom Kaufpreis abhängt, steht in dieser Liste; alles andere bleibt bitgleich.
     const { konten, journal, posteingang, historie, befehlslog, deals, zeit, angebote, makro, regionen } = m;
     const vomPreis = { konten, journal, posteingang, historie, befehlslog, deals };
+    // Seit Z25 steht die Vorgeschichte des Mietvertrags mit dem Angebot fest. Alte Stände behalten die ihres Objekts.
+    const { mieter, mietvertraege } = m;
+    const nlw = m.objekte.O1?.nlw as MonthIndex;
+    const mv = mietvertraege.MV1 as Mietvertrag;
+    expect(mv).toMatchObject(vorgeschichte(m.meta.seed, 'O1', nlw, mv.kaltmieteCent));
+    const angebot = neu.angebote[neu.objekte.O1?.angebotId as string] as Angebot;
+    expect(neu.mietvertraege.MV1).toMatchObject(vorgeschichteVorKauf(angebot, neu.meta.seed) ?? {});
     const o = neu.objekte.O1 as Objekt;
     const alt = m.objekte.O1 as Objekt;
     const { maengel, ...ohneMaengel } = o;
     expect(maengel?.map((x) => x.code)).toEqual(['BAULAST']);
     const objekte = { O1: { ...ohneMaengel, kaufpreisCent: alt.kaufpreisCent, knkCent: alt.knkCent } };
     expect(spielstandHash(m)).toBe(
-      spielstandHash({ ...neu, zeit, angebote, makro, regionen, ...vomPreis, objekte }),
+      spielstandHash({
+        ...neu,
+        zeit,
+        angebote,
+        makro,
+        regionen,
+        mieter,
+        mietvertraege,
+        ...vomPreis,
+        objekte,
+      }),
     );
     // Gekaufte Objekte alter Stände bekommen nachträglich keine Folgen.
     expect(alt.maengel).toBeUndefined();

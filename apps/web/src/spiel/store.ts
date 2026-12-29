@@ -34,7 +34,7 @@ import {
   weiter as weiterImKern,
 } from '@immo/sim-core';
 import type { LadeErgebnis, LadeGrund } from '@immo/storage';
-import { weltDerApp } from './welt.ts';
+import { waehleWelt, weltDerApp, weltFuerNeuesSpiel } from './welt.ts';
 import { ANFANG } from './zustand.ts';
 
 export type Ladezustand = 'laedt' | 'bereit' | 'fehler';
@@ -76,6 +76,10 @@ export interface SpielZustand {
   konflikt: { monat: MonthIndex } | null;
   /** Dieser Tab hat den neueren Stand aus einem anderen Tab übernommen (Spielmonat), bis zur nächsten Aktion. */
   uebernommen: MonthIndex | null;
+  /** Wann du zuletzt gespielt hast (ISO), nur nach dem Laden und bis zu deiner ersten Handlung. */
+  zuletztGespielt: string | null;
+  /** Das Spiel dieses Tabs wurde in einem anderen Tab gelöscht; gilt bis zum nächsten Spiel. */
+  anderswoGeloescht: boolean;
 }
 
 /** `revision` (falls der Speicher eine führt): Kennung des Stands im Slot, siehe `speichereSpiel` in `@immo/storage`. */
@@ -110,7 +114,12 @@ export interface SpielStore {
   starte: (
     profilId: StartprofilId,
     eigeneAngaben?: EigeneAngaben,
-    optionen?: { seed?: string; hilfestufe?: Hilfestufe },
+    optionen?: {
+      seed?: string;
+      hilfestufe?: Hilfestufe;
+      /** Gehalt und Lebenshaltung entwickeln sich, im Alltag passiert etwas (Z29). Standard: ja. */
+      leben?: boolean;
+    },
   ) => Spielstand | null;
   weiter: (modus: WeiterModus) => WeiterErgebnis | null;
   /**
@@ -181,6 +190,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
   let autosaveNr = 0;
 
   function setze(teil: Partial<SpielZustand>) {
+    // Vor den Zuhörern: Sie rechnen mit `weltDerApp()` schon auf dem neuen Stand.
+    if (teil.stand !== undefined) waehleWelt(teil.stand);
     zustand = { ...zustand, ...teil };
     for (const h of hoerer) h();
   }
@@ -223,6 +234,28 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     });
   }
 
+  /** Kein Spiel mehr in diesem Tab. Früher angestoßene Speichervorgänge schreiben danach nicht mehr. */
+  function leere(teil: Partial<SpielZustand> = {}) {
+    generation += 1;
+    setze({
+      stand: null,
+      monatsanfang: null,
+      keyframes: [],
+      rueckblicke: [],
+      ladezustand: 'bereit',
+      ladefehler: null,
+      meldung: null,
+      speicherstatus: 'ruhe',
+      speicherfehler: null,
+      loeschfehler: null,
+      konflikt: null,
+      uebernommen: null,
+      zuletztGespielt: null,
+      anderswoGeloescht: false,
+      ...teil,
+    });
+  }
+
   /** Setzt einen geladenen Stand als laufendes Spiel. */
   function zeigeGeladenen(geladen: Extract<LadeErgebnis, { ok: true }>, teil: Partial<SpielZustand> = {}) {
     // Ohne gespeicherten Monatsanfang gibt es Undo nur, wenn in diesem Monat noch kein Befehl lief.
@@ -234,6 +267,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       rueckblicke: geladen.rueckblicke ?? [],
       ladezustand: 'bereit',
       ladefehler: null,
+      zuletztGespielt: null,
+      anderswoGeloescht: false,
       ...teil,
     });
   }
@@ -242,6 +277,8 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     const keyframes = mitKeyframe(teil.keyframes ?? zustand.keyframes, stand);
     setze({
       uebernommen: null,
+      zuletztGespielt: null,
+      anderswoGeloescht: false,
       ...teil,
       stand,
       monatsanfang,
@@ -273,7 +310,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       // Liegt schon ein Spiel vor oder wurde inzwischen gelöscht, bleibt es dabei.
       if (zustand.stand || gen !== generation) return;
       revision = ergebnis.revision;
-      if (ergebnis.ok) zeigeGeladenen(ergebnis);
+      if (ergebnis.ok) zeigeGeladenen(ergebnis, { zuletztGespielt: ergebnis.gespeichertAm ?? null });
       else if (ergebnis.grund === 'KEIN_SPIEL')
         setze({
           stand: null,
@@ -298,9 +335,10 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
       const stand = neuesSpiel({
         profilId,
         seed: optionen?.seed ?? seed(),
-        welt: weltDerApp(),
+        welt: weltFuerNeuesSpiel(),
         ...(optionen?.hilfestufe ? { hilfestufe: optionen.hilfestufe } : {}),
         ...(eigeneAngaben ? { eigeneAngaben } : {}),
+        leben: optionen?.leben ?? true,
       });
       neuerStand(stand, stand, { meldung: null, keyframes: [], rueckblicke: [] });
       return stand;
@@ -375,21 +413,7 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
     },
     async loesche() {
       // Erst im Speicher verwerfen (vor jedem await), damit kein Weiter mehr auf dem alten Stand läuft.
-      generation += 1;
-      setze({
-        stand: null,
-        monatsanfang: null,
-        keyframes: [],
-        rueckblicke: [],
-        ladezustand: 'bereit',
-        ladefehler: null,
-        meldung: null,
-        speicherstatus: 'ruhe',
-        speicherfehler: null,
-        loeschfehler: null,
-        konflikt: null,
-        uebernommen: null,
-      });
+      leere();
       // Löschen als Glied der Kette: nach allen früher angestoßenen Speichervorgängen.
       const loeschen = kette.then(async () => {
         await speicher.loeschen();
@@ -424,7 +448,14 @@ export function erzeugeSpielStore(speicher: Speicher, seed: () => string = neuer
           const gesichert = speicherstatus === 'ruhe' || speicherstatus === 'gespeichert';
           if (ladezustand !== 'bereit' || !gesichert) return;
           const ist = await speicher.revision?.();
-          if (!ist?.vorhanden || ist.revision === revision) return;
+          if (!ist || (ist.vorhanden && ist.revision === revision)) return;
+          if (!ist.vorhanden) {
+            // Im anderen Tab gelöscht. Bliebe der Stand hier stehen, legte der nächste Zug das Spiel wieder an.
+            if (typeof revision !== 'string' || !vorher || zustand.stand !== vorher) return;
+            leere({ anderswoGeloescht: true });
+            revision = null;
+            return;
+          }
           const r = await speicher.laden();
           // Inzwischen gehandelt: dieses Speichern baut auf der alten Revision auf und meldet den Konflikt selbst.
           if (!r.ok || zustand.stand !== vorher || gen !== generation) return;

@@ -5,11 +5,19 @@
 import type { EreignisKatalogEintrag } from '../ereignisse/typen.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import type { MakroReihen } from '../makro/replay.ts';
-import type { ParameterStatus } from '../parameter/parameter.ts';
+import type { Bundesland, ParameterStatus } from '../parameter/parameter.ts';
 import type { RegelStatisch } from '../regeln/typen.ts';
 
 export type Lageklasse = 'A' | 'B' | 'C' | 'D';
-export type WeltLand = 'NDS' | 'NRW' | 'HB';
+/** Land einer Region. Die drei Fokusländer behalten ihre Kürzel aus Z6, die übrigen heißen wie in der Registry (ZL). */
+export type WeltLand = 'NDS' | 'NRW' | 'HB' | Exclude<Bundesland, 'NI' | 'NW' | 'HB'>;
+
+/** Länder ohne Baulastenverzeichnis: Bayern sichert dasselbe mit Dienstbarkeiten im Grundbuch (Fachprüfung Z25, Glossar). */
+const OHNE_BAULASTEN: ReadonlySet<WeltLand> = new Set(['BY']);
+
+export function kenntBaulasten(land: WeltLand): boolean {
+  return !OHNE_BAULASTEN.has(land);
+}
 
 /** Stufe der Schätzkaskade (02 §2.2, 05 §3), auf der ein Wert gefunden wurde. */
 export type KaskadenStufe = 'GEMEINDE' | 'KREIS' | 'BUND';
@@ -64,6 +72,11 @@ export interface Welt {
    * Replay hält stattdessen `meta.szenario.reihenHash`.
    */
   marktreihen?: MakroReihen;
+  /**
+   * Fassung der Marktwerte (ZL). Ein neues Spiel merkt sie sich in `meta.weltFassung`; die App lädt zu einem Spielstand die
+   * passende Welt, damit sich Preise in einem laufenden Spiel nicht mit einem Datenpaket ändern. Nicht im `hash`.
+   */
+  fassung?: number;
   /** `pruefsumme(regionen)` (mit Regeln: `pruefsumme({regionen, regeln, bundesregeln})`); landet in `meta.weltHash`. */
   hash: string;
 }

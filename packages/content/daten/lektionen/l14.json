@@ -8,7 +8,7 @@
   "schritte": [
     {
       "art": "TEXT",
-      "text": "Dein [[kreditrahmen|Kreditrahmen]] ist endlich. Danach kann die Bank laut Quelle auf den Bestand schauen, das ist die [[portfoliobetrachtung|Portfoliobetrachtung]]."
+      "text": "Dein [[kreditrahmen|Kreditrahmen]] ist endlich. Wie weit er heute reicht, sagt dir eine [[finanzierungsbestaetigung|Finanzierungsbestätigung]], schon bevor du ein Objekt suchst. Ist er ausgeschöpft, kann die Bank laut Quelle auf den Bestand schauen, das ist die [[portfoliobetrachtung|Portfoliobetrachtung]]."
     },
     {
       "art": "RECHNUNG",
@@ -36,7 +36,7 @@
       "erklaerung": "Niedrig beliehene Wohnungen geben der Bank Sicherheit. Laut Quelle kann Tilgung über die Jahre so weitere Finanzierungen ermöglichen."
     }
   ],
-  "begriffe": ["kreditrahmen", "portfoliobetrachtung", "beleihungsauslauf"],
+  "begriffe": ["kreditrahmen", "finanzierungsbestaetigung", "portfoliobetrachtung", "beleihungsauslauf"],
   "quelle": {
     "vault": ["[[Portfoliobetrachtung-der-Bank]]", "[[Kreditrahmen]]", "[[Beleihungsgrenze]]"],
     "recherche": "Recherche 14 §6 Nr. 14",

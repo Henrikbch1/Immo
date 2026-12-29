@@ -88,7 +88,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     expect(links.length).toBeGreaterThan(0);
     expect(links[0]?.getAttribute('href')).toMatch(/^\/spiel\/\$spielId\/markt\/A-R\d+/);
     const t = text(container);
-    expect(t).toContain('nach Angaben im Exposé');
+    expect(t).toContain('mit den Angaben im Exposé');
     expect(t).toContain('Bruttorendite');
     expect(t).not.toMatch(/[–—]/);
   });
@@ -103,7 +103,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     const { container } = render(<Markt />);
     holder.store = echt;
     expect(text(container)).toContain('laut Exposé');
-    expect(text(container)).not.toContain('nach Angaben im Exposé');
+    expect(text(container)).not.toContain('mit den Angaben im Exposé');
   });
 
   it('Leerzustand nennt den Filter, der am meisten ausschließt, und setzt zurück', () => {
@@ -124,7 +124,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { sort: 'preis' } });
     fireEvent.change(screen.getByLabelText('Höchstpreis in Euro'), { target: { value: '250000' } });
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { preisMax: 250000 } });
-    fireEvent.click(screen.getByLabelText('Nur neue Angebote dieses Monats'));
+    fireEvent.click(screen.getByLabelText('Nur neue in diesem Monat'));
     expect(wahl.navigiert.at(-1)).toMatchObject({ search: { nurNeu: true } });
   });
 

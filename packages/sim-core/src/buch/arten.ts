@@ -48,6 +48,7 @@ export const BUCHUNGS_ARTEN = [
   'FAMILIENDARLEHEN',
   'FAMILIENDARLEHEN_RATE',
   'NETZWERK',
+  'UMZUG',
 ] as const;
 
 /** BESICHTIGUNG, UNTERLAGEN, GUTACHTER (ZF): Kosten der Ankaufsprüfung (02 §2.4), gebucht bei Beauftragung. */
@@ -118,6 +119,8 @@ export const ARTEN: Readonly<Record<BuchungsArt, ArtKlassifikation>> = {
   FAMILIENDARLEHEN_RATE: { stufe: 'FINANZIERUNG', externeQuelle: false },
   /** Treffen mit Kontakten (02 §2.7): Anbahnung wie eine Besichtigung, keinem Objekt zugeordnet. */
   NETZWERK: { stufe: 'INVESTITION', externeQuelle: false },
+  /** Z29: Umzug in die eigene Wohnung oder wieder heraus, privat bezahlt. */
+  UMZUG: { stufe: 'PRIVAT', externeQuelle: false },
   /** Z16: Maklerkosten des Verkäufers, Notar und Grundbuchlöschung beim Vollzug. */
   VERKAUF_MAKLER: { stufe: 'INVESTITION', externeQuelle: false },
   VERKAUF_NOTAR: { stufe: 'INVESTITION', externeQuelle: false },

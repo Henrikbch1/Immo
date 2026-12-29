@@ -9,7 +9,11 @@ import { mitAntrag } from './testHilfe.ts';
 
 const holder = vi.hoisted(() => ({ store: null as SpielStore | null }));
 
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => TEST_WELT_REF.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => TEST_WELT_REF.welt,
+  weltFuerNeuesSpiel: () => TEST_WELT_REF.welt,
+  waehleWelt: () => {},
+}));
 const TEST_WELT_REF = vi.hoisted(() => ({ welt: null as unknown }));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),

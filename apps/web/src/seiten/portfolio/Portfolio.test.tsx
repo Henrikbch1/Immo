@@ -15,7 +15,11 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 vi.mock('../../komponenten/ObjektLink.tsx', () => ({
   ObjektLink: ({ children }: { children: ReactNode }) => <a href="#objekt">{children}</a>,
 }));
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => holder.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => holder.welt,
+  weltFuerNeuesSpiel: () => holder.welt,
+  waehleWelt: () => {},
+}));
 vi.mock('../../spiel/app.ts', async () => {
   const { useSyncExternalStore } = await import('react');
   return {
@@ -78,8 +82,8 @@ describe('Portfolio-Übersicht (S-20)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wert' }));
     expect(geaendert).toEqual([{ linse: 'WERT' }]);
     expect(screen.queryByRole('toolbar')).toBeNull();
-    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) Bremen, .* auswählen$/)[0] as HTMLElement);
-    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) Bremen, .* auswählen$/)[1] as HTMLElement);
+    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) .+, Bremen.* auswählen$/)[0] as HTMLElement);
+    fireEvent.click(screen.getAllByLabelText(/^(Haus|Wohnung) .+, Bremen.* auswählen$/)[1] as HTMLElement);
     const leiste = screen.getByRole('toolbar', { name: 'Massenaktionen' });
     expect(within(leiste).getByText('2 Objekte ausgewählt')).toBeTruthy();
     fireEvent.click(within(leiste).getByRole('button', { name: 'Verwaltung beauftragen' }));

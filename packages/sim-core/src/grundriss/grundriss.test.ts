@@ -129,7 +129,10 @@ describe('Schnitt', () => {
     expect(wege({ raeume, tueren: [...frei, tuer('wohnen', 'schlafen')] }).gefangen).toEqual([]);
   });
 
-  it('nennt den Raum, der am meisten stört, mit dem richtigen Weg; eine Küche am Wohnzimmer stört nicht', () => {
+  // 240 Pläne dauern allein gut 2 s, neben anderen Läufen länger.
+  it('nennt den Raum, der am meisten stört, mit dem richtigen Weg; eine Küche am Wohnzimmer stört nicht', {
+    timeout: 20_000,
+  }, () => {
     let kuecheAmWohnen = 0;
     for (const baujahr of [1896, 1904, 1925, 1965])
       for (let k = 0; k < 60; k++) {

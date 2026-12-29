@@ -1,0 +1,55 @@
+{
+  "status": "DESIGN",
+  "quelle": "10-ergaenzungen-und-luecken G-05; Wortlaut eigene Formulierung im Stil von Exposés",
+  "geprueft": "2026-12-28",
+  "bausteine": {
+    "ZUSTAND_GEPFLEGT": {
+      "fassungen": [
+        "Gepflegtes Haus, laufend instand gehalten und ohne Aufwand bezugsfertig.",
+        "Hier wurde immer gut gepflegt: alles in Schuss, kein Handgriff nötig.",
+        "Top gepflegtes Objekt, in dem man sich sofort wohlfühlt."
+      ],
+      "erklaerung": "Eine Meinung des Verkäufers, kein Nachweis. Ob Heizung, Fenster, Elektrik und Dach in Ordnung sind, zeigen Besichtigung und Unterlagen."
+    },
+    "ZUSTAND_SOLIDE": {
+      "fassungen": [
+        "Solide Bausubstanz in ordentlichem Zustand, sofort bezugsfertig.",
+        "Ordentlicher Zustand, dem Baujahr entsprechend, gute Substanz.",
+        "Bodenständiges Objekt mit guter Substanz in normalem Zustand."
+      ],
+      "erklaerung": "Das klingt beruhigend und bleibt dehnbar. Sanierungsbedarf nennt ein Exposé selten. Besichtigung und Unterlagen zeigen ihn."
+    },
+    "ZUSTAND_RENOVIERUNG": {
+      "fassungen": [
+        "Mit etwas Fantasie ein Schmuckstück: Renovierungspotenzial für Macher.",
+        "Für Handwerker und Kreative: Hier lässt sich noch viel verwirklichen.",
+        "Objekt mit Charakter, das auf frische Ideen wartet."
+      ],
+      "erklaerung": "Übersetzt: Es gibt Arbeit und Kosten. Wie viel, schätzt du bei der Besichtigung und belegst es mit Unterlagen."
+    },
+    "LAGE_BELIEBT": {
+      "fassungen": [
+        "Beliebte Lage, ruhig und doch zentral, mit bester Anbindung.",
+        "Gefragtes Viertel mit kurzen Wegen zu Einkauf, Schule und Haltestelle.",
+        "Wohnen, wo andere hinwollen: gewachsene Nachbarschaft in guter Lage."
+      ],
+      "erklaerung": "Die Lage im Exposé ist Werbung. Die Mikrolage, also Straße und Umgebung, siehst du erst bei der Besichtigung."
+    },
+    "RUECKLAGE_SOLIDE": {
+      "fassungen": [
+        "Solide Rücklage der Eigentümergemeinschaft, keine Sonderumlagen in Sicht.",
+        "Gut aufgestellte Gemeinschaft mit ordentlicher Rücklage, Sonderumlagen sind nicht geplant.",
+        "Die Eigentümergemeinschaft hat vorgesorgt: gute Rücklage, keine Umlage angekündigt."
+      ],
+      "erklaerung": "Eine Behauptung ohne Zahl. Protokolle, Wirtschaftsplan und Vermögensbericht der Eigentümergemeinschaft stehen in den Unterlagen."
+    },
+    "MIETE_STEIGERBAR": {
+      "fassungen": [
+        "Mietsteigerungspotenzial: die aktuelle Miete liegt unter dem Marktniveau.",
+        "Moderate Miete mit Luft nach oben, interessant für Kapitalanleger.",
+        "Unter Marktniveau vermietet: In dieser Miete steckt noch Entwicklung."
+      ],
+      "erklaerung": "Steigern darfst du nur im Rahmen des Mietrechts. Ob die genannte Miete stimmt, belegen Mietverträge in den Unterlagen."
+    }
+  }
+}

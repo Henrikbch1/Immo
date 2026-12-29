@@ -150,6 +150,26 @@ input.fokus-am-rahmen:focus-visible {
   }
 }
 
+/* Anstrich in den Unterlagen: Der Stift zieht am Rand von oben nach unten. */
+@keyframes anstrich {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.anstrich {
+  animation: anstrich 180ms var(--ease-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anstrich {
+    animation: none;
+  }
+}
+
 /* Ladehinweis der ersten Seite: Bei schnellem Laden blitzt er nicht auf. */
 @keyframes spaet-sichtbar {
   from {

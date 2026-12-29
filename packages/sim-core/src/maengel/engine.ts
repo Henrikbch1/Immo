@@ -11,6 +11,7 @@
 import type { Draft } from 'immer';
 import { einheitenVon } from '../bestand/select.ts';
 import type { Objekt } from '../bestand/typen.ts';
+import { papierZu } from '../dokumente/rueckblick.ts';
 import { bauteilVon } from '../gebaeude/bauteile.ts';
 import { gebaeudeOrNull } from '../gebaeude/select.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
@@ -146,7 +147,8 @@ function maengelA09(ctx: SchrittKontext): void {
         ctx.melde(info('MANGEL_BEHOBEN', monat, `${o.id}-${m.code}`, { objektId: o.id, mangel: m.code }));
       if (!fund) return mangel;
       const w = Object.hasOwn(s.wissen, o.angebotId) ? s.wissen[o.angebotId] : undefined;
-      ctx.melde(fundNachricht(o, mangel, fund, w, monat, istVermietet(s, o.id)));
+      const papier = papierZu(w, s.angebote[o.angebotId], s.meta.seed, m.code);
+      ctx.melde(fundNachricht(o, mangel, fund, w, monat, istVermietet(s, o.id), papier));
       return mangel.entdeckt ? mangel : { ...mangel, entdeckt: { monat, durch: fund } };
     });
     if (liste.some((m, i) => m !== o.maengel?.[i])) neu.set(id, liste);

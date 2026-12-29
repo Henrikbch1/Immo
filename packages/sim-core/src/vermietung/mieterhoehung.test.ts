@@ -28,6 +28,11 @@ const WELT = baueWelt([bremen(MPB_GILT)], {
   bundesregeln: [regel('bund-kappung', '', 2_000, monthIndex(2000, 1))],
 });
 
+/** Ohne gesenkte Kappungsgrenze: Dort gilt der Deckel der Indexmiete nicht (Z29, geprüft in mietart.test.ts). */
+const OHNE_DECKEL = baueWelt([bremen(MPB_GILT)], {
+  bundesregeln: [regel('bund-kappung', '', 2_000, monthIndex(2000, 1))],
+});
+
 /** Stand mit zahlungstreuem Mieter und niedriger Miete (Spielraum bis zur Vergleichsmiete). */
 function stand(mieteCent = 20_000, aenderung: Partial<Mietvertrag> = {}): Spielstand {
   const s = startMitObjekt(WELT);
@@ -42,6 +47,14 @@ function stand(mieteCent = 20_000, aenderung: Partial<Mietvertrag> = {}): Spiels
   };
 }
 const mv1 = (s: Spielstand) => s.mietvertraege.MV1 as Mietvertrag;
+/** Erst nach der Wartezeit zum Indexvertrag machen: Bei Index zieht ein Mieter, der weit über der Vergleichsmiete zahlt, eher aus (Z29). */
+const alsIndex = (s: Spielstand, indexBasis?: number): Spielstand => ({
+  ...s,
+  mietvertraege: {
+    ...s.mietvertraege,
+    MV1: { ...mv1(s), art: 'INDEX', ...(indexBasis !== undefined ? { indexBasis } : {}) },
+  },
+});
 const befehlFuer = (s: Spielstand, daten: BefehlDaten) =>
   ({ ...daten, id: `${s.uhr.monat}-${s.uhr.befehlNr}`, monat: s.uhr.monat }) as Parameters<
     typeof validieren
@@ -266,10 +279,10 @@ describe('Befehl und Ablauf', () => {
 
   it('Index (§ 557b): Anpassung aus dem VPI-Verhältnis, ohne Zustimmung, wirksam nach zwei Monaten, neue Basis', () => {
     const basis = 1_000_000;
-    let s = frei(stand(72_000, { art: 'INDEX', indexBasis: basis }));
+    let s = alsIndex(frei(stand(72_000)), basis);
     s = { ...s, makro: { ...(s.makro as NonNullable<Spielstand['makro']>), vpiIdx: 1_050_000 } };
     const t = s.uhr.monat;
-    const p = pruefeErhoehung(s, WELT, 'MV1', t);
+    const p = pruefeErhoehung(s, OHNE_DECKEL, 'MV1', t);
     expect(p.wege.find((w) => w.weg === 'INDEX_557B')).toEqual({ weg: 'INDEX_557B', zulaessig: true });
     expect(p.index).toMatchObject({
       basis,
@@ -283,30 +296,30 @@ describe('Befehl und Ablauf', () => {
       betragCent: 75_601,
       grundlage: 'INDEX_557B',
     });
-    expect(validieren(s, zuViel, WELT)?.code).toBe('BETRAG_UEBER_MAXIMUM');
-    s = tue(s, WELT, {
+    expect(validieren(s, zuViel, OHNE_DECKEL)?.code).toBe('BETRAG_UEBER_MAXIMUM');
+    s = tue(s, OHNE_DECKEL, {
       typ: 'mieterhoehungVormerken',
       mvId: 'MV1',
       betragCent: 75_600,
       grundlage: 'INDEX_557B',
     });
     expect(mv1(s).vormerkung).toMatchObject({ vpiIdx: 1_050_000, wirksamAb: plusMonate(t, 2) });
-    s = monate(s, WELT, 1);
+    s = monate(s, OHNE_DECKEL, 1);
     expect(mv1(s).vormerkung?.stand).toBe('ZUGESTIMMT');
-    s = monate(s, WELT, 1);
+    s = monate(s, OHNE_DECKEL, 1);
     expect(mv1(s).kaltmieteCent).toBe(75_600);
     expect(mv1(s).indexBasis).toBe(1_050_000);
     expect(mv1(s).letzteErhoehung).toBe(plusMonate(t, 2));
     // Danach bleibt die Miete ein Jahr unverändert (§ 557b Abs. 2).
-    const danach = pruefeErhoehung(s, WELT, 'MV1', s.uhr.monat);
+    const danach = pruefeErhoehung(s, OHNE_DECKEL, 'MV1', s.uhr.monat);
     expect(danach.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('SPERRFRIST');
     expect(danach.index?.fruehesterVersand).toBe(plusMonate(t, 12));
   });
 
   it('Index ohne Basis bleibt gesperrt (VPI_FEHLT); ohne Anstieg kein Spielraum', () => {
-    const ohne = pruefeErhoehung(frei(stand(72_000, { art: 'INDEX' })), WELT, 'MV1', monthIndex(2030, 1));
+    const ohne = pruefeErhoehung(alsIndex(frei(stand(72_000))), WELT, 'MV1', monthIndex(2030, 1));
     expect(ohne.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('VPI_FEHLT');
-    const s = frei(stand(72_000, { art: 'INDEX', indexBasis: 2_000_000 }));
+    const s = alsIndex(frei(stand(72_000)), 2_000_000);
     const flach = pruefeErhoehung(s, WELT, 'MV1', s.uhr.monat);
     expect(flach.wege.find((w) => w.weg === 'INDEX_557B')?.grund).toBe('KEIN_SPIELRAUM');
   });

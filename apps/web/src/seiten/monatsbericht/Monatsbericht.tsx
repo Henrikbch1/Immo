@@ -18,6 +18,7 @@ import { euro, euroMitVorzeichen, monatLang } from '../../spiel/texte.ts';
 import { titelVon } from '../../texte/kennzahlen.ts';
 import { kopfsatz, ursacheText } from './ansicht.ts';
 import { Ereignisse } from './Ereignisse.tsx';
+import { ErsteMiete } from './ErsteMiete.tsx';
 import { Kontobewegung } from './Kontobewegung.tsx';
 import { type BerichtSuche, monatAusSchluessel } from './suche.ts';
 
@@ -121,6 +122,7 @@ export function Monatsbericht({ suche }: { suche: BerichtSuche }) {
       {bericht ? (
         <>
           <p className="mt-0 mb-2 text-lg">{kopfsatz(bericht)}</p>
+          <ErsteMiete stand={stand} monat={bericht.monat} />
           <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 erweitert:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div>
               <Kontobewegung

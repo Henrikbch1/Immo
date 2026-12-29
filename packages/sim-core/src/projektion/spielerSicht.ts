@@ -3,10 +3,14 @@
  * nicht vor; der Typ `AngebotSicht` hat keine solchen Felder (Typtest). Die Exposé-Spalte der Aufdeckungsmatrix
  * (◐ Ist-Miete, Wohnfläche, Gewerke, WEG) leitet sich allein aus `expose` ab, alles Weitere aus `wissen`.
  */
+
 import type { AngebotsWissen, Merkmal, Pruefauftrag, WissensStufe, Wissensstand } from '../akquise/typen.ts';
 import { MERKMALE } from '../akquise/typen.ts';
 import { aktiveAngebotIds } from '../angebote/select.ts';
+import { strasseVon } from '../angebote/strasse.ts';
 import type { Angebot, MangelCode } from '../angebote/typen.ts';
+import { inserateVon, type Preisverlauf, preisverlauf } from '../inserate/logik.ts';
+import type { Inserat } from '../inserate/typen.ts';
 import { anteil, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { type RundgangSicht, sichtAus } from '../rundgang/select.ts';
@@ -22,6 +26,14 @@ export interface AngebotSicht {
   eingestellt: MonthIndex;
   preisCent: Cents;
   preisschritt: number;
+  /** Alle Preise seit dem Einstellen (ZP). */
+  preisverlauf: Preisverlauf;
+  /** Wo das Objekt inseriert ist, das älteste zuerst; leer ohne öffentliches Inserat (ZP). */
+  inserate: readonly Inserat[];
+  /** Erfundene Straße ohne Hausnummer, bleibt nach dem Kauf gleich (`strasseVon`). */
+  strasse: string;
+  /** Bayern (ZL): Baulasten gibt es dort nicht. */
+  ohneBaulasten?: true;
   expose: Angebot['expose'];
   /** Je Merkmal der beste Wissensstand: Prüfergebnis, sonst Exposé-Angabe, sonst UNBEKANNT. */
   wissen: Record<Merkmal, Wissensstand>;
@@ -36,6 +48,12 @@ export interface AngebotSicht {
   befundBauteile: NonNullable<AngebotsWissen['befundBauteile']>;
   /** Dein Rundgang (ZR); null ohne Termin und bei Besichtigungen von vor ZR. */
   rundgang: RundgangSicht | null;
+  /** Was du mit den Unterlagen gemacht hast (Z25); fehlt vor der Lieferung. Den Inhalt liefert `dokumenteSicht`. */
+  dokumente?: Pick<NonNullable<AngebotsWissen['dokumente']>, 'offen' | 'selbst' | 'gelesen'>;
+  /** Laut Unterlagen, nur wenn du die Stelle angestrichen hast (Z25). */
+  hausgeld?: NonNullable<AngebotsWissen['hausgeld']>;
+  ruecklageAnteilCent?: Cents;
+  letzteErhoehung?: NonNullable<AngebotsWissen['letzteErhoehung']>;
   /** Einbaujahre laut Unterlagen, leer vor der Prüfung. */
   einbauJahre: NonNullable<AngebotsWissen['einbauJahre']>;
   /** Nur MFH: Einheitenliste des Exposés mit dem Prüfstand je Einheit (Mieterliste aus den Unterlagen). */
@@ -85,9 +103,13 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     objektart: a.objektart,
     kanal: a.kanal,
     ...(a.kontaktId !== undefined ? { kontaktId: a.kontaktId } : {}),
+    ...(a.ohneBaulasten ? { ohneBaulasten: true as const } : {}),
     eingestellt: a.eingestellt,
     preisCent: a.preisCent,
     preisschritt: a.preisschritt,
+    preisverlauf: preisverlauf(a),
+    inserate: inserateVon(a, s.meta.seed, s.uhr.monat),
+    strasse: strasseVon(s.meta.seed, a.id),
     expose: a.expose,
     wissen,
     alterMonate: s.uhr.monat - a.eingestellt,
@@ -97,6 +119,12 @@ export function spielerSicht(s: Spielstand, angebotId: string): AngebotSicht {
     befunde: w?.befunde ?? {},
     befundBauteile: w?.befundBauteile ?? {},
     rundgang: sichtAus(w?.rundgang, a),
+    ...(w?.dokumente
+      ? { dokumente: { offen: w.dokumente.offen, selbst: w.dokumente.selbst, gelesen: w.dokumente.gelesen } }
+      : {}),
+    ...(w?.hausgeld ? { hausgeld: w.hausgeld } : {}),
+    ...(w?.ruecklageAnteilCent !== undefined ? { ruecklageAnteilCent: w.ruecklageAnteilCent } : {}),
+    ...(w?.letzteErhoehung ? { letzteErhoehung: w.letzteErhoehung } : {}),
     einbauJahre: w?.einbauJahre ?? {},
     ...(a.expose.einheiten ? { einheiten: einheitenSicht(a.expose.einheiten, w) } : {}),
   };

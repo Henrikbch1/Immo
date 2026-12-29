@@ -23,10 +23,12 @@ import { hashString } from '../kern/zufall.ts';
 import type { KrisenZustand } from '../krise/typen.ts';
 import type { MakroZustand } from '../makro/typen.ts';
 import type { NetzwerkZustand } from '../netzwerk/typen.ts';
-import type { RegionZustand } from '../region/typen.ts';
+import type { RegionVerlauf, RegionZustand } from '../region/typen.ts';
+import type { Leben } from '../spieler/leben.ts';
 import type { Beschaeftigung, Haushalt, StartprofilId } from '../spieler/startprofile.ts';
 import type { ZeitZustand } from '../spieler/zeitbudget.ts';
 import type { SpielerSteuer, SteuerZustand } from '../steuer/typen.ts';
+import type { Suchauftrag } from '../suchauftrag/typen.ts';
 import type { VerkaufZustand } from '../verkauf/typen.ts';
 import type { Bewerber, Einheit, Mieter, Mietvertrag } from '../vermietung/typen.ts';
 import type { VersicherungsZustand } from '../versicherung/typen.ts';
@@ -34,7 +36,7 @@ import type { Weg } from '../weg/typen.ts';
 import type { WertungZustand } from '../wertung/typen.ts';
 import type { JahresabschlussZustand } from '../zeit/jahresabschlussTypen.ts';
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** Hilfestufe der Oberfläche (03 §0.5): 1 Lernmodus, 2 Standard, 3 Profi. Einstellung, keine Fachzahl. */
 export type Hilfestufe = 1 | 2 | 3;
@@ -85,7 +87,11 @@ export type NachrichtCode =
   | 'BESICHTIGUNG_ERGEBNIS'
   /** ZR: Der Besichtigungstermin ist diesen Monat, der Rundgang ist offen. */
   | 'BESICHTIGUNG_TERMIN'
+  /** Z25: Der Stapel Unterlagen liegt bereit. `UNTERLAGEN_ERGEBNIS` meldet, was deine Checkliste gefunden hat. */
+  | 'UNTERLAGEN_DA'
   | 'UNTERLAGEN_ERGEBNIS'
+  /** ZP: Ein Suchauftrag hat etwas gefunden (Kriterien, `neu`, `gesenkt`, `angebotIds` mit Komma). */
+  | 'SUCHAUFTRAG_TREFFER'
   /** ZF: Bericht des Gutachters vor dem Kauf (Parameter wie bei den anderen Prüfschritten). */
   | 'GUTACHTER_ERGEBNIS'
   /** ZF: Ein Mangel am eigenen Objekt kam heraus (`maengel/logik.ts` `fundNachricht`), Feuchte ist saniert. */
@@ -213,6 +219,8 @@ export interface Spieler {
   finanzen: Finanzen;
   /** Steuerliche Annahmen (Z12): Variante, Grenzsteuersatz und übriges Einkommen. */
   steuer: SpielerSteuer;
+  /** Z29: Gehaltsentwicklung und Lebensereignisse. Fehlt in älteren Spielen, Szenarien und Challenges und wenn du es abschaltest. */
+  leben?: Leben;
 }
 
 export interface Finanzen {
@@ -221,6 +229,8 @@ export interface Finanzen {
   kartenRahmenCent: number;
   ratenMonatCent: number;
   schufaNegativ: boolean;
+  /** Z24: Monat, in dem du Dispo und Kartenrahmen gekündigt hast. Fehlt, solange es sie gibt. */
+  rahmenGekuendigt?: MonthIndex;
   /** Nur Selbständige. */
   jahreSelbststaendig?: number;
 }
@@ -239,6 +249,8 @@ export interface Spielstand {
      * (aus Schema 1 migriert oder ohne Welt gestartet); die erste Markt-Engine bindet es.
      */
     weltHash: string | null;
+    /** ZL: Fassung der Marktwerte, mit denen das Spiel begann (`Welt.fassung`). Fehlt bei Spielen von vor ZL. */
+    weltFassung?: number;
     /**
      * Z18: Das Spiel startete aus einem Szenario (Kapitel des Lernpfads). `hash` ist die Prüfsumme der Szenario-Datei,
      * `endeMonat` das Szenario-Ende. Freie Spiele haben kein Feld, ihr Hash bleibt unverändert (INV-23).
@@ -308,6 +320,10 @@ export interface Spielstand {
   verkauf: VerkaufZustand;
   /** Merkliste nach `Angebot.id`. */
   merkliste: Record<string, MerkEintrag>;
+  /** Preis- und Mietverlauf je Region (`region/verlauf.ts`); fehlt in Ständen, in denen seither kein Monat lief. */
+  marktverlauf?: Record<string, RegionVerlauf>;
+  /** ZP: Suchaufträge nach Id; fehlt, solange es keinen gibt. */
+  suchauftraege?: Record<string, Suchauftrag>;
   einstellungen: {
     hilfestufe: Hilfestufe;
     bankProfil: BankProfilId;

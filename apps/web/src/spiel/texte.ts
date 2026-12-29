@@ -8,7 +8,6 @@ import {
   type BefehlTyp,
   type Beschaeftigung,
   type BuchungsArt,
-  type ExposeBaustein,
   type FehlerCode,
   type Haushalt,
   jahrVon,
@@ -30,6 +29,7 @@ import { gewerkText } from './gewerk.ts';
 import { PROFIL_TEXTE } from './profilTexte.ts';
 import { stellenAufzaehlung } from './stellen.ts';
 import type { WeiterMeldung } from './store.ts';
+import { suchText } from './suchText.ts';
 
 export {
   anzahlMonate,
@@ -96,6 +96,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   FAMILIENDARLEHEN: 'Familiendarlehen',
   FAMILIENDARLEHEN_RATE: 'Rate für das Familiendarlehen',
   NETZWERK: 'Treffen mit einem Kontakt',
+  UMZUG: 'Umzug',
 };
 
 type Param = Nachricht['params'];
@@ -205,7 +206,8 @@ function einbauText(p: Param): string[] {
 }
 
 function unterlagenText(p: Param): string[] {
-  const absaetze = [`Die Unterlagen für ${wohnung(p)} sind da.`];
+  const haus = p.objektart === 'MFH';
+  const absaetze = [`Es geht um ${haus ? 'das Haus' : wohnung(p)}.`];
   const wf = zahl(p, 'WOHNFLAECHE');
   const wfExpose = zahl(p, 'EXPOSE_WOHNFLAECHE');
   absaetze.push(
@@ -237,16 +239,18 @@ function unterlagenText(p: Param): string[] {
     );
   }
   const weg = zahl(p, 'WEG');
-  absaetze.push(
-    weg > 0
-      ? `Laut Protokollen der Eigentümerversammlung ist eine Sonderumlage von rund ${euro(weg, true)} beschlossen oder angekündigt.`
-      : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
-  );
+  // Ein Haus im Alleineigentum hat keine Eigentümerversammlung.
+  if (!haus)
+    absaetze.push(
+      weg > 0
+        ? `Laut Protokollen der Eigentümerversammlung ist eine Sonderumlage von rund ${euro(weg, true)} beschlossen oder angekündigt.`
+        : 'Die Protokolle der Eigentümerversammlung zeigen keine Sonderumlage.',
+    );
   const grundbuch = zahl(p, 'GRUNDBUCH');
   absaetze.push(
     grundbuch > 0
       ? `Im Baulastenverzeichnis ist eine Baulast eingetragen. Sie mindert den Wert um rund ${euro(grundbuch, true)}.`
-      : 'Grundbuch und Baulastenverzeichnis sind ohne Befund.',
+      : 'Zu Grundbuch und Baulasten gibt es keinen Befund.',
   );
   return absaetze;
 }
@@ -308,7 +312,7 @@ function mangelText(p: Param): string {
       if (durch === 'MIETER')
         return `Dein Mieter meldet dunkle Flecken an der Außenwand. Es ist Feuchte. Er mindert ab jetzt die Miete, die Sanierung kostet rund ${kosten}.`;
       if (durch === 'SELBST')
-        return `In der leeren Wohnung riecht es muffig, an der Außenwand sind dunkle Flecken. Es ist Feuchte. Die Sanierung kostet rund ${kosten}.`;
+        return `In deiner Wohnung riecht es muffig, an der Außenwand sind dunkle Flecken. Es ist Feuchte. Die Sanierung kostet rund ${kosten}.`;
       return durch === 'GUTACHTEN'
         ? `Der Gutachter, der den Verkehrswert ermittelt, hat Feuchte in der Wand gemessen. Die Sanierung kostet rund ${kosten}.`
         : `Zum Abschluss kommt alles auf den Tisch: In der Wand steckt Feuchte. Die Sanierung kostet rund ${kosten}.`;
@@ -347,20 +351,57 @@ function alterRueckblick(p: Param): string {
   return hat(p, 'einbauJahr') ? ` Das Einbaujahr ${String(p.einbauJahr)} stand in deiner Akte.` : '';
 }
 
-function rueckblickText(p: Param): string {
+/** Fundstelle im Papier als Satzteil, dazu das Dokument für den zweiten Satz. */
+function papierOrt(p: Param): { ort: string; dokument: string } {
+  const nr = zahl(p, 'papierNr');
+  const stelle = String(p.papierStelle);
+  if (stelle.startsWith('PROTOKOLL.'))
+    return { ort: `im Protokoll unter Tagesordnungspunkt ${nr}`, dokument: 'das Protokoll' };
+  if (stelle.startsWith('LASTEN.'))
+    return { ort: 'im Baulastenverzeichnis', dokument: 'Grundbuch und Lasten' };
+  if (stelle.startsWith('MIETVERTRAG.EINHEIT.'))
+    return { ort: `in der Mieterliste bei Einheit ${nr}`, dokument: 'die Mieterliste' };
+  return { ort: 'beim Mietvertrag unter Zahlungen', dokument: 'den Mietvertrag' };
+}
+
+/** Rückblick auf die Unterlagen (Z25): wo es stand und was du mit der Stelle gemacht hattest. Leer, wenn es nicht darin stand. */
+function papierRueckblick(p: Param): string | null {
+  if (p.papierStand === undefined) return null;
+  const { ort, dokument } = papierOrt(p);
+  const danach: Readonly<Record<string, string>> = {
+    NICHT_GEOEFFNET: `Du hattest ${dokument} nicht geöffnet.`,
+    UEBERLESEN: `Du hattest ${dokument} gelesen und die Stelle nicht angestrichen.`,
+    NICHT_ABGESCHLOSSEN:
+      'Du hattest die Stelle angestrichen, den Stapel aber nicht abgeschlossen. Deshalb zählte sie nicht.',
+    ANGESTRICHEN: 'Du hattest die Stelle angestrichen.',
+  };
+  return `Es stand ${ort}. ${danach[String(p.papierStand)] ?? ''}`.trim();
+}
+
+/** `gekauft`: false für Angebote, die du nicht genommen hast (Z26). Was in der Akte steht, ist dasselbe. */
+export function rueckblickText(p: Param, gekauft = true): string {
   const ja = (k: string) => zahl(p, k) === 1;
   if (p.mangel === 'GEWERK' || p.mangel === 'FEUCHTE') {
-    if (ja('gutachter')) return 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.';
+    if (ja('gutachter'))
+      return gekauft
+        ? 'Der Gutachter hatte es dir vor dem Kauf schon gesagt.'
+        : 'Der Gutachter hatte es dir gesagt.';
     if (ja('hinweis'))
       return 'In deiner Akte stand vor dem Kauf ein Hinweis darauf. Ein Gutachter hätte die Kosten belegt, und mit dem Beleg hättest du den Preis drücken können.';
     const stand = RUNDGANG_RUECKBLICK[String(p.stellenStand)];
     if (stand) return `${stand}${alterRueckblick(p)}`;
     if (ja('besichtigt'))
       return 'Bei deiner Besichtigung ist es dir nicht aufgefallen. Einen Gutachter hattest du nicht bestellt.';
-    return 'Du hast ohne Besichtigung gekauft. Dort hättest du mindestens einen Hinweis bekommen können.';
+    return `${gekauft ? 'Du hast ohne Besichtigung gekauft.' : 'Besichtigt hattest du es nicht.'} Dort hättest du mindestens einen Hinweis bekommen können.`;
   }
-  if (ja('unterlagen')) return 'In den Unterlagen vor dem Kauf stand davon nichts.';
-  return `Du hast ohne Unterlagen gekauft. ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
+  const papier = papierRueckblick(p);
+  if (papier) return papier;
+  if (ja('unterlagen'))
+    return gekauft
+      ? 'In den Unterlagen vor dem Kauf stand davon nichts.'
+      : 'In den Unterlagen stand davon nichts.';
+  const ohne = gekauft ? 'Du hast ohne Unterlagen gekauft.' : 'Die Unterlagen hattest du nicht angefordert.';
+  return `${ohne} ${MANGEL_BELEG[String(p.mangel)] ?? ''}`.trim();
 }
 
 const MANGEL_WEITER: Readonly<Record<string, string>> = {
@@ -486,7 +527,7 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: (n, s) => [
       `Es ist ${monatLang(n.monat)}. Du startest als ${PROFIL_TEXTE[s.meta.profilId].name} in ${s.spieler.regionName}. Auf deinem Konto liegen ${formatEuro(startkapital(s))}.`,
       'Jeden Monat geht dein Gehalt ein und die Lebenshaltung ab. Mit „Weiter“ schließt du einen Monat ab, das Kalenderblatt oben zeigt, wo du stehst.',
-      'Im Markt findest du Angebote in 23 Regionen. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
+      'Im Markt findest du Angebote aus allen Bundesländern. Prüfe sie im Exposé und rechne sie im Kalkulator durch, bevor du etwas unternimmst.',
     ],
   },
   MARKTLAGE: {
@@ -532,7 +573,18 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
   NEUES_JAHR: {
     titel: (n) => `Das Jahr ${zahl(n.params, 'jahr')} beginnt`,
     text: (n) => [
-      `Mit dem Januar beginnt ${zahl(n.params, 'jahr')}. Für dein Konto ändert sich dadurch noch nichts.`,
+      ...(n.params.gehaltNeuCent === undefined
+        ? [
+            `Mit dem Januar beginnt ${zahl(n.params, 'jahr')}. Für dein Konto ändert sich dadurch noch nichts.`,
+          ]
+        : [
+            zahl(n.params, 'gehaltNeuCent') > zahl(n.params, 'gehaltAltCent')
+              ? `Dein Netto steigt von ${euro(zahl(n.params, 'gehaltAltCent'), true)} auf ${euro(zahl(n.params, 'gehaltNeuCent'), true)} im Monat.`
+              : `Dein Netto bleibt bei ${euro(zahl(n.params, 'gehaltNeuCent'), true)} im Monat, eine Erhöhung gibt es dieses Jahr nicht.`,
+            zahl(n.params, 'lebenNeuCent') > zahl(n.params, 'lebenAltCent')
+              ? `Auch das Leben wird teurer: ${euro(zahl(n.params, 'lebenNeuCent'), true)} statt ${euro(zahl(n.params, 'lebenAltCent'), true)} im Monat.`
+              : `Deine Lebenshaltung kostet weiter ${euro(zahl(n.params, 'lebenNeuCent'), true)} im Monat.`,
+          ]),
       'Sobald du vermietest, kommen zum Jahreswechsel Nebenkostenabrechnung und Steuererklärung dazu.',
     ],
   },
@@ -554,9 +606,36 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     titel: () => 'Ergebnis deiner Besichtigung',
     text: (n) => besichtigungText(n.params),
   },
-  UNTERLAGEN_ERGEBNIS: {
+  UNTERLAGEN_DA: {
     titel: () => 'Die Unterlagen sind da',
+    text: (n) => [
+      `Für ${n.params.objektart === 'MFH' ? 'das Haus' : wohnung(n.params)} sind ${zahl(n.params, 'dokumente')} Dokumente angekommen. Wie alt die Bauteile sind, findest du schon beim Angebot.`,
+      `Lies sie selbst und streiche an, was für deinen Kauf zählt. ${n.params.objektart === 'MFH' ? 'Die laufenden Kosten findet' : 'Hausgeld, Rücklage und die letzte Mieterhöhung findet'} nur, wer selbst liest.`,
+      'Öffnest du bis zum Monatsende kein Dokument, geht deine Checkliste sie durch und meldet Miete, Fläche und Belege für Mängel.',
+    ],
+  },
+  UNTERLAGEN_ERGEBNIS: {
+    titel: () => 'Deine Checkliste ist die Unterlagen durchgegangen',
     text: (n) => unterlagenText(n.params),
+  },
+  SUCHAUFTRAG_TREFFER: {
+    titel: (n) => {
+      const alle = zahl(n.params, 'neu') + zahl(n.params, 'gesenkt');
+      return `${alle} Treffer: ${suchText(n.params)}`;
+    },
+    text: (n) => {
+      const [neu, gesenkt] = [zahl(n.params, 'neu'), zahl(n.params, 'gesenkt')];
+      const teile = [
+        neu > 0 ? `${neu === 1 ? 'Ein Angebot ist' : `${neu} Angebote sind`} neu` : null,
+        gesenkt > 0
+          ? `${gesenkt === 1 ? 'ein Angebot passt' : `${gesenkt} Angebote passen`} erst seit einer Preissenkung`
+          : null,
+      ].filter((x) => x !== null);
+      const satz = teile.join(', ');
+      return [
+        `${satz.charAt(0).toUpperCase()}${satz.slice(1)}. Gute Angebote sind schnell weg, sieh sie dir bald an.`,
+      ];
+    },
   },
   GUTACHTER_ERGEBNIS: {
     titel: () => 'Der Bericht des Gutachters ist da',
@@ -633,8 +712,10 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: () => ['Der Kaufpreis wird jetzt fällig und von deinem Konto gebucht.'],
   },
   UEBERGABE: {
-    titel: () => 'Die Wohnung gehört dir',
-    text: () => ['Nutzen und Lasten sind auf dich übergegangen. Die Wohnung steht jetzt in deinem Bestand.'],
+    titel: () => 'Das Objekt gehört dir',
+    text: () => [
+      'Nutzen und Lasten sind auf dich übergegangen: Ab jetzt bekommst du die Miete und zahlst die Kosten.',
+    ],
   },
   DEAL_VERLOREN: {
     titel: () => 'Der Kauf ist geplatzt',
@@ -947,6 +1028,11 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       n.params.grundlage === 'KLAGE_ABGEWIESEN'
         ? `Das Gericht hat die Klage abgewiesen. Die Kaltmiete bleibt bei ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`
         : `Ab diesem Monat beträgt die Kaltmiete ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`,
+      ...(n.params.vereinbartCent !== undefined
+        ? [
+            `Vereinbart waren ${euro(zahl(n.params, 'vereinbartCent'), true)}. Die Mietpreisbremse lässt in diesem Monat nicht mehr zu.`,
+          ]
+        : []),
     ],
   },
   MIETER_ZAHLT_NACH: {
@@ -1067,12 +1153,26 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   PRUEFUNG_LAEUFT: 'Diese Prüfung läuft schon. Das Ergebnis kommt in deinen Posteingang.',
   PRUEFUNG_ERLEDIGT: 'Diese Prüfung hast du für dieses Angebot schon gemacht.',
   KEIN_TERMIN: 'Für dieses Angebot hast du gerade keinen Termin.',
-  STELLE_UNBEKANNT: 'Diese Stelle gibt es im Rundgang nicht.',
+  STELLE_UNBEKANNT: 'Diese Stelle gibt es hier nicht.',
   STELLE_GESEHEN: 'Das hast du dir schon angesehen.',
   STELLE_UNGESEHEN: 'Sieh dir die Stelle erst an.',
   STELLE_OHNE_ZEICHEN: 'An dieser Stelle ist dir nichts aufgefallen.',
   CHECKLISTE_GESPERRT:
-    'Nach der Checkliste kannst du besichtigen, wenn du oft genug selbst durchgegangen bist und diesen Rundgang noch nicht begonnen hast.',
+    'Nach der Checkliste geht es erst, wenn du das oft genug selbst gemacht und dieses Mal noch nicht angefangen hast.',
+  KEIN_STAPEL: 'Zu diesem Angebot liegen keine offenen Unterlagen bereit.',
+  DOKUMENT_UNBEKANNT: 'Dieses Dokument ist nicht dabei.',
+  DOKUMENT_GELESEN: 'Dieses Dokument hast du schon geöffnet.',
+  DOKUMENT_UNGELESEN: 'Öffne das Dokument erst.',
+  SCHON_ANGERUFEN: 'Zu diesem Angebot hast du schon angerufen.',
+  KEIN_ANRUF: 'Ruf erst an, dann kannst du fragen.',
+  FRAGE_UNBEKANNT: 'Diese Frage gibt es nicht.',
+  FRAGE_GESTELLT: 'Diese Frage hast du schon gestellt.',
+  FRAGEN_VERBRAUCHT: 'Du hast alle drei Fragen gestellt.',
+  EINZUG_NUR_WOHNUNG: 'Selbst einziehen kannst du nur in eine Eigentumswohnung.',
+  EINZUG_NICHT_LEER: 'Selbst einziehen kannst du nur, wenn die Wohnung leer und nicht inseriert ist.',
+  EINZUG_SCHON_EIGENTUM: 'Du wohnst schon in einer deiner Wohnungen. Zieh dort zuerst aus.',
+  LEBENSEREIGNIS_NICHT_OFFEN: 'Darüber gibt es gerade nichts zu entscheiden.',
+  EINZUG_ANDERE_REGION: 'Die Wohnung liegt nicht in deiner Region. Dein Arbeitsplatz wäre zu weit weg.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
   MODUS_UNGUELTIG: 'Wähle, wann der Monatsbericht erscheinen soll.',
@@ -1080,6 +1180,10 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   NICHT_GEMERKT: 'Dieses Angebot steht nicht auf deiner Merkliste.',
   NOTIZ_ZU_LANG: 'Die Notiz ist zu lang. Kürze sie bitte.',
   NOTIZ_LEER: 'Die Notiz ist leer. Schreib ein paar Worte hinein.',
+  SUCHAUFTRAG_UNGUELTIG: 'Stell mindestens Region, Objektart, Preis oder Rendite ein.',
+  SUCHAUFTRAG_UNBEKANNT: 'Diesen Suchauftrag gibt es nicht mehr.',
+  SUCHAUFTRAG_DOPPELT: 'Diesen Suchauftrag hast du schon.',
+  SUCHAUFTRAEGE_VOLL: 'Du hast schon fünf Suchaufträge. Lösche einen, um einen neuen anzulegen.',
   ANNAHME_UNGUELTIG: 'Dieser Wert liegt außerhalb der möglichen Spanne.',
   ZIEL_UNGUELTIG:
     'Prüf den Zielwert und das Datum: der Wert muss größer als null sein, das Datum in der Zukunft liegen.',
@@ -1103,6 +1207,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   ANTRAG_UNBEKANNT: 'Diesen Kreditantrag gibt es in deinem Spiel nicht.',
   ANTRAG_EXISTIERT: 'Bei dieser Bank läuft für diesen Kauf schon ein Antrag.',
   BANK_UNBEKANNT: 'Wähle mindestens eine Bank aus, jede nur einmal.',
+  RAHMEN_GEKUENDIGT: 'Dispo und Kreditkartenrahmen hast du schon gekündigt.',
+  DISPO_GENUTZT: 'Dein Konto ist im Minus. Gleiche es erst aus, dann kannst du den Dispo kündigen.',
   WUNSCH_UNGUELTIG: 'Prüfe Darlehensbetrag, Zinsbindung und Tilgung. Alle Angaben müssen größer als 0 sein.',
   UNTERLAGEN_UNBEKANNT: 'Diese Unterlage kennt das Spiel nicht.',
   KEINE_RUECKFRAGE: 'Die Bank hat bei diesem Antrag nichts nachgefragt.',
@@ -1112,6 +1218,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   EINHEIT_STATUS:
     'Das geht bei dieser Wohnung im Moment nicht. Sie ist vermietet oder gerade im Vertragsschluss.',
   KANAL_UNGUELTIG: 'Wähle, ob du selbst vermarktest oder einen Makler beauftragst.',
+  STAFFEL_UNGUELTIG:
+    'Gib für die Staffel eine Erhöhung in Euro und eine Laufzeit von einem bis zehn Jahren an.',
   MIETE_UEBER_GRENZE:
     'Die Miete liegt über der Grenze der Mietpreisbremse. Senke sie auf höchstens die angezeigte Grenze.',
   BEWERBER_UNBEKANNT: 'Diesen Bewerber gibt es nicht mehr. Er hat sich vielleicht anderweitig entschieden.',
@@ -1212,11 +1320,19 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   merken: { tat: 'Angebot gemerkt', knopf: 'Angebot merken' },
   entmerken: { tat: 'Angebot von der Merkliste genommen', knopf: 'Angebot entmerken' },
   merkNotiz: { tat: 'Notiz gespeichert', knopf: 'Notiz speichern' },
+  suchauftragAnlegen: { tat: 'Suchauftrag angelegt', knopf: 'Suchauftrag anlegen' },
+  suchauftragAendern: { tat: 'Suchauftrag geändert', knopf: 'Suchauftrag ändern' },
+  suchauftragLoeschen: { tat: 'Suchauftrag gelöscht', knopf: 'Suchauftrag löschen' },
   besichtigungBuchen: { tat: 'Besichtigung gebucht', knopf: 'Besichtigung buchen' },
   stelleAnsehen: { tat: 'Stelle angesehen', knopf: 'Ansehen' },
   genauerHinsehen: { tat: 'Genauer hingesehen', knopf: 'Genauer hinsehen' },
   stelleAnstreichen: { tat: 'Anstrich geändert', knopf: 'Anstreichen' },
   rundgangBeenden: { tat: 'Rundgang beendet', knopf: 'Rundgang beenden' },
+  dokumentLesen: { tat: 'Dokument geöffnet', knopf: 'Öffnen' },
+  dokumentAnstreichen: { tat: 'Anstrich geändert', knopf: 'Anstreichen' },
+  dokumenteAbschliessen: { tat: 'Stapel abgeschlossen', knopf: 'Stapel abschließen' },
+  verkaeuferAnrufen: { tat: 'Verkäufer angerufen', knopf: 'Anrufen' },
+  frageStellen: { tat: 'Am Telefon gefragt', knopf: 'Fragen' },
   unterlagenAnfordern: { tat: 'Unterlagen angefordert', knopf: 'Unterlagen anfordern' },
   gutachterBestellen: { tat: 'Gutachter bestellt', knopf: 'Gutachter bestellen' },
   mangelBeheben: { tat: 'Sanierung beauftragt', knopf: 'Feuchte sanieren lassen' },
@@ -1227,6 +1343,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   dealAbbrechen: { tat: 'Kauf abgebrochen', knopf: 'Kauf abbrechen' },
   kreditanfrage: { tat: 'Kreditanfrage gestellt', knopf: 'Kreditanfrage stellen' },
   unterlagenNachreichen: { tat: 'Unterlagen nachgereicht', knopf: 'Unterlagen nachreichen' },
+  bestaetigungAnfragen: { tat: 'Bestätigung angefragt', knopf: 'Bestätigung anfragen' },
+  rahmenKuendigen: { tat: 'Dispo und Kartenrahmen gekündigt', knopf: 'Dispo und Kartenrahmen kündigen' },
   kreditangebotAnnehmen: { tat: 'Kreditangebot angenommen', knopf: 'Kreditangebot annehmen' },
   kreditangebotAblehnen: { tat: 'Kreditangebot abgelehnt', knopf: 'Kreditangebot ablehnen' },
   inserieren: { tat: 'Wohnung inseriert', knopf: 'Inserat schalten' },
@@ -1262,6 +1380,9 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   freihandverkauf: { tat: 'Freihandverkauf gestartet', knopf: 'Freihandverkauf starten' },
   netzwerkPflegen: { tat: 'Kontakt getroffen', knopf: 'Treffen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
+  selbstEinziehen: { tat: 'Selbst eingezogen', knopf: 'Selbst einziehen' },
+  lebensereignis: { tat: 'Im Alltag entschieden', knopf: 'So entscheiden' },
+  ausziehen: { tat: 'Aus deiner Wohnung ausgezogen', knopf: 'Ausziehen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
   policeKuendigen: { tat: 'Versicherung gekündigt', knopf: 'Versicherung kündigen' },
@@ -1310,6 +1431,11 @@ export function weiterMeldungText(m: WeiterMeldung): { text: string; sichtbar: b
       return { text: `${n} Gestoppt, weil eine Entscheidung auf dich wartet.`, sichtbar: true };
     case 'ZIEL':
       return { text: `${n} Gestoppt, weil ${monatLang(m.monat)} erreicht ist.`, sichtbar: true };
+    case 'SUCHTREFFER':
+      return {
+        text: `${n} Gestoppt, weil dein Suchauftrag Treffer hat. Sie stehen im Posteingang.`,
+        sichtbar: true,
+      };
     case 'LIMIT':
       return {
         text: `${n} Gestoppt, weil in dieser Zeit nichts zu entscheiden war. Mehr Monate am Stück rechnet das Spiel nicht.`,
@@ -1331,29 +1457,3 @@ export function weiterMeldungKurz(m: WeiterMeldung): string {
 export function offenText(n: number): string {
   return n === 1 ? '1 Entscheidung offen' : `${n} Entscheidungen offen`;
 }
-
-/** Typische Maklerformulierungen zu den Exposé-Bausteinen des Kerns (geschönt, wie in echten Exposés). */
-export const EXPOSE_BAUSTEIN_TEXTE: Readonly<Record<ExposeBaustein, string>> = {
-  ZUSTAND_GEPFLEGT: 'Gepflegtes Haus, laufend instand gehalten und ohne Aufwand bezugsfertig.',
-  ZUSTAND_SOLIDE: 'Solide Bausubstanz in ordentlichem Zustand, sofort bezugsfertig.',
-  ZUSTAND_RENOVIERUNG: 'Mit etwas Fantasie ein Schmuckstück: Renovierungspotenzial für Macher.',
-  LAGE_BELIEBT: 'Beliebte Lage, ruhig und doch zentral, mit bester Anbindung.',
-  RUECKLAGE_SOLIDE: 'Solide Rücklage der Eigentümergemeinschaft, keine Sonderumlagen in Sicht.',
-  MIETE_STEIGERBAR: 'Mietsteigerungspotenzial: die aktuelle Miete liegt unter dem Marktniveau.',
-};
-
-/** Decoder für den Lernmodus: was die Formulierung verschweigt und womit du es prüfst. */
-export const EXPOSE_DECODER_TEXTE: Readonly<Record<ExposeBaustein, string>> = {
-  ZUSTAND_GEPFLEGT:
-    'Eine Meinung des Verkäufers, kein Nachweis. Ob Heizung, Fenster, Elektrik und Dach in Ordnung sind, zeigen Besichtigung und Unterlagen.',
-  ZUSTAND_SOLIDE:
-    '„Solide“ ist dehnbar. Sanierungsbedarf nennt das Exposé selten. Besichtigung und Unterlagen zeigen ihn.',
-  ZUSTAND_RENOVIERUNG:
-    'Übersetzt: Es gibt Arbeit und Kosten. Wie viel, schätzt du bei der Besichtigung und belegst es mit Unterlagen.',
-  LAGE_BELIEBT:
-    'Die Lage im Exposé ist Werbung. Die Mikrolage, also Straße und Umgebung, siehst du erst bei der Besichtigung.',
-  RUECKLAGE_SOLIDE:
-    'Eine Behauptung ohne Zahl. Protokolle, Wirtschaftsplan und Vermögensbericht der Eigentümergemeinschaft stehen in den Unterlagen.',
-  MIETE_STEIGERBAR:
-    'Steigern darfst du nur im Rahmen des Mietrechts. Ob die genannte Ist-Miete stimmt, belegen Mietverträge in den Unterlagen.',
-};

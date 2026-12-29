@@ -10,28 +10,30 @@ import { monatLang } from '../spiel/texte.ts';
  * Tabs gespeichert, entscheidest du; der andere Stand bleibt als eigener Spielstand erhalten.
  */
 export function TabAbgleich() {
-  const { stand, konflikt, uebernommen, speicherfehler } = useSpiel();
+  const { stand, konflikt, uebernommen, anderswoGeloescht, speicherfehler } = useSpiel();
   const [zu, setZu] = useState(false);
-  const [zeileZu, setZeileZu] = useState<number | null>(null);
+  const [zeileZu, setZeileZu] = useState<number | 'geloescht' | null>(null);
   const [laeuft, setLaeuft] = useState(false);
 
   if (!konflikt || !stand) {
     if (zu) setZu(false);
-    if (uebernommen === null) {
+    const zeile = anderswoGeloescht ? ('geloescht' as const) : uebernommen;
+    if (zeile === null) {
       if (zeileZu !== null) setZeileZu(null);
       return null;
     }
-    if (zeileZu === uebernommen) return null;
+    if (zeileZu === zeile) return null;
     return (
       <div className="mt-2 flex items-start gap-2 border-l-3 border-info bg-info-tint py-2 pr-1 pl-3 text-sm text-fg">
         <Info aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-info" />
         <p role="status" className="m-0 flex-1 py-0.5">
-          In einem anderen Tab ging es weiter. Dieser Tab zeigt jetzt denselben Stand,{' '}
-          {monatLang(uebernommen)}.
+          {zeile === 'geloescht'
+            ? 'Du hast dieses Spiel in einem anderen Tab gelöscht. Hier läuft deshalb auch kein Spiel mehr.'
+            : `In einem anderen Tab ging es weiter. Dieser Tab zeigt jetzt denselben Stand, ${monatLang(zeile)}.`}
         </p>
         <button
           type="button"
-          onClick={() => setZeileZu(uebernommen)}
+          onClick={() => setZeileZu(zeile)}
           className="flex size-8 shrink-0 items-center justify-center rounded-bedien text-muted hover:bg-raised hover:text-fg"
         >
           <X aria-hidden size={16} />

@@ -42,6 +42,8 @@ export interface ErgebnisKarte {
   antragId: string;
   bankId: string;
   bankName: string;
+  /** Der Kreditvermittler hat diese Bank gefragt (Z24). */
+  ueberVermittler: boolean;
   typ: Entscheidung['typ'] | 'LAEUFT';
   status: Kreditantrag['status'];
   /** „Stadtsparkasse: Zusage“ als Überschrift der Karte. */
@@ -149,6 +151,7 @@ function karte(s: Spielstand, k: Kreditantrag, angenommen: string | null): Ergeb
     antragId: k.id,
     bankId: k.bankId,
     bankName: name,
+    ueberVermittler: k.ueber === 'VERMITTLER',
     typ,
     status: k.status,
     titel: `${name}: ${ERGEBNIS_TEXT[typ]}`,
@@ -212,6 +215,9 @@ function vergleich(karten: ErgebnisKarte[]): EntscheidungAnsicht['vergleich'] {
   return {
     spalten: mitAngebot.map((x) => x.bankName),
     zeilen: [
+      ...(mitAngebot.some((x) => x.ueberVermittler)
+        ? [zeile('Weg', (x) => (x.ueberVermittler ? 'über den Vermittler' : 'selbst angefragt'))]
+        : []),
       zeile('Art', (x) => ERGEBNIS_TEXT[x.typ]),
       zeile('Darlehen', (x) => euro(a(x).darlehenCent, true)),
       zeile(

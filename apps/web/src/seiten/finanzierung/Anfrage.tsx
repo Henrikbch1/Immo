@@ -1,16 +1,18 @@
 import {
   type BefehlDaten,
+  eigeneBanken,
   PERSOENLICHE_UNTERLAGEN,
   type Spielstand,
   type UnterlagenId,
 } from '@immo/sim-core';
 import { useForm, useStore } from '@tanstack/react-form';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fokusErstesFehlerfeld } from '../../komponenten/Formularfeld.tsx';
 import { knopfPrimaer, knopfUmriss } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
+import { useEntwurf } from '../../spiel/entwurf.ts';
 import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE, monatLang } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
@@ -31,6 +33,28 @@ import { SchrittEckdaten } from './SchrittEckdaten.tsx';
 import { SchrittHaushalt } from './SchrittHaushalt.tsx';
 import { SchrittUnterlagen } from './SchrittUnterlagen.tsx';
 
+/** Eingaben der vier Schritte. Sie bleiben, wenn du die Seite verlässt oder neu lädst (Befund U-10). */
+interface Entwurf extends AnfrageFormular {
+  /** Vorschlag für das Darlehen, als du zuletzt etwas eingegeben hast: Ändert sich dein Kaufpreis, gilt der neue Vorschlag. */
+  vorschlag: string;
+  unterlagen: string[];
+  banken: string[];
+  vermittler: boolean;
+}
+
+function startwerteAus(
+  e: Entwurf,
+  start: AnfrageFormular,
+  darlehenEuro: number | undefined,
+): AnfrageFormular {
+  const darlehen = darlehenEuro
+    ? darlehenEuro.toLocaleString('de-DE')
+    : e.vorschlag === start.darlehen
+      ? e.darlehen
+      : start.darlehen;
+  return { darlehen, zinsbindung: e.zinsbindung, tilgung: e.tilgung };
+}
+
 /** S-17 Finanzierungsanfrage in vier Schritten; Kauf und Schritt stehen in der URL (Deep-Link). */
 export function Anfrage({ suche }: { suche: AnfrageSuche }) {
   const { stand, ladezustand } = useSpiel();
@@ -39,6 +63,7 @@ export function Anfrage({ suche }: { suche: AnfrageSuche }) {
   if (!dealId) return <OhneKauf stand={stand} />;
   return (
     <AnfrageMitKauf
+      key={dealId}
       stand={stand}
       dealId={dealId}
       schritt={suche.schritt ?? 1}
@@ -95,28 +120,54 @@ function AnfrageMitKauf({
   const navigate = useNavigate();
   const fuehreAus = useBefehl();
   const formRef = useRef<HTMLDivElement>(null);
-  const [unterlagen, setUnterlagen] = useState<UnterlagenId[]>([...PERSOENLICHE_UNTERLAGEN]);
-  const [banken, setBanken] = useState<string[]>(() => Object.keys(stand.bank.banken).sort());
+  const [entwurf, setEntwurf] = useEntwurf<Entwurf>(`${stand.meta.seed}.anfrage.${dealId}`, () => {
+    const start = standardFormular(stand, dealId);
+    return {
+      ...start,
+      vorschlag: start.darlehen,
+      unterlagen: [...PERSOENLICHE_UNTERLAGEN],
+      banken: eigeneBanken(stand).map((b) => b.id),
+      vermittler: false,
+    };
+  });
+  const [startwerte] = useState(() => startwerteAus(entwurf, standardFormular(stand, dealId), darlehenEuro));
   const [fehlerText, setFehlerText] = useState<string | null>(null);
 
-  const form = useForm({
-    defaultValues: {
-      ...standardFormular(stand, dealId),
-      ...(darlehenEuro ? { darlehen: darlehenEuro.toLocaleString('de-DE') } : {}),
-    } as AnfrageFormular,
-    validators: { onChange: formularSchema },
-  });
+  const form = useForm({ defaultValues: startwerte, validators: { onChange: formularSchema } });
   const werte = useStore(form.store, (s) => s.values);
+  useEffect(() => {
+    if (werte === startwerte && darlehenEuro === undefined) return;
+    setEntwurf({ ...werte, vorschlag: standardFormular(stand, dealId).darlehen });
+    // Der Betrag aus „Was würde helfen?“ steht jetzt im Entwurf. In der URL würde er beim Neuladen deine Änderung überschreiben.
+    if (darlehenEuro !== undefined)
+      void navigate({
+        to: '/spiel/$spielId/finanzen/anfrage',
+        params: { spielId: SPIEL_ID },
+        search: { deal: dealId, schritt },
+        replace: true,
+      });
+  }, [werte, startwerte, setEntwurf, stand, dealId, darlehenEuro, navigate, schritt]);
+
+  const unterlagen = entwurf.unterlagen as UnterlagenId[];
   const welt = weltDerApp();
   const titel = trackerAnsicht(stand, dealId, welt)?.titel ?? 'Dein Kauf';
   const ansicht = useMemo(
-    () => anfrageAnsicht(stand, dealId, werte, unterlagen, banken, welt),
-    [stand, dealId, werte, unterlagen, banken, welt],
+    () => anfrageAnsicht(stand, dealId, werte, unterlagen, entwurf.banken, welt, entwurf.vermittler),
+    [stand, dealId, werte, unterlagen, entwurf.banken, entwurf.vermittler, welt],
   );
+  const gewaehlt = ansicht.banken.filter((b) => !b.offen && entwurf.banken.includes(b.id));
+  const viaVermittler = entwurf.vermittler && !ansicht.vermittler.offen;
   const wunsch = wunschAusFormular(werte);
   const daten: BefehlDaten | null =
-    wunsch && banken.length > 0
-      ? { typ: 'kreditanfrage', dealId, bankIds: banken, wunsch, unterlagen: ansicht.vorhanden }
+    wunsch && (gewaehlt.length > 0 || viaVermittler)
+      ? {
+          typ: 'kreditanfrage',
+          dealId,
+          bankIds: gewaehlt.map((b) => b.id),
+          wunsch,
+          unterlagen: ansicht.vorhanden,
+          ...(viaVermittler ? { viaVermittler: true as const } : {}),
+        }
       : null;
   const vorschau = useVorschau(daten);
 
@@ -155,8 +206,10 @@ function AnfrageMitKauf({
     });
   };
 
-  const gewaehlteNamen = ansicht.banken.filter((b) => banken.includes(b.id));
-  const knopfText = `Finanzierung bei ${gewaehlteNamen.length} ${gewaehlteNamen.length === 1 ? 'Bank' : 'Banken'} anfragen`;
+  const beiBanken =
+    gewaehlt.length > 0 ? `bei ${gewaehlt.length} ${gewaehlt.length === 1 ? 'Bank' : 'Banken'}` : '';
+  const wo = [beiBanken, viaVermittler ? 'über den Vermittler' : ''].filter(Boolean).join(' und ');
+  const knopfText = `Finanzierung ${wo ? `${wo} ` : ''}anfragen`;
   const vorschauFehler =
     vorschau && !vorschau.ok ? FEHLER_TEXTE[vorschau.fehler[0]?.code ?? 'WUNSCH_UNGUELTIG'] : null;
 
@@ -190,14 +243,17 @@ function AnfrageMitKauf({
           <SchrittUnterlagen
             zeilen={ansicht.unterlagen}
             gewaehlt={unterlagen}
-            onUmschalten={(id) => setUnterlagen((l) => umschalten(l, id))}
+            onUmschalten={(id) => setEntwurf({ unterlagen: umschalten(unterlagen, id) })}
           />
         ) : null}
         {schritt === 4 ? (
           <SchrittBanken
             banken={ansicht.banken}
-            gewaehlt={banken}
-            onUmschalten={(id) => setBanken((l) => umschalten(l, id))}
+            gewaehlt={gewaehlt.map((b) => b.id)}
+            onUmschalten={(id) => setEntwurf({ banken: umschalten(entwurf.banken, id) })}
+            vermittler={ansicht.vermittler}
+            mitVermittler={viaVermittler}
+            onVermittler={(vermittler) => setEntwurf({ vermittler })}
           />
         ) : null}
       </section>
@@ -229,7 +285,7 @@ function AnfrageMitKauf({
             <p className="m-0 text-sm text-muted" aria-live="polite">
               {daten
                 ? `Antwort erwartet zwischen ${monatLang(ansicht.antwortZwischen[0])} und ${monatLang(ansicht.antwortZwischen[1])}.`
-                : 'Wähle mindestens eine Bank und prüfe die Eckdaten in Schritt 1.'}
+                : 'Wähle mindestens eine Bank oder den Vermittler und prüfe die Eckdaten in Schritt 1.'}
               {' Die Anfrage lässt sich nicht zurücknehmen.'}
             </p>
             {vorschauFehler || fehlerText ? (

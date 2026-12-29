@@ -88,7 +88,7 @@ export function erbeAnlegen(a: {
   return {
     angebot,
     objekt,
-    uebernahme: uebernahmeAnlegen({ seed: a.seed, objekt, angebot, mvNr: 1 }),
+    uebernahme: uebernahmeAnlegen({ seed: a.seed, objekt, angebot, mvNr: 1, ohneAngebot: true }),
     // WEG und Gebäude legen ihre Engines sonst im ersten Monat an; hier sofort, damit die Seiten von Anfang an stimmen.
     weg: wegErzeugen(objektId, wahr.hausgeldCent, rng),
     gebaeude: gebaeudeErzeugen({

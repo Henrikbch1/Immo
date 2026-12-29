@@ -9,7 +9,8 @@ import { formatProzentAusBp } from '@immo/ui';
 import { type ReactNode, useId } from 'react';
 import { StatusBadge } from '../../komponenten/StatusBadge.tsx';
 import { Zahlenfeld } from '../../komponenten/Zahlenfeld.tsx';
-import { type Ansicht, type KalkulatorEingabe, LAENDER, P_MAKLER, P_ZINS } from './ansicht.ts';
+import { LAENDER } from '../../regionen/laender.ts';
+import { type Ansicht, type KalkulatorEingabe, P_MAKLER, P_ZINS } from './ansicht.ts';
 import type { Herkunft } from './vorbelegung.ts';
 
 /** Liefert den Setzer für ein Feld des Eingabestands. */
@@ -212,8 +213,8 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
         max={15}
         hinweis={hinweis(
           hilfe,
-          undefined,
-          ansicht.zinsIstBeispiel ? (
+          herkunft.zins,
+          herkunft.zins ? undefined : ansicht.zinsIstBeispiel ? (
             <span className="flex flex-wrap items-center gap-2">
               Beispielzins Ende 2026{' '}
               <StatusBadge status={P_ZINS.status} quelle={P_ZINS.quelle} stand={P_ZINS.stand} />
@@ -251,6 +252,7 @@ export function Annahmen({ eingabe: e, ansicht, setze, hilfe = 2, herkunft = {} 
             onChange={(ev) => setze('mitMakler')(ev.target.checked)}
           />
           Kauf über Makler
+          {herkunft.maklerSatz ? <span className="text-sm text-muted">{herkunft.maklerSatz}</span> : null}
         </label>
       </fieldset>
       {e.mitMakler ? (

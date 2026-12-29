@@ -82,13 +82,15 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   await bucheSchritt(page, 'Besichtigung buchen');
   await bucheSchritt(page, 'Unterlagen anfordern');
 
-  // Unterlagen brauchen ein bis zwei Monate.
   await naechsterMonat(page);
   await expect(page.getByRole('heading', { name: 'Dein Termin ist diesen Monat' })).toBeVisible();
+  // Mit diesem Seed kommen die Dokumente nach einem Monat. Zum nächsten Monatswechsel geht die Checkliste sie durch (Z25).
+  await expect(page.getByText(/^Unterlagen erhalten\./)).toBeVisible();
+  await expect(page.getByText('Bisher ist kein Mangel belegt.')).toHaveCount(0);
   // Ohne eigenen Rundgang arbeitet die Checkliste den Termin beim Monatswechsel ab (ZR).
   await naechsterMonat(page);
   await expect(page.getByText('Besichtigt, alle Stellen angesehen.')).toBeVisible();
-  await expect(page.getByText(/^Unterlagen erhalten, Ergebnis im/)).toBeVisible();
+  await expect(page.getByText(/^Unterlagen durchgegangen\./)).toBeVisible();
 
   await page.goto('./#/spiel/aktuell/post');
   await page
@@ -100,7 +102,7 @@ test('Spielfluss: Link öffnet den Bremer Markt, Besichtigung und Unterlagen, Na
   ).toBeVisible();
   await page.goto('./#/spiel/aktuell/post');
   await page
-    .getByRole('link', { name: /Die Unterlagen sind da/ })
+    .getByRole('link', { name: /Deine Checkliste ist die Unterlagen durchgegangen/ })
     .first()
     .click();
   await expect(page.getByText(/^Wohnfläche laut Unterlagen \(Aufmaß nach WoFlV\)/)).toBeVisible();
@@ -143,7 +145,8 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
     if (i < 2) await bucheSchritt(page, 'Besichtigung buchen');
     await bucheSchritt(page, 'Unterlagen anfordern');
   }
-  // Unterlagen brauchen ein bis zwei Monate; manche Angebote kauft vorher jemand anderes.
+  // Unterlagen brauchen ein bis zwei Monate, die Checkliste einen weiteren (Z25); manche Angebote kauft vorher jemand anderes.
+  await naechsterMonat(page);
   await naechsterMonat(page);
   await naechsterMonat(page);
 
@@ -168,7 +171,7 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   // Text der vorigen Nachricht mitgelesen wird. Die Liste ist virtualisiert: hohes Fenster, damit alle Zeilen da sind.
   await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 6000 });
   await page.goto('./#/spiel/aktuell/post');
-  const links = page.getByRole('link', { name: /Die Unterlagen sind da/ });
+  const links = page.getByRole('link', { name: /Deine Checkliste ist die Unterlagen durchgegangen/ });
   await expect(links.first()).toBeVisible();
   const adressen = await links.evaluateAll((a) => a.map((e) => (e as HTMLAnchorElement).href));
   expect(adressen.length).toBeGreaterThan(2);
@@ -176,8 +179,10 @@ test('Nach Besichtigung und Unterlagen weicht bei mindestens einem Angebot Fläc
   for (const adresse of adressen) {
     await page.goto(adresse);
     await page.reload();
-    const nachricht = page.getByRole('article', { name: 'Die Unterlagen sind da' });
-    await expect(nachricht).toContainText('Die Unterlagen für die Wohnung');
+    const nachricht = page.getByRole('article', {
+      name: 'Deine Checkliste ist die Unterlagen durchgegangen',
+    });
+    await expect(nachricht).toContainText(/Es geht um (die Wohnung|das Haus)/);
     const text = normal((await nachricht.textContent()) ?? '');
     if (/(Wohnfläche laut Unterlagen|Ist-Miete laut Mietvertrag)[^.]* statt [^.]+ im Exposé\./.test(text)) {
       erklaert = true;
@@ -222,7 +227,8 @@ test('Seed: zwei Spiele mit gleichem Seed zeigen dieselben ersten fünf Angebote
   async function ersteFuenf(): Promise<string[]> {
     await page.goto('./#/spiel/aktuell/markt');
     const karten = page.getByRole('list', { name: 'Angebote' }).getByRole('link');
-    await expect(karten.nth(4)).toBeVisible();
+    // Die kleinen Pläne entstehen nacheinander. Erst mit Zimmerzahl oder Geschossen ist eine Zeile vollständig.
+    for (let i = 0; i < 5; i++) await expect(karten.nth(i)).toContainText(/\d+\s(Zimmer|Geschosse?)/);
     return (await karten.allInnerTexts()).slice(0, 5);
   }
   async function neuStarten(seed: string): Promise<void> {

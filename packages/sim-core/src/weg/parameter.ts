@@ -138,7 +138,7 @@ const ZEILEN = [
   ],
   [
     'weg.ruecklage.start',
-    'Stand der Rücklage beim Kauf in Basispunkten des Solls',
+    'Stand der Rücklage beim Einstellen des Angebots in Basispunkten des Solls',
     4_500,
     'bp',
     'GESCHÄTZT',

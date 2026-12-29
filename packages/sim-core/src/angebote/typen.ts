@@ -4,6 +4,7 @@
  * sichtbar; `wahr` und `verkaeufer` liest nur der Kern (Aufdeckung, Verhandlung), nie die Projektion (INV-09).
  */
 import type { BauteilTyp } from '../gebaeude/typen.ts';
+import type { Preisstand } from '../inserate/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 
@@ -98,6 +99,8 @@ export interface Angebot {
   preisCent: Cents;
   /** Anzahl Preissenkungen (Verfall nach 02 §2.3). */
   preisschritt: number;
+  /** Alle Preise seit dem Einstellen (ZP), der letzte ist `preisCent`. Fehlt, solange der Preis nie gesenkt wurde. */
+  preise?: Preisstand[];
   /** Verdeckt: nur Engines und Aufdeckung lesen das, nie die Projektion (INV-09). */
   wahr: AngebotWahrheit;
   expose: AngebotExpose;
@@ -106,5 +109,7 @@ export interface Angebot {
    * Motiv (02 §2.3); Grundlage für Verhandlung und Prüfung von INV-17.
    */
   verkaeufer: { motiv: VerkaeuferMotiv; aufschlagBp: Bp };
+  /** Das Land kennt keine Baulasten (Bayern, ZL): kein solcher Mangel, die Unterlagen nennen dafür nur das Grundbuch. */
+  ohneBaulasten?: true;
   status: AngebotsStatus;
 }

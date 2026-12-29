@@ -4,7 +4,7 @@
  */
 import type { BewegungsPosten, Monatsbericht, Spielstand, Termin, UrsacheRef, Vorgang } from '@immo/sim-core';
 import type { WasserfallEingabe } from '../../komponenten/diagramme/skalen.ts';
-import { einheitName, ortsname } from '../../spiel/namen.ts';
+import { angebotName, einheitName } from '../../spiel/namen.ts';
 import {
   BUCHUNG_TEXT,
   euro,
@@ -115,7 +115,7 @@ export function terminText(t: Termin): string {
   return `${monatKurz(t.monat)}: ${TERMIN_TEXT[t.code]}`;
 }
 
-/** Vorgang mit dem, worum es geht: Ort des Kaufs, Bank der Anfrage, Name der Einheit (keine internen Kennungen). */
+/** Vorgang mit dem, worum es geht: Name des Objekts, Bank der Anfrage, Name der Einheit (keine internen Kennungen). */
 export function vorgangTitel(s: Spielstand, v: Vorgang): string {
   const typ = VORGANG_TYP_TEXT[v.typ];
   if (v.typ === 'VERMIETUNG') return `${typ}, ${einheitName(s, v.id)}`;
@@ -123,6 +123,6 @@ export function vorgangTitel(s: Spielstand, v: Vorgang): string {
     const bank = s.bank.antraege[v.id]?.bankId;
     return bank ? `${typ}, ${bankName(bank)}` : typ;
   }
-  const region = s.angebote[s.deals[v.id]?.angebotId ?? '']?.regionId;
-  return region ? `${typ} in ${ortsname(region)}` : typ;
+  const name = angebotName(s, s.deals[v.id]?.angebotId ?? '');
+  return name ? `${typ}, ${name}` : typ;
 }

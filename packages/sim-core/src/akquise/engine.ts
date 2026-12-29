@@ -1,23 +1,26 @@
 /**
  * Akquise-Engine, Aufdeckungsteil (02 §2.4). Schritt B08 (Posteingang, 02 §1.5): läuft nach dem Angebotsmarkt
  * (B07), damit ein Wegkauf im selben Übergang die laufende Prüfung beendet. Fertige Prüfaufträge (`fertig` ≤ Monat)
- * werden nach Matrix aufgedeckt und als Nachricht gemeldet; bei der Besichtigung öffnet der Schritt den Termin (ZR). Ist das Angebot nicht mehr aktiv, enden alle laufenden Aufträge mit „Angebot nicht mehr verfügbar“;
+ * werden nach Matrix aufgedeckt und als Nachricht gemeldet; bei der Besichtigung öffnet der Schritt den Termin (ZR), bei den Unterlagen
+ * legt er dir den Stapel hin (Z25). Ist das Angebot nicht mehr aktiv, enden alle laufenden Aufträge mit „Angebot nicht mehr verfügbar“;
  * die gebuchten Kosten bleiben.
  */
 import type { Draft } from 'immer';
-import type { MonthIndex } from '../kern/kalender.ts';
+import {
+  beiLieferung,
+  neuerStapel,
+  schliesseAb,
+  stapelNachCheckliste,
+  stapelZu,
+} from '../dokumente/logik.ts';
+import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { beende, nachCheckliste, neuerRundgang } from '../rundgang/logik.ts';
-import type { Nachricht, NachrichtCode } from '../speichern/spielstand.ts';
+import type { Nachricht, NachrichtCode, Spielstand } from '../speichern/spielstand.ts';
 import type { Engine, SchrittKontext } from '../zeit/engine.ts';
-import { aufdecken, einarbeiten, ergebnisParams, type PapierArt } from './aufdeckung.ts';
+import { aufdecken, einarbeiten, ergebnisParams } from './aufdeckung.ts';
 import { kaufprozessSchritte } from './kaufprozess.ts';
 import { akquiseParameter } from './parameter.ts';
 import type { AngebotsWissen } from './typen.ts';
-
-const ERGEBNIS_CODE: Readonly<Record<PapierArt, NachrichtCode>> = {
-  UNTERLAGEN: 'UNTERLAGEN_ERGEBNIS',
-  GUTACHTER: 'GUTACHTER_ERGEBNIS',
-};
 
 function info(
   code: NachrichtCode,
@@ -73,10 +76,52 @@ function termineA01({ s, monat, melde, aendere }: SchrittKontext): void {
   });
 }
 
+/** Geht das Objekt im nächsten Monat an dich über? Dann ist der Kauf entschieden, der Stapel wird Ablage. */
+function wirdUebergeben(s: Spielstand, angebotId: string, monat: MonthIndex): boolean {
+  return Object.values(s.deals).some(
+    (d) =>
+      d.angebotId === angebotId &&
+      d.status === 'BEURKUNDUNG' &&
+      d.termine.nlw !== undefined &&
+      d.termine.nlw <= plusMonate(monat, 1),
+  );
+}
+
+/**
+ * A01 (Z25): Hast du kein Dokument geöffnet, arbeitet deine Checkliste den Stapel ab. Ein begonnener bleibt liegen, bis du ihn abschließt,
+ * das Angebot endet oder das Objekt übergeht; dann schließt der Schritt ihn so ab, wie er liegt. Läuft vor der Antwort auf dein Gebot (A07).
+ */
+function unterlagenA01({ s, monat, melde, aendere }: SchrittKontext): void {
+  const neu: [string, AngebotsWissen][] = [];
+  for (const id of Object.keys(s.wissen).sort()) {
+    const w = s.wissen[id] as AngebotsWissen;
+    const a = s.angebote[id];
+    if (!a || !w.dokumente?.offen) continue;
+    if (w.dokumente.gelesen.length > 0) {
+      if (a.status !== 'AKTIV' || wirdUebergeben(s, id, monat))
+        neu.push([id, schliesseAb(w, a, s.meta.seed, monat)]);
+      continue;
+    }
+    const { wissen, ergebnis } = stapelNachCheckliste(w, a, s.meta.seed, monat);
+    melde(
+      info('UNTERLAGEN_ERGEBNIS', monat, id, {
+        ...ergebnisParams(a, 'UNTERLAGEN', ergebnis),
+        objektart: a.objektart,
+      }),
+    );
+    neu.push([id, wissen]);
+  }
+  if (neu.length === 0) return;
+  aendere((e) => {
+    for (const [id, w] of neu) e.wissen[id] = w as Draft<AngebotsWissen>;
+  });
+}
+
 export const akquiseEngine: Engine = {
   id: 'akquise',
   schritte: [
     { id: 'A01', lauf: termineA01 },
+    { id: 'A01', lauf: unterlagenA01 },
     ...kaufprozessSchritte,
     {
       id: 'B08',
@@ -133,9 +178,26 @@ export const akquiseEngine: Engine = {
               );
               continue;
             }
+            if (l.art === 'UNTERLAGEN') {
+              // Der Stapel liegt da: Du liest selbst (Befehle `dokumente/befehle.ts`), sonst arbeitet ihn A01 im nächsten Übergang ab.
+              const dokumente = neuerStapel(monat, s.einstellungen.hilfestufe);
+              neu = {
+                ...einarbeiten(neu, beiLieferung(a, s.meta.seed, monat), l),
+                dokumente,
+              };
+              melde(
+                info('UNTERLAGEN_DA', monat, id, {
+                  angebotId: id,
+                  objektart: a.objektart,
+                  EXPOSE_WOHNFLAECHE: a.expose.flaecheM2x100,
+                  dokumente: stapelZu(neu, a, s.meta.seed).length,
+                }),
+              );
+              continue;
+            }
             const erg = aufdecken(a, l.art, monat, s.meta.seed, p);
             neu = einarbeiten(neu, erg, l);
-            melde(info(ERGEBNIS_CODE[l.art], monat, id, ergebnisParams(a, l.art, erg)));
+            melde(info('GUTACHTER_ERGEBNIS', monat, id, ergebnisParams(a, l.art, erg)));
           }
           geaendert.push([id, neu]);
         }

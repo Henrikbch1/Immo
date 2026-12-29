@@ -1,4 +1,5 @@
 import { DESTATIS_VERMERK } from '@immo/geo';
+import { formatZahl } from '@immo/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { BkgVermerk } from '../../komponenten/BkgVermerk.tsx';
 import {
@@ -8,15 +9,17 @@ import {
   KreisKarte,
 } from '../../komponenten/KreisKarte.tsx';
 import { ladeRegionen, type RegionenLadeErgebnis } from '../../regionen/lade.ts';
-import { anzahlKlasse, klassenSpanne } from './ansicht.ts';
+import { nachLaendern } from '../../regionen/laender.ts';
+import { type RegionZeile, regionZeilen } from '../marktanalyse/ansicht.ts';
+import { landSuche, type MarktZeile } from './ansicht.ts';
 import type { RegionOption } from './Filter.tsx';
+import { KARTEN_WERTE, type KartenWert, kartenZelle, legende } from './karte.ts';
 
 export interface KartenRegion extends RegionOption {
   /** ARS des Kreises (5 Stellen). */
   kreis: string;
 }
 
-const KLASSEN = [1, 2, 3, 4, 5] as const;
 const FUELLUNG: Record<1 | 2 | 3 | 4 | 5, KartenFuellung> = { 1: 'd1', 2: 'd2', 3: 'd3', 4: 'd4', 5: 'd5' };
 
 function Feld({ fuellung }: { fuellung: KartenFuellung }) {
@@ -34,17 +37,55 @@ function Feld({ fuellung }: { fuellung: KartenFuellung }) {
   );
 }
 
+/** Zeile der Regionentabelle. `kopf` ist die Summenzeile eines Landes, sie wählt das ganze Land (ZL). */
+function TabellenZeile({
+  name,
+  wert,
+  aktiv,
+  kopf = false,
+  onWaehle,
+}: {
+  name: string;
+  wert: string;
+  aktiv: boolean;
+  kopf?: boolean;
+  onWaehle: () => void;
+}) {
+  return (
+    <tr className={`border-b border-border-decor ${kopf ? 'border-t border-t-border-control' : ''}`}>
+      <th scope={kopf ? 'rowgroup' : 'row'} className={`py-1 ${kopf ? 'font-semibold' : 'font-normal'}`}>
+        {name}
+      </th>
+      <td className="tabular py-1 text-right">{wert}</td>
+      <td className="py-1 text-right">
+        <button
+          type="button"
+          aria-pressed={aktiv}
+          aria-label={`${kopf ? `Ganz ${name}` : name} wählen`}
+          onClick={onWaehle}
+          className="min-h-11 rounded-bedien px-3 text-primary underline hover:no-underline"
+        >
+          {aktiv ? 'gewählt' : 'wählen'}
+        </button>
+      </td>
+    </tr>
+  );
+}
+
 /**
- * Kreis-Karte des Marktes (S-11, K-13): Kreise mit Referenzregion nach Anzahl aktiver Angebote in fünf Klassen,
+ * Kreis-Karte des Marktes (S-11, K-13): Kreise mit Referenzregion nach Zahl der Angebote, Preis oder Rendite in fünf Klassen,
  * Klick wählt die Region. Daneben Legende, Quelle und die Regionen als Tabelle (der Tastaturweg zur Region).
  */
 export default function MarktKarte({
   regionen,
+  markt,
   ausgewaehlt,
   onWaehle,
   stand,
 }: {
   regionen: readonly KartenRegion[];
+  /** Alle Angebote, Grundlage für Preis und Rendite je Region. */
+  markt: readonly MarktZeile[];
   ausgewaehlt: string | undefined;
   onWaehle: (regionId: string | undefined) => void;
   /** Spielmonat in Worten, für die Stand-Angabe. */
@@ -61,6 +102,12 @@ export default function MarktKarte({
     };
   }, []);
 
+  const [art, setArt] = useState<KartenWert>('anzahl');
+  const thema = KARTEN_WERTE.find((w) => w.id === art) as (typeof KARTEN_WERTE)[number];
+  const zeilen = useMemo(
+    () => new Map(regionZeilen(regionen, markt).map((z) => [z.id, z])),
+    [regionen, markt],
+  );
   const maximum = useMemo(() => regionen.reduce((m, r) => Math.max(m, r.anzahl), 0), [regionen]);
   const jeKreis = useMemo(() => {
     const m = new Map<string, KartenRegion[]>();
@@ -71,24 +118,45 @@ export default function MarktKarte({
   const darstellung = useMemo(() => {
     return (ars: string): KreisDarstellung => {
       const rs = jeKreis.get(ars);
-      if (!rs) return { fuellung: 'offen', text: 'Keine Referenzregion' };
-      const summe = rs.reduce((s, r) => s + r.anzahl, 0);
-      const klasse = anzahlKlasse(summe, maximum);
+      if (!rs) return { fuellung: 'offen', text: 'nicht im Spiel' };
+      const zellen = rs.map((r) => ({
+        name: r.name,
+        z: kartenZelle(art, zeilen.get(r.id) as RegionZeile, maximum),
+      }));
+      const klasse = zellen.find((x) => x.z.klasse > 0)?.z.klasse ?? 0;
       return {
         fuellung: klasse === 0 ? 'keine' : FUELLUNG[klasse],
-        text: `${rs.map((r) => r.name).join(', ')}: ${summe === 1 ? '1 Angebot' : `${summe} Angebote`}`,
+        text: zellen.map((x) => `${x.name}: ${x.z.lang}`).join(', '),
       };
     };
-  }, [jeKreis, maximum]);
+  }, [jeKreis, maximum, art, zeilen]);
 
   const waehleKreis = (ars: string) => {
     const erste = jeKreis.get(ars)?.[0];
     if (erste) onWaehle(erste.id === ausgewaehlt ? undefined : erste.id);
   };
+  const gruppen = useMemo(() => nachLaendern(regionen), [regionen]);
   const auswahlKreis = regionen.find((r) => r.id === ausgewaehlt)?.kreis;
 
   return (
     <div>
+      <fieldset className="m-0 mb-1 flex flex-wrap gap-x-3 border-0 p-0">
+        <legend className="float-left mr-3 flex min-h-11 items-center p-0 text-sm font-medium">
+          Farbe zeigt
+        </legend>
+        {KARTEN_WERTE.map((w) => (
+          <label key={w.id} className="flex min-h-11 items-center gap-2">
+            <input
+              type="radio"
+              name="kartenwert"
+              className="size-5 accent-primary"
+              checked={art === w.id}
+              onChange={() => setArt(w.id)}
+            />
+            {w.name}
+          </label>
+        ))}
+      </fieldset>
       {geo === 'laedt' ? <p role="status">Karte wird geladen.</p> : null}
       {geo !== 'laedt' && geo.art !== 'ok' ? (
         <p className="m-0 rounded-blatt border border-dashed border-border-control p-3 text-muted">
@@ -103,50 +171,46 @@ export default function MarktKarte({
           ausgewaehlt={auswahlKreis}
           onWaehle={waehleKreis}
           musterId="markt-schraffur"
-          beschreibung="Karte der Kreise in Deutschland. Kreise mit Referenzregion sind nach der Zahl aktiver Angebote in fünf Klassen eingefärbt. Die Regionen stehen auch als Tabelle unter der Karte."
+          beschreibung={`Karte der Kreise in Deutschland. Kreise mit Angeboten im Spiel sind in fünf Klassen eingefärbt: ${thema.legende}. Die Regionen stehen auch als Tabelle unter der Karte.`}
         />
       ) : null}
 
       <div className="mt-3">
-        <p className="mt-0 mb-1 text-sm font-medium">Aktive Angebote je Region</p>
+        <p className="mt-0 mb-1 text-sm font-medium">{thema.legende}</p>
         <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm mittel:grid-cols-2">
-          {maximum > 0
-            ? KLASSEN.map((k) => {
-                const [von, bis] = klassenSpanne(k, maximum);
-                if (von === 0) return null;
-                return (
-                  <li key={k} className="flex items-center gap-2">
-                    <Feld fuellung={FUELLUNG[k]} />
-                    {von === bis ? `${von}` : `${von} bis ${bis}`}
-                  </li>
-                );
-              })
-            : null}
+          {legende(art, maximum).map((l) => (
+            <li key={l.klasse} className="flex items-center gap-2">
+              <Feld fuellung={FUELLUNG[l.klasse]} />
+              {l.text}
+            </li>
+          ))}
           <li className="flex items-center gap-2">
             <Feld fuellung="keine" />
-            Referenzregion ohne Angebot
+            {art === 'anzahl' ? 'gerade kein Angebot' : 'zu wenige Angebote'}
           </li>
           <li className="flex items-center gap-2">
             <Feld fuellung="offen" />
-            keine Referenzregion
+            nicht im Spiel
           </li>
         </ul>
         <p className="mt-2 mb-0 text-sm text-muted">
-          Zählung der aktiven Angebote in deinem Spiel, Stand {stand}. Die Zahlen sind exakt, nicht geschätzt.
+          {art === 'anzahl'
+            ? `Zählung der aktiven Angebote in deinem Spiel, Stand ${stand}. Die Zahlen sind exakt, nicht geschätzt.`
+            : `Mitte der Angebote in deinem Spiel, Stand ${stand}: Die Hälfte liegt darunter, die Hälfte darüber. Grundlage sind die Exposés.`}
         </p>
       </div>
 
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-2 font-medium">Regionen als Tabelle</summary>
         <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Referenzregionen mit der Zahl aktiver Angebote</caption>
+          <caption className="sr-only">Regionen: {thema.legende}</caption>
           <thead>
             <tr className="border-b border-border-decor text-sm text-muted">
               <th scope="col" className="py-1 font-medium">
                 Region
               </th>
               <th scope="col" className="py-1 text-right font-medium">
-                Angebote
+                {thema.spalte}
               </th>
               <th scope="col" className="py-1">
                 <span className="sr-only">Auswahl</span>
@@ -154,25 +218,36 @@ export default function MarktKarte({
             </tr>
           </thead>
           <tbody>
-            {regionen.map((r) => (
-              <tr key={r.id} className="border-b border-border-decor">
-                <th scope="row" className="py-1 font-normal">
-                  {r.name}
-                </th>
-                <td className="tabular py-1 text-right">{r.anzahl}</td>
-                <td className="py-1 text-right">
-                  <button
-                    type="button"
-                    aria-pressed={r.id === ausgewaehlt}
-                    onClick={() => onWaehle(r.id === ausgewaehlt ? undefined : r.id)}
-                    className="min-h-11 rounded-bedien px-3 text-primary underline hover:no-underline"
-                  >
-                    {r.id === ausgewaehlt ? 'Auswahl aufheben' : `${r.name} wählen`}
-                  </button>
-                </td>
-              </tr>
-            ))}
+            <TabellenZeile
+              name="Ganz Deutschland"
+              wert={art === 'anzahl' ? formatZahl(regionen.reduce((s, r) => s + r.anzahl, 0)) : ''}
+              aktiv={ausgewaehlt === undefined}
+              onWaehle={() => onWaehle(undefined)}
+            />
           </tbody>
+          {gruppen.map((g) => {
+            const land = landSuche(g.land);
+            return (
+              <tbody key={g.land}>
+                <TabellenZeile
+                  kopf
+                  name={g.name}
+                  wert={art === 'anzahl' ? formatZahl(g.regionen.reduce((s, r) => s + r.anzahl, 0)) : ''}
+                  aktiv={land === ausgewaehlt}
+                  onWaehle={() => onWaehle(land === ausgewaehlt ? undefined : land)}
+                />
+                {g.regionen.map((r) => (
+                  <TabellenZeile
+                    key={r.id}
+                    name={r.name}
+                    wert={kartenZelle(art, zeilen.get(r.id) as RegionZeile, maximum).text}
+                    aktiv={r.id === ausgewaehlt}
+                    onWaehle={() => onWaehle(r.id === ausgewaehlt ? undefined : r.id)}
+                  />
+                ))}
+              </tbody>
+            );
+          })}
         </table>
       </details>
 

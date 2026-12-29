@@ -23,7 +23,7 @@ const SUCHSCHRITTE = 200;
 type Markt = { bauzins10Bp: Bp };
 
 /** Kleinster ganzer Eurobetrag in (0, max], für den `gut` gilt; grob scannen, dann im Intervall halbieren. */
-function kleinsterBetrag(max: number, gut: (betrag: number) => boolean): number | null {
+export function kleinsterBetrag(max: number, gut: (betrag: number) => boolean): number | null {
   if (max < EURO) return null;
   const schritt = Math.max(EURO, Math.ceil(max / SUCHSCHRITTE / EURO) * EURO);
   let letztSchlecht = 0;

@@ -6,10 +6,15 @@ import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import { strom } from '../kern/zufall.ts';
 import { regionStart } from '../region/logik.ts';
 import { regionParameter } from '../region/parameter.ts';
+import type { WeltLand } from '../welt/typen.ts';
 import { bremen, SEED } from './bestand.ts';
 
-export function vieleAngebote(n: number, p: Partial<AngebotParameter> = {}): Angebot[] {
-  const statisch = bremen();
+export function vieleAngebote(
+  n: number,
+  p: Partial<AngebotParameter> = {},
+  land: WeltLand = 'HB',
+): Angebot[] {
+  const statisch = { ...bremen(), land };
   const region = { ...regionStart(statisch, regionParameter()), phase: 'ERHOLUNG' as const };
   const alle: Angebot[] = [];
   for (let m = 322 as MonthIndex; alle.length < n; m = plusMonate(m, 1))

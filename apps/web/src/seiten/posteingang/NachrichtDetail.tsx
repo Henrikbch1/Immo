@@ -1,5 +1,5 @@
-import type { Nachricht, Spielstand } from '@immo/sim-core';
-import { formatEuro } from '@immo/ui';
+import { type Nachricht, type Spielstand, type Suchkriterien, spielerSicht } from '@immo/sim-core';
+import { formatEuro, formatProzentAusBp } from '@immo/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -9,12 +9,18 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
+import { einheitName, objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
+import { Schlusspunkt } from '../cockpit/Schlusspunkt.tsx';
+import { angebotTitel } from '../markt/ansicht.ts';
 import { RundgangLink } from '../rundgang/BesichtigungsBereich.tsx';
+import { sucheAusKriterien } from '../suchauftraege/ansicht.ts';
+import { UnterlagenLink } from '../unterlagen/UnterlagenLink.tsx';
 import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
 import { statusIcon } from './statusIcon.ts';
+import { Uebergabeprotokoll } from './Uebergabeprotokoll.tsx';
 
 export function NachrichtDetail({
   stand,
@@ -99,6 +105,12 @@ export function NachrichtDetail({
       ) : null}
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
       <NachrichtZiel n={n} stand={stand} />
+      {n.code === 'UEBERGABE' && n.monat === stand.uhr.monat ? (
+        <>
+          <Uebergabeprotokoll stand={stand} objektId={String(n.params.objektId ?? '')} />
+          <Schlusspunkt stand={stand} />
+        </>
+      ) : null}
       {zusatz?.standard ? (
         <p className="mt-4 mb-0 max-w-prose text-sm text-muted">{zusatz.standard}</p>
       ) : null}
@@ -207,6 +219,37 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
         <RundgangLink id={n.params.angebotId} text="Zur Besichtigung" className={textLink} />
       </p>
     );
+  if (n.code === 'VERKAUF_VOLLZOGEN' && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <ObjektLink objektId={n.params.objektId} className={textLink}>
+          Zur geschlossenen Akte
+        </ObjektLink>
+      </p>
+    );
+  if (n.code.startsWith('VERKAUF_') && typeof n.params.objektId === 'string')
+    return (
+      <p className="mt-0 mb-4">
+        <Link
+          to="/spiel/$spielId/bestand/$objektId/verkauf"
+          params={{ spielId: SPIEL_ID, objektId: n.params.objektId } as never}
+          className={textLink}
+        >
+          Zum Verkauf
+        </Link>
+      </p>
+    );
+  if (
+    n.code === 'UNTERLAGEN_DA' &&
+    typeof n.params.angebotId === 'string' &&
+    stand.wissen[n.params.angebotId]?.dokumente
+  )
+    return (
+      <p className="mt-0 mb-4">
+        <UnterlagenLink id={n.params.angebotId} text="Zu den Unterlagen" className={textLink} />
+      </p>
+    );
+  if (n.code === 'SUCHAUFTRAG_TREFFER') return <SuchTreffer n={n} stand={stand} />;
   if (n.code === 'GUTACHTER_ERGEBNIS' && typeof n.params.angebotId === 'string')
     return (
       <p className="mt-0 mb-4">
@@ -220,7 +263,7 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
       </p>
     );
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
-  if (!dealId) return null;
+  if (!dealId) return <ZumObjekt n={n} stand={stand} />;
   const params = { spielId: SPIEL_ID, dealId } as never;
   if (n.code === 'BANK_ANTWORT' || n.code === 'BANK_RUECKFRAGE' || n.code === 'ZUSAGE_LAEUFT_AB') {
     return (
@@ -239,7 +282,12 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     n.code === 'DEAL_VERLOREN'
   ) {
     return (
-      <p className="mt-0 mb-4">
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-5">
+        {n.code === 'NOTARENTWURF' ? (
+          <Link to="/spiel/$spielId/markt/kaeufe/$dealId/notar" params={params} className={textLink}>
+            Zum Notartermin
+          </Link>
+        ) : null}
         <Link to="/spiel/$spielId/markt/kaeufe/$dealId" params={params} className={textLink}>
           Zum Kauf
         </Link>
@@ -247,6 +295,87 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     );
   }
   return null;
+}
+
+/** Betrifft die Nachricht ein Objekt oder eine Wohnung von dir, führt sie dorthin und nennt sie beim Namen. */
+function ZumObjekt({ n, stand }: { n: Nachricht; stand: Spielstand }) {
+  const { einheitId } = n.params;
+  const objektId =
+    typeof n.params.objektId === 'string'
+      ? n.params.objektId
+      : typeof einheitId === 'string'
+        ? stand.einheiten[einheitId]?.objektId
+        : undefined;
+  if (!objektId || !Object.hasOwn(stand.objekte, objektId)) return null;
+  return (
+    <p className="mt-0 mb-4">
+      Betrifft:{' '}
+      <ObjektLink objektId={objektId} className={textLink}>
+        {typeof einheitId === 'string' ? einheitName(stand, einheitId) : objektName(stand, objektId)}
+      </ObjektLink>
+    </p>
+  );
+}
+
+/** Die besten Treffer eines Suchauftrags, soweit noch zu haben, und der Weg zu allen (ZP). */
+function SuchTreffer({ n, stand }: { n: Nachricht; stand: Spielstand }) {
+  const ids = String(n.params.angebotIds ?? '').split(',');
+  const da = ids.filter((id) => stand.angebote[id]?.status === 'AKTIV');
+  const alle = Number(n.params.neu ?? 0) + Number(n.params.gesenkt ?? 0);
+  const orte = new Map(weltDerApp().regionen.map((r) => [r.id, r.name]));
+  return (
+    <>
+      {da.length > 0 ? (
+        <ul className="mt-0 mb-3 list-none border-t border-border-decor p-0" aria-label="Treffer">
+          {da.map((id) => {
+            const a = spielerSicht(stand, id);
+            return (
+              <li
+                key={id}
+                className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border-decor"
+              >
+                <Link
+                  to="/spiel/$spielId/markt/$angebotId"
+                  params={{ spielId: SPIEL_ID, angebotId: id } as never}
+                  className={`${textLink} inline-flex min-h-11 items-center`}
+                >
+                  {angebotTitel(a)}
+                  {n.params.regionId === undefined && orte.get(a.regionId) ? `, ${orte.get(a.regionId)}` : ''}
+                </Link>
+                <span className="tabular">
+                  {euro(a.preisCent, true)}
+                  {a.expose.istMieteCent > 0
+                    ? `, ${formatProzentAusBp(Math.round((a.expose.istMieteCent * 120_000) / a.preisCent), 1)} Rendite`
+                    : ''}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-0 mb-3 text-muted">
+          {alle === 1 ? 'Das Angebot ist' : 'Diese Angebote sind'} nicht mehr zu haben.
+        </p>
+      )}
+      <p className="mt-0 mb-4 flex flex-wrap gap-x-5">
+        <Link
+          to="/spiel/$spielId/markt"
+          params={{ spielId: SPIEL_ID }}
+          search={sucheAusKriterien(n.params as unknown as Suchkriterien) as never}
+          className={`${textLink} inline-flex min-h-11 items-center`}
+        >
+          Alles Passende im Markt ansehen
+        </Link>
+        <Link
+          to="/spiel/$spielId/markt/suchauftraege"
+          params={{ spielId: SPIEL_ID }}
+          className={`${textLink} inline-flex min-h-11 items-center`}
+        >
+          Suchaufträge verwalten
+        </Link>
+      </p>
+    </>
+  );
 }
 
 function Abschluss({ n }: { n: Nachricht }) {

@@ -62,6 +62,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   holder.navigate.mockClear();
 });
 
@@ -126,10 +127,9 @@ describe('Finanzierungsanfrage (S-17)', () => {
     }
   });
 
-  it('Banken wählen: Knopf nennt die Zahl, Absenden stellt die Anträge, Vermittler ist ein Leerzustand', async () => {
+  it('Banken wählen: Knopf nennt die Zahl, Absenden stellt die Anträge', async () => {
     holder.store = await storeMitKauf();
     render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
-    expect(screen.getByText(/Das gibt es erst später im Spiel/)).toBeTruthy();
     const knopf = screen.getByRole('button', { name: 'Finanzierung bei 3 Banken anfragen' });
     expect(screen.getByText(/Antwort erwartet zwischen/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Direktbank'));
@@ -138,6 +138,47 @@ describe('Finanzierungsanfrage (S-17)', () => {
     fireEvent.click(knopf);
     await waitFor(() => expect(holder.navigate).toHaveBeenCalled());
     expect(Object.keys((holder.store.get().stand as Spielstand).bank.antraege)).toHaveLength(3);
+  });
+
+  it('nur über den Vermittler: Anträge gehen an Banken, die du vorher nicht kanntest', async () => {
+    holder.store = await storeMitKauf();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
+    for (const name of ['Stadtsparkasse', 'Regionalbank', 'Direktbank'])
+      fireEvent.click(screen.getByLabelText(name));
+    fireEvent.click(screen.getByLabelText('Kreditvermittler'));
+    fireEvent.click(screen.getByRole('button', { name: 'Finanzierung über den Vermittler anfragen' }));
+    const antraege = Object.values((holder.store.get().stand as Spielstand).bank.antraege);
+    expect(antraege.map((a) => a.bankId).sort()).toEqual(['V1', 'V2', 'V3']);
+    expect(antraege.every((a) => a.ueber === 'VERMITTLER')).toBe(true);
+    cleanup();
+    // Läuft die Anfrage schon, ist der Vermittler gesperrt und sagt warum.
+    render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
+    expect((screen.getByLabelText('Kreditvermittler') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/Hier läuft schon eine Anfrage/)).toBeTruthy();
+  });
+
+  it('Eingaben bleiben nach Verlassen und Neuladen, ein Link „Was würde helfen?“ setzt den Betrag neu (U-10)', async () => {
+    holder.store = await storeMitKauf();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 1 }} />);
+    fireEvent.change(screen.getByLabelText('Darlehensbetrag'), { target: { value: '55.000' } });
+    cleanup();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
+    fireEvent.click(screen.getByLabelText('Direktbank'));
+    cleanup();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 1 }} />);
+    expect((screen.getByLabelText('Darlehensbetrag') as HTMLInputElement).value).toBe('55.000');
+    cleanup();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 1, darlehen: 48_000 }} />);
+    expect((screen.getByLabelText('Darlehensbetrag') as HTMLInputElement).value).toBe('48.000');
+    // Der Betrag verschwindet aus der URL, damit er beim Neuladen nichts überschreibt.
+    expect(holder.navigate.mock.lastCall?.[0]).toMatchObject({
+      search: { deal: 'D1', schritt: 1 },
+      replace: true,
+    });
+    cleanup();
+    render(<Anfrage suche={{ deal: 'D1', schritt: 4 }} />);
+    expect((screen.getByLabelText('Direktbank') as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText('Stadtsparkasse') as HTMLInputElement).checked).toBe(true);
   });
 
   it('ohne Kauf: Leerzustand mit Hinweis', async () => {

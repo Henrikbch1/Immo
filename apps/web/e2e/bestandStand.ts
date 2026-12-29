@@ -8,6 +8,7 @@ import {
   anwenden,
   type BefehlDaten,
   befehl,
+  bp,
   bucheSofort,
   cents,
   jahrVon,
@@ -20,6 +21,8 @@ import {
   pruefsumme,
   type Schadenfall,
   type Spielstand,
+  STELLEN,
+  validieren,
   type Weg,
 } from '@immo/sim-core';
 import { portfolioFixture } from '../../../packages/sim-core/src/testhelfer/portfolio.ts';
@@ -214,6 +217,42 @@ export function standMitKuendigung(): { stand: Spielstand; envelope: Record<stri
  * Nebenkostenabrechnung des Vorjahres. Die WEG hat einen Antrag zur Sonderumlage, über den die Versammlung im
  * Februar abstimmt; fällig wird sie drei Monate später.
  */
+/**
+ * Januar im zweiten Jahr: Im ersten hast du mehrere Angebote besichtigt, eines abgesagt und keines gekauft. Der Jahresbericht des
+ * zweiten Jahres löst auf, was daraus wurde (Z26).
+ */
+export function standMitAufloesungen(): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+  let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+    art: 'START',
+    betragCent: 2_000_000_00,
+  });
+  const start = jahrVon(s.uhr.monat);
+  const versuche = (d: BefehlDaten) => {
+    if (validieren(s, befehl(s, d), welt) === null) s = tue(s, d);
+  };
+  while (jahrVon(s.uhr.monat) === start) {
+    for (const angebotId of Object.keys(s.wissen)) {
+      if (s.wissen[angebotId]?.rundgang?.offenSeit === undefined) continue;
+      // Alles angesehen, nichts angestrichen: So bleibt Übersehenes für den Rückblick.
+      for (const stelle of STELLEN) versuche({ typ: 'stelleAnsehen', angebotId, stelle });
+      versuche({ typ: 'rundgangBeenden', angebotId });
+      if (Object.keys(s.deals).length === 0) {
+        versuche({ typ: 'dealStarten', angebotId });
+        versuche({ typ: 'dealAbbrechen', dealId: 'D1' });
+      }
+    }
+    // Besichtigt wird, so viel die Zeit im Monat hergibt.
+    for (const region of Object.keys(s.regionen).slice(0, 4))
+      for (const angebotId of aktiveAngebotIds(s, region)) versuche({ typ: 'besichtigungBuchen', angebotId });
+    s = monatsSchritt(s, welt);
+  }
+  const jahr = start + 2;
+  for (let i = 0; i < 30 && jahrVon(s.uhr.monat) < jahr; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
+}
+
 export function standVorJahreswechsel(): { stand: Spielstand; envelope: Record<string, unknown> } {
   const welt = weltDerApp();
   let s = standMitMieter().stand;
@@ -296,4 +335,103 @@ export function standMitMfh(): { stand: Spielstand; envelope: Record<string, unk
 /** Spielstand mit `n` Mehrfamilienhäusern (Kopien eines echten Kaufs, rund fünf Einheiten je Haus) für die Portfolio-Übersicht. */
 export function standPortfolio(n: number): { stand: Spielstand; envelope: Record<string, unknown> } {
   return verpacke(entsperrePost(portfolioFixture(n, undefined, weltDerApp()).s));
+}
+
+/** Ein Mehrfamilienhaus mit Darlehen über drei Viertel des Preises, `jahre` Jahre nach der Übergabe (Wertentwicklung, Dokumente). */
+export function standNachJahren(jahre: number): { stand: Spielstand; envelope: Record<string, unknown> } {
+  const welt = weltDerApp();
+  const { s: roh } = portfolioFixture(1, undefined, welt);
+  const o = roh.objekte.O1 as Objekt;
+  const betrag = cents(Math.round((o.kaufpreisCent * 3) / 4 / 100_000) * 100_000);
+  let s: Spielstand = bucheSofort(
+    {
+      ...roh,
+      objekte: { ...roh.objekte, O1: { ...o, darlehenIds: ['K1'] } },
+      darlehen: {
+        K1: {
+          id: 'K1',
+          bankId: 'B1',
+          dealId: o.dealId,
+          objektId: 'O1',
+          ursprungCent: betrag,
+          restschuldCent: betrag,
+          sollzinsBp: bp(390),
+          anfTilgungBp: bp(200),
+          rateCent: cents(Math.round((betrag * 590) / 10_000 / 12)),
+          bindungEnde: plusMonate(o.nlw, 120),
+          auszahlung: o.nlw,
+          status: 'AUSGEZAHLT',
+        },
+      },
+    },
+    { art: 'DARLEHEN_AUSZAHLUNG', betragCent: betrag, objektId: 'O1' },
+  );
+  for (let i = 0; i < jahre * 12; i++) s = monatsSchritt(s, welt);
+  return verpacke(entsperrePost(s));
+}
+
+/** Neues Spiel ein Jahr nach dem Start, in dem gerade Kurzarbeit angekündigt wurde (Z29 T7). */
+export function standMitKurzarbeit(): Record<string, unknown> {
+  const welt = weltDerApp();
+  let s = neuesSpiel({ profilId: 'S1', seed: SEED, welt, leben: true });
+  for (let i = 0; i < 13; i++) s = monatsSchritt(s, welt);
+  const katalogId = 'E-P3-kurzarbeit';
+  const id = `EV-${s.uhr.monat}-${katalogId}-spielerId=S1`;
+  const frist = plusMonate(s.uhr.monat, 1);
+  const refs = { spielerId: 'S1' };
+  return huelle({
+    ...entsperrePost(s),
+    ereignisse: {
+      ...s.ereignisse,
+      instanzen: {
+        [id]: {
+          id,
+          katalogId,
+          kontextRefs: refs,
+          erzeugtMonat: s.uhr.monat,
+          fristMonat: frist,
+          status: 'OFFEN',
+          nachrichtId: 'N-LEBEN',
+          params: {},
+        },
+      },
+    },
+    posteingang: {
+      ...entsperrePost(s).posteingang,
+      'N-LEBEN': {
+        id: 'N-LEBEN',
+        code: 'EREIGNIS',
+        monat: s.uhr.monat,
+        params: { katalogId, instanzId: id, ...refs },
+        gelesen: false,
+        stoppt: true,
+        optionen: ['sparen', 'weiter'],
+        status: 'OFFEN',
+        frist,
+      },
+    },
+  });
+}
+
+/** Kauf D1 kurz vor dem Notartermin: Einigung und Entwurf liegen vor (Z27 T4). */
+export function standVorNotar(art: 'ETW' | 'MFH' = 'ETW'): {
+  stand: Spielstand;
+  envelope: Record<string, unknown>;
+} {
+  const welt = weltDerApp();
+  const tue = (x: Spielstand, d: BefehlDaten) => anwenden(x, befehl(x, d), welt);
+  let s = bucheSofort(neuesSpiel({ profilId: 'S1', seed: SEED, welt }), {
+    art: 'START',
+    betragCent: 5_000_000_00,
+  });
+  const angebotId = aktiveAngebotIds(s, Object.keys(s.regionen)[0] as string).find(
+    (id) => s.angebote[id]?.objektart === art,
+  );
+  const preisCent = angebotId ? s.angebote[angebotId]?.preisCent : undefined;
+  if (!angebotId || preisCent === undefined) throw new Error(`E2E-Stand: kein Angebot der Art ${art}`);
+  s = tue(s, { typ: 'dealStarten', angebotId });
+  s = tue(s, { typ: 'kaufangebot', dealId: 'D1', preisCent });
+  for (let i = 0; i < 10 && s.deals.D1?.unter !== 'TERMIN'; i++) s = monatsSchritt(s, welt);
+  if (s.deals.D1?.unter !== 'TERMIN') throw new Error('E2E-Stand: kein Notartermin');
+  return verpacke(entsperrePost(s));
 }

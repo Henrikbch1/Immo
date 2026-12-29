@@ -212,6 +212,7 @@ export function Quellen() {
 
       <h2 className="text-lg font-semibold">Vereinfachungen</h2>
       <ul className="pl-5">
+        <li>Straßen, Plattformen, Banken, Betriebe und Personen sind erfunden.</li>
         <li>Die Karte ist vereinfacht und zeigt nur Länder und Kreise.</li>
         <li>Gemeinden und Gemeindeverbände gibt es nur als Liste, nicht auf der Karte.</li>
         <li>

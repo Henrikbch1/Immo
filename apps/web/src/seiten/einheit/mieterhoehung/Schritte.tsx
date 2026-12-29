@@ -27,6 +27,7 @@ export function SchrittGrenzen({ a }: { a: ErhoehungsAnsicht }) {
       <div>
         <p className="mt-0 mb-1">Indexmiete: Die Miete folgt dem Verbraucherpreisindex.</p>
         <p className="m-0">{a.index.rechnung}</p>
+        {a.index.deckel ? <p className="mt-1 mb-1 max-w-prose">{a.index.deckel}</p> : null}
         <p className="m-0 text-sm text-muted">
           Rechtsgrundlage: § 557b BGB. Die Miete bleibt nach jeder Anpassung mindestens ein Jahr gleich. Den
           Index führt das Spiel aus seinem Inflationsmodell (geschätzt).

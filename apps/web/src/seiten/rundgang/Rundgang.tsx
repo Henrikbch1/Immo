@@ -17,8 +17,9 @@ import { knopfPrimaer, knopfUmriss, textLink, textLinkZiel } from '../../kompone
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
+import { angebotName } from '../../spiel/namen.ts';
 import { STELLEN_NAME, stellenAufzaehlung } from '../../spiel/stellen.ts';
-import { FEHLER_TEXTE, flaeche } from '../../spiel/texte.ts';
+import { FEHLER_TEXTE } from '../../spiel/texte.ts';
 import { OhneSpiel } from '../cockpit/OhneSpiel.tsx';
 import { gruppen, mentorFrage, stelleText, strichAnsage, zaehler, zweiterBlick } from './ansicht.ts';
 import { Ergebnis } from './Ergebnis.tsx';
@@ -117,7 +118,6 @@ function MitTermin({
   const id = sicht.id;
   const lernmodus = stand.einstellungen.hilfestufe === 1;
   const art = sicht.objektart;
-  const haus = art === 'MFH';
 
   const zeige = (stelle: Stelle) => {
     setStrich(false);
@@ -163,8 +163,7 @@ function MitTermin({
     <div className="max-w-6xl">
       <ExposeLink id={id} text="Zurück zum Exposé" />
       <h1 ref={kopf} tabIndex={-1} className="mt-3 mb-1 text-3xl">
-        {r.offen ? 'Besichtigung' : 'Deine Besichtigung'}, {haus ? 'Mehrfamilienhaus' : 'Eigentumswohnung'}{' '}
-        mit {flaeche(sicht.expose.flaecheM2x100)}
+        {r.offen ? 'Besichtigung' : 'Deine Besichtigung'}: {angebotName(stand, id)}
       </h1>
       <p className="mt-0 mb-4 max-w-prose text-muted">
         {r.offen

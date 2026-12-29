@@ -3,6 +3,7 @@
  * Hauptbuch), Bruttomietrendite auf den Kaufpreis, Einheiten und Statuszeilen. Liest nur Spielstand und Welt; der
  * wahre Wert des Angebots bleibt verdeckt (INV-09): ausgegeben wird nur ein Band um den Modellwert (`bewertung.modellband`).
  */
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import { type DarlehenSicht, darlehenSicht } from '../bank/antrag.ts';
 import { objektArt } from '../bestand/select.ts';
 import { einstandCent, type Objektart } from '../bestand/typen.ts';
@@ -149,7 +150,9 @@ export function marktwertBand(s: Spielstand, welt: Welt, objektId: string): Mark
     };
   }
   // Nur Mängel, die du kennst (02 §1.9): Der Marktwert im Bestand darf keinen verdeckten verraten (ZF).
-  const mitte = wertKern(regionStatisch(welt, o.regionId), region, wahrheitNachWissen(o, a.wahr));
+  const statisch = regionStatisch(welt, o.regionId);
+  const wahr = mitHeutigerMarktmiete(statisch, region, wahrheitNachWissen(o, a.wahr));
+  const mitte = wertKern(statisch, region, wahr);
   return {
     vonCent: cents(roundHalfAwayFromZero((mitte * (EINS - band)) / EINS)),
     bisCent: cents(roundHalfAwayFromZero((mitte * (EINS + band)) / EINS)),
@@ -219,6 +222,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
 
   const status: Record<EinheitStatus, number> = {
     LEER_HERRICHTUNG: 0,
+    SELBST: 0,
     INSERIERT: 0,
     AUSWAHL: 0,
     VERTRAG: 0,
@@ -248,10 +252,15 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
   }
 
   const mieteJahr = [...Object.values(s.mietvertraege)]
-    .filter((mv) => einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat)
+    .filter(
+      (mv) =>
+        // Beendete Verträge zählen nicht: Nach einer Neuvermietung stünde die Miete sonst doppelt in der Rendite.
+        einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat && mv.ende === undefined,
+    )
     .reduce((a, mv) => a + mv.kaltmieteCent * 12, 0);
 
-  const leer = zeilen.filter((z) => z.status !== 'AKTIV' && z.status !== 'VERTRAG');
+  // Wo du selbst wohnst, steht nichts leer (Z29).
+  const leer = zeilen.filter((z) => z.status !== 'AKTIV' && z.status !== 'VERTRAG' && z.status !== 'SELBST');
   const entgangen = leer.reduce(
     (a, z) =>
       a + (einheiten.find((e) => e.id === z.id)?.inserat?.kaltmieteCent ?? z.grenze.vergleichsmieteCent),

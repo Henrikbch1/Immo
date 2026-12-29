@@ -7,12 +7,14 @@ import { dealFehler, wendeDealBefehlAn } from '../akquise/kaufprozess.ts';
 import { entmerke, merke, merkFehler, setzeNotiz } from '../akquise/merkliste.ts';
 import type { PruefArt } from '../akquise/typen.ts';
 import { bankFehler, wendeBankBefehlAn } from '../bank/antrag.ts';
+import { gespraechFehler, wendeGespraechBefehlAn } from '../bank/bestaetigung.ts';
 import { darlehenFehler, wendeDarlehenBefehlAn } from '../bank/darlehenBefehle.ts';
 import type { UnterlagenId, Wunsch } from '../bank/typen.ts';
 import { abrechnungsFehler, wendeAbrechnungsBefehlAn } from '../betriebskosten/befehle.ts';
 import type { NkaModus } from '../betriebskosten/typen.ts';
 import { gutachtenFehler, wendeGutachtenBefehlAn } from '../bewertung/gutachten.ts';
 import { delegationsFehler, wendeDelegationsBefehlAn } from '../dienstleister/befehle.ts';
+import { type DokumentBefehlDaten, dokumentFehler, wendeDokumentAn } from '../dokumente/befehle.ts';
 import { gebaeudeFehler, wendeGebaeudeBefehlAn } from '../gebaeude/befehle.ts';
 import type { BauteilTyp, MassnahmeUmfang } from '../gebaeude/typen.ts';
 import type { UmlageVerfahren } from '../gebaeude/umlage559.ts';
@@ -32,14 +34,23 @@ import type {
   Spielstand,
 } from '../speichern/spielstand.ts';
 import type { Rolle } from '../spieler/delegation.ts';
+import { type LebensBefehlDaten, lebensFehler, wendeLebensBefehlAn } from '../spieler/leben.ts';
 import { apKosten, apPruefen } from '../spieler/zeitbudget.ts';
 import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
+import { suchauftragFehler, wendeSuchbefehlAn } from '../suchauftrag/logik.ts';
+import type { Suchkriterien } from '../suchauftrag/typen.ts';
+import { type TelefonBefehlDaten, telefonFehler, wendeTelefonAn } from '../telefon/befehle.ts';
 import { verkaufsFehler, wendeVerkaufsBefehlAn } from '../verkauf/befehle.ts';
 import type { Kanal } from '../verkauf/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
-import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
+import type {
+  BewerberPruefung,
+  ErhoehungsGrundlage,
+  MietartWahl,
+  Vermarktungskanal,
+} from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import { versicherungsFehler, wendeVersicherungsBefehlAn } from '../versicherung/befehle.ts';
 import type { PoliceArt } from '../versicherung/typen.ts';
@@ -48,6 +59,7 @@ import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
 import type { ZielArt } from '../wertung/typen.ts';
 import { wendeZielBefehlAn, zielFehler } from '../wertung/ziele.ts';
+import { type WohnBefehlDaten, wendeWohnBefehlAn, wohnFehler } from '../wohnen/befehle.ts';
 import { debriefFehler, wendeDebriefBefehlAn } from '../zeit/debrief.ts';
 import { katalogBefehl } from './ereignisBefehl.ts';
 
@@ -64,6 +76,10 @@ export type Befehl =
   /** Besichtigung eines aktiven Angebots (02 §2.4): Kosten sofort, der Termin ist nach `acq.dauer.besichtigung`. */
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
   | (BefehlBasis & RundgangBefehlDaten)
+  | (BefehlBasis & DokumentBefehlDaten)
+  | (BefehlBasis & TelefonBefehlDaten)
+  | (BefehlBasis & WohnBefehlDaten)
+  | (BefehlBasis & LebensBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -93,6 +109,10 @@ export type Befehl =
   | (BefehlBasis & { typ: 'merken'; angebotId: string })
   | (BefehlBasis & { typ: 'entmerken'; angebotId: string })
   | (BefehlBasis & { typ: 'merkNotiz'; angebotId: string; text: string })
+  /** Suchaufträge (03 S-12, ZP): anlegen aus Kriterien, pausieren oder „Weiter“ anhalten lassen, löschen. */
+  | (BefehlBasis & { typ: 'suchauftragAnlegen'; kriterien: Suchkriterien })
+  | (BefehlBasis & { typ: 'suchauftragAendern'; auftragId: string; pausiert?: boolean; haeltAn?: boolean })
+  | (BefehlBasis & { typ: 'suchauftragLoeschen'; auftragId: string })
   /**
    * Kaufprozess (02 §2.4, Z7): Kauf zu einem aktiven Angebot beginnen, Kaufangebot abgeben, Gegenangebot des
    * Verkäufers annehmen, beim Notar beurkunden (Kaufnebenkosten werden fällig), vor der Beurkundung abbrechen.
@@ -105,6 +125,7 @@ export type Befehl =
   /**
    * Bank (02 §2.6, Z7): Kreditanfrage an eine oder mehrere Banken (der Antrag friert deine Zahlen und den Basiszins ein),
    * fehlende Unterlagen nachreichen, Angebot annehmen oder ablehnen. Die Antwort kommt nach der Bearbeitungsdauer.
+   * `viaVermittler` (Z24): Der Vermittler fragt zusätzlich seine Banken an, `bankIds` darf dann leer sein.
    */
   | (BefehlBasis & {
       typ: 'kreditanfrage';
@@ -112,7 +133,11 @@ export type Befehl =
       bankIds: string[];
       wunsch: Wunsch;
       unterlagen: UnterlagenId[];
+      viaVermittler?: true;
     })
+  /** Z24: Finanzierungsbestätigung vor dem Kauf (kein Objekt, keine Zusage) und Dispo samt Kartenrahmen kündigen. */
+  | (BefehlBasis & { typ: 'bestaetigungAnfragen'; bankId: string; ekEinsatzCent: number })
+  | (BefehlBasis & { typ: 'rahmenKuendigen' })
   | (BefehlBasis & { typ: 'unterlagenNachreichen'; antragId: string; unterlagen: UnterlagenId[] })
   | (BefehlBasis & { typ: 'kreditangebotAnnehmen'; antragId: string })
   | (BefehlBasis & { typ: 'kreditangebotAblehnen'; antragId: string })
@@ -128,7 +153,14 @@ export type Befehl =
    * Vermietung (02 §2.8, Z8): Einheit inserieren (Miete gegen die Mietpreisbremse geprüft), Bewerber prüfen (deckt
    * Merkmale auf, kostet Zeit), Mietvertrag mit einem Bewerber schließen.
    */
-  | (BefehlBasis & { typ: 'inserieren'; einheitId: string; kaltmieteCent: number; kanal: Vermarktungskanal })
+  | (BefehlBasis & {
+      typ: 'inserieren';
+      einheitId: string;
+      kaltmieteCent: number;
+      kanal: Vermarktungskanal;
+      /** Staffel oder Index (Z29). Ohne Angabe ein Standardvertrag. */
+      mietart?: MietartWahl;
+    })
   | (BefehlBasis & { typ: 'bewerberPruefen'; bewerberId: string; pruefungen: BewerberPruefung[] })
   /**
    * Mahnwesen (02 §2.8, Z9): Mahnung, Abmahnung, Stundung als Ratenplan, Kündigung wegen Verzug, Räumungsklage. Eine
@@ -258,6 +290,10 @@ export type FehlerCode =
   | 'NICHT_GEMERKT'
   | 'NOTIZ_ZU_LANG'
   | 'NOTIZ_LEER'
+  | 'SUCHAUFTRAG_UNGUELTIG'
+  | 'SUCHAUFTRAG_UNBEKANNT'
+  | 'SUCHAUFTRAG_DOPPELT'
+  | 'SUCHAUFTRAEGE_VOLL'
   | 'ANNAHME_UNGUELTIG'
   | 'ZIEL_UNGUELTIG'
   | 'ZIEL_UNBEKANNT'
@@ -298,9 +334,12 @@ export type FehlerCode =
   | 'KEINE_RUECKFRAGE'
   | 'KEIN_ANGEBOT'
   | 'ZUSAGE_VORHANDEN'
+  | 'RAHMEN_GEKUENDIGT'
+  | 'DISPO_GENUTZT'
   | 'EINHEIT_UNBEKANNT'
   | 'EINHEIT_STATUS'
   | 'KANAL_UNGUELTIG'
+  | 'STAFFEL_UNGUELTIG'
   | 'MIETE_UEBER_GRENZE'
   | 'BEWERBER_UNBEKANNT'
   | 'PRUEFUNG_UNGUELTIG'
@@ -361,7 +400,21 @@ export type FehlerCode =
   | 'STELLE_GESEHEN'
   | 'STELLE_UNGESEHEN'
   | 'STELLE_OHNE_ZEICHEN'
-  | 'CHECKLISTE_GESPERRT';
+  | 'CHECKLISTE_GESPERRT'
+  | 'KEIN_STAPEL'
+  | 'DOKUMENT_UNBEKANNT'
+  | 'DOKUMENT_GELESEN'
+  | 'DOKUMENT_UNGELESEN'
+  | 'SCHON_ANGERUFEN'
+  | 'KEIN_ANRUF'
+  | 'FRAGE_UNBEKANNT'
+  | 'FRAGE_GESTELLT'
+  | 'FRAGEN_VERBRAUCHT'
+  | 'EINZUG_NUR_WOHNUNG'
+  | 'LEBENSEREIGNIS_NICHT_OFFEN'
+  | 'EINZUG_NICHT_LEER'
+  | 'EINZUG_SCHON_EIGENTUM'
+  | 'EINZUG_ANDERE_REGION';
 
 export interface Fehler {
   code: FehlerCode;
@@ -545,6 +598,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen':
       return bankFehler(stand, b, welt);
+    case 'bestaetigungAnfragen':
+    case 'rahmenKuendigen':
+      return gespraechFehler(stand, b);
     case 'sondertilgungVormerken':
     case 'anschlussWaehlen':
       return darlehenFehler(stand, b, welt);
@@ -614,6 +670,10 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
       return merkFehler(stand, b.typ, b.angebotId);
     case 'merkNotiz':
       return merkFehler(stand, b.typ, b.angebotId, b.text);
+    case 'suchauftragAnlegen':
+    case 'suchauftragAendern':
+    case 'suchauftragLoeschen':
+      return suchauftragFehler(stand, b, welt);
     case 'besichtigungBuchen':
     case 'unterlagenAnfordern':
     case 'gutachterBestellen':
@@ -623,6 +683,18 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'stelleAnstreichen':
     case 'rundgangBeenden':
       return rundgangFehler(stand, b);
+    case 'dokumentLesen':
+    case 'dokumentAnstreichen':
+    case 'dokumenteAbschliessen':
+      return dokumentFehler(stand, b);
+    case 'verkaeuferAnrufen':
+    case 'frageStellen':
+      return telefonFehler(stand, b);
+    case 'selbstEinziehen':
+    case 'ausziehen':
+      return wohnFehler(stand, b);
+    case 'lebensereignis':
+      return lebensFehler(stand, b);
   }
 }
 
@@ -750,6 +822,12 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
       neu = setzeNotiz(stand, b.angebotId, b.text);
       break;
     }
+    case 'suchauftragAnlegen':
+    case 'suchauftragAendern':
+    case 'suchauftragLoeschen': {
+      neu = wendeSuchbefehlAn(stand, b);
+      break;
+    }
     case 'dealStarten':
     case 'kaufangebot':
     case 'gegenangebotAnnehmen':
@@ -763,6 +841,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'kreditangebotAnnehmen':
     case 'kreditangebotAblehnen': {
       neu = wendeBankBefehlAn(stand, b, welt);
+      break;
+    }
+    case 'bestaetigungAnfragen':
+    case 'rahmenKuendigen': {
+      neu = wendeGespraechBefehlAn(stand, b, welt);
       break;
     }
     case 'sondertilgungVormerken':
@@ -874,6 +957,26 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'stelleAnstreichen':
     case 'rundgangBeenden': {
       neu = wendeRundgangAn(stand, b);
+      break;
+    }
+    case 'dokumentLesen':
+    case 'dokumentAnstreichen':
+    case 'dokumenteAbschliessen': {
+      neu = wendeDokumentAn(stand, b);
+      break;
+    }
+    case 'verkaeuferAnrufen':
+    case 'frageStellen': {
+      neu = wendeTelefonAn(stand, b);
+      break;
+    }
+    case 'selbstEinziehen':
+    case 'ausziehen': {
+      neu = wendeWohnBefehlAn(stand, b);
+      break;
+    }
+    case 'lebensereignis': {
+      neu = wendeLebensBefehlAn(stand, b);
       break;
     }
   }

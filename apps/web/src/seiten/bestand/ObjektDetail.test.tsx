@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import { cents, type Objekt, type ObjektMangel } from '@immo/sim-core';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cents, fenster15Stand, type Objekt, type ObjektMangel, type Spielstand } from '@immo/sim-core';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { monate } from '../../../../../packages/sim-core/src/testhelfer/bestand.ts';
 import { erzeugeSpielStore, type SpielStore } from '../../spiel/store.ts';
 import { mitLeererEinheit, TEST_WELT } from '../vermietung/testHilfe.ts';
 
@@ -13,7 +14,11 @@ const holder = vi.hoisted(() => ({
   welt: null as unknown,
 }));
 
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => holder.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => holder.welt,
+  weltFuerNeuesSpiel: () => holder.welt,
+  waehleWelt: () => {},
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
@@ -44,10 +49,12 @@ vi.mock('../../spiel/hooks.ts', async (orig) => ({
 
 holder.welt = TEST_WELT;
 const { ObjektDetail } = await import('./ObjektDetail.tsx');
+const { grenzeText } = await import('./Maengel.tsx');
 afterEach(cleanup);
 
-async function storeMitLeerstand(): Promise<SpielStore> {
-  const stand = mitLeererEinheit();
+const storeMitLeerstand = () => storeMit(mitLeererEinheit());
+
+async function storeMit(stand: Spielstand): Promise<SpielStore> {
   const store = erzeugeSpielStore(
     { laden: async () => ({ ok: true, stand }), speichern: async () => {}, loeschen: async () => {} },
     () => stand.meta.seed,
@@ -80,7 +87,7 @@ describe('Objekt-Detail (S-21)', () => {
   it('Kopf: Marktwert als Band mit Stand, Leerstandshinweis mit Kosten, Statuszeile (AK-S21-1, -3)', async () => {
     holder.store = await storeMitLeerstand();
     render(<ObjektDetail suche={{}} />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Wohnung Bremen, \d+ m²$/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Wohnung \S+, Bremen$/);
     expect(screen.getByText(/^Eigentumswohnung, .* m², Baujahr \d{4}\. /)).toBeTruthy();
     const marktwert = screen.getByText('Marktwert', { selector: 'dt' }).parentElement;
     expect(marktwert?.textContent).toMatch(/ bis .*Modellwert, Stand /);
@@ -100,11 +107,25 @@ describe('Objekt-Detail (S-21)', () => {
     expect(JSON.stringify(holder.ziel[0])).toContain('einheiten');
   });
 
-  it('Reiter ohne Inhalt: Leerzustand sagt, wo die Angabe heute steht', async () => {
+  it('Reiter Wertentwicklung: im ersten Monat ein Hinweis, danach Zerlegung mit Tabelle als Alternative', async () => {
     holder.store = await storeMitLeerstand();
+    const { unmount } = render(<ObjektDetail suche={{ reiter: 'wert' }} />);
+    expect(screen.getByRole('tabpanel').textContent).toMatch(/Der erste Monat mit diesem Objekt läuft noch/);
+    unmount();
+    holder.store = await storeMit(monate(mitLeererEinheit(), TEST_WELT, 4));
     render(<ObjektDetail suche={{ reiter: 'wert' }} />);
-    expect(screen.getByRole('tabpanel').textContent).toMatch(/noch leer.*Marktwert siehst du oben/);
-    expect(screen.getByRole('link', { name: 'Portfolio' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Seit der Übergabe im / })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Als Tabelle anzeigen' }));
+    const tabelle = screen.getByRole('table', { name: 'Teile des Ertrags seit der Übergabe' });
+    expect(within(tabelle).getByRole('row', { name: /^Ertrag vor Steuern/ })).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Marktwert und Restschuld je Quartal' })).toBeTruthy();
+  });
+
+  it('Reiter Dokumente: Kaufvertrag mit Link in die Kaufabwicklung', async () => {
+    holder.store = await storeMitLeerstand();
+    render(<ObjektDetail suche={{ reiter: 'dokumente' }} />);
+    expect(screen.getByRole('link', { name: 'Kaufvertrag' }).getAttribute('href')).toMatch(/kaeufe/);
+    expect(screen.getByRole('link', { name: 'Exposé' })).toBeTruthy();
   });
 
   it('Reiter Steuern (Z13): Satz zum Objekt und Link in die Steuern', async () => {
@@ -134,6 +155,19 @@ describe('Objekt-Detail (S-21)', () => {
     };
     const bereich = () => screen.getByRole('region', { name: 'Mängel' });
 
+    it('Steuergrenze: Betrag nach der Sanierung, darüber die Folge, außerhalb der drei Jahre nichts', async () => {
+      await mitMaengeln([]);
+      const s = holder.store?.get().stand as Spielstand;
+      const f = fenster15Stand(s, 'O1', s.uhr.monat);
+      const schwelle = f?.schwelleCent as number;
+      expect(grenzeText(s, 'O1', schwelle - (f?.verbrauchtCent as number))).toContain(
+        'zählen zur Steuergrenze',
+      );
+      expect(grenzeText(s, 'O1', schwelle + 1)).toContain('über die Abschreibung statt sofort');
+      const spaeter = { ...s, uhr: { ...s.uhr, monat: ((f?.ende as number) + 1) as typeof s.uhr.monat } };
+      expect(grenzeText(spaeter, 'O1', schwelle)).toBeNull();
+    });
+
     it('ein verdeckter Mangel sieht genauso aus wie keiner (INV-09)', async () => {
       const a = await mitMaengeln([]);
       const ohne = bereich().textContent;
@@ -148,6 +182,7 @@ describe('Objekt-Detail (S-21)', () => {
       const text = () => (bereich().textContent ?? '').replace(/[\u00a0\u202f]/g, ' ');
       expect(text()).toContain('7.123 €');
       expect(text()).toContain('(geschätzt)');
+      expect(text()).toMatch(/Steuergrenze .*\(15 % der Gebäudekosten\)/);
       const knopf = screen.getByRole('button', { name: /sanieren lassen, fertig im/ });
       act(() => fireEvent.click(knopf));
       expect(text()).toContain('Die Sanierung läuft');

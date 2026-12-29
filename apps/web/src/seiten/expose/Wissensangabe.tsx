@@ -1,19 +1,16 @@
-import type { Merkmal } from '@immo/sim-core';
-import type { Anzeige } from './ansicht.ts';
+import type { WissensZeile } from './ansicht.ts';
+
+/** Lange Wörter trennen erst, wenn die Spalte zu schmal wird: Sonst schiebt „Eigentümergemeinschaft“ die Tabelle am Handy aus dem Bild. */
+const trennbar = (name: string) =>
+  name.replace(/(Eigentümer|Erhaltungs|Sanierungs)(?=gemeinschaft|rücklage|bedarf)/g, '$1\u00ad');
 
 /**
  * Tabelle „Was du weißt“ (S-13): je Merkmal der beste Wissensstand. Ungeprüftes steht in Muted, Geprüftes in voller
  * Schrift mit Quelle und Monat. Der Stand steht immer als Text da, nie nur über Farbe.
  */
-export function Wissensangabe({
-  zeilen,
-  haus = false,
-}: {
-  haus?: boolean;
-  zeilen: readonly { merkmal: Merkmal; name: string; anzeige: Anzeige }[];
-}) {
+export function Wissensangabe({ zeilen, haus = false }: { haus?: boolean; zeilen: readonly WissensZeile[] }) {
   return (
-    <table className="w-full border-collapse text-left">
+    <table className="w-full table-fixed border-collapse text-left">
       <caption className="sr-only">Was du über {haus ? 'das Haus' : 'die Wohnung'} weißt</caption>
       <thead>
         <tr className="border-b border-border-control text-sm text-muted">
@@ -34,7 +31,7 @@ export function Wissensangabe({
             className="border-b border-border-decor align-top"
           >
             <th scope="row" className="py-3 pr-4 font-medium">
-              {name}
+              {trennbar(name)}
             </th>
             <td
               className={`py-3 pl-3 ${anzeige.art === 'geprueft' ? 'border-l-3 border-l-primary' : 'border-l-3 border-l-transparent'}`}

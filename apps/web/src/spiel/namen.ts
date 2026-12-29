@@ -1,13 +1,21 @@
 /**
- * Namen für Objekte und Einheiten (U-06): überall derselbe kurze Name aus Art, Ort und Größe, „Wohnung Bremen, 80 m²“ oder
- * „Haus Bremen, 7 Einheiten“. Die interne Kennung (`O3`, `E3-2`) sieht niemand. Heißen zwei Objekte gleich, kommt ihre Nummer
- * dazu: „Haus Bremen, 7 Einheiten, Nr. 3“. Verkaufte Objekte behalten ihren Namen, damit Auszug und Steuer lesbar bleiben.
+ * Namen für Angebote, Objekte und Einheiten (U-06): überall derselbe kurze Name aus Art, Straße und Ort, „Wohnung Lindenstraße,
+ * Bremen“ oder „Haus Birkenweg, Bremen“, vom Inserat bis in den Kontoauszug (Z27 T1). Die interne Kennung (`O3`, `E3-2`) sieht
+ * niemand. Heißen zwei Objekte gleich, kommt ihre Nummer dazu: „Haus Birkenweg, Bremen, Nr. 3“. Verkaufte Objekte behalten ihren
+ * Namen, damit Auszug und Steuer lesbar bleiben.
  */
-import { type Einheit, einheitenVon, type Objekt, objektArt, type Spielstand } from '@immo/sim-core';
+import {
+  einheitenVon,
+  type Objekt,
+  type Objektart,
+  objektArt,
+  type Spielstand,
+  strasseVon,
+} from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
 import { weltDerApp } from './welt.ts';
 
-type Quelle = Pick<Spielstand, 'objekte' | 'einheiten' | 'verkauf'>;
+type Quelle = Pick<Spielstand, 'meta' | 'objekte' | 'einheiten' | 'verkauf'>;
 
 /** Ort ohne Zusätze: „Stadt Bremen“ wird „Bremen“, „Weyhe/Stuhr/Achim (Umland HB)“ wird „Weyhe/Stuhr/Achim“. */
 export function ortsname(regionId: string): string {
@@ -15,11 +23,14 @@ export function ortsname(regionId: string): string {
   return name.replace(/^Stadt /, '').replace(/ \(.*\)$/, '');
 }
 
-function grundname(o: Objekt, einheiten: readonly Einheit[]): string {
-  const ort = ortsname(o.regionId);
-  if (objektArt(o) === 'MFH') return `Haus ${ort}, ${einheiten.length} Einheiten`;
-  const m2 = Math.round((einheiten[0]?.flaecheM2x100 ?? 0) / 100);
-  return m2 > 0 ? `Wohnung ${ort}, ${formatZahl(m2)} m²` : `Wohnung ${ort}`;
+function grundname(seed: string, art: Objektart, angebotId: string, regionId: string): string {
+  return `${art === 'MFH' ? 'Haus' : 'Wohnung'} ${strasseVon(seed, angebotId)}, ${ortsname(regionId)}`;
+}
+
+/** Name eines Angebots; nach dem Kauf heißt das Objekt genauso. `null`, wenn es das Angebot nicht mehr gibt. */
+export function angebotName(s: Pick<Spielstand, 'meta' | 'angebote'>, angebotId: string): string | null {
+  const a = Object.hasOwn(s.angebote, angebotId) ? s.angebote[angebotId] : undefined;
+  return a ? grundname(s.meta.seed, a.objektart, a.id, a.regionId) : null;
 }
 
 /** Spielstände sind unveränderlich: je Stand einmal rechnen, danach nachschlagen. */
@@ -29,8 +40,10 @@ function namen(s: Quelle): ReadonlyMap<string, string> {
   const da = gemerkt.get(s);
   if (da) return da;
   const grund = new Map<string, string>();
-  for (const [id, o] of Object.entries(s.objekte)) grund.set(id, grundname(o, einheitenVon(s, id)));
-  for (const [id, v] of Object.entries(s.verkauf.vollzogen)) grund.set(id, grundname(v.objekt, v.einheiten));
+  const setze = (id: string, o: Objekt) =>
+    grund.set(id, grundname(s.meta.seed, objektArt(o), o.angebotId, o.regionId));
+  for (const [id, o] of Object.entries(s.objekte)) setze(id, o);
+  for (const [id, v] of Object.entries(s.verkauf.vollzogen)) setze(id, v.objekt);
   const anzahl = new Map<string, number>();
   for (const n of grund.values()) anzahl.set(n, (anzahl.get(n) ?? 0) + 1);
   const aus = new Map(
@@ -72,7 +85,7 @@ export function einheitKurz(einheitId: string): string {
   return nr ? `Wohnung ${nr}` : 'Wohnung';
 }
 
-/** Einheit für sich allein: „Wohnung 2, Haus Bremen, 7 Einheiten“ oder der Name der Wohnung. */
+/** Einheit für sich allein: „Wohnung 2, Haus Birkenweg, Bremen“ oder der Name der Wohnung. */
 export function einheitName(s: Quelle, einheitId: string): string {
   const objekt = objektName(s, `O${einheitId.slice(1).split('-')[0]}`);
   return einheitId.includes('-') ? `${einheitKurz(einheitId)}, ${objekt}` : objekt;

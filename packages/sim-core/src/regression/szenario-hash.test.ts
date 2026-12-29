@@ -45,6 +45,14 @@ describe('Hash je Szenario (Golden)', () => {
     // ZR T2: neuer Hash. Im Vergleich beider Stände ändert sich nur `angebote.*.wahr.maengel[].bauteil`: Das Gewerk trifft nicht mehr
     // immer die Heizung. Preise, Kosten und Zufallsströme sind gleich.
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
-    expect(spielstandHash(s)).toBe('54ca1b394ac02098622575875ae4bee73f3e387a5390d90461a53306a15ebe27');
+    // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
+    // ZP T1: neuer Hash. Ursache sind glatte Angebotspreise (`offers.preis.rundung.*`) und das neue Feld `angebote.*.preise`: Mit
+    // Rundung auf 1 Cent und ohne das Feld ergibt derselbe Stand den alten Hash.
+    // Der Preisverlauf der Regionen kam danach dazu und ändert sonst nichts: Ohne das Feld gilt der Hash von ZP weiter.
+    const { marktverlauf, ...ohneVerlauf } = s;
+    expect(marktverlauf?.R01?.preis).toHaveLength(7);
+    expect(spielstandHash(ohneVerlauf)).toBe(
+      '6f017f6da2970ac8285afff7efec9cc60822df0fd04d8d6fd48d9ffac534a6c4',
+    );
   });
 });

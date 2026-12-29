@@ -29,7 +29,7 @@ export const KOSTENART_TEXT: Readonly<Record<KostenArt, string>> = {
   INSTANDHALTUNG: 'Instandhaltung und Reparaturen',
   MODERNISIERUNG: 'Modernisierung',
   ANSCHAFFUNG: 'Anschaffungen',
-  RUECKLAGE: 'Zuführung zur Instandhaltungsrücklage',
+  RUECKLAGE: 'Zuführung zur Erhaltungsrücklage',
   SONDERUMLAGE: 'Sonderumlage',
   KONTOFUEHRUNG: 'Kontoführung der Gemeinschaft',
   VERSAMMLUNG: 'Kosten der Eigentümerversammlung',

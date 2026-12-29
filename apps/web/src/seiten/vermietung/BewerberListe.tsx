@@ -6,7 +6,7 @@ import { useBefehl, useVorschau } from '../../spiel/hooks.ts';
 import { einheitName } from '../../spiel/namen.ts';
 import { euro, FEHLER_TEXTE, monatKurz, monatLang } from '../../spiel/texte.ts';
 import { type BewerberZeile, offenePruefungen, vertragsVorschlag } from './ansicht.ts';
-import { BERUF_TEXT, HAUSHALT_BEWERBER_TEXT, PRUEFUNG_TEXT } from './texte.ts';
+import { BERUF_TEXT, HAUSHALT_BEWERBER_TEXT, mietartText, PRUEFUNG_TEXT } from './texte.ts';
 
 const NBSP = ' ';
 
@@ -188,6 +188,7 @@ function VertragDialog({
   const fuehreAus = useBefehl();
   const [fehler, setFehler] = useState<string | null>(null);
   const v = vertragsVorschlag(stand, einheitId, kaltmieteCent);
+  const mietart = stand.einheiten[einheitId]?.inserat?.mietart;
   const beginn = Math.max(b.einzug, plusMonate(stand.uhr.monat, 1)) as MonthIndex;
   const daten = {
     typ: 'mietvertragSchliessen' as const,
@@ -204,7 +205,7 @@ function VertragDialog({
   const option: DialogOption = {
     id: 'VERTRAG',
     titel: `Mietvertrag mit Bewerber ${b.id}`,
-    monatlich: `${euro(kaltmieteCent, true)} Kaltmiete plus ${euro(v.bkCent, true)} Betriebskosten, ab ${monatLang(beginn)}`,
+    monatlich: `${euro(kaltmieteCent, true)} Kaltmiete plus ${euro(v.bkCent, true)} Betriebskosten, ab ${monatLang(beginn)}.${mietart ? ` ${mietartText(mietart)}` : ''}`,
     einmalkosten: `Kaution ${euro(v.kautionCent, true)}, du legst sie auf einem Treuhandkonto an`,
     risiko: `${b.risiko.grund} Das Ergebnis lässt sich nicht zurücknehmen.`,
     zeit: `Der Mietvertrag beginnt im ${monatLang(beginn)}.`,

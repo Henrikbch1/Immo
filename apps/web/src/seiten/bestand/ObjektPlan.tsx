@@ -3,7 +3,12 @@ import { useMemo } from 'react';
 import { PlanAnsicht, planAus } from '../../komponenten/grundriss/PlanAnsicht.tsx';
 
 /** In diesen Zuständen wohnt jemand in der Einheit. */
-const BEWOHNT: ReadonlySet<EinheitStatus> = new Set<EinheitStatus>(['AKTIV', 'KUENDIGUNG', 'RAEUMUNG']);
+const BEWOHNT: ReadonlySet<EinheitStatus> = new Set<EinheitStatus>([
+  'AKTIV',
+  'KUENDIGUNG',
+  'RAEUMUNG',
+  'SELBST',
+]);
 
 /** Grundriss oder Haus im Bestand (S-21, Reiter Einheiten): Zieht ein Mieter aus, ist die Wohnung auch hier leer. */
 export function ObjektPlan({ stand, d }: { stand: Spielstand; d: ObjektDetail }) {

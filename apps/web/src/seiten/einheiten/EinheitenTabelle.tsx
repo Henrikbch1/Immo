@@ -34,6 +34,12 @@ function Aktion({ z }: { z: Zeile }) {
         {z.status === 'LEER_HERRICHTUNG' ? 'Vermieten' : 'Bewerber ansehen'}
       </ObjektLink>
     );
+  if (z.status === 'SELBST')
+    return (
+      <ObjektLink objektId={z.objektId} einheitId={z.id} className={textLinkZiel}>
+        Dein Zuhause
+      </ObjektLink>
+    );
   if (z.status === 'AKTIV')
     return (
       <Link

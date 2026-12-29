@@ -6,8 +6,8 @@ export const LETZTE = 10;
 
 export function uebungsFortschritt(id: string) {
   const speicher = lokalerSpeicher<{ letzte: boolean[] }>(`immo.uebung.${id}`, { letzte: [] });
-  const melde = (richtig: boolean) =>
-    speicher.aendere((f) => ({ letzte: [...f.letzte, richtig].slice(-LETZTE) }));
+  const melde = (...richtig: readonly boolean[]) =>
+    speicher.aendere((f) => ({ letzte: [...f.letzte, ...richtig].slice(-LETZTE) }));
   return { speicher, melde };
 }
 
@@ -16,3 +16,4 @@ export const ausweisUebung = uebungsFortschritt('energieausweis');
 export const angebotsUebung = uebungsFortschritt('angebote');
 export const mieterhoehungsUebung = uebungsFortschritt('mieterhoehung');
 export const nebenkostenUebung = uebungsFortschritt('nebenkosten');
+export const exposeUebung = uebungsFortschritt('exposes');

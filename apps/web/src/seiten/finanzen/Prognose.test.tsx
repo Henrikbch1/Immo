@@ -4,7 +4,11 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const takt = vi.hoisted(() => ({ pausen: 0 }));
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => null }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => null,
+  weltFuerNeuesSpiel: () => null,
+  waehleWelt: () => {},
+}));
 vi.mock('../../spiel/takt.ts', () => ({
   zeitscheiben: () => () => {
     takt.pausen += 1;

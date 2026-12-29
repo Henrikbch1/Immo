@@ -29,8 +29,12 @@ const SPIEL_ROUTEN = [
   // Angebots-Id, die es nicht gibt: Leerzustand des Exposés. Echte Exposés prüft der Test unten.
   '#/spiel/aktuell/markt/A-R03-0-1',
   '#/spiel/aktuell/markt/merkliste',
+  '#/spiel/aktuell/markt/analyse?land=BY',
+  '#/spiel/aktuell/markt/suchauftraege',
+  '#/spiel/aktuell/markt/vergleich',
   '#/spiel/aktuell/markt/kaeufe',
   '#/spiel/aktuell/finanzen/anfrage',
+  '#/spiel/aktuell/bank',
   '#/spiel/aktuell/bestand',
   '#/spiel/aktuell/finanzen',
   '#/spiel/aktuell/akademie',
@@ -101,6 +105,9 @@ for (const thema of ['hell', 'dunkel'] as const) {
       await bucheSchritt(page, 'Besichtigung buchen');
       await bucheSchritt(page, 'Unterlagen anfordern');
       await naechsterMonat(page);
+      await naechsterMonat(page);
+      await pruefe(page, expose);
+      // Einen Monat später steht das Ergebnis der Checkliste in der Tabelle (Z25).
       await naechsterMonat(page);
       await pruefe(page, expose);
     });

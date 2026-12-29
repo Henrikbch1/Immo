@@ -1,15 +1,19 @@
-import { type AngebotSicht, EXPOSE_BAUSTEINE, type Hilfestufe } from '@immo/sim-core';
-import { EXPOSE_BAUSTEIN_TEXTE, EXPOSE_DECODER_TEXTE, euro, flaeche } from '../../spiel/texte.ts';
+import { exposeErklaerung, exposeSatz } from '@immo/content';
+import { type AngebotSicht, EXPOSE_BAUSTEINE, exposeVariante, type Hilfestufe } from '@immo/sim-core';
+import { euro, flaeche } from '../../spiel/texte.ts';
 
 /** „Aus dem Exposé“ (S-13): die Angaben des Verkäufers, bei Hilfestufe 1 mit Erklärung. */
 export function ExposeText({
   sicht,
   haus,
   hilfestufe,
+  seed,
 }: {
   sicht: AngebotSicht;
   haus: boolean;
   hilfestufe: Hilfestufe;
+  /** Weltseed: Dasselbe Angebot klingt immer gleich. */
+  seed: string;
 }) {
   const bausteine = EXPOSE_BAUSTEINE.filter((b) => sicht.expose.textBausteine.includes(b));
   return (
@@ -32,11 +36,11 @@ export function ExposeText({
           {bausteine.map((b) => (
             <li key={b}>
               <q lang="de" className="italic">
-                {EXPOSE_BAUSTEIN_TEXTE[b]}
+                {exposeSatz(b, exposeVariante(seed, sicht.id, b))}
               </q>
               {hilfestufe === 1 ? (
                 <span className="mt-1 block border-l-3 border-l-border-control pl-3 text-sm text-muted">
-                  {EXPOSE_DECODER_TEXTE[b]}
+                  {exposeErklaerung(b)}
                 </span>
               ) : null}
             </li>

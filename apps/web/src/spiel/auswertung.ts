@@ -7,6 +7,8 @@ import {
   type BuchungsArt,
   buchungenImMonat,
   jahrVon,
+  type Lage,
+  lebenshaltungCent,
   type MonatsAbschluss,
   type MonthIndex,
   monthIndex,
@@ -21,7 +23,7 @@ export { POST_FILTER, type PostFilter, postFilterAusSuche } from './suche.ts';
 
 /** Liquiditätsreserve: Kontostand geteilt durch Lebenshaltung im Monat. `null` ohne Lebenshaltung. */
 export function reserveMonate(stand: Spielstand): number | null {
-  const kosten = stand.spieler.lebenshaltungMonatCent;
+  const kosten = lebenshaltungCent(stand);
   if (kosten <= 0) return null;
   return Math.max(0, stand.konten.giroCent) / kosten;
 }
@@ -88,6 +90,8 @@ export function monatsAufteilung(stand: Pick<Spielstand, 'journal'>, monat: Mont
 export type Termin =
   | { art: 'MONATSABSCHLUSS'; monat: MonthIndex }
   | { art: 'NEUES_JAHR'; monat: MonthIndex }
+  /** Eine Zeit, in der etwas anders ist (Kurzarbeit, Probezeit …), ab jetzt oder ab ihrem ersten Monat. */
+  | { art: 'LAGE'; monat: MonthIndex; lage: Lage }
   | { art: 'FRIST'; monat: MonthIndex; nachrichtId: string };
 
 /** Bekannte Termine der nächsten `monate` Monate, nach Monat sortiert. */
@@ -97,6 +101,10 @@ export function demnaechst(stand: Spielstand, monate = 6): Termin[] {
   const termine: Termin[] = [{ art: 'MONATSABSCHLUSS', monat: jetzt }];
   const januar = monthIndex(jahrVon(jetzt) + 1, 1);
   if (januar < bis) termine.push({ art: 'NEUES_JAHR', monat: januar });
+  for (const lage of stand.spieler.leben?.lagen ?? []) {
+    if (lage.bis < jetzt) continue;
+    termine.push({ art: 'LAGE', monat: Math.max(lage.ab, jetzt) as MonthIndex, lage });
+  }
   for (const n of Object.values(stand.posteingang)) {
     if (n.status === 'OFFEN' && n.frist !== undefined && n.frist < bis) {
       termine.push({ art: 'FRIST', monat: n.frist, nachrichtId: n.id });

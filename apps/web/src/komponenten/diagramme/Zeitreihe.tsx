@@ -1,8 +1,9 @@
 import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { euro, monatKurz } from '../../spiel/texte.ts';
+import { useBreite } from './breite.ts';
 import { kurzEuro } from './skalen.ts';
 
 export interface Zeitpunkt {
@@ -30,17 +31,8 @@ export function Zeitreihe({
   referenzName?: string;
   beschreibung: string;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(640);
+  const { huelle, breite } = useBreite(300);
   const [aktiv, setAktiv] = useState<number | null>(null);
-
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(300, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   if (punkte.length === 0) return null;
   const innenB = breite - RAND.links - RAND.rechts;

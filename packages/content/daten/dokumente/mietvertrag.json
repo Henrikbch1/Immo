@@ -1,0 +1,133 @@
+{
+  "art": "MIETVERTRAG",
+  "titel": "Mietvertrag und Mietkonto",
+  "titelHaus": "Mieterliste",
+  "kopfHaus": "{einheiten} Einheiten",
+  "status": "ABGELEITET",
+  "quelle": {
+    "vault": ["[[Prozess-Unterlagen-beim-Objektkauf]]"],
+    "stand": "2026-09-30",
+    "geprueft": "2026-12-28",
+    "recht": "§§ 558, 566 BGB"
+  },
+  "stellen": [
+    {
+      "id": "MIETVERTRAG.BEGINN",
+      "titel": "Mietzeit",
+      "fassungen": [
+        "Das Mietverhältnis begann im {beginnMonat} und läuft auf unbestimmte Zeit.",
+        "Mietbeginn: {beginnMonat}. Der Vertrag ist nicht befristet.",
+        "Die Wohnung ist seit {beginnMonat} vermietet, ein Ende ist nicht vereinbart."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Ein unbefristeter Vertrag ist der Normalfall. Wirst du Eigentümer, trittst du an die Stelle des Vermieters, und der Vertrag läuft unverändert weiter."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.FLAECHE",
+      "titel": "Mietsache",
+      "fassungen": [
+        "Vermietet wird die Wohnung mit einer Wohnfläche von {flaecheM2x100}.",
+        "Die Wohnfläche beträgt {flaecheM2x100}.",
+        "Zur Wohnung gehören {flaecheM2x100} Wohnfläche."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Das Exposé nennt {exposeFlaecheM2x100}, der Vertrag nur {flaecheM2x100}. Preis und Miete je Quadratmeter sehen mit der kleineren Zahl anders aus, und ab jetzt rechnest du mit ihr.",
+        "STIMMT": "Das Exposé nennt {exposeFlaecheM2x100}, der Vertrag {flaecheM2x100}. Das passt zusammen."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.MIETE",
+      "titel": "Miete",
+      "fassungen": [
+        "Die Miete beträgt monatlich {mieteCent} ohne Betriebskosten.",
+        "Zu zahlen sind im Monat {mieteCent}, dazu die Vorauszahlung auf die Betriebskosten.",
+        "Vereinbart ist eine Kaltmiete von {mieteCent} im Monat."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Das Exposé nennt {exposeMieteCent}, vereinbart sind nur {mieteCent}. Du bekommst, was im Vertrag steht, denn der läuft nach dem Kauf unverändert weiter.",
+        "STIMMT": "Das Exposé nennt {exposeMieteCent}, vereinbart sind {mieteCent}. Das passt, die Miete ist jetzt belegt."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.ERHOEHUNG",
+      "titel": "Nachtrag zur Miete",
+      "fassungen": [
+        "Die Miete steigt ab {erhoehungMonat} von {vorherCent} auf {mieteCent}.",
+        "Der Mieter stimmt der Erhöhung von {vorherCent} auf {mieteCent} zu, gültig ab {erhoehungMonat}.",
+        "Neue Miete ab {erhoehungMonat}: {mieteCent}. Bisher waren es {vorherCent}."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Der Verkäufer hat die Miete vor dem Verkauf schon erhöht, und die Fristen laufen nach dem Kauf weiter. Die nächste Erhöhung auf die Vergleichsmiete kannst du frühestens im {naechsteAbMonat} verlangen.",
+        "GUT_ZU_WISSEN": "Die Wartefrist nach dieser Erhöhung ist abgelaufen. Ganz vorbei ist sie damit nicht: Liegt sie keine drei Jahre zurück, wenn deine nächste Erhöhung wirksam wird, zählt sie bei der Kappungsgrenze mit. Dein Spielraum ist dann kleiner."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.KLAUSEL",
+      "titel": "Kleine Reparaturen",
+      "fassungen": [
+        "Kleine Reparaturen an Teilen, die er häufig benutzt, bezahlt der Mieter bis {betragCent} je Fall.",
+        "Für kleine Reparaturen an Teilen, die er häufig benutzt, zahlt der Mieter bis {betragCent} je Fall.",
+        "Der Mieter übernimmt kleine Reparaturen an häufig benutzten Teilen, je Fall höchstens {betragCent}."
+      ],
+      "aufloesung": {
+        "HARMLOS": "Solche Klauseln stehen in vielen Verträgen und brauchen eine Höchstgrenze. Kostet eine Reparatur mehr, bleibt sie in der Regel ganz bei dir als Vermieter."
+      },
+      "quelle": {
+        "vault": ["[[BGH-Urteile-zu-Betriebskosten]]"],
+        "stand": "2026-09-30",
+        "geprueft": "2026-12-28"
+      }
+    },
+    {
+      "id": "MIETVERTRAG.ZAHLUNGEN",
+      "titel": "Mietkonto",
+      "fassungen": [
+        "Zahlungseingänge geprüft: {offenCent} sind offen.",
+        "Das Mietkonto weist einen offenen Betrag von {offenCent} aus.",
+        "Stand des Mietkontos: {offenCent} sind nicht bezahlt."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Der Mieter schuldet dem Verkäufer {offenCent}. Für dich ist das ein Zeichen, dass die Miete auch bei dir unpünktlich kommen kann, und im Gebot ein Argument."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.ZAHLUNGEN_OHNE",
+      "titel": "Mietkonto",
+      "fassungen": [
+        "Zahlungseingänge geprüft: vollständig, nichts ist offen.",
+        "Das Mietkonto ist ausgeglichen.",
+        "Stand des Mietkontos: keine offenen Beträge."
+      ],
+      "aufloesung": {
+        "STIMMT": "Der Mieter hat alles bezahlt. Ein Versprechen für die Zukunft ist das nicht, aber ein gutes Zeichen."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.EINHEIT",
+      "titel": "Einheit {nr}",
+      "fassungen": [
+        "Einheit {nr}: {flaecheM2x100}, Miete {mieteCent}, offen {offenCent}.",
+        "Einheit {nr} mit {flaecheM2x100}: Miete {mieteCent} im Monat, Rückstand {offenCent}.",
+        "Nr. {nr}, {flaecheM2x100}, Monatsmiete {mieteCent}, nicht bezahlt {offenCent}."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Das Exposé nennt für diese Einheit {exposeFlaecheM2x100} und {exposeMieteCent} Miete. In der Liste stehen {flaecheM2x100} und {mieteCent}, offen sind {offenCent}. Ab jetzt rechnest du mit der Liste.",
+        "STIMMT": "Fläche und Miete passen zum Exposé, und der Mieter hat alles bezahlt. Diese Zeile ist jetzt belegt."
+      }
+    },
+    {
+      "id": "MIETVERTRAG.EINHEIT_LEER",
+      "titel": "Einheit {nr}",
+      "fassungen": [
+        "Einheit {nr}: {flaecheM2x100}, zurzeit nicht vermietet.",
+        "Einheit {nr} mit {flaecheM2x100}: steht leer.",
+        "Nr. {nr}, {flaecheM2x100}, ohne Mieter."
+      ],
+      "aufloesung": {
+        "WICHTIG": "Das Exposé nennt für diese Einheit {exposeFlaecheM2x100}, in der Liste stehen nur {flaecheM2x100}. Solange dort niemand wohnt, bringt sie keine Miete.",
+        "STIMMT": "Die Fläche passt zum Exposé. Solange dort niemand wohnt, bringt die Einheit keine Miete."
+      }
+    }
+  ]
+}

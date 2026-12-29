@@ -20,13 +20,15 @@ function mitBewerbern(): Spielstand {
 }
 
 describe('Vermietungsansicht', () => {
-  it('Preisstufen: drei Mieten, die niedrigere lockt mehr Bewerber an, die höhere ist über der Grenze', () => {
+  it('Preisstufen: drei Mieten, die niedrigere lockt mehr Bewerber an, die höhere schöpft die Grenze aus', () => {
     const a = vermietungAnsicht(mitLeererEinheit(), TEST_WELT, 'E1');
     expect(a?.preisstufen).toHaveLength(3);
     const [niedrig, mitte, hoch] = a?.preisstufen ?? [];
     expect(niedrig?.erwartetBp ?? 0).toBeGreaterThan(mitte?.erwartetBp ?? 0);
     expect(mitte?.erwartetBp ?? 0).toBeGreaterThan(hoch?.erwartetBp ?? 0);
-    expect(hoch?.pruefung.ueberGrenze).toBe(true);
+    // Zehn Prozent über der Vergleichsmiete ist genau die Grenze: Auf volle Euro abgerundet bleibt der Preis erlaubt.
+    expect(hoch?.pruefung.ueberGrenze).toBe(false);
+    expect((hoch?.pruefung.grenze.grenzeCent ?? 0) - (hoch?.kaltmieteCent ?? 0)).toBeLessThan(100);
     expect(niedrig?.pruefung.ueberGrenze).toBe(false);
   });
 

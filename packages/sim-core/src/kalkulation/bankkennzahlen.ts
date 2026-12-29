@@ -53,6 +53,8 @@ export interface AntragEingabe {
     dispoRahmenCent: Cents;
     kartenRahmenCent: Cents;
     schufaNegativ: boolean;
+    /** Preisniveau seit dem Spielstart (10.000 = unverändert): Die Bank passt ihre Pauschale an. Ohne Angabe unverändert. */
+    preisniveauBp?: number;
   };
   liquideCent: Cents;
   bestand: ReadonlyArray<{
@@ -234,7 +236,10 @@ export function bankrechnung(a: AntragEingabe, b: BankAnsatz): Bankrechnung {
     aus: [anrechenbareMiete],
   });
 
-  const lebenshaltung = Math.max(b.lebenshaltungPauschaleCent, a.person.lebenshaltungIstMonatCent);
+  const pauschale = roundHalfAwayFromZero(
+    (b.lebenshaltungPauschaleCent * (a.person.preisniveauBp ?? 10_000)) / 10_000,
+  );
+  const lebenshaltung = Math.max(pauschale, a.person.lebenshaltungIstMonatCent);
   const rahmen = roundHalfAwayFromZero(
     ((a.person.dispoRahmenCent + a.person.kartenRahmenCent) * b.rahmenBelastungBp) / 10_000,
   );

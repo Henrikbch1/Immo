@@ -10,6 +10,7 @@ import { spielStore, useSpiel } from '../spiel/app.ts';
 import { useBefehl } from '../spiel/hooks.ts';
 import { type AbschlussAnzeige, setzeAbschlussAnzeige, useAbschlussAnzeige } from '../spiel/postAnzeige.ts';
 import { euro, FEHLER_TEXTE, monatLang, PROFIL_TEXTE } from '../spiel/texte.ts';
+import { rueckkehrSpeicher } from './cockpit/rueckkehrSpeicher.ts';
 import { BERICHT_MODI } from './monatsbericht/texte.ts';
 
 const THEMEN: { wert: Thema; titel: string; text: string }[] = [
@@ -18,6 +19,31 @@ const THEMEN: { wert: Thema; titel: string; text: string }[] = [
   { wert: 'dunkel', titel: 'Dunkel', text: 'Dunkler Hintergrund, eigens abgestimmt.' },
   { wert: 'kontrast', titel: 'Hoher Kontrast', text: 'Stärkere Kontraste und Rahmen.' },
 ];
+
+/** Rund um Pausen (Z26 T6), gilt für dieses Gerät. */
+function Rueckkehr() {
+  const v = rueckkehrSpeicher.use();
+  return (
+    <fieldset className="mt-6 rounded-blatt border border-border-decor p-4">
+      <legend className="px-1 text-lg font-semibold">Pausen</legend>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-bedien p-2 hover:bg-surface">
+        <input
+          type="checkbox"
+          checked={v.an}
+          onChange={(e) => rueckkehrSpeicher.schreibe({ an: e.target.checked })}
+          className="mt-1 size-4 accent-[var(--action-primary)]"
+        />
+        <span>
+          <span className="block font-medium">Zeigen, wo du warst und wo du gut aufhören kannst</span>
+          <span className="block text-sm text-muted">
+            Nach mehreren Stunden Pause stehen deine letzten drei Entscheidungen im Cockpit. Nach einem Jahr
+            oder einer Übergabe steht da, was beim nächsten Mal ansteht.
+          </span>
+        </span>
+      </label>
+    </fieldset>
+  );
+}
 
 /** S-04 Einstellungen: Darstellung und Spielstand. */
 export function Einstellungen() {
@@ -55,6 +81,7 @@ export function Einstellungen() {
       </fieldset>
       <Hilfe />
       <Mentor />
+      <Rueckkehr />
       <Bericht />
       <PostAbschluss />
       <Spielstand />

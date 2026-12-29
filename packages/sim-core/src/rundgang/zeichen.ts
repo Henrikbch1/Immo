@@ -8,24 +8,29 @@ import { bauteilVorKauf } from '../gebaeude/bauteile.ts';
 import { strom } from '../kern/zufall.ts';
 import { bauteilZu } from '../maengel/bauteil.ts';
 import { pw } from '../parameter/parameter.ts';
-import { FEUCHTE_STELLEN, istMessung, merkmalZu, STELLE_BAUTEIL } from './stellen.ts';
+import { feuchteOrte, istMessung, merkmalZu, STELLE_BAUTEIL } from './stellen.ts';
 import type { Blick, Stelle, ZeichenStufe } from './typen.ts';
 
 const EINS = 10_000;
 
 /** Wo sich ein Feuchteschaden zeigen kann: an einer oder zwei Stellen, fest je Angebot. */
-export function feuchteStellen(a: Pick<Angebot, 'id'>, seed: string): Stelle[] {
+export function feuchteStellen(a: Pick<Angebot, 'id' | 'objektart'>, seed: string): Stelle[] {
   const z = strom(seed, 'INSPECTION', a.id, 'rundgang', 'feuchte');
-  const n = FEUCHTE_STELLEN.length;
+  const orte = feuchteOrte(a.objektart);
+  const n = orte.length;
   const erste = z.ganz(0, n - 1, 0);
-  const liste: Stelle[] = [FEUCHTE_STELLEN[erste] as Stelle];
+  const liste: Stelle[] = [orte[erste] as Stelle];
   if (z.ganz(0, EINS - 1, 1) < pw('rundgang.feuchte.zweiteStelle'))
-    liste.push(FEUCHTE_STELLEN[(erste + 1 + z.ganz(0, n - 2, 2)) % n] as Stelle);
+    liste.push(orte[(erste + 1 + z.ganz(0, n - 2, 2)) % n] as Stelle);
   return liste;
 }
 
 /** Mangel, der hinter einem Zeichen an dieser Stelle stecken kann. */
-export function mangelAn(a: Pick<Angebot, 'id' | 'wahr'>, stelle: Stelle, seed: string): Mangel | undefined {
+export function mangelAn(
+  a: Pick<Angebot, 'id' | 'objektart' | 'wahr'>,
+  stelle: Stelle,
+  seed: string,
+): Mangel | undefined {
   const feucht = a.wahr.maengel.find((m) => m.code === 'FEUCHTE');
   if (feucht && feuchteStellen(a, seed).includes(stelle)) return feucht;
   const typ = STELLE_BAUTEIL[stelle];
@@ -51,21 +56,21 @@ export function blickAuf(
       : pw('rundgang.harmlos.deutlich');
   const hinweis = pw(mangel ? 'rundgang.mangel.hinweis' : 'rundgang.harmlos.hinweis');
   const stufe: ZeichenStufe = u < deutlich ? 'DEUTLICH' : u < deutlich + hinweis ? 'HINWEIS' : 'UNAUFFAELLIG';
-  // Rohre sind nur in der Wohnung ein Posten (Sonderumlage), im eigenen Haus gäbe es dazu keinen Mangel.
-  const rohre = a.objektart === 'ETW' && z.ganz(0, 1, 2) === 1;
+  // In der Wohnung gehört beides der Gemeinschaft: Undichte Leitungen zeigen sich am Rohr oder als nasse Wand, der Ort verrät also nichts.
+  // Im eigenen Haus gäbe es zu harmlosen Rohren keinen Mangel, dort sitzt ein harmloses Zeichen immer an der Wand.
+  const etw = a.objektart === 'ETW';
+  const rohre = etw ? z.ganz(0, 1, 2) === 1 : mangel !== undefined && mangel.code !== 'FEUCHTE';
   return {
     stufe,
     variante,
     ...(stelle === 'HEIZUNG' ? { einbauJahr: bauteilVorKauf(a, seed, 'HEIZUNG').einbauJahr } : {}),
-    ...(stelle === 'KELLER' && stufe !== 'UNAUFFAELLIG'
-      ? { wo: mangel ? (mangel.code === 'FEUCHTE' ? 'WAND' : 'ROHRE') : rohre ? 'ROHRE' : 'WAND' }
-      : {}),
+    ...(stelle === 'KELLER' && stufe !== 'UNAUFFAELLIG' ? { wo: rohre ? 'ROHRE' : 'WAND' } : {}),
   };
 }
 
 /** Zweiter Blick auf ein Zeichen: Er liegt meistens richtig (`rundgang.genauer.treffer`). */
 export function genauerHinsehen(
-  a: Pick<Angebot, 'id' | 'wahr'>,
+  a: Pick<Angebot, 'id' | 'objektart' | 'wahr'>,
   stelle: Stelle,
   blick: Blick,
   seed: string,

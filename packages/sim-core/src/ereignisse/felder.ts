@@ -7,7 +7,9 @@
 import { bauteilVon } from '../gebaeude/bauteile.ts';
 import { gebaeudeOrNull } from '../gebaeude/select.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
+import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { lebenRuhig } from '../spieler/leben.ts';
 import { kuendigungsSchwelleCent } from '../vermietung/eskalation.ts';
 import { unveraendertSeit } from '../vermietung/mieterhoehung.ts';
 import type { Mietvertrag } from '../vermietung/typen.ts';
@@ -36,6 +38,12 @@ function bauteilAusgefallen(
 }
 
 export const EREIGNIS_FELDER: Readonly<Record<string, Leser>> = {
+  'spieler.leben': (s) => s.spieler.leben !== undefined,
+  'spieler.angestellt': (s) => s.spieler.beschaeftigung === 'ANGESTELLT',
+  /** Gerade läuft nichts Besonderes (Kurzarbeit, Krankheit, Probezeit …) und nichts wartet auf deine Entscheidung. */
+  'spieler.ruhig': (s, _, m) => lebenRuhig(s, m),
+  /** Die Schonzeit nach dem Spielstart ist vorbei. */
+  'spieler.nachSchonzeit': (s, _, m) => m - s.meta.startMonat >= pw('leben.schonzeit'),
   'einheit.status': (s, r) => {
     const id = r.einheitId ?? (r.objektId ? einheitIdFuer(r.objektId) : undefined);
     return id !== undefined && Object.hasOwn(s.einheiten, id) ? s.einheiten[id]?.status : undefined;

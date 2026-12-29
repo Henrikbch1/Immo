@@ -82,6 +82,20 @@ test.describe('Verkauf ohne Gratis-Gewinn (Z16)', () => {
       if (await page.getByText(/gehört dir nicht mehr/).isVisible()) break;
     }
     await expect(page.getByText(/gehört dir nicht mehr/)).toBeVisible();
+
+    // Die Akte: Ergebnis als Diagramm und Tabelle, danach im Bestand unter den geschlossenen Akten.
+    await expect(page.getByRole('heading', { level: 1, name: /^Geschlossene Akte: / })).toBeVisible();
+    await axePruefen(page, 'geschlossene Akte');
+    await page.getByRole('button', { name: 'Als Tabelle anzeigen' }).click();
+    await expect(page.getByRole('table', { name: 'Teile des Ergebnisses' })).toContainText('Verkaufskosten');
+    await axePruefen(page, 'geschlossene Akte als Tabelle');
+    await page.goto('./#/spiel/aktuell/bestand');
+    await page
+      .getByRole('region', { name: 'Geschlossene Akten' })
+      .getByRole('link', { name: /^Wohnung / })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: /^Geschlossene Akte: / })).toBeVisible();
+
     await page.goto('./#/spiel/aktuell/post');
     await expect(page.getByRole('tabpanel').getByRole('link', { name: /Verkauf vollzogen/ })).toBeVisible();
   });

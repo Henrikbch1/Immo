@@ -1,6 +1,11 @@
 import {
+  BESTANDSMIETE_QUELLE,
+  BESTANDSMIETE_STICHTAG,
+  bestandsmieteBund,
+  bestandsmieteFuer,
   type Parameter as DatenParameter,
   type Marktwert,
+  malFaktorBp,
   marktwerte,
   referenzregionFuer,
   regionaleQuellen,
@@ -13,6 +18,7 @@ import {
   herleitungDichte,
   VG250_DATENSATZ,
 } from '@immo/geo';
+import { ALLE_PARAMETER, type Lageklasse } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp, formatZahl } from '@immo/ui';
 import { type Ref, useMemo, useState } from 'react';
 import { formatDatum } from '../daten/aufbereitung.ts';
@@ -20,6 +26,13 @@ import { formatDichte, formatFlaecheQkm } from '../regionen/dichte.ts';
 import { grunderwerbsteuer, hebesatzSpanne, realsteuerDesLandes, statusAusDaten } from '../regionen/land.ts';
 import { mietrechtAnzeige } from '../regionen/mietrecht.ts';
 import { EBENE_TEXT } from '../regionen/tabelle.ts';
+import {
+  KAUFPREISFAKTOR,
+  kreisWertAus,
+  lageklasseVon,
+  type Kennzahl as MarktKennzahl,
+  STRUKTUR,
+} from '../spiel/kreiswert.ts';
 import { type Herkunft, HerkunftKarte } from './HerkunftKarte.tsx';
 import { Kennzahl } from './Kennzahl.tsx';
 
@@ -57,6 +70,45 @@ function marktHerkunft(m: Marktwert, titel: string, wert: string): Herkunft {
     quelle: quelleTitel(m.quelleId),
     stand: formatDatum(m.stand),
     ...(m.hinweis ? { hinweis: `${m.hinweis}${m.luecke ? ` Lücke ${m.luecke}.` : ''}` } : {}),
+  };
+}
+
+/** Rechenweg des Spiels von der Bestandsmiete des Kreises zu Angebotsmiete und Kaufpreis (`kreiswert.ts`). */
+function spielwertHerkunft(ars: string, kennzahl: MarktKennzahl, klasse: Lageklasse): Herkunft | undefined {
+  const miete = kreisWertAus(ars, 'angebotsmiete', klasse);
+  const k = kreisWertAus(ars, kennzahl, klasse);
+  if (!miete || !k) return undefined;
+  const angebot = malFaktorBp(miete.wert, miete.faktorBp);
+  const wert = malFaktorBp(k.wert, k.faktorBp);
+  const p = ALLE_PARAMETER[kennzahl === 'angebotsmiete' ? STRUKTUR[klasse] : KAUFPREISFAKTOR[klasse]];
+  const mieteSchritte = [
+    `${formatEuro(miete.wert)}${JE_QM} Miete im Bestand`,
+    `mal ${formatZahl(miete.faktorBp / 10_000, 2)} für neue Verträge in Lageklasse ${klasse}`,
+    `= ${formatEuro(angebot)}${JE_QM} Angebotsmiete`,
+  ];
+  const text =
+    kennzahl === 'angebotsmiete'
+      ? `${formatEuro(wert)}${JE_QM}`
+      : `${formatEuro(Math.round(wert / 100) * 100, { ganz: true })}${JE_QM}`;
+  return {
+    titel: kennzahl === 'angebotsmiete' ? 'Angebotsmiete im Spiel' : 'Kaufpreis im Spiel',
+    wert: text,
+    aussage:
+      kennzahl === 'angebotsmiete'
+        ? 'So hoch ist die Miete je m² bei neuen Verträgen, wenn ein Spiel beginnt. Danach bewegt sich der Markt.'
+        : 'So viel kostet eine Eigentumswohnung im Bestand je m², wenn ein Spiel beginnt. Danach bewegt sich der Markt.',
+    rechenweg:
+      kennzahl === 'angebotsmiete'
+        ? mieteSchritte
+        : [
+            ...mieteSchritte,
+            `mal 12 Monate, mal Kaufpreisfaktor ${formatZahl(k.faktorBp / 10_000, 1)}`,
+            `= ${text}`,
+          ],
+    status: 'GESCHÄTZT',
+    quelle: quelleTitel(BESTANDSMIETE_QUELLE),
+    stand: formatDatum(p.stand),
+    ...(p.hinweis ? { hinweis: p.hinweis } : {}),
   };
 }
 
@@ -130,7 +182,16 @@ export function RegionProfil({
 
   const referenz = gebiet ? referenzregionFuer(gebiet.ars) : undefined;
   const markt = referenz ? marktwerte.filter((m) => m.regionId === referenz.id) : [];
+  const bestand = gebiet ? bestandsmieteFuer(gebiet.ars) : bestandsmieteBund;
+  // Das Spiel rechnet nur mit Bestandswerten; gibt es keinen, leitet es sie aus der Bestandsmiete des Kreises ab (ZL).
+  const abgeleitet = (kennzahl: MarktKennzahl) =>
+    referenz && !markt.some((m) => m.kennzahl === kennzahl && m.gilt === 'BESTAND')
+      ? spielwertHerkunft(referenz.gebiete[0]?.ars ?? '', kennzahl, lageklasseVon(referenz.lageklasse))
+      : undefined;
+  const spielwerte = [abgeleitet('angebotsmiete'), abgeleitet('etwKaufpreis')].filter((x) => x !== undefined);
   const kaufpreis = markt.find((m) => m.kennzahl === 'etwKaufpreis');
+  const kaufpreisTitel =
+    kaufpreis?.gilt === 'NEUBAU' ? 'Kaufpreis Neubauwohnung' : 'Kaufpreis Eigentumswohnung';
   const miete = markt.find((m) => m.kennzahl === 'angebotsmiete');
   const grest = gebiet ? grunderwerbsteuer(gebiet.ars) : undefined;
   const hebesatz = gebiet ? hebesatzSpanne(gebiet.ars) : undefined;
@@ -196,7 +257,7 @@ export function RegionProfil({
       ) : null}
 
       <h3 className="mt-4 mb-2 text-lg font-semibold">Kennzahlen</h3>
-      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-x-6 gap-y-3">
         <Kennzahl
           titel="Einwohner"
           wert={einwohnerText}
@@ -309,7 +370,7 @@ export function RegionProfil({
         ) : null}
         {kaufpreis ? (
           <Kennzahl
-            titel="Kaufpreis Eigentumswohnung"
+            titel={kaufpreisTitel}
             wert={`${formatEuro(kaufpreis.wert, { ganz: true })}${JE_QM}`}
             status={statusAusDaten(kaufpreis.status)}
             zusatz={kaufpreis.segment}
@@ -317,7 +378,7 @@ export function RegionProfil({
               setHerkunft(
                 marktHerkunft(
                   kaufpreis,
-                  'Kaufpreis Eigentumswohnung',
+                  kaufpreisTitel,
                   `${formatEuro(kaufpreis.wert, { ganz: true })}${JE_QM}`,
                 ),
               )
@@ -335,9 +396,37 @@ export function RegionProfil({
             }
           />
         ) : null}
-        {gebiet && !kaufpreis && !miete ? (
-          <OhneWert titel="Kaufpreis und Miete" text="Noch nicht erfasst, Marktdaten folgen (Lücke LR-63)." />
+        {bestand ? (
+          <Kennzahl
+            titel="Miete im Bestand"
+            wert={`${formatEuro(bestand.centJeM2)}${JE_QM}`}
+            status="ABGELEITET"
+            zusatz={
+              gebiet?.ebene === 'gemeinde' ? 'Mittel des Kreises, laufende Verträge' : 'laufende Verträge'
+            }
+            onErklaeren={() =>
+              setHerkunft({
+                titel: 'Miete im Bestand',
+                wert: `${formatEuro(bestand.centJeM2)}${JE_QM}`,
+                aussage: `Durchschnittliche Nettokaltmiete aller vermieteten Wohnungen${gebiet ? (gebiet.ebene === 'land' ? ' im Land' : ' im Kreis') : ''}, auch mit alten Verträgen. Wer neu mietet, zahlt meist mehr.`,
+                rechenweg: [`Mittel über ${formatZahl(bestand.wohnungen)} Mietwohnungen im 1-km-Gitter`],
+                status: 'ABGELEITET',
+                quelle: quelleTitel(BESTANDSMIETE_QUELLE),
+                stand: formatDatum(BESTANDSMIETE_STICHTAG),
+              })
+            }
+          />
         ) : null}
+        {spielwerte.map((h) => (
+          <Kennzahl
+            key={h.titel}
+            titel={h.titel}
+            wert={h.wert}
+            status={h.status}
+            zusatz="Startwert für neue Spiele"
+            onErklaeren={() => setHerkunft(h)}
+          />
+        ))}
       </dl>
 
       {mietrecht ? (
@@ -386,7 +475,7 @@ export function RegionProfil({
                     {z.geschaetzt ? <span className="block text-muted italic">geschätzt</span> : null}
                   </td>
                   <td
-                    className={`${z.gueltig ? 'block' : 'hidden'} mittel:table-cell mittel:py-2 mittel:pr-3`}
+                    className={`${z.gueltig ? 'block' : 'hidden'} [overflow-wrap:normal] mittel:table-cell mittel:py-2 mittel:pr-3`}
                   >
                     <span aria-hidden className="text-muted mittel:hidden">
                       gültig:{' '}

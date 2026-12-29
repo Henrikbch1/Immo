@@ -4,6 +4,7 @@
  * Mieter und taucht hier nie auf (INV-24).
  */
 
+import { mitHeutigerMarktmiete } from '../angebote/marktmiete.ts';
 import { einheitenVon } from '../bestand/select.ts';
 import { bewertungParameter } from '../bewertung/parameter.ts';
 import { wertKern } from '../bewertung/wertkern.ts';
@@ -11,7 +12,9 @@ import type { AntragEingabe } from '../kalkulation/bankkennzahlen.ts';
 import { type Cents, cents } from '../kern/geld.ts';
 import { wahrheitNachWissen } from '../maengel/select.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
+import { inProbezeit, nettoNachLageCent, preisniveauBp } from '../spieler/leben.ts';
 import type { Welt } from '../welt/typen.ts';
+import { dasZuhause } from '../wohnen/select.ts';
 
 /** Summe der Buchungen einer Art je Objekt im jüngsten Monat, in dem die Art für das Objekt gebucht wurde. */
 function letzterMonat(
@@ -72,7 +75,8 @@ export function marktwertVon(s: Spielstand, objektId: string, welt: Welt | null)
   const region = s.regionen[o.regionId];
   const statisch = welt?.regionen.find((r) => r.id === o.regionId);
   if (!a || !region || !statisch) return o.kaufpreisCent;
-  return wertKern(statisch, region, wahrheitNachWissen(o, a.wahr), bewertungParameter());
+  const wahr = mitHeutigerMarktmiete(statisch, region, wahrheitNachWissen(o, a.wahr));
+  return wertKern(statisch, region, wahr, bewertungParameter());
 }
 
 /** Restschuld der ausgezahlten Darlehen eines Objekts. */
@@ -121,12 +125,23 @@ export function bestandAusHauptbuch(s: Spielstand, welt: Welt | null = null): An
 export function personVon(s: Spielstand): AntragEingabe['person'] {
   const sp = s.spieler;
   const f = sp.finanzen;
+  const zuhause = dasZuhause(s);
   return {
-    nettoMonatCent: cents(sp.nettoMonatCent),
-    beschaeftigung: sp.beschaeftigung === 'SELBSTAENDIG' ? 'SELBSTSTAENDIG' : 'UNBEFRISTET',
+    // Die Bank sieht deine letzten Abrechnungen: Kurzarbeit und Krankengeld zählen, in der Probezeit gilt die Stelle nicht als sicher (Z29).
+    nettoMonatCent: nettoNachLageCent(s, s.uhr.monat),
+    beschaeftigung:
+      sp.beschaeftigung === 'SELBSTAENDIG'
+        ? 'SELBSTSTAENDIG'
+        : inProbezeit(s, s.uhr.monat)
+          ? 'PROBEZEIT'
+          : 'UNBEFRISTET',
+    ...(sp.leben ? { preisniveauBp: preisniveauBp(s) } : {}),
     ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
     personen: sp.erwachsene,
-    wohnkostenMonatCent: cents(f.wohnkostenMonatCent),
+    // Im Eigentum zahlst du keine Miete, aber die Kosten, die sonst der Mieter trägt (Z29).
+    wohnkostenMonatCent: zuhause
+      ? letzterMonat(s.journal, zuhause.objekt.id, ['HAUSGELD_UMLAGEF'])
+      : cents(f.wohnkostenMonatCent),
     // Die Lebenshaltung des Profils enthält die Warmmiete; die Bank rechnet Wohnkosten getrennt (research/10 §2.4).
     lebenshaltungIstMonatCent: cents(Math.max(0, sp.lebenshaltungMonatCent - f.wohnkostenMonatCent)),
     ratenMonatCent: cents(f.ratenMonatCent),

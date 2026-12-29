@@ -131,13 +131,14 @@ describe('Golden-Hash (Determinismus, ADR 0004)', () => {
     // neuen Schritt nach (Würfe 1 bis 48 statt 0 bis 47, Regime, korrelierte Innovationen, Zins-Preis-Kopplung); der Stand
     // trägt jetzt `regime` und `regimeDauer`. Sonst unverändert.
     // ZR T5: neuer Hash. Ursache ist allein `meta.schemaVersion` 11: Mit 10 eingesetzt ergibt derselbe Stand den alten Hash.
+    // Z25 T4: neuer Hash. Ursache ist allein `meta.schemaVersion` 12: Mit 11 eingesetzt ergibt derselbe Stand den alten Hash.
     expect(spielstandHash(migriere(V1_FIXTURE))).toBe(
-      '389137f6963fa245598a0d1c0f8830c371c6663fc56a24b50c81da2c8f279ea4',
+      '9d85fd2906b9a045162ab9eaa0fa8e8e2f0fc6642c17f81f8ddf43d40bd4b697',
     );
     // Schema 2 (Fixture aus Z6, vor Z7 erzeugt) ergibt über v2 → v3 → … → v10 denselben Stand, bis auf den Makropfad:
     // die Fixture trägt den gespeicherten Pfad des P3-Modells (ohne Regime), die Migration rechnet ihn nicht neu (Z17 T1).
     expect(spielstandHash(migriere(V2_FIXTURE))).toBe(
-      '4247d07a97bf06baf40ec6e4d049c8cff3861685e12de06b45d179a82a63b6e5',
+      '6185d4bb139f3e3002ce4193cced82dfd4b1abb75b04cf82f660d59cbd7633ec',
     );
   });
 

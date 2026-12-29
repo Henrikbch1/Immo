@@ -2,10 +2,13 @@
  * Folgen übersehener Mängel (Sprint ZF): Was du beim Kauf nicht gesehen hast, kommt als Geld, Nachricht und Wert zurück.
  */
 import { describe, expect, it } from 'vitest';
+import { leeresWissen } from '../akquise/aufdeckung.ts';
 import type { Angebot, Mangel } from '../angebote/typen.ts';
 import { befehl, validieren } from '../befehle/befehle.ts';
 import type { Objekt } from '../bestand/typen.ts';
 import { sichtSpieler, sichtWahr } from '../bewertung/sichten.ts';
+import { neuerStapel } from '../dokumente/logik.ts';
+import { dokumenteSicht } from '../dokumente/select.ts';
 import { bauteilVon } from '../gebaeude/bauteile.ts';
 import { wertzuwachsCent } from '../gebaeude/massnahmen.ts';
 import { bauteilSichten, gebaeudeOrNull, mangelMinderungBp } from '../gebaeude/select.ts';
@@ -100,6 +103,31 @@ describe('Übergabe', () => {
 });
 
 describe('Folgen kosten Geld', () => {
+  it('Sonderumlage mit gelesenem Protokoll: Die Nachricht nennt den Punkt und dass du ihn überlesen hattest (Z25)', () => {
+    const s = kauf(M.SONDERUMLAGE);
+    const id = objekt(s).angebotId;
+    const d = neuerStapel(objekt(s).nlw, 2);
+    const gelesen: Spielstand = {
+      ...s,
+      wissen: {
+        ...s.wissen,
+        [id]: {
+          ...(s.wissen[id] ?? leeresWissen()),
+          dokumente: { ...d, offen: false, selbst: true, gelesen: ['PROTOKOLL'] },
+        },
+      },
+    };
+    const [n] = post(monate(gelesen, WELT, 24), 'MANGEL_ENTDECKT');
+    expect(n?.params).toMatchObject({ papierStand: 'UEBERLESEN', papierStelle: 'PROTOKOLL.MASSNAHME' });
+    // Dieselbe Stelle, die nach dem Kauf auch die Seite Unterlagen als überlesen zeigt (Q27).
+    const blatt = dokumenteSicht(gelesen, id)?.dokumente.find((x) => x.art === 'PROTOKOLL')?.blatt;
+    const stelle = blatt?.stellen[Number(n?.params.papierNr) - 1];
+    expect(stelle).toMatchObject({
+      id: 'PROTOKOLL.MASSNAHME',
+      aufloesung: { ueberlesen: true, urteil: 'WICHTIG' },
+    });
+  });
+
   it('Sonderumlage: Die Gemeinschaft beschließt das Dach, dein Anteil entspricht dem Mangel', () => {
     const mit = monate(kauf(M.SONDERUMLAGE), WELT, 24);
     const ohne = monate(kauf(), WELT, 24);

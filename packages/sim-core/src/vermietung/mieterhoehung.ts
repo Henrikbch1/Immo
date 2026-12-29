@@ -20,6 +20,7 @@ import { regionStatisch, type Welt } from '../welt/typen.ts';
 import type { SchrittKontext } from '../zeit/engine.ts';
 import { mietvertragOrNull } from './eskalation.ts';
 import { entscheidung, info } from './meldung.ts';
+import { gedeckelterAnstieg, indexDeckelGilt, staffelEnde, staffelLaeuft, stufeWirksam } from './mietart.ts';
 import { einheitOrNull, mietgrenze } from './select.ts';
 import type { Einheit, ErhoehungsGrundlage, Mieterhoehung, Mietvertrag } from './typen.ts';
 
@@ -92,6 +93,8 @@ export interface IndexAnpassung {
   basis: number;
   aktuell: number;
   mieteCent: Cents;
+  /** Miete ohne Deckel, nur wenn der Deckel in angespannten Gebieten die Anpassung verkleinert. */
+  ohneDeckelCent?: Cents;
   fruehesterVersand: MonthIndex;
   wirksamAb: MonthIndex;
 }
@@ -128,7 +131,7 @@ export function mieteAm(mv: Mietvertrag, monat: MonthIndex): Cents {
 }
 
 /** Monat, seit dem die Miete unverändert ist. */
-export function unveraendertSeit(mv: Mietvertrag): MonthIndex {
+export function unveraendertSeit(mv: Pick<Mietvertrag, 'beginn' | 'letzteErhoehung'>): MonthIndex {
   return mv.letzteErhoehung ?? mv.beginn;
 }
 
@@ -146,7 +149,9 @@ export function wirksamAb(
   return plusMonate(versand, pw(id));
 }
 
-export function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'] {
+export function sperrfristen(
+  mv: Pick<Mietvertrag, 'beginn' | 'letzteErhoehung'>,
+): ErhoehungsPruefung['sperrfristen'] {
   const wirk = pw('lease.mieterhoehung.wirksam558');
   return {
     // Unverändert seit u; Wirksamkeit = Versand + 3; 15 Monate ⇒ Versand ≥ u + 12.
@@ -159,19 +164,43 @@ export function sperrfristen(mv: Mietvertrag): ErhoehungsPruefung['sperrfristen'
   };
 }
 
-/** Indexanpassung (§ 557b): neue Miete aus dem VPI-Verhältnis; die Miete bleibt bis zur Wirksamkeit ein Jahr unverändert. */
-function indexFuer(s: Spielstand, mv: Mietvertrag, stichtag: MonthIndex): IndexAnpassung | undefined {
-  if (mv.art !== 'INDEX' || mv.indexBasis === undefined || !(mv.indexBasis > 0)) return undefined;
-  const aktuell = vpiNiveau(s);
-  const erfuellt = plusMonate(
+/** Frühester Versand einer Indexanpassung: Die Miete bleibt bis zur Wirksamkeit mindestens ein Jahr unverändert. */
+export function indexFruehestens(mv: Pick<Mietvertrag, 'beginn' | 'letzteErhoehung'>): MonthIndex {
+  return plusMonate(
     unveraendertSeit(mv),
     pw('lease.mieterhoehung.indexSperre') - pw('lease.mieterhoehung.wirksamIndex'),
   );
-  const frueh = Math.max(stichtag, erfuellt) as MonthIndex;
+}
+
+/**
+ * Indexanpassung (§ 557b): neue Miete aus dem VPI-Verhältnis; die Miete bleibt bis zur Wirksamkeit ein Jahr unverändert. In angespannten
+ * Gebieten zählt vom Anstieg über drei Prozent im Jahr nur die Hälfte (LR-48).
+ */
+function indexFuer(
+  s: Spielstand,
+  welt: Welt,
+  regionId: string | undefined,
+  mv: Mietvertrag,
+  stichtag: MonthIndex,
+): IndexAnpassung | undefined {
+  if (mv.art !== 'INDEX' || mv.indexBasis === undefined || !(mv.indexBasis > 0)) return undefined;
+  const aktuell = vpiNiveau(s);
+  const frueh = Math.max(stichtag, indexFruehestens(mv)) as MonthIndex;
+  const voll = indexMieteCent(mv.kaltmieteCent, aktuell, mv.indexBasis);
+  const anstieg = aktuell / mv.indexBasis - 1;
+  const mieteCent =
+    regionId !== undefined && indexDeckelGilt(welt, regionId, stichtag)
+      ? cents(
+          roundHalfAwayFromZero(
+            mv.kaltmieteCent * (1 + gedeckelterAnstieg(anstieg, stichtag - unveraendertSeit(mv))),
+          ),
+        )
+      : voll;
   return {
     basis: mv.indexBasis,
     aktuell,
-    mieteCent: indexMieteCent(mv.kaltmieteCent, aktuell, mv.indexBasis),
+    mieteCent,
+    ...(mieteCent < voll ? { ohneDeckelCent: voll } : {}),
     fruehesterVersand: frueh,
     wirksamAb: wirksamAb(frueh, 'INDEX_557B'),
   };
@@ -209,7 +238,7 @@ function modernisierungsGrund(s: Spielstand, e: Einheit, mv: Mietvertrag): Grund
     if (u.ergebnis?.zulaessig) return undefined;
     const g = u.ergebnis?.grund;
     grund =
-      g === 'STAFFEL_VEREINBART' || mv.art === 'STAFFEL'
+      g === 'STAFFEL_VEREINBART' || staffelLaeuft(mv, s.uhr.monat)
         ? 'STAFFEL_VEREINBART'
         : g === 'INDEX_VEREINBART' || mv.art === 'INDEX'
           ? 'UMLAGE_BEI_INDEXMIETE'
@@ -234,8 +263,10 @@ export function pruefeErhoehung(
   const e = einheitOrNull(s, mv.einheitId);
   if (!e) throw new RangeError(`Einheit unbekannt: ${mv.einheitId}`);
   const sperren = sperrfristen(mv);
+  const staffelt = staffelLaeuft(mv, stichtag);
   const frueh = Math.max(
     stichtag,
+    staffelEnde(mv) ?? stichtag,
     sperren.unveraendert15ErfuelltAb,
     sperren.seitLetzter12ErfuelltAb,
   ) as MonthIndex;
@@ -259,7 +290,7 @@ export function pruefeErhoehung(
   });
 
   let vergleich: GrundCode | undefined = gesperrt;
-  if (!vergleich && mv.art === 'STAFFEL') vergleich = 'STAFFEL_VEREINBART';
+  if (!vergleich && staffelt) vergleich = 'STAFFEL_VEREINBART';
   else if (!vergleich && mv.art === 'INDEX') vergleich = 'INDEX_VEREINBART';
   else if (
     !vergleich &&
@@ -268,7 +299,7 @@ export function pruefeErhoehung(
     vergleich = 'SPERRFRIST';
   else if (!vergleich && grenzen && grenzen.maximumCent <= mv.kaltmieteCent) vergleich = 'KEIN_SPIELRAUM';
 
-  const idx = indexFuer(s, mv, stichtag);
+  const idx = indexFuer(s, welt, s.objekte[e.objektId]?.regionId, mv, stichtag);
   const index: GrundCode | undefined =
     gesperrt ??
     (mv.art !== 'INDEX'
@@ -280,8 +311,7 @@ export function pruefeErhoehung(
           : idx.mieteCent <= mv.kaltmieteCent
             ? 'KEIN_SPIELRAUM'
             : undefined);
-  const staffel: GrundCode | undefined =
-    gesperrt ?? (mv.art === 'STAFFEL' ? 'STAFFEL_AUTOMATISCH' : 'KEINE_STAFFEL');
+  const staffel: GrundCode | undefined = gesperrt ?? (staffelt ? 'STAFFEL_AUTOMATISCH' : 'KEINE_STAFFEL');
   const modernisierung = gesperrt ?? modernisierungsGrund(s, e, mv);
 
   return {
@@ -443,14 +473,27 @@ export function mieterhoehungB06(ctx: SchrittKontext): void {
             x.ab <= monat && x.ab > (mv.letzteErhoehung ?? mv.beginn) && x.kaltmieteCent !== mv.kaltmieteCent,
         )
         .pop();
-      if (stufe) {
-        neu.push(mitErhoehung(mv, stufe.kaltmieteCent, stufe.ab));
+      const miete =
+        stufe && ctx.welt
+          ? stufeWirksam(mietgrenze(s, ctx.welt, e.id), mv.kaltmieteCent, stufe.kaltmieteCent)
+          : stufe?.kaltmieteCent;
+      if (stufe && miete !== undefined) {
+        // Auch eine Stufe, die an der Mietpreisbremse scheitert, ist damit entschieden: Es zählt der Monat ihrer Fälligkeit.
+        neu.push(
+          miete > mv.kaltmieteCent
+            ? mitErhoehung(mv, miete, stufe.ab)
+            : {
+                ...mv,
+                staffel: mv.staffel.map((x) => (x.ab === stufe.ab ? { ...x, kaltmieteCent: miete } : x)),
+              },
+        );
         ctx.melde(
           info('MIETERHOEHUNG_WIRKT', monat, mv.id, {
             mvId: mv.id,
             einheitId: e.id,
-            kaltmieteCent: stufe.kaltmieteCent,
+            kaltmieteCent: miete,
             grundlage: 'STAFFEL_557A',
+            ...(miete < stufe.kaltmieteCent ? { vereinbartCent: stufe.kaltmieteCent } : {}),
           }),
         );
         continue;

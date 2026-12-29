@@ -2,6 +2,7 @@
  * Lesesicht auf das Netzwerk: je möglichem Kontakt Name, Beziehung, was sie heute bringt, was als Nächstes frei wird und was
  * ein Treffen kostet und ändert (Folgenvorschau, ändert nichts, INV-08).
  */
+import { eigeneBanken } from '../bank/profile.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
@@ -68,7 +69,9 @@ export function kontaktOrNull(s: Pick<Spielstand, 'netzwerk'>, id: string): Kont
 export function kontaktMoeglich(s: Pick<Spielstand, 'regionen' | 'bank'>, id: string): boolean {
   const k = teileKontaktId(id);
   if (!k) return false;
-  return Object.hasOwn(k.rolle === 'BANKBERATER' ? s.bank.banken : s.regionen, k.bezug);
+  // Einen Berater hast du nur bei deinen eigenen Banken, nicht bei denen des Vermittlers (Z24).
+  if (k.rolle === 'BANKBERATER') return eigeneBanken(s).some((b) => b.id === k.bezug);
+  return Object.hasOwn(s.regionen, k.bezug);
 }
 
 export function kontaktStufe(beziehung: number): Exclude<KontaktStufe, 'UNBEKANNT'> {

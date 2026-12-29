@@ -12,6 +12,7 @@ import { jahrVon, type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
+import { lebenshaltungCent } from '../wohnen/select.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { jahresabschlussOrNull } from '../zeit/jahresabschluss.ts';
 import {
@@ -121,7 +122,7 @@ export function meilensteineErfuellt(s: Spielstand, welt: Welt | null): Set<Meil
   if (entschuldet(s)) aus.add('M10');
   if (kriseUeberstanden(s)) aus.add('M12');
   if (nettovermoegenBand(s, welt).nominal.mitteCent >= pw('wertung.m14.nettovermoegen')) aus.add('M14');
-  if (voll && f.nachSteuernCent >= s.spieler.lebenshaltungMonatCent * f.monate) aus.add('M15');
+  if (voll && f.nachSteuernCent >= lebenshaltungCent(s) * f.monate) aus.add('M15');
   return aus;
 }
 

@@ -16,19 +16,19 @@ test('Markt beginnt mit der eigenen Region, alle Angebote kommen in Portionen, R
   await expect(page.getByText(/Angebote in deiner Region, Stadt Bremen/)).toBeVisible();
   expect(await bildschirme(page)).toBeLessThan(12);
 
-  await page.getByRole('button', { name: /^Alle \d+ Angebote zeigen$/ }).click();
+  await page.getByRole('button', { name: /^Alle [\d.]+ Angebote zeigen$/ }).click();
   await expect(page).toHaveURL(/region=alle/);
-  await expect(page.getByText(/^25 von \d+ Angeboten zu sehen/)).toBeVisible();
+  await expect(page.getByText(/^25 von [\d.]+ Angeboten zu sehen/)).toBeVisible();
   expect(await bildschirme(page)).toBeLessThan(12);
   await page.getByRole('button', { name: 'Weitere 25 anzeigen' }).click();
-  await expect(page.getByText(/^50 von \d+ Angeboten zu sehen/)).toBeVisible();
+  await expect(page.getByText(/^50 von [\d.]+ Angeboten zu sehen/)).toBeVisible();
 
   // Die letzte sichtbare Karte öffnen und zurück: Portion, Position und Fokus stimmen wieder.
   const id = (await karten.last().getAttribute('data-angebot-id')) as string;
   await karten.last().click();
   await expect(page.getByRole('heading', { level: 1, name: /^Exposé/ })).toBeVisible();
   await page.goBack();
-  await expect(page.getByText(/^50 von \d+ Angeboten zu sehen/)).toBeVisible();
+  await expect(page.getByText(/^50 von [\d.]+ Angeboten zu sehen/)).toBeVisible();
   await expect(page.locator(`a[data-angebot-id="${id}"]`)).toBeFocused();
   // Von oben prüfen: mitten in der Liste kann die feste Kopfzeile einen 44 px hohen Stern gerade zur Hälfte verdecken,
   // axe meldet das als zu kleines Ziel.

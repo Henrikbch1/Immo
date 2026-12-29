@@ -1,4 +1,10 @@
-import { type ObjektDetail, objektDetail, objektIds, type Spielstand } from '@immo/sim-core';
+import {
+  geschlosseneAkte,
+  type ObjektDetail,
+  objektDetail,
+  objektIds,
+  type Spielstand,
+} from '@immo/sim-core';
 import { formatZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
@@ -16,6 +22,7 @@ import { bestandSumme, CASHFLOW_OFFEN, ERSTER_MONAT, statusZeilen } from './ansi
 export function Bestand() {
   const { stand, ladezustand } = useSpiel();
   const ids = stand ? objektIds(stand).sort(nachNummer) : [];
+  const verkauft = stand !== null && Object.keys(stand.verkauf.vollzogen).length > 0;
 
   return (
     <div className="max-w-5xl">
@@ -26,16 +33,56 @@ export function Bestand() {
         <p className="text-muted">Dein Spielstand wird geladen.</p>
       ) : (
         <div className="mt-3 rounded-blatt border border-dashed border-border-control p-6">
-          <p className="m-0 text-lg font-medium">Noch kein Objekt</p>
+          <p className="m-0 text-lg font-medium">{verkauft ? 'Gerade kein Objekt' : 'Noch kein Objekt'}</p>
           <p className="mt-1 text-muted">
-            Nach dem ersten Kauf erscheinen hier deine Objekte mit Einheiten, Mietern und Finanzierung.
+            Nach dem {verkauft ? 'nächsten' : 'ersten'} Kauf erscheinen hier deine Objekte mit Einheiten,
+            Mietern und Finanzierung.
           </p>
           <Link to="/spiel/$spielId/markt" params={{ spielId: SPIEL_ID }} className={knopfPrimaer}>
             Zum Markt
           </Link>
         </div>
       )}
+      {stand ? <GeschlosseneAkten stand={stand} /> : null}
     </div>
+  );
+}
+
+/** Verkaufte Objekte, das letzte zuerst, mit dem, was der Kauf gebracht hat (Z27 T5). */
+function GeschlosseneAkten({ stand }: { stand: Spielstand }) {
+  const akten = Object.keys(stand.verkauf.vollzogen)
+    .map((id) => geschlosseneAkte(stand, id))
+    .filter((a) => a !== null)
+    .sort((x, y) => y.bis - x.bis || nachNummer(y.objektId, x.objektId));
+  const { sichtbar, mehr } = usePortion(akten.length);
+  if (akten.length === 0) return null;
+  return (
+    <section aria-labelledby="akten-titel" className="mt-10">
+      <h2 id="akten-titel" className="mt-0 mb-2 text-xl">
+        Geschlossene Akten
+      </h2>
+      <ul className="m-0 list-none border-t border-border-decor p-0">
+        {akten.slice(0, sichtbar).map((a) => (
+          <li
+            key={a.objektId}
+            className="flex flex-wrap items-baseline justify-between gap-x-8 border-b border-border-decor py-3"
+          >
+            <span>
+              <ObjektLink objektId={a.objektId} className={`${textLinkZiel} font-medium`}>
+                {objektName(stand, a.objektId)}
+              </ObjektLink>
+              <span className="block text-sm text-muted">
+                {monatLang(a.ab)} bis {monatLang(a.bis)}
+              </span>
+            </span>
+            <span className="tabular">
+              {euro(Math.abs(a.gewinnCent), true)} {a.gewinnCent >= 0 ? 'Gewinn' : 'Verlust'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <PortionsEnde sichtbar={sichtbar} gesamt={akten.length} was="Akten" onMehr={mehr} />
+    </section>
   );
 }
 

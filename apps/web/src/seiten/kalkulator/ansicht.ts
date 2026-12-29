@@ -17,25 +17,6 @@ import {
 import { formatZahl } from '@immo/ui';
 import { gueltig } from '../../komponenten/Zahlenfeld.tsx';
 
-export const LAENDER: Record<Bundesland, string> = {
-  BW: 'Baden-Württemberg',
-  BY: 'Bayern',
-  BE: 'Berlin',
-  BB: 'Brandenburg',
-  HB: 'Bremen',
-  HH: 'Hamburg',
-  HE: 'Hessen',
-  MV: 'Mecklenburg-Vorpommern',
-  NI: 'Niedersachsen',
-  NW: 'Nordrhein-Westfalen',
-  RP: 'Rheinland-Pfalz',
-  SL: 'Saarland',
-  SN: 'Sachsen',
-  ST: 'Sachsen-Anhalt',
-  SH: 'Schleswig-Holstein',
-  TH: 'Thüringen',
-};
-
 export const P_ZINS = PARAMETER['darlehen.sollzins.beispiel2026'];
 export const P_TILGUNG = PARAMETER['darlehen.anfangstilgung.standard'];
 export const P_MAKLER = ALLE_PARAMETER['knk.makler.kaeuferSatz'];
@@ -64,7 +45,8 @@ export interface KalkulatorEingabe {
 export function eingabeAusObjekt(o: KalkulationsEingabe): KalkulatorEingabe {
   return {
     kaufpreis: euroText(o.kaufpreis),
-    flaeche: formatZahl(o.flaeche),
+    // So genau wie im Exposé, sonst rechnet das Formular mit einer anderen Fläche als die Marktliste.
+    flaeche: formatZahl(o.flaeche, Number.isInteger(o.flaeche) ? 0 : 2),
     miete: euroText(o.mieteMonat),
     hausgeld: euroText(o.hausgeldMonat),
     nichtUmlagefaehig: euroText(o.hausgeldNichtUmlagefaehigMonat),

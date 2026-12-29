@@ -21,22 +21,22 @@ const mit = (objekte: Spielstand['objekte'], einheiten: Spielstand['einheiten'])
 });
 
 describe('Namen von Objekten und Einheiten (U-06)', () => {
-  it('Wohnung mit Ort und Fläche, keine Kennung', () => {
+  it('Wohnung mit Straße und Ort, keine Kennung', () => {
     const name = objektName(basis, 'O1');
-    expect(name).toMatch(/^Wohnung Bremen, \d+ m²$/);
+    expect(name).toMatch(/^Wohnung \S+(straße|weg), Bremen$/);
     expect(einheitName(basis, 'E1')).toBe(name);
     expect(einheitKurz('E1')).toBe('Wohnung');
     expect(objektBeschreibung(basis, 'O1')).toMatch(/^Eigentumswohnung, [\d,]+\sm², Baujahr \d{4}$/);
     expect(['O10', 'O2', 'O1'].sort(nachNummer)).toEqual(['O1', 'O2', 'O10']);
   });
 
-  it('Haus mit Zahl der Einheiten, Einheit mit Nummer', () => {
+  it('Haus mit Straße und Ort, Einheit mit Nummer', () => {
     const s = mit(
       { O2: { ...o1, id: 'O2', art: 'MFH' } },
       { 'E2-1': { ...e1, id: 'E2-1', objektId: 'O2' }, 'E2-2': { ...e1, id: 'E2-2', objektId: 'O2' } },
     );
-    expect(objektName(s, 'O2')).toBe('Haus Bremen, 2 Einheiten');
-    expect(einheitName(s, 'E2-2')).toBe('Wohnung 2, Haus Bremen, 2 Einheiten');
+    expect(objektName(s, 'O2')).toMatch(/^Haus \S+, Bremen$/);
+    expect(einheitName(s, 'E2-2')).toBe(`Wohnung 2, ${objektName(s, 'O2')}`);
   });
 
   it('gleiche Namen bekommen ihre Nummer, verkaufte Objekte zählen mit und bleiben benannt', () => {
@@ -52,7 +52,7 @@ describe('Namen von Objekten und Einheiten (U-06)', () => {
         vollzogen: { O1: { objektId: 'O1', objekt: o1, einheiten: [e1] } as never },
       },
     };
-    expect(objektNameMitStand(verkauft, 'O1')).toMatch(/^Wohnung Bremen, \d+ m² \(verkauft\)$/);
+    expect(objektNameMitStand(verkauft, 'O1')).toMatch(/^Wohnung \S+, Bremen \(verkauft\)$/);
     expect(objektName(basis, 'O99')).toBe('Unbekanntes Objekt');
   });
 

@@ -182,6 +182,7 @@ describe('Tabellensortierung und Filter', () => {
       gebiet: { ars, name, ebene: 'gemeinde', bez: '', einwohner: 1, flaecheHa: 1 },
       dichte: 100,
       mpb: '',
+      mieteCent: 0,
       referenz: false,
     });
     const eingabe = [z('2', 'Au'), z('1', 'Au')];

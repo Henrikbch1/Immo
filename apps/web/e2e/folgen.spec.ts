@@ -20,7 +20,7 @@ test.describe('Folgen übersehener Mängel (ZF)', () => {
     await neuesSpiel(page);
     await page.goto('./#/spiel/aktuell/markt?region=R01&sort=preis');
     await page
-      .getByRole('link', { name: /Eigentumswohnung/ })
+      .getByRole('link', { name: /Wohnung \S+, / })
       .first()
       .click();
     await expect(page.getByRole('button', { name: /^Gutachter bestellen/ })).toBeVisible();

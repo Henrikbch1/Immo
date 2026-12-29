@@ -8,7 +8,11 @@ import { imJanuar, TEST_WELT } from '../abrechnung/testHilfe.ts';
 
 const holder = vi.hoisted(() => ({ store: null as SpielStore | null }));
 
-vi.mock('../../spiel/welt.ts', () => ({ weltDerApp: () => TEST_WELT_REF.welt }));
+vi.mock('../../spiel/welt.ts', () => ({
+  weltDerApp: () => TEST_WELT_REF.welt,
+  weltFuerNeuesSpiel: () => TEST_WELT_REF.welt,
+  waehleWelt: () => {},
+}));
 const TEST_WELT_REF = vi.hoisted(() => ({ welt: null as unknown }));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
@@ -92,9 +96,9 @@ describe('Steuern-Seite', () => {
     holder.store = await storeMit(imJanuar());
     render(<Steuern suche={{ jahr: 2027 }} />);
     expect(screen.getAllByText(/Gebäudeanteil geschätzt/).length).toBeGreaterThan(0);
-    fireEvent.change(screen.getByLabelText(/Bodenanteil, Wohnung Bremen/), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText(/Bodenanteil, Wohnung \S+, Bremen/), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aufteilung festlegen' }));
-    expect(await screen.findByText(/Aufteilung für „Wohnung Bremen, .*“ festgelegt\./)).toBeTruthy();
+    expect(await screen.findByText(/Aufteilung für „Wohnung \S+, Bremen.*“ festgelegt\./)).toBeTruthy();
     const stand = holder.store.get().stand as Spielstand;
     expect(Object.values(stand.steuer.objekte)[0]?.bodenanteilBp).toBe(2_500);
   });

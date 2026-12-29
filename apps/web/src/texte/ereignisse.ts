@@ -92,8 +92,33 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'ev.EP1.titel': 'Im Alltag ändert sich etwas',
   'ev.EP1.text':
     'Ein Ereignis in deinem Leben, ein Umzug, ein Jobwechsel oder eine größere Anschaffung, kostet Zeit und Geld. Ein Liquiditätspuffer fängt solche Monate auf. Das Ereignis hat im Spiel noch keine Geldwirkung.',
+  'ev.EP2.titel': 'Dir wird eine neue Stelle angeboten',
+  'ev.EP2.text':
+    'Eine andere Firma will dich haben und zahlt mehr. Die Einarbeitung kostet Zeit, und für die Bank gilt dein Einkommen in der Probezeit noch nicht als sicher. Wenn du gerade ein Darlehen brauchst, überleg dir den Zeitpunkt.',
+  'ev.EP3.titel': 'Deine Firma meldet Kurzarbeit an',
+  'ev.EP3.text':
+    'Ab nächstem Monat arbeitest du nur noch die Hälfte. Die Arbeitsagentur ersetzt einen Teil des fehlenden Lohns, aber nicht alles. Deine Raten laufen in voller Höhe weiter.',
+  'ev.EP4.titel': 'Du fällst für längere Zeit krank aus',
+  'ev.EP4.text':
+    'Die sechs Wochen Lohnfortzahlung sind vorbei. Ab nächstem Monat zahlt die Krankenkasse, das ist weniger als dein Gehalt. Um deine Immobilien musst du dich trotzdem kümmern, selbst oder mit Hilfe.',
+  'ev.EP5.titel': 'Dein Auto ist kaputt',
+  'ev.EP5.text':
+    'Die Werkstatt nennt dir einen Preis für die Reparatur. Ohne Auto dauert jeder Weg zu Besichtigungen und Mietern länger.',
+  'ev.EP6.titel': 'Deine Firma belohnt dich',
+  'ev.EP6.text': 'Es war ein gutes Jahr. Du kannst dir eine Prämie auszahlen lassen oder freie Tage nehmen.',
+  'ev.EP7.titel': 'Ein Kunde will dich für ein großes Projekt',
+  'ev.EP7.text':
+    'Der Auftrag bringt einige Monate lang deutlich mehr Geld. In dieser Zeit bleibt wenig für deine Immobilien übrig.',
   'lern.mietausfall':
     'Ein Mieter, der zahlt, ist wichtiger als jeder Hebel. Schriftlich zu reagieren schützt dich, wenn es später vor Gericht geht.',
+  'lern.probezeit':
+    'Viele Banken geben in der Probezeit kein Darlehen, weil dir in dieser Zeit leichter gekündigt werden kann. Im Spiel lehnt so lange jede Bank ab. In Wirklichkeit helfen manchmal eine Übernahmezusage der Firma oder ein zweiter Kreditnehmer.',
+  'lern.kurzarbeit':
+    'Kurzarbeitergeld ersetzt 60 Prozent des Nettolohns, der ausfällt, mit Kind 67 Prozent. Gerechnet wird mit Pauschalen. Wer nur knapp über seinen Raten verdient, braucht dafür ein Polster.',
+  'lern.krankengeld':
+    'Krankengeld beträgt 70 Prozent vom Brutto, höchstens 90 Prozent vom Netto. Davon gehen noch Sozialbeiträge ab. Für dieselbe Krankheit gibt es in drei Jahren höchstens 78 Wochen, die Lohnfortzahlung zählt mit.',
+  'lern.zeitgeld':
+    'Zeit ist bei Immobilien auch Geld wert. Wer selbst besichtigt, verwaltet und verhandelt, spart Gebühren und findet mehr.',
   'lern.raeumung':
     'Eine Räumung ist ein gerichtliches Verfahren. Eigenmächtiges Räumen ist verboten und kann dich teuer zu stehen kommen.',
   'lern.stundung':
@@ -193,6 +218,18 @@ export const EREIGNIS_OPTION_TEXTE: Readonly<Record<string, string>> = {
   'E-M2-verkaeufer-gegenangebot/ablehnen': 'Ablehnen',
   'E-M2-verkaeufer-gegenangebot/ok': 'Verstanden',
   'E-P1-lebensereignis/verstanden': 'Verstanden',
+  'E-P2-stelle/wechseln': 'Stelle wechseln',
+  'E-P2-stelle/bleiben': 'Bleiben',
+  'E-P3-kurzarbeit/sparen': 'Ausgaben senken',
+  'E-P3-kurzarbeit/weiter': 'Weiterleben wie bisher',
+  'E-P4-krankheit/hilfe': 'Hilfe bezahlen',
+  'E-P4-krankheit/allein': 'Selbst weitermachen',
+  'E-P5-auto/reparieren': 'Reparieren lassen',
+  'E-P5-auto/ohne': 'Ohne Auto auskommen',
+  'E-P6-praemie/geld': 'Prämie auszahlen lassen',
+  'E-P6-praemie/zeit': 'Freie Tage nehmen',
+  'E-P7-auftrag/annehmen': 'Auftrag annehmen',
+  'E-P7-auftrag/ablehnen': 'Absagen',
 };
 
 export const EREIGNIS_TEXT_SCHLUESSEL: ReadonlySet<string> = new Set(Object.keys(EREIGNIS_TEXTE));

@@ -10,6 +10,7 @@ import type {
 import { richtungVon } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
+import { schnittWirkung } from '../../spiel/schnitt.ts';
 import { textLink } from '../knopf.ts';
 import { type Befund, befunde, HIMMEL } from './befunde.ts';
 import { formatRaum, GrundrissZeichnung, raumM2, raumName } from './GrundrissZeichnung.tsx';
@@ -218,7 +219,8 @@ function PlanTafel({
 
       <details open={erklaeren} className="mt-5 border-t border-border-decor pt-2">
         <summary className="min-h-11 cursor-pointer py-2 font-medium">Was am Schnitt auffällt</summary>
-        <p className="mt-1 mb-3 text-lg font-medium">{URTEIL[schnitt.urteil]}</p>
+        <p className="mt-1 mb-1 text-lg font-medium">{URTEIL[schnitt.urteil]}</p>
+        <p className="mt-0 mb-3 max-w-prose">{schnittWirkung(schnitt.punkte)}</p>
         <Befunde g={g} schnitt={schnitt} hervor={hervor} setHervor={setHervor} />
         <p className="mt-4 mb-0 text-sm text-muted">
           Gezeichnet nach Fläche und Baujahr aus dem Exposé. Die Einschätzung folgt Faustregeln und ist

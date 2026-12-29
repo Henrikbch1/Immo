@@ -40,9 +40,12 @@ export function schuldenGesamt(s: Pick<Spielstand, 'darlehen'>): Cents {
   );
 }
 
-export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null): Kreditrahmen {
-  const person = personVon(s);
-  const eingabeA: AntragEingabe = {
+/**
+ * Antrag ohne Objekt: dein Haushalt, dein Geld und dein Bestand, Kaufpreis und Darlehen null. Grundlage für den Kreditrahmen
+ * und die Finanzierungsbestätigung (`bestaetigung.ts`), damit beide dieselbe Rechnung verwenden (AK-S29-1).
+ */
+export function antragOhneObjekt(s: Spielstand, welt: Welt | null = null): AntragEingabe {
+  return {
     objekt: {
       kaufpreisCent: cents(0),
       marktwertCent: cents(0),
@@ -57,12 +60,17 @@ export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null
     // Banken mit Stresszins plus Tilgung rechnen mit der üblichen Anfangstilgung, sonst wäre der Rahmen zu hoch.
     anfTilgungBp: bp(pw('darlehen.anfangstilgung.standard')),
     ekEinsatzCent: cents(0),
-    person,
+    person: personVon(s),
     liquideCent: cents(s.konten.giroCent),
     bestand: bestandAusHauptbuch(s, welt),
     zugesagtCent: zugesagtOffen(s),
     unterlagen: [],
   };
+}
+
+export function kreditrahmen(s: Spielstand, bank: Bank, welt: Welt | null = null): Kreditrahmen {
+  const eingabeA = antragOhneObjekt(s, welt);
+  const person = eingabeA.person;
   const ansatz = bankAnsatz(bank.werte, person.personen, bank.profil);
   const r = bankrechnung(eingabeA, ansatz);
 

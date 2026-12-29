@@ -1,5 +1,5 @@
 import type { GebieteIndex, GebietsEbene } from '@immo/geo';
-import { formatZahl } from '@immo/ui';
+import { formatEuro, formatZahl } from '@immo/ui';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import {
 
 const ZEILENHOEHE = 48;
 const SPALTEN =
-  'grid grid-cols-[minmax(13rem,2.2fr)_9rem_7.5rem_7.5rem_7.5rem_8rem] items-center gap-x-3 px-3';
+  'grid grid-cols-[minmax(10.5rem,2.2fr)_7rem_6.5rem_7rem_7rem_6.5rem_7.5rem] items-center gap-x-3 px-3';
 
 const EBENEN: readonly { wert: GebietsEbene | 'alle'; text: string }[] = [
   { wert: 'alle', text: 'Alle' },
@@ -147,8 +147,11 @@ export function GebieteTabelle({
           nur Referenzregionen
         </label>
       </div>
-      <p aria-live="polite" className="mt-2 mb-2 text-sm text-muted">
+      <p aria-live="polite" className="mt-2 mb-0 text-sm text-muted">
         {anzahlText}
+      </p>
+      <p className="mt-0 mb-2 text-sm text-muted">
+        Die Miete ist der Durchschnitt laufender Verträge im Zensus 2022, bei Gemeinden der ihres Kreises.
       </p>
 
       <div
@@ -158,7 +161,7 @@ export function GebieteTabelle({
         <table
           aria-label="Gebiete"
           aria-rowcount={sichtbar.length + 1}
-          className="grid min-w-[59rem] border-collapse"
+          className="grid min-w-[57rem] border-collapse"
         >
           <thead className="sticky top-0 z-10 grid border-b border-border-decor bg-surface text-sm">
             <tr aria-rowindex={1} className={SPALTEN} style={{ height: ZEILENHOEHE }}>
@@ -169,6 +172,7 @@ export function GebieteTabelle({
               {sortKnopf('einwohner', 'Einwohner', true)}
               {sortKnopf('flaeche', 'Fläche', true)}
               {sortKnopf('dichte', 'Dichte je km²', true)}
+              {sortKnopf('miete', 'Miete je m²', true)}
               <th scope="col" className="text-left font-semibold">
                 Mietpreisbremse
               </th>
@@ -208,6 +212,7 @@ export function GebieteTabelle({
                   <td className="tabular text-right">{formatZahl(g.einwohner)}</td>
                   <td className="tabular text-right">{formatFlaecheQkm(g.flaecheHa)}</td>
                   <td className="tabular text-right">{formatZahl(z.dichte)}</td>
+                  <td className="tabular text-right">{z.mieteCent > 0 ? formatEuro(z.mieteCent) : ''}</td>
                   <td className="truncate">{z.mpb}</td>
                 </tr>
               );

@@ -6,7 +6,6 @@ import {
   alterText,
   anbieterText,
   anzahlKlasse,
-  bierdeckelHinweis,
   filtere,
   klassenSpanne,
   leerZustand,
@@ -15,6 +14,7 @@ import {
   marktSucheAus,
   mitRegion,
   sortiere,
+  zeigeErklaerung,
   zeileAus,
 } from './ansicht.ts';
 
@@ -26,6 +26,9 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
     eingestellt: monthIndex(2026, 11),
     preisCent: cents(20_000_000),
     preisschritt: 0,
+    preisverlauf: { staende: [], vollstaendig: true },
+    strasse: 'Lindenstraße',
+    inserate: [],
     expose: { flaecheM2x100: 6_500, istMieteCent: cents(75_000), baujahr: 1974, textBausteine: [] },
     wissen: {} as AngebotSicht['wissen'],
     alterMonate: 0,
@@ -41,7 +44,7 @@ function sicht(teil: Partial<AngebotSicht> & { id: string }): AngebotSicht {
 }
 
 const Z = (teil: Partial<AngebotSicht> & { id: string }, region = 'Hannover') =>
-  zeileAus(sicht(teil), region);
+  zeileAus(sicht(teil), { name: region, land: region === 'Bremen' ? 'HB' : 'NDS' });
 
 describe('zeileAus (Bierdeckel auf Exposé-Basis)', () => {
   it('rechnet Preis je m², Bruttorendite und Faktor aus den Exposé-Angaben', () => {
@@ -49,16 +52,16 @@ describe('zeileAus (Bierdeckel auf Exposé-Basis)', () => {
     expect(z.preisJeM2Cent).toBe(307_692); // 200.000 € / 65 m²
     expect(z.bruttorenditeBp).toBe(450); // 9.000 € Jahresmiete / 200.000 €
     expect(z.faktorX100).toBe(2_222);
-    expect(z.titel).toBe('Eigentumswohnung, 65 m²');
+    expect(z.titel).toBe('Wohnung Lindenstraße, 65 m²');
   });
-  it('markiert Preissenkungen und zeigt halbe Quadratmeter mit Komma', () => {
+  it('markiert Preissenkungen und rundet die Fläche im Titel auf ganze Quadratmeter', () => {
     const z = Z({
       id: 'x',
       preisschritt: 2,
       expose: { flaecheM2x100: 5_450, istMieteCent: cents(0), baujahr: 1990, textBausteine: [] },
     });
     expect(z.preisgesenkt).toBe(true);
-    expect(z.titel).toContain('54,5');
+    expect(z.titel).toBe('Wohnung Lindenstraße, 55 m²');
     expect(z.faktorX100).toBe(0);
     expect(z.bruttorenditeBp).toBe(0);
   });
@@ -74,6 +77,8 @@ describe('marktSucheAus (Deep-Link)', () => {
     ],
     ['Zahl als Text', { preisMax: '180000' }, { preisMax: 180000 }],
     ['Vorgabesortierung entfällt', { sort: 'neu' }, {}],
+    ['ganzes Land', { region: 'land-NRW' }, { region: 'land-NRW' }],
+    ['Land falsch geschrieben', { region: 'land-bayern' }, {}],
     ['Unsinn fällt weg', { region: 'Hamburg', sort: 'x', preisMax: -5, nurNeu: 'nein' }, {}],
     ['Nachkomma', { preisMax: 1.5 }, {}],
   ];
@@ -99,6 +104,8 @@ describe('Filter und Sortierung', () => {
   it.each([
     ['ohne Filter', {}, ['b', 'a', 'c']],
     ['Region', { region: 'R03' }, ['b', 'c']],
+    ['ganzes Land (ZL)', { region: 'land-HB' }, ['a']],
+    ['Land ohne Angebot', { region: 'land-BY' }, []],
     ['Höchstpreis in Euro', { preisMax: 150000 }, ['a', 'c']],
     ['nur neue', { nurNeu: true }, ['a', 'c']],
     ['kombiniert', { region: 'R03', preisMax: 150000, nurNeu: true }, ['c']],
@@ -113,6 +120,19 @@ describe('Filter und Sortierung', () => {
     ['rendite', ['c', 'a', 'b']],
   ] as const)('sortiere: %s, bei Gleichstand nach Id', (sort, soll) => {
     expect(ids(sortiere(zeilen, sort))).toEqual(soll);
+  });
+
+  it('Bestätigung: nur Angebote, die sicher passen', () => {
+    const mit = [
+      zeileAus(sicht({ id: 'a' }), { name: 'Hannover', land: 'NDS' }, true),
+      zeileAus(sicht({ id: 'b' }), { name: 'Hannover', land: 'NDS' }, false),
+      zeileAus(sicht({ id: 'c' }), { name: 'Hannover', land: 'NDS' }),
+    ];
+    expect(ids(filtere(mit, { bestaetigt: true }))).toEqual(['a']);
+    expect(leerZustand(mit.slice(1), { bestaetigt: true })).toEqual({
+      art: 'gefiltert',
+      hinweis: 'Am meisten schließt deine Bestätigung aus. Ohne diesen Filter wären es 2 Angebote.',
+    });
   });
 
   it('marktListe filtert vor dem Sortieren', () => {
@@ -132,7 +152,7 @@ describe('leerZustand', () => {
     const r = leerZustand(zeilen, { preisMax: 100000, nurNeu: true });
     expect(r).toEqual({
       art: 'gefiltert',
-      hinweis: 'Am meisten schließt der Höchstpreis aus. Ohne sie wären es 2 Angebote.',
+      hinweis: 'Am meisten schließt der Höchstpreis aus. Ohne diesen Filter wären es 2 Angebote.',
     });
   });
 });
@@ -163,10 +183,8 @@ describe('Kartenklassen und Texte', () => {
     expect(alterText(1)).toBe('Seit einem Monat');
     expect(alterText(3)).toBe('Seit 3 Monaten');
   });
-  it('Hilfestufe: Stufe 3 knapper', () => {
-    expect(bierdeckelHinweis(1)).toBe('nach Angaben im Exposé');
-    expect(bierdeckelHinweis(2)).toBe('nach Angaben im Exposé');
-    expect(bierdeckelHinweis(3)).toBe('laut Exposé');
+  it('Hilfestufe: Der Erklärabsatz steht in Stufe 1 und 2', () => {
+    expect([1, 2, 3].map((n) => zeigeErklaerung(n as 1 | 2 | 3))).toEqual([true, true, false]);
   });
 });
 

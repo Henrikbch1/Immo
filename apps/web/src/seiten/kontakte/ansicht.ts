@@ -3,6 +3,7 @@
  * kostet und ändert. Alle Werte kommen aus `kontaktSicht`, hier entstehen nur Sätze. Rein.
  */
 import {
+  eigeneBanken,
   KONTAKT_ROLLEN,
   type KontaktRolle,
   type KontaktSicht,
@@ -18,7 +19,7 @@ import {
 import { formatProzentAusBp } from '@immo/ui';
 import { euro, monatLang } from '../../spiel/texte.ts';
 import { bankName } from '../finanzierung/ansicht.ts';
-import { zeileAus } from '../markt/ansicht.ts';
+import { angebotTitel } from '../markt/ansicht.ts';
 
 export const STUFE_TEXT: Readonly<Record<KontaktStufe, string>> = {
   UNBEKANNT: 'Noch nicht getroffen',
@@ -29,7 +30,7 @@ export const STUFE_TEXT: Readonly<Record<KontaktStufe, string>> = {
 };
 
 const GESCHAEFT_TEXT: Readonly<Record<KontaktRolle, string>> = {
-  MAKLER: 'einen Kauf über einen Makler in dieser Region',
+  MAKLER: 'einen Kauf oder Verkauf über einen Makler in dieser Region',
   BANKBERATER: 'ein ausgezahltes Darlehen dieser Bank',
   HANDWERKER: 'eine beauftragte Maßnahme in dieser Region',
 };
@@ -120,8 +121,8 @@ function verfallText(s: Spielstand, k: KontaktSicht): string | null {
 }
 
 export function hinweisZeile(s: Spielstand, angebotId: string): HinweisZeile {
-  const z = zeileAus(spielerSicht(s, angebotId), '');
-  return { angebotId, text: `${z.titel}, ${euro(z.preisCent, true)}` };
+  const a = spielerSicht(s, angebotId);
+  return { angebotId, text: `${angebotTitel(a)}, ${euro(a.preisCent, true)}` };
 }
 
 export function kontaktZeile(
@@ -169,9 +170,7 @@ export function kontakteAnsicht(s: Spielstand, welt: Welt, regionId: string): Ko
   const moeglich = [
     kontaktId('MAKLER', regionId),
     kontaktId('HANDWERKER', regionId),
-    ...Object.keys(s.bank.banken)
-      .sort()
-      .map((b) => kontaktId('BANKBERATER', b)),
+    ...eigeneBanken(s).map((b) => kontaktId('BANKBERATER', b.id)),
   ];
   return {
     apFrei: s.zeit.apFrei,
@@ -203,7 +202,7 @@ export function offeneHinweiseAller(s: Spielstand, welt: Welt): Array<HinweisZei
 export function spielregeln(): string[] {
   return [
     `Ein Treffen bringt ${pw('player.netzwerk.treffen.punkte')} Punkte und geht alle ${pw('player.netzwerk.treffen.pause')} Monate. Allein mit Treffen kommst du bis ${pw('player.netzwerk.deckel.ohneGeschaeft')} von 100, nach einem gemeinsamen Geschäft bis ${pw('player.netzwerk.deckel.mitGeschaeft')}.`,
-    `Geschäfte bringen mehr: ${pw('player.netzwerk.geschaeft.MAKLER')} Punkte für einen Kauf über den Makler, ${pw('player.netzwerk.geschaeft.BANKBERATER')} für ein ausgezahltes Darlehen, ${pw('player.netzwerk.geschaeft.HANDWERKER')} für eine beauftragte Maßnahme.`,
+    `Geschäfte bringen mehr: ${pw('player.netzwerk.geschaeft.MAKLER')} Punkte für einen Kauf oder Verkauf über den Makler, ${pw('player.netzwerk.geschaeft.BANKBERATER')} für ein ausgezahltes Darlehen, ${pw('player.netzwerk.geschaeft.HANDWERKER')} für eine beauftragte Maßnahme.`,
     `Nach ${pw('player.netzwerk.verfall.schonfrist')} Monaten ohne Kontakt lässt die Beziehung jeden Monat etwas nach.`,
     `Jeder Kontakt nennt dir höchstens ein Angebot zur gleichen Zeit. Beim Handwerker sind höchstens ${formatProzentAusBp(pw('player.netzwerk.nachlass.max'), 0)} Abschlag möglich.`,
     'Eine gute Beziehung zur Bank ändert weder deinen Kreditrahmen noch die Prüfung eines Darlehens.',

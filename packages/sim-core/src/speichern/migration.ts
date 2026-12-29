@@ -54,6 +54,11 @@ export type SpielstandV10 = Omit<Spielstand, 'meta'> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 10 };
 };
 
+/** Schema 11 (ZR): Unterlagen ohne Stapel. */
+export type SpielstandV11 = Omit<Spielstand, 'meta'> & {
+  meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 11 };
+};
+
 /** Schema 3 (Z7): ohne Einheiten, Bewerber, Mieter, Mietverträge, Treuhand, Monatsbericht-Einstellungen und Review. */
 export type SpielstandV3 = Omit<
   Spielstand,
@@ -152,7 +157,8 @@ export type SpielstandV9 = Omit<Spielstand, 'meta' | 'verkauf'> & {
   meta: Omit<Spielstand['meta'], 'schemaVersion'> & { schemaVersion: 9 };
 };
 
-export const SCHEMA_VERSIONEN: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, SCHEMA_VERSION];
+/** Alle ladbaren Versionen. Abgeleitet: Bis Z25 stand hier eine Liste von Hand, und Schema 10 fehlte darin. */
+export const SCHEMA_VERSIONEN: readonly number[] = Array.from({ length: SCHEMA_VERSION }, (_, i) => i + 1);
 
 /** Unbekannte oder fehlende Schema-Version; der Speicher meldet das als Ladegrund `SCHEMA`. */
 export class SchemaFehler extends Error {
@@ -255,7 +261,13 @@ function v3ZuV4(alt: SpielstandV3): SpielstandV4 {
     const angebot = alt.angebote[objekt.angebotId];
     // Das Angebot eines Kaufs wird nie entfernt (angebote/engine `behalten`); fehlt es, ist der Stand beschädigt.
     if (!angebot) throw new Error(`Objekt ${id}: Angebot ${objekt.angebotId} fehlt, Einheit nicht ableitbar`);
-    const u = uebernahmeAnlegen({ seed: alt.meta.seed, objekt, angebot, mvNr: mvNr + 1 });
+    const u = uebernahmeAnlegen({
+      seed: alt.meta.seed,
+      objekt,
+      angebot,
+      mvNr: mvNr + 1,
+      ohneAngebot: true,
+    });
     einheiten[u.einheit.id] = u.einheit;
     if (u.mieter && u.vertrag) {
       mvNr += 1;
@@ -356,28 +368,36 @@ function v9ZuV10(alt: SpielstandV9): SpielstandV10 {
  * v10 → v11 (ZR): nur die Version. Eine laufende Besichtigung öffnet im Monat `fertig` einen Termin wie jede neue; eine fertige behält
  * ihr altes Ergebnis und hat keinen Rundgang.
  */
-function v10ZuV11(alt: SpielstandV10): Spielstand {
+function v10ZuV11(alt: SpielstandV10): SpielstandV11 {
   return { ...alt, meta: { ...alt.meta, schemaVersion: 11 } };
 }
+
+/**
+ * v11 → v12 (Z25): nur die Version. Laufende Anforderungen legen im Monat `fertig` einen Stapel hin wie jede neue; fertige behalten ihr altes
+ * Ergebnis und haben keinen Stapel.
+ */
+function v11ZuV12(alt: SpielstandV11): Spielstand {
+  return { ...alt, meta: { ...alt.meta, schemaVersion: 12 } };
+}
+
+/** Schritte in Reihenfolge: Eintrag n hebt Schema n + 1 auf n + 2. Jeder Schritt kennt nur seine eigene Vorversion. */
+const SCHRITTE = [
+  v1ZuV2,
+  v2ZuV3,
+  v3ZuV4,
+  v4ZuV5,
+  v5ZuV6,
+  v6ZuV7,
+  v7ZuV8,
+  v8ZuV9,
+  v9ZuV10,
+  v10ZuV11,
+  v11ZuV12,
+] as unknown as readonly ((alt: unknown) => unknown)[];
 
 /** Hebt einen gelesenen Spielstand auf `SCHEMA_VERSION`. Wirft `SchemaFehler` bei unbekannter Version. */
 export function migriere(roh: unknown): Spielstand {
   const version = schemaVersionVon(roh);
-  if (version === SCHEMA_VERSION) return roh as Spielstand;
-  if (version === 10) return v10ZuV11(roh as SpielstandV10);
-  if (version === 9) return v10ZuV11(v9ZuV10(roh as SpielstandV9));
-  if (version === 8) return v10ZuV11(v9ZuV10(v8ZuV9(roh as SpielstandV8)));
-  if (version === 7) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(roh as SpielstandV7))));
-  if (version === 6) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(roh as SpielstandV6)))));
-  if (version === 5) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(roh as SpielstandV5))))));
-  if (version === 4) return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(roh as SpielstandV4)))))));
-  if (version === 3)
-    return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(roh as SpielstandV3))))))));
-  if (version === 2)
-    return v10ZuV11(v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(roh as SpielstandV2)))))))));
-  if (version === 1)
-    return v10ZuV11(
-      v9ZuV10(v8ZuV9(v7ZuV8(v6ZuV7(v5ZuV6(v4ZuV5(v3ZuV4(v2ZuV3(v1ZuV2(roh as SpielstandV1))))))))),
-    );
-  throw new SchemaFehler(version);
+  if (!istBekannteSchemaVersion(version)) throw new SchemaFehler(version);
+  return SCHRITTE.slice(version - 1).reduce((stand, schritt) => schritt(stand), roh) as Spielstand;
 }

@@ -9,7 +9,6 @@ import { GLOSSAR } from '@immo/content';
 export const OFFEN: readonly string[] = [
   'bruttokaltmiete',
   'grenzsteuersatz',
-  'grundschuld',
   'ist-miete',
   'kapitaldienst',
   'kaution',

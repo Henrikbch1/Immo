@@ -6,8 +6,8 @@
 import { istIronman } from '../challenge/logik.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
-import { anwenden, type Befehl, validieren } from './befehle.ts';
-import { istIrreversibel } from './katalog.ts';
+import { anwenden, type Befehl, type BefehlDaten, befehl, validieren } from './befehle.ts';
+import { istIrreversibel, KATALOG } from './katalog.ts';
 
 /** `IRONMAN`: in einer Ironman-Challenge gibt es kein Zurück (04 §4, 03 O-08). */
 export type UndoFehler = { fehler: 'BARRIERE' | 'LEER' | 'UNGUELTIG' | 'IRONMAN' };
@@ -36,11 +36,20 @@ export function undoGrenze(s: Spielstand): number {
   return ab;
 }
 
-/** Der letzte Befehl des Monats, wenn er sich zurücknehmen ließe. */
+/** Index des Befehls, den „Rückgängig“ zurücknimmt: der letzte nach der Barriere, der kein stiller ist; sonst −1. */
+function undoZiel(s: Spielstand): number {
+  const ab = undoGrenze(s);
+  for (let i = s.befehlslog.length - 1; i >= ab; i--) {
+    if (!KATALOG[(s.befehlslog[i] as Befehl).typ].still) return i;
+  }
+  return -1;
+}
+
+/** Der letzte Befehl des Monats, wenn er sich zurücknehmen ließe. Stille Befehle (Nachricht gelesen) zählen nicht. */
 export function letzterRueckgaengigBefehl(monatsanfang: Spielstand | null, s: Spielstand): Befehl | null {
   if (!monatsanfang || istIronman(s) || !monatsBefehle(monatsanfang, s)) return null;
-  const n = s.befehlslog.length;
-  return n > undoGrenze(s) ? (s.befehlslog[n - 1] as Befehl) : null;
+  const ziel = undoZiel(s);
+  return ziel < 0 ? null : (s.befehlslog[ziel] as Befehl);
 }
 
 /**
@@ -57,11 +66,17 @@ export function rueckgaengig(
   if (istIronman(s)) return { fehler: 'IRONMAN' };
   const m = monatsBefehle(monatsanfang, s);
   if (!m || m.liste.length === 0) return { fehler: 'LEER' };
-  if (s.befehlslog.length <= undoGrenze(s)) return { fehler: 'BARRIERE' };
+  const ziel = undoZiel(s) - m.ab;
+  if (ziel < 0) return { fehler: 'BARRIERE' };
   let x = monatsanfang;
-  for (const b of m.liste.slice(0, -1)) {
+  for (const b of m.liste.slice(0, ziel)) {
     if (validieren(x, b, welt)) return { fehler: 'UNGUELTIG' };
     x = anwenden(x, b, welt);
+  }
+  // Was du danach gelesen hast, bleibt gelesen. Die Nummer entsteht neu, weil ein Befehl davor fehlt.
+  for (const { id: _id, monat: _monat, ...daten } of m.liste.slice(ziel + 1)) {
+    const b = befehl(x, daten as BefehlDaten);
+    if (!validieren(x, b, welt)) x = anwenden(x, b, welt);
   }
   return x;
 }

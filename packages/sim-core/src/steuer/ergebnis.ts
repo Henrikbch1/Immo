@@ -9,7 +9,16 @@ import { abgeleitet, aus, eingabe, type Kennzahl, type Posten } from '../kalkula
 import { type Cents, cents } from '../kern/geld.ts';
 import { type MonthIndex, monthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
-import { type AfaBasis, afa, afaErklaerung, afaMonate, afaSatzBp, type HerstellungsTranche } from './afa.ts';
+import { selbstBewohnt } from '../wohnen/select.ts';
+import {
+  type AfaBasis,
+  afa,
+  afaErklaerung,
+  afaMonate,
+  afaSatzBp,
+  type HerstellungsTranche,
+  pausenMonate,
+} from './afa.ts';
 import { type Fenster15Stand, fenster15Stand } from './fenster15.ts';
 import { STEUER_KLASSE } from './klassen.ts';
 import { aufteilungVon, objektBaujahr, objekteImJahr, objektOrNull, verkauftIm } from './select.ts';
@@ -34,6 +43,7 @@ export function afaBasisVon(s: Quelle, objektId: string, bisMonat: MonthIndex): 
     start: o.nlw,
     quelleAufteilung: auf.quelle,
     tranchen,
+    ...(o.eigennutzung ? { pausen: o.eigennutzung } : {}),
     ...(verkauftIm(s, objektId) !== undefined ? { ende: verkauftIm(s, objektId) as MonthIndex } : {}),
   };
 }
@@ -58,10 +68,18 @@ export function ergebnisObjektJahr(
   let hk = 0;
   let tilgung = 0;
   let ruecklage = 0;
+  let privat = 0;
+  const o = objektOrNull(s, objektId);
+  const selbst = (m: MonthIndex): boolean => o !== undefined && selbstBewohnt(o, m);
   const posten: ObjektErgebnis['posten'] = {};
   for (const b of buchungenVonBis(s.journal, monthIndex(jahr, 1), monthIndex(jahr, 12))) {
     if (b.objektId !== objektId) continue;
     const klasse = STEUER_KLASSE[b.art];
+    // Kosten aus Monaten, in denen du selbst dort wohnst, sind privat. Eine späte Zahlung des Mieters bleibt Einnahme.
+    if (selbst(b.monat) && (klasse === 'WK_SOFORT' || klasse === 'ERHALTUNG')) {
+      privat -= b.betragCent;
+      continue;
+    }
     if (b.art === 'TILGUNG') tilgung -= b.betragCent;
     if (klasse === 'EINNAHME') {
       einnahmen += b.betragCent;
@@ -96,7 +114,10 @@ export function ergebnisObjektJahr(
     herstellungCent: cents(hk),
     afaBasisCent: cents(basis.gebaeudeAkCent + basis.tranchen.reduce((x, t) => x + t.betragCent, 0)),
     afaSatzBp: basis.satzBp,
-    afaMonate: afaMonate(basis.start, jahr),
+    afaMonate: Math.max(0, afaMonate(basis.start, jahr) - pausenMonate(basis, basis.start, jahr)),
+    ...(privat !== 0 || pausenMonate(basis, basis.start, jahr) > 0
+      ? { selbstgenutzt: { monate: pausenMonate(basis, basis.start, jahr), kostenCent: cents(privat) } }
+      : {}),
     quelleAufteilung: basis.quelleAufteilung,
   };
 }

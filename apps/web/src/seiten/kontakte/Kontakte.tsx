@@ -1,6 +1,7 @@
 import type { Spielstand } from '@immo/sim-core';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Begriff } from '../../komponenten/Begriff.tsx';
+import { RegionenOptionen } from '../../komponenten/RegionenOptionen.tsx';
 import { useSpiel } from '../../spiel/app.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../spiel/texte.ts';
@@ -102,11 +103,7 @@ function KontakteMitSpiel({ stand }: { stand: Spielstand }) {
             value={region}
             onChange={(e) => setRegion(e.target.value)}
           >
-            {welt.regionen.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
+            <RegionenOptionen regionen={welt.regionen} />
           </select>
         </div>
         {a.neue.length === 0 ? (

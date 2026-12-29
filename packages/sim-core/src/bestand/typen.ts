@@ -24,8 +24,8 @@ export interface Objekt {
   maengel?: ObjektMangel[];
   /**
    * Zeiträume, in denen du das Objekt selbst bewohnst (Monate einschließlich, `bis` fehlt: läuft noch). Grundlage der
-   * Eigennutzungsausnahme nach § 23 (`steuer/spekulation.ts`). Fehlt bei vermieteten Objekten; eine Aktion zum Einziehen gibt es
-   * erst mit dem selbstgenutzten Eigenheim (01 §3.4, P7).
+   * Eigennutzungsausnahme nach § 23 (`steuer/spekulation.ts`). Fehlt bei vermieteten Objekten; gesetzt von `wohnen/befehle.ts`
+   * (Z29 T4).
    */
   eigennutzung?: EigennutzungsZeitraum[];
   /**

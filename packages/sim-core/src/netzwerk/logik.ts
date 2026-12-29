@@ -38,22 +38,28 @@ export function startBeziehung(rolle: KontaktRolle, geschaefte: number): number 
 }
 
 /**
- * Gemeinsame Geschäfte laut Spielstand: beurkundete Käufe über den Makler der Region, ausgezahlte Darlehen der Bank,
- * beauftragte Maßnahmen an Objekten der Region (nur solange dir das Objekt gehört, deshalb `Kontakt.gezaehlt`).
+ * Gemeinsame Geschäfte laut Spielstand: beurkundete Käufe und vollzogene Verkäufe über den Makler der Region, ausgezahlte
+ * Darlehen der Bank, beauftragte Maßnahmen an Objekten der Region (nur solange dir das Objekt gehört: Beim Verkauf zieht
+ * `entferneObjekt` sie auch von `Kontakt.gezaehlt` ab).
  */
 export function zaehleGeschaefte(
-  s: Pick<Spielstand, 'deals' | 'angebote' | 'darlehen' | 'projekte' | 'objekte'>,
+  s: Pick<Spielstand, 'deals' | 'angebote' | 'darlehen' | 'projekte' | 'objekte' | 'verkauf'>,
   id: string,
 ): number {
   const k = teileKontaktId(id);
   if (!k) return 0;
   switch (k.rolle) {
-    case 'MAKLER':
-      return Object.values(s.deals).filter((d) => {
+    case 'MAKLER': {
+      const kaeufe = Object.values(s.deals).filter((d) => {
         const a = s.angebote[d.angebotId];
         if (d.termine.beurkundet === undefined || !a) return false;
         return a.kontaktId === id || (a.kanal === 'MAKLER' && a.regionId === k.bezug);
       }).length;
+      const verkaeufe = Object.values(s.verkauf.vollzogen).filter(
+        (v) => v.kanal === 'MAKLER' && v.objekt.regionId === k.bezug,
+      ).length;
+      return kaeufe + verkaeufe;
+    }
     case 'BANKBERATER':
       return Object.values(s.darlehen).filter((d) => d.bankId === k.bezug && d.auszahlung !== undefined)
         .length;

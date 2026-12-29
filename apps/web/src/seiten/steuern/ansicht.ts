@@ -113,6 +113,8 @@ export interface SteuernAnsicht {
   bescheide: BescheidZeile[];
   /** Objekte, deren Gebäudeanteil geschätzt ist (Referenz statt Vertrag). */
   geschaetzt: string[];
+  /** Objekte, in denen du in diesem Jahr selbst gewohnt hast (Z29 T4). */
+  selbstgenutzt: Array<{ objektId: string; monate: number; kostenCent: Cents }>;
   aufteilung: AufteilungSicht[];
 }
 
@@ -422,6 +424,9 @@ export function steuernAnsicht(s: Spielstand, suche: SteuernSuche = {}): Steuern
     fenster,
     spekulation,
     bescheide: bescheideSortiert(s).slice().reverse().map(bescheidZeile),
+    selbstgenutzt: objekte.flatMap((o) =>
+      o.selbstgenutzt ? [{ objektId: o.objektId, ...o.selbstgenutzt }] : [],
+    ),
     geschaetzt: aufteilung.filter((a) => a.quelle === 'REFERENZ').map((a) => a.objektId),
     aufteilung,
   };

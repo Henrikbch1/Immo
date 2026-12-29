@@ -12,6 +12,7 @@ import {
   type Einheit,
   einheitOrNull,
   erwarteteBewerberBp,
+  type MietartWahl,
   type Mietgrenze,
   type MietPruefung,
   type MonthIndex,
@@ -20,7 +21,9 @@ import {
   pruefeMiete,
   pw,
   regionSicht,
+  type Schnitt,
   type Spielstand,
+  schnittDerEinheit,
   type Vermarktungskanal,
   type Welt,
 } from '@immo/sim-core';
@@ -81,6 +84,8 @@ export interface VermietungAnsicht {
   leerstandBp: number;
   /** Mietvorschläge: Vergleichsmiete und je zehn Prozent darunter und darüber (Anzeigehilfe). */
   preisstufen: Preisstufe[];
+  /** Grundriss der Einheit; `null`, wenn es zu ihr keine Zeichnung gibt. */
+  schnitt: Schnitt | null;
   bewerber: BewerberZeile[];
 }
 
@@ -157,6 +162,7 @@ export function erwartung(
   einheitId: string,
   kaltmieteCent: number,
   kanal: Vermarktungskanal,
+  mietart?: MietartWahl,
 ): number {
   const e = einheitOrNull(s, einheitId);
   const objekt = e ? s.objekte[e.objektId] : undefined;
@@ -167,6 +173,8 @@ export function erwartung(
     vergleichsmieteCent: mietgrenze(s, welt, einheitId).vergleichsmieteCent,
     leerstandBp: region.leerstandBp,
     kanal,
+    schnittPunkte: schnittDerEinheit(s, einheitId)?.punkte,
+    mietart,
   });
 }
 
@@ -179,7 +187,8 @@ export function vermietungAnsicht(s: Spielstand, welt: Welt, einheitId: string):
   const grenze = mietgrenze(s, welt, einheitId);
   const kanal = einheit.inserat?.kanal ?? 'SELBST';
   const stufen = [-1_000, 0, 1_000].map((abstand) => {
-    const kalt = Math.round((grenze.vergleichsmieteCent * (10_000 + abstand)) / 10_000 / 100) * 100;
+    // Volle Euro, abgerundet: Sonst läge „zehn Prozent mehr“ durch die Rundung knapp über der Mietpreisbremse.
+    const kalt = Math.floor((grenze.vergleichsmieteCent * (10_000 + abstand)) / 10_000 / 100) * 100;
     return {
       kaltmieteCent: kalt,
       abstandProzent: abstand / 100,
@@ -193,6 +202,7 @@ export function vermietungAnsicht(s: Spielstand, welt: Welt, einheitId: string):
     grenze,
     leerstandBp: region.leerstandBp,
     preisstufen: stufen,
+    schnitt: schnittDerEinheit(s, einheitId),
     bewerber: bewerberZeilen(s, einheitId, einheit.inserat?.kaltmieteCent ?? grenze.vergleichsmieteCent),
   };
 }

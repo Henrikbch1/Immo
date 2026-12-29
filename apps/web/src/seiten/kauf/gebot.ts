@@ -1,22 +1,30 @@
 /**
  * Gebot (03 S-18, Z7 T9): was der Dialog neben dem Gebotsfeld zeigt. Der Höchstpreis ist der höchste Kaufpreis,
  * bei dem der Überschuss nach Zins und Tilgung noch mindestens 0 € im Monat beträgt (`hoechstpreis`). Gerechnet
- * wird nur mit deinem Wissen über das Objekt (INV-09): Miete und Fläche mit bestem Wissen, Hausgeld als Annahme.
+ * wird nur mit deinem Wissen über das Objekt (INV-09): Miete, Fläche und Hausgeld mit bestem Wissen.
  */
+import { antwortSatz } from '@immo/content';
 import {
+  type BestaetigungAbstand,
+  beispielzins,
   type Cents,
   cents,
+  dokumenteSicht,
   type Gebot,
   hoechstpreis,
   istEnde,
   type KalkulationsEingabe,
+  lebenshaltungCent,
   pw,
   type Spielstand,
   spielerSicht,
+  telefonSicht,
   type Welt,
 } from '@immo/sim-core';
 import { euro } from '../../spiel/texte.ts';
-import { euroText, kalkulationsEingabeAus, P_TILGUNG, P_ZINS, prozentText } from '../kalkulator/ansicht.ts';
+import { belege } from '../../spiel/unterlagen.ts';
+import { bestaetigungsPruefer } from '../bank/pruefer.ts';
+import { euroText, kalkulationsEingabeAus, P_TILGUNG, prozentText } from '../kalkulator/ansicht.ts';
 import { vorbelegungAusSicht } from '../kalkulator/vorbelegung.ts';
 import { gebundenInAnderenKaeufen, RESERVE_MONATE } from './ansicht.ts';
 
@@ -35,6 +43,8 @@ export interface GebotAnsicht {
   /** Rechenvorgabe aus deinem Wissen für den Monatseffekt je Gebot (`cfMonatBeiPreis`); `null` ohne Welt. */
   eingabe: KalkulationsEingabe | null;
   hatZusage: boolean;
+  /** Ein Gebot neben deiner Finanzierungsbestätigung; `null`, wenn du keine gültige hast. */
+  bestaetigung: ((preisCent: number) => BestaetigungAbstand | null) | null;
   warnung: string | null;
   konkurrenz: string;
   hebel: string[];
@@ -94,13 +104,13 @@ export function gebotEingabe(
   const sicht = spielerSicht(s, angebotId);
   const region = welt?.regionen.find((r) => r.id === sicht.regionId);
   const vor = vorbelegungAusSicht(sicht, region).eingabe;
-  const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  const reserve = RESERVE_MONATE * lebenshaltungCent(s);
   const ekCent = Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, dealId, welt));
   const e = kalkulationsEingabeAus({
     ...vor,
     kaufpreis: euroText(sicht.preisCent),
     eigenkapital: euroText(ekCent),
-    zins: prozentText(P_ZINS.wert),
+    zins: prozentText(beispielzins(s)),
     tilgung: prozentText(P_TILGUNG.wert),
   });
   return e ? { e, ekCent } : null;
@@ -117,15 +127,36 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   const mehr: Cents | null = r
     ? hoechstpreis({ ...r.e, eigenkapital: cents(r.e.eigenkapital + HEBEL_EK_EURO * 100) }, ziel)
     : null;
+  const angebot = s.angebote[d.angebotId];
+  const pruefer = angebot ? bestaetigungsPruefer(s, welt) : null;
   const maengelCent = Object.values(sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
   const hebel: string[] = [];
+  const telefon = telefonSicht(s, d.angebotId);
+  const zumPreis = telefon?.antworten.find((x) => x.frage === 'PREIS');
+  if (telefon && zumPreis)
+    hebel.push(
+      `Am Telefon hieß es zum Preis: „${antwortSatz(zumPreis, telefon.sprecher, zumPreis.variante)}“`,
+    );
+  if (hatZusage) {
+    hebel.push('Dein Darlehen steht. Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.');
+  }
   if (maengelCent > 0) {
     hebel.push(
       `Du hast Mängel für ${euro(maengelCent, true)} belegt. Der Verkäufer verlangt deshalb weniger, trägt die Kosten aber nicht ganz.`,
     );
+    const stellen = Object.values(belege(dokumenteSicht(s, d.angebotId), sicht.objektart === 'MFH'));
+    if (stellen.length > 0)
+      hebel.push(`${stellen.length === 1 ? 'Dein Beleg' : 'Deine Belege'}: ${stellen.join('; ')}.`);
   } else if (sicht.wissen.FEUCHTE.stufe === 'SCHAETZUNG') {
     hebel.push(
       'Dein Verdacht auf Feuchte zählt nicht als Argument. Erst der Bericht eines Gutachters senkt den Preis.',
+    );
+  }
+  if (sicht.dokumente?.offen) {
+    hebel.push(
+      sicht.dokumente.gelesen.length > 0
+        ? 'Dein Stapel Unterlagen ist noch offen. Deine Anstriche zählen erst, wenn du ihn abschließt.'
+        : 'Die Unterlagen liegen ungelesen da. Was darin steht, kann den Preis senken.',
     );
   }
   if (hoechst !== null && mehr !== null && mehr > hoechst) {
@@ -150,9 +181,12 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
     hoechstpreisMitMehrEkCent: mehr,
     eingabe: r?.e ?? null,
     hatZusage,
+    bestaetigung: pruefer && angebot ? (preisCent) => pruefer(angebot, preisCent) : null,
     warnung: hatZusage
       ? null
-      : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
+      : pruefer
+        ? 'Deine Finanzierungsbestätigung ist noch keine Zusage. Vor der Beurkundung brauchst du den Kreditantrag mit diesem Objekt.'
+        : 'Du hast noch keine Finanzierungszusage. Du kannst trotzdem bieten, aber vor der Beurkundung brauchst du sie.',
     konkurrenz: konkurrenzSatz(sicht.alterMonate, d.gebote.length),
     hebel,
     maengelCent,

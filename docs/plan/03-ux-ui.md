@@ -251,6 +251,7 @@ Regeln:
 | S-12 | `/spiel/$spielId/markt/suchauftraege(/$suchId)` | – |
 | S-13 | `/spiel/$spielId/markt/angebot/$angebotId` | `reiter=ueberblick\|lage\|zahlen\|pruefung\|risiken\|verlauf` |
 | S-13b | `/spiel/$spielId/markt/$angebotId/besichtigung` (Rundgang, ZR) | – |
+| S-13c | `/spiel/$spielId/markt/$angebotId/unterlagen` (Unterlagen lesen, Z25) | `dokument=` |
 | S-14 | `/spiel/$spielId/markt/angebot/$angebotId/kalkulation` und `/spiel/$spielId/rechner` (ohne Objekt) | `szenario=A\|B\|C`, `zeitraum=monat\|jahr`, `horizont=` |
 | S-15 | `/spiel/$spielId/markt/vergleich` | `ids=a,b,c`, `nurUnterschiede=1` |
 | S-16 | `/spiel/$spielId/markt/merkliste` | – |
@@ -644,6 +645,10 @@ erste Angebotskarte beginnt oberhalb der Falz (Audit 5.2).
 **Rundgang (S-13b, ZR):** Im Monat des Termins drei Stationen (Draußen, Im Haus, In der Wohnung) mit Zeichnung und Marken links, dem Protokoll der
 Stellen rechts, auf dem Handy untereinander. Die Liste ist die vollständige Bedienung, Marken sind die Abkürzung für Maus und Finger. Zustände: offen, beendet
 (nur lesen), nach der Checkliste, kein Termin.
+
+**Unterlagen (S-13c, Z25):** Der Stapel als Liste links, das Blatt rechts, auf dem Handy nacheinander mit „Nächstes Dokument“. Jeder Absatz und jede Tabellenzeile
+lässt sich anstreichen (Strich in Karmin am Rand und das Wort „angestrichen“). Der Text ist die vollständige Bedienung, eine zweite Liste gibt es nicht. Zustände: offen,
+begonnen, abgeschlossen (Auflösung mit Urteil je Anstrich), nach der Checkliste, keine Unterlagen. Vor dem Abschluss steht kein Urteil im DOM.
 
 **Aktionen:** Primär (kontextabhängig, max. eine): **„Kalkulieren“** (vor Prüfung) → **„Finanzierung anfragen“** (nach Kalkulation) → **„Gebot abgeben“** (nach Zusage oder bewusst ohne). Sekundär: Prüfaktionen (mit Kosten und Dauer im Knopf: „Gutachter beauftragen – 650 €, ca. 1 Monat“), Merken, Vergleichen, „Absagen und begründen“.
 
@@ -1900,7 +1905,7 @@ Je Komponente: **Zweck · Varianten · Zustände · A11y**. Jede Komponente hat 
 | **K-19** | **Bottom Sheet** | Erklärung, Filter, Details auf < 840 px | halbe Höhe · volle Höhe · Vollseite | gezogen, geschlossen; **nie gestapelt** | `role="dialog"`, Griff mit Knopf-Alternative (Ziehen immer ersetzbar, 2.5.7), Fokus hinein/zurück, Fokusfalle, Esc / System-Zurück schließt, Hintergrund inert, `scroll-padding` verhindert Verdeckung |
 | **K-20** | **Seitenpanel** | nicht-modale Erklär-Spalte / Mentor (840–1199 px) und angeheftet (≥ 1200 px) | angeheftet · überlagernd | angeheftet aktualisiert live | `complementary`/Region mit Überschrift, Fokus auf Überschrift beim Öffnen, Esc schließt (nicht bei angeheftet), verdeckt nie fokussierte Felder (2.4.11) |
 | **K-23/K-24** | **Toast / Banner** | Rückmeldung (3.5) | Toast mit Rückgängig · Banner Info/Warnung/Kritisch | Banner einklappbar | `role="status"` (höflich) / `role="alert"` nur Stufe 3 (3.6); Toast pausiert bei Fokus/Hover, ≥ 8 s |
-| **K-26** | **Mentor-Hinweis** | proaktiver Hinweis (3.10) | Karte im Inhalt | gesehen / „Später“ / „nicht mehr“ | Region, kein Fokusraub, drei Knöpfe, höchstens einer je Screen |
+| **K-26** | **Mentor-Hinweis** | proaktiver Hinweis (3.10) | Karte im Inhalt | gesehen / „Später“ / „nicht mehr“ | Region, kein Fokusraub, drei Knöpfe, höchstens einer je Screen; ausführlich nur beim ersten Mal im Spielmonat, danach eine Zeile (29.12.2026) |
 
 **Querschnitts-Tests je Komponente:** (1) Tastatur komplett, (2) axe ohne Verstöße in Hell/Dunkel/Kontrast, (3) 320 px und 200 % Zoom, (4) Screenreader-Text prüfbar (`getByRole`-Name im Test), (5) reduzierte Bewegung, (6) beide Dichten, (7) Zustandsmatrix im Storybook (visuelle Regression, 7.2).
 

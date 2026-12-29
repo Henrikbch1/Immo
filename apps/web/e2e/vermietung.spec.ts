@@ -32,13 +32,14 @@ test('Leere Einheit: inserieren, Bewerber prüfen, Mietvertrag schließen, Einhe
 
   // Bestand: das Objekt mit leerer Einheit, Leerstandshinweis mit Kosten.
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Wohnung Bremen, \d+ m²$/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung Bremen, \d+ m²$/ })).toBeVisible();
+  await page.getByRole('link', { name: /^Wohnung \S+, Bremen$/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Wohnung \S+, Bremen$/ })).toBeVisible();
   await expect(page.getByText(/Eine Einheit steht leer\. Das kostet dich etwa/)).toBeVisible();
   await page.getByRole('link', { name: 'Leere Einheit vermieten' }).click();
 
   // Inserat schalten über den Prüfschritt.
   await expect(page.getByRole('heading', { level: 1, name: /^Wohnung mit .* vermieten$/ })).toBeVisible();
+  await expect(page.getByText(/^Der Grundriss ist (gut|brauchbar|schwierig)\. Er bringt/)).toBeVisible();
   await page.getByRole('button', { name: /^Inserat für .* kalt schalten \(ab / }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: /Selbst inserieren/ }).check();
@@ -119,6 +120,6 @@ test('Objekt-Detail: Reiter per Tastatur, letzter Reiter bleibt je Objekt erhalt
 
   // Weg und zurück: der Reiter bleibt.
   await page.goto('./#/spiel/aktuell/bestand');
-  await page.getByRole('link', { name: /^Wohnung Bremen, \d+ m²$/ }).click();
+  await page.getByRole('link', { name: /^Wohnung \S+, Bremen$/ }).click();
   await expect(page.getByRole('tab', { name: 'Chronik' })).toHaveAttribute('aria-selected', 'true');
 });

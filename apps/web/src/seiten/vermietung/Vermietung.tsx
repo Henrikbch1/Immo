@@ -2,7 +2,7 @@ import { ausweisVomObjekt } from '@immo/sim-core';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { pflichtangaben } from '../../komponenten/energie/texte.ts';
-import { knopfPrimaer, textLinkZiel } from '../../komponenten/knopf.ts';
+import { knopfPrimaer, knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
 import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useSpiel } from '../../spiel/app.ts';
@@ -13,13 +13,16 @@ import { LektionLink } from '../uebung/UebungsRahmen.tsx';
 import { vermietungAnsicht } from './ansicht.ts';
 import { BewerberListe } from './BewerberListe.tsx';
 import { Inserat } from './Inserat.tsx';
-import { EINHEIT_STATUS_TEXT } from './texte.ts';
+import { DeinZuhause, SelbstEinziehen } from './SelbstEinziehen.tsx';
+import { EINHEIT_STATUS_TEXT, mietartText } from './texte.ts';
+import { einzugMoeglich } from './wohnen.ts';
 
 /** S-23 Vermietung: Inserat festlegen, Bewerber vergleichen und prüfen, Mietvertrag schließen. */
 export function Vermietung() {
   const { einheitId } = useParams({ strict: false }) as { einheitId: string };
   const { stand, ladezustand } = useSpiel();
   const [meldung, setMeldung] = useState('');
+  const [aendern, setAendern] = useState(false);
   const a = stand ? vermietungAnsicht(stand, weltDerApp(), einheitId) : null;
 
   if (!stand || !a) {
@@ -51,11 +54,15 @@ export function Vermietung() {
           {objektName(stand, e.objektId)}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">Wohnung mit {flaeche(e.flaecheM2x100)} vermieten</h1>
+      <h1 className="mt-0 mb-1 text-3xl">
+        {e.status === 'SELBST'
+          ? `Dein Zuhause mit ${flaeche(e.flaecheM2x100)}`
+          : `Wohnung mit ${flaeche(e.flaecheM2x100)} vermieten`}
+      </h1>
       <p className="mt-0 mb-2 text-lg">
         Status: {EINHEIT_STATUS_TEXT[e.status]}.
         {e.inserat
-          ? ` Inseriert für ${euro(e.inserat.kaltmieteCent, true)} kalt seit ${monatKurz(e.inserat.ab)}.`
+          ? ` Inseriert für ${euro(e.inserat.kaltmieteCent, true)} kalt seit ${monatKurz(e.inserat.ab)}.${e.inserat.mietart ? ` ${mietartText(e.inserat.mietart)}` : ''}`
           : ''}
       </p>
       <p role="status" aria-live="polite" className="mt-0 mb-2 min-h-6 text-sm">
@@ -63,6 +70,8 @@ export function Vermietung() {
       </p>
 
       {e.status === 'LEER_HERRICHTUNG' ? <Inserat stand={stand} a={a} onFertig={setMeldung} /> : null}
+
+      {e.status === 'SELBST' ? <DeinZuhause stand={stand} a={a} onFertig={setMeldung} /> : null}
 
       {ausweis && (inseriert || e.status === 'LEER_HERRICHTUNG') ? (
         <section aria-labelledby="pflicht-titel" className="mt-8">
@@ -75,6 +84,10 @@ export function Vermietung() {
             <LektionLink id="l36" titel="Wann er dabei sein muss" />
           </p>
         </section>
+      ) : null}
+
+      {e.status === 'LEER_HERRICHTUNG' && einzugMoeglich(stand, e) ? (
+        <SelbstEinziehen stand={stand} a={a} onFertig={setMeldung} />
       ) : null}
 
       {inseriert ? (
@@ -93,6 +106,21 @@ export function Vermietung() {
             Worauf es ankommt: <LektionLink id="l41" titel="Mieter finden" />
           </p>
         </section>
+      ) : null}
+      {inseriert && !aendern ? (
+        <button type="button" className={`${knopfUmriss} mt-6`} onClick={() => setAendern(true)}>
+          Inserat ändern
+        </button>
+      ) : null}
+      {inseriert && aendern ? (
+        <Inserat
+          stand={stand}
+          a={a}
+          onFertig={(text) => {
+            setAendern(false);
+            setMeldung(text);
+          }}
+        />
       ) : null}
 
       {e.status === 'VERTRAG' ? (

@@ -16,7 +16,8 @@ Schnitt soll zählen. Echte Grundrisse oder Portalbilder scheiden aus (Urheberre
 3. **Bewertet wird die Geometrie, kein Etikett.** `schnitt.ts` misst Raumform, gefangene Zimmer, Fluranteil, Licht, Bad, Balkon
    und Stellflächen. Jeder Satz in der Oberfläche lässt sich in der Zeichnung nachmessen.
 4. **Nur öffentliche Angaben** (Seed, Kennung, Fläche und Baujahr laut Exposé, Bremen ja oder nein). Kein Hinweis auf Mängel oder Mikrolage
-   (INV-09). Eigener Zufallsstrom `GRUNDRISS`, bestehende Angebote bleiben gleich. Nichts davon steht im Spielstand.
+   (INV-09). Eigener Zufallsstrom `GRUNDRISS`, bestehende Angebote bleiben gleich. Nichts davon steht im Spielstand,
+   außer den Punkten des Schnitts am Inserat (`schnittPunkte`, seit Z28 T5): Das Urteil von heute gilt bis zum nächsten Inserat.
 5. **Zeichnung als SVG.** Drinnen Tusche und Sonnenlicht, draußen die Farben einer kolorierten Flurkarte: grüne Gärten und Bäume,
    Dächer in Ziegel, Rot, Braun, Schiefer, Ocker, Kupfer, Kies oder Grün (`--plan-*` in `tokens.css`, je Thema). Der Grundriss liegt in
    derselben Umgebung wie der Lageplan. Der Sonnenstand ist gerechnet (Tagundnachtgleiche, 52° Nord, Sonnenzeit).

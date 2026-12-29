@@ -153,6 +153,8 @@ function quote(
   });
 }
 
+/** Du wohnst selbst darin: weder vermietet noch leer (Z29). */
+const selbst = (e: Einheit): boolean => e.status === 'SELBST';
 const vermietet = (e: Einheit): boolean =>
   e.status === 'AKTIV' || e.status === 'KUENDIGUNG' || e.status === 'VERTRAG';
 
@@ -170,7 +172,7 @@ function zeile(
 ): { zeile: PortfolioZeile; roh: Roh } {
   const einheiten = einheitenVon(s, o.id);
   const nVermietet = einheiten.filter(vermietet).length;
-  const leer = einheiten.length - nVermietet;
+  const leer = einheiten.length - nVermietet - einheiten.filter(selbst).length;
   const band = marktwertBand(s, welt, o.id);
   const mitte = roundHalfAwayFromZero((band.vonCent + band.bisCent) / 2);
   const darlehen = o.darlehenIds
@@ -386,7 +388,7 @@ function leerstandskosten(einheiten: readonly Einheit[], teile: Teile): number {
   const gesamt = einheiten.reduce((a, e) => a + e.flaecheM2x100, 0);
   let summeCent = 0;
   for (const e of einheiten) {
-    if (vermietet(e)) continue;
+    if (vermietet(e) || selbst(e)) continue;
     const miete = e.inserat?.kaltmieteCent ?? e.vormieteCent ?? 0;
     const kosten = gesamt > 0 ? roundHalfAwayFromZero((-teile.kosten * e.flaecheM2x100) / gesamt) : 0;
     summeCent += miete + kosten;

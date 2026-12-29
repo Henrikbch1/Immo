@@ -29,7 +29,7 @@ vi.mock('../../spiel/welt.ts', async () => {
   const { MPB_GILT: m, weltMit: w } = await import(
     '../../../../../packages/sim-core/src/testhelfer/bestand.ts'
   );
-  return { weltDerApp: () => w(m) };
+  return { weltDerApp: () => w(m), waehleWelt: () => {} };
 });
 
 const { Labor } = await import('./Labor.tsx');

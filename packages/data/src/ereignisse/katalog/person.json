@@ -5,6 +5,11 @@
     "schema": 1,
     "ausloeser": {
       "typ": "HAZARD",
+      "bedingung": {
+        "op": "gleich",
+        "feld": "spieler.leben",
+        "wert": false
+      },
       "rate": {
         "param": "events.rate.EP1",
         "spanne": {
@@ -47,5 +52,527 @@
     "phase": "P4",
     "quelle": "02 §2.7 Spieler, Lebensereignisse",
     "luecke": "LR-37"
+  },
+  {
+    "id": "E-P2-stelle",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.angestellt",
+            "wert": true
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP2",
+        "spanne": {
+          "von": 30,
+          "bis": 150
+        }
+      },
+      "cooldownMonate": 48,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP2.titel",
+      "koerper": "ev.EP2.text",
+      "lerntext": "lern.probezeit"
+    },
+    "optionen": [
+      {
+        "id": "wechseln",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["STELLE_WECHSELN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Dein Gehalt steigt dauerhaft.", "In der Probezeit bekommst du kein neues Darlehen."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "bleiben",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Alles bleibt, wie es ist."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "bleiben"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
+  },
+  {
+    "id": "E-P3-kurzarbeit",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.angestellt",
+            "wert": true
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP3",
+        "spanne": {
+          "von": 5,
+          "bis": 60
+        }
+      },
+      "cooldownMonate": 60,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP3.titel",
+      "koerper": "ev.EP3.text",
+      "lerntext": "lern.kurzarbeit",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "sparen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["KURZARBEIT_SPAREN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du gibst weniger aus und machst mehr selbst."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "weiter",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["KURZARBEIT_WEITER"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du lebst wie bisher. Was fehlt, kommt aus deinem Polster."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 0,
+      "standardOption": "weiter"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
+  },
+  {
+    "id": "E-P4-krankheit",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.angestellt",
+            "wert": true
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP4",
+        "spanne": {
+          "von": 5,
+          "bis": 60
+        }
+      },
+      "cooldownMonate": 60,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP4.titel",
+      "koerper": "ev.EP4.text",
+      "lerntext": "lern.krankengeld",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "hilfe",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["KRANK_HILFE"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Jemand übernimmt Termine und Post für dich."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "allein",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["KRANK_ALLEIN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du schaffst im Monat deutlich weniger."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 0,
+      "standardOption": "allein"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
+  },
+  {
+    "id": "E-P5-auto",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP5",
+        "spanne": {
+          "von": 50,
+          "bis": 200
+        }
+      },
+      "cooldownMonate": 36,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP5.titel",
+      "koerper": "ev.EP5.text",
+      "lerntext": "lern.puffer",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "reparieren",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["AUTO_REPARIEREN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du zahlst einmal und bist wieder unterwegs."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ohne",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["AUTO_OHNE"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Jeder Termin dauert länger, bis du günstig Ersatz findest."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 0,
+      "standardOption": "ohne"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
+  },
+  {
+    "id": "E-P6-praemie",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.angestellt",
+            "wert": true
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP6",
+        "spanne": {
+          "von": 40,
+          "bis": 170
+        }
+      },
+      "cooldownMonate": 36,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP6.titel",
+      "koerper": "ev.EP6.text",
+      "lerntext": "lern.zeitgeld",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "geld",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["PRAEMIE_GELD"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Das Geld kommt sofort auf dein Konto."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "zeit",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["PRAEMIE_ZEIT"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du hast mehr Zeit für Besichtigungen und Verwaltung."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "geld"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
+  },
+  {
+    "id": "E-P7-auftrag",
+    "kategorie": "PERSON",
+    "schema": 1,
+    "ausloeser": {
+      "typ": "HAZARD",
+      "bedingung": {
+        "op": "und",
+        "teile": [
+          {
+            "op": "gleich",
+            "feld": "spieler.leben",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.nachSchonzeit",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.ruhig",
+            "wert": true
+          },
+          {
+            "op": "gleich",
+            "feld": "spieler.angestellt",
+            "wert": false
+          }
+        ]
+      },
+      "rate": {
+        "param": "events.rate.EP7",
+        "spanne": {
+          "von": 40,
+          "bis": 170
+        }
+      },
+      "cooldownMonate": 36,
+      "einmalig": false
+    },
+    "kontext": ["spieler"],
+    "stoppt": true,
+    "text": {
+      "titel": "ev.EP7.titel",
+      "koerper": "ev.EP7.text",
+      "lerntext": "lern.zeitgeld",
+      "wikilinks": ["Liquiditaetspuffer"]
+    },
+    "optionen": [
+      {
+        "id": "annehmen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "lebensereignis",
+          "args": ["AUFTRAG_ANNEHMEN"]
+        },
+        "folgenvorschau": {
+          "erwartung": ["Du verdienst mehr und hast weniger Zeit."],
+          "spanne": false
+        }
+      },
+      {
+        "id": "ablehnen",
+        "kosten": {
+          "ap": 0
+        },
+        "befehl": {
+          "typ": "keine",
+          "args": []
+        },
+        "folgenvorschau": {
+          "erwartung": ["Alles bleibt, wie es ist."],
+          "spanne": false
+        }
+      }
+    ],
+    "frist": {
+      "monate": 1,
+      "standardOption": "ablehnen"
+    },
+    "status": "GESCHAETZT",
+    "phase": "P4",
+    "quelle": "02 §2.7 Spieler, Lebensereignisse",
+    "luecke": "LR-56"
   }
 ]

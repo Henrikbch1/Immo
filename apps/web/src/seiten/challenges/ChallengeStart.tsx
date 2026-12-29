@@ -6,7 +6,7 @@ import { knopfKritisch, knopfPrimaer, knopfUmriss, textLink } from '../../kompon
 import { useSeitentitel } from '../../lernpfad/useSeitentitel.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore, useSpiel } from '../../spiel/app.ts';
-import { weltDerApp } from '../../spiel/welt.ts';
+import { weltFuerNeuesSpiel } from '../../spiel/welt.ts';
 import { dauerText } from '../lernpfad/ansicht.ts';
 
 /** Start einer Challenge (S-33): Lage, Aufgabe, Abschluss und Frist vorher; Ironman als bewusste Wahl mit Erklärung. */
@@ -35,7 +35,7 @@ export function ChallengeStart({ challengeId }: { challengeId: string }) {
 
   const starte = () => {
     try {
-      const neu = challengeSpiel(c, weltDerApp(), { ironman: ironman && c.ironmanErlaubt });
+      const neu = challengeSpiel(c, weltFuerNeuesSpiel(), { ironman: ironman && c.ironmanErlaubt });
       if (!spielStore.ersetzeSpiel(neu, neu, [], [])) return;
       meldeChallengeStart(c.id);
       void navigate({ to: '/spiel/$spielId/cockpit', params: { spielId: SPIEL_ID } });

@@ -10,6 +10,7 @@ import { type JahresberichtSuche, neuestesAbschlussJahr } from '../berichte/ansi
 import { Kernzahlen } from '../berichte/Kernzahlen.tsx';
 import { KARTEN_TITEL } from '../berichte/texte.ts';
 import { VermoegensWasserfall } from '../berichte/VermoegensWasserfall.tsx';
+import { Schlusspunkt } from '../cockpit/Schlusspunkt.tsx';
 import { FehlerZeile } from '../instandhaltung/befehlMitFehler.tsx';
 import { debriefAnsicht } from './ansicht.ts';
 import { KarteGeplant, KartePassiert, KarteRaster } from './Karten.tsx';
@@ -106,6 +107,7 @@ export function Debrief({ suche }: { suche: JahresberichtSuche }) {
           {ENDE_TEXT[ende].titel}
         </h1>
         <p className="mt-0 mb-4 max-w-prose text-lg">{ENDE_TEXT[ende].text}</p>
+        {ende !== 'pausiert' && stand ? <Schlusspunkt stand={stand} /> : null}
         <div className="flex flex-wrap gap-3">
           <Link
             to="/spiel/$spielId/jahresabschluss"

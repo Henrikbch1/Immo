@@ -40,14 +40,15 @@ vi.mock('../../spiel/maschine.ts', () => ({
 // Datenpaket ohne Reihen: dieselbe Welt, nur ohne `marktreihen` (Leerzustand, Z19 T9).
 vi.mock('../../spiel/welt.ts', async (orig) => {
   const echt = await orig<typeof import('../../spiel/welt.ts')>();
+  const welt = (w: ReturnType<typeof echt.weltDerApp>) => {
+    if (!holder.ohneReihen) return w;
+    const { marktreihen: _, ...ohne } = w;
+    return ohne;
+  };
   return {
     ...echt,
-    weltDerApp: () => {
-      const w = echt.weltDerApp();
-      if (!holder.ohneReihen) return w;
-      const { marktreihen: _, ...ohne } = w;
-      return ohne;
-    },
+    weltDerApp: () => welt(echt.weltDerApp()),
+    weltFuerNeuesSpiel: () => welt(echt.weltFuerNeuesSpiel()),
   };
 });
 

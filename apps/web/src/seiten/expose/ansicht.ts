@@ -5,6 +5,7 @@
 import {
   type AngebotSicht,
   AUFDECKUNGSMATRIX,
+  type DokumentArt,
   fehltImInserat,
   type Hilfestufe,
   type Merkmal,
@@ -27,7 +28,7 @@ export const MERKMAL_NAME: Readonly<Record<Merkmal, string>> = {
   GEWERKE: 'Sanierungsbedarf an Heizung, Fenstern, Elektrik und Dach',
   FEUCHTE: 'Feuchte',
   WEG: 'Sonderumlage der Eigentümergemeinschaft',
-  GRUNDBUCH: 'Baulast im Grundbuch und Baulastenverzeichnis',
+  GRUNDBUCH: 'Baulast auf dem Grundstück',
   BELEIHUNGSWERT: 'Beleihungswert deiner Bank',
 };
 
@@ -49,9 +50,11 @@ export const MERKMAL_REIHENFOLGE: readonly Merkmal[] = [
   'GRUNDBUCH',
 ];
 
-/** Ein Mehrfamilienhaus gehört dir allein: Es gibt keine Eigentümergemeinschaft und keine Sonderumlage. */
-export function merkmaleFuer(art?: Objektart): readonly Merkmal[] {
-  return art === 'MFH' ? MERKMAL_REIHENFOLGE.filter((m) => m !== 'WEG') : MERKMAL_REIHENFOLGE;
+/** Ein Mehrfamilienhaus gehört dir allein, ohne Eigentümergemeinschaft und Sonderumlage. Bayern kennt keine Baulasten. */
+export function merkmaleFuer(art?: Objektart, ohneBaulasten = false): readonly Merkmal[] {
+  return MERKMAL_REIHENFOLGE.filter(
+    (m) => !(art === 'MFH' && m === 'WEG') && !(ohneBaulasten && m === 'GRUNDBUCH'),
+  );
 }
 
 export const PRUEF_NAME: Readonly<Record<PruefArt, { name: string; knopf: string; erledigt: string }>> = {
@@ -158,7 +161,7 @@ function laut(m: Merkmal, quelle: 'UNTERLAGE' | 'GUTACHTEN' | 'BESICHTIGUNG' | '
     case 'GEWERKE':
       return 'laut Nachweisen';
     case 'GRUNDBUCH':
-      return 'laut Grundbuch';
+      return 'laut Baulastenverzeichnis';
     default:
       return 'laut Unterlagen';
   }
@@ -284,35 +287,138 @@ export function anzeigeFuer(
   }
 }
 
-/** Zeilen der Wissenstabelle in fester Reihenfolge. */
-export function wissensZeilen(
-  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> & {
+/** In welchem Dokument ein Merkmal steht, mit Verhältniswort für den Satz. */
+const PAPIER: Readonly<Partial<Record<Merkmal, { art: DokumentArt; name: string; im: string }>>> = {
+  WOHNFLAECHE: { art: 'MIETVERTRAG', name: 'Mietvertrag', im: 'im Mietvertrag' },
+  IST_MIETE: { art: 'MIETVERTRAG', name: 'Mietvertrag', im: 'im Mietvertrag' },
+  WEG: { art: 'PROTOKOLL', name: 'Protokoll', im: 'im Protokoll' },
+  GRUNDBUCH: { art: 'LASTEN', name: 'Baulastenverzeichnis', im: 'im Baulastenverzeichnis' },
+};
+const MIETERLISTE = { art: 'MIETVERTRAG', name: 'Mieterliste', im: 'in der Mieterliste' } as const;
+
+type Papiere = AngebotSicht['dokumente'];
+
+/**
+ * Was dein eigenes Lesen zu einer Zeile sagt (Z25): Ohne Anstrich weißt du nur, dass du gelesen hast. „Kein Mangel“ folgt daraus nie.
+ * null, wenn die Zeile schon belegt ist oder kein Papier dazugehört.
+ */
+function papierHinweis(m: Merkmal, w: Wissensstand, d: Papiere, art?: Objektart): string | null {
+  const p = art === 'MFH' && PAPIER[m]?.art === 'MIETVERTRAG' ? MIETERLISTE : PAPIER[m];
+  if (!d || !p || (w.stufe !== 'UNBEKANNT' && w.stufe !== 'ANGABE')) return null;
+  if (d.offen) return 'die Unterlagen liegen bereit';
+  if (!d.selbst) return null;
+  if (!d.gelesen.includes(p.art)) return `${p.name} nicht geöffnet`;
+  // Ein Teil der Mieterliste ist angestrichen: Für die übrigen Einheiten gilt weiter das Exposé.
+  if (w.stufe === 'ANGABE' && w.quelle === 'VERKAEUFER') return 'nur einen Teil der Mieterliste angestrichen';
+  return `${p.im} nichts angestrichen`;
+}
+
+function mitPapier(a: Anzeige, m: Merkmal, w: Wissensstand, d: Papiere, art?: Objektart): Anzeige {
+  const hinweis = papierHinweis(m, w, d, art);
+  if (!hinweis) return a;
+  // Bei der Besichtigung aufgefallen: Der Eindruck bleibt stehen, das Papier ergänzt ihn.
+  if (w.stufe === 'ANGABE' || a.text !== 'unbekannt') return { ...a, hinweis };
+  return d?.offen ? { ...a, hinweis } : { ...a, text: hinweis, hinweis: null };
+}
+
+export type ZeilenId = Merkmal | 'HAUSGELD' | 'RUECKLAGE' | 'ERHOEHUNG';
+export interface WissensZeile {
+  merkmal: ZeilenId;
+  name: string;
+  anzeige: Anzeige;
+}
+
+/** Hausgeld, Rücklage und letzte Erhöhung nennt kein Exposé: Diese Zeilen gibt es erst, wenn ein Stapel abgeschlossen ist. */
+export function papierZeilen(
+  sicht: Pick<AngebotSicht, 'dokumente' | 'hausgeld' | 'ruecklageAnteilCent' | 'letzteErhoehung'> & {
     objektart?: Objektart;
-    rundgang?: RundgangSicht | null;
   },
+): WissensZeile[] {
+  const d = sicht.dokumente;
+  if (!d || d.offen) return [];
+  const haus = sicht.objektart === 'MFH';
+  const plan = haus ? 'Kostenaufstellung' : 'Wirtschaftsplan';
+  const zeilen: WissensZeile[] = [];
+  const name = haus ? 'Laufende Kosten im Monat, ohne Versicherung' : 'Hausgeld im Monat';
+  if (sicht.hausgeld)
+    zeilen.push({
+      merkmal: 'HAUSGELD',
+      name,
+      anzeige: {
+        art: 'geprueft',
+        text: `${euro(sicht.hausgeld.gesamtCent)}, davon ${euro(sicht.hausgeld.eigenCent)} bei dir`,
+        quelle: `laut ${plan}`,
+        hinweis: null,
+      },
+    });
+  else {
+    const offen = !d.selbst
+      ? 'Steht nicht auf deiner Checkliste, das findet nur, wer selbst liest.'
+      : d.gelesen.includes(haus ? 'KOSTENAUFSTELLUNG' : 'WIRTSCHAFTSPLAN')
+        ? `${haus ? 'in der' : 'im'} ${plan} nichts angestrichen`
+        : `${plan} nicht geöffnet`;
+    zeilen.push({
+      merkmal: 'HAUSGELD',
+      name,
+      anzeige: { art: 'unbekannt', text: 'unbekannt', quelle: null, hinweis: offen },
+    });
+  }
+  if (sicht.ruecklageAnteilCent !== undefined)
+    zeilen.push({
+      merkmal: 'RUECKLAGE',
+      name: 'Anteil an der Erhaltungsrücklage',
+      anzeige: {
+        art: 'geprueft',
+        text: euro(sicht.ruecklageAnteilCent),
+        quelle: 'laut Vermögensbericht, das Geld bleibt bei der Gemeinschaft',
+        hinweis: null,
+      },
+    });
+  if (sicht.letzteErhoehung)
+    zeilen.push({
+      merkmal: 'ERHOEHUNG',
+      name: 'Nächste Mieterhöhung',
+      anzeige: {
+        art: 'geprueft',
+        text: `frühestens ${monatLang(sicht.letzteErhoehung.naechsteAb)}`,
+        quelle: `laut Mietvertrag, die letzte war im ${monatLang(sicht.letzteErhoehung.monat)}`,
+        hinweis: null,
+      },
+    });
+  return zeilen;
+}
+
+/** Zeilen der Wissenstabelle in fester Reihenfolge, danach was nur in den Unterlagen steht. */
+export function wissensZeilen(
+  sicht: Pick<AngebotSicht, 'wissen' | 'expose' | 'erledigt'> &
+    Partial<Pick<AngebotSicht, 'dokumente' | 'hausgeld' | 'ruecklageAnteilCent' | 'letzteErhoehung'>> & {
+      objektart?: Objektart;
+      ohneBaulasten?: true;
+      rundgang?: RundgangSicht | null;
+    },
   hilfestufe: Hilfestufe,
-): { merkmal: Merkmal; name: string; anzeige: Anzeige }[] {
-  return merkmaleFuer(sicht.objektart).map((m) => ({
-    merkmal: m,
-    name: merkmalName(m, sicht.objektart),
-    anzeige: anzeigeFuer(
-      m,
-      sicht.wissen[m],
-      sicht.expose,
-      hilfestufe,
-      sicht.erledigt,
-      sicht.rundgang ?? null,
-    ),
-  }));
+): WissensZeile[] {
+  const zeilen = merkmaleFuer(sicht.objektart, sicht.ohneBaulasten).map((m): WissensZeile => {
+    const w = sicht.wissen[m];
+    const a = anzeigeFuer(m, w, sicht.expose, hilfestufe, sicht.erledigt, sicht.rundgang ?? null);
+    return {
+      merkmal: m,
+      name: merkmalName(m, sicht.objektart),
+      anzeige: mitPapier(a, m, w, sicht.dokumente, sicht.objektart),
+    };
+  });
+  return [...zeilen, ...papierZeilen(sicht)];
 }
 
 /** Geprüft: so viele Merkmale haben mindestens eine Prüfstufe erreicht (Zähler „2 von 7 geprüft“). */
-export function geprueftAnzahl(sicht: Pick<AngebotSicht, 'wissen'> & { objektart?: Objektart }): {
+export function geprueftAnzahl(
+  sicht: Pick<AngebotSicht, 'wissen'> & { objektart?: Objektart; ohneBaulasten?: true },
+): {
   geprueft: number;
   gesamt: number;
 } {
   // Der Beleihungswert gehört der Bank und steht nicht in der Merkmalstabelle des Exposés.
-  const merkmale = merkmaleFuer(sicht.objektart);
+  const merkmale = merkmaleFuer(sicht.objektart, sicht.ohneBaulasten);
   const geprueft = merkmale.filter((m) => {
     const s = sicht.wissen[m].stufe;
     return s === 'GEPRUEFT' || s === 'AMTLICH';

@@ -137,7 +137,8 @@ describe('Verkauf-Assistent (S-26)', () => {
     await s.initialisiere();
     holder.store = s;
     render(<Verkauf />);
-    expect(screen.getByRole('heading', { name: 'Verkauft' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /^Geschlossene Akte: Wohnung/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^Woraus der (Gewinn|Verlust) besteht$/ })).toBeTruthy();
     expect(screen.getByText('Netto auf deinem Konto')).toBeTruthy();
     expect(screen.getByText(/Das Objekt gehört dir nicht mehr/)).toBeTruthy();
   });
