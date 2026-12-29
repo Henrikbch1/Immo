@@ -1006,6 +1006,11 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
       n.params.grundlage === 'KLAGE_ABGEWIESEN'
         ? `Das Gericht hat die Klage abgewiesen. Die Kaltmiete bleibt bei ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`
         : `Ab diesem Monat beträgt die Kaltmiete ${euro(zahl(n.params, 'kaltmieteCent'), true)}.`,
+      ...(n.params.vereinbartCent !== undefined
+        ? [
+            `Vereinbart waren ${euro(zahl(n.params, 'vereinbartCent'), true)}. Die Mietpreisbremse lässt in diesem Monat nicht mehr zu.`,
+          ]
+        : []),
     ],
   },
   MIETER_ZAHLT_NACH: {
@@ -1181,6 +1186,8 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   EINHEIT_STATUS:
     'Das geht bei dieser Wohnung im Moment nicht. Sie ist vermietet oder gerade im Vertragsschluss.',
   KANAL_UNGUELTIG: 'Wähle, ob du selbst vermarktest oder einen Makler beauftragst.',
+  STAFFEL_UNGUELTIG:
+    'Gib für die Staffel eine Erhöhung in Euro und eine Laufzeit von einem bis zehn Jahren an.',
   MIETE_UEBER_GRENZE:
     'Die Miete liegt über der Grenze der Mietpreisbremse. Senke sie auf höchstens die angezeigte Grenze.',
   BEWERBER_UNBEKANNT: 'Diesen Bewerber gibt es nicht mehr. Er hat sich vielleicht anderweitig entschieden.',

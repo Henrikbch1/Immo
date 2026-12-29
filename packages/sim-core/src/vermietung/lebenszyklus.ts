@@ -10,6 +10,8 @@ import { plusMonate } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { SchrittKontext } from '../zeit/engine.ts';
 import { entscheidung, info } from './meldung.ts';
+import { fluktuationsZuschlagBp } from './mietart.ts';
+import { mietgrenze } from './select.ts';
 import type { Einheit, EinheitStatus, Mietvertrag } from './typen.ts';
 import { nachzahlungsBuchungen, ursacheAusfall } from './zahlung.ts';
 
@@ -34,9 +36,9 @@ export function uebergangErlaubt(von: EinheitStatus, nach: EinheitStatus): boole
 
 type Grund = 'MIETER' | 'VERZUG' | 'RAEUMUNG';
 
-/** Monatliche Kündigungswahrscheinlichkeit des Mieters in Basispunkten. */
-export function fluktuationMonatBp(): number {
-  return Math.floor(pw('lease.fluktuation.jahrBp') / 12);
+/** Monatliche Kündigungswahrscheinlichkeit des Mieters in Basispunkten; `zuschlagBp` erhöht sie bei zu teurer Staffel oder zu teurem Index. */
+export function fluktuationMonatBp(zuschlagBp = 0): number {
+  return Math.floor((pw('lease.fluktuation.jahrBp') * (EINS + zuschlagBp)) / (12 * EINS));
 }
 
 /** Dauer des Räumungsverfahrens in Monaten, je Vertrag fest (Strom `TURNOVER`, Schlüssel Vertrag). */
@@ -94,7 +96,11 @@ export function lebenszyklusA06(ctx: SchrittKontext): void {
 
     if (e.status === 'AKTIV') {
       if (mv.beginn === monat) continue;
-      if (ctx.rng('TURNOVER', mv.id, monat).zahl(0) * EINS >= fluktuationMonatBp()) continue;
+      const zuschlag =
+        mv.art === 'STANDARD' || !ctx.welt
+          ? 0
+          : fluktuationsZuschlagBp(mv, mietgrenze(s, ctx.welt, e.id).vergleichsmieteCent);
+      if (ctx.rng('TURNOVER', mv.id, monat).zahl(0) * EINS >= fluktuationMonatBp(zuschlag)) continue;
       const frist = pw('lease.fluktuation.kuendigungsfrist');
       vertraege.push({ ...mv, kuendigung: { durch: 'MIETER', auszug: plusMonate(monat, frist) } });
       einheiten.push({ ...e, status: 'KUENDIGUNG', seit: monat });

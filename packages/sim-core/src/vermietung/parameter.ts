@@ -9,6 +9,8 @@ const QUELLE = '02 §2.8 Vermietung (Parameter, Kernlogik); Zahlenwert Annahme Z
 const QUELLE_RECHT =
   '02 §2.8 Mietpreisbremse und Kaution (Plan, `[BEL·C]`/`[WEB→W]`, im Vault noch nicht belegt)';
 const STAND = '2026-12-05';
+const HAUFE_MIETRECHT =
+  'Haufe „Mietrecht 2026“ vom 17.12.2026, www.haufe.de/immobilien/wirtschaft-politik/mietrechtsreform-2026_84342_684280.html';
 
 type Einheit = Parameter['einheit'];
 /** [id, Titel, Wert, Einheit, Status, Lücke, Hinweis, Quelle] */
@@ -168,6 +170,82 @@ const ZEILEN = [
     'Acht von zehn Wohnungen liegen damit zwischen 12 % weniger und 11 % mehr Bewerbern.',
   ],
   ['lease.schnitt.max', 'Größte Wirkung des Grundrisses auf die Zahl der Bewerber', 2_000, 'bp', 'DESIGN'],
+  // Staffel und Index bei der Neuvermietung (Z29, LR-98)
+  [
+    'lease.staffel.jahreMax',
+    'Höchstens so viele Jahre im Voraus vereinbarte Staffeln',
+    10,
+    'jahre',
+    'DESIGN',
+  ],
+  [
+    'lease.bewerber.staffel.jeProzent',
+    'Weniger Bewerber je Prozent vereinbarter Erhöhung im Jahr',
+    300,
+    'bp',
+    'GESCHÄTZT',
+    'LR-98',
+    'Eine Staffel von 2 % im Jahr kostet damit 6 % der Bewerber, eine von 5 % schon 15 %.',
+  ],
+  [
+    'lease.bewerber.staffel.max',
+    'Größte Wirkung einer Staffel auf die Zahl der Bewerber',
+    9_000,
+    'bp',
+    'DESIGN',
+  ],
+  [
+    'lease.bewerber.index',
+    'Weniger Bewerber bei einer Indexmiete',
+    500,
+    'bp',
+    'GESCHÄTZT',
+    'LR-98',
+    'Mieter wissen vorab nicht, wie stark die Miete steigt.',
+  ],
+  [
+    'lease.fluktuation.jeProzentUeber',
+    'Höhere Kündigungsrate je Prozent, um das eine Staffel- oder Indexmiete über der Vergleichsmiete liegt',
+    500,
+    'bp',
+    'GESCHÄTZT',
+    'LR-98',
+    'Zehn Prozent über der Vergleichsmiete heben die Rate damit um die Hälfte. Wer deutlich mehr zahlt als üblich, zieht eher um.',
+  ],
+  [
+    'lease.index.deckel.schwelle',
+    'Anstieg des Preisindex im Jahr, bis zu dem die Indexmiete voll steigt',
+    300,
+    'bp',
+    'ABGELEITET',
+    'LR-48',
+    'Vom Bundestag am 17.12.2026 beschlossen, der Bundesrat muss noch zustimmen. Gilt in Gebieten mit gesenkter Kappungsgrenze.',
+    HAUFE_MIETRECHT,
+  ],
+  [
+    'lease.index.deckel.anteil',
+    'Teil des Anstiegs über der Schwelle, der nicht zählt',
+    5_000,
+    'bp',
+    'ABGELEITET',
+    'LR-48',
+    'Bei fünf Prozent Teuerung steigt die Miete damit um vier Prozent.',
+    HAUFE_MIETRECHT,
+  ],
+  [
+    'lease.index.deckel.abJahr',
+    'Jahr, ab dem der Deckel der Indexmiete im Spiel gilt',
+    2_027,
+    'jahr',
+    'GESCHÄTZT',
+    'LR-48',
+    'Das Gesetz gilt am Tag nach der Verkündung. Der Termin steht noch nicht fest.',
+    HAUFE_MIETRECHT,
+  ],
+  ['lease.vorschau.jahre', 'Zeitraum der Vorschau auf die Miete', 5, 'jahre', 'DESIGN'],
+  ['lease.vorschau.ruhig', 'Vorschau: ruhige Teuerung im Jahr', 100, 'bp', 'DESIGN'],
+  ['lease.vorschau.mittel', 'Vorschau: mittlere Teuerung im Jahr', 200, 'bp', 'DESIGN'],
+  ['lease.vorschau.stark', 'Vorschau: starke Teuerung im Jahr', 500, 'bp', 'DESIGN'],
   ['lease.bewerber.einzug.min', 'Frühester Einzug nach Eingang in Monaten', 1, 'monate', 'DESIGN'],
   ['lease.bewerber.einzug.max', 'Spätester Einzug nach Eingang in Monaten', 3, 'monate', 'DESIGN'],
   [

@@ -9,12 +9,14 @@ import { bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
 import { type MonthIndex, plusMonate } from '../kern/kalender.ts';
 import type { Zufall } from '../kern/zufall.ts';
 import { pw } from '../parameter/parameter.ts';
+import { mietartNachfrageBp } from './mietart.ts';
 import { schnittNachfrageBp } from './schnitt.ts';
 import type {
   Bewerber,
   BewerberLatent,
   BewerberPruefung,
   BewerberSichtbar,
+  MietartWahl,
   Vermarktungskanal,
 } from './typen.ts';
 
@@ -47,6 +49,8 @@ export function erwarteteBewerberBp(args: {
   kanal: Vermarktungskanal;
   /** Bewertung des Grundrisses, 0 bis 100. Fehlt sie, zählt die Wohnung als durchschnittlich. */
   schnittPunkte?: number | undefined;
+  /** Staffel oder Index laut Inserat; ohne Angabe ein Standardvertrag. */
+  mietart?: MietartWahl | undefined;
 }): number {
   const verhaeltnis =
     args.vergleichsmieteCent > 0
@@ -64,7 +68,10 @@ export function erwarteteBewerberBp(args: {
   );
   const kanal = args.kanal === 'MAKLER' ? pw('lease.vermarktung.makler.bewerberFaktor') : 100;
   const basis = pw('lease.bewerber.anzahl.basis') * 100;
-  const erwartet = (((basis * preis) / EINS) * leerstand * kanal) / (EINS * 100);
+  const roh = (((basis * preis) / EINS) * leerstand * kanal) / (EINS * 100);
+  const erwartet = args.mietart
+    ? (roh * (EINS + mietartNachfrageBp(args.mietart, args.kaltmieteCent))) / EINS
+    : roh;
   if (args.schnittPunkte === undefined) return roundHalfAwayFromZero(erwartet);
   return roundHalfAwayFromZero((erwartet * (EINS + schnittNachfrageBp(args.schnittPunkte))) / EINS);
 }

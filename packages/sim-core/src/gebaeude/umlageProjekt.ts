@@ -4,6 +4,7 @@
  */
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { staffelLaeuft } from '../vermietung/mietart.ts';
 import type { Mietvertrag } from '../vermietung/typen.ts';
 import { einheitIdFuer } from '../vermietung/uebernahme.ts';
 import { gesamtkostenCent } from './massnahmen.ts';
@@ -63,7 +64,7 @@ export function pruefeProjektUmlage(
     kaltmieteCent: mv.kaltmieteCent,
     monat,
     bisherige: mv.umlagen559 ?? [],
-    ...(mv.art === 'STAFFEL' ? { staffel: true } : {}),
+    ...(staffelLaeuft(mv, monat) ? { staffel: true } : {}),
     ...(mv.art === 'INDEX' ? { index: true } : {}),
   };
   return { mvId: mv.id, eingabe, ergebnis: berechneUmlage(eingabe) };

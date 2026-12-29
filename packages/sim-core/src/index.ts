@@ -228,6 +228,7 @@ export * from './vermietung/erhoehungsUebung.ts';
 export * from './vermietung/eskalation.ts';
 export * from './vermietung/lebenszyklus.ts';
 export * from './vermietung/meldung.ts';
+export * from './vermietung/mietart.ts';
 export * from './vermietung/mieteingang.ts';
 export * from './vermietung/mieterhoehung.ts';
 export * from './vermietung/mietpreisbremse.ts';

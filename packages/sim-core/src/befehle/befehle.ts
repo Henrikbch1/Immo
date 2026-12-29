@@ -43,7 +43,12 @@ import { verkaufsFehler, wendeVerkaufsBefehlAn } from '../verkauf/befehle.ts';
 import type { Kanal } from '../verkauf/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
 import { erhoehungFehler, wendeErhoehungBefehlAn } from '../vermietung/mieterhoehung.ts';
-import type { BewerberPruefung, ErhoehungsGrundlage, Vermarktungskanal } from '../vermietung/typen.ts';
+import type {
+  BewerberPruefung,
+  ErhoehungsGrundlage,
+  MietartWahl,
+  Vermarktungskanal,
+} from '../vermietung/typen.ts';
 import { vermietungFehler, wendeVermietungBefehlAn } from '../vermietung/vertrag.ts';
 import { versicherungsFehler, wendeVersicherungsBefehlAn } from '../versicherung/befehle.ts';
 import type { PoliceArt } from '../versicherung/typen.ts';
@@ -142,7 +147,14 @@ export type Befehl =
    * Vermietung (02 §2.8, Z8): Einheit inserieren (Miete gegen die Mietpreisbremse geprüft), Bewerber prüfen (deckt
    * Merkmale auf, kostet Zeit), Mietvertrag mit einem Bewerber schließen.
    */
-  | (BefehlBasis & { typ: 'inserieren'; einheitId: string; kaltmieteCent: number; kanal: Vermarktungskanal })
+  | (BefehlBasis & {
+      typ: 'inserieren';
+      einheitId: string;
+      kaltmieteCent: number;
+      kanal: Vermarktungskanal;
+      /** Staffel oder Index (Z29). Ohne Angabe ein Standardvertrag. */
+      mietart?: MietartWahl;
+    })
   | (BefehlBasis & { typ: 'bewerberPruefen'; bewerberId: string; pruefungen: BewerberPruefung[] })
   /**
    * Mahnwesen (02 §2.8, Z9): Mahnung, Abmahnung, Stundung als Ratenplan, Kündigung wegen Verzug, Räumungsklage. Eine
@@ -321,6 +333,7 @@ export type FehlerCode =
   | 'EINHEIT_UNBEKANNT'
   | 'EINHEIT_STATUS'
   | 'KANAL_UNGUELTIG'
+  | 'STAFFEL_UNGUELTIG'
   | 'MIETE_UEBER_GRENZE'
   | 'BEWERBER_UNBEKANNT'
   | 'PRUEFUNG_UNGUELTIG'

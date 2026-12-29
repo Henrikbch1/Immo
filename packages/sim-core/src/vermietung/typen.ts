@@ -46,6 +46,8 @@ export interface Einheit {
     ab: MonthIndex;
     /** Bewertung des Grundrisses beim Schalten (Z28 T5). Inserate aus älteren Spielständen haben sie nicht. */
     schnittPunkte?: number;
+    /** Staffel oder Index (Z29); fehlt bei einem Standardvertrag. */
+    mietart?: MietartWahl;
   };
   /** Erste Vermietung nach umfassender Modernisierung (Ausnahme der Mietpreisbremse, gesetzt von Z11). */
   ersteVermietungNachModernisierung?: boolean;
@@ -54,6 +56,9 @@ export interface Einheit {
   bewerberIds: string[];
   mvId?: string;
 }
+
+/** Vereinbarte Art der Miete, wenn es kein Standardvertrag ist: Staffel mit gleichem Betrag je Jahr oder Index. */
+export type MietartWahl = { art: 'STAFFEL'; schrittCent: number; jahre: number } | { art: 'INDEX' };
 
 export interface BewerberSichtbar {
   /** Code, Text formuliert die UI. */
