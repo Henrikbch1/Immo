@@ -22,5 +22,6 @@ export * from './schema/lernziel.ts';
 export * from './schema/mentor.ts';
 export * from './schema/musterloesung.ts';
 export * from './schema/ziele.ts';
+export * from './telefon.ts';
 export * from './textteile.ts';
 export * from './ziele.ts';

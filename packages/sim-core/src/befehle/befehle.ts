@@ -39,6 +39,7 @@ import { steuerFehler, wendeSteuerBefehlAn } from '../steuer/befehle.ts';
 import type { Variante } from '../steuer/typen.ts';
 import { suchauftragFehler, wendeSuchbefehlAn } from '../suchauftrag/logik.ts';
 import type { Suchkriterien } from '../suchauftrag/typen.ts';
+import { type TelefonBefehlDaten, telefonFehler, wendeTelefonAn } from '../telefon/befehle.ts';
 import { verkaufsFehler, wendeVerkaufsBefehlAn } from '../verkauf/befehle.ts';
 import type { Kanal } from '../verkauf/typen.ts';
 import { eskalationFehler, wendeEskalationBefehlAn } from '../vermietung/eskalation.ts';
@@ -74,6 +75,7 @@ export type Befehl =
   | (BefehlBasis & { typ: 'besichtigungBuchen'; angebotId: string })
   | (BefehlBasis & RundgangBefehlDaten)
   | (BefehlBasis & DokumentBefehlDaten)
+  | (BefehlBasis & TelefonBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -398,7 +400,12 @@ export type FehlerCode =
   | 'KEIN_STAPEL'
   | 'DOKUMENT_UNBEKANNT'
   | 'DOKUMENT_GELESEN'
-  | 'DOKUMENT_UNGELESEN';
+  | 'DOKUMENT_UNGELESEN'
+  | 'SCHON_ANGERUFEN'
+  | 'KEIN_ANRUF'
+  | 'FRAGE_UNBEKANNT'
+  | 'FRAGE_GESTELLT'
+  | 'FRAGEN_VERBRAUCHT';
 
 export interface Fehler {
   code: FehlerCode;
@@ -671,6 +678,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'dokumentAnstreichen':
     case 'dokumenteAbschliessen':
       return dokumentFehler(stand, b);
+    case 'verkaeuferAnrufen':
+    case 'frageStellen':
+      return telefonFehler(stand, b);
   }
 }
 
@@ -939,6 +949,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'dokumentAnstreichen':
     case 'dokumenteAbschliessen': {
       neu = wendeDokumentAn(stand, b);
+      break;
+    }
+    case 'verkaeuferAnrufen':
+    case 'frageStellen': {
+      neu = wendeTelefonAn(stand, b);
       break;
     }
   }

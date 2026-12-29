@@ -24,6 +24,8 @@ function ap(
 export const AP_KOSTEN = {
   /** Q22 (ZR): Du siehst dir alles selbst an, das kostet mehr Zeit als ein Anruf. */
   besichtigungBuchen: 3,
+  /** Z27: ein Anruf mit drei Fragen. */
+  verkaeuferAnrufen: 1,
   unterlagenAnfordern: 1,
   gutachterBestellen: 1,
   mangelBeheben: 1,

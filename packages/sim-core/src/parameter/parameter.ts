@@ -27,6 +27,7 @@ import { CHECKPOINT_PARAMETER, type CheckpointParameterId } from '../speichern/c
 import { ZEIT_PARAMETER, type ZeitParameterId } from '../spieler/zeitParameter.ts';
 import { STEUER_PARAMETER, type SteuerParameterId } from '../steuer/parameter.ts';
 import { STRUKTUR_PARAMETER, type StrukturParameterId } from '../steuer/strukturParameter.ts';
+import { TELEFON_PARAMETER, type TelefonParameterId } from '../telefon/parameter.ts';
 import { VERKAUF_PARAMETER, type VerkaufParameterId } from '../verkauf/parameter.ts';
 import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/parameter.ts';
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
@@ -884,6 +885,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...MANGEL_PARAMETER,
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
+  ...TELEFON_PARAMETER,
   ...DOKUMENT_PARAMETER,
   ...AUFLOESUNG_PARAMETER,
   ...INSERAT_PARAMETER,
@@ -927,6 +929,7 @@ export type ParameterId =
   | MangelParameterId
   | GrundrissParameterId
   | RundgangParameterId
+  | TelefonParameterId
   | DokumentParameterId
   | AufloesungParameterId
   | InseratParameterId

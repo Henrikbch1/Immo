@@ -56,6 +56,13 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   suchauftragAnlegen: { irreversibel: false },
   suchauftragAendern: { irreversibel: false },
   suchauftragLoeschen: { irreversibel: false },
+  /** Z27: Der Anruf allein verrät nichts, erst die Antwort. Nur vor der ersten entsteht ein Entscheidungspunkt. */
+  verkaeuferAnrufen: { irreversibel: false },
+  frageStellen: {
+    irreversibel: true,
+    ohneCheckpoint: (s, b) =>
+      b.typ === 'frageStellen' && (s.wissen[b.angebotId]?.telefonat?.gefragt.length ?? 0) > 0,
+  },
   besichtigungBuchen: { irreversibel: true },
   unterlagenAnfordern: { irreversibel: true },
   gutachterBestellen: { irreversibel: true },

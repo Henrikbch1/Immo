@@ -112,6 +112,30 @@ describe('Exposé (S-13)', () => {
     expect(text(container)).not.toContain('am Markt, auf');
   });
 
+  it('Telefonat: drei Fragen, Antworten als Zitat, die Antwort zum Preis steht neben dem Gebot', async () => {
+    holder.store = await neuerStore();
+    holder.id = praepariert(stand()).id;
+    const { container } = render(<Expose />);
+    const ap = stand().zeit.apFrei;
+    fireEvent.click(screen.getByRole('button', { name: /anrufen ein Aktionspunkt|anrufenein Aktionspunkt/ }));
+    expect(stand().zeit.apFrei).toBe(ap - 1);
+    expect(document.activeElement?.textContent).toMatch(/^Am Telefon: /);
+    const frage = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+    frage(/^Ist am Preis noch etwas zu machen\?/);
+    const zitat = /„(.+?)“/.exec(document.activeElement?.textContent ?? '')?.[1] as string;
+    expect(zitat.length).toBeGreaterThan(10);
+    expect(text(container)).toContain('Noch zwei Fragen.');
+    frage(/^Warum wird verkauft\?/);
+    frage(/^Was wurde zuletzt gemacht/);
+    expect(text(container)).toContain('Aussagen, keine Belege');
+    expect(screen.queryByRole('button', { name: /^Wie ist die Gegend/ })).toBeNull();
+    // Eine Aussage ist kein Prüfergebnis: Die Tabelle bleibt, wie sie war.
+    expect(container.querySelector('[data-merkmal="FEUCHTE"]')?.getAttribute('data-stand')).toBe('unbekannt');
+    fireEvent.click(screen.getByRole('button', { name: 'Kauf starten' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gebot abgeben' }));
+    expect(text(screen.getByRole('dialog'))).toContain(`Am Telefon hieß es zum Preis: „${zitat}“`);
+  });
+
   it('zeigt die wahre Fläche erst nach der Prüfung', async () => {
     holder.store = await neuerStore();
     const a = praepariert(stand());

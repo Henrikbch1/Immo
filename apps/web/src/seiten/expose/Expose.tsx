@@ -31,6 +31,7 @@ import { ExposeKopf } from './ExposeKopf.tsx';
 import { ExposeText } from './ExposeText.tsx';
 import { MarktEinordnung } from './MarktEinordnung.tsx';
 import { PruefSchritte } from './PruefSchritte.tsx';
+import { Telefonat } from './Telefonat.tsx';
 import { Wissensangabe } from './Wissensangabe.tsx';
 
 /** S-13 Exposé: der Parteivortrag des Verkäufers neben dem, was du geprüft hast. */
@@ -209,6 +210,7 @@ function ExposeMitSpiel({ stand, angebotId }: { stand: Spielstand; angebotId: st
             </section>
           ) : null}
 
+          <Telefonat stand={stand} angebotId={sicht.id} hilfestufe={hilfestufe} />
           <PruefSchritte stand={stand} sicht={sicht} hilfestufe={hilfestufe} />
           {sicht.status === 'AKTIV' || offenerDealZu(stand, sicht.id) ? (
             <KaufBereich stand={stand} angebotId={sicht.id} />

@@ -125,7 +125,9 @@ export type StromName =
   /** Unterlagen (Z25): Fassungen, Reihenfolge und harmlose Stellen, Schlüssel Angebot und Stelle; ändert keinen anderen Strom. */
   | 'DOKUMENT'
   /** Inserate (ZP): auf welchen Plattformen ein Angebot steht, reine Anzeige aus öffentlichen Angaben; ändert keinen anderen Strom. */
-  | 'INSERAT';
+  | 'INSERAT'
+  /** Telefonat mit dem Verkäufer (Z27): Antworten und Fassungen, Schlüssel Angebot und Frage; ändert keinen anderen Strom. */
+  | 'TELEFON';
 
 /** Ein Strom an einem Schlüsselpunkt: die k-te Ziehung ist eine reine Funktion von (Seed, Name, Schlüssel, k). */
 export interface Zufall {

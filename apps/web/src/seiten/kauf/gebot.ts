@@ -3,6 +3,7 @@
  * bei dem der Überschuss nach Zins und Tilgung noch mindestens 0 € im Monat beträgt (`hoechstpreis`). Gerechnet
  * wird nur mit deinem Wissen über das Objekt (INV-09): Miete, Fläche und Hausgeld mit bestem Wissen.
  */
+import { antwortSatz } from '@immo/content';
 import {
   type BestaetigungAbstand,
   beispielzins,
@@ -16,6 +17,7 @@ import {
   pw,
   type Spielstand,
   spielerSicht,
+  telefonSicht,
   type Welt,
 } from '@immo/sim-core';
 import { euro } from '../../spiel/texte.ts';
@@ -128,6 +130,12 @@ export function gebotAnsicht(s: Spielstand, dealId: string, welt: Welt | null): 
   const pruefer = angebot ? bestaetigungsPruefer(s, welt) : null;
   const maengelCent = Object.values(sicht.befunde).reduce((n, k) => n + (k ?? 0), 0);
   const hebel: string[] = [];
+  const telefon = telefonSicht(s, d.angebotId);
+  const zumPreis = telefon?.antworten.find((x) => x.frage === 'PREIS');
+  if (telefon && zumPreis)
+    hebel.push(
+      `Am Telefon hieß es zum Preis: „${antwortSatz(zumPreis, telefon.sprecher, zumPreis.variante)}“`,
+    );
   if (hatZusage) {
     hebel.push('Dein Darlehen steht. Der Verkäufer gibt das Objekt deshalb seltener an jemand anderen.');
   }

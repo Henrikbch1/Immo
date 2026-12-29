@@ -16,6 +16,7 @@ import type { BauteilTyp } from '../gebaeude/typen.ts';
 import type { Bp, Cents } from '../kern/geld.ts';
 import type { MonthIndex } from '../kern/kalender.ts';
 import type { RundgangWissen } from '../rundgang/typen.ts';
+import type { TelefonWissen } from '../telefon/typen.ts';
 
 export const MERKMALE = [
   'MIKROLAGE',
@@ -87,6 +88,8 @@ export interface AngebotsWissen {
   befunde: Partial<Record<MangelCode, Cents>>;
   /** Bauteil zum belegten Mangel (ZR): Gewerk vom Gutachter, Sonderumlage aus den Protokollen. */
   befundBauteile?: Partial<Record<MangelCode, BauteilTyp>>;
+  /** Dein Anruf vor dem Termin (Z27). Fehlt, solange du nicht angerufen hast. */
+  telefonat?: TelefonWissen;
   /** Dein Rundgang (ZR). Fehlt vor dem Termin und bei Besichtigungen von vor ZR. */
   rundgang?: RundgangWissen;
   /** Dein Stapel Unterlagen (Z25). Fehlt vor der Lieferung und bei Unterlagen von vor Z25. */
