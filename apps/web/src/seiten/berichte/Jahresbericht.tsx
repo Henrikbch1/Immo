@@ -9,6 +9,8 @@ import { weltDerApp } from '../../spiel/welt.ts';
 import { Aufloesungen } from './Aufloesungen.tsx';
 import { berichtAnsicht, type JahresberichtSuche, neuestesAbschlussJahr } from './ansicht.ts';
 import { aufloesungAnsicht } from './aufloesung.ts';
+import { augeAnsicht } from './auge.ts';
+import { DeinAuge } from './DeinAuge.tsx';
 import { Kernzahlen } from './Kernzahlen.tsx';
 import { Lernfortschritt } from './Lernfortschritt.tsx';
 import { VermoegensWasserfall } from './VermoegensWasserfall.tsx';
@@ -40,6 +42,12 @@ export function Jahresbericht({ suche }: { suche: JahresberichtSuche }) {
 
   const daraus = useMemo(
     () => (stand && a ? aufloesungAnsicht(stand, weltDerApp(), a.jahr) : null),
+    [stand, a],
+  );
+
+  // Zählt bis heute, gehört also nur in den neuesten Bericht.
+  const blick = useMemo(
+    () => (stand && a && a.jahr === neuestesAbschlussJahr(stand) ? augeAnsicht(stand) : null),
     [stand, a],
   );
 
@@ -124,6 +132,7 @@ export function Jahresbericht({ suche }: { suche: JahresberichtSuche }) {
             )}
           </section>
           {daraus ? <Aufloesungen a={daraus} /> : null}
+          {blick ? <DeinAuge a={blick} /> : null}
           <section aria-labelledby="meilen-titel" className="mb-8">
             <h2 id="meilen-titel" className="mt-0 mb-2 text-xl">
               Meilensteine

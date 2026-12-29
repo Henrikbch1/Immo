@@ -11,7 +11,8 @@ import { jahrVon, type MonthIndex, monthIndex, plusMonate } from '../kern/kalend
 import type { RundgangWissen, Stelle } from '../rundgang/typen.ts';
 import { STELLEN } from '../rundgang/typen.ts';
 import { type Spielstand, spielstandHash } from '../speichern/spielstand.ts';
-import { MPB_GILT, monate, reichesSpiel, weltMit } from '../testhelfer/bestand.ts';
+import { MPB_GILT, monate, reichesSpiel, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
+import { AUGE_BEREICHE, auge } from './auge.ts';
 import { aufloesungenDesJahres, schicksal } from './schicksal.ts';
 
 const WELT = weltMit(MPB_GILT);
@@ -199,5 +200,27 @@ describe('aufloesungenDesJahres', () => {
     );
     expect(versaeumt.length > 0).toBe(true);
     expect(a.faelle.some((x) => versaeumt.some((y) => y.angebotId === x.angebotId))).toBe(true);
+  });
+});
+
+describe('auge (Z26 T3)', () => {
+  it('zählt jeden aufgelösten Mangel genau einmal; eigene Objekte erst, wenn der Mangel herauskam (INV-09)', () => {
+    const alle = Object.keys(spaeter.wissen).flatMap((id) => schicksal(spaeter, id)?.maengel ?? []);
+    const a = auge(spaeter);
+    expect(a.gesamt).toBe(alle.length);
+    expect(a.gesamt).toBeGreaterThan(0);
+    const summe = AUGE_BEREICHE.flatMap((b) => Object.values(a.bereiche[b])).reduce((x, y) => x + y, 0);
+    expect(summe).toBe(a.gesamt);
+
+    const gekauft = startMitObjekt(WELT, undefined, 'ETW', [
+      { code: 'GEWERK', kostenCent: cents(900_000), bauteil: 'HEIZUNG' },
+      { code: 'FEUCHTE', kostenCent: cents(700_000) },
+    ]);
+    const o = Object.values(gekauft.objekte)[0];
+    if (!o) throw new Error('kein Objekt');
+    const mitWissen = { ...gekauft, wissen: { [o.angebotId]: leeresWissen() } };
+    // Die Heizung zeigt sich bei der Übergabe, die Feuchte ist noch verdeckt und darf sich nicht verraten.
+    expect(auge(mitWissen).gesamt).toBe(1);
+    expect(auge(mitWissen).bereiche.HAUS.NICHT_GEPRUEFT).toBe(1);
   });
 });

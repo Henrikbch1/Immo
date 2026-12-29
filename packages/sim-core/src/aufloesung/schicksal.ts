@@ -54,7 +54,8 @@ export interface Schicksal {
   marktBp: number | null;
 }
 
-function erkennbar(code: MangelCode, w: AngebotsWissen, spuren: MangelSpuren): Erkennbar {
+/** Ob du den Mangel vor deiner Entscheidung erkennen konntest. */
+export function erkennbar(code: MangelCode, w: AngebotsWissen, spuren: MangelSpuren): Erkennbar {
   if (w.befunde[code] !== undefined) return 'ERKANNT';
   const papier = spuren.papierStand;
   const stelle = spuren.stellenStand;

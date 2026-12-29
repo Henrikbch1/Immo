@@ -34,6 +34,8 @@ TEST_WELT_REF.welt = TEST_WELT;
 const { Jahresbericht } = await import('./Jahresbericht.tsx');
 const { Aufloesungen } = await import('./Aufloesungen.tsx');
 const { aufloesungAnsicht } = await import('./aufloesung.ts');
+const { augeAnsicht } = await import('./auge.ts');
+const { DeinAuge } = await import('./DeinAuge.tsx');
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
@@ -200,5 +202,21 @@ describe('Was daraus wurde (Z26)', () => {
     expect(within(abschnitt).getByText('Verkauft für')).toBeTruthy();
     expect(within(abschnitt).getByText('Nicht geprüft:')).toBeTruthy();
     expect(within(abschnitt).getByRole('link', { name: 'Exposé und deine Akte ansehen' })).toBeTruthy();
+  });
+
+  it('Dein Auge: Strichliste mit Zahlen, Satz und Rat zur größten Lücke', () => {
+    const a = augeAnsicht(mitAbsage(2_500));
+    if (!a) throw new Error('Ansicht fehlt');
+    render(<DeinAuge a={a} />);
+    const zeile = screen.getByRole('row', { name: /Nicht geprüft/ });
+    expect(
+      within(zeile)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['1', '0', '0']);
+    expect(screen.getByText(/Du hast ihn vorher nicht erkannt/)).toBeTruthy();
+    expect(screen.getByText(/fehlt dir der Blick ins Haus/)).toBeTruthy();
+    expect(JSON.stringify(a)).not.toMatch(/[–—·]/);
+    expect(augeAnsicht({ ...januar, wissen: {} })).toBeNull();
   });
 });

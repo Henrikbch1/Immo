@@ -46,9 +46,11 @@ const STAND: Readonly<Record<SchicksalMangel['erkennbar'], string>> = {
 
 const ZAHLWORT = ['kein', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'];
 /** Zahl als Satzgegenstand, der sich auf „Angebot“ bezieht. */
-const davon = (n: number) => (n === 1 ? 'eines' : (ZAHLWORT[n] ?? String(n)));
-const angebote = (n: number) => `${ZAHLWORT[n] ?? n} ${n === 1 ? 'Angebot' : 'Angebote'}`;
-const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const davon = (n: number) => (n === 1 ? 'eines' : zahlwort(n));
+/** Zahl bis zehn als Wort, darüber als Ziffer. */
+export const zahlwort = (n: number): string => ZAHLWORT[n] ?? String(n);
+const angebote = (n: number) => `${zahlwort(n)} ${n === 1 ? 'Angebot' : 'Angebote'}`;
+export const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function urteilSatz(x: Schicksal, abstandCent: number): string {
   const betrag = euro(Math.abs(abstandCent), true);
