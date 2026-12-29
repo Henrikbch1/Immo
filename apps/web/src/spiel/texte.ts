@@ -712,8 +712,10 @@ export const NACHRICHT_TEXTE: Readonly<Record<NachrichtCode, NachrichtText>> = {
     text: () => ['Der Kaufpreis wird jetzt fällig und von deinem Konto gebucht.'],
   },
   UEBERGABE: {
-    titel: () => 'Die Wohnung gehört dir',
-    text: () => ['Nutzen und Lasten sind auf dich übergegangen. Die Wohnung steht jetzt in deinem Bestand.'],
+    titel: () => 'Das Objekt gehört dir',
+    text: () => [
+      'Nutzen und Lasten sind auf dich übergegangen: Ab jetzt bekommst du die Miete und zahlst die Kosten.',
+    ],
   },
   DEAL_VERLOREN: {
     titel: () => 'Der Kauf ist geplatzt',

@@ -9,6 +9,7 @@ import { ObjektLink } from '../../komponenten/ObjektLink.tsx';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { spielStore } from '../../spiel/app.ts';
 import type { PostFilter } from '../../spiel/auswertung.ts';
+import { einheitName, objektName } from '../../spiel/namen.ts';
 import { euro, euroMitVorzeichen, monatLang, NACHRICHT_TEXTE, statusText } from '../../spiel/texte.ts';
 import { weltDerApp } from '../../spiel/welt.ts';
 import { Schlusspunkt } from '../cockpit/Schlusspunkt.tsx';
@@ -19,6 +20,7 @@ import { UnterlagenLink } from '../unterlagen/UnterlagenLink.tsx';
 import { ereignisZusatz } from './ansicht.ts';
 import { EntscheidungsOptionen } from './EntscheidungsOptionen.tsx';
 import { statusIcon } from './statusIcon.ts';
+import { Uebergabeprotokoll } from './Uebergabeprotokoll.tsx';
 
 export function NachrichtDetail({
   stand,
@@ -103,7 +105,12 @@ export function NachrichtDetail({
       ) : null}
       {n.code === 'MONATSABSCHLUSS' ? <Abschluss n={n} /> : null}
       <NachrichtZiel n={n} stand={stand} />
-      {n.code === 'UEBERGABE' && n.monat === stand.uhr.monat ? <Schlusspunkt stand={stand} /> : null}
+      {n.code === 'UEBERGABE' && n.monat === stand.uhr.monat ? (
+        <>
+          <Uebergabeprotokoll stand={stand} objektId={String(n.params.objektId ?? '')} />
+          <Schlusspunkt stand={stand} />
+        </>
+      ) : null}
       {zusatz?.standard ? (
         <p className="mt-4 mb-0 max-w-prose text-sm text-muted">{zusatz.standard}</p>
       ) : null}
@@ -256,7 +263,7 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
       </p>
     );
   const dealId = typeof n.params.dealId === 'string' ? n.params.dealId : null;
-  if (!dealId) return null;
+  if (!dealId) return <ZumObjekt n={n} stand={stand} />;
   const params = { spielId: SPIEL_ID, dealId } as never;
   if (n.code === 'BANK_ANTWORT' || n.code === 'BANK_RUECKFRAGE' || n.code === 'ZUSAGE_LAEUFT_AB') {
     return (
@@ -283,6 +290,26 @@ function NachrichtZiel({ n, stand }: { n: Nachricht; stand: Spielstand }) {
     );
   }
   return null;
+}
+
+/** Betrifft die Nachricht ein Objekt oder eine Wohnung von dir, führt sie dorthin und nennt sie beim Namen. */
+function ZumObjekt({ n, stand }: { n: Nachricht; stand: Spielstand }) {
+  const { einheitId } = n.params;
+  const objektId =
+    typeof n.params.objektId === 'string'
+      ? n.params.objektId
+      : typeof einheitId === 'string'
+        ? stand.einheiten[einheitId]?.objektId
+        : undefined;
+  if (!objektId || !Object.hasOwn(stand.objekte, objektId)) return null;
+  return (
+    <p className="mt-0 mb-4">
+      Betrifft:{' '}
+      <ObjektLink objektId={objektId} className={textLink}>
+        {typeof einheitId === 'string' ? einheitName(stand, einheitId) : objektName(stand, objektId)}
+      </ObjektLink>
+    </p>
+  );
 }
 
 /** Die besten Treffer eines Suchauftrags, soweit noch zu haben, und der Weg zu allen (ZP). */

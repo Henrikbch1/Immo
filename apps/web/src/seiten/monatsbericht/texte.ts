@@ -101,7 +101,7 @@ export const ROUTINE_NACHRICHT_TEXT: Readonly<Record<NachrichtCode, string>> = {
   MIETER_AUSZUG: 'Mieter ausgezogen',
   MIETERHOEHUNG_ABGELEHNT: 'Mieter lehnt Erhöhung ab',
   MIETERHOEHUNG_WIRKT: 'Mieterhöhung wirkt',
-  EREIGNIS: 'Ereignis aus dem Katalog',
+  EREIGNIS: 'Ereignis',
   NKA_ERSTELLEN: 'Abrechnung steht an',
   NKA_FRIST_DROHT: 'Frist der Abrechnung läuft ab',
   NKA_ZUGEGANGEN: 'Abrechnung beim Mieter',

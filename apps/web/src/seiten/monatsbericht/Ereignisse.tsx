@@ -1,11 +1,24 @@
-import type { Monatsbericht, Spielstand } from '@immo/sim-core';
+import type { Monatsbericht, Nachricht, Spielstand } from '@immo/sim-core';
 import { textLinkZiel } from '../../komponenten/knopf.ts';
 import { NachrichtLink } from '../../komponenten/NachrichtLink.tsx';
+import { einheitName, objektName } from '../../spiel/namen.ts';
 import { NACHRICHT_TEXTE } from '../../spiel/texte.ts';
 import { routineZeilen, terminText, vorgangTitel } from './ansicht.ts';
 import { VORGANG_STATUS_TEXT } from './texte.ts';
 
 const abschnitt = 'mt-0 mb-2 text-lg';
+
+/** Wohnung oder Objekt unter dem Titel: Zwei Meldungen „Miete fehlt“ sind sonst nicht zu unterscheiden. */
+function Betrifft({ n, stand }: { n: Nachricht; stand: Spielstand }) {
+  const { einheitId, objektId } = n.params;
+  const name =
+    typeof einheitId === 'string' && Object.hasOwn(stand.einheiten, einheitId)
+      ? einheitName(stand, einheitId)
+      : typeof objektId === 'string' && Object.hasOwn(stand.objekte, objektId)
+        ? objektName(stand, objektId)
+        : null;
+  return name ? <span className="block text-sm">{name}</span> : null;
+}
 
 /** Rechte Spalte des Berichts: Auffälliges zuerst, Routine gebündelt, Vorgänge, Demnächst (03 S-07 Inhalt 4 bis 6). */
 export function Ereignisse({ bericht, stand }: { bericht: Monatsbericht; stand: Spielstand }) {
@@ -27,6 +40,7 @@ export function Ereignisse({ bericht, stand }: { bericht: Monatsbericht; stand: 
                   <NachrichtLink nachrichtId={r.id} className={`font-medium ${textLinkZiel}`}>
                     {n ? NACHRICHT_TEXTE[r.code].titel(n) : 'Nachricht'}
                   </NachrichtLink>
+                  {n ? <Betrifft n={n} stand={stand} /> : null}
                   {r.offen ? <span className="block text-sm">Wartet auf deine Entscheidung.</span> : null}
                 </li>
               );
