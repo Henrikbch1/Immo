@@ -208,12 +208,12 @@ export function aufPlattform(z: MarktZeile, plattform: Inserat['plattform']): Ma
   };
 }
 
-/** Titel eines Angebots aus dem Exposé: Art, Straße, Einheiten, Fläche. Der Ort steht daneben. */
+/** Titel eines Angebots aus dem Exposé: Art, Straße, Einheiten, Fläche in ganzen m². Der Ort steht daneben. */
 export function angebotTitel(a: AngebotSicht): string {
-  const flaecheX100 = a.expose.flaecheM2x100;
-  if (a.objektart !== 'MFH') return `Wohnung ${a.strasse}, ${flaeche(flaecheX100)}`;
+  const m2 = flaeche(Math.round(a.expose.flaecheM2x100 / 100) * 100);
+  if (a.objektart !== 'MFH') return `Wohnung ${a.strasse}, ${m2}`;
   const n = a.einheiten?.length ?? 0;
-  return `Haus ${a.strasse}, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${flaeche(flaecheX100)}`;
+  return `Haus ${a.strasse}, ${n} ${n === 1 ? 'Einheit' : 'Einheiten'}, ${m2}`;
 }
 
 export function filtere(
@@ -344,12 +344,7 @@ export function alterText(monate: number): string {
   return monate === 1 ? 'Seit einem Monat' : `Seit ${monate} Monaten`;
 }
 
-/** Hinweis zur Datengrundlage der Bierdeckel-Zahlen, je Hilfestufe (03 §0.5): Stufe 3 knapper. */
-export function bierdeckelHinweis(stufe: Hilfestufe): string {
-  return stufe === 3 ? 'laut Exposé' : 'nach Angaben im Exposé';
-}
-
-/** Zeigt die Liste den ausführlichen Erklärabsatz über der Liste (Stufe 1 und 2)? */
+/** Erklärabsatz zu den Bierdeckel-Zahlen über der Liste (Stufe 1 und 2); in Stufe 3 steht stattdessen „laut Exposé“ je Zeile. */
 export function zeigeErklaerung(stufe: Hilfestufe): boolean {
   return stufe !== 3;
 }

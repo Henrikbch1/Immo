@@ -2,7 +2,7 @@ import type { WeltLand } from '@immo/sim-core';
 import { formatEuro, formatProzentAusBp, formatZahl, gruppiereDeEingabe, parseDeZahl } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useId, useState } from 'react';
-import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { RegionenOptionen } from '../../komponenten/RegionenOptionen.tsx';
 import { landName } from '../../regionen/laender.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
@@ -27,6 +27,8 @@ export interface RegionOption {
   anzahl: number;
 }
 
+/** Aktionen neben der Trefferzahl als Text, damit die erste Zeile der Liste nicht unter den Bildschirmrand rutscht. */
+const AKTION = `${textLink} min-h-11 cursor-pointer border-0 bg-transparent p-0`;
 const FELD =
   'mt-1 min-h-11 w-full rounded-bedien border border-border-control bg-raised px-3 text-fg fokus-am-rahmen';
 
@@ -308,18 +310,18 @@ export function Filter({
               </label>
             </div>
           </div>
+          {mitBestaetigung ? null : (
+            <p className="mt-1 mb-2 text-sm text-muted">
+              Mit einer Finanzierungsbestätigung kannst du nach Angeboten filtern, die deine Bank mitträgt.{' '}
+              <Link to="/spiel/$spielId/bank" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
+                Bestätigung holen
+              </Link>
+            </p>
+          )}
         </details>
-        {mitBestaetigung ? null : (
-          <p className="mt-2 mb-0 text-sm text-muted">
-            Mit einer Finanzierungsbestätigung kannst du nach Angeboten filtern, die deine Bank mitträgt.{' '}
-            <Link to="/spiel/$spielId/bank" params={{ spielId: SPIEL_ID }} className={textLinkZiel}>
-              Bestätigung holen
-            </Link>
-          </p>
-        )}
       </details>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-1 flex flex-wrap items-center gap-x-5">
         <p className="m-0 font-medium">
           {treffer === 1 ? '1 Angebot' : `${formatZahl(treffer)} Angebote`}
           {nurVorgabe
@@ -329,11 +331,7 @@ export function Filter({
               : ''}
         </p>
         {nurVorgabe ? (
-          <button
-            type="button"
-            onClick={() => onAendere({ ...suche, region: undefined })}
-            className={`${knopfUmriss} text-sm`}
-          >
+          <button type="button" onClick={() => onAendere({ ...suche, region: undefined })} className={AKTION}>
             Alle {formatZahl(gesamt)} Angebote zeigen
           </button>
         ) : hatFilter(suche) ? (
@@ -359,7 +357,7 @@ export function Filter({
                 .filter(Boolean)
                 .join(', ')}
             </p>
-            <button type="button" onClick={onZuruecksetzen} className={`${knopfUmriss} text-sm`}>
+            <button type="button" onClick={onZuruecksetzen} className={AKTION}>
               Alle zurücksetzen
             </button>
           </>

@@ -12,10 +12,10 @@ import { SPIEL_ID } from '../../shell/navigation.ts';
 import {
   abstandText,
   alterText,
-  bierdeckelHinweis,
   type MarktZeile,
   mieteAbstandText,
   wegText,
+  zeigeErklaerung,
 } from './ansicht.ts';
 import { orteText } from './plattformen.ts';
 import { holeMarktPosition, loescheMarktPosition, merkeMarktPosition } from './rueckkehr.ts';
@@ -158,7 +158,6 @@ function Zeile({
 }) {
   const KanalIcon = KANAL_ICON[z.kanal];
   const AlterIcon = z.alterMonate === 0 ? CalendarPlus : Clock;
-  const hinweis = bierdeckelHinweis(hilfestufe);
   const abstand = abstandText(z.abstandBp);
   const mieteAbstand = mietvergleich ? mieteAbstandText(z.mieteAbstandBp) : null;
   return (
@@ -197,10 +196,10 @@ function Zeile({
           <span className="tabular">
             Faktor {z.faktorX100 > 0 ? formatZahl(z.faktorX100 / 100, 1) : 'offen'}
           </span>
-          {/* Auf dem Handy steht der Satz schon über der Liste; hier kostete er je Karte eine Zeile. */}
-          <span className="text-sm text-muted max-mittel:hidden">{hinweis}</span>
+          {/* Wo der Satz über der Liste steht, kostete er hier je Karte eine Zeile. */}
+          {zeigeErklaerung(hilfestufe) ? null : <span className="text-sm text-muted">laut Exposé</span>}
           {ueberschussCent === null ? null : (
-            <span className="tabular mittel:basis-full">{ueberschussText(ueberschussCent)}</span>
+            <span className="tabular">{ueberschussText(ueberschussCent)}</span>
           )}
         </span>
         {/* Rechts bleibt Platz für den Stern, der als eigener Knopf neben dem Link liegt (44 px hoch, 96 px breit). */}

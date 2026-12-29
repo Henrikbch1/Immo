@@ -6,7 +6,6 @@ import {
   alterText,
   anbieterText,
   anzahlKlasse,
-  bierdeckelHinweis,
   filtere,
   klassenSpanne,
   leerZustand,
@@ -15,6 +14,7 @@ import {
   marktSucheAus,
   mitRegion,
   sortiere,
+  zeigeErklaerung,
   zeileAus,
 } from './ansicht.ts';
 
@@ -54,14 +54,14 @@ describe('zeileAus (Bierdeckel auf Exposé-Basis)', () => {
     expect(z.faktorX100).toBe(2_222);
     expect(z.titel).toBe('Wohnung Lindenstraße, 65 m²');
   });
-  it('markiert Preissenkungen und zeigt halbe Quadratmeter mit Komma', () => {
+  it('markiert Preissenkungen und rundet die Fläche im Titel auf ganze Quadratmeter', () => {
     const z = Z({
       id: 'x',
       preisschritt: 2,
       expose: { flaecheM2x100: 5_450, istMieteCent: cents(0), baujahr: 1990, textBausteine: [] },
     });
     expect(z.preisgesenkt).toBe(true);
-    expect(z.titel).toContain('54,5');
+    expect(z.titel).toBe('Wohnung Lindenstraße, 55 m²');
     expect(z.faktorX100).toBe(0);
     expect(z.bruttorenditeBp).toBe(0);
   });
@@ -183,10 +183,8 @@ describe('Kartenklassen und Texte', () => {
     expect(alterText(1)).toBe('Seit einem Monat');
     expect(alterText(3)).toBe('Seit 3 Monaten');
   });
-  it('Hilfestufe: Stufe 3 knapper', () => {
-    expect(bierdeckelHinweis(1)).toBe('nach Angaben im Exposé');
-    expect(bierdeckelHinweis(2)).toBe('nach Angaben im Exposé');
-    expect(bierdeckelHinweis(3)).toBe('laut Exposé');
+  it('Hilfestufe: Der Erklärabsatz steht in Stufe 1 und 2', () => {
+    expect([1, 2, 3].map((n) => zeigeErklaerung(n as 1 | 2 | 3))).toEqual([true, true, false]);
   });
 });
 

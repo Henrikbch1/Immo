@@ -1,7 +1,7 @@
 import type { Spielstand } from '@immo/sim-core';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import { knopfUmriss, textLinkZiel } from '../../komponenten/knopf.ts';
+import { textLink, textLinkZiel } from '../../komponenten/knopf.ts';
 import { SPIEL_ID } from '../../shell/navigation.ts';
 import { useBefehl } from '../../spiel/hooks.ts';
 import { FEHLER_TEXTE } from '../../spiel/texte.ts';
@@ -40,7 +40,7 @@ export function AuftragSpeichern({ stand, suche }: { stand: Spielstand; suche: M
     <>
       <button
         type="button"
-        className={`${knopfUmriss} text-sm`}
+        className={`${textLink} min-h-11 cursor-pointer border-0 bg-transparent p-0`}
         onClick={() => {
           const r = fuehreAus({ typ: 'suchauftragAnlegen', kriterien });
           setFehler(r.ok ? null : FEHLER_TEXTE[r.fehler.code]);
@@ -49,7 +49,7 @@ export function AuftragSpeichern({ stand, suche }: { stand: Spielstand; suche: M
       >
         Als Suchauftrag speichern
       </button>
-      <p className="m-0 basis-full text-sm text-muted" role="status">
+      <p className={`m-0 text-sm text-muted ${fehler || ohne.length > 0 ? 'basis-full' : ''}`} role="status">
         {fehler ??
           `Neue Treffer stehen dann im Posteingang.${ohne.length > 0 ? ` Nicht übernommen: ${ohne.join(', ')}.` : ''}`}
       </p>

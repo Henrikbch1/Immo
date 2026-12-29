@@ -299,10 +299,15 @@ export function vergleichAnsicht(
     .filter((id) => Object.hasOwn(s.angebote, id))
     .map((id) => daten(s, welt, spielerSicht(s, id), annahmen));
   const gruppen = gruppenAus(s, d);
+  const titel = d.map((x) => `${x.sicht.objektart === 'MFH' ? 'Haus' : 'Wohnung'} ${x.sicht.strasse}`);
   return {
-    spalten: d.map((x) => ({
+    spalten: d.map((x, i) => ({
       id: x.sicht.id,
-      titel: `${x.sicht.objektart === 'MFH' ? 'Haus' : 'Wohnung'} ${x.sicht.strasse}`,
+      // Zwei Angebote in derselben Straße: Erst die Fläche unterscheidet sie in der Spaltenauswahl.
+      titel:
+        titel.filter((t) => t === titel[i]).length > 1
+          ? `${titel[i]}, ${flaeche(x.sicht.expose.flaecheM2x100)}`
+          : (titel[i] as string),
       region: x.ort.name,
       aktiv: x.sicht.status === 'AKTIV',
     })),

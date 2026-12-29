@@ -88,7 +88,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     expect(links.length).toBeGreaterThan(0);
     expect(links[0]?.getAttribute('href')).toMatch(/^\/spiel\/\$spielId\/markt\/A-R\d+/);
     const t = text(container);
-    expect(t).toContain('nach Angaben im Exposé');
+    expect(t).toContain('mit den Angaben im Exposé');
     expect(t).toContain('Bruttorendite');
     expect(t).not.toMatch(/[–—]/);
   });
@@ -103,7 +103,7 @@ describe('Markt', { timeout: 20_000 }, () => {
     const { container } = render(<Markt />);
     holder.store = echt;
     expect(text(container)).toContain('laut Exposé');
-    expect(text(container)).not.toContain('nach Angaben im Exposé');
+    expect(text(container)).not.toContain('mit den Angaben im Exposé');
   });
 
   it('Leerzustand nennt den Filter, der am meisten ausschließt, und setzt zurück', () => {
