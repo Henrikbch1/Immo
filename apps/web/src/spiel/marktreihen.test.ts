@@ -66,15 +66,16 @@ describe('Historische Szenarien mit echten Reihen (Z19)', () => {
     // ZP T1: beide Hashes neu, Ursache sind glatte Angebotspreise und das Feld `angebote.*.preise`. Beleg: Mit der alten Rundung auf
     // Cent und ohne das Feld ergeben beide Welten wieder die alten Hashes.
     // Z29 T7: beide Hashes neu, Ursache ist allein `meta.weltHash`, denn der Ereigniskatalog hat sechs neue Einträge. Beleg: Mit dem
-    // alten Welt-Hash eingesetzt kommen beide alten Hashes heraus, die Läufe sind unverändert.
+    // alten Welt-Hash eingesetzt kommen beide alten Hashes heraus, die Läufe sind unverändert. Nach der Fachprüfung noch einmal neu:
+    // Der Satz zur Probezeit in `person.json` ist anders, wieder ändert sich nur `meta.weltHash` (gleicher Beleg).
     const fokus = referenzregionen.filter((r) => ['NDS', 'NRW', 'HB'].includes(r.land));
     const { fassung: _, ...alt } = baueWeltAusDaten(fokus, marktwerte, 1);
     const reihen = marktreihenFuerKern();
     if (!reihen) throw new Error('Reihen fehlen');
     expect(lauf({ ...alt, marktreihen: reihen })).toBe(
-      '293c083e1dc8264fd061d2893544d01afc412c87874febab61f6100cb0caa1ac',
+      '7296804c866b9bba010bf682c0e934f67544364f5a22569b7b620b6dc822e769',
     );
-    expect(lauf(weltDerApp())).toBe('ba3f451993fa7de37ce1d118afcd99d7bc216b79d8c45f4540e16376b0ceca8a');
+    expect(lauf(weltDerApp())).toBe('0a9ebcfad49420aa37afd0b4faba485f32f8d5aa2c07082adadc67413e862efb');
   });
 
   it('ohne Reihen im Datenpaket: Leerzustand mit Grund statt Start', () => {

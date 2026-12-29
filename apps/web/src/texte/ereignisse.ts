@@ -112,11 +112,11 @@ export const EREIGNIS_TEXTE: Readonly<Record<string, string>> = {
   'lern.mietausfall':
     'Ein Mieter, der zahlt, ist wichtiger als jeder Hebel. Schriftlich zu reagieren schützt dich, wenn es später vor Gericht geht.',
   'lern.probezeit':
-    'Viele Banken geben in der Probezeit kein Darlehen, weil dir in dieser Zeit leichter gekündigt werden kann. Wer wechseln und kaufen will, unterschreibt oft zuerst den Darlehensvertrag oder wartet das Ende der Probezeit ab.',
+    'Viele Banken geben in der Probezeit kein Darlehen, weil dir in dieser Zeit leichter gekündigt werden kann. Im Spiel lehnt so lange jede Bank ab. In Wirklichkeit helfen manchmal eine Übernahmezusage der Firma oder ein zweiter Kreditnehmer.',
   'lern.kurzarbeit':
-    'Kurzarbeitergeld ersetzt 60 Prozent des Nettolohns, der ausfällt, mit Kind im Haushalt 67 Prozent. Wer nur knapp über seinen Raten verdient, braucht dafür ein Polster.',
+    'Kurzarbeitergeld ersetzt 60 Prozent des Nettolohns, der ausfällt, mit Kind 67 Prozent. Gerechnet wird mit Pauschalen. Wer nur knapp über seinen Raten verdient, braucht dafür ein Polster.',
   'lern.krankengeld':
-    'Krankengeld beträgt 70 Prozent vom Brutto, höchstens 90 Prozent vom Netto. Davon gehen noch Sozialbeiträge ab. Die gesetzliche Krankenkasse zahlt es für dieselbe Krankheit höchstens 78 Wochen in drei Jahren.',
+    'Krankengeld beträgt 70 Prozent vom Brutto, höchstens 90 Prozent vom Netto. Davon gehen noch Sozialbeiträge ab. Für dieselbe Krankheit gibt es in drei Jahren höchstens 78 Wochen, die Lohnfortzahlung zählt mit.',
   'lern.zeitgeld':
     'Zeit ist bei Immobilien auch Geld wert. Wer selbst besichtigt, verwaltet und verhandelt, spart Gebühren und findet mehr.',
   'lern.raeumung':

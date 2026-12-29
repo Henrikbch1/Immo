@@ -24,7 +24,7 @@ const punkte = (n: number) =>
 /** Eine Zeile für „Demnächst“: was gerade anders ist und bis wann. */
 export function lageText(s: Spielstand, l: Lage): string {
   const kopf = `${NAME[l.art]} bis ${monatLang(l.bis)}`;
-  if (l.art === 'PROBEZEIT') return `${kopf}: Viele Banken lehnen einen Kreditantrag so lange ab`;
+  if (l.art === 'PROBEZEIT') return `${kopf}: So lange bekommst du kein neues Darlehen`;
   const netto = nettoNachLageCent(s, l.ab);
   const ap = apNachLage(s, l.ab);
   const teile = [

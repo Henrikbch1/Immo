@@ -28,7 +28,7 @@ export const LEBEN_PARAMETER = Object.fromEntries([
     68,
     'bp',
     'ABGELEITET',
-    'Destatis, Reallohnindex (GENESIS 62361): 89,1 im Jahr 2008, 100,0 im Jahr 2025',
+    'Destatis, Reallohnindex (GENESIS 62361): 89,1 im Jahr 2008, 100,0 im Jahr 2025, abgerufen am 29.12.2026',
     'Mittlerer jährlicher Zuwachs 2008 bis 2025. Einzelne Jahre lagen zwischen −4,1 % (2022) und über 3 %.',
   ),
   p(
@@ -37,7 +37,7 @@ export const LEBEN_PARAMETER = Object.fromEntries([
     150,
     'bp',
     'GESCHÄTZT',
-    'Destatis, Reallohnindex (GENESIS 62361): Schwankung der Jahreswerte',
+    'Annahme Z29, angelehnt an die Jahreswerte im Reallohnindex von Destatis',
     'Gleichverteilt um die Anpassung. Dein Gehalt sinkt dabei nie, es steigt schlimmstenfalls nicht.',
     'LR-56',
   ),
@@ -75,7 +75,7 @@ export const LEBEN_PARAMETER = Object.fromEntries([
     6,
     'monate',
     'ABGELEITET',
-    '§ 622 Abs. 3 BGB: Probezeit höchstens sechs Monate',
+    '§ 622 Abs. 3 BGB: verkürzte Kündigungsfrist in der Probezeit längstens sechs Monate',
     'Das Spiel nimmt die übliche Höchstdauer an. Banken, die ein unbefristetes Arbeitsverhältnis verlangen, sagen in dieser Zeit ab.',
   ),
   p(
@@ -94,7 +94,7 @@ export const LEBEN_PARAMETER = Object.fromEntries([
     'bp',
     'ABGELEITET',
     'Bundesagentur für Arbeit, Kurzarbeitergeld für Arbeitnehmer: 60 % des ausgefallenen Nettoentgelts (§ 105 SGB III)',
-    'Angenommen ist halbe Arbeitszeit: 50 % Lohn plus 60 % vom ausgefallenen Rest. Mit Kind im Haushalt wären es 67 %.',
+    'Angenommen ist halbe Arbeitszeit: 50 % Lohn plus 60 % vom ausgefallenen Rest. Mit steuerlich berücksichtigtem Kind wären es 67 %. Vereinfacht gerechnet, die halbe Arbeitszeit ist eine Annahme.',
     'LR-56',
   ),
   p(
@@ -114,7 +114,7 @@ export const LEBEN_PARAMETER = Object.fromEntries([
     'bp',
     'ABGELEITET',
     '§ 47 SGB V, Bundesgesundheitsministerium: höchstens 90 % des Nettoentgelts, davon gehen Sozialbeiträge ab',
-    '90 % minus rund 12 % eigener Anteil an Renten-, Arbeitslosen- und Pflegeversicherung.',
+    '90 % minus rund 12 % eigener Anteil an Renten-, Arbeitslosen- und Pflegeversicherung. Gilt für mittlere Einkommen mit gesetzlicher Versicherung, bei hohen Einkommen ist es weniger.',
   ),
   p(
     'leben.krankheit.monate',

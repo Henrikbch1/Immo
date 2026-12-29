@@ -260,8 +260,7 @@ export function pruefe(
   schritte.push({ id: 'PS0', ok: fehlend.length === 0, gruende: [] });
   if (fehlend.length > 0) return ende({ typ: 'RUECKFRAGE', fehlend });
 
-  // PS1 Person. Probezeit und Befristung kennen die Startprofile S1 bis S5 nicht; der Zweig greift, sobald eigene
-  // Angaben (S6) eine Beschäftigungsart zulassen, und ist mit `pruefe.test.ts` abgedeckt.
+  // PS1 Person. Die Startprofile kennen keine Probezeit; sie entsteht nach einem Stellenwechsel (`spieler/leben.ts`).
   const p = a.person;
   const ungefestigt = p.beschaeftigung === 'PROBEZEIT' || p.beschaeftigung === 'BEFRISTET';
   let person: Grund | null = null;

@@ -43,7 +43,7 @@ describe('Was gerade anders ist', () => {
   it('die Probezeit erklärt, was sie für den nächsten Kredit heißt', () => {
     const s = nach(start(), 'STELLE_WECHSELN');
     const l = s.spieler.leben?.lagen[0];
-    expect(l && lageText(s, l)).toMatch(/Viele Banken lehnen einen Kreditantrag so lange ab$/);
+    expect(l && lageText(s, l)).toMatch(/So lange bekommst du kein neues Darlehen$/);
   });
 });
 

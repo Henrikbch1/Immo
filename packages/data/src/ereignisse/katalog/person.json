@@ -112,10 +112,7 @@
           "args": ["STELLE_WECHSELN"]
         },
         "folgenvorschau": {
-          "erwartung": [
-            "Dein Gehalt steigt dauerhaft.",
-            "In der Probezeit lehnen viele Banken Kreditanträge ab."
-          ],
+          "erwartung": ["Dein Gehalt steigt dauerhaft.", "In der Probezeit bekommst du kein neues Darlehen."],
           "spanne": false
         }
       },
