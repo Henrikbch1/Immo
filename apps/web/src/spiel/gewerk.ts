@@ -47,7 +47,7 @@ export const GEWERK_TEXT: Readonly<Record<Gewerk, GewerkText>> = {
     aerger: {
       titel: 'Die Elektrik macht Ärger',
       mieter: 'Ein Mieter meldet, dass die Sicherung immer wieder fällt. Ab jetzt ist die Miete gemindert.',
-      selbst: 'In der leeren Wohnung fällt die Sicherung immer wieder.',
+      selbst: 'In deiner Wohnung fällt die Sicherung immer wieder.',
     },
     haelt:
       'Der Strom läuft noch. Alte Elektrik kann aber gefährlich sein. Lass sie von einer Elektrofachkraft prüfen.',
@@ -79,7 +79,7 @@ export const GEWERK_TEXT: Readonly<Record<Gewerk, GewerkText>> = {
     aerger: {
       titel: 'Die Fenster machen Ärger',
       mieter: 'Ein Mieter meldet, dass es durch die Fenster zieht. Ab jetzt ist die Miete gemindert.',
-      selbst: 'In der leeren Wohnung zieht es durch die Fenster.',
+      selbst: 'In deiner Wohnung zieht es durch die Fenster.',
     },
     haelt: 'Die Fenster gehen noch. Wird es schlimmer, sinkt die Miete, bis sie ersetzt sind.',
     akut: 'Es zieht durch die Fenster.',

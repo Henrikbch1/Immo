@@ -12,6 +12,7 @@ const REIHENFOLGE: readonly EinheitStatus[] = [
   'VERTRAG',
   'AUSWAHL',
   'INSERIERT',
+  'SELBST',
   'LEER_HERRICHTUNG',
 ];
 
@@ -77,6 +78,6 @@ export function bestandSumme(details: readonly ObjektDetail[]): BestandSumme {
     monat: details[0]?.cashflowIst.monat ?? (0 as MonthIndex),
     einheiten,
     vermietet,
-    leer: einheiten - vermietet,
+    leer: einheiten - vermietet - summe((d) => d.status.SELBST),
   };
 }

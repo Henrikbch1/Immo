@@ -36,6 +36,9 @@ export const KATALOG: Readonly<Record<BefehlTyp, KatalogEintrag>> = {
   /** Z13: Verträge mit Verwaltern verraten nichts, Rückgängig stellt den alten Vertrag und die AP wieder her. */
   delegieren: { irreversibel: false },
   delegationKuendigen: { irreversibel: false },
+  /** Z29: Ein- und Ausziehen verraten nichts. */
+  selbstEinziehen: { irreversibel: false },
+  ausziehen: { irreversibel: false },
   /** Z16: Ein Gutachten deckt Information auf und kostet Honorar: nicht per Undo zurückzunehmen (INV-06). */
   gutachtenBeauftragen: { irreversibel: true },
   /** Z16: Verkaufen und Preis ändern verraten nichts bis „Weiter“ (die Käufer würfeln erst im Monatswechsel); die Annahme löst die Gegenreaktion des Käufers aus. */

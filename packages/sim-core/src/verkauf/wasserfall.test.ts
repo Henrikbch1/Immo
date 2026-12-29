@@ -5,6 +5,8 @@ import { plusMonate } from '../kern/kalender.ts';
 import { pruefsumme } from '../kern/pruefsumme.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { Spielstand } from '../speichern/spielstand.ts';
+import { afaBisVerkauf } from '../steuer/afa.ts';
+import { afaBasisVon } from '../steuer/ergebnis.ts';
 import { MPB_GILT, startMitObjekt, weltMit } from '../testhelfer/bestand.ts';
 import { standMitDarlehen } from '../testhelfer/darlehen.ts';
 import { erloesWasserfall } from './wasserfall.ts';
@@ -126,7 +128,12 @@ describe('Erlös-Wasserfall (02 §2.16, Z16)', () => {
     const e = wf(selbst, 900_000_00);
     expect(e.spekulation.grund).toBe('EIGENNUTZUNG');
     expect(e.wasserfall.steuerCent).toBe(0);
-    expect(e.spekulation.gewinnCent).toBe(wf(start, 900_000_00).spekulation.gewinnCent);
+    // Z29: In den Monaten der Eigennutzung läuft keine AfA, der rechnerische Gewinn ist um genau sie kleiner.
+    const vermietet = wf(start, 900_000_00).spekulation;
+    const ende = plusMonate(start.uhr.monat, 2);
+    const basis = afaBasisVon(start, 'O1', ende);
+    if (!basis) throw new Error('keine Basis');
+    expect(vermietet.gewinnCent - e.spekulation.gewinnCent).toBe(afaBisVerkauf({ ...basis, ende }));
   });
 
   it('Privatverkauf: das Inserat steht im Wasserfall und mindert den Gewinn nach § 23 (Review Z16)', () => {

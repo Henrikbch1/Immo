@@ -48,7 +48,10 @@ export function objektZeitbedarf(
   objektId: string,
   delegiert: Delegation | undefined,
 ): number {
-  const einheiten = Object.values(s.einheiten).filter((e) => e.objektId === objektId).length;
+  // Wo du selbst wohnst, gibt es keinen Mieter zu betreuen (Z29).
+  const einheiten = Object.values(s.einheiten).filter(
+    (e) => e.objektId === objektId && e.status !== 'SELBST',
+  ).length;
   const roh = pw('player.ap.objekt.basis') + pw('player.ap.objekt.jeEinheit') * einheiten;
   if (!delegiert) return roh;
   return roh - apErsparnis(roh, delegiert);

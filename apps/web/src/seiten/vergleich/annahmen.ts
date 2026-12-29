@@ -2,7 +2,16 @@
  * Deine Annahmen für Marktliste und Vergleich: Eigenkapital, Zins, Tilgung. Was du änderst, bleibt auf diesem Gerät und gilt nur
  * für dieses Spiel. Alles andere folgt der Vorgabe: deinem Konto, dem Bauzins im Spiel und der Standardtilgung.
  */
-import { type Bp, beispielzins, type Cents, eur, prozent, type Spielstand, type Welt } from '@immo/sim-core';
+import {
+  type Bp,
+  beispielzins,
+  type Cents,
+  eur,
+  lebenshaltungCent,
+  prozent,
+  type Spielstand,
+  type Welt,
+} from '@immo/sim-core';
 import { useMemo, useState } from 'react';
 import { gueltig } from '../../komponenten/Zahlenfeld.tsx';
 import { lokalerSpeicher } from '../../spiel/lokal.ts';
@@ -27,7 +36,7 @@ const FELDER = Object.keys(GRENZEN) as Feld[];
 
 /** Freies Eigenkapital wie beim Höchstgebot: Konto minus Reserve minus Geld, das andere Käufe binden. */
 export function freiesEigenkapital(s: Spielstand, welt: Welt | null): number {
-  const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  const reserve = RESERVE_MONATE * lebenshaltungCent(s);
   return Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, null, welt));
 }
 

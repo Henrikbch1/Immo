@@ -13,7 +13,9 @@ import { LektionLink } from '../uebung/UebungsRahmen.tsx';
 import { vermietungAnsicht } from './ansicht.ts';
 import { BewerberListe } from './BewerberListe.tsx';
 import { Inserat } from './Inserat.tsx';
+import { DeinZuhause, SelbstEinziehen } from './SelbstEinziehen.tsx';
 import { EINHEIT_STATUS_TEXT, mietartText } from './texte.ts';
+import { einzugMoeglich } from './wohnen.ts';
 
 /** S-23 Vermietung: Inserat festlegen, Bewerber vergleichen und prüfen, Mietvertrag schließen. */
 export function Vermietung() {
@@ -52,7 +54,11 @@ export function Vermietung() {
           {objektName(stand, e.objektId)}
         </ObjektLink>
       </p>
-      <h1 className="mt-0 mb-1 text-3xl">Wohnung mit {flaeche(e.flaecheM2x100)} vermieten</h1>
+      <h1 className="mt-0 mb-1 text-3xl">
+        {e.status === 'SELBST'
+          ? `Dein Zuhause mit ${flaeche(e.flaecheM2x100)}`
+          : `Wohnung mit ${flaeche(e.flaecheM2x100)} vermieten`}
+      </h1>
       <p className="mt-0 mb-2 text-lg">
         Status: {EINHEIT_STATUS_TEXT[e.status]}.
         {e.inserat
@@ -65,6 +71,8 @@ export function Vermietung() {
 
       {e.status === 'LEER_HERRICHTUNG' ? <Inserat stand={stand} a={a} onFertig={setMeldung} /> : null}
 
+      {e.status === 'SELBST' ? <DeinZuhause stand={stand} a={a} onFertig={setMeldung} /> : null}
+
       {ausweis && (inseriert || e.status === 'LEER_HERRICHTUNG') ? (
         <section aria-labelledby="pflicht-titel" className="mt-8">
           <h2 id="pflicht-titel" className="mt-0 mb-1 text-xl">
@@ -76,6 +84,10 @@ export function Vermietung() {
             <LektionLink id="l36" titel="Wann er dabei sein muss" />
           </p>
         </section>
+      ) : null}
+
+      {e.status === 'LEER_HERRICHTUNG' && einzugMoeglich(stand, e) ? (
+        <SelbstEinziehen stand={stand} a={a} onFertig={setMeldung} />
       ) : null}
 
       {inseriert ? (

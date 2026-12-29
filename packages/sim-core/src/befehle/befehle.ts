@@ -58,6 +58,7 @@ import type { Stimme } from '../weg/typen.ts';
 import type { Welt } from '../welt/typen.ts';
 import type { ZielArt } from '../wertung/typen.ts';
 import { wendeZielBefehlAn, zielFehler } from '../wertung/ziele.ts';
+import { type WohnBefehlDaten, wendeWohnBefehlAn, wohnFehler } from '../wohnen/befehle.ts';
 import { debriefFehler, wendeDebriefBefehlAn } from '../zeit/debrief.ts';
 import { katalogBefehl } from './ereignisBefehl.ts';
 
@@ -76,6 +77,7 @@ export type Befehl =
   | (BefehlBasis & RundgangBefehlDaten)
   | (BefehlBasis & DokumentBefehlDaten)
   | (BefehlBasis & TelefonBefehlDaten)
+  | (BefehlBasis & WohnBefehlDaten)
   /** Unterlagen anfordern (Mietverträge, Aufmaß, Nachweise, WEG-Protokolle, Grundbuch): Kosten sofort, 1 bis 2 Monate. */
   | (BefehlBasis & { typ: 'unterlagenAnfordern'; angebotId: string })
   /** ZF: Bausachverständiger vor dem Kauf. Belegt Sanierungsbedarf und Feuchte mit Kosten, Honorar sofort. */
@@ -405,7 +407,11 @@ export type FehlerCode =
   | 'KEIN_ANRUF'
   | 'FRAGE_UNBEKANNT'
   | 'FRAGE_GESTELLT'
-  | 'FRAGEN_VERBRAUCHT';
+  | 'FRAGEN_VERBRAUCHT'
+  | 'EINZUG_NUR_WOHNUNG'
+  | 'EINZUG_NICHT_LEER'
+  | 'EINZUG_SCHON_EIGENTUM'
+  | 'EINZUG_ANDERE_REGION';
 
 export interface Fehler {
   code: FehlerCode;
@@ -681,6 +687,9 @@ export function validiereFachlich(stand: Spielstand, b: Befehl, welt: Welt | nul
     case 'verkaeuferAnrufen':
     case 'frageStellen':
       return telefonFehler(stand, b);
+    case 'selbstEinziehen':
+    case 'ausziehen':
+      return wohnFehler(stand, b);
   }
 }
 
@@ -954,6 +963,11 @@ function wende(stand: Spielstand, b: Befehl, welt: Welt | null): Spielstand {
     case 'verkaeuferAnrufen':
     case 'frageStellen': {
       neu = wendeTelefonAn(stand, b);
+      break;
+    }
+    case 'selbstEinziehen':
+    case 'ausziehen': {
+      neu = wendeWohnBefehlAn(stand, b);
       break;
     }
   }

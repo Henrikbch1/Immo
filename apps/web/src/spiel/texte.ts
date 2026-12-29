@@ -96,6 +96,7 @@ export const BUCHUNG_TEXT: Readonly<Record<BuchungsArt, string>> = {
   FAMILIENDARLEHEN: 'Familiendarlehen',
   FAMILIENDARLEHEN_RATE: 'Rate für das Familiendarlehen',
   NETZWERK: 'Treffen mit einem Kontakt',
+  UMZUG: 'Umzug',
 };
 
 type Param = Nachricht['params'];
@@ -311,7 +312,7 @@ function mangelText(p: Param): string {
       if (durch === 'MIETER')
         return `Dein Mieter meldet dunkle Flecken an der Außenwand. Es ist Feuchte. Er mindert ab jetzt die Miete, die Sanierung kostet rund ${kosten}.`;
       if (durch === 'SELBST')
-        return `In der leeren Wohnung riecht es muffig, an der Außenwand sind dunkle Flecken. Es ist Feuchte. Die Sanierung kostet rund ${kosten}.`;
+        return `In deiner Wohnung riecht es muffig, an der Außenwand sind dunkle Flecken. Es ist Feuchte. Die Sanierung kostet rund ${kosten}.`;
       return durch === 'GUTACHTEN'
         ? `Der Gutachter, der den Verkehrswert ermittelt, hat Feuchte in der Wand gemessen. Die Sanierung kostet rund ${kosten}.`
         : `Zum Abschluss kommt alles auf den Tisch: In der Wand steckt Feuchte. Die Sanierung kostet rund ${kosten}.`;
@@ -1154,6 +1155,10 @@ export const FEHLER_TEXTE: Readonly<Record<FehlerCode, string>> = {
   FRAGE_UNBEKANNT: 'Diese Frage gibt es nicht.',
   FRAGE_GESTELLT: 'Diese Frage hast du schon gestellt.',
   FRAGEN_VERBRAUCHT: 'Du hast alle drei Fragen gestellt.',
+  EINZUG_NUR_WOHNUNG: 'Selbst einziehen kannst du nur in eine Eigentumswohnung.',
+  EINZUG_NICHT_LEER: 'Selbst einziehen kannst du nur, wenn die Wohnung leer und nicht inseriert ist.',
+  EINZUG_SCHON_EIGENTUM: 'Du wohnst schon in einer deiner Wohnungen. Zieh dort zuerst aus.',
+  EINZUG_ANDERE_REGION: 'Die Wohnung liegt nicht in deiner Region. Dein Arbeitsplatz wäre zu weit weg.',
   GELD_FEHLT: 'Auf deinem Konto ist nicht genug Geld dafür.',
   HILFESTUFE_UNGUELTIG: 'Wähle Lernmodus, Standard oder Profi.',
   MODUS_UNGUELTIG: 'Wähle, wann der Monatsbericht erscheinen soll.',
@@ -1361,6 +1366,8 @@ export const BEFEHL_AKTION: Readonly<Record<BefehlTyp, { tat: string; knopf: str
   freihandverkauf: { tat: 'Freihandverkauf gestartet', knopf: 'Freihandverkauf starten' },
   netzwerkPflegen: { tat: 'Kontakt getroffen', knopf: 'Treffen' },
   delegieren: { tat: 'Verwaltung beauftragt', knopf: 'Verwaltung beauftragen' },
+  selbstEinziehen: { tat: 'Selbst eingezogen', knopf: 'Selbst einziehen' },
+  ausziehen: { tat: 'Aus deiner Wohnung ausgezogen', knopf: 'Ausziehen' },
   delegationKuendigen: { tat: 'Verwaltung gekündigt', knopf: 'Verwaltung kündigen' },
   policeAbschliessen: { tat: 'Versicherung abgeschlossen', knopf: 'Versicherung abschließen' },
   policeKuendigen: { tat: 'Versicherung gekündigt', knopf: 'Versicherung kündigen' },

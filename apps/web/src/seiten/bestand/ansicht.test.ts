@@ -11,6 +11,7 @@ describe('statusZeilen (AK-S21-3)', () => {
     AUSWAHL: 0,
     INSERIERT: 0,
     LEER_HERRICHTUNG: 0,
+    SELBST: 0,
     KUENDIGUNG: 0,
     RAEUMUNG: 0,
     AUSZUG: 0,

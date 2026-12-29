@@ -33,6 +33,7 @@ import { VERMIETUNG_PARAMETER, type VermietungParameterId } from '../vermietung/
 import { VERSICHERUNG_PARAMETER, type VersicherungParameterId } from '../versicherung/parameter.ts';
 import { WEG_PARAMETER, type WegParameterId } from '../weg/parameter.ts';
 import { WERTUNG_PARAMETER, type WertungParameterId } from '../wertung/parameter.ts';
+import { WOHNEN_PARAMETER, type WohnenParameterId } from '../wohnen/parameter.ts';
 import { SPIELSTART_PARAMETER } from './spielstart.ts';
 
 export type ParameterStatus = 'BELEGT' | 'ABGELEITET' | 'GESCHÄTZT' | 'DESIGN';
@@ -886,6 +887,7 @@ export const ALLE_PARAMETER: Record<ParameterId, Parameter> = {
   ...GRUNDRISS_PARAMETER,
   ...RUNDGANG_PARAMETER,
   ...TELEFON_PARAMETER,
+  ...WOHNEN_PARAMETER,
   ...DOKUMENT_PARAMETER,
   ...AUFLOESUNG_PARAMETER,
   ...INSERAT_PARAMETER,
@@ -930,6 +932,7 @@ export type ParameterId =
   | GrundrissParameterId
   | RundgangParameterId
   | TelefonParameterId
+  | WohnenParameterId
   | DokumentParameterId
   | AufloesungParameterId
   | InseratParameterId

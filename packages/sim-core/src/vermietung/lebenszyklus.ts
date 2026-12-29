@@ -19,7 +19,8 @@ const EINS = 10_000;
 
 /** Erlaubte Statuswechsel einer Einheit (Tabelle des Zustandsautomaten, 12 §1.1). */
 export const ERLAUBTE_UEBERGAENGE: Readonly<Record<EinheitStatus, readonly EinheitStatus[]>> = {
-  LEER_HERRICHTUNG: ['INSERIERT'],
+  LEER_HERRICHTUNG: ['INSERIERT', 'SELBST'],
+  SELBST: ['LEER_HERRICHTUNG'],
   INSERIERT: ['AUSWAHL', 'LEER_HERRICHTUNG'],
   AUSWAHL: ['INSERIERT', 'VERTRAG', 'AKTIV'],
   VERTRAG: ['AKTIV'],

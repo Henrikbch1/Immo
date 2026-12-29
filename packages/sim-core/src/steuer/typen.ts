@@ -68,6 +68,8 @@ export interface ObjektErgebnis {
   afaBasisCent: Cents;
   afaSatzBp: number;
   afaMonate: number;
+  /** Monate, in denen du selbst dort gewohnt hast, und die Kosten daraus, die deshalb nicht zählen (Z29 T4). */
+  selbstgenutzt?: { monate: number; kostenCent: Cents };
   quelleAufteilung: 'REFERENZ' | 'VERTRAG';
 }
 

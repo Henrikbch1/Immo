@@ -1,4 +1,4 @@
-import { jahrVon, type Spielstand } from '@immo/sim-core';
+import { jahrVon, lebenshaltungCent, type Spielstand } from '@immo/sim-core';
 import { formatEuro } from '@immo/ui';
 import { Link } from '@tanstack/react-router';
 import { CalendarDays } from 'lucide-react';
@@ -21,7 +21,7 @@ function terminText(t: Termin, stand: Spielstand): string {
         objekte > 0
           ? `, dazu Mieten${raten} und Kosten ${objekte === 1 ? 'deines Objekts' : `deiner ${objekte} Objekte`}`
           : '';
-      return `Monatsabschluss: ${gehalt}, Lebenshaltung ${formatEuro(sp.lebenshaltungMonatCent)}${dazu}`;
+      return `Monatsabschluss: ${gehalt}, Lebenshaltung ${formatEuro(lebenshaltungCent(stand))}${dazu}`;
     }
     case 'NEUES_JAHR':
       return `Das Jahr ${jahrVon(t.monat)} beginnt`;

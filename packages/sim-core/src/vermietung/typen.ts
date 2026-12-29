@@ -11,6 +11,8 @@ import type { MonthIndex } from '../kern/kalender.ts';
 
 export type EinheitStatus =
   | 'LEER_HERRICHTUNG'
+  /** Du wohnst selbst darin (Z29 T4). Kein Leerstand, keine Miete. */
+  | 'SELBST'
   | 'INSERIERT'
   | 'AUSWAHL'
   | 'VERTRAG'

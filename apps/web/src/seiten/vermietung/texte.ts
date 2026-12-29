@@ -27,6 +27,7 @@ export const PRUEFUNG_TEXT: Readonly<Record<BewerberPruefung, { titel: string; w
 
 export const EINHEIT_STATUS_TEXT: Readonly<Record<EinheitStatus, string>> = {
   LEER_HERRICHTUNG: 'leer, wird hergerichtet',
+  SELBST: 'von dir bewohnt',
   INSERIERT: 'inseriert, Bewerber kommen',
   AUSWAHL: 'Bewerber ausgewählt',
   VERTRAG: 'vermietet, Mietbeginn steht aus',

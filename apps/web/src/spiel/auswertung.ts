@@ -7,6 +7,7 @@ import {
   type BuchungsArt,
   buchungenImMonat,
   jahrVon,
+  lebenshaltungCent,
   type MonatsAbschluss,
   type MonthIndex,
   monthIndex,
@@ -21,7 +22,7 @@ export { POST_FILTER, type PostFilter, postFilterAusSuche } from './suche.ts';
 
 /** Liquiditätsreserve: Kontostand geteilt durch Lebenshaltung im Monat. `null` ohne Lebenshaltung. */
 export function reserveMonate(stand: Spielstand): number | null {
-  const kosten = stand.spieler.lebenshaltungMonatCent;
+  const kosten = lebenshaltungCent(stand);
   if (kosten <= 0) return null;
   return Math.max(0, stand.konten.giroCent) / kosten;
 }

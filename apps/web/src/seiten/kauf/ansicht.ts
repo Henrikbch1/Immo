@@ -9,6 +9,7 @@ import {
   type Deal,
   dealIds,
   dealSicht,
+  lebenshaltungCent,
   type MonthIndex,
   offenerDealZu,
   plusMonate,
@@ -556,7 +557,7 @@ export function trackerAnsicht(s: Spielstand, dealId: string, welt: Welt | null)
     beendet || phase === 'BESTAND' || knkSumme === 0
       ? null
       : s.konten.giroCent + offenSumme + darlehenOffen - gebundenInAnderenKaeufen(s, dealId, welt);
-  const reserveCent = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  const reserveCent = RESERVE_MONATE * lebenshaltungCent(s);
   const unterReserve = liquiditaetDanachCent !== null && liquiditaetDanachCent < reserveCent;
 
   const risiken: string[] = [];

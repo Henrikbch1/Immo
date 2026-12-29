@@ -166,6 +166,13 @@ export function Steuern({ suche }: { suche: SteuernSuche }) {
                     den ersten drei Jahren. Sie wirken über die Abschreibung.
                   </p>
                 ) : null}
+                {a.selbstgenutzt.map((x) => (
+                  <p key={x.objektId} className="mt-2 mb-0 max-w-prose text-sm">
+                    In „{namen.objekt(x.objektId)}“ hast du {a.jahr}{' '}
+                    {x.monate === 1 ? 'einen Monat' : `${x.monate} Monate`} selbst gewohnt. Für diese Zeit
+                    gibt es keine Abschreibung, und Kosten von {euro(x.kostenCent, true)} zählen nicht.
+                  </p>
+                ))}
                 {a.geschaetzt.length > 0 ? (
                   <p className="mt-2 mb-0 max-w-prose text-sm">
                     Gebäudeanteil geschätzt für{' '}

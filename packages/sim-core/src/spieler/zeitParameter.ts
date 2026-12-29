@@ -35,6 +35,8 @@ export const AP_KOSTEN = {
   inserieren: 1,
   bewerberPruefen: 1,
   mietvertragSchliessen: 1,
+  selbstEinziehen: 2,
+  ausziehen: 2,
   mahnen: 1,
   abmahnen: 1,
   stunden: 1,

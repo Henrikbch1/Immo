@@ -1,4 +1,4 @@
-import { pw, type Spielstand } from '@immo/sim-core';
+import { lebenshaltungCent, pw, type Spielstand } from '@immo/sim-core';
 import { formatEuro, formatZahl } from '@immo/ui';
 import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
 import { KontoZeile } from '../../komponenten/KontoZeile.tsx';
@@ -20,7 +20,7 @@ export function Konto({ stand, onErklaeren }: { stand: Spielstand; onErklaeren: 
   const { abschluss, veraenderungCent } = letzterMonat(stand);
   const aufteilung = abschluss ? monatsAufteilung(stand, abschluss.monat) : null;
   const reserve = reserveMonate(stand);
-  const kosten = stand.spieler.lebenshaltungMonatCent;
+  const kosten = lebenshaltungCent(stand);
 
   return (
     <section aria-labelledby="konto-titel">

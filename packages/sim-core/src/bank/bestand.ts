@@ -12,6 +12,7 @@ import { type Cents, cents } from '../kern/geld.ts';
 import { wahrheitNachWissen } from '../maengel/select.ts';
 import type { Buchung, Spielstand } from '../speichern/spielstand.ts';
 import type { Welt } from '../welt/typen.ts';
+import { dasZuhause } from '../wohnen/select.ts';
 
 /** Summe der Buchungen einer Art je Objekt im jüngsten Monat, in dem die Art für das Objekt gebucht wurde. */
 function letzterMonat(
@@ -121,12 +122,16 @@ export function bestandAusHauptbuch(s: Spielstand, welt: Welt | null = null): An
 export function personVon(s: Spielstand): AntragEingabe['person'] {
   const sp = s.spieler;
   const f = sp.finanzen;
+  const zuhause = dasZuhause(s);
   return {
     nettoMonatCent: cents(sp.nettoMonatCent),
     beschaeftigung: sp.beschaeftigung === 'SELBSTAENDIG' ? 'SELBSTSTAENDIG' : 'UNBEFRISTET',
     ...(f.jahreSelbststaendig !== undefined ? { jahreSelbststaendig: f.jahreSelbststaendig } : {}),
     personen: sp.erwachsene,
-    wohnkostenMonatCent: cents(f.wohnkostenMonatCent),
+    // Im Eigentum zahlst du keine Miete, aber die Kosten, die sonst der Mieter trägt (Z29).
+    wohnkostenMonatCent: zuhause
+      ? letzterMonat(s.journal, zuhause.objekt.id, ['HAUSGELD_UMLAGEF'])
+      : cents(f.wohnkostenMonatCent),
     // Die Lebenshaltung des Profils enthält die Warmmiete; die Bank rechnet Wohnkosten getrennt (research/10 §2.4).
     lebenshaltungIstMonatCent: cents(Math.max(0, sp.lebenshaltungMonatCent - f.wohnkostenMonatCent)),
     ratenMonatCent: cents(f.ratenMonatCent),

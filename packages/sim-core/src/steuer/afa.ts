@@ -6,7 +6,7 @@
  */
 import { abgeleitet, aus, eingabe, type Kennzahl } from '../kalkulation/kennzahl.ts';
 import { type Bp, bp, type Cents, cents, roundHalfAwayFromZero } from '../kern/geld.ts';
-import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
+import { jahrVon, type MonthIndex, monatVon, monthIndex } from '../kern/kalender.ts';
 import { pw } from '../parameter/parameter.ts';
 import type { AufteilungQuelle } from './aufteilung.ts';
 
@@ -30,6 +30,8 @@ export interface AfaBasis {
   tranchen: readonly HerstellungsTranche[];
   /** Verkauf (Z16): Vollzugsmonat. Im Verkaufsjahr zählen die Monate bis dahin, danach ist die AfA null. */
   ende?: MonthIndex;
+  /** Zeiträume der Eigennutzung (Z29 T4), Monate einschließlich: Dort läuft keine AfA, das Gebäude dient nicht der Vermietung. */
+  pausen?: readonly { ab: MonthIndex; bis?: MonthIndex }[];
 }
 
 /** Linearer Satz nach dem Fertigstellungsjahr (§ 7 Abs. 4 EStG): vor 1925 2,5 %, 1925 bis 2022 2 %, ab 2023 3 %. */
@@ -73,11 +75,24 @@ export function afaMonateBis(ab: MonthIndex, jahr: number, ende?: MonthIndex): n
   return Math.min(Math.max(besitz, 0), m);
 }
 
+/** Monate des Jahres, in denen du ab `ab` selbst darin gewohnt hast. Zeiträume überschneiden sich nicht. */
+export function pausenMonate(b: Pick<AfaBasis, 'pausen' | 'ende'>, ab: MonthIndex, jahr: number): number {
+  let summe = 0;
+  for (const p of b.pausen ?? []) {
+    const von = Math.max(p.ab, ab, monthIndex(jahr, 1));
+    const bis = Math.min(p.bis ?? monthIndex(jahr, MONATE), b.ende ?? Infinity, monthIndex(jahr, MONATE));
+    summe += Math.max(0, bis - von + 1);
+  }
+  return summe;
+}
+
+const afaMonateVon = (b: AfaBasis, ab: MonthIndex, jahr: number): number =>
+  Math.max(0, afaMonateBis(ab, jahr, b.ende) - pausenMonate(b, ab, jahr));
+
 /** AfA des Jahres ohne Deckelung durch den Restbuchwert. */
 export function afaRoh(b: AfaBasis, jahr: number): number {
-  let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonateBis(b.start, jahr, b.ende));
-  for (const t of b.tranchen)
-    summe += komponente(t.betragCent, b.satzBp, afaMonateBis(t.monat, jahr, b.ende));
+  let summe = komponente(b.gebaeudeAkCent, b.satzBp, afaMonateVon(b, b.start, jahr));
+  for (const t of b.tranchen) summe += komponente(t.betragCent, b.satzBp, afaMonateVon(b, t.monat, jahr));
   return summe;
 }
 
@@ -113,7 +128,7 @@ export function afaErklaerung(
   b: AfaBasis,
   jahr: number,
 ): { kennzahl: Kennzahl; monate: number; basisCent: Cents; teile: Record<string, Kennzahl> } {
-  const monate = afaMonate(b.start, jahr);
+  const monate = Math.max(0, afaMonate(b.start, jahr) - pausenMonate(b, b.start, jahr));
   const jahresbetrag = abgeleitet({
     schluessel: 'steuer.afa.jahresbetrag',
     einheit: 'EUR',

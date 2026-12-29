@@ -177,7 +177,8 @@ describe('Mahnwesen', () => {
 describe('Lebenszyklus', () => {
   it('Zustandsautomat: erlaubte Übergänge als Tabelle, unerlaubte werden verweigert', () => {
     expect(ERLAUBTE_UEBERGAENGE).toEqual({
-      LEER_HERRICHTUNG: ['INSERIERT'],
+      LEER_HERRICHTUNG: ['INSERIERT', 'SELBST'],
+      SELBST: ['LEER_HERRICHTUNG'],
       INSERIERT: ['AUSWAHL', 'LEER_HERRICHTUNG'],
       AUSWAHL: ['INSERIERT', 'VERTRAG', 'AKTIV'],
       VERTRAG: ['AKTIV'],

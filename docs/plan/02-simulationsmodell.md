@@ -892,6 +892,7 @@ Statusvokabular = `objekt.schema.json` (13 §4); Unterzustände nur intern. `VER
 | `acq.ap.*` (AP je Schritt) | Matrix 1.4 | `[DES]` |
 | `dokument.*` (wie oft eine harmlose Stelle im Papier steht, ab wann eine Stelle wichtig ist) | s. Registry | `[GES]`/`[DES]` LR-96 |
 | `acq.telefon.*` (drei Fragen am Telefon: wie oft ein Problem genannt wird, welcher Satz zu welchem Motiv passt) | s. Registry | `[GES]`/`[DES]` LR-99 |
+| `player.umzug.*` (Einzug in die eigene Wohnung: Umzugskosten, Monate mit doppelter Miete) | s. Registry | `[GES]`/`[ABG]` LR-100 |
 | `inserat.*` (auf wie vielen Plattformen ein Angebot steht, wann es neu eingestellt wird, wie lange ein alter Preis stehen bleibt) | s. Registry | `[GES]`/`[DES]` LR-97 |
 | `lease.staffel.*`, `lease.bewerber.staffel.*`, `lease.bewerber.index`, `lease.fluktuation.jeProzentUeber`, `lease.vorschau.*` (Staffel und Index bei der Neuvermietung) | s. Registry | `[GES]`/`[DES]` LR-98 |
 | `lease.index.deckel.*` (Deckel der Indexmiete in Gebieten mit gesenkter Kappungsgrenze) | s. Registry | `[ABG]` LR-48 |
@@ -1584,6 +1585,7 @@ Vollständig (Strang W, `05-…` §6.1 Prozess). Priorität = **früheste blocki
 | LR-97 | Inserate (`inserat.*`, ZP): Wie oft ein Objekt auf mehreren Plattformen steht, wie oft es gelöscht und neu eingestellt wird und wie lange eine zweite Plattform nach einer Senkung den alten Preis zeigt, ist GESCHÄTZT. Die vier Plattformen sind erfunden, echte Portaldaten kommen nicht vor | 2.3 | P3 | Marktstudie zu Immobilieninseraten mit freier Lizenz |
 | LR-98 | Staffel und Index bei der Neuvermietung (`lease.bewerber.staffel.*`, `lease.bewerber.index`, `lease.fluktuation.jeProzentUeber`, Z29): Wie viele Bewerber eine Staffel- oder Indexmiete abschreckt und wie viel eher ein Mieter auszieht, wenn seine Miete dadurch über der Vergleichsmiete liegt, ist GESCHÄTZT. Die Regeln selbst (Betrag in Euro, ein Jahr Abstand, Sperre anderer Erhöhungen, Mietpreisbremse je Stufe) folgen §§ 557a, 557b BGB und research/12 §1.4 | 2.8 | P4 | Studie zu Mietverträgen und Umzügen (etwa SOEP) |
 | LR-99 | Telefonat vor dem Termin (`acq.telefon.*`, Z27): Wie oft ein Verkäufer oder Makler am Telefon ein vorhandenes Problem nennt, ausweicht oder vorsichtshalber eins andeutet, und wie oft er die Lage schöner beschreibt, ist GESCHÄTZT. Welche Sätze zu welchem Verkaufsmotiv passen, ist DESIGN. | 2.4 | P4 | Vault: Praxisberichte zu Erstgesprächen; Rechtslage zu falschen Auskünften |
+| LR-100 | Selbst einziehen (`player.umzug.*`, Z29 T4): Kosten eines Umzugs GESCHÄTZT. Dass Kosten und AfA in Monaten der Eigennutzung nicht zählen, ist aus dem Zweck „Vermietung“ ABGELEITET; Gesetzestext (§§ 7, 9, 21 EStG) am 29.12.2026 nicht ladbar. Offen: Einzug in ein Mehrfamilienhaus, Zweitwohnung, Eigenheimförderung. | 2.13 | P4 | Vault: [[Werbungskosten-bei-Vermietung]], Umzugskosten |
 
 **Pflege:** Das Register ist maschinenlesbar zu führen (`docs/luecken.yml` = `{ id, parameterIds[], engine, phase, quelle, vaultZiel, status }`); der Parameter-Build (1.7) verknüpft `luecke` ↔ Parameter, meldet geschlossene Lücken und den GES-Anteil je Engine (Release-Ziel < 20 %).
 

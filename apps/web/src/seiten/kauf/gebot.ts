@@ -14,6 +14,7 @@ import {
   hoechstpreis,
   istEnde,
   type KalkulationsEingabe,
+  lebenshaltungCent,
   pw,
   type Spielstand,
   spielerSicht,
@@ -103,7 +104,7 @@ export function gebotEingabe(
   const sicht = spielerSicht(s, angebotId);
   const region = welt?.regionen.find((r) => r.id === sicht.regionId);
   const vor = vorbelegungAusSicht(sicht, region).eingabe;
-  const reserve = RESERVE_MONATE * s.spieler.lebenshaltungMonatCent;
+  const reserve = RESERVE_MONATE * lebenshaltungCent(s);
   const ekCent = Math.max(0, s.konten.giroCent - reserve - gebundenInAnderenKaeufen(s, dealId, welt));
   const e = kalkulationsEingabeAus({
     ...vor,

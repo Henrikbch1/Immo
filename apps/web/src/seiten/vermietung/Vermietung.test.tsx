@@ -112,4 +112,32 @@ describe('Vermietung (S-23)', () => {
     expect(holder.store?.get().stand?.einheiten.E1?.status).toBe('INSERIERT');
     expect(await screen.findByText(/Inserat für .* kalt geschaltet/)).toBeTruthy();
   });
+
+  it('selbst einziehen und wieder ausziehen, jeweils mit Folgen vor der Entscheidung', async () => {
+    const s = mitLeererEinheit();
+    holder.store = await storeMit({ ...s, spieler: { ...s.spieler, regionId: 'R01' } });
+    render(<Vermietung />);
+    expect(screen.getByRole('heading', { name: 'Oder selbst einziehen' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Selbst einziehen' }));
+    const rein = await screen.findByRole('dialog');
+    expect(rein.textContent).toMatch(/weniger Miete ab /);
+    fireEvent.click(within(rein).getByRole('button', { name: /^Einziehen für / }));
+    expect(holder.store?.get().stand?.einheiten.E1?.status).toBe('SELBST');
+    expect(screen.getByRole('heading', { level: 1, name: /^Dein Zuhause mit / })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Inserat für/ })).toBeNull();
+    expect(screen.getByText(/Deine alte Mietwohnung zahlst du noch bis /)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ausziehen' }));
+    const raus = await screen.findByRole('dialog');
+    fireEvent.click(within(raus).getByRole('button', { name: /^Ausziehen für / }));
+    expect(holder.store?.get().stand?.einheiten.E1?.status).toBe('LEER_HERRICHTUNG');
+    expect(screen.getByRole('button', { name: /^Inserat für/ })).toBeTruthy();
+  });
+
+  it('andere Region: der Einzug ist gesperrt und sagt warum', async () => {
+    const s = mitLeererEinheit();
+    holder.store = await storeMit({ ...s, spieler: { ...s.spieler, regionId: 'R99' } });
+    render(<Vermietung />);
+    expect(screen.queryByRole('button', { name: 'Selbst einziehen' })).toBeNull();
+    expect(screen.getByText(/nicht in deiner Region/)).toBeTruthy();
+  });
 });

@@ -9,6 +9,7 @@ import { anteil, bp, cents } from '../kern/geld.ts';
 import { jahrVon, type MonthIndex, monatVon } from '../kern/kalender.ts';
 import { randInt } from '../kern/zufall.ts';
 import { type Buchung, type Nachricht, type Spielstand, seedZahl } from '../speichern/spielstand.ts';
+import { lebenshaltungCent } from '../wohnen/select.ts';
 import type { Engine } from '../zeit/engine.ts';
 import { naechstesBudget } from './zeitbudget.ts';
 
@@ -42,7 +43,7 @@ export const spielerEngine: Engine = {
         buche({ art: 'GEHALT', betragCent: nettoImMonat(s, monat) });
         buche({
           art: 'LEBENSHALTUNG',
-          betragCent: -s.spieler.lebenshaltungMonatCent,
+          betragCent: -lebenshaltungCent(s, monat),
           ...(s.spieler.lebenshaltungGeschaetzt ? { geschaetzt: true as const } : {}),
         });
       },

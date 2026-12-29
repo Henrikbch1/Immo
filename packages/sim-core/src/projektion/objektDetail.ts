@@ -219,6 +219,7 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
 
   const status: Record<EinheitStatus, number> = {
     LEER_HERRICHTUNG: 0,
+    SELBST: 0,
     INSERIERT: 0,
     AUSWAHL: 0,
     VERTRAG: 0,
@@ -251,7 +252,8 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
     .filter((mv) => einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat)
     .reduce((a, mv) => a + mv.kaltmieteCent * 12, 0);
 
-  const leer = zeilen.filter((z) => z.status !== 'AKTIV' && z.status !== 'VERTRAG');
+  // Wo du selbst wohnst, steht nichts leer (Z29).
+  const leer = zeilen.filter((z) => z.status !== 'AKTIV' && z.status !== 'VERTRAG' && z.status !== 'SELBST');
   const entgangen = leer.reduce(
     (a, z) =>
       a + (einheiten.find((e) => e.id === z.id)?.inserat?.kaltmieteCent ?? z.grenze.vergleichsmieteCent),

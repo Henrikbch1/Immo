@@ -60,6 +60,8 @@ export const STEUER_KLASSE: Readonly<Record<BuchungsArt, SteuerKlasse>> = {
   FAMILIENDARLEHEN_RATE: 'NIE',
   /** Treffen mit Kontakten: Anbahnung wie die Besichtigung, im Spiel nicht in V+V (Vereinfachung). */
   NETZWERK: 'NIE',
+  /** Z29: Der eigene Umzug ist privat. */
+  UMZUG: 'NIE',
 };
 
 /** Arten, die für V+V zählen (Einnahme oder Werbungskosten, auch Erhaltung). */
