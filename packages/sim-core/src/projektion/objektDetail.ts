@@ -249,7 +249,11 @@ export function objektDetail(s: Spielstand, welt: Welt, objektId: string): Objek
   }
 
   const mieteJahr = [...Object.values(s.mietvertraege)]
-    .filter((mv) => einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat)
+    .filter(
+      (mv) =>
+        // Beendete Verträge zählen nicht: Nach einer Neuvermietung stünde die Miete sonst doppelt in der Rendite.
+        einheiten.some((e) => e.id === mv.einheitId) && mv.beginn <= s.uhr.monat && mv.ende === undefined,
+    )
     .reduce((a, mv) => a + mv.kaltmieteCent * 12, 0);
 
   // Wo du selbst wohnst, steht nichts leer (Z29).

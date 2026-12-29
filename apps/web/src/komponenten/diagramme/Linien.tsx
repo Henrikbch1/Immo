@@ -1,9 +1,10 @@
 import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { monatKurz } from '../../spiel/texte.ts';
-import { verteileMarken } from './skalen.ts';
+import { useBreite } from './breite.ts';
+import { verteileMarken, ZEICHEN_PX } from './skalen.ts';
 
 export interface LinienPunkt {
   /** Monatsindex, fortlaufend. */
@@ -12,7 +13,7 @@ export interface LinienPunkt {
   werte: readonly number[];
 }
 
-const RAND = { oben: 12, rechts: 84, unten: 28, links: 52 };
+const RAND = { oben: 12, rechts: 84, unten: 28 };
 const HOEHE = 260;
 const FARBEN = ['var(--series-1)', 'var(--series-2)'] as const;
 const MARKEN_ABSTAND = 15;
@@ -37,26 +38,20 @@ export function Linien({
   achse: (wert: number) => string;
   beschreibung: string;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(640);
+  const { huelle, breite } = useBreite(280);
   const [aktiv, setAktiv] = useState<number | null>(null);
 
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(280, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   if (punkte.length === 0) return null;
-  const innenB = breite - RAND.links - RAND.rechts;
   const innenH = HOEHE - RAND.oben - RAND.unten;
   const [min, max] = extent([0, ...punkte.flatMap((p) => p.werte)]) as [number, number];
   const y = scaleLinear()
     .domain(min === max ? [-1, 1] : [min, max])
     .range([innenH, 0])
     .nice(4);
+  // Der linke Rand folgt der längsten Beschriftung der Achse: „1,2 Mio. €“ braucht mehr Platz als „8 %“.
+  const yTicks = y.ticks(4);
+  const links = Math.max(40, Math.ceil(Math.max(...yTicks.map((t) => achse(t).length)) * ZEICHEN_PX) + 10);
+  const innenB = breite - links - RAND.rechts;
   const [m0, m1] = extent(punkte.map((p) => p.monat)) as [number, number];
   const x = scaleLinear()
     .domain([m0, m1 === m0 ? m0 + 1 : m1])
@@ -107,7 +102,7 @@ export function Linien({
         onPointerLeave={() => setAktiv(null)}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
-          setAktiv(naechster(((e.clientX - r.left) / r.width) * breite - RAND.links));
+          setAktiv(naechster(((e.clientX - r.left) / r.width) * breite - links));
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') setAktiv((a) => Math.min((a ?? -1) + 1, punkte.length - 1));
@@ -128,8 +123,8 @@ export function Linien({
           aria-label={beschreibung}
           className="block"
         >
-          <g transform={`translate(${RAND.links},${RAND.oben})`}>
-            {y.ticks(4).map((t) => (
+          <g transform={`translate(${links},${RAND.oben})`}>
+            {yTicks.map((t) => (
               <g key={t}>
                 <line
                   x1={0}

@@ -1,6 +1,7 @@
 import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useBreite } from './breite.ts';
 
 export interface WolkenPunkt {
   id: string;
@@ -40,17 +41,8 @@ export function Punktwolke({
   beschreibung: string;
   onWaehle?: (id: string) => void;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(640);
+  const { huelle, breite } = useBreite(280);
   const [aktiv, setAktiv] = useState<string | null>(null);
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(280, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   const { x, y, lage, namen } = useMemo(() => {
     const skala = (werte: number[], bereich: [number, number]) => {
       const [min, max] = extent(werte) as [number, number];

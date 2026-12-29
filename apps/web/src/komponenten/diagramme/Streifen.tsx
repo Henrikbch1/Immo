@@ -1,6 +1,7 @@
 import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useBreite } from './breite.ts';
 
 export interface StreifenPunkt {
   id: string;
@@ -37,17 +38,8 @@ export function Streifen({
   format: (wert: number) => string;
   beschreibung: string;
 }) {
-  const huelle = useRef<HTMLDivElement>(null);
-  const [breite, setBreite] = useState(360);
+  const { huelle, breite } = useBreite(260, 360);
   const [aktiv, setAktiv] = useState<string | null>(null);
-  useEffect(() => {
-    const el = huelle.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => e && setBreite(Math.max(260, e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   const { lage, x, halb } = useMemo(() => {
     const [min, max] = extent([...andere.map((p) => p.wert), eigen.wert, mitte]) as [number, number];
     const x = scaleLinear()

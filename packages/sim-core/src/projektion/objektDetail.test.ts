@@ -37,6 +37,19 @@ describe('objektDetail', () => {
     expect(d.leerstand).toBeNull();
   });
 
+  it('ein beendeter Vertrag zählt nicht mehr in der Rendite, auch nicht neben dem des Nachmieters', () => {
+    const [mvId, mv] =
+      Object.entries(s.mietvertraege).find(([, v]) => v.einheitId === d.einheiten[0]?.id) ?? [];
+    if (!mvId || !mv) throw new Error('kein Mietvertrag');
+    const beendet = { ...mv, ende: s.uhr.monat };
+    const allein = { ...s, mietvertraege: { ...s.mietvertraege, [mvId]: beendet } };
+    expect(objektDetail(allein, WELT, id).bruttorenditeBp).toBe(0);
+    const nachmieter = { ...s.mietvertraege, [mvId]: beendet, MV99: { ...mv, id: 'MV99' } };
+    expect(objektDetail({ ...s, mietvertraege: nachmieter }, WELT, id).bruttorenditeBp).toBe(
+      d.bruttorenditeBp,
+    );
+  });
+
   it('Cashflow Ist enthält Mieten, Hausgeld, Zinsen und Tilgung des letzten Monats', () => {
     const monat = s.uhr.monat - 1;
     const erwartet = s.journal
