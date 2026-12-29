@@ -22,7 +22,7 @@ Plan: `docs/plan/00-MASTERPLAN.md` · Sprints: `docs/plan/11-umsetzung-sprints.m
 | `pnpm test` | Vitest (alle Pakete) |
 | `pnpm lint` / `pnpm format` | Biome + Determinismus-Verbote für `sim-core` (`tools/check-sim-core.mjs`) |
 | `pnpm typecheck` | `tsc` je Paket (TypeScript 7, strict) |
-| **`pnpm verify`** | lint + typecheck + test + build – muss vor jedem Push grün sein |
+| **`pnpm verify`** | lint + typecheck + test + build + Größengrenzen (`pnpm groesse`) – muss vor jedem Push grün sein |
 | **`pnpm verify:kurz`** / `pnpm e2e:kurz` | wie oben, gibt nur Zusammenfassung oder Fehler aus (Log in `.logs/`). **In Claude-Sitzungen immer diese Form** |
 
 ## Struktur

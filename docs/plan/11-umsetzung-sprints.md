@@ -64,10 +64,10 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 | 2 | **Z25** | Unterlagen selbst lesen | 8 | erledigt 28.12.2026, Kaufvertragsentwurf (T9) jetzt in Z27 |
 | vorgezogen | **ZL** | Alle 16 Bundesländer als Märkte | Auftrag 28.12.2026 | erledigt 29.12.2026 |
 | vorgezogen | **ZP** | Plattformen und Marktvergleich | 7 (Teil), Auftrag 28.12.2026 | erledigt 29.12.2026 |
-| 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | grob |
-| 4 | **Z27** | Menschen und sechs Momente, Kaufvertragsentwurf lesen (Z25 T9) | 10 | grob |
-| 5 | **Z28** | Der Schnitt zählt (T5 bis T9, Suchaufträge und Vergleich kamen mit ZP) | 16 | grob |
-| 6 | **Z29** | Staffel und Index, selbst einziehen, Weiterbildung, Lebensereignisse | 18, 19 | grob |
+| 3 | **Z26** | Auflösung: was daraus wurde, zehn Exposés, dein Auge | 9 | T1 bis T6 erledigt 29.12.2026, offen T7 |
+| 4 | **Z27** | Menschen und sechs Momente, Kaufvertragsentwurf lesen (Z25 T9) | 10 | T2, T5 und Übergabeprotokoll erledigt 29.12.2026, Rest grob |
+| 5 | **Z28** | Der Schnitt zählt (T5 bis T9, Suchaufträge und Vergleich kamen mit ZP) | 16 | T1 bis T6 und kleiner Plan erledigt 29.12.2026, offen T7 (Vielfalt) bis T9 |
+| 6 | **Z29** | Staffel und Index, selbst einziehen, Weiterbildung, Lebensereignisse | 18, 19 | T1 bis T4 und T7 erledigt 29.12.2026, offen T5, T6, T8 |
 | 7 | **Z30** | Zins senkt Wert, Nachkalibrierung, Krise vollständig, Nachbeleihung | 20 | grob |
 | 8 | **ZD** | Design-Durchgang | 11 | grob |
 | 9 | **Z31** | Akademie: Unterlagen, Feuchte, Verwaltung, Bankgespräch, zwei Übungsformen | 12 | grob |
@@ -78,7 +78,7 @@ beginnt der Sprint mit T0 (`sprints/README.md` §1).
 | 14 | **Z36** | Neubau, möbliert, Wohn- und Geschäftshaus, Gemeinde-Karte, K10 | 25 | grob |
 | 15 | **Z37** | Veröffentlichung im Web | 26 | grob |
 | 16 | **Z38** | App fürs Handy | 26 | grob |
-| daneben | **ZQ2** | Mutationstests, Größengrenzen, Safari und Firefox, kleine Fehler | 22, 23 | grob |
+| daneben | **ZQ2** | Mutationstests, Größengrenzen, Safari und Firefox, kleine Fehler | 22, 23 | T4, T5 und T10 (Teil) erledigt 29.12.2026, Rest grob |
 | daneben | **ZW** | Baukunde, Marktanker, regionale Indizes, historische Regelstände, Vault | 3, 24 | grob |
 
 **Ohne Sprint, nur Henrik:** Pages-Quelle auf „GitHub Actions“ (Punkt 4), Usability-Test 2 vor ZD (Punkt 5). **Erledigt am 27.12.2026:**
