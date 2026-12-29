@@ -7,6 +7,7 @@ function p<I extends string>(
   wert: number,
   einheit: Parameter['einheit'],
   hinweis: string,
+  quelle = 'Sprintplan Z26, Entscheidungen 1 und 3',
 ): [I, Parameter] {
   return [
     id,
@@ -16,12 +17,14 @@ function p<I extends string>(
       wert,
       einheit,
       status: 'DESIGN',
-      quelle: 'Sprintplan Z26, Entscheidungen 1 und 3',
+      quelle,
       stand: '2026-12-29',
       hinweis,
     },
   ];
 }
+
+const UEBUNG = 'Sprintplan Z26, Aufgabe T4';
 
 const LISTE = [
   p(
@@ -51,6 +54,38 @@ const LISTE = [
     0,
     'bp',
     'Günstig ist, was schon ohne Verhandlung höchstens seinen Wert kostet.',
+  ),
+  p(
+    'aufloesung.runde.groesse',
+    'Exposés je Übungsrunde',
+    10,
+    'anzahl',
+    'Kurz genug für eine Pause, lang genug für ein Muster.',
+    UEBUNG,
+  ),
+  p(
+    'aufloesung.runde.gutMin',
+    'Exposés je Übungsrunde, die sich lohnen, mindestens',
+    3,
+    'anzahl',
+    'Die Zahl schwankt, damit Abzählen nicht hilft.',
+    UEBUNG,
+  ),
+  p(
+    'aufloesung.runde.gutMax',
+    'Exposés je Übungsrunde, die sich lohnen, höchstens',
+    6,
+    'anzahl',
+    'Die Zahl schwankt, damit Abzählen nicht hilft.',
+    UEBUNG,
+  ),
+  p(
+    'aufloesung.runde.abstandBp',
+    'Mindestabstand eines Exposés zur Grenze der Übungsrunde',
+    400,
+    'bp',
+    'Wer grob überschlägt, soll richtig liegen können.',
+    UEBUNG,
   ),
 ] as const;
 

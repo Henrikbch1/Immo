@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import {
   angebotsUebung,
   ausweisUebung,
+  exposeUebung,
   mieterhoehungsUebung,
   nebenkostenUebung,
   uebungSpeicher,
@@ -23,7 +24,14 @@ export function Uebungen() {
   const nebenkosten = nebenkostenUebung.speicher.use();
   const angebote = angebotsUebung.speicher.use();
   const mieterhoehung = mieterhoehungsUebung.speicher.use();
+  const exposes = exposeUebung.speicher.use();
   const liste: Eintrag[] = [
+    {
+      zu: '/uebung/exposes',
+      titel: 'Zehn Exposés',
+      text: 'Zehn Wohnungen in einer Stadt. Welche siehst du dir an, welche legst du weg?',
+      stand: uebungStand(exposes.letzte, 'Exposés'),
+    },
     {
       zu: '/uebung/schnitt',
       titel: 'Schnitt erkennen',

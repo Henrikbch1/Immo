@@ -83,6 +83,26 @@ test.describe('Akademie, Mentor und Archiv (Z20)', () => {
     });
   }
 
+  for (const thema of ['hell', 'dunkel'] as const) {
+    test(`Zehn Exposés: eine Runde ohne Spielstand bis zur Auflösung (${thema})`, async ({ page }) => {
+      await setzeThema(page, thema);
+      await page.goto('./#/akademie');
+      await page.getByRole('link', { name: /Zehn Exposés/ }).click();
+      await expect(page.getByRole('heading', { level: 2, name: 'Exposé 1 von 10' })).toBeVisible();
+      await axePruefen(page, `uebung-exposes-${thema}`);
+      for (let i = 1; i <= 10; i++) {
+        await page.getByRole('button', { name: i % 3 ? 'Weglegen' : 'Ansehen' }).click();
+        // Der Fokus steht auf dem nächsten Blatt, damit es ohne Maus weitergeht.
+        if (i < 10) await expect(page.getByRole('heading', { name: `Exposé ${i + 1} von 10` })).toBeFocused();
+      }
+      await expect(page.getByRole('heading', { name: /richtig einsortiert/ })).toBeFocused();
+      await expect(page.getByRole('row', { name: /^Grenze: \d+\sMonatsmieten/ })).toBeVisible();
+      await axePruefen(page, `uebung-exposes-ende-${thema}`);
+      await page.getByRole('button', { name: 'Neue Runde' }).click();
+      await expect(page.getByText(/^Von den letzten 10 Exposés hast du \d+ richtig\.$/)).toBeVisible();
+    });
+  }
+
   test('Mentor: Hinweis zum Bindungsende einmal, ohne Vorauswahl; ausblenden wirkt; Panel mit Esc', async ({
     page,
   }) => {
